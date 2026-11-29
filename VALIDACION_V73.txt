@@ -1,0 +1,15 @@
+MI Portal Clínico · v73 · 29/11/2026
+Edición interna de consolidación previa a la versión estable 1.0.
+
+Comprobaciones técnicas de empaquetado:
+- 68 documentos HTML.
+- 80 archivos/bloques JavaScript comprobados con Node, incluidos los tres módulos ES de PDF.js en modo módulo. Sin errores sintácticos.
+- No se detectaron referencias HTML locales a archivos inexistentes.
+- Prueba aislada con Chromium, anchura 390 px, recursos externos bloqueados: ETV (tres pasos plegados inicialmente, navegación, conservación de selección, resolución condicional) y diccionario (grupos de letras, índice, búsqueda). Sin errores JS ni desbordamiento horizontal en estas pruebas.
+- Eliminadas o reformuladas notas editoriales de las calculadoras/consulta de duración; se mantienen los mensajes de valoración incompleta y advertencias clínicas.
+
+Limitaciones:
+- Esta revisión técnica no constituye validación clínica independiente ni regulatoria. No se han completado pruebas integrales de todas las herramientas, navegadores ni flujos reales de Supabase.
+- Se conservan advertencias de recursos farmacológicos cuya información no está validada, así como borradores legales. No se han modificado datos remotos.
+- PAWSS e integración automática de metadona en el conversor general no incluidas en esta edición; requieren desarrollo y validación específica. Se conserva el recurso independiente de metadona.
+- Pendientes de cerrar la revisión de benzodiacepinas, revisión clínica de dosis e interacciones, pruebas de seguridad y sesiones, copia de seguridad y documentación legal antes de lanzamiento estable.

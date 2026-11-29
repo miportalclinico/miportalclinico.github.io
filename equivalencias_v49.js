@@ -22,6 +22,7 @@ const OPIOIDS=[
  {id:'fentanilo_td',n:'Fentanilo transdérmico',u:'µg/h',f:[2.4,2.4],eq:'≈12,5 µg/h'},
  {id:'buprenorfina_td',n:'Buprenorfina transdérmica',u:'µg/h',f:[2.4,2.4],eq:'≈12,5 µg/h (factor muy variable)'}
 ];
+const OP_CONVERSIONS=[...OPIOIDS,{id:"metadona_po",n:"Metadona oral",u:"mg/24 h",special:true}];
 // Dosis de cada fármaco aproximadamente equipotentes a 5 mg de diazepam oral.
 const BENZOS=[
  {id:'diazepam',n:'Diazepam',d:[5,5]},
@@ -53,15 +54,16 @@ const GLUCO=[
 const get=(arr,id)=>arr.find(x=>x.id===id);
 const patchValues=['12.5','25','50','75','100'];
 function patchPicker(select,custom){select.replaceChildren();patchValues.forEach(v=>select.add(new Option(`${fmt(v)} µg/h`,v)));select.add(new Option('Otra dosis…','other'));select.value='25';custom.hidden=true;}
-function opAmount(){let f=get(OPIOIDS,$('opFrom').value);if(!f)return null;return f.id==='fentanilo_td'?num($('opPatch').value==='other'?$('tdCustom').value:$('opPatch').value):num($('opDose').value)}
+function opAmount(){let f=get(OP_CONVERSIONS,$('opFrom').value);if(!f)return null;return f.id==='fentanilo_td'?num($('opPatch').value==='other'?$('tdCustom').value:$('opPatch').value):num($('opDose').value)}
 function calcOp(from,to,amount){
  if(from.id===to.id)return [amount,amount];
  // Conservative range of separate literature estimates.
  return [amount*from.f[0]/to.f[1],amount*from.f[1]/to.f[0]];
 }
-function renderOp(){let from=get(OPIOIDS,$('opFrom').value),to=get(OPIOIDS,$('opTo').value);
+function renderOp(){let from=get(OP_CONVERSIONS,$('opFrom').value),to=get(OP_CONVERSIONS,$('opTo').value);
  let patch=Boolean(from&&from.id==='fentanilo_td');$('tdDoseSel').classList.toggle('visible',patch);$('opDose').closest('.field').hidden=patch;
  $('tdCustom').hidden=$('opPatch').value!=='other';$('opUnit').textContent=from?`Unidad: ${from.u}`:'Dosis en 24 h (parches: µg/h)';
+ const special=!!(from?.special||to?.special);$("opMethadoneNote").hidden=!special;if(special){makeResult("opResult","Rotación específica a/de metadona","No se ofrece una equivalencia numérica automática. Requiere valoración individualizada y supervisión experta.");return;}
  const v=opAmount();if(!from||!to||v===null||v<=0){makeResult('opResult','Selecciona origen, dosis y destino.');return;}
  const [lo,hi]=calcOp(from,to,v);makeResult('opResult',range(lo,hi,to.u),`${fmt(v)} ${from.u} de ${from.n} → ${to.n}. No es una pauta inicial de rotación.`);
 }
@@ -113,10 +115,318 @@ function copySummary(id,button){let val=$(id).value;if(!val){button.textContent=
 
 // Tablas de dosis terapéuticas por indicación (no equipotencia mg:mg)
 const RAAS={
- hta:{'IECA':[['Enalapril','5 mg/24 h','10–20 mg/24 h','40 mg/24 h'],['Ramipril','2,5 mg/24 h','2,5–5 mg/24 h','10 mg/24 h'],['Lisinopril','10 mg/24 h','20 mg/24 h','40 mg/24 h'],['Captopril','12,5–25 mg/8–12 h','25–50 mg/8–12 h','150 mg/24 h'],['Perindopril','2–4 mg/24 h','4–8 mg/24 h','Según formulación']], 'ARA-II':[['Losartán','50 mg/24 h','50–100 mg/24 h','100 mg/24 h'],['Valsartán','80 mg/24 h','80–160 mg/24 h','320 mg/24 h'],['Candesartán','4–8 mg/24 h','8–32 mg/24 h','32 mg/24 h'],['Irbesartán','150 mg/24 h','150–300 mg/24 h','300 mg/24 h'],['Telmisartán','40 mg/24 h','40–80 mg/24 h','80 mg/24 h'],['Olmesartán','10 mg/24 h','20–40 mg/24 h','40 mg/24 h']]},
- ic:{'IECA':[['Enalapril','2,5 mg/12 h','10 mg/12 h','20 mg/12 h'],['Lisinopril','2,5–5 mg/24 h','20–35 mg/24 h','Según tolerancia'],['Ramipril','1,25–2,5 mg/24 h','5 mg/12 h','Según pauta ensayada'],['Trandolapril','0,5 mg/24 h','4 mg/24 h','Según tolerancia']], 'ARA-II':[['Candesartán','4–8 mg/24 h','32 mg/24 h','32 mg/24 h'],['Valsartán','40 mg/12 h','160 mg/12 h','160 mg/12 h'],['Losartán','25–50 mg/24 h','150 mg/24 h','150 mg/24 h']]},
- post:{'IECA':[['Ramipril','2,5 mg/12 h','5 mg/12 h','10 mg/24 h'],['Trandolapril','0,5–1 mg/24 h','4 mg/24 h','4 mg/24 h'],['Captopril','6,25 mg inicial','50 mg/8 h','150 mg/24 h'],['Lisinopril','5 mg/24 h','10 mg/24 h','Según tolerancia']], 'ARA-II':[['Valsartán','20–40 mg/12 h','160 mg/12 h','160 mg/12 h']]},
- nefro:{'IECA':[['Ramipril','1,25–2,5 mg/24 h','Hasta 10 mg/24 h','Según PA, función renal y K'],['Enalapril','2,5–5 mg/24 h','Según PA y albuminuria','Individualizar']], 'ARA-II':[['Losartán','50 mg/24 h','100 mg/24 h','100 mg/24 h'],['Irbesartán','150 mg/24 h','300 mg/24 h','300 mg/24 h']]}
+ "hta": {
+  "IECA": [
+   [
+    "Enalapril",
+    "5–20 mg/24 h",
+    "20 mg/24 h",
+    "40 mg/24 h"
+   ],
+   [
+    "Ramipril",
+    "2,5 mg/24 h",
+    "2,5–5 mg/24 h",
+    "10 mg/24 h"
+   ],
+   [
+    "Lisinopril",
+    "10 mg/24 h",
+    "20 mg/24 h",
+    "80 mg/24 h (máx. estudiada)"
+   ],
+   [
+    "Captopril",
+    "25–50 mg/día en 2 tomas",
+    "100–150 mg/día en 2 tomas según respuesta",
+    "150 mg/día"
+   ],
+   [
+    "Perindopril (terbutilamina)",
+    "4 mg/24 h",
+    "4–8 mg/24 h",
+    "8 mg/24 h"
+   ],
+   [
+    "Perindopril (arginina)",
+    "5 mg/24 h",
+    "5–10 mg/24 h",
+    "10 mg/24 h"
+   ],
+   [
+    "Fosinopril",
+    "10 mg/24 h",
+    "10–40 mg/24 h",
+    "40 mg/24 h (límite del rango habitual)"
+   ],
+   [
+    "Trandolapril",
+    "0,5–2 mg/24 h",
+    "1–4 mg/24 h",
+    "4–8 mg/24 h"
+   ],
+   [
+    "Quinapril",
+    "10 mg/24 h",
+    "20–40 mg/día en 1–2 tomas",
+    "80 mg/día (máx. estudiada)"
+   ],
+   [
+    "Cilazapril",
+    "1 mg/24 h",
+    "2,5–5 mg/24 h",
+    "5 mg/24 h (límite del rango habitual)"
+   ],
+   [
+    "Imidapril",
+    "5 mg/24 h",
+    "10 mg/24 h",
+    "20 mg/24 h"
+   ],
+   [
+    "Zofenopril",
+    "15 mg/24 h",
+    "30 mg/24 h",
+    "60 mg/día en 1–2 tomas"
+   ]
+  ],
+  "ARA-II": [
+   [
+    "Losartán",
+    "50 mg/24 h",
+    "50–100 mg/24 h",
+    "100 mg/24 h"
+   ],
+   [
+    "Valsartán",
+    "80 mg/24 h",
+    "80–160 mg/24 h",
+    "320 mg/24 h"
+   ],
+   [
+    "Candesartán",
+    "8 mg/24 h",
+    "8–16 mg/24 h",
+    "32 mg/24 h"
+   ],
+   [
+    "Irbesartán",
+    "150 mg/24 h",
+    "150–300 mg/24 h",
+    "300 mg/24 h"
+   ],
+   [
+    "Telmisartán",
+    "40 mg/24 h",
+    "40–80 mg/24 h",
+    "80 mg/24 h"
+   ],
+   [
+    "Olmesartán",
+    "10 mg/24 h",
+    "20 mg/24 h",
+    "40 mg/24 h"
+   ],
+   [
+    "Eprosartán",
+    "600 mg/24 h",
+    "600 mg/24 h",
+    "600 mg/24 h (dosis recomendada)"
+   ],
+   [
+    "Azilsartán medoxomilo",
+    "40 mg/24 h",
+    "40–80 mg/24 h",
+    "80 mg/24 h"
+   ]
+  ]
+ },
+ "ic": {
+  "IECA": [
+   [
+    "Enalapril",
+    "2,5 mg/24 h (FT); 2,5 mg/12 h (ESC)",
+    "10–20 mg/12 h (ESC)",
+    "40 mg/día en 2 tomas"
+   ],
+   [
+    "Lisinopril",
+    "2,5 mg/24 h",
+    "20–35 mg/24 h (ESC)",
+    "35 mg/24 h"
+   ],
+   [
+    "Ramipril",
+    "1,25 mg/24 h (FT)",
+    "5 mg/12 h (ESC)",
+    "10 mg/día en 2 tomas"
+   ],
+   [
+    "Captopril",
+    "6,25–12,5 mg/8–12 h",
+    "50 mg/8 h (ESC)",
+    "150 mg/día"
+   ],
+   [
+    "Perindopril (terbutilamina)",
+    "2 mg/24 h",
+    "4 mg/24 h (FT)",
+    "4 mg/24 h (pauta FT)"
+   ],
+   [
+    "Perindopril (arginina)",
+    "2,5 mg/24 h",
+    "5 mg/24 h (FT)",
+    "5 mg/24 h (pauta FT)"
+   ],
+   [
+    "Fosinopril",
+    "10 mg/24 h",
+    "Hasta 40 mg/24 h (FT)",
+    "40 mg/24 h"
+   ],
+   [
+    "Quinapril",
+    "5 mg/día en 1–2 tomas",
+    "20–40 mg/día en 1–2 tomas (FT)",
+    "40 mg/día (límite del rango habitual)"
+   ],
+   [
+    "Cilazapril",
+    "0,5 mg/24 h",
+    "1–2,5 mg/24 h (FT)",
+    "5 mg/24 h"
+   ],
+   [
+    "Trandolapril (ESC; FT posinfarto con disfunción VI)",
+    "0,5 mg/24 h",
+    "4 mg/24 h (ESC)",
+    "4 mg/24 h (FT posinfarto)"
+   ]
+  ],
+  "ARA-II": [
+   [
+    "Candesartán",
+    "4 mg/24 h",
+    "32 mg/24 h",
+    "32 mg/24 h"
+   ],
+   [
+    "Valsartán",
+    "40 mg/12 h",
+    "160 mg/12 h",
+    "320 mg/día en 2 tomas"
+   ],
+   [
+    "Losartán",
+    "12,5 mg/24 h",
+    "150 mg/24 h",
+    "150 mg/24 h"
+   ]
+  ]
+ },
+ "post": {
+  "IECA": [
+   [
+    "Ramipril (con IC)",
+    "2,5 mg/12 h desde 48 h",
+    "5 mg/12 h",
+    "10 mg/día (pauta FT)"
+   ],
+   [
+    "Trandolapril (disfunción VI)",
+    "0,5–1 mg/24 h",
+    "4 mg/24 h",
+    "4 mg/24 h"
+   ],
+   [
+    "Captopril",
+    "6,25 mg dosis de prueba; titulación hospitalaria",
+    "75–150 mg/día en 2–3 tomas",
+    "150 mg/día"
+   ],
+   [
+    "Lisinopril (6 semanas)",
+    "5 mg inicial y a las 24 h; 10 mg a las 48 h",
+    "10 mg/24 h",
+    "10 mg/24 h (pauta FT)"
+   ],
+   [
+    "Zofenopril (IAM; 6 semanas)",
+    "7,5 mg/12 h días 1–2; 15 mg/12 h días 3–4",
+    "30 mg/12 h desde día 5",
+    "60 mg/día (pauta FT)"
+   ],
+   [
+    "Perindopril (terbutilamina; coronariopatía estable)",
+    "4 mg/24 h",
+    "8 mg/24 h",
+    "8 mg/24 h"
+   ],
+   [
+    "Perindopril (arginina; coronariopatía estable)",
+    "5 mg/24 h",
+    "10 mg/24 h",
+    "10 mg/24 h"
+   ]
+  ],
+  "ARA-II": [
+   [
+    "Valsartán (IC o disfunción VI)",
+    "20 mg/12 h",
+    "160 mg/12 h",
+    "320 mg/día en 2 tomas"
+   ]
+  ]
+ },
+ "nefro": {
+  "IECA": [
+   [
+    "Ramipril (DM con microalbuminuria)",
+    "1,25 mg/24 h",
+    "5 mg/24 h",
+    "5 mg/24 h (pauta FT)"
+   ],
+   [
+    "Ramipril (nefropatía diabética manifiesta + ≥1 FRCV)",
+    "2,5 mg/24 h",
+    "10 mg/24 h",
+    "10 mg/24 h (pauta FT)"
+   ],
+   [
+    "Ramipril (no diabética; proteinuria ≥3 g/día)",
+    "1,25 mg/24 h",
+    "5 mg/24 h",
+    "5 mg/24 h (pauta FT)"
+   ],
+   [
+    "Captopril (DM1 macroproteinúrica)",
+    "Individualizar según función renal y PA",
+    "75–100 mg/día repartidos",
+    "100 mg/día (límite del rango recomendado)"
+   ],
+   [
+    "Lisinopril (HTA + DM2 + nefropatía incipiente)",
+    "10 mg/24 h",
+    "10–20 mg/24 h",
+    "20 mg/24 h (pauta FT)"
+   ]
+  ],
+  "ARA-II": [
+   [
+    "Losartán (HTA + DM2 + proteinuria ≥0,5 g/día)",
+    "50 mg/24 h",
+    "100 mg/24 h",
+    "100 mg/24 h"
+   ],
+   [
+    "Irbesartán (HTA + DM2 + nefropatía)",
+    "150 mg/24 h",
+    "300 mg/24 h",
+    "300 mg/24 h"
+   ]
+  ]
+ }
 };
 const BB={
  ic:[['Bisoprolol','1,25 mg/24 h','10 mg/24 h','Titular progresivamente'],['Carvedilol','3,125 mg/12 h','25 mg/12 h*','*Puede variar por peso'],['Metoprolol succinato LP','12,5–25 mg/24 h','200 mg/24 h','Formulación LP específica; verificar indicación local'],['Nebivolol','1,25 mg/24 h','10 mg/24 h','Selección según perfil clínico']],
@@ -139,7 +449,16 @@ function renderSimpleTable(id,byGroup,{headings=true}={}){
  if(!tbody.rows.length){const tr=tbody.insertRow();const td=tr.insertCell();td.textContent='Sin pauta comparable para esta indicación.';td.colSpan=4;}
 }
 function renderIndTables(){
- renderSimpleTable('raasTable',RAAS[$('raasInd').value]);
+ const raasInd=$('raasInd').value;
+ const raasNotes={
+  hta:['Dosis habitual','Ajustar según control de la presión arterial y tolerancia; no es necesario alcanzar la dosis máxima si se consigue el objetivo.'],
+  ic:['Dosis objetivo','Titular hacia la dosis objetivo de ESC cuando exista; para otros fármacos se recoge la pauta de ficha técnica (FT), sin asumir igual evidencia pronóstica.'],
+  post:['Dosis objetivo','Distinguir infarto agudo, disfunción ventricular posinfarto y coronariopatía estable; no son indicaciones intercambiables. Titular según tolerancia. La indicación es especialmente relevante si hay insuficiencia cardiaca, FEVI ≤40 %, diabetes, HTA o ERC.'],
+  nefro:['Dosis a alcanzar','Se muestran indicaciones renales expresas en las fichas consultadas. KDIGO recomienda IECA/ARA-II en ERC albuminúrica según contexto, aunque otros principios activos no tengan indicación renal expresa. Utilizar la mayor dosis autorizada que se tolere. Controlar PA, creatinina y potasio a las 2–4 semanas del inicio o aumento de dosis, según FG y potasio.']
+ };
+ $('raasGoalHeader').textContent=raasNotes[raasInd][0];
+ $('raasDoseNote').textContent=raasNotes[raasInd][1]+' FT = ficha técnica CIMA. Si no consta un máximo explícito, se identifica el límite de la pauta recomendada o la dosis máxima estudiada. Las dosis requieren adaptación individual; comprobar presentación y comercialización.';
+ renderSimpleTable('raasTable',RAAS[raasInd]);
  renderSimpleTable('bbTable',{'':BB[$('bbInd').value]},{headings:false});
  const selected=$('caInd').value;
  renderSimpleTable('caTable',{
@@ -200,10 +519,10 @@ function renderCards(){let root=$('lipidCards');root.replaceChildren();let found
 }
 function openHash(){let id=decodeURIComponent(location.hash.slice(1));if(!id)return;let el=$(id);if(el&&el.matches('details.drug-group'))el.open=true;}
 function init(){
- selFill('opFrom',OPIOIDS);selFill('opTo',OPIOIDS);selFill('bzFrom',BENZOS);selFill('bzTo',BENZOS);selFill('gcDrug',GLUCO);selFill('gcTo',GLUCO);
+ selFill('opFrom',OP_CONVERSIONS);selFill('opTo',OP_CONVERSIONS);selFill('bzFrom',BENZOS);selFill('bzTo',BENZOS);selFill('gcDrug',GLUCO);selFill('gcTo',GLUCO);
  $('opFrom').value='morfina_po';$('opTo').value='morfina_iv';$('bzFrom').value='lorazepam';$('bzTo').value='diazepam';$('gcDrug').value='prednisona';$('gcTo').value='metilprednisolona';
  setupTables();
- document.querySelectorAll('[data-swap-from]').forEach(btn=>btn.addEventListener('click',()=>{const a=$(btn.dataset.swapFrom),b=$(btn.dataset.swapTo);const before=a.value,after=b.value;a.value=after;b.value=before;if(a.id==='opFrom'){const u1=get(OPIOIDS,before)?.u,u2=get(OPIOIDS,after)?.u;if(u1!==u2){$('opDose').value='';$('opPatch').value='25';$('tdCustom').value='';}renderOp();}else if(a.id==='bzFrom')renderBz();else renderSteroid();}));
+ document.querySelectorAll('[data-swap-from]').forEach(btn=>btn.addEventListener('click',()=>{const a=$(btn.dataset.swapFrom),b=$(btn.dataset.swapTo);const before=a.value,after=b.value;a.value=after;b.value=before;if(a.id==='opFrom'){const u1=get(OP_CONVERSIONS,before)?.u,u2=get(OP_CONVERSIONS,after)?.u;if(u1!==u2){$('opDose').value='';$('opPatch').value='25';$('tdCustom').value='';}renderOp();}else if(a.id==='bzFrom')renderBz();else renderSteroid();}));
  for(const id of ['opFrom','opTo','opDose','opPatch','tdCustom'])$(id).addEventListener(['opDose','tdCustom'].includes(id)?'input':'change',renderOp);
  for(const id of ['bzFrom','bzTo','bzDose'])$(id).addEventListener(id==='bzDose'?'input':'change',renderBz);
  for(const id of ['gcDrug','gcTo','gcDose'])$(id).addEventListener(id==='gcDose'?'input':'change',renderSteroid);

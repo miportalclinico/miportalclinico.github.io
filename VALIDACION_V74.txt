@@ -1,0 +1,28 @@
+MI Portal Clínico — v74 (desarrollo previo a 1.0)
+Base: PortalClinico_v73_Consolidacion.zip. La carpeta intermedia post-v73 no estaba disponible; se reconstruyeron sus cambios acordados.
+
+CAMBIOS
+- Directorio: tipos de centro, localidad/dirección, múltiples contactos, centros opcionales y servicios compartidos del área; filtros, iconos, administración, historial e importación/exportación adaptados.
+- Inicio por correo o nombre de usuario; nombre opcional editable/eliminable en Mi cuenta. Requiere portal_usernames y Edge Function portal-login ya desplegadas por el administrador.
+- Sesión opt-in: renovación de token limitada localmente a siete días, con coordinación entre pestañas mediante Web Locks cuando está disponible; si no está disponible, sesión persistente hasta caducidad del token. No se guarda refresh token en sesión normal. Sesión normal: cierre por 15 minutos de inactividad o caducidad.
+- Herzig: título IBP profiláctico en el paciente ingresado; criterios conservados.
+- Sarcopenia y fragilidad: secciones plegadas; eliminación de atribución SEMI en texto copiable (referencias en pantalla).
+- ETV: ACCP opcional, sin confirmación adicional, revisiones visuales y nota metodológica del dímero D.
+- Favoritos desde las tarjetas de calculadoras; PESI/sPESI/Hestia separados y FIB-4 unificado.
+- Metadona seleccionable en conversión, sin resultado numérico automático; excluida de suma lineal. Conversión no lineal pendiente de validación clínica.
+
+VALIDACIÓN TÉCNICA
+68 HTML; 32 scripts externos y 48 inline comprobados con node --check; 0 errores de sintaxis; 0 enlaces locales rotos en href/src analizados.
+Pruebas aisladas Chromium, DOM local (la navegación local/red estaba bloqueada; se cargó el HTML y scripts directamente; respuestas HTTP, almacenamiento y Web Locks simulados):
+- Login correo y usuario, nombre editable, directorio preferido y contactos compartidos, filtro sociosanitario y alias no visibles, alta de contacto.
+- CSV por nombre de área y centro, contactos de área, detección de duplicados y centros desconocidos.
+- Persistencia opt-in, rotación simulada del refresh token y eliminación al cerrar sesión.
+- Envío simulado de invitación, listado, verificación token, establecimiento de contraseña, posterior login por correo y activación mediante RPC. Enlace sin token rechazado.
+- Sarcopenia: paneles plegados, masa condicional, texto copiable.
+- Metadona sin conversión numérica, conversión ordinaria conservada.
+- Favoritos separados PESI/sPESI; ETV paneles cerrados, ACCP opcional, riesgo bajo y alto.
+- Sin errores JS en las pruebas anteriores.
+
+LIMITACIONES Y PUBLICACIÓN
+No se han realizado operaciones contra la base activa ni enviado invitaciones reales. La Edge Function rechazó el usuario inexistente según prueba del administrador; falta comprobar login válido, renovación real, amr/session_id, revocación, RLS, permisos delegados, historial y entrega real de invitaciones con cuenta de prueba. El límite de siete días es una política del cliente, no una caducidad impuesta en el servidor. No certifica seguridad, validación clínica o cumplimiento legal.
+No se han importado números; CSV privado separado, jamás subirlo a GitHub. Revisar coincidencias de centro y conflictos contra datos existentes antes de confirmar. Crear CS Valdepasillas si no existe.
