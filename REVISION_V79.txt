@@ -1,0 +1,24 @@
+MI Portal Clínico – v79 de revisión
+Base: v78.
+
+Cambios:
+- Diccionario: ambos recuadros plegados de inicio, conservan el contenido.
+- Identidad: indicación local de archivo, campo y páginas discordantes cuando el PDF permite identificarlas; sin exponer los identificadores. Se mantiene el bloqueo ante conflicto o identidad no verificable.
+- Evolucionador: Analítica al alta; microbiología, última gasometría por tipo y series seleccionadas en Hospitalización. Separación entre fases, guiones y sangrías en los apartados.
+- Microbiología: comentarios de resistencia tras el nombre, sin mayúsculas completas, conservando siglas; antibiograma y serologías/autoinmunidad sangrados.
+- Selector de fases y apartados, junto a Regenerar. Actualización inmediata de preferencias y selección de series salvo si se han editado manualmente los resultados (se pide confirmar antes de sustituirlos).
+- Tabla con fecha española, selector integrado y gráfica SVG con ejes y líneas entre medidas cronológicamente ordenables; no unir muestras de orden incierto ni convertir desigualdades en puntos.
+- Gasometría sin tipo identificado: denominación neutra y uso del formateador común (barras, etiquetado y completo). Cálculos con datos de una misma petición sin mezclar fechas.
+- Perfil Resumen para evolutivo: permanece en el selector habitual.
+
+Pruebas efectuadas:
+- Sintaxis Node de los JS modificados.
+- Chromium en entorno aislado (HTML/JS/CSS locales incorporados al documento de prueba, sin red externa, CSP retirada únicamente del arnés de prueba): seis PDF de ejemplo, bloqueo de identificadores discordantes; subconjunto coherente, agrupación; seis con identificadores sintéticos solo en el arnés de prueba, deduplicación, evolución PCR, integración microbiológica y fases.
+- Cambios automáticos de formato gasométrico y selector de fases; gráfico PCR con tres puntos y dos segmentos; comprobación visual escritorio.
+- Datos sintéticos: mismo día sin hora, nuevos parámetros, archivo sin fecha; gasometría sin tipo con los tres estilos y anion gap, corrección de albúmina y delta-delta.
+- Diccionario plegado y desplegable, interpretación de texto y presentación escritorio/móvil.
+
+Limitaciones:
+- La navegación directa a un servidor local en Chromium fue bloqueada por la política del entorno (ERR_BLOCKED_BY_ADMINISTRATOR). No se ha certificado el comportamiento con CSP real, web publicada o red SES. No se han probado todas las combinaciones de preferencias ni todos los cálculos y herramientas manuales del editor en modo evolución. El tipo de gas se determina por documento; no se aplica un tipo manual global a muestras distintas. No se ha comprobado el envío real de sugerencias.
+- Alta es una fase inferida de los informes, no una confirmación administrativa del alta. Revisar selección antes de copiar.
+- Se preservan las limitaciones y pendientes de revisiones anteriores (SSH, calculadoras, importación privada de Badajoz). No se modifica Supabase. Los PDF clínicos de prueba no se incluyen en el ZIP.

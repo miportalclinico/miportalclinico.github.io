@@ -1,0 +1,21 @@
+MI PORTAL CLÍNICO — v75, REVISIÓN DE DESARROLLO (01/12/2026)
+Origen: PortalClinico_v74_Actualizacion.zip. No es una versión estable ni una validación clínica institucional.
+
+CAMBIOS INCLUIDOS
+- Catálogo de 59 a 82 fichas: 23 fichas adicionales. Los 38 medicamentos seleccionados de la SEMI están presentes, mediante ampliación o complemento de las fichas anteriores. No se han añadido atracurio, nitroprusiato ni vernakalant; atenolol pendiente de decisión expresa. Se incorporan también los complementos de atropina y bicarbonato.
+- Estructura común del vademécum, con apartados de conservación, compatibilidades y revisión de fuentes cuando hay información. Las fichas pendientes se identifican como tales; sus filas de dosis no tienen copia directa. No se han creado algoritmos clínicos.
+- Bicarbonato: núcleo matemático compartido por vademécum, Miscelánea y Editor de analíticas (factor 0,5). Objetivo editable. Cantidad y tiempo independientes, cálculo de volumen, ritmo y carga de sodio, avisos de dosis inicial y velocidad de 1 M. Hiperpotasemia sin parada: propuesta de 250 mL de 1/6 M en 30–60 min señalada como pendiente de validación local, no pauta automática. Referencias de SEMI, manual 12 de Octubre, CIMA, ERC y EMCrit. 
+- Albúmina: cálculo por indicación; valproato: dos preparaciones de 1,6 mg/mL y control de dosis acumulada; alteplasa: ampliación matemática a IAM y TEP. Conversión matemática manual de perfusiones en fichas seleccionadas, no pautas automáticas validadas.
+- Portada: Mi cuenta en los accesos secundarios. Documentos: título clicable e iconos de ver, imprimir (abre PDF) y descargar. Analizador: opción explícita para actualizar el mismo tratamiento conservando ediciones de coincidencias exactas y únicas, sin reutilizarlas al reconocer un tratamiento nuevo. Corrección de «una nebulización». En Shorter is Better, resaltado de seis comparaciones con inferioridad descrita, sin inferir no inferioridad a partir de «comparable».
+- Actualización de registro/buscador y versión de caché PWA. No se adjuntan las fotografías del manual ni los archivos privados del directorio aportados en el chat.
+
+PRUEBAS REALIZADAS
+- Sintaxis de los JS modificados mediante Node.
+- Pruebas aritméticas del módulo de bicarbonato: entradas inválidas, déficit, fracción, velocidad, límite de 1 M y dosis directa.
+- Chromium aislado con HTML y scripts locales inyectados: apertura de las 82 fichas; ejemplo 70 kg, HCO3 14 a 22 = 280 mEq en las tres herramientas, mitad en 24 h de 1/6 M = 840 mL a 35 mL/h; albúmina 6 L = 48 g/240 mL y aviso con 4 L; valproato 70 kg a 1 mg/kg/h = 43,75 mL/h; alteplasa TEP de 60 kg = 90 mg. Carga de portada, documentos y analizador sin errores JS en esa prueba. La inyección aislada precisó retirar CSP solo en el banco de pruebas, NO en los archivos entregados, y simular almacenamiento local. No equivale a una navegación real ni prueba integral de privacidad o seguridad.
+
+PENDIENTES Y LIMITACIONES
+- Cotejo clínico completo de las 82 fichas y confirmación de presentaciones hospitalarias, pautas alternativas, compatibilidades, estabilidad y límites por Farmacia. Los datos de los manuales no son un aval institucional. Las nuevas calculadoras se han probado aritméticamente con ejemplos, no con todos los casos límite. La propuesta de bicarbonato 1/6 M en hiperpotasemia debe validarse antes de uso clínico.
+- No se han completado todos los calculadores específicos acordados de anticoagulantes, reversores, calcio o zoledronato, ni todas las mejoras de las fichas de perfusión. No se ha completado el editor de analíticas evolutivo múltiple, el intérprete de siglas ni las restantes mejoras de administración del directorio. El organizador de servicio se trabaja por separado y no se integra en este ZIP. No se importa el directorio privado de Badajoz.
+- El entorno bloquea navegación a direcciones locales; falta prueba real de despliegue, PWA, acceso, invitaciones, permisos y sesión en Supabase, comportamiento móvil, descarga/impresión y regresión completa del analizador. No se ejecutan migraciones ni cambios remotos.
+- Revisar antes de publicar como 1.0 y mantener copia de seguridad de v74.

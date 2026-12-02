@@ -1,0 +1,18 @@
+MI Portal Clínico – v80 de revisión (candidata a v1.0)
+Base: PortalClinico_v79_Revision.zip.
+
+Cambios:
+- Editor de analíticas: fila independiente para Favoritos y pestañas Analizador/Evolucionador, sin el margen negativo que causaba la superposición.
+- Evolucionador: series con flechas automáticamente limitadas a PCR, PCT y NT-proBNP. Se elimina el selector de flechas; se conserva el catálogo completo de parámetros de tabla y gráfica.
+- Diccionario: dos botones secundarios compactos después del buscador/filtros, con iconos verdes. Formularios ocultos inicialmente, uno abierto a la vez, cierre explícito y conservación de texto y resultados. Se mantiene la propuesta desde una sigla no reconocida, con el campo precargado y verificación existente.
+- Se actualiza la versión de los scripts modificados y la caché de recursos estáticos, sin ampliar la lista de recursos cacheados.
+
+Pruebas:
+- Node --check de los tres JS modificados.
+- Chromium aislado con HTML/CSS/JS locales y red bloqueada; CSP retirada únicamente del arnés de prueba. Diccionario: ambos paneles ocultos, listado presente, interpretación, propuesta desde una sigla desconocida, cierre y recuperación de texto/resultado, ancho móvil 375 px sin desbordamiento.
+- Geometría de favoritos y pestañas a 1280 y 375 px con el mismo marcado del botón de favoritos insertado en el arnés; navegación entre modos.
+- Tres analíticas sintéticas con identidad ficticia inyectada exclusivamente en el arnés: flechas PCR, PCT y NT-proBNP; ninguna flecha en otros parámetros; gráfica de creatinina con tres puntos. No se modifican las reglas de identidad ni el lector PDF del ZIP.
+
+Limitaciones:
+- No se ha comprobado el despliegue real, CSP en producción, red SES, persistencia real de favoritos ni envío de propuestas/Turnstile en línea. No se repite la batería completa de PDF y cálculos de v79. Se mantienen sus limitaciones y pendientes anteriores.
+- No se modifica Supabase ni se incluyen los informes clínicos de prueba.

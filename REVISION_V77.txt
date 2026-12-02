@@ -1,0 +1,31 @@
+MI PORTAL CLÍNICO · v77 · candidata de revisión
+Base: PortalClinico_v76_Revision.zip. No es una certificación clínica ni de seguridad.
+
+CAMBIOS DE LA LISTA ACORDADA
+1. Opioides: metadona retirada de ambos selectores; tabla desplegable bajo fentanilo IV. Verificada p. 64 del I Manual de Cuidados Paliativos de Extremadura: <90 mg 4:1; 90–300 mg 8:1; >300 mg 12:1. URL anterior redirige a la tabla; no conversión automática.
+2. Antiagregantes: recuadro verde, viñetas y separación por indicación. AAS incluye ictus isquémico agudo, prevención secundaria y precaución tras fibrinólisis. Fuentes en la ficha. Revisión clínica integral pendiente.
+3. SSH: 125 mg de furosemida añadidos, copia simplificada y precauciones en desplegable. La perfusión separada respeta el máximo de 4 mg/min (250 mg: 65 min; 500 mg: 125 min); en insuficiencia renal grave requiere ajuste según FT. No se automatiza la mezcla conjunta de 250 ml sin disponer de su formulación exacta validada por Farmacia. Se deja señalado en desplegable.
+4. Tratamientos: sombra de arrastre y destino destacado.
+5. Tratamientos: selección de horarios sin abrir automáticamente el ajuste de cantidad; dimensiones constantes en controles.
+6. Tratamientos: tres bloques de revisión farmacoterapéutica, advertencia breve de base experimental, enlaces CIMA/BOT PLUS/Liverpool, duplicidades, optimización. Se conservan las funciones IBP y combinaciones que ya existían, sin nuevos algoritmos. Carga anticolinérgica y STOPP/START no desarrollados.
+7. Evolucionador: pestaña independiente, paneles de entrada/salida/revisión homólogos al analizador, carga múltiple, recuadro de texto, selección de flechas; sin casilla rutinaria de confirmación ni edición rutinaria de fechas/hora. Preferencias compartidas; no equivalencia completa de cálculos manuales del editor individual.
+8. Analíticas: detección de fecha de realización, edad, sexo y servicio; identificadores discordantes bloquean agrupación. La hora de firma no se interpreta como extracción. No se inventan fechas ni identidades. En texto se conserva la protección frente a identificadores; admite líneas demográficas no identificativas.
+9. Evolucionador: fases por servicio solicitante, controles de otros servicios dentro del ingreso, parámetros adicionales en su perfil, último control completo (no se afirma alta real), duplicados, gasometrías de tipo no confirmado separadas. Mejoras en PCR respiratoria positiva y antibiogramas S/I/R. No se calculan índices con valores de muestras diferentes.
+10. Diccionario: formulario e intérprete con controles alineados; casilla de conservar siglas con ancho automático.
+11. Documentos: grupos desplegables, consentimientos primero, apertura automática cuando se filtra/busca.
+12. Portada: Herramientas IA ocupa la fila completa.
+13. Calculadoras: revisión estática de paletas y estilos comunes; FIB-4 verde en nutrición y ocre en digestivo; Duke verde en infecciosas; controles comunes conservan color de sección y ajustes de desbordamiento. Fórmulas no modificadas.
+
+PRUEBAS REALIZADAS
+- Node: 30 JS de raíz y scripts inline de 68 HTML sin errores de sintaxis; todas las rutas locales href/src de HTML resuelven a archivos presentes.
+- Extracción local de texto de 6 PDF de prueba: fechas, sexo, edad y servicio detectados; dos informes con identificadores discordantes detectados. No se incorporan estos PDF ni datos de prueba al ZIP.
+- Pruebas sintéticas del motor analítico: sexo en texto sin otros identificadores; PCR múltiple con solo Parainfluenza 1; antibiograma con aislamiento numerado y columnas S/R.
+- Pruebas de DOM aislado en Chromium (contenido y dependencias locales inyectados para prueba; no equivalen a navegación real): portada, pestañas Analizador/Evolucionador, ausencia de metadona en origen, tabla, tratamiento de pitavastatina, grupos de documentos y carga inicial de vademécum. No se probó PDF.js completo ni todas las interacciones o diseños.
+- Archivos de acceso, invitación y expedientes comparados byte a byte; sin cambios. No se ha tocado Supabase.
+
+LIMITACIONES Y PENDIENTES
+- Chromium bloquea navegación file:// (ERR_BLOCKED_BY_ADMINISTRATOR). Pruebas de interfaz aisladas no sustituyen el ensayo de la web real, CSS en móvil, PWA, red SES, autenticación, permisos ni auditoría de privacidad.
+- Evolucionador: comprobar carga PDF.js completa y presentación de todos los parámetros reales; falta paridad completa de herramientas manuales. Los ejemplos con identificadores discordantes deben bloquearse, no forzar su agrupación.
+- SSH conjunto de 250 ml: falta el protocolo exacto validado. No se ofrece pauta copiable inventada. No se rebasa deliberadamente la velocidad máxima de ficha técnica de furosemida.
+- Contactos privados de Badajoz: siguen pendientes de importación separada en Supabase. Invitaciones masivas aplazadas. No se incluye información privada de directorio o analíticas.
+- Mantener la v76/v75 como respaldo; probar la v77 extraída completamente antes de publicar. No afirmar validación clínica global ni privacidad comprobada de producción.

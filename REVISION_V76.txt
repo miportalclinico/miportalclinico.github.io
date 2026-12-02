@@ -1,0 +1,23 @@
+MI PORTAL CLÍNICO — v76 / candidata de revisión (02-12-2026)
+Base: PortalClinico_v75_Revision(1).zip. No es una certificación ni una validación clínica.
+
+CAMBIOS
+- Tratamientos: tres formatos JARA, asociaciones y concentraciones, reconocimiento de agudos, sugerencias de analgesia a demanda con confirmación, horarios orientativos, inhaladores y unidades, instrucciones opcionales, enjuague con corticoides, frase de suspensión opcional. Se conservan las pautas originales salvo la sugerencia explícita de analgesia revisable. No se extrapolan concentraciones desconocidas.
+- Analíticas: formato breve independiente, microbiología (antibiogramas agrupados y verticales; presentación completa/resumida), autoanticuerpos explícitamente positivos, gap osmolar urinario y estimación de amonio cuando los datos permiten cálculo, mejora de formatos verticales y metadatos de PDF.
+- Evolucionador: carga múltiple local PDF/TXT, revisión de identidad, fechas, fases, tendencias y gráficas, separación de gasometría, informe editable. Heurística de completitud orientativa y asignación de fase modificable. No hay equivalencia completa con los cálculos manuales del editor individual.
+- Diccionario: volver arriba e interpretación local de siglas con selección de significado, una elección por sigla (no por aparición).
+- Documentos: 5 materiales SES adicionales, organizados por código Ictus/Infarto; identificar los materiales anteriores y consultar el protocolo vigente; comprobar autorización de publicación antes del despliegue. Manual de Neurología Crítica no redistribuido.
+- Albúmina: opción de cálculo 10 g/1,5 L junto a 8 g/L, PBE y expansión si indicada, frascos equivalentes y referencia de duración. Alteplasa: salida de ictus ampliada y confirmación de revisión antes de copiar.
+- No se cambia Supabase, autenticación ni políticas de permisos. No se incluyen los contactos privados de Badajoz ni se ha importado nada en producción. Invitaciones múltiples, deprescripción y herramientas nuevas pospuestas.
+
+PRUEBAS REALIZADAS
+- Sintaxis Node de los JS modificados.
+- Prueba del motor de tratamientos con ejemplo mixto de 24 entradas, 23 identificaciones completas y 2 agudos; las 24 aparecen en la salida. Conversión Atrovent/Ventolin 2 pulsaciones, Trelegy 92/55/22 y Combiprasal 2 ampollas.
+- Prueba de motor analítico sintético: resumen Hb/VCM/HCM, leucocitos/neutrófilos/plaquetas, creatinina, Na, PCR; anti-MDA5 positivo frente a SSA negativo; ejemplos de antibiograma y gap urinario (230 mOsm/kg) en pruebas parciales durante desarrollo.
+- Navegación automatizada Chromium bloqueada por el entorno (ERR_BLOCKED_BY_ADMINISTRATOR). No se ha comprobado interfaz completa, PDF múltiple real, autenticación, permisos de producción, PWA ni móvil/SES. No afirmar que estén validados.
+
+PENDIENTES PARA CIERRE
+- Revisar en navegador real ambos analizadores, preferencias, edición manual, gráficos, seguridad e identificación; comprobar todos los casos JARA y exactitud de dosis/unidades, incluidas presentaciones ambiguas. Completar reglas de PCR múltiple, CMI, resultados históricos y muestras múltiples.
+- Revisión clínica y documental de asociaciones de anticuerpos y farmacología, contraindicaciones de fibrinolíticos y antiagregación de ictus, cinética, equivalencias opioides y otros cambios farmacológicos acordados que no se han revisado de extremo a extremo. No usar datos de prueba como prescripción. No equivalencia garantizada de todas las preferencias/cálculos del evolucionador.
+- Revisar detalles de navegación, iconos/acciones de documentos, buscador privado y otras correcciones visuales; verificar privacidad real (red, almacenamiento, caché y permisos) antes de afirmarla. Importar Badajoz por canal privado autorizado, fuera del ZIP público.
+- Desplegar primero en copia de prueba, conservar v75 y no sustituir producción hasta confirmar la estabilidad.

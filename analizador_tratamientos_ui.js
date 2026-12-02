@@ -26,7 +26,7 @@ function toggleSlot(id,j){
  const counts=activeAmounts(m);
  counts[j]=counts[j]>0?0:(m.verified48==='half'?0.5:(normalUnitCount(m)||1));
  m.slotAmounts=counts;
- if(counts[j]>0)m.editSlot=j;else if(m.editSlot===j)m.editSlot=null;
+ // Seleccionar una franja no abre ni cierra el editor de cantidades.
  renderAll();$('reviewStatus').textContent=counts[j]?'Toma seleccionada: comprueba la cantidad antes de copiar.':'Toma desactivada.';
 }
 function editSlot(id,j){const m=getItem(id);if(!m||A.isAvk(m))return;
@@ -70,6 +70,8 @@ function renderIrregular(row,m){
  }
  row.append(panel);
 }
+function deviceOf(m){const n=A.normal(m.rawName);if(/nebuliz/.test(n)||m.family==='nebulizacion')return 'neb';if(/respimat/.test(n))return 'respimat';if(/envase a presion|presuriz|cartucho presurizado/.test(n))return 'pmdi';if(/capsula.*(?:inhal|polvo)|handihaler|breezhaler/.test(n))return 'capsule';if(/ellipta|turbuhaler|accuhaler|genuair|nexthaler|polvo para inhalacion/.test(n))return 'dpi';return '';}
+function inhalerInstructions(){if(!$('includeInhalerNotes').checked)return [];const notes=[];for(const m of orderedCopy()){if(m.route!=='IN')continue;const d=m.inhalerDevice??deviceOf(m);if(!d||d==='neb')continue;const withChamber=m.chamber===true;let t='';if(d==='pmdi')t=withChamber?'Acople el inhalador a una cámara compatible. Si el prospecto indica agitar, agítelo antes de cada pulsación. Administre una sola pulsación cada vez e inhale lentamente según la cámara. Repita para cada pulsación prescrita.':'Retire la tapa. Si el prospecto indica agitar, agítelo. Expulse el aire lejos de la boquilla. Inspire lenta y profundamente al mismo tiempo que pulsa; mantenga el aire unos 10 segundos si puede.';else if(d==='respimat')t=withChamber?'Use únicamente una cámara compatible confirmada por su profesional. Prepare la dosis según el prospecto del Respimat y administre una pulsación cada vez según las instrucciones de la cámara.':'Con la tapa cerrada, gire la base hasta el clic, abra la tapa y pulse mientras inspira lenta y profundamente. Retenga el aire unos 10 segundos si puede.';else if(d==='capsule')t='Introduzca una cápsula en el dispositivo y perfórela según su prospecto. No trague la cápsula. Expulse el aire lejos de la boquilla, inhale según el dispositivo y compruebe que la cápsula se ha vaciado.';else if(d==='dpi')t='Prepare una dosis según el prospecto del dispositivo. Expulse el aire lejos del inhalador, inspire de forma profunda y enérgica por la boquilla y mantenga el aire unos segundos. No sople dentro del dispositivo.';if(t)notes.push(A.displayName(m)+': '+t);}return notes;}
 function renderReview(){
  const dest=$('medList');dest.replaceChildren();const meds=orderedReview();
  $('medCount').replaceChildren(el('span','',meds.length+' medicamentos'),el('span','',meds.filter(x=>!x.excluded).length+' para copiar'),el('span','',meds.filter(x=>!A.isAvk(x)&&x.interval==='48'&&!x.verified48).length+' pautas de 48 h pendientes'));
@@ -80,7 +82,7 @@ function renderReview(){
   const grip=button('☰',()=>{},'reviewGrip','Arrastrar '+A.displayName(m));grip.setAttribute('aria-label','Arrastrar '+A.displayName(m));grip.addEventListener('pointerdown',e=>dragStart(e,m.id,grip));
   const omit=button(m.excluded?'↶':'×',()=>{m.excluded=!m.excluded;renderAll();},'omit'+(m.excluded?' inactive':''),m.excluded?'Incluir en copia':'Excluir solo del texto copiado');
   const ident=el('div','medIdentity');const explicitDose=!m.strength&&!A.isAvk(m)&&!A.isInhaler(m)&&/^\d+(?:[.,]\d+)?\s*(?:mg|µg|mcg|g|UI)\b/i.test(m.dose||'')?m.dose:'';const displayStrength=m.strength||explicitDose;ident.append(el('strong','',A.displayName(m)+(displayStrength?' '+displayStrength:'')));
-  let freq=A.getFrequency(m)||'Pauta no identificada';
+  if(m.acute)ident.append(el('small','smallReview','Agudo · revisar si es tratamiento habitual.'));if(m.prnSuggested){ident.append(button('Confirmar pauta fija / si dolor',()=>{if(m.interval==='other'){m.interval=m.originalInterval;m.otherInterval='';}else{m.otherInterval='cada '+m.originalInterval+' h si precisa por dolor';m.interval='other';}m.slotAmounts=A.suggestedSchedule(m)||[0,0,0,0,0];renderAll();},'miniLinkButton'));}let freq=A.getFrequency(m)||'Pauta no identificada';
   if(m.verified48==='half')freq='0.5 comprimido cada 24 h · confirmado';
   if(m.verified48==='alternate')freq='cada 48 h · confirmado';
   ident.append(el('div','detail',freq+(!A.isAvk(m)&&m.dose&&A.normal(m.dose)!==A.normal(displayStrength)?' · Dosis: '+m.dose:'')));
@@ -105,11 +107,11 @@ function renderReview(){
    }row.append(slots);
    if(!A.isAvk(m)){
     const any=amounts.some(x=>x>0);
-    if(any||m.editSlot!==null){
+    if(true){
      const tools=el('div','amountTools');
      tools.append(button(m.editSlot!==null?'Cerrar ajuste de cantidades':'± Ajustar cantidades',()=>{
       m.editSlot=m.editSlot!==null?null:Math.max(0,amounts.findIndex(x=>x>0));renderReview();
-     },'quiet miniAction'));row.append(tools);
+     },'quiet miniAction'));tools.firstChild.disabled=!any&&m.editSlot==null;row.append(tools);
     }
     if(m.editSlot!=null){const j=m.editSlot,amount=amounts[j];const editor=el('div','amountEditor');
      const select=el('select');select.setAttribute('aria-label','Franja a ajustar');
@@ -132,7 +134,7 @@ function renderReview(){
     p.append(confirm);
    }row.append(p);
   }
-  if(!A.isAvk(m))renderIrregular(row,m);dest.append(row);
+  if(m.route==='IN'&&deviceOf(m)!=='neb'){const dev=el('div','amountTools');const select=el('select');select.setAttribute('aria-label','Tipo de inhalador');for(const [v,label] of [['','Confirmar dispositivo'],['pmdi','Presurizado'],['dpi','Polvo seco multidosis'],['capsule','Polvo seco (cápsulas)'],['respimat','Respimat'],['neb','Nebulizador']]){const opt=el('option','',label);opt.value=v;select.append(opt);}select.value=m.inhalerDevice??deviceOf(m);select.onchange=()=>{m.inhalerDevice=select.value;m.chamber=false;renderAll()};dev.append(select);if(['pmdi','respimat'].includes(select.value)){const label=el('label','checkline'),ck=el('input');ck.type='checkbox';ck.checked=!!m.chamber;ck.onchange=()=>{m.chamber=ck.checked;renderOrder()};label.append(ck,document.createTextNode(' Con cámara compatible'));dev.append(label);}row.append(dev);}if(!A.isAvk(m))renderIrregular(row,m);dest.append(row);
  }
 }
 function supplementalLines(){
@@ -166,11 +168,11 @@ function exportFinal(){
   if(d.taper)plans.push(ppiTaper(m));
   if(d.reflux)rescues.push(ppiReflux(m));
  }
- const foodNotes=foodInstructionLines();
- return [pharmacology,extra.length?'SUPLEMENTOS NUTRICIONALES\n'+extra.join('\n'):'',
+ const foodNotes=foodInstructionLines().filter(t=>!/^Levotiroxina|^Eutirox/i.test(t));const inhaledNotes=$('copyMode').value==='patient'?orderedCopy().filter(m=>m.route==='IN'&&/budesonida|beclometasona|fluticasona|mometasona|ciclesonida/.test(A.normal(m.components.join(' ')))).map(m=>A.displayName(m)+': después de cada administración, enjuagar la boca con agua, hacer gárgaras y escupir el agua.'):[];
+ const technique=inhalerInstructions();return [pharmacology, ...inhaledNotes,technique.length?'TÉCNICA INHALATORIA\n'+technique.join('\n'):'',extra.length?'SUPLEMENTOS NUTRICIONALES\n'+extra.join('\n'):'',
   foodNotes.length?'INDICACIONES DE ADMINISTRACIÓN CON ALIMENTOS\n'+foodNotes.join('\n'):'',
   plans.length?'PAUTA DE RETIRADA DE IBP\n'+plans.join('\n\n'):'',
-  rescues.length?'ALTERNATIVAS PARA EL REFLUJO\n'+rescues.join('\n\n'):''].filter(Boolean).join('\n\n');
+  rescues.length?'ALTERNATIVAS PARA EL REFLUJO\n'+rescues.join('\n\n'):'', $('suspendOthers').getAttribute('aria-pressed')==='true'?'Resto de su medicación suspendida.':''].filter(Boolean).join('\n\n');
 }
 function ppiTaper(m){
  const base=A.displayName(m);const strength=(m.strength||'').trim();
@@ -189,9 +191,9 @@ function renderOrder(force=false){
 }
 function move(id,delta){const list=orderedReview(),i=list.findIndex(x=>x.id===id),j=i+delta;if(j<0||j>=list.length)return;if(isPrn(list[i])!==isPrn(list[j])){$('reviewStatus').textContent='La medicación a demanda permanece al final.';return;}
  const a=order.indexOf(list[i].id),b=order.indexOf(list[j].id);if(a<0||b<0)return;[order[a],order[b]]=[order[b],order[a]];renderAll();}
-function dragStart(ev,id,handle){if(ev.pointerType==='mouse'&&ev.button!==0)return;ev.preventDefault();handle.setPointerCapture(ev.pointerId);handle.classList.add('dragging');let targetId=null;
- const onMove=e=>{const node=document.elementFromPoint(e.clientX,e.clientY)?.closest('.medRow');document.querySelectorAll('.drag-target').forEach(x=>x.classList.remove('drag-target'));targetId=node?.dataset.id||null;if(node&&targetId!==id)node.classList.add('drag-target');};
- const finish=()=>{handle.removeEventListener('pointermove',onMove);handle.removeEventListener('pointerup',finish);handle.removeEventListener('pointercancel',finish);document.querySelectorAll('.drag-target').forEach(x=>x.classList.remove('drag-target'));handle.classList.remove('dragging');if(!targetId||targetId===id)return;const first=getItem(id),second=getItem(targetId);if(!first||!second)return;if(isPrn(first)!==isPrn(second)){$('reviewStatus').textContent='La medicación a demanda permanece en su bloque.';return;}
+function dragStart(ev,id,handle){if(ev.pointerType==='mouse'&&ev.button!==0)return;ev.preventDefault();handle.setPointerCapture(ev.pointerId);handle.classList.add('dragging');let targetId=null;const ghost=handle.closest('.medRow').cloneNode(true);ghost.classList.add('dragGhost');ghost.setAttribute('aria-hidden','true');ghost.style.width=Math.min(handle.closest('.medRow').offsetWidth,420)+'px';document.body.append(ghost);const moveGhost=e=>{ghost.style.left=(e.clientX+12)+'px';ghost.style.top=(e.clientY+12)+'px';};moveGhost(ev);
+ const onMove=e=>{moveGhost(e);if(e.clientY<65)window.scrollBy(0,-12);else if(e.clientY>innerHeight-65)window.scrollBy(0,12);const node=document.elementFromPoint(e.clientX,e.clientY)?.closest('.medRow');document.querySelectorAll('.drag-target').forEach(x=>x.classList.remove('drag-target'));targetId=node?.dataset.id||null;if(node&&targetId!==id)node.classList.add('drag-target');};
+ const finish=e=>{ghost.remove();if(e?.type==='pointercancel')targetId=null;handle.removeEventListener('pointermove',onMove);handle.removeEventListener('pointerup',finish);handle.removeEventListener('pointercancel',finish);document.querySelectorAll('.drag-target').forEach(x=>x.classList.remove('drag-target'));handle.classList.remove('dragging');if(!targetId||targetId===id)return;const first=getItem(id),second=getItem(targetId);if(!first||!second)return;if(isPrn(first)!==isPrn(second)){$('reviewStatus').textContent='La medicación a demanda permanece en su bloque.';return;}
  const a=order.indexOf(id),b=order.indexOf(targetId);if(a<0||b<0)return;order.splice(a,1);order.splice(b,0,id);renderAll();};
  handle.addEventListener('pointermove',onMove);handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',finish);
 }
@@ -205,7 +207,7 @@ function renderOptimization(){
  const root=$('optimizationReview');root.replaceChildren();if(!items.length)return;
  const drugs=medicines(),found=new Set(drugs.map(x=>x.drugKey)),ibps=drugs.filter(x=>x.family==='ibp');
  const ppiActionNodes=[];
- root.append(el('h3','optimizationTitle','Adecuación de la prescripción'));
+ root.classList.add('reviewBlock');root.append(el('h3','optimizationTitle','⚙ Optimización terapéutica'));
  for(const med of ibps){
   const state=ppiDecisions.get(med.id)||{status:'unknown',verified:false,taper:false,reflux:false};ppiDecisions.set(med.id,state);
   const pane=el('details','clinicalTool');pane.append(el('summary','','Revisar indicación de '+A.displayName(med)));
@@ -237,7 +239,7 @@ function renderOptimization(){
   };
   ppiActionNodes.push({node:optim,sync});
  }
- root.append(el('h3','optimizationTitle','Optimización terapéutica'));
+
  for(const action of ppiActionNodes){root.append(action.node);action.sync();}
  if(!ibps.length)root.append(el('p','hint','No hay IBP identificados para revisión específica.'));
  const combination=[];
@@ -250,7 +252,7 @@ function renderOptimization(){
  if(drugs.some(d=>d.family==='ieca'))options.push('IECA: existen otros IECA; la elección y dosis dependen de la indicación, función renal y tolerancia.');
  if(drugs.some(d=>d.family==='ara2'))options.push('ARA-II: existen otros ARA-II; no hay una equivalencia universal en miligramos.');
  if(options.length){const pane=el('details','clinicalTool');pane.append(el('summary','','Consultar alternativas de la misma familia'));for(const msg of options)pane.append(el('p','',msg));pane.append(el('p','hint','Listado orientativo, sin cambios automáticos ni equivalencias posológicas calculadas.'));root.append(pane);}
- if(!ibps.length&&!combination.length&&!options.length)root.append(el('p','hint','No se han activado módulos de optimización para los medicamentos identificados. Esto no descarta oportunidades de mejora.'));
+ root.append(el('p','hint','Carga anticolinérgica · Próximamente'),el('p','hint','STOPP/START · Próximamente'));
 }
 // Actualizar los avisos por fraccionamiento sin reiniciar formularios clínicos del IBP.
 function renderFractionWarnings(){
@@ -275,17 +277,8 @@ function renderDocumental(dest){
  const engine=window.DocumentalInteractionEngine;
  if(!engine){addAlert(dest,'Base documental no disponible','No se puede ejecutar la comprobación.');return;}
  const result=engine.analyze(items);
- const intro=el('div','docNotice');intro.append(el('strong','','BASE v0.5 · SOLO PRUEBAS'),el('p','','342 reglas documentales pendientes de validación clínica. Las coincidencias no son alertas asistenciales y pueden contener errores de clasificación, contexto o cobertura. No tomar decisiones terapéuticas a partir de este prototipo.'));
- dest.append(intro);
- const totals=el('div','docStats');totals.append(el('strong','',`${result.matched.length} ${result.matched.length===1?'coincidencia documental':'coincidencias documentales'}`),el('span','',`${result.recognized}/${result.total} medicamentos identificados en la base · ${result.baseRules} reglas disponibles`));dest.append(totals);
- if(result.combosIdentified.length){const comboPane=el('details','clinicalTool docExpand');comboPane.append(el('summary','','Combinaciones reconocidas ('+result.combosIdentified.length+')'));
-  for(const c of result.combosIdentified)comboPane.append(el('p','docComponents',c.combo+': '+c.components.join(' + ')));dest.append(comboPane);
- }
- if(result.unknown.length){const pane=el('details','clinicalTool docExpand');pane.append(el('summary','','Medicamentos fuera de cobertura ('+result.unknown.length+')'));
-   pane.append(el('p','caution','Su ausencia del diccionario no significa que carezcan de interacciones.'));
-   for(const m of result.unknown)pane.append(el('p','',m.rawName||m.name));dest.append(pane);
- }
- if(!result.matched.length){dest.append(el('p','hint','No se han identificado coincidencias en esta base parcial. Esto NO descarta interacciones farmacológicas.'));}
+ dest.append(el('p','hint','Función en pruebas. La ausencia de coincidencias no descarta interacciones.'));
+ if(!result.matched.length){dest.append(el('p','hint','No se han detectado coincidencias.'));}
  const groups=[
   {id:'contraindicacion',icon:'⛔',cls:'contra'},
   {id:'interaccion_clinicamente_relevante',icon:'⚠',cls:'relevant'},
@@ -297,50 +290,47 @@ function renderDocumental(dest){
   for(const hit of found){const r=hit.rule;
    const node=el('details','docInteraction doc-'+g.cls);
    const summary=el('summary');const title=el('span','docLabel',hit.medications.map(m=>m.brand||m.name||m.rawName).join(' + '));summary.append(title);
-   summary.append(el('span','docStatus','Documental · '+(hit.decision==='conditional'?'condiciones por verificar':'pendiente de validación')));node.append(summary);
+   summary.append(el('span','docStatus',hit.decision==='conditional'?'Comprobar condiciones':'Consultar'));node.append(summary);
    const inner=el('div','docBody');
    const field=(label,value)=>{if(!value)return;const p=el('p');p.append(el('strong','',label+': '),document.createTextNode(value));inner.append(p);};
    field('Principios implicados',r.principios_activos.join(' + '));field('Consecuencia descrita',r.consecuencia);
    field('Mecanismo',r.mecanismo);field('Actuación descrita en la fuente',r.actuacion_orientativa);
-   field('Contexto / excepciones',r.contexto_y_limitaciones);field('Pendiente de comprobar',hit.needs||'Validación clínica independiente de la regla y de la categoría');
+   field('Contexto / excepciones',r.contexto_y_limitaciones);if(hit.needs)field('Comprobar',hit.needs);
    const refs=el('div','docRefs');refs.append(el('strong','','Fuente(s): '));for(const f of (r.fuentes||[])){
     refs.append(makeLink((f.organismo||'Fuente')+' · '+(f.documento||r.id),f.url));refs.append(document.createTextNode(' · '));
    }inner.append(refs);
-   inner.append(el('p','docFoot',`${r.id} · Revisión documental ${r.fecha_revision_documental||'no indicada'} · NO VALIDADA PARA ALERTAS CLÍNICAS`));
    node.append(inner);box.append(node);
   }dest.append(box);
  }
- if(result.withheld.length){const withheld=el('details','clinicalTool docExpand');withheld.append(el('summary','',`${result.withheld.length} coincidencias excluidas por formulación o régimen no aplicable`));
-  withheld.append(el('p','hint','No se han mostrado como interacciones porque sus condiciones de origen no se cumplen. Esta exclusión solo valida el filtrado de reglas, no acredita seguridad farmacológica.'));
-  for(const h of result.withheld)withheld.append(el('p','docFoot',h.rule.id+': '+h.rule.principios_activos.join(' + ')+' — '+h.needs));dest.append(withheld);
- }
  const links=el('div','docExternal');links.append(el('strong','','Consulta complementaria: '));
- links.append(makeLink('CIMA / AEMPS','https://cima.aemps.es/'),document.createTextNode(' · '),makeLink('BOT PLUS','https://www.farmaceuticos.com/botplus/'),document.createTextNode(' · '),makeLink('Liverpool VIH','https://www.hiv-druginteractions.org/checker'));
+ links.append(makeLink('CIMA / AEMPS','https://cima.aemps.es/'),document.createTextNode(' · '),makeLink('BOT PLUS','https://www.farmaceuticos.com/botplus/'),document.createTextNode(' · '),makeLink('Liverpool','https://www.druginteractions.org/'));
  dest.append(links);
 }
 function renderClinical(){
  const dest=$('clinicalReview');dest.replaceChildren();if(!items.length){dest.append(el('p','muted','Introduce un tratamiento.'));return;}
- renderDocumental(dest);
- const old=A.review(items);
- for(const duplicate of old.duplicates)addAlert(dest,'Posible duplicidad · comprobar',duplicate);
+ const interactions=el('section','reviewBlock');interactions.append(el('h3','','⇄ Interacciones medicamentosas'));renderDocumental(interactions);dest.append(interactions);
+ const duplicateBlock=el('section','reviewBlock');duplicateBlock.append(el('h3','','▣ Duplicidades terapéuticas'));dest.append(duplicateBlock);const old=A.review(items);if(!old.duplicates.length)duplicateBlock.append(el('p','hint','No se han detectado duplicidades con las reglas disponibles.'));
+ for(const duplicate of old.duplicates)addAlert(duplicateBlock,'Posible duplicidad · comprobar',duplicate);
  const fractionContainer=el('div','fractionWarnings');fractionContainer.id='fractionWarnings';dest.append(fractionContainer);
- dest.append(el('p','hint','Las reglas antiguas no se suman a las 342 de v0.5 para evitar avisos duplicados. ACB, DBI y STOPP/START siguen sin calcularse. Excluir de la copia no excluye del análisis.'));
  renderFractionWarnings();renderOptimization();
 }
 function addAlert(target,title,text){const row=el('div','alertLine');row.append(el('strong','',title),el('span','',text));target.append(row);}
 function renderAll(){renderReview();renderOrder();renderFractionWarnings();}
-function parse(){const raw=$('rawInput').value;if(!raw.trim()){$('parseStatus').textContent='Introduce un tratamiento.';return;}const result=A.parse(raw);if(result.blocked){reset();$('parseStatus').classList.add('bad');$('parseStatus').textContent='Posible dato identificativo detectado: anonimiza el texto antes de procesarlo.';return;}
+function prescriptionKey(m){return JSON.stringify([m.rawName,m.rawPauta,m.drugKey,m.strength,m.dose,m.route,m.interval,m.otherInterval,m.components]);}
+function preserveEdits(previous,previousOrder,previousPpi){const old=new Map(),fresh=new Map();for(const m of previous){const k=prescriptionKey(m);if(!old.has(k))old.set(k,[]);old.get(k).push(m);}for(const m of medicines()){const k=prescriptionKey(m);if(!fresh.has(k))fresh.set(k,[]);fresh.get(k).push(m);}const idMap=new Map();for(const [k,newItems] of fresh){const oldItems=old.get(k);if(newItems.length!==1||oldItems?.length!==1)continue;const a=oldItems[0],b=newItems[0];for(const field of ['excluded','confirmed','manualOrder','schedule','extraSlot','avkText','verified48','timeSlots','slotTouched','slotAmounts','amountEdited','irregular','avkSlot','inhalerDevice','chamber'])if(a[field]!==undefined)b[field]=JSON.parse(JSON.stringify(a[field]));idMap.set(a.id,b.id);if(previousPpi.has(a.id))ppiDecisions.set(b.id,JSON.parse(JSON.stringify(previousPpi.get(a.id))));}const retained=previousOrder.map(x=>idMap.get(x)).filter(Boolean);const sorted=A.sort(medicines().map(x=>({...x,excluded:false})),$('sortSelect').value).map(x=>x.id);order=[...retained,...sorted.filter(x=>!retained.includes(x))];return retained.length;}
+function parse(preserve=false){if(!preserve){$('suspendOthers').setAttribute('aria-pressed','false');$('suspendOthers').textContent='+ Resto de su medicación suspendida';}const prev=preserve===true?medicines().slice():[],prevOrder=order.slice(),prevPpi=ppiDecisions;const raw=$('rawInput').value;if(!raw.trim()){$('parseStatus').textContent='Introduce un tratamiento.';return;}const result=A.parse(raw);if(result.blocked){reset();$('parseStatus').classList.add('bad');$('parseStatus').textContent='Posible dato identificativo detectado: anonimiza el texto antes de procesarlo.';return;}
  $('parseStatus').classList.remove('bad');items=result.items;ppiDecisions=new Map();for(const m of medicines()){m.verified48='';m.slotAmounts=A.suggestedSchedule(m)||[0,0,0,0,0];m._choose48=false;m._confirmHalfPending=false;m.avkSlot=null;m.irregularOpen=false;m.editSlot=null;m.amountEdited=false;}
  const meds=medicines(),others=items.filter(x=>x.kind!=='drug');$('parseStatus').textContent=`Formato ${result.format}: ${meds.length} medicamentos y ${others.length} productos no farmacológicos. Revisa el texto antes de copiar.`;
- $('otherList').replaceChildren();$('additionalProducts').hidden=!others.length;$('otherCount').textContent=String(others.length);for(const other of others)$('otherList').append(el('span','other-chip',other.name));$('reviewStatus').textContent='';$('copyStatus').textContent='';chooseSort();renderClinical();}
-function reset(){items=[];order=[];ppiDecisions=new Map();$('medList').replaceChildren(el('p','muted','Introduce un tratamiento para empezar.'));$('medCount').replaceChildren();$('otherList').replaceChildren();$('additionalProducts').hidden=true;$('outputText').value='';generatedOutput='';$('manualEditWarning').hidden=true;$('clinicalReview').replaceChildren(el('p','muted','Reconoce un tratamiento para consultar las comprobaciones disponibles.'));$('optimizationReview').replaceChildren();$('copyStatus').textContent='';$('reviewStatus').textContent='';$('parseStatus').textContent='';}
-async function copy(){const txt=$('outputText').value;if(!txt.trim()){$('copyStatus').textContent='No hay medicamentos para copiar.';return;}try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{$('outputText').focus();$('outputText').select();if(!document.execCommand('copy'))throw Error('no disponible');}$('copyStatus').textContent='Texto copiado. Los productos sanitarios y los espesantes no se incluyen.';}catch(e){$('outputText').focus();$('outputText').select();$('copyStatus').textContent='Selecciona el texto y pulsa Ctrl+C.';}}
-$('parseButton').addEventListener('click',parse);
+ $('otherList').replaceChildren();$('additionalProducts').hidden=!others.length;$('otherCount').textContent=String(others.length);for(const other of others)$('otherList').append(el('span','other-chip',other.name));$('reviewStatus').textContent='';$('copyStatus').textContent='';if(preserve===true){const kept=preserveEdits(prev,prevOrder,prevPpi);renderAll();$('reviewStatus').textContent=kept+' prescripciones idénticas conservadas. Revisa las nuevas, modificadas o duplicadas.';}else{generatedOutput='';$('outputText').value='';chooseSort();}renderClinical();}
+function reset(){$('suspendOthers').setAttribute('aria-pressed','false');$('suspendOthers').textContent='+ Resto de su medicación suspendida';items=[];order=[];ppiDecisions=new Map();$('medList').replaceChildren(el('p','muted','Introduce un tratamiento para empezar.'));$('medCount').replaceChildren();$('otherList').replaceChildren();$('additionalProducts').hidden=true;$('outputText').value='';generatedOutput='';$('manualEditWarning').hidden=true;$('clinicalReview').replaceChildren(el('p','muted','Reconoce un tratamiento para consultar las comprobaciones disponibles.'));$('optimizationReview').replaceChildren();$('copyStatus').textContent='';$('reviewStatus').textContent='';$('parseStatus').textContent='';}
+async function copy(){if(orderedCopy().some(m=>m.prnSuggested&&m.interval==='other')&&!window.confirm('Hay analgésicos agudos sugeridos a demanda. Confirma que has revisado la pauta antes de copiar.'))return;const txt=$('outputText').value;if(!txt.trim()){$('copyStatus').textContent='No hay medicamentos para copiar.';return;}try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{$('outputText').focus();$('outputText').select();if(!document.execCommand('copy'))throw Error('no disponible');}$('copyStatus').textContent='Texto copiado. Los productos sanitarios y los espesantes no se incluyen.';}catch(e){$('outputText').focus();$('outputText').select();$('copyStatus').textContent='Selecciona el texto y pulsa Ctrl+C.';}}
+$('parseButton').addEventListener('click',()=>parse(false));$('updateSameTreatment').addEventListener('click',()=>{if(items.length&&confirm('¿Confirmas que es el mismo paciente? Solo se conservarán decisiones de prescripciones idénticas y no duplicadas.'))parse(true);else if(!items.length)parse(false);});
 $('clearButton').addEventListener('click',()=>{$('rawInput').value='';reset();});
 $('sortSelect').addEventListener('change',chooseSort);
 $('resetOrder').addEventListener('click',chooseSort);
+$('suspendOthers').addEventListener('click',()=>{if(!orderedCopy().length)return;const b=$('suspendOthers'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.textContent=(on?'− ':'+ ')+'Resto de su medicación suspendida';const t=$('outputText'),suffix='Resto de su medicación suspendida.';t.value=t.value.replace(/(?:\n\s*)?Resto de su medicación suspendida\.\s*$/,'').trimEnd()+(on?'\n\n'+suffix:'');generatedOutput=exportFinal();$('manualEditWarning').hidden=t.value===generatedOutput;});
 $('copyMode').addEventListener('change',()=>{ $('foodNotesControl').hidden=$('copyMode').value!=='patient';renderOrder();});
-$('includeFoodNotes').addEventListener('change',renderOrder);
+$('includeFoodNotes').addEventListener('change',()=>renderOrder());$('includeInhalerNotes').addEventListener('change',()=>renderOrder());
 $('clearSchedules').addEventListener('click',clearSchedules);
 $('includeSupplements').addEventListener('change',()=>{renderOrder();$('supplementOptions').hidden=!$('includeSupplements').checked;});
 $('supplementTiming').addEventListener('change',renderOrder);

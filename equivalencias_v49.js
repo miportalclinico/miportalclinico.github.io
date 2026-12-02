@@ -22,7 +22,7 @@ const OPIOIDS=[
  {id:'fentanilo_td',n:'Fentanilo transdérmico',u:'µg/h',f:[2.4,2.4],eq:'≈12,5 µg/h'},
  {id:'buprenorfina_td',n:'Buprenorfina transdérmica',u:'µg/h',f:[2.4,2.4],eq:'≈12,5 µg/h (factor muy variable)'}
 ];
-const OP_CONVERSIONS=[...OPIOIDS,{id:"metadona_po",n:"Metadona oral",u:"mg/24 h",special:true}];
+const OP_CONVERSIONS=[...OPIOIDS];
 // Dosis de cada fármaco aproximadamente equipotentes a 5 mg de diazepam oral.
 const BENZOS=[
  {id:'diazepam',n:'Diazepam',d:[5,5]},

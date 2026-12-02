@@ -123,22 +123,22 @@ function createSSHProgram(d){
  host.append(table.wrap);
  const controls=element('div','sshControls');const furoBox=element('div','sshSelector'),timeBox=element('div','sshSelector');furoBox.append(element('b','','Furosemida IV por administración'));timeBox.append(element('b','','Duración de la perfusión de SSH'));
  const fuButtons=[],tButtons=[];const fuPanel=element('div','preparationOptions'),tPanel=element('div','preparationOptions');
- for(const amount of [250,500]){const b=element('button','preparationButton',amount+' mg');b.type='button';b.onclick=()=>{furo=amount;render()};fuPanel.append(b);fuButtons.push([amount,b])}
+ for(const amount of [125,250,500]){const b=element('button','preparationButton',amount+' mg');b.type='button';b.onclick=()=>{furo=amount;render()};fuPanel.append(b);fuButtons.push([amount,b])}
  for(const n of [30,60]){const b=element('button','preparationButton',n+' min');b.type='button';b.onclick=()=>{time=n;render()};tPanel.append(b);tButtons.push([n,b])}
  furoBox.append(fuPanel);timeBox.append(tPanel);controls.append(furoBox,timeBox);host.append(controls);
- const chosen=element('div','selectedPreparation'),alert=element('p','v51SafetyWarning'),order=element('div','v51Order'),btn=copyButton('Copiar pauta',()=>order.dataset.copy||'');chosen.append(element('strong','','Preparación seleccionada'),order,alert,btn);host.append(chosen);
- host.append(element('p','small','El tiempo seleccionado corresponde al SSH. La furosemida requiere una perfusión separada y más lenta, acorde con la ficha técnica; no se ha confirmado compatibilidad de conexión en Y.'));
- const extra=specialDisclosure('Monitorización y límites del protocolo', 'Valorar natremia de forma seriada según riesgo, K/Cl/Mg, función renal, diuresis y balance, PA y congestión. Las concentraciones son las definidas para el protocolo local; verificar con Farmacia la preparación y cualquier posibilidad de administración en Y.','clinicalFold');host.append(extra);
+ const chosen=element('div','selectedPreparation'),order=element('div','v51Order'),btn=copyButton('Copiar pauta',()=>order.dataset.copy||'');chosen.append(element('strong','','Preparación seleccionada'),order,btn);host.append(chosen);
+ host.append(specialDisclosure('Preparación conjunta en 250 ml · protocolo local','Pendiente de incorporar la formulación validada por Farmacia (concentraciones, volúmenes y tiempo de perfusión). No se genera una pauta conjunta sin estos datos.','clinicalFold'));
+ const extra=specialDisclosure('Monitorización y límites del protocolo', 'Valorar natremia de forma seriada según riesgo, K/Cl/Mg, función renal, diuresis y balance, PA y congestión. En insuficiencia renal grave (creatinina >5 mg/dl), no superar 2,5 mg/min de furosemida; prolongar la perfusión. Las concentraciones son las definidas para el protocolo local; verificar con Farmacia la preparación y cualquier posibilidad de administración en Y.','clinicalFold');host.append(extra);
  function render(){
   for(const [item,b] of buttons){b.classList.toggle('chosen',item===row);b.setAttribute('aria-pressed',String(item===row))}
   for(const [n,b] of fuButtons){b.classList.toggle('active',n===furo);b.setAttribute('aria-pressed',String(n===furo))}
   for(const [n,b] of tButtons){b.classList.toggle('active',n===time);b.setAttribute('aria-pressed',String(n===time))}
-  const furoMin=Math.ceil(furo/4); // AEMPS limit: <= 4 mg/min
+  const furoMin=Math.max(60,Math.ceil(furo/4/5)*5); // AEMPS limit: <= 4 mg/min
   const v=row.volume,remain=150-v;
-  const a=`SSH ${row.percent}: a partir de 150 ml de SF 0,9 %, retirar ${v} ml y sustituir por ${v} ml de NaCl al 20 % (${row.amp}), para un volumen final de 150 ml. Administrar el SSH IV mediante bomba en ${time} minutos (${150*60/time} ml/h), cada 12 horas según pauta individualizada.`;
-  const b=`Furosemida ${furo} mg IV, preparada por separado en SF 0,9 % hasta 150 ml finales; administrar mediante bomba por vía independiente en no menos de ${furoMin} minutos (${Number(150*60/furoMin).toLocaleString('es-ES',{maximumFractionDigits:1})} ml/h), cada 12 horas según indicación.`;
-  order.textContent=a+'\n\n'+b;order.dataset.copy=a+'\n'+b;btn.disabled=false;
-  alert.textContent=`SEGURIDAD: el manual histórico plantea perfusión conjunta en Y y tiempos de 30 minutos, pero la ficha técnica de furosemida limita a 4 mg/min (2,5 mg/min en insuficiencia renal grave) y desaconseja infundir junto a otros medicamentos. Con ${furo} mg, ${time} minutos supondrían ${(furo/time).toLocaleString('es-ES',{maximumFractionDigits:2})} mg/min. No usar Y sin validación farmacéutica.`;
+  const a=`De 150 ml de SF 0,9 %, retirar ${v} ml y sustituir por ${row.amp} de NaCl al 20 % (${v} ml). Pasar IV en ${time} minutos mediante bomba.`;
+  const b=`Posteriormente, furosemida ${furo} mg IV en SF hasta 150 ml finales, a pasar en ${furoMin} minutos mediante bomba.\nRepetir pauta cada 12 horas.`;
+  order.textContent=a+'\n'+b;order.dataset.copy=a+'\n'+b;btn.disabled=false;
+  // Precauciones disponibles en el desplegable del protocolo.
  }
  render();return host;
 }
@@ -294,8 +294,8 @@ function showDoseRows(d,panel){
  const rows=element('div','doseRows');
  for(const it of d.doseRows){
    const line=element('div','doseRow');const text=element('div','doseRowText');
-   text.append(element('b','',it.title),element('span','',it.text));line.append(text);
-   if(it.copy)line.append(copyButton('Copiar',()=>it.copy));
+   text.append(element('b','',it.title));if(['aas','clopidogrel','prasugrel','ticagrelor','triflusal'].includes(d.id)){const ul=element('ul','posologyList');for(const step of it.text.split('\n'))ul.append(element('li','',step));text.append(ul);}else text.append(element('span','',it.text));line.append(text);
+   if(it.copy&&d.reviewed)line.append(copyButton('Copiar',()=>it.copy));
    rows.append(line);
  }
  panel.append(rows);
@@ -383,7 +383,7 @@ function show(id,scroll){const d=D.find(x=>x.id===id);if(!d)return;if(current!==
 const status=element('span','status'+(d.reviewed?' ready':''),d.reviewed?'Ficha clínica':'Pendiente de validación');const hd=element('div','drugHead');const hwrap=element('div','');hwrap.append(status,element('h2','',d.name),element('div','subdrug',d.brand+' · '+d.routes));if(d.mechanism)hwrap.append(element('div','mechanismBrief',d.mechanism));const star=makeStar(id);star.id='detailStar';hd.append(hwrap,star);e.append(hd);
 // Referencia rápida: presentación + diluyentes en un solo recuadro, dosis y tres recuadros clínicos.
 if((d.presentation&&!d.presentation.startsWith('Pendiente'))||d.diluent){const present=element('div','v38PresentationHeader');present.append(element('b','','Presentación'));if(d.presentation)present.append(element('p','',d.presentation));if(d.diluent){const dl=element('p','v49PresentationDiluent');dl.append(element('strong','','Diluyentes / administración: '),document.createTextNode(d.diluent));present.append(dl)}e.append(present)}
-const doseCard=element('section','dosePanel'+(d.reviewed?'':' pending'));doseCard.append(element('h3','','Dosis y pautas de referencia'));
+const doseCard=element('section','dosePanel'+(d.reviewed?'':' pending')+(['aas','clopidogrel','prasugrel','ticagrelor','triflusal'].includes(d.id)?' antiagDose':''));doseCard.append(element('h3','','Dosis y pautas de referencia'));
 if(d.doseRows?.length)showDoseRows(d,doseCard);else doseCard.append(posologyText(d.dosingBrief||d.dosing,d.id,true));e.append(doseCard);
 const copyPautas=(d.id==='atropina'||d.id==='furosemida'||d.doseRows?.length)?null:createPautaCopies(d);if(copyPautas)doseCard.append(copyPautas);
 e.append(renderIndications(d));
@@ -401,11 +401,15 @@ if(detailNeeded){const det=element('details','detailDose');det.append(element('s
 if(d.id==='fosfato_iv'){e.append(createPhosphateCalculator(),relatedPhosphateLink(id))}else if(d.id==='fosfatos_orales'){e.append(relatedPhosphateLink(id))}
 if(d.special?.kind&&d.special.kind!=='none'&&d.special.kind!=='amiodarone'&&d.id!=='adenosina'){const inf=createSpecialInfusion(d);if(inf)e.append(inf)}
 if(!d.special&&(id==='ferinject'||id==='venofer'))e.append(createIronCalc(id));
+if(d.id.startsWith('bicarbonato_'))e.append(VadeCalc75.bicarbonate(d));
+if(id==='albumina')e.append(VadeCalc75.albumin());
+if(id==='valproato')e.append(VadeCalc75.valproate());
+if(d.mathInfusion)e.append(VadeCalc75.manualInfusion(d));
 // Calculadora de trombólisis, como preparación, antes de los apartados clínicos complementarios.
 const lyticBox=$('lyticBox'),lyticHome=$('lyticHome');
 if(id==='alteplasa'||id==='tenecteplasa'){
 const opt=($('lyticType')); opt.replaceChildren();
-const types=id==='alteplasa'?[['alteplase_stroke','Alteplasa · ictus isquémico']]:[['tenecteplase_stroke','Tenecteplasa · ictus isquémico (vial 25 mg)'],['tenecteplase_mi','Tenecteplasa · IAM (presentación IAM)']];
+const types=id==='alteplasa'?[['alteplase_stroke','Alteplasa · ictus isquémico'],['alteplase_mi','Alteplasa · IAM, pauta acelerada'],['alteplase_pe','Alteplasa · TEP de alto riesgo']]:[['tenecteplase_stroke','Tenecteplasa · ictus isquémico (vial 25 mg)'],['tenecteplase_mi','Tenecteplasa · IAM (presentación IAM)']];
 for(const [value,label] of types){const o=document.createElement('option');o.value=value;o.textContent=label;opt.append(o)}
 $('lyticWeight').value='';$('lyticAccordion').open=false;e.append(lyticBox);calcLytic();
 }else{lyticHome.append(lyticBox);$('lyticAccordion').open=false}
@@ -414,6 +418,9 @@ const monitor=sectionGroup(d,t=>/^monitorizaci[oó]n/.test(t));if(monitor.length
 if(d.adverse)addDisclosure(e,'Reacciones adversas relevantes',d.adverse);
 const interactions=sectionGroup(d,t=>/^interacciones/.test(t));if(interactions.length)addDisclosure(e,'Interacciones farmacológicas',infoItems(interactions));
 const kinetics=sectionGroup(d,t=>/farmacocin[eé]tica/.test(t));if(kinetics.length)addDisclosure(e,'Farmacocinética clínica',infoItems(kinetics));else if(d.clinicalKinetics)addDisclosure(e,'Farmacocinética clínica',d.clinicalKinetics);
+if(d.stability)addDisclosure(e,'Conservación y estabilidad',d.stability);
+if(d.compatibility)addDisclosure(e,'Incompatibilidades',d.compatibility);
+if(d.reviewSupplement)addDisclosure(e,'Complemento de fuentes · revisión',d.reviewSupplement);
 if(d.notes)e.append(d.id==='cloruro_calcico'?specialDisclosure('Nota de seguridad',d.notes,'clinicalFold'):element('div','notes'+(/ALERTA|NO |Vía periférica/.test(d.notes)?' emph':''),d.notes));
 e.append(specialSources(d));
 renderList();if(scroll&&window.innerWidth<801)e.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -427,7 +434,7 @@ function calculate(){const dose=val('orderedDose'),amount=val('drugAmount'),vol=
 const mg=kind.startsWith('mg')||kind.startsWith('mcg');if((mg&&unit!=='mg')||(kind.startsWith('UI')&&unit!=='UI')||(kind.startsWith('mmol')&&unit!=='mmol')||(kind.startsWith('mEq')&&unit!=='mEq')){out.classList.add('error');out.textContent='Dosis y preparado usan unidades incompatibles.';return}
 let rate=0,text='',bolus=kind==='mgkgdose';switch(kind){case'mcgkgmin':rate=dose*kg*60/1000;text=fmt(dose*kg)+' µg/min';break;case'mgkgh':rate=dose*kg;text=fmt(rate)+' mg/h';break;case'mgkgdose':rate=dose*kg;text=fmt(rate)+' mg/dosis';break;case'mgh':rate=dose;text=fmt(rate)+' mg/h';break;case'mcgmin':rate=dose*60/1000;text=fmt(dose)+' µg/min';break;case'mgmin':rate=dose*60;text=fmt(dose)+' mg/min';break;case'UIh':rate=dose;text=fmt(rate)+' UI/h';break;case'UIkgh':rate=dose*kg;text=fmt(rate)+' UI/h';break;case'mmolh':rate=dose;text=fmt(rate)+' mmol/h';break;case'mEqh':rate=dose;text=fmt(rate)+' mEq/h';break;default:out.textContent='Unidad no válida';return}
 const conc=amount/vol,ml=rate/conc;if(!Number.isFinite(ml)||ml<=0||ml>1e6){out.classList.add('error');out.textContent='Resultado matemático no válido.';return}const label=bolus?'ml por dosis':'ml/h',final=fmt(ml)+' '+label;out.replaceChildren();out.append(element('strong','',final),element('div','small','Equivalente a '+text+' · concentración '+fmt(conc)+' '+unit+'/ml.'));lastCopy=`Cálculo aritmético: ${text}; preparado ${fmt(amount)} ${unit} en ${fmt(vol)} ml finales; resultado ${final}.`}
-function calcLytic(){const kg=val('lyticWeight'),type=$('lyticType').value,out=$('lyticResult');out.replaceChildren();if(!(kg>=20&&kg<=250)){out.textContent='Introduce peso entre 20 y 250 kg.';return}let text='';if(type==='alteplase_stroke'){const tot=Math.min(90,kg*.9),bolus=tot*.1;text=`Alteplasa ICTUS · total ${fmt(tot)} mg; bolo 10% ${fmt(bolus)} mg; perfusión 60 min ${fmt(tot-bolus)} mg (máx. 90 mg).`}else{let i=kg<60?0:kg<70?1:kg<80?2:kg<90?3:4;const stroke=type==='tenecteplase_stroke',mg=(stroke?[15,17.5,20,22.5,25]:[30,35,40,45,50])[i];text=`Tenecteplasa ${stroke?'ICTUS (vial 25 mg)':'IAM (presentación IAM)'} · ${fmt(mg)} mg = ${fmt(mg*200)} unidades; bolo IV único. Banda ${['<60','60–<70','70–<80','80–<90','≥90'][i]} kg.`;if(stroke&&kg<=50)text+=' Precaución: datos limitados con peso ≤50 kg.'}out.append(element('strong','',text),element('div','small','No verifica elegibilidad, tiempo, anticoagulación ni contraindicaciones.'))}
+function calcLytic(){const kg=val('lyticWeight'),type=$('lyticType').value,out=$('lyticResult');out.replaceChildren();if(!(kg>=20&&kg<=250)){out.textContent='Introduce peso entre 20 y 250 kg.';return}let text='';if(type==='alteplase_stroke'){const tot=Math.min(90,kg*.9),bolus=tot*.1;text=`Alteplasa ICTUS · total ${fmt(tot)} mg; bolo 10% ${fmt(bolus)} mg en 1 min; inmediatamente después perfusión 60 min ${fmt(tot-bolus)} mg (máx. 90 mg). A 1 mg/mL: bolo ${fmt(bolus)} mL, perfusión ${fmt(tot-bolus)} mL/h. Si viales de 50 mg, disponer de ${Math.ceil(tot/50)}; administrar solo dosis calculada.`}else if(type==='alteplase_mi'){const a=kg>=65?50:0.75*kg,b=kg>=65?35:0.5*kg;text=`Alteplasa IAM (90 min): total ${fmt(15+a+b)} mg; bolo 15 mg; ${fmt(a)} mg en 30 min; ${fmt(b)} mg en 60 min. Si reconstituida a 1 mg/mL, respectivamente 15, ${fmt(a)} y ${fmt(b)} mL.`;}else if(type==='alteplase_pe'){const total=kg>=65?100:1.5*kg;text=`Alteplasa TEP de alto riesgo: ${fmt(total)} mg total; bolo 10 mg en 1–2 min y ${fmt(total-10)} mg en 2 h. A 1 mg/mL: 10 mL y ${fmt(total-10)} mL, perfusión ${fmt((total-10)/2)} mL/h.`;}else{let i=kg<60?0:kg<70?1:kg<80?2:kg<90?3:4;const stroke=type==='tenecteplase_stroke',mg=(stroke?[15,17.5,20,22.5,25]:[30,35,40,45,50])[i];text=`Tenecteplasa ${stroke?'ICTUS (vial 25 mg)':'IAM (presentación IAM)'} · ${fmt(mg)} mg = ${fmt(mg*200)} unidades; bolo IV único. Banda ${['<60','60–<70','70–<80','80–<90','≥90'][i]} kg.`;if(stroke&&kg<=50)text+=' Precaución: datos limitados con peso ≤50 kg.'}out.append(element('strong','',text),element('div','small','No verifica elegibilidad, tiempo, anticoagulación ni contraindicaciones.'));const b=element('button','action','Revisar y copiar cálculo');b.type='button';b.onclick=async()=>{if(!confirm('¿Has revisado peso, indicación, contraindicaciones, presentación y dosis?'))return;try{await navigator.clipboard.writeText('Peso: '+fmt(kg)+' kg. '+text);b.textContent='Copiado';}catch{b.textContent='Seleccionar y copiar manualmente';}};out.append(b);}
 for(const id of ['patientWeight','doseKind','orderedDose','drugAmount','drugAmountUnit','finalVolume'])$(id).addEventListener('input',calculate);for(const id of ['lyticWeight','lyticType'])$(id).addEventListener('input',calcLytic);for(const id of ['drugSearch','drugGroup','drugStatus'])$(id).addEventListener(id==='drugSearch'?'input':'change',renderList);
 $('resetCalc').onclick=()=>{for(const id of ['patientWeight','orderedDose','drugAmount','finalVolume'])$(id).value='';$('doseKind').value='mcgkgmin';$('drugAmountUnit').value='mg';calculate()};$('copyCalc').onclick=async()=>{if(!lastCopy)return;try{await navigator.clipboard.writeText(asciiFractions(lastCopy));$('copyCalc').textContent='Copiado'}catch(e){const t=document.createElement('textarea');t.value=asciiFractions(lastCopy);document.body.append(t);t.select();document.execCommand('copy');t.remove();$('copyCalc').textContent='Copiado'}};
 $('onlyFaves').onclick=()=>{onlyFavorites=!onlyFavorites;$('onlyFaves').setAttribute('aria-pressed',String(onlyFavorites));$('onlyFaves').textContent=(onlyFavorites?'★':'☆')+' Solo favoritos';renderList()};window.addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(id&&id!==current)show(id,false);else if(!id){current='';emptyDetail();renderList()}});const firstId=decodeURIComponent(location.hash.slice(1));if(firstId==='bicarbonato')show('bicarbonato_1m',false);else if(firstId&&D.some(d=>d.id===firstId))show(firstId,false);else{emptyDetail();renderList()}calculate();

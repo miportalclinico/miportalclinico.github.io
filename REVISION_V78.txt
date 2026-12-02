@@ -1,0 +1,23 @@
+MI Portal Clínico — v78 de revisión — 02/12/2026
+Base: PortalClinico_v77_Revision.zip. Correcciones limitadas a los cinco puntos acordados tras v77.
+
+CAMBIOS
+1. Tratamientos: se retira la frase «No pegues datos identificativos» de la cabecera; sin cambios en su motor ni en el procesamiento local.
+2. Lector PDF compartido: los metadatos se leen a partir de las filas reconstruidas por coordenadas, no del orden interno de los objetos de texto PDF. Se extraen fecha, sexo, edad, petición y servicio; la hora no es obligatoria. Prioridad: extracción, realización, solicitud y firma. No se utiliza la hora de firma como hora de extracción. Los metadatos de identidad no se añaden al resultado clínico.
+3. Evolucionador: las fechas sin hora se procesan; controles del mismo día de orden desconocido aparecen juntos sin flecha entre ellos; no se inventa una hora. Los resultados sin fecha confirmada se muestran separados de la evolución cuando la identidad permite generar el informe. Se conserva el bloqueo de identidades discordantes y de identidad no verificable en cargas múltiples, la detección de duplicados, los criterios de servicio solicitante, y la integración de parámetros nuevos. Los avisos de archivos no procesados se conservan al generar el informe. Los archivos con varias peticiones o fechas de extracción/realización contradictorias se rechazan para evitar mezclas.
+4. Diccionario: intérprete visible en recuadro propio, título e icono, descripción breve, textarea, casilla alineada debajo, botones interpretar y borrar, resultado oculto hasta procesar.
+5. Diccionario: formulario de propuesta desplegable, cerrado por defecto, con icono y encabezado; se conserva el formulario original con sus campos y mecanismo de verificación y envío. Ajuste visual escritorio/móvil. Se mantienen los datos, búsqueda y funciones existentes.
+Se actualizan las referencias de los scripts modificados y la versión de caché estática. Supabase, acceso, permisos, documentos, fórmulas farmacológicas y conversor de opioides permanecen sin cambios.
+
+PRUEBAS REALIZADAS
+- PDF.js y parser reales en Chromium aislado (recursos locales incluidos en la página, red externa bloqueada): lectura de los seis PDF aportados. Fecha, sexo, edad y servicio detectados en los seis; ninguno tenía hora de extracción disponible. Antes del cambio, ninguno devolvía fecha ni servicio. Resultados principales y microbiología reconocidos.
+- Analizador individual: importación real de un PDF, 35 valores, fecha 27/11/2026, hombre de 80 años y servicio de Medicina Interna.
+- Evolucionador: carga real de seis PDF; bloqueo correcto por discordancias de identidad en dos informes. Carga real de cuatro informes coherentes: informe generado, PCR 142,3 → 68,0, cultivo y PCR respiratoria.
+- Prueba aislada con los seis mismos archivos sustituyendo exclusivamente los identificadores por uno ficticio en el entorno de pruebas (NO en el código distribuido): un duplicado omitido, cinco peticiones, Urgencias/Hospitalización/Último control y PCR 205,0 → 142,3 → 68,0.
+- Casos sintéticos: dos peticiones del mismo día sin hora, integración de TSH de otro servicio, conservación de ferritina de un informe sin fecha fuera del orden cronológico.
+- Comprobación de siete formatos de fecha, fechas inválidas, prioridades y hora opcional.
+- Diccionario: renderizado en Chromium a 1100 y 390 px, captura revisada, tamaño y alineación de casilla, apertura/cierre de propuesta, interpretación de HTA y conservación de siglas no reconocidas. No se envió ninguna propuesta real.
+- Sintaxis de los JS modificados; comparación de hashes con base v77: siete archivos originales modificados, ninguno eliminado, más este informe.
+
+LIMITACIONES
+Pruebas de interfaz aisladas mediante HTML con recursos locales incrustados; no equivalen a navegación de la web publicada ni a validación clínica de todos los parámetros/cálculos. No se ha comprobado el envío real de propuestas ni se ha accedido a Supabase. Se mantienen los pendientes no resueltos de v77 (por ejemplo, preparación conjunta SSH, equivalencia completa de cálculos del evolucionador, revisión estética global y directorio Badajoz). No se incluyen los informes de prueba ni sus datos personales en el ZIP. Revisar la versión descomprimida antes de publicar.
