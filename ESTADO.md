@@ -7,8 +7,7 @@
 ## Versión publicada
 
 - Rama `main` = web publicada en GitHub Pages (miportalclinico.github.io). No se trabaja directamente en `main`.
-- Última versión fusionada en `main`: **v1.0 (v80)**, 03/12/2026.
-- Pendiente de subir: **v84 Vademécum** (ChatGPT). Cambia solo `vademecum_app.js`, `vademecum_clinico.html` y `vademecum_datos.js`.
+- Última versión fusionada en `main`: **v84 Vademécum** (ChatGPT), 05/12/2026. Sobre v1.0 (v80) cambia solo `vademecum_app.js`, `vademecum_clinico.html` y `vademecum_datos.js`.
 
 ## Reparto de zonas
 
@@ -35,7 +34,6 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 |---|---|---|
 | ChatGPT | Farmacología clínica (vademécum) | `vademecum*` |
 | ChatGPT | Analizadores de tratamientos y analíticas a TypeScript | zona analizadores |
-| Claude | Limpieza inicial y este archivo | ver «Últimos cambios» |
 
 ## Normas de trabajo
 
