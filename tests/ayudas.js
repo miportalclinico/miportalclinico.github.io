@@ -122,4 +122,7 @@ async function con(pagina, pasos) {
   }
 }
 
-module.exports = { abrir, con, limpio };
+/** Navegador y dirección del servidor de pruebas, para pruebas que crean su propio contexto. */
+function navegadorYBase() { return { navegador, base }; }
+
+module.exports = { abrir, con, limpio, navegadorYBase };

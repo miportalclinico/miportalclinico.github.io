@@ -44,17 +44,25 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 05/12/2026 · Claude · uso sin conexión (service worker)
+- `sw.js` reescrito: al instalarse guarda **todas las páginas** del portal y lo que cargan (≈120 archivos, 2,5 MB). Antes solo guardaba estilos e iconos y las páginas necesitaban conexión.
+- Páginas: se piden a internet; si no responde en 3 s o no hay conexión, se abre la copia guardada. Estilos, scripts e imágenes: copia guardada al momento y se actualiza en segundo plano.
+- Quedan fuera los PDF de `documentos/` y el lector de PDF (pesados): se guardan solo al abrirlos con conexión.
+- El service worker se registra ya desde todas las páginas (antes solo desde la portada): cambio pequeño en `portal_preferences_v70.js`.
+- **Ya no hace falta subir el número de caché de `sw.js` en cada cambio.** Lo que sí hay que hacer al añadir o quitar páginas, scripts o estilos: ejecutar `node tests/lista_offline.js`, que rehace la lista de `sw.js`. Si se olvida, la prueba `tests/offline.test.js` falla y lo avisa.
+- Zona ChatGPT: no se ha tocado ningún archivo; sus páginas (vademécum, equivalencias, EUCAST, analizador, editor) también quedan guardadas para uso sin conexión. Si un archivo `.ts` genera `.js` nuevos, ejecutar la orden de arriba.
+
 ### 05/12/2026 · Claude · plantilla única, grupo 5
 - `css/familia_imc.css` añade la sección «Plantilla única» (IMC, EOSS y ahora SARC-F, que deja su copia de estilos y conserva solo su tema de cronicidad). Arreglado el texto partido letra a letra en las opciones de SARC-F en móvil.
 - FIB-4 y Herzig dejan su copia de estilos y enlazan `css/familia_caprini.css` con el color de su área.
 - Sin adaptar (herramientas complejas con diseño propio, ya con la misma cabecera, navegación y tarjeta de resultado): índice cintura-altura, 4AT, sarcopenia y fragilidad, Villalta, escalas de TEP, ETV a largo plazo, VExUS, H₂FPEF.
-- `sw.js`: caché v86.
+- `sw.js`: caché v86 (sustituido después por la versión sin conexión, sin número de caché).
 
 ### 05/12/2026 · Claude · plantilla única, grupo 4 (miscelánea y afines)
 - Nueva `css/plantilla_familias.css`: la plantilla para calculadoras con estructura `.panel/.panelhead/.big/.meaning/.btnrow`. Cada página fija antes su color (`--cat`).
 - Aplicada a: sodio corregido, ACR TI-RADS, paquetes-año, UBE, función renal, GRACE, TIMI, déficit de agua libre, déficit de bicarbonato, PAM (miscelánea), Duke-ISCVID (infecciosas) y factor de sensibilidad a la insulina (nutrición).
 - Limpieza futura: `familia_barthel.css` y `familia_audit.css` llevan la misma sección de plantilla copiada; podrían enlazar `plantilla_familias.css`.
-- `sw.js`: caché v85.
+- `sw.js`: caché v85 (sustituido después por la versión sin conexión, que ya no lleva número de caché).
 
 ### 05/12/2026 · Claude · plantilla única, grupo 3 (digestivo)
 - `css/familia_audit.css` (AUDIT-C, CIWA-Ar, Ranson) y `css/familia_child_pugh.css` (Child-Pugh, MELD, MELD-Na) añaden al final la sección «Plantilla única» con el color del área (`--cat:#8a5a12`).

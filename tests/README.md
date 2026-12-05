@@ -19,6 +19,7 @@ da errores de JavaScript al abrirse.
 | `nutricion.test.js` | IMC, índice cintura-altura, EOSS, factor de sensibilidad a la insulina |
 | `miscelanea.test.js` | PAM, sodio corregido, déficit de agua libre y de bicarbonato, función renal, paquetes-año, UBE, Duke-ISCVID, Herzig |
 | `ecografia.test.js` | ACR TI-RADS, VExUS |
+| `offline.test.js` | Uso sin conexión: la lista de `sw.js` está al día y, sin internet, abren la portada y todas las calculadoras |
 | `general.test.js` | Todas las páginas del índice de calculadoras abren sin errores |
 
 ## Cuándo se ejecutan
@@ -41,3 +42,12 @@ npm test
 
 Copiar una prueba parecida del archivo de su área y cambiar la página, los valores y el resultado
 esperado. Anotar en un comentario de dónde sale el caso (autor y año o guía).
+
+## Lista de archivos para uso sin conexión
+
+`sw.js` lleva dentro la lista de archivos que se guardan en el dispositivo. Al añadir o quitar páginas,
+scripts o estilos (o cambiar su `?v=`), rehacerla con:
+
+```
+node tests/lista_offline.js
+```
