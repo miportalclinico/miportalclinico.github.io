@@ -1,0 +1,12 @@
+:root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#17324a;background:#f4f7fb}*{box-sizing:border-box}
+body{margin:0;line-height:1.55}.head{background:linear-gradient(110deg,#7d4c10,#bd852b);color:white;padding:22px 24px}.head a{color:white;text-decoration:none;font-weight:650;font-size:13px}.head h1{font-size:clamp(26px,4vw,36px);margin:10px 0 3px}.head p{margin:0;color:#fff1d9}
+main{max-width:850px;margin:22px auto 50px;padding:0 18px}.card{border:1px solid #e1e6e9;border-radius:15px;background:white;padding:22px;margin-bottom:16px;box-shadow:0 7px 22px #182c4310}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}label{display:block;font-weight:740;font-size:13px}label small{display:block;color:#667e8c;font-weight:450}input,select{display:block;width:100%;max-width:100%;min-height:42px;margin-top:5px;padding:9px 11px;border-radius:9px;border:1px solid #b8cbd7;font:inherit;background:white;color:#17324a}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #d4a13e;outline-offset:2px}
+.result{border-radius:13px;background:#f9f1e2;border:1px solid #f1d9ad;padding:18px;margin-top:15px}.score{font-size:32px;font-weight:800;color:#784909}.result b{font-size:16px}.muted{color:#607786;font-size:13px}.alert{background:#fff7e9;border-left:3px solid #cb9341;padding:10px 12px;font-size:13px;margin-top:15px}button{padding:9px 15px;border:1px solid #d8b77e;border-radius:9px;background:#fff8eb;color:#724508;cursor:pointer;font:inherit;font-weight:750} .actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:12px}
+@media(max-width:600px){.fields{grid-template-columns:1fr}.card{padding:16px}.head{padding:18px}}
+
+.scoreMeaning{margin-top:13px;border-radius:13px;padding:16px 18px;background:#fffaf3;border:1px solid #e9d6b5;line-height:1.5}
+.scoreMeaningHeading{text-transform:uppercase;letter-spacing:.04em;font-size:12px;font-weight:800;color:#7b5a27;margin-bottom:8px}
+.scoreMeaning #meaningBody div{margin:4px 0}.scoreMeaning #meaningBody p{margin:5px 0;font-size:13px}
+.scoreMeaning[hidden]{display:none}.result .score{display:block;text-align:center;font-size:34px}

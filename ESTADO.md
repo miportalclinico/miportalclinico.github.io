@@ -1,0 +1,78 @@
+# ESTADO DEL PROYECTO · MI Portal Clínico
+
+> Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
+> Léelo al empezar cada sesión y actualízalo al terminar.
+> Última actualización: 05/12/2026 (Claude).
+
+## Versión publicada
+
+- Rama `main` = web publicada en GitHub Pages (miportalclinico.github.io). No se trabaja directamente en `main`.
+- Última versión fusionada en `main`: **v1.0 (v80)**, 03/12/2026.
+- Pendiente de subir: **v84 Vademécum** (ChatGPT). Cambia solo `vademecum_app.js`, `vademecum_clinico.html` y `vademecum_datos.js`.
+
+## Reparto de zonas
+
+Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisados aquí.
+
+**ChatGPT** (farmacología y analizadores):
+- `vademecum*`, `equivalencias*`, `eucast*`
+- `analizador_tratamientos*`
+- `editor_analiticas*`, `editor_ui.js`, `evolucionador*`, `pdf_local_reader.js`, `laboratorio_catalogo*`, `bicarbonato_core.js`
+- Interacciones: `interacciones_motor_*`, `portal_interacciones_data.js`, `datos_interacciones_v05/`
+- Paso a TypeScript de los analizadores (en curso).
+
+**Claude** (estructura y herramientas nuevas):
+- Calculadoras y escalas (`*.html` de calculadoras), estilos comunes, pruebas automáticas, PWA (`sw.js`, iconos, manifest), limpieza, herramientas nuevas.
+
+**Compartidos** (cambios pequeños, de uno en uno, anotados abajo):
+- `index.html`, `portal_index_v70.js`, `portal_registry_v70.js`, `portal_preferences_v70.js`, `portal_v70.css`, `sw.js`, `novedades.html`, `README.md`, este archivo.
+
+**No tocar sin acuerdo expreso:** `acceso.*`, `invitacion*`, Supabase, textos legales.
+
+## En curso
+
+| Quién | Qué | Archivos |
+|---|---|---|
+| ChatGPT | Farmacología clínica (vademécum) | `vademecum*` |
+| ChatGPT | Analizadores de tratamientos y analíticas a TypeScript | zona analizadores |
+| Claude | Limpieza inicial y este archivo | ver «Últimos cambios» |
+
+## Normas de trabajo
+
+1. Cada sesión parte de la versión actual de `main` (en GitHub: botón verde **Code → Download ZIP**), no de un ZIP antiguo.
+2. Al terminar, entregar **solo los archivos cambiados** y una nota breve de cambios.
+3. No volver a añadir archivos que se han eliminado (lista abajo).
+4. TypeScript: los `.ts` irán en una carpeta de código fuente (por acordar, p. ej. `src/`); los `.js` generados a partir de ellos no se editan a mano.
+
+## Últimos cambios
+
+### 05/12/2026 · Claude · rama `claude/project-thread-rdkqqf` (estilos comunes, fase 1)
+- Nueva carpeta `css/` con los estilos que se repetían copiados dentro de cada página. Las páginas ahora los enlazan en el mismo sitio donde estaban, así que el aspecto es idéntico (comprobado con capturas píxel a píxel de 54 páginas, móvil y escritorio).
+  - `css/boton_inicio.css` (botón de inicio, 43 páginas), `css/boton_volver.css` («Volver a…», 19), `css/resultado_puntuacion.css` (tarjeta de interpretación, 16).
+  - `css/familia_*.css`: estilos completos compartidos por grupos de calculadoras con el mismo diseño (cha2ds2, caprini, imc, barthel, audit, deficit, child_pugh).
+- `sw.js`: caché `miportal-assets-v81`, añade los nuevos CSS (`?v=81`).
+- **Calculadoras nuevas:** copiar el `<head>` de una calculadora de la misma familia (enlaces a `css/...`) en lugar de pegar el bloque `<style>`.
+- No se ha tocado la zona ChatGPT, `novedades.html`, `index.html` ni textos legales.
+
+### 05/12/2026 · Claude · rama `claude/estado-y-limpieza`
+- Nuevo `ESTADO.md` (este archivo).
+- Notas de versiones antiguas (`REVISION_*`, `VALIDACION_*`, `SEGURIDAD_*`, `LEEME.txt`, `INSTALACION_ICONOS.txt`) movidas a `historial/`. Ninguna página las enlazaba.
+- **Eliminados** (sin referencias en ninguna página ni script):
+  - `vendor/pdfjs/build/` (copia duplicada de PDF.js, 6 MB). El portal usa `pdf.compat.js` y `pdf.worker.compat.js` de la raíz; `vendor/pdfjs/web/` (cmaps, fuentes, wasm) **se mantiene** porque lo usa `pdf_local_reader.js`.
+  - `icons/`: copias idénticas de iconos que ya están en la raíz. Se conservan `icons/logo-pc-1024.png`, `icons/favicon-48x48.png` y `icons/favicon.ico` porque no tienen copia.
+  - Capturas de prueba `test_hestia_*.png`, `test_spesi_desktop.png` e `icono_cronicidad_pictograma.png`.
+
+## Candidatos a limpiar en zona ChatGPT (decidir allí)
+
+- `equivalencias_v48.js`: sin uso (la página usa `equivalencias_v49.js`).
+- `laboratorio_catalogo.json`: sin uso directo (se usa `laboratorio_catalogo_datos.js`). ¿Es la fuente?
+- `datos_interacciones_v05/*.json`: sin uso directo (se usa `portal_interacciones_data.js`). ¿Son la fuente?
+- `expediente-widget.js`, `expedientes.*`, `perfiles.html`: función aparcada desde v14; se conserva a propósito.
+
+## Pendientes conocidos
+
+- Icono maskable igual al normal (Android lo recorta).
+- Solo 4 de 68 páginas tienen CSP.
+- Estilos comunes, fase 1 hecha (ver arriba). Fase 2 pendiente: unificar las ~6 familias de diseño en una sola plantilla (implica pequeños cambios visuales).
+- Sin pruebas automáticas de las fórmulas de calculadoras.
+- Textos legales en borrador (ver README).
