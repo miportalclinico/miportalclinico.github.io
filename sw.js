@@ -1,1 +1,68 @@
-"use strict";const CACHE="miportal-assets-v83";const ASSETS=new Set(["portal_v70.css","portal_preferences_v70.js","portal_registry_v70.js","portal_index_v70.js","logo_sin_mi.png","qr_portal.png","icon-192.png","icon-512.png","icon-maskable-512.png","legal.css","calculadoras_v70.css","navegacion.css","plantilla.css","familia_audit.css","familia_barthel.css","familia_caprini.css","familia_child_pugh.css","familia_deficit.css","familia_imc.css","resultado_puntuacion.css"]);self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith("miportal-")&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);if(r.method!=="GET"||u.origin!==self.location.origin||r.mode==="navigate"||!ASSETS.has(u.pathname.split("/").pop())||!(["?v=71","?v=72","?v=73","?v=74","?v=75","?v=76","?v=77","?v=78","?v=79","?v=80","?v=81","?v=82","?v=83"].includes(u.search)))return;e.respondWith((async()=>{const c=await caches.open(CACHE),hit=await c.match(r);if(hit)return hit;const res=await fetch(r);if(res.ok&&res.type==="basic")await c.put(r,res.clone());return res})())});
+"use strict";
+// MI Portal Clínico · service worker: permite usar el portal sin conexión.
+// - Al instalarse guarda todas las páginas y lo que cargan (lista de abajo).
+// - Páginas: se piden a internet; si no hay respuesta en 3 s o no hay conexión, se usa la copia guardada.
+// - Estilos, scripts e imágenes: se usa la copia guardada al momento y se actualiza en segundo plano.
+// - Solo guarda archivos del propio portal. Nunca datos introducidos ni llamadas a Supabase.
+// La lista se rehace con: node tests/lista_offline.js
+const CACHE="miportal-offline";
+const LISTA=/*LISTA*/["4AT_delirium_app.html","acceso.css?v=74","acceso.html","acceso.js?v=74","acr_tirads.html","analizador_tratamientos.css?v=77","analizador_tratamientos.html","analizador_tratamientos_core.js?v=76","analizador_tratamientos_ui.js?v=77","apple-touch-icon.png","audit_c.html","aviso-legal.html","barthel.html","bicarbonato_core.js?v=75","calculadoras.html","calculadoras_v70.css?v=77","caprini.html","carga_tabaquica.html","cha2ds2_va.html","cha2ds2_vasc.html","charlson.html","child_pugh.html","ciwa_ar.html","condiciones-de-uso.html","cookies.html","css/familia_audit.css?v=81","css/familia_barthel.css?v=81","css/familia_barthel.css?v=83","css/familia_caprini.css?v=83","css/familia_child_pugh.css?v=81","css/familia_deficit.css?v=81","css/familia_imc.css?v=81","css/navegacion.css?v=82","css/plantilla.css?v=83","css/resultado_puntuacion.css?v=81","deficit_agua_libre.html","deficit_bicarbonato.html","diccionario_datos.js?v=71","diccionario_siglas.html","diccionario_v71.js?v=80","documentos.html","documentos_catalogo_v72.js?v=76","documentos_v72.css?v=77","documentos_v72.js?v=77","duke_iscvid_2023.html","ecog.html","editor_analiticas.html","editor_analiticas.js?v=79","editor_ia_local.html","editor_ui.js?v=79","eoss.html","equivalencias.html","equivalencias_v49.js?v=77","etv_largo_plazo.html","eucast.html","eucast_datos.js","everest.html","evolucionador_v76.js?v=80","expedientes.html","expedientes.js","factor_sensibilidad_insulina.html","favicon-16x16.png","favicon-32x32.png","favicon.ico","fib4.html","funcion_renal.html","gds_reisberg.html","grace.html","h2fpef.html","has_bled.html","herramientas_consulta.html","herzig.html","ia.html","icon-192.png","icon-512.png","icon-maskable-512.png","imc.html","index.html","indice_cintura_altura.html","interacciones_motor_v05.js?v=71","invitacion.html","invitacion_v71.js?v=71","laboratorio_catalogo_datos.js","legal.css?v=71","logo_sin_mi.png?v=71","manifest.webmanifest","manifest.webmanifest?v=71","meld.html","meld_na.html","metadona.html","novedades.html","padua.html","pdf_local_reader.js?v=79","perfiles.html","pfeiffer.html","portal_index_v70.js?v=77","portal_interacciones_data.js","portal_preferences_v70.js?v=75","portal_registry_v70.js?v=77","portal_v70.css?v=72","presion_arterial_media.html","privacidad.html","profund.html","propiedad-intelectual.html","rankin.html","ranson.html","recursos_clinicos.html","sarc_f.html","sarcopenia_fragilidad.html","shorter_is_better.html","sobre.html","sodio_corregido_glucemia.html","tep_escalas.html","timi.html","ube_alcohol.html","vademecum.html","vademecum_app.js?v=84","vademecum_calculos_v75.js?v=76","vademecum_clinico.html","vademecum_datos.js?v=84","vexus.html","villalta.html","wells.html"]/*FIN LISTA*/;
+const ESPERA_RED=3000;
+const base=new URL("./",self.location).href;
+const clavePagina=u=>{const x=new URL(u);x.search="";x.hash="";if(x.href===base||x.pathname.endsWith("/"))x.pathname+="index.html";return x.href};
+const guardable=res=>res&&res.status===200&&res.type==="basic";
+
+self.addEventListener("install",e=>e.waitUntil((async()=>{
+  const c=await caches.open(CACHE);
+  await Promise.allSettled(LISTA.map(async f=>{
+    const url=new URL(f,base).href;
+    if(f.includes("?v=")&&await c.match(url))return; // versión ya guardada
+    const res=await fetch(url,{cache:"no-cache"});
+    if(guardable(res))await c.put(f.endsWith(".html")?clavePagina(url):url,res);
+  }));
+  await self.skipWaiting();
+})()));
+
+self.addEventListener("activate",e=>e.waitUntil((async()=>{
+  for(const k of await caches.keys())if(k.startsWith("miportal-")&&k!==CACHE)await caches.delete(k);
+  // Quita versiones antiguas (?v=) de archivos que ya no se usan.
+  const c=await caches.open(CACHE),vigentes=new Set(LISTA.map(f=>new URL(f,base).href));
+  for(const r of await c.keys())if(new URL(r.url).search.startsWith("?v=")&&!vigentes.has(r.url))await c.delete(r);
+  await self.clients.claim();
+})()));
+
+const sinConexion=()=>new Response('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sin conexión</title><body style="font-family:system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem;line-height:1.5"><h1>Sin conexión</h1><p>Esta página no se ha guardado todavía en este dispositivo. Las calculadoras y el resto del portal sí funcionan sin conexión.</p><p><a href="'+base+'index.html">Ir al inicio</a></p></body></html>',{status:503,headers:{"Content-Type":"text/html; charset=utf-8"}});
+
+function pagina(e){
+  const clave=clavePagina(e.request.url);
+  const red=fetch(e.request);
+  e.waitUntil(red.then(async res=>{if(guardable(res))await(await caches.open(CACHE)).put(clave,res.clone())}).catch(()=>{}));
+  return (async()=>{
+    const guardada=await caches.match(clave,{cacheName:CACHE});
+    if(!guardada)return red.catch(()=>sinConexion());
+    const plazo=new Promise(ok=>setTimeout(ok,ESPERA_RED,guardada));
+    return Promise.race([red.then(res=>res.ok?res:guardada,()=>guardada),plazo]);
+  })();
+}
+
+function recurso(e){
+  const r=e.request;
+  const red=fetch(r);
+  const guardar=red.then(async res=>{if(guardable(res))await(await caches.open(CACHE)).put(r,res.clone())}).catch(()=>{});
+  e.waitUntil(guardar);
+  return (async()=>{
+    const c=await caches.open(CACHE);
+    const guardada=await c.match(r);
+    if(guardada)return guardada;
+    try{return await red}catch(err){const otra=await c.match(r,{ignoreSearch:true});if(otra)return otra;throw err}
+  })();
+}
+
+self.addEventListener("fetch",e=>{
+  const r=e.request;
+  if(r.method!=="GET"||r.headers.has("range"))return;
+  const u=new URL(r.url);
+  if(u.origin!==self.location.origin||!r.url.startsWith(base)||u.pathname.endsWith("/sw.js"))return;
+  if(r.mode==="navigate"||r.destination==="document")e.respondWith(pagina(e));
+  else e.respondWith(recurso(e));
+});

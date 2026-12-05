@@ -44,6 +44,14 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 05/12/2026 · Claude · uso sin conexión (service worker)
+- `sw.js` reescrito: al instalarse guarda **todas las páginas** del portal y lo que cargan (≈120 archivos, 2,5 MB). Antes solo guardaba estilos e iconos y las páginas necesitaban conexión.
+- Páginas: se piden a internet; si no responde en 3 s o no hay conexión, se abre la copia guardada. Estilos, scripts e imágenes: copia guardada al momento y se actualiza en segundo plano.
+- Quedan fuera los PDF de `documentos/` y el lector de PDF (pesados): se guardan solo al abrirlos con conexión.
+- El service worker se registra ya desde todas las páginas (antes solo desde la portada): cambio pequeño en `portal_preferences_v70.js`.
+- **Ya no hace falta subir el número de caché de `sw.js` en cada cambio.** Lo que sí hay que hacer al añadir o quitar páginas, scripts o estilos: ejecutar `node tests/lista_offline.js`, que rehace la lista de `sw.js`. Si se olvida, la prueba `tests/offline.test.js` falla y lo avisa.
+- Zona ChatGPT: no se ha tocado ningún archivo; sus páginas (vademécum, equivalencias, EUCAST, analizador, editor) también quedan guardadas para uso sin conexión. Si un archivo `.ts` genera `.js` nuevos, ejecutar la orden de arriba.
+
 ### 05/12/2026 · Claude · plantilla única, grupo 2 (cronicidad)
 - `css/familia_barthel.css` adopta la plantilla (sección final «Plantilla única»): color del área `--cat`, puntuación centrada, opciones, resultado y botones como `css/plantilla.css`.
 - ECOG, Pfeiffer, PROFUND y Charlson dejan su copia de estilos y enlazan `css/familia_barthel.css` (solo conservan sus reglas propias).
