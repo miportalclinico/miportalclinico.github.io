@@ -48,7 +48,7 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - Nueva carpeta `tests/` con pruebas automáticas de las 45 páginas de calculadoras (98 pruebas, casos de referencia publicados). No forma parte de la web: ninguna página la enlaza y `sw.js` no cambia.
 - `.github/workflows/pruebas.yml`: GitHub ejecuta las pruebas en cada pull request y en cada cambio que llega a `main`.
 - **Calculadoras nuevas:** añadir su prueba en el archivo de su área (`tests/*.test.js`). Si se cambian textos de resultado de una calculadora, revisar su prueba.
-- No se ha cambiado ninguna página.
+- `barthel.html`: puntos de corte cambiados a los de Cid-Ruzafa y Damián-Moreno 1997 (100 independencia, ≥60 leve, 40–55 moderada, 20–35 grave, <20 total), a petición de Javier; antes usaba los de Shah 1989. Referencia añadida en la página. Es el único cambio en páginas.
 
 ### 05/12/2026 · Claude · rama `claude/project-thread-rdkqqf` (estilos comunes, fase 1)
 - Nueva carpeta `css/` con los estilos que se repetían copiados dentro de cada página. Las páginas ahora los enlazan en el mismo sitio donde estaban, así que el aspecto es idéntico (comprobado con capturas píxel a píxel de 54 páginas, móvil y escritorio).

@@ -45,20 +45,32 @@ test('Pfeiffer (SPMSQ): cuenta errores y aplica el ajuste educativo', () => con(
   assert.match(await c.texto('meaning'), /importante|grave/i);
 }));
 
-test('Barthel: suma de las 10 actividades', () => con('barthel.html', async (c) => {
-  // Mahoney y Barthel 1965 (0–100). Puntos de corte de Shah 1989 (los que usa la página):
-  // 100 independiente, 91–99 leve, 61–90 moderada, 21–60 grave, 0–20 total.
+test('Barthel: suma de las 10 actividades y grado de dependencia', () => con('barthel.html', async (c) => {
+  // Mahoney y Barthel 1965 (0–100). Puntos de corte de Cid-Ruzafa y Damián-Moreno 1997:
+  // 100 independencia, ≥60 leve, 40–55 moderada, 20–35 grave, <20 total.
   await c.todas('b', 10);
   await c.opcion('b1', 0); await c.opcion('b2', 5); await c.opcion('b7', 15);
   assert.equal(await c.texto('metric'), '90 puntos');
-  assert.match(await c.texto('meaning'), /moderada/);
+  assert.match(await c.texto('meaning'), /^Dependencia leve/);
   await c.todas('b', 15); await c.opcion('b0', 10); await c.opcion('b1', 5); await c.opcion('b2', 5); await c.opcion('b3', 10);
   await c.opcion('b4', 10); await c.opcion('b5', 10); await c.opcion('b6', 10); await c.opcion('b9', 10);
   assert.equal(await c.texto('metric'), '100 puntos');
-  assert.match(await c.texto('meaning'), /Independencia/);
+  assert.match(await c.texto('meaning'), /^Independencia/);
+  // Límites de cada tramo: 60 leve, 55 moderada, 40 moderada, 35 grave, 20 grave, 15 total.
+  const tramos = [[60, /^Dependencia leve/], [55, /^Dependencia moderada/], [40, /^Dependencia moderada/],
+    [35, /^Dependencia grave/], [20, /^Dependencia grave/], [15, /^Dependencia total/]];
+  for (const [total, esperado] of tramos) {
+    await c.todas('b', 0);
+    // Máximo de cada actividad (b0…b9) según la escala; se reparte el total de mayor a menor.
+    const maximos = [10, 5, 5, 10, 10, 10, 10, 15, 15, 10];
+    let resto = total;
+    for (let i = 0; i < 10 && resto > 0; i++) { const v = Math.min(maximos[i], resto); await c.opcion('b' + i, v); resto -= v; }
+    assert.equal(await c.texto('metric'), total + ' puntos');
+    assert.match(await c.texto('meaning'), esperado, `con ${total} puntos`);
+  }
   await c.todas('b', 0);
   assert.equal(await c.texto('metric'), '0 puntos');
-  assert.match(await c.texto('meaning'), /total/);
+  assert.match(await c.texto('meaning'), /^Dependencia total/);
 }));
 
 test('Charlson: comorbilidades ponderadas y ajuste por edad', () => con('charlson.html', async (c) => {
