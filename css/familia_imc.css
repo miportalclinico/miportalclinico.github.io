@@ -9,3 +9,33 @@ button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;curso
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 
 :root{--category-return-color:#365c19;}
+
+/* Plantilla única (v86): mismos colores, tarjetas, resultado y botones que css/plantilla.css */
+:root{--primary:#4f7a1f;--dark:#22364a;--light:#f1f8e8;--ink:#22364a;--muted:#5f7286;--border:#e2e8ee;--bg:#f5f7fa}
+.card,.summary,.sources{box-shadow:0 5px 20px #1a2e4410;border-color:#e2e8ee}
+.card h2{font-size:18px}
+.textinput{border-color:#cfd9e2;min-height:44px;padding:9px 12px}
+.textinput:focus{border-color:#5b87ab;box-shadow:0 0 0 3px #cfe0ef}
+.choice{border-color:#d7dfe7;border-radius:9px}
+.choice:hover{background:#fff;border-color:#b9c6d2}
+.choice small{color:#5f7286}
+.scoretag{color:#22364a;background:#eef2f6}
+.choice .scoretag{flex:0 0 auto}
+.summaryhead{background:var(--primary)}
+.summaryhead p{color:#ffffffd9}
+.summarybody{padding:18px 21px}
+.big{font-size:48px;text-align:center;color:#22364a;letter-spacing:-.03em}
+.big small{color:#5f7286}
+.status{text-align:center}
+.result{background:#f8fafc;border-color:#e1e5eb;text-align:center}
+.result h3{font-size:16px;color:#31465c}
+.result p{font-size:12.5px;color:#53657b}
+.result.alert{background:#fff9ef;border-color:#ead6b4}.result.alert h3{color:#93600f}
+.result.high{background:#fff4f6;border-color:#edc4cc}.result.high h3{color:#a52032}
+.result.pending{background:#f8fafc;border-color:#e1e5eb}.result.pending h3{color:#31465c}
+.btn{color:#22364a;border-color:#d6dce4;font-size:13px;font-weight:700;padding:11px 12px}
+.report-title{color:#5f7286}
+.report{border-color:#dce4ea;background:#fafbfd;color:#304659;height:154px}
+.aside-note{color:#4f5d6b;background:var(--light)}
+@media(max-width:600px){.big{font-size:42px}}
+@media print{.big{text-align:left}}
