@@ -44,6 +44,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 05/12/2026 · Claude · rama `claude/project-thread-5ncx46` (pruebas automáticas)
+- Nueva carpeta `tests/` con pruebas automáticas de las 45 páginas de calculadoras (98 pruebas, casos de referencia publicados). No forma parte de la web: ninguna página la enlaza y `sw.js` no cambia.
+- `.github/workflows/pruebas.yml`: GitHub ejecuta las pruebas en cada pull request y en cada cambio que llega a `main`.
+- **Calculadoras nuevas:** añadir su prueba en el archivo de su área (`tests/*.test.js`). Si se cambian textos de resultado de una calculadora, revisar su prueba.
+- No se ha cambiado ninguna página.
+
 ### 05/12/2026 · Claude · rama `claude/project-thread-rdkqqf` (estilos comunes, fase 1)
 - Nueva carpeta `css/` con los estilos que se repetían copiados dentro de cada página. Las páginas ahora los enlazan en el mismo sitio donde estaban, así que el aspecto es idéntico (comprobado con capturas píxel a píxel de 54 páginas, móvil y escritorio).
   - `css/boton_inicio.css` (botón de inicio, 43 páginas), `css/boton_volver.css` («Volver a…», 19), `css/resultado_puntuacion.css` (tarjeta de interpretación, 16).
@@ -72,5 +78,4 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - Icono maskable igual al normal (Android lo recorta).
 - Solo 4 de 68 páginas tienen CSP.
 - Estilos comunes, fase 1 hecha (ver arriba). Fase 2 pendiente: unificar las ~6 familias de diseño en una sola plantilla (implica pequeños cambios visuales).
-- Sin pruebas automáticas de las fórmulas de calculadoras.
 - Textos legales en borrador (ver README).
