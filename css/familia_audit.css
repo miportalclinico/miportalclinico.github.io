@@ -4,3 +4,30 @@
 .layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(285px,.83fr);gap:20px;align-items:start;padding-top:25px;padding-bottom:45px}.card,.panel,.sources{background:white;border:1px solid #dbe4eb;box-shadow:0 6px 22px #1f365010;border-radius:15px;padding:21px}.card h2{font-size:18px;margin:0 0 7px}.muted{font-size:13px;color:#64798b}.group{margin:20px 0 0}.group h3{font-size:15px;margin:0 0 11px;padding-bottom:9px;border-bottom:1px solid #e0e9ed}.field{margin:11px 0}.field label,.field .lbl{display:block;font-weight:700;font-size:13px;margin-bottom:5px}.field small{display:block;font-weight:450;color:#64798b}.field select,.field input{width:100%;min-height:42px;border:1px solid #bdced8;border-radius:9px;padding:9px 11px;background:#fff;color:#213a50}.field input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--accent)}.check{display:flex;align-items:flex-start;gap:10px;background:#f9fbfc;border:1px solid #e1e9ee;border-radius:10px;padding:12px;margin:9px 0;cursor:pointer;font-size:13px}.check input{accent-color:var(--accent);width:17px;height:17px;margin-top:1px;flex:none}.check b{display:block}.check small{display:block;color:#63788a;font-size:12px;font-weight:400}.fields2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.panel{position:sticky;top:14px;padding:0;overflow:hidden}.panelhead{background:var(--accent);color:white;padding:17px 21px;font-weight:800}.panelbody{padding:20px}.big{font-size:clamp(34px,5vw,55px);font-weight:800;line-height:1.1;color:var(--accent);margin:12px 0;overflow-wrap:anywhere}.meaning{padding:14px;background:var(--soft);border:1px solid #d9e3e9;border-radius:11px;margin:15px 0}.meaning strong{display:block;margin-bottom:5px}.meaning p{margin:0;font-size:13px}.report{width:100%;min-height:72px;resize:vertical;background:#f8fafc;border:1px solid #cfdae4;border-radius:9px;padding:11px;font:13px/1.45 inherit;color:#213b52}.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}.btn{background:var(--accent);border:0;color:white;border-radius:9px;padding:10px 15px;font-weight:750;font-size:13px}.btn.alt{color:#365065;background:#ebf1f5}.btn:disabled{opacity:.5;cursor:not-allowed}.hint{font-size:12px;color:#687f8d;margin:10px 0 0}.sources{grid-column:1/-1;padding:15px 20px}.sources summary{cursor:pointer;font-weight:750}.sources a{word-break:break-all}.sources li{margin:6px 0;font-size:13px}.notice{padding:11px 14px;background:#fff8e8;border-left:3px solid #c88d26;border-radius:6px;font-size:13px;margin-top:15px}.status{font-size:12px;color:#46677a;min-height:15px}.line{border-top:1px solid #e3e9ed;margin:16px 0}.footer{text-align:center;color:#758696;font-size:12px;margin:6px auto 30px}
 @media(max-width:840px){.layout{grid-template-columns:1fr}.panel{position:static;grid-row:auto;order:0}.sources{grid-column:auto}}@media(max-width:550px){.wrap{padding-left:14px;padding-right:14px}.fields2{grid-template-columns:1fr}.card{padding:16px}.hero{padding-bottom:22px}}
 @media print{.hero,.sources,.btnrow,.footer{display:none!important}.layout{display:block;padding:0}.card,.panel{box-shadow:none}.panel{position:static}}
+
+/* Plantilla única (v83): mismos colores, tarjetas, opciones, resultado y botones que css/plantilla.css */
+:root{--cat:#8a5a12;--cat-pale:#fbf3e6;--accent:var(--cat);--soft:#f8fafc;color:#22364a;background:#f5f7fa}
+body{background:#f5f7fa;font:15px/1.5 system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+.card,.panel,.sources{border:1px solid #e2e8ee;border-radius:15px;box-shadow:0 5px 20px #1a2e4410}
+.card h2{font-size:18px}
+.group h3{font-size:14px;border-bottom-color:#edf1f5}
+.panelhead{background:var(--cat);padding:19px 22px;font-size:18px}
+.panelbody{padding:18px 21px}
+.big{color:#22364a;font-size:48px;text-align:center;margin:8px 0 12px}
+.meaning{background:#f8fafc;border:1px solid #e1e5eb;text-align:center;padding:14px}
+.meaning strong{font-size:16px;color:#31465c;margin-bottom:7px}
+.meaning p{font-size:12.5px;color:#53657b}
+.report{min-height:120px;border-color:#dce4ea;background:#fafbfd;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:#304659}
+.btnrow{gap:8px}
+.btnrow .btn{flex:1}
+.btn{background:var(--cat);border:1px solid var(--cat);color:#fff;font-size:13px;font-weight:700;padding:11px 12px}
+.btn.alt{background:#fff;color:#22364a;border:1px solid #d6dce4}
+.check{background:#fff;border-color:#d7dfe7;border-radius:9px}
+.check:has(input:checked){border-color:var(--cat);background:var(--cat-pale);box-shadow:inset 0 0 0 1px var(--cat)}
+.choice{border-color:#d7dfe7}
+.choice:has(input:checked){background:var(--cat-pale);border-color:var(--cat);box-shadow:inset 0 0 0 1px var(--cat)}
+.choice-main{color:#22364a}
+.field select,.field input:not([type=checkbox]):not([type=radio]){border-color:#cfd9e2;border-radius:10px;min-height:44px}
+.field input:focus-visible,.field select:focus-visible{outline:3px solid #cfe0ef}
+.sources summary{color:#22364a}
+@media print{.big{text-align:left}}

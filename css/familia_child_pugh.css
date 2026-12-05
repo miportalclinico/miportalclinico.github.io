@@ -10,3 +10,21 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .scoreMeaningHeading{text-transform:uppercase;letter-spacing:.04em;font-size:12px;font-weight:800;color:#7b5a27;margin-bottom:8px}
 .scoreMeaning #meaningBody div{margin:4px 0}.scoreMeaning #meaningBody p{margin:5px 0;font-size:13px}
 .scoreMeaning[hidden]{display:none}.result .score{display:block;text-align:center;font-size:34px}
+
+/* Plantilla única (v84): mismos colores, tarjetas, resultado y botones que css/plantilla.css */
+:root{--cat:#8a5a12;--cat-pale:#fbf3e6;color:#22364a;background:#f5f7fa}
+body{font:15px/1.5 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;background:#f5f7fa}
+main{max-width:1000px}
+.card{border-color:#e2e8ee;box-shadow:0 5px 20px #1a2e4410;padding:22px 24px}
+.fields{gap:14px}
+label{font-weight:700}
+input,select{min-height:44px;border-color:#cfd9e2;border-radius:10px;padding:9px 12px;color:#22364a}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #cfe0ef}
+.result{background:#f8fafc;border:1px solid #e1e5eb;border-radius:11px;text-align:center;color:#31465c}
+.result .score{color:#22364a;font-size:48px;line-height:1.1}
+.alert{background:var(--cat-pale);border-left-color:var(--cat);border-radius:0 9px 9px 0;color:#4f5d6b}
+.scoreMeaning{background:#f8fafc;border-color:#e1e5eb;border-radius:11px;text-align:center}
+.scoreMeaningHeading{color:#5f7286}
+.actions{gap:8px}.actions button{flex:1}
+.actions button.pc-copy{background:var(--cat)!important;border-color:var(--cat)!important;color:#fff!important}
+details summary{font-weight:700;color:#22364a}
