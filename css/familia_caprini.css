@@ -9,3 +9,4 @@ a{color:var(--accent)}button,input,select,textarea{font:inherit}button{cursor:po
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 
 
+.checkline.confirm{margin-top:18px;padding:13px;border:1px solid var(--border);border-radius:9px;background:var(--pale)}

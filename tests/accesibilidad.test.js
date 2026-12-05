@@ -35,3 +35,11 @@ for (const tema of ['light', 'dark']) {
     assert.deepEqual(fallos, []);
   });
 }
+
+test('modo oscuro: cada página carga tema_oscuro.js justo antes de </head>', () => {
+  for (const p of paginas) {
+    const t = fs.readFileSync(path.join(RAIZ, p), 'utf8');
+    if (!t.includes('</head>')) continue; // redirecciones sin cabecera
+    assert.match(t, /<script src="tema_oscuro\.js\?v=\d+"><\/script><\/head>/, `${p}: falta tema_oscuro.js al final de <head>`);
+  }
+});

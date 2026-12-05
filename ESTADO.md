@@ -44,6 +44,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 05/12/2026 · Claude · modo oscuro automático
+- Nuevo `tema_oscuro.js`: si el móvil u ordenador está en modo oscuro, la página se ve en oscuro. Lee los estilos de la página y crea la versión oscura de cada color (fondos claros → oscuros del mismo tono, textos oscuros → claros; cabeceras y botones de color se mantienen). Sin cambios en modo claro.
+- Cargado en las 57 páginas de la zona Claude como **última línea antes de `</head>`**: `<script src="tema_oscuro.js?v=1"></script>`. **Calculadoras nuevas: copiar esa línea.** Una prueba lo comprueba.
+- Colores puestos con `style="..."` en el HTML no se convierten: mejor usar clases (se pasó a clase el recuadro de confirmación de Caprini).
+- `tests/accesibilidad.test.js` revisa contraste también en modo oscuro.
+- **Zona ChatGPT (pendiente, para ChatGPT):** vademécum, equivalencias, EUCAST, analizador y editor siguen en claro. Para activarlo basta con añadir la misma línea antes de `</head>` y comprobar el contraste (p. ej. con Lighthouse en modo oscuro).
+
 ### 05/12/2026 · Claude · accesibilidad (contraste y tamaño de letra)
 - Colores de texto con poco contraste oscurecidos lo justo para llegar a 4,5:1 (norma WCAG AA): grises de pies de página, notas y ayudas, botón «Limpiar» verde y ocre, verde del IMC, turquesa de sarcopenia. Mismo tono, algo más oscuro. 36 páginas y hojas de `css/`.
 - Tamaño mínimo de letra 12 px (antes había textos de 9–11 px).
