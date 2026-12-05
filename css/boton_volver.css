@@ -1,0 +1,15 @@
+/* V17: boton de navegación común a todas las herramientas */
+  header a.back-to-category {
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    min-height:42px!important;max-width:100%!important;
+    padding:9px 14px!important;border:1px solid #fff!important;border-radius:10px!important;
+    background:#fff!important;color:var(--category-return-color,#173c53)!important;
+    text-decoration:none!important;font-size:14px!important;font-weight:750!important;
+    line-height:1.35!important;letter-spacing:0!important;text-align:center!important;
+    white-space:normal!important;overflow-wrap:break-word!important;
+    box-shadow:0 2px 8px rgba(0,0,0,.10)!important;
+  }
+  header a.back-to-category:hover {background:#f1f5f9!important;text-decoration:underline!important}
+  header a.back-to-category:focus-visible {outline:3px solid #fff!important;outline-offset:3px!important}
+  @media(max-width:600px){header a.back-to-category{font-size:13.5px!important;padding:9px 11px!important}}
+  @media print{header a.back-to-category{display:none!important}}

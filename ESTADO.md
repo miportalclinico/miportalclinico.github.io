@@ -46,6 +46,14 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 05/12/2026 · Claude · rama `claude/project-thread-rdkqqf` (estilos comunes, fase 1)
+- Nueva carpeta `css/` con los estilos que se repetían copiados dentro de cada página. Las páginas ahora los enlazan en el mismo sitio donde estaban, así que el aspecto es idéntico (comprobado con capturas píxel a píxel de 54 páginas, móvil y escritorio).
+  - `css/boton_inicio.css` (botón de inicio, 43 páginas), `css/boton_volver.css` («Volver a…», 19), `css/resultado_puntuacion.css` (tarjeta de interpretación, 16).
+  - `css/familia_*.css`: estilos completos compartidos por grupos de calculadoras con el mismo diseño (cha2ds2, caprini, imc, barthel, audit, deficit, child_pugh).
+- `sw.js`: caché `miportal-assets-v81`, añade los nuevos CSS (`?v=81`).
+- **Calculadoras nuevas:** copiar el `<head>` de una calculadora de la misma familia (enlaces a `css/...`) en lugar de pegar el bloque `<style>`.
+- No se ha tocado la zona ChatGPT, `novedades.html`, `index.html` ni textos legales.
+
 ### 05/12/2026 · Claude · rama `claude/estado-y-limpieza`
 - Nuevo `ESTADO.md` (este archivo).
 - Notas de versiones antiguas (`REVISION_*`, `VALIDACION_*`, `SEGURIDAD_*`, `LEEME.txt`, `INSTALACION_ICONOS.txt`) movidas a `historial/`. Ninguna página las enlazaba.
@@ -65,6 +73,6 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 - Icono maskable igual al normal (Android lo recorta).
 - Solo 4 de 68 páginas tienen CSP.
-- 47 calculadoras repiten el mismo bloque de estilos.
+- Estilos comunes, fase 1 hecha (ver arriba). Fase 2 pendiente: unificar las ~6 familias de diseño en una sola plantilla (implica pequeños cambios visuales).
 - Sin pruebas automáticas de las fórmulas de calculadoras.
 - Textos legales en borrador (ver README).
