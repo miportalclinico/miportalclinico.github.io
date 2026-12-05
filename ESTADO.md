@@ -44,6 +44,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 05/12/2026 · Claude · plantilla única, grupo 1 (cardiología y ETV)
+- Nueva `css/plantilla.css`: base común de calculadoras (colores, tarjetas, opciones, recuadro de resultado, botones). Cada página fija el color de su área con `<style>:root{--cat:#...;--cat-pale:#...}</style>`.
+- CHA₂DS₂-VASc, CHA₂DS₂-VA, HAS-BLED y EVEREST usan ya `css/plantilla.css` (sustituye a `familia_cha2ds2.css` y `resultado_puntuacion.css` en esas páginas).
+- Caprini, Padua y Wells: `css/familia_caprini.css` adaptada a los colores y el resultado de la plantilla.
+- Siguientes grupos: uno por PR, con capturas. `sw.js`: caché v83.
+
 ### 05/12/2026 · Claude · navegación común
 - Todas las páginas (salvo portada y zona ChatGPT) usan la misma fila de navegación arriba: botón blanco «← Volver a …» a la izquierda y logotipo (inicio) a la derecha. Estilos en `css/navegacion.css`; sustituye a `css/boton_inicio.css` y `css/boton_volver.css` (eliminados).
 - Nombres de categoría unificados en el botón (p. ej. «Volver a Cronicidad y pluripatología»).
