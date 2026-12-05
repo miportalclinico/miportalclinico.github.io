@@ -44,6 +44,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 05/12/2026 · Claude · plantilla única, grupo 2 (cronicidad)
+- `css/familia_barthel.css` adopta la plantilla (sección final «Plantilla única»): color del área `--cat`, puntuación centrada, opciones, resultado y botones como `css/plantilla.css`.
+- ECOG, Pfeiffer, PROFUND y Charlson dejan su copia de estilos y enlazan `css/familia_barthel.css` (solo conservan sus reglas propias).
+- `barthel.html` no se toca; recibe el nuevo aspecto a través de la hoja común.
+- Pendiente en cronicidad: 4AT, SARC-F y sarcopenia/fragilidad (diseño distinto, siguiente grupo).
+
 ### 05/12/2026 · Claude · rama `claude/project-thread-5ncx46` (pruebas automáticas)
 - Nueva carpeta `tests/` con pruebas automáticas de las 45 páginas de calculadoras (98 pruebas, casos de referencia publicados). No forma parte de la web: ninguna página la enlaza y `sw.js` no cambia.
 - `.github/workflows/pruebas.yml`: GitHub ejecuta las pruebas en cada pull request y en cada cambio que llega a `main`.

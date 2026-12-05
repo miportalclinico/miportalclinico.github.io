@@ -36,3 +36,29 @@
 .choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .choice-grid .choice{margin:0}
 @media(max-width:550px){.choice-grid{grid-template-columns:1fr}}
+/* Plantilla única (v83): mismos colores, tarjetas, opciones, resultado y botones que css/plantilla.css */
+:root{--cat:#0f6f72;--cat-pale:#ecf7f7;--accent:var(--cat);--soft:#f8fafc;color:#22364a;background:#f5f7fa}
+body{background:#f5f7fa;font:15px/1.5 system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+.card,.panel,.sources{border:1px solid #e2e8ee;border-radius:15px;box-shadow:0 5px 20px #1a2e4410}
+.card h2{font-size:18px}
+.group h3{font-size:14px;border-bottom-color:#edf1f5}
+.panelhead{background:var(--cat);padding:19px 22px;font-size:18px}
+.panelbody{padding:18px 21px}
+.big{color:#22364a;font-size:48px;text-align:center;margin:8px 0 12px}
+.meaning{background:#f8fafc;border:1px solid #e1e5eb;text-align:center;padding:14px}
+.meaning strong{font-size:16px;color:#31465c;margin-bottom:7px}
+.meaning p{font-size:12.5px;color:#53657b}
+.report{min-height:120px;border-color:#dce4ea;background:#fafbfd;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:#304659}
+.btnrow{gap:8px}
+.btnrow .btn{flex:1}
+.btn{background:var(--cat);border:1px solid var(--cat);color:#fff;font-size:13px;font-weight:700;padding:11px 12px}
+.btn.alt{background:#fff;color:#22364a;border:1px solid #d6dce4}
+.check{background:#fff;border-color:#d7dfe7;border-radius:9px}
+.check:has(input:checked){border-color:var(--cat);background:var(--cat-pale);box-shadow:inset 0 0 0 1px var(--cat)}
+.choice{border-color:#d7dfe7}
+.choice:has(input:checked){background:var(--cat-pale);border-color:var(--cat);box-shadow:inset 0 0 0 1px var(--cat)}
+.choice-main{color:#22364a}
+.field select,.field input:not([type=checkbox]):not([type=radio]){border-color:#cfd9e2;border-radius:10px;min-height:44px}
+.field input:focus-visible,.field select:focus-visible{outline:3px solid #cfe0ef}
+.sources summary{color:#22364a}
+@media print{.big{text-align:left}}
