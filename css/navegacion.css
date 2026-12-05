@@ -1,0 +1,20 @@
+/* Navegación común de MI Portal Clínico.
+   Una sola fila arriba de la cabecera: «← Volver a …» a la izquierda y el logotipo (inicio) a la derecha.
+   Marcado: <nav class="pcNav"><a class="pcBack" href="…">← Volver a …</a><a class="pcHomeLink" href="index.html">…</a></nav>
+   Variante clara para páginas de fondo blanco: <nav class="pcNav pcNav--light">. */
+.pcNav{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;margin:0 0 14px!important;padding:0!important;min-height:48px;box-sizing:border-box}
+.pcNav a.pcBack{display:inline-flex!important;align-items:center!important;min-height:42px!important;max-width:calc(100% - 60px)!important;margin:0!important;padding:9px 14px!important;border:1px solid #fff!important;border-radius:10px!important;background:#fff!important;color:#20394A!important;text-decoration:none!important;font:750 14px/1.35 system-ui,-apple-system,'Segoe UI',Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;text-align:left!important;white-space:normal!important;overflow-wrap:break-word!important;box-shadow:0 2px 8px rgba(0,0,0,.10)!important;opacity:1!important}
+.pcNav a.pcBack:hover{background:#f1f5f9!important;text-decoration:underline!important}
+.pcNav a.pcBack:focus-visible{outline:3px solid #fff!important;outline-offset:3px!important}
+.pcHomeLink{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:48px;height:48px;margin-left:auto;padding:3px;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:10px;text-decoration:none!important;transition:background-color .16s ease}
+.pcHomeLink img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.pcHomeLink:hover,.pcHomeLink:focus-visible{background:rgba(255,255,255,.19)!important}
+.pcHomeLink:focus-visible{outline:2px solid white;outline-offset:2px}
+/* Variante clara (páginas legales y de texto sobre fondo blanco) */
+.pcNav--light a.pcBack{background:#f3f6f9!important;border-color:#d5dee6!important;box-shadow:none!important}
+.pcNav--light a.pcBack:focus-visible{outline-color:#245b8f!important}
+.pcNav--light .pcHomeLink{background:#016d14!important}
+.pcNav--light .pcHomeLink:hover,.pcNav--light .pcHomeLink:focus-visible{background:#015a10!important}
+@media(max-width:570px){.pcNav a.pcBack{font-size:13.5px!important;padding:9px 11px!important}.pcHomeLink{width:40px;height:40px}.pcHomeLink img{width:32px;height:32px}}
+@media print{.pcNav{display:none!important}}
+@media(prefers-reduced-motion:reduce){.pcHomeLink{transition:none}}
