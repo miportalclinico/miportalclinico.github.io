@@ -5,5 +5,6 @@ const dialog=document.getElementById('pc-dialog'),title=document.getElementById(
 
 }
 })();
-/* Service worker en todas las páginas: guarda el portal para usarlo sin conexión. */
-if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){const n=document.createElement('button');n.textContent='Actualización disponible · Recargar';n.onclick=()=>location.reload();document.querySelector('.pc-links')?.append(n)}})})}).catch(()=>{});
+/* Service worker en todas las páginas: guarda el portal para usarlo sin conexión.
+   Se omite en páginas cuya CSP prohíbe workers (p. ej. editor_analiticas), para no generar errores. */
+if('serviceWorker'in navigator&&!/worker-src 'none'/.test(document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content||'')&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){const n=document.createElement('button');n.textContent='Actualización disponible · Recargar';n.onclick=()=>location.reload();document.querySelector('.pc-links')?.append(n)}})})}).catch(()=>{});
