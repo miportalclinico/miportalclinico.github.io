@@ -44,6 +44,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 05/12/2026 · Claude · navegación común
+- Todas las páginas (salvo portada y zona ChatGPT) usan la misma fila de navegación arriba: botón blanco «← Volver a …» a la izquierda y logotipo (inicio) a la derecha. Estilos en `css/navegacion.css`; sustituye a `css/boton_inicio.css` y `css/boton_volver.css` (eliminados).
+- Nombres de categoría unificados en el botón (p. ej. «Volver a Cronicidad y pluripatología»).
+- **Calculadoras nuevas:** primera línea dentro de `<header>`: `<nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="calculadoras.html#/categoria/ID">← Volver a Categoría</a><a class="pcHomeLink" href="index.html" ...><img alt="" src="logo_sin_mi.png?v=71"></a></nav>` y enlazar `css/navegacion.css?v=82` al final del `<head>`.
+- `ia.html`: su CSP bloqueaba sus propias hojas de estilo; ahora las permite.
+- `sw.js`: caché v82.
+
 ### 05/12/2026 · Claude · protección CSP y icono maskable
 - Añadida política de seguridad de contenido (CSP) a 63 páginas. Solo permite cargar scripts, estilos, imágenes y conexiones del propio portal. Excepciones: `diccionario_siglas.html` (Supabase y Cloudflare Turnstile) e `invitacion.html` (Supabase).
 - **Calculadoras nuevas:** copiar también la línea `<meta http-equiv="Content-Security-Policy" ...>` de cualquier calculadora.
