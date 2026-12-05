@@ -1,0 +1,33 @@
+# Ejecuta las pruebas automáticas de las calculadoras (carpeta tests/)
+# en cada propuesta de cambio (pull request) y en cada cambio que llega a main.
+name: Pruebas de calculadoras
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Instalar el navegador Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Ejecutar las pruebas
+        run: npm test

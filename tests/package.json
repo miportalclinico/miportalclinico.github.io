@@ -1,0 +1,11 @@
+{
+  "name": "pruebas-calculadoras",
+  "private": true,
+  "description": "Pruebas automáticas de las calculadoras de MI Portal Clínico. No forman parte de la web publicada.",
+  "scripts": {
+    "test": "node --test --test-concurrency=4"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

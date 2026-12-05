@@ -44,6 +44,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 05/12/2026 · Claude · rama `claude/project-thread-5ncx46` (pruebas automáticas)
+- Nueva carpeta `tests/` con pruebas automáticas de las 45 páginas de calculadoras (98 pruebas, casos de referencia publicados). No forma parte de la web: ninguna página la enlaza y `sw.js` no cambia.
+- `.github/workflows/pruebas.yml`: GitHub ejecuta las pruebas en cada pull request y en cada cambio que llega a `main`.
+- **Calculadoras nuevas:** añadir su prueba en el archivo de su área (`tests/*.test.js`). Si se cambian textos de resultado de una calculadora, revisar su prueba.
+- `barthel.html`: puntos de corte cambiados a los de Cid-Ruzafa y Damián-Moreno 1997 (100 independencia, ≥60 leve, 40–55 moderada, 20–35 grave, <20 total), a petición de Javier; antes usaba los de Shah 1989. Referencia añadida en la página. Es el único cambio en páginas de esta rama.
+
 ### 05/12/2026 · Claude · plantilla única, grupo 1 (cardiología y ETV)
 - Nueva `css/plantilla.css`: base común de calculadoras (colores, tarjetas, opciones, recuadro de resultado, botones). Cada página fija el color de su área con `<style>:root{--cat:#...;--cat-pale:#...}</style>`.
 - CHA₂DS₂-VASc, CHA₂DS₂-VA, HAS-BLED y EVEREST usan ya `css/plantilla.css` (sustituye a `familia_cha2ds2.css` y `resultado_puntuacion.css` en esas páginas).
@@ -90,5 +96,4 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 - CSP pendiente solo en 5 páginas de la zona ChatGPT (ver arriba).
 - Estilos comunes, fase 1 hecha (ver arriba). Fase 2 pendiente: unificar las ~6 familias de diseño en una sola plantilla (implica pequeños cambios visuales).
-- Sin pruebas automáticas de las fórmulas de calculadoras.
 - Textos legales en borrador (ver README).
