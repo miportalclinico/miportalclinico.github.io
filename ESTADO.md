@@ -44,6 +44,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 05/12/2026 · Claude · protección CSP y icono maskable
+- Añadida política de seguridad de contenido (CSP) a 63 páginas. Solo permite cargar scripts, estilos, imágenes y conexiones del propio portal. Excepciones: `diccionario_siglas.html` (Supabase y Cloudflare Turnstile) e `invitacion.html` (Supabase).
+- **Calculadoras nuevas:** copiar también la línea `<meta http-equiv="Content-Security-Policy" ...>` de cualquier calculadora.
+- Pendiente en zona ChatGPT (sin CSP): `vademecum.html`, `vademecum_clinico.html`, `equivalencias.html`, `eucast.html`, `analizador_tratamientos.html`. La misma línea de las calculadoras debería valer; comprobar antes.
+- `icon-maskable-512.png` rehecho: fondo a sangre y logotipo dentro de la zona segura, para que Android no lo recorte.
+
 ### 05/12/2026 · Claude · rama `claude/project-thread-rdkqqf` (estilos comunes, fase 1)
 - Nueva carpeta `css/` con los estilos que se repetían copiados dentro de cada página. Las páginas ahora los enlazan en el mismo sitio donde estaban, así que el aspecto es idéntico (comprobado con capturas píxel a píxel de 54 páginas, móvil y escritorio).
   - `css/boton_inicio.css` (botón de inicio, 43 páginas), `css/boton_volver.css` («Volver a…», 19), `css/resultado_puntuacion.css` (tarjeta de interpretación, 16).
@@ -69,8 +75,7 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Pendientes conocidos
 
-- Icono maskable igual al normal (Android lo recorta).
-- Solo 4 de 68 páginas tienen CSP.
+- CSP pendiente solo en 5 páginas de la zona ChatGPT (ver arriba).
 - Estilos comunes, fase 1 hecha (ver arriba). Fase 2 pendiente: unificar las ~6 familias de diseño en una sola plantilla (implica pequeños cambios visuales).
 - Sin pruebas automáticas de las fórmulas de calculadoras.
 - Textos legales en borrador (ver README).
