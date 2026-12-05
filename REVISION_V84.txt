@@ -1,0 +1,12 @@
+MI Portal Clínico · v84 · Vademécum
+Base: PortalClinico_v83_Vademecum.zip.
+
+Cambios:
+- Nitroglicerina: revisión focal de la FT de Solinitrina Fuerte (AEMPS, revisión 11/2025). Mantiene 50 mg/250 mL finales SG5% (preparación habitual previa), 50 mg/500 mL SG5% y añade la alternativa FT de 50 mg/500 mL SF 0,9%. Se explicita retirar el volumen de la ampolla, vidrio, equipo sin PVC y ausencia de un plazo de estabilidad tras dilución en la FT. Tabla en mg/h con equivalencia en µg/min, incluyendo 10 y 20 µg/min. Copia coherente con la preparación seleccionada.
+- Referencia bibliográfica complementaria SEMES, cap. 10, en nitroglicerina, noradrenalina, adrenalina, dopamina, dobutamina y terlipresina. Edición/año no identificados. No se trasladan pautas antiguas ni nuevas diluciones de estos otros fármacos.
+- Comparador: conserva la única tabla de v83, sin vasopresina ni gráfico adicional. El texto de acceso se toma de cada ficha.
+- No se cambia Supabase, el resto del portal, ni se incluyen las fotografías del manual.
+
+Pendientes: confirmar formulaciones y protocolos locales de fenilefrina, terlipresina, isoprenalina y milrinona; revisar el resto de medicamentos del capítulo SEMES en próximas iteraciones. No se establece una nueva validación institucional de las fichas ni se verifica disponibilidad real de materiales.
+
+Pruebas: node --check en ambos JS; Chromium aislado con scripts locales y red bloqueada (sin CSP de producción): las tres preparaciones de nitroglicerina, equivalencias 10/20 µg/min, vista previa de copia con diluyente correcto, bibliografía, comparador único sin fila de vasopresina y vista móvil 375 px sin desbordamiento. No se prueba despliegue real, portapapeles del SES ni se repite la batería completa de otros fármacos.
