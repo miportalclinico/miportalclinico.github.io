@@ -44,6 +44,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 05/12/2026 · Claude · plantilla única, grupo 4 (miscelánea y afines)
+- Nueva `css/plantilla_familias.css`: la plantilla para calculadoras con estructura `.panel/.panelhead/.big/.meaning/.btnrow`. Cada página fija antes su color (`--cat`).
+- Aplicada a: sodio corregido, ACR TI-RADS, paquetes-año, UBE, función renal, GRACE, TIMI, déficit de agua libre, déficit de bicarbonato, PAM (miscelánea), Duke-ISCVID (infecciosas) y factor de sensibilidad a la insulina (nutrición).
+- Pendientes (diseños propios, grupo 5): EOSS, IMC, índice cintura-altura, FIB-4, Herzig, SARC-F, 4AT, sarcopenia y fragilidad, Villalta, escalas de TEP, ETV a largo plazo, VExUS, H₂FPEF.
+- Limpieza futura: `familia_barthel.css` y `familia_audit.css` llevan la misma sección de plantilla copiada; podrían enlazar `plantilla_familias.css`.
+- `sw.js`: caché v85.
+
 ### 05/12/2026 · Claude · plantilla única, grupo 3 (digestivo)
 - `css/familia_audit.css` (AUDIT-C, CIWA-Ar, Ranson) y `css/familia_child_pugh.css` (Child-Pugh, MELD, MELD-Na) añaden al final la sección «Plantilla única» con el color del área (`--cat:#8a5a12`).
 - `sw.js`: caché v84.
