@@ -44,6 +44,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 05/12/2026 · Claude · accesibilidad (contraste y tamaño de letra)
+- Colores de texto con poco contraste oscurecidos lo justo para llegar a 4,5:1 (norma WCAG AA): grises de pies de página, notas y ayudas, botón «Limpiar» verde y ocre, verde del IMC, turquesa de sarcopenia. Mismo tono, algo más oscuro. 36 páginas y hojas de `css/`.
+- Tamaño mínimo de letra 12 px (antes había textos de 9–11 px).
+- Buscador de la portada con rol ARIA correcto; desplegable de bebidas de UBE con nombre; tablas desplazables de ETV a largo plazo y «Shorter is better» accesibles con teclado.
+- Nueva prueba `tests/accesibilidad.test.js` (axe-core, la misma revisión que Lighthouse) sobre todas las páginas de la zona Claude: falla si aparece texto con poco contraste u otros fallos WCAG AA.
+- Zona ChatGPT sin tocar. Pendiente allí: pies de página y notas con poco contraste en vademécum, analizador y editor; el editor bloquea su propio manifest en su CSP (falta `manifest-src 'self'`).
+
 ### 05/12/2026 · Claude · uso sin conexión (service worker)
 - `sw.js` reescrito: al instalarse guarda **todas las páginas** del portal y lo que cargan (≈120 archivos, 2,5 MB). Antes solo guardaba estilos e iconos y las páginas necesitaban conexión.
 - Páginas: se piden a internet; si no responde en 3 s o no hay conexión, se abre la copia guardada. Estilos, scripts e imágenes: copia guardada al momento y se actualiza en segundo plano.

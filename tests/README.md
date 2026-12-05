@@ -20,6 +20,7 @@ da errores de JavaScript al abrirse.
 | `miscelanea.test.js` | PAM, sodio corregido, déficit de agua libre y de bicarbonato, función renal, paquetes-año, UBE, Duke-ISCVID, Herzig |
 | `ecografia.test.js` | ACR TI-RADS, VExUS |
 | `offline.test.js` | Uso sin conexión: la lista de `sw.js` está al día y, sin internet, abren la portada y todas las calculadoras |
+| `accesibilidad.test.js` | Contraste y demás criterios WCAG 2.1 AA (axe-core) en todas las páginas de la zona Claude |
 | `general.test.js` | Todas las páginas del índice de calculadoras abren sin errores |
 
 ## Cuándo se ejecutan

@@ -24,7 +24,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .result .score{color:#22364a;font-size:48px;line-height:1.1}
 .alert{background:var(--cat-pale);border-left-color:var(--cat);border-radius:0 9px 9px 0;color:#4f5d6b}
 .scoreMeaning{background:#f8fafc;border-color:#e1e5eb;border-radius:11px;text-align:center}
-.scoreMeaningHeading{color:#5f7286}
+.scoreMeaningHeading{color:#5c6e82}
 .actions{gap:8px}.actions button{flex:1}
 .actions button.pc-copy{background:var(--cat)!important;border-color:var(--cat)!important;color:#fff!important}
 details summary{font-weight:700;color:#22364a}
