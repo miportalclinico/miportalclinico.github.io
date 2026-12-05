@@ -48,7 +48,26 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - Nueva carpeta `tests/` con pruebas automáticas de las 45 páginas de calculadoras (98 pruebas, casos de referencia publicados). No forma parte de la web: ninguna página la enlaza y `sw.js` no cambia.
 - `.github/workflows/pruebas.yml`: GitHub ejecuta las pruebas en cada pull request y en cada cambio que llega a `main`.
 - **Calculadoras nuevas:** añadir su prueba en el archivo de su área (`tests/*.test.js`). Si se cambian textos de resultado de una calculadora, revisar su prueba.
-- `barthel.html`: puntos de corte cambiados a los de Cid-Ruzafa y Damián-Moreno 1997 (100 independencia, ≥60 leve, 40–55 moderada, 20–35 grave, <20 total), a petición de Javier; antes usaba los de Shah 1989. Referencia añadida en la página. Es el único cambio en páginas.
+- `barthel.html`: puntos de corte cambiados a los de Cid-Ruzafa y Damián-Moreno 1997 (100 independencia, ≥60 leve, 40–55 moderada, 20–35 grave, <20 total), a petición de Javier; antes usaba los de Shah 1989. Referencia añadida en la página. Es el único cambio en páginas de esta rama.
+
+### 05/12/2026 · Claude · plantilla única, grupo 1 (cardiología y ETV)
+- Nueva `css/plantilla.css`: base común de calculadoras (colores, tarjetas, opciones, recuadro de resultado, botones). Cada página fija el color de su área con `<style>:root{--cat:#...;--cat-pale:#...}</style>`.
+- CHA₂DS₂-VASc, CHA₂DS₂-VA, HAS-BLED y EVEREST usan ya `css/plantilla.css` (sustituye a `familia_cha2ds2.css` y `resultado_puntuacion.css` en esas páginas).
+- Caprini, Padua y Wells: `css/familia_caprini.css` adaptada a los colores y el resultado de la plantilla.
+- Siguientes grupos: uno por PR, con capturas. `sw.js`: caché v83.
+
+### 05/12/2026 · Claude · navegación común
+- Todas las páginas (salvo portada y zona ChatGPT) usan la misma fila de navegación arriba: botón blanco «← Volver a …» a la izquierda y logotipo (inicio) a la derecha. Estilos en `css/navegacion.css`; sustituye a `css/boton_inicio.css` y `css/boton_volver.css` (eliminados).
+- Nombres de categoría unificados en el botón (p. ej. «Volver a Cronicidad y pluripatología»).
+- **Calculadoras nuevas:** primera línea dentro de `<header>`: `<nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="calculadoras.html#/categoria/ID">← Volver a Categoría</a><a class="pcHomeLink" href="index.html" ...><img alt="" src="logo_sin_mi.png?v=71"></a></nav>` y enlazar `css/navegacion.css?v=82` al final del `<head>`.
+- `ia.html`: su CSP bloqueaba sus propias hojas de estilo; ahora las permite.
+- `sw.js`: caché v82.
+
+### 05/12/2026 · Claude · protección CSP y icono maskable
+- Añadida política de seguridad de contenido (CSP) a 63 páginas. Solo permite cargar scripts, estilos, imágenes y conexiones del propio portal. Excepciones: `diccionario_siglas.html` (Supabase y Cloudflare Turnstile) e `invitacion.html` (Supabase).
+- **Calculadoras nuevas:** copiar también la línea `<meta http-equiv="Content-Security-Policy" ...>` de cualquier calculadora.
+- Pendiente en zona ChatGPT (sin CSP): `vademecum.html`, `vademecum_clinico.html`, `equivalencias.html`, `eucast.html`, `analizador_tratamientos.html`. La misma línea de las calculadoras debería valer; comprobar antes.
+- `icon-maskable-512.png` rehecho: fondo a sangre y logotipo dentro de la zona segura, para que Android no lo recorte.
 
 ### 05/12/2026 · Claude · rama `claude/project-thread-rdkqqf` (estilos comunes, fase 1)
 - Nueva carpeta `css/` con los estilos que se repetían copiados dentro de cada página. Las páginas ahora los enlazan en el mismo sitio donde estaban, así que el aspecto es idéntico (comprobado con capturas píxel a píxel de 54 páginas, móvil y escritorio).
@@ -75,7 +94,6 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Pendientes conocidos
 
-- Icono maskable igual al normal (Android lo recorta).
-- Solo 4 de 68 páginas tienen CSP.
+- CSP pendiente solo en 5 páginas de la zona ChatGPT (ver arriba).
 - Estilos comunes, fase 1 hecha (ver arriba). Fase 2 pendiente: unificar las ~6 familias de diseño en una sola plantilla (implica pequeños cambios visuales).
 - Textos legales en borrador (ver README).

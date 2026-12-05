@@ -2,7 +2,7 @@
 
 <html lang="es">
 <head>
-<meta charset="utf-8"/>
+<meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="light" name="color-scheme"/>
 <meta content="Calculadora clínica 4AT-ES para cribado del delirium. Aplicación sin conexión." name="description"/>
@@ -25,7 +25,7 @@
     @media print{*{box-shadow:none!important}html,body{background:white!important;color:#000!important;font-size:11px}header{background:white;color:black;padding:8px 0 12px;border-bottom:2px solid black}header p,.chip,.tag,.leadrow,.privacy-note,.footer,.actions,.reference,.footline{display:none!important}header h1{font-size:24px;margin:4px 0}main{padding:12px 0}.wrap{max-width:none;padding:0}.layout{display:block}.card,.scorecard{border:1px solid #ccc;break-inside:avoid;margin-bottom:9px;padding:12px;border-radius:5px}.aside{position:static;display:block}.scorecard{display:block;padding:0}.scoretop,.result,.breakdown{background:white!important;padding:9px 14px;border-bottom:1px solid #ddd}.bigscore{font-size:26px;margin:0}.meter,.section-intro{display:none}.options{gap:4px}label.option{padding:4px 8px;min-height:0;border:0;display:none!important}label.option:has(input:checked){display:flex!important;background:#f8f8f8!important;border:1px solid #ccc!important;box-shadow:none!important}label.option input{display:none}.cardhead{margin-bottom:5px}.cardhead h2{font-size:15px}.cardhead p{font-size:10px}.callout,.help{margin:5px 0;padding:3px 5px;font-size:10px}.questions{margin:4px 0;gap:3px;grid-template-columns:repeat(4,1fr)}.questions li{padding:4px}.report{max-height:none;font-size:10px}.section-intro{display:none}#patientCard{padding:10px}.field{border:0;padding:0}.scorecard{break-before:avoid}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
   :root{--category-return-color:#0d8188;}
-</style><link rel="stylesheet" href="css/boton_volver.css?v=81">
+</style>
 <link href="favicon.ico" rel="icon" sizes="any"/>
 <link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
 <link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
@@ -35,10 +35,10 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
-<link rel="stylesheet" href="css/resultado_puntuacion.css?v=81"><link rel="stylesheet" href="css/boton_inicio.css?v=81"><link rel="stylesheet" href="legal.css?v=71"><style>body>header{background:linear-gradient(115deg,#20394A,#27465B)!important}</style><link rel="stylesheet" href="calculadoras_v70.css?v=77"><link rel="stylesheet" href="portal_v70.css?v=72"></head>
+<link rel="stylesheet" href="css/resultado_puntuacion.css?v=81"><link rel="stylesheet" href="legal.css?v=71"><style>body>header{background:linear-gradient(115deg,#20394A,#27465B)!important}</style><link rel="stylesheet" href="calculadoras_v70.css?v=77"><link rel="stylesheet" href="portal_v70.css?v=72"><link rel="stylesheet" href="css/navegacion.css?v=82"></head>
 <body>
-<header><div class="wrap">
-<div class="topline"><div class="brand">MEDICINA INTERNA · CRONICIDAD Y PLURIPATOLOGÍA</div><a class="back-to-category" href="calculadoras.html#/categoria/cronicidad">← Volver a Cronicidad y Pluripatología</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71" loading="eager"></a></div>
+<header><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="calculadoras.html#/categoria/cronicidad">← Volver a Cronicidad y pluripatología</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav>
+<div class="topline"><div class="brand">MEDICINA INTERNA · CRONICIDAD Y PLURIPATOLOGÍA</div></div>
 <h1>Cribado rápido del delirium</h1>
 <p>Escala 4AT-ES para la detección inicial de posible delirium y deterioro cognitivo. Complete los cuatro apartados. La puntuación se calcula de forma automática.</p>
 <div class="leadrow"><span class="chip">4AT-ES · Versión 1.2</span><span class="chip">4 apartados</span><span class="chip">0–12 puntos</span><span class="chip">≈ 2 minutos</span></div>
