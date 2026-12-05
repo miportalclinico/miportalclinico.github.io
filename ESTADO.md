@@ -44,6 +44,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 05/12/2026 · Claude · plantilla única, grupo 2 (cronicidad)
+- `css/familia_barthel.css` adopta la plantilla (sección final «Plantilla única»): color del área `--cat`, puntuación centrada, opciones, resultado y botones como `css/plantilla.css`.
+- ECOG, Pfeiffer, PROFUND y Charlson dejan su copia de estilos y enlazan `css/familia_barthel.css` (solo conservan sus reglas propias).
+- `barthel.html` no se toca (el PR de pruebas cambia sus puntos de corte); recibe el nuevo aspecto a través de la hoja común.
+- Pendiente en cronicidad: 4AT, SARC-F y sarcopenia/fragilidad (diseño distinto, siguiente grupo).
+
 ### 05/12/2026 · Claude · plantilla única, grupo 1 (cardiología y ETV)
 - Nueva `css/plantilla.css`: base común de calculadoras (colores, tarjetas, opciones, recuadro de resultado, botones). Cada página fija el color de su área con `<style>:root{--cat:#...;--cat-pale:#...}</style>`.
 - CHA₂DS₂-VASc, CHA₂DS₂-VA, HAS-BLED y EVEREST usan ya `css/plantilla.css` (sustituye a `familia_cha2ds2.css` y `resultado_puntuacion.css` en esas páginas).
