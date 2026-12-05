@@ -44,6 +44,10 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 05/12/2026 · Claude · plantilla única, grupo 3 (digestivo)
+- `css/familia_audit.css` (AUDIT-C, CIWA-Ar, Ranson) y `css/familia_child_pugh.css` (Child-Pugh, MELD, MELD-Na) añaden al final la sección «Plantilla única» con el color del área (`--cat:#8a5a12`).
+- `sw.js`: caché v84.
+
 ### 05/12/2026 · Claude · plantilla única, grupo 2 (cronicidad)
 - `css/familia_barthel.css` adopta la plantilla (sección final «Plantilla única»): color del área `--cat`, puntuación centrada, opciones, resultado y botones como `css/plantilla.css`.
 - ECOG, Pfeiffer, PROFUND y Charlson dejan su copia de estilos y enlazan `css/familia_barthel.css` (solo conservan sus reglas propias).
