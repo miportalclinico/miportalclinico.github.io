@@ -20,7 +20,7 @@ create table if not exists public.service_state (
 
 alter table public.service_members enable row level security;
 alter table public.service_state enable row level security;
-revoke all on public.service_members, public.service_state from anon;
+revoke all on public.service_members, public.service_state from anon, authenticated;
 grant select on public.service_members to authenticated;
 grant select, insert, update on public.service_state to authenticated;
 
@@ -28,12 +28,12 @@ grant select, insert, update on public.service_state to authenticated;
 create or replace function public.service_role()
 returns text
 language sql stable security definer
-set search_path = public
+set search_path = ''
 as $$
   select case when p.is_admin then 'manager' else m.role end
   from public.profiles p
   left join public.service_members m on m.user_id = p.id
-  where p.id = auth.uid() and p.is_active
+  where p.id = auth.uid() and p.is_active and public.portal_session_allowed()
 $$;
 revoke all on function public.service_role() from public, anon;
 grant execute on function public.service_role() to authenticated;
