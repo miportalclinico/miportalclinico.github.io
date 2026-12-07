@@ -207,7 +207,7 @@ async function importLocalFile(file){if(!file)return;const el=$('fileStatus');el
  try{const result=await window.LabFileReader.read(file);$('rawInput').value=result.text;importedMetadata=result.metadata;$('retirePdfBtn').hidden=result.type!=='pdf';
   el.textContent=result.type==='pdf'?'PDF.js: '+result.pages+' páginas leídas localmente. Comprueba el texto extraído y el informe.':'Texto cargado localmente.';
   process();if(parsed&&result.metadata){if(result.metadata.age!==null)setInput('patientAge',result.metadata.age);if(result.metadata.sex)$('patientSex').value=result.metadata.sex;synchronizePatientInputs();renderCalculators();}if(result.type==='pdf')$('inputStatus').textContent+=' PDF.js local: coteja los valores con el informe original.';
- }catch(err){el.textContent='No se pudo extraer: '+err.message;}
+ }catch(err){el.textContent=window.LabFileReader.errorMessage(err);}
  finally{$('documentFile').value='';}
 }
 $('retirePdfBtn').addEventListener('click',()=>{$('rawInput').value='';$('retirePdfBtn').hidden=true;$('fileStatus').textContent='Texto fuente retirado de la pantalla. El informe generado permanece disponible; usa Borrar todo para eliminarlo.';$('inputStatus').textContent='Se ha retirado el texto original. El resultado puede editarse y copiarse.';});
