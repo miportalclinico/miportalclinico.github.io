@@ -34,11 +34,11 @@ test('HAS-BLED: suma de factores', () => con('has_bled.html', async (c) => {
 
 test('H₂FPEF: suma y probabilidad', () => con('h2fpef.html', async (c) => {
   // Reddy 2018: obesidad 2 + FA 3 + edad >60 1 = 6 → probabilidad alta (6–9).
-  for (const id of ['heavy', 'hyper', 'af', 'pas', 'age', 'ee']) await c.elegir(id, 0);
-  await c.elegir('heavy', 2); await c.elegir('af', 3); await c.elegir('age', 1);
+  for (const id of ['heavy', 'hyper', 'af', 'pas', 'age', 'ee']) await c.opcion(id, 0);
+  await c.opcion('heavy', 2); await c.opcion('af', 3); await c.opcion('age', 1);
   assert.match(await c.texto('score'), /^6\b/);
   assert.match(await c.texto('resultTitle') + ' ' + await c.texto('resultText'), /alta/i);
-  await c.elegir('af', 0); // 3 → intermedia (2–5)
+  await c.opcion('af', 0); // 3 → intermedia (2–5)
   assert.match(await c.texto('score'), /^3\b/);
   assert.match(await c.texto('resultTitle') + ' ' + await c.texto('resultText'), /intermedia/i);
 }));

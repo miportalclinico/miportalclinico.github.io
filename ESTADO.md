@@ -50,6 +50,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - `cookies.html`, `condiciones-de-uso.html` y `propiedad-intelectual.html` quedan como redirecciones a la sección correspondiente (no borrarlas: hay enlaces antiguos).
 - Pie común: los 5 enlaces legales pasan a 2 en todas las páginas (también en la zona ChatGPT, solo esa línea del pie). **Para ChatGPT:** en páginas nuevas, copiar el pie actual.
 - Titular sin nombre por ahora (decisión de Javier); cuando quiera, se añade en "Titular" y en "Responsable".
+### 07/12/2026 · Claude · plantilla única en las herramientas complejas
+- Nueva `css/plantilla_complejas.css`: iguala con la plantilla (ancho, fondo, tarjetas, títulos de apartado, cabecera de color del resultado, puntuación grande centrada, texto para la historia clínica y botones) las herramientas con diseño propio, sin rehacerlas. Cada página fija antes su color (`--cat`, `--cat-pale`) y la enlaza justo antes de `css/navegacion.css`.
+- Aplicada a: índice cintura-altura, 4AT, Villalta, sarcopenia y fragilidad, VExUS, escalas de TEP, ETV a largo plazo y «Shorter is better» (esta última, tabla de consulta: misma cabecera y contenido dentro de una tarjeta).
+- Títulos de apartado en mayúsculas pasados a minúscula normal; 4AT con cabecera de resultado de color; sarcopenia y fragilidad con la línea de área «Cronicidad y pluripatología».
+- H₂FPEF pasa a `css/plantilla.css` como CHA₂DS₂-VASc: botones No/Sí en lugar de desplegables (su prueba usa ahora `c.opcion`).
+- Con esto todas las calculadoras y escalas de la zona Claude usan la plantilla única. Quedan fuera las páginas de la zona ChatGPT (vademécum, equivalencias, EUCAST, analizador, editores).
+- `sw.js`: lista sin conexión rehecha (`node tests/lista_offline.js`).
 
 ### 07/12/2026 · Claude · STOP-Bang y nutrición clínica (herramientas nuevas)
 - `stop_bang.html` (Miscelánea): cuestionario STOP-Bang de apnea obstructiva del sueño, 0–8 puntos. Riesgo bajo 0–2, intermedio 3–4, alto 5–8; con 3–4 también alto si hay ≥2 ítems STOP y además varón, IMC >35 o cuello >40 cm (Chung 2016).
