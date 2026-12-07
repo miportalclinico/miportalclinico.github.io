@@ -49,12 +49,19 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - `nutricion_clinica.html` (Diabetes, obesidad y nutrición): requerimientos diarios en adultos. Energía con Harris-Benedict × factor de actividad × factor de estrés; proteínas en g/kg según situación clínica (ESPEN, KDOQI); líquidos 30–35 ml/kg, 25–30 ml/kg (NICE), Holliday-Segar o 1 ml/kcal. Peso de cálculo real, ideal (Devine) o ajustado (ideal + 0,25 × exceso); en automático, ajustado si IMC ≥30.
 - Ambas usan `css/plantilla.css` (sin cambios en CSS compartido) y cargan `tema_oscuro.js`. Registradas en `calculadoras.html`, `portal_index_v70.js` y `portal_registry_v70.js`; `sw.js` regenerado con `node tests/lista_offline.js`; pruebas en `tests/miscelanea.test.js` y `tests/nutricion.test.js`.
 
+### 07/12/2026 · Claude · modo oscuro en todas las páginas (acordado con Javier)
+- **Javier pidió activarlo en todas las páginas, también en la zona ChatGPT.** Única línea añadida en cada una, justo antes de `</head>`: `<script src="tema_oscuro.js?v=2"></script>`. Archivos de la zona ChatGPT tocados solo en esa línea: `vademecum.html`, `vademecum_clinico.html`, `equivalencias.html`, `eucast.html`, `analizador_tratamientos.html`, `editor_analiticas.html`, `editor_ia_local.html`. También `acceso.html`, `invitacion.html` y los 5 textos legales (misma línea, nada más).
+- **Para ChatGPT:** al editar esos archivos, mantener esa línea como última antes de `</head>`. Páginas nuevas: añadirla también (una prueba lo exige en todas las páginas). En modo oscuro el contraste de esas páginas pasa la revisión WCAG AA; en modo claro siguen pendientes los pies y notas con poco contraste (ver 05/12).
+- `tema_oscuro.js` (v2) ahora también convierte: colores puestos con `style="..."` en el HTML o desde JavaScript (p. ej. `equivalencias_v49.js`, `editor_ui.js`), fondos con imagen `url(...)` (buscador de calculadoras), páginas con `<meta name="color-scheme" content="light">` o `color-scheme:light` (campos de formulario que seguían en blanco) y páginas cuya CSP no permite `<style>` (acceso).
+- `ia.html`: su CSP bloqueaba todos los scripts, también el del modo oscuro; ahora permite los del propio portal (`script-src 'self'`).
+- Nueva prueba: en modo oscuro ninguna página deja bloques con fondo claro. Modo claro sin cambios (capturas píxel a píxel de todas las páginas, móvil y escritorio).
+
 ### 05/12/2026 · Claude · modo oscuro automático
 - Nuevo `tema_oscuro.js`: si el móvil u ordenador está en modo oscuro, la página se ve en oscuro. Lee los estilos de la página y crea la versión oscura de cada color (fondos claros → oscuros del mismo tono, textos oscuros → claros; cabeceras y botones de color se mantienen). Sin cambios en modo claro.
 - Cargado en las 57 páginas de la zona Claude como **última línea antes de `</head>`**: `<script src="tema_oscuro.js?v=1"></script>`. **Calculadoras nuevas: copiar esa línea.** Una prueba lo comprueba.
 - Colores puestos con `style="..."` en el HTML no se convierten: mejor usar clases (se pasó a clase el recuadro de confirmación de Caprini).
 - `tests/accesibilidad.test.js` revisa contraste también en modo oscuro.
-- **Zona ChatGPT (pendiente, para ChatGPT):** vademécum, equivalencias, EUCAST, analizador y editor siguen en claro. Para activarlo basta con añadir la misma línea antes de `</head>` y comprobar el contraste (p. ej. con Lighthouse en modo oscuro).
+- ~~Zona ChatGPT pendiente~~: hecho el 07/12/2026 (ver arriba).
 
 ### 05/12/2026 · Claude · accesibilidad (contraste y tamaño de letra)
 - Colores de texto con poco contraste oscurecidos lo justo para llegar a 4,5:1 (norma WCAG AA): grises de pies de página, notas y ayudas, botón «Limpiar» verde y ocre, verde del IMC, turquesa de sarcopenia. Mismo tono, algo más oscuro. 36 páginas y hojas de `css/`.
