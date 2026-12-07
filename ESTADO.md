@@ -44,6 +44,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 07/12/2026 · Claude · textos legales en 2 páginas (acordado con Javier)
+- **Javier lo pidió expresamente** (los textos legales están en "No tocar sin acuerdo expreso").
+- `aviso-legal.html` pasa a ser **Aviso legal y condiciones de uso**: titular, finalidad prevista (material de consulta, no producto sanitario), condiciones, responsabilidad, propiedad intelectual y fuentes. `privacidad.html` pasa a ser **Privacidad y cookies**: datos, bases jurídicas, plazos, proveedores (Supabase en Irlanda), derechos y almacenamiento en el navegador. Incluye ya el organizador de turnos del área privada.
+- `cookies.html`, `condiciones-de-uso.html` y `propiedad-intelectual.html` quedan como redirecciones a la sección correspondiente (no borrarlas: hay enlaces antiguos).
+- Pie común: los 5 enlaces legales pasan a 2 en todas las páginas (también en la zona ChatGPT, solo esa línea del pie). **Para ChatGPT:** en páginas nuevas, copiar el pie actual.
+- Titular sin nombre por ahora (decisión de Javier); cuando quiera, se añade en "Titular" y en "Responsable".
+
 ### 07/12/2026 · Claude · STOP-Bang y nutrición clínica (herramientas nuevas)
 - `stop_bang.html` (Miscelánea): cuestionario STOP-Bang de apnea obstructiva del sueño, 0–8 puntos. Riesgo bajo 0–2, intermedio 3–4, alto 5–8; con 3–4 también alto si hay ≥2 ítems STOP y además varón, IMC >35 o cuello >40 cm (Chung 2016).
 - `nutricion_clinica.html` (Diabetes, obesidad y nutrición): requerimientos diarios en adultos. Energía con Harris-Benedict × factor de actividad × factor de estrés; proteínas en g/kg según situación clínica (ESPEN, KDOQI); líquidos 30–35 ml/kg, 25–30 ml/kg (NICE), Holliday-Segar o 1 ml/kcal. Peso de cálculo real, ideal (Devine) o ajustado (ideal + 0,25 × exceso); en automático, ajustado si IMC ≥30.
@@ -152,4 +159,4 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 - CSP pendiente solo en 5 páginas de la zona ChatGPT (ver arriba).
 - Estilos comunes, fase 1 hecha (ver arriba). Fase 2 pendiente: unificar las ~6 familias de diseño en una sola plantilla (implica pequeños cambios visuales).
-- Textos legales en borrador (ver README).
+- Textos legales: falta el nombre del titular (pendiente de Javier).
