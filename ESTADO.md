@@ -2,7 +2,7 @@
 
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
-> Última actualización: 05/12/2026 (Claude).
+> Última actualización: 07/12/2026 (Claude).
 
 ## Versión publicada
 
@@ -43,6 +43,11 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 4. TypeScript: los `.ts` irán en una carpeta de código fuente (por acordar, p. ej. `src/`); los `.js` generados a partir de ellos no se editan a mano.
 
 ## Últimos cambios
+
+### 07/12/2026 · Claude · STOP-Bang y nutrición clínica (herramientas nuevas)
+- `stop_bang.html` (Miscelánea): cuestionario STOP-Bang de apnea obstructiva del sueño, 0–8 puntos. Riesgo bajo 0–2, intermedio 3–4, alto 5–8; con 3–4 también alto si hay ≥2 ítems STOP y además varón, IMC >35 o cuello >40 cm (Chung 2016).
+- `nutricion_clinica.html` (Diabetes, obesidad y nutrición): requerimientos diarios en adultos. Energía con Harris-Benedict × factor de actividad × factor de estrés; proteínas en g/kg según situación clínica (ESPEN, KDOQI); líquidos 30–35 ml/kg, 25–30 ml/kg (NICE), Holliday-Segar o 1 ml/kcal. Peso de cálculo real, ideal (Devine) o ajustado (ideal + 0,25 × exceso); en automático, ajustado si IMC ≥30.
+- Ambas usan `css/plantilla.css` (sin cambios en CSS compartido) y cargan `tema_oscuro.js`. Registradas en `calculadoras.html`, `portal_index_v70.js` y `portal_registry_v70.js`; `sw.js` regenerado con `node tests/lista_offline.js`; pruebas en `tests/miscelanea.test.js` y `tests/nutricion.test.js`.
 
 ### 07/12/2026 · Claude · modo oscuro en todas las páginas (acordado con Javier)
 - **Javier pidió activarlo en todas las páginas, también en la zona ChatGPT.** Única línea añadida en cada una, justo antes de `</head>`: `<script src="tema_oscuro.js?v=2"></script>`. Archivos de la zona ChatGPT tocados solo en esa línea: `vademecum.html`, `vademecum_clinico.html`, `equivalencias.html`, `eucast.html`, `analizador_tratamientos.html`, `editor_analiticas.html`, `editor_ia_local.html`. También `acceso.html`, `invitacion.html` y los 5 textos legales (misma línea, nada más).
