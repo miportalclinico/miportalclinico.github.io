@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="light" name="color-scheme"/><title>Nutrición clínica · Requerimientos energéticos, proteicos e hídricos · Herramientas clínicas</title>
+<link rel="stylesheet" href="css/plantilla.css?v=83"><style>:root{--cat:#4a721d;--cat-pale:#f1f8e8}.fields2,.fields3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin-left:32px}.fields3{grid-template-columns:repeat(3,minmax(0,1fr))}.question>.field{margin-left:32px}.field{margin:11px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}.field input,.field select{width:100%;min-height:44px;border:1px solid #cfd9e2;border-radius:10px;padding:9px 11px;background:#fff;color:#22364a;font:inherit}.field input:focus-visible,.field select:focus-visible{outline:3px solid #cfe0ef;outline-offset:1px}.fhint{display:block;font-size:12px;color:#607184;margin:6px 0 0 32px}.field .fhint{margin-left:0}.nutriRes{display:grid;gap:10px;margin:4px 0 6px}.resbox{border:1px solid #d6e6c4;background:var(--cat-pale);border-radius:11px;padding:11px 14px;text-align:center}.reslabel{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#3f6118}.resbox strong{display:block;font-size:34px;line-height:1.15;font-variant-numeric:tabular-nums;color:#22364a}.resbox span{font-size:12px;color:#53657b}@media(max-width:840px){.body>*{grid-column:1/-1}}@media(max-width:600px){.fields2,.fields3{grid-template-columns:1fr;margin-left:0}.question>.field,.fhint{margin-left:0}}</style><link href="favicon.ico" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#8bc53f" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link rel="stylesheet" href="legal.css?v=71"><style>body>header{background:linear-gradient(115deg,#20394A,#27465B)!important}</style><link rel="stylesheet" href="calculadoras_v70.css?v=77"><link rel="stylesheet" href="portal_v70.css?v=72"><link rel="stylesheet" href="css/navegacion.css?v=82"><script src="tema_oscuro.js?v=1"></script></head><body>
+<header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="calculadoras.html#/categoria/nutricion">← Volver a Diabetes, obesidad y nutrición</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">MEDICINA INTERNA · DIABETES, OBESIDAD Y NUTRICIÓN</div></div>
+<h1>Nutrición clínica · Requerimientos diarios</h1><p>Energía (Harris-Benedict con factores de actividad y estrés), proteínas según situación clínica y líquidos de mantenimiento en adultos.</p><div class="chips"><span class="chip">Energía</span><span class="chip">Proteínas</span><span class="chip">Líquidos</span></div></div></header>
+<main class="wrap layout"><section class="maincol"><div class="card">
+<div class="section-heading"><h2>Datos del paciente</h2><p>Adultos (≥18 años). Todos los campos son necesarios.</p></div>
+<div class="question"><div class="question-title"><span class="number">01</span><span>Sexo</span></div><div class="choices" role="group" aria-label="Sexo"><label class="choice"><input type="radio" name="sexo" value="H"><span>Hombre</span></label><label class="choice"><input type="radio" name="sexo" value="M"><span>Mujer</span></label></div></div>
+<div class="question"><div class="question-title"><span class="number">02</span><span>Edad, peso y talla</span></div>
+<div class="fields3"><div class="field"><label for="edad">Edad (años)</label><input id="edad" type="number" inputmode="numeric" min="18" max="110" step="1"></div><div class="field"><label for="peso">Peso actual (kg)</label><input id="peso" type="number" inputmode="decimal" min="25" max="350" step="any"></div><div class="field"><label for="talla">Talla (cm)</label><input id="talla" type="number" inputmode="decimal" min="120" max="230" step="any"></div></div>
+<div class="field"><label for="pesoCalc">Peso para el cálculo</label><select id="pesoCalc"><option value="auto" selected>Automático: real; ajustado si IMC ≥30</option><option value="real">Peso real</option><option value="ajustado">Peso ajustado</option><option value="ideal">Peso ideal</option></select><small class="fhint" id="pesoInfo">Introduzca peso y talla para ver IMC, peso ideal y ajustado.</small></div></div>
+<div class="question"><div class="question-title"><span class="number">03</span><span>Energía · Harris-Benedict</span></div>
+<div class="fields2"><div class="field"><label for="actividad">Factor de actividad</label><select id="actividad"><option value="1.2" selected>1,2 · Encamado</option><option value="1.3">1,3 · Deambula / levantado</option><option value="1.5">1,5 · Actividad moderada (ambulatorio)</option></select></div>
+<div class="field"><label for="estres">Factor de estrés (agresión)</label><select id="estres"><option value="1" selected>1,0 · Sin estrés / mantenimiento</option><option value="1.1">1,1 · Cirugía menor, infección leve</option><option value="1.2">1,2 · Cirugía mayor, infección moderada</option><option value="1.3">1,3 · Sepsis, politraumatismo</option><option value="1.5">1,5 · Sepsis grave, TCE grave</option><option value="1.7">1,7 · Gran quemado (&gt;40 %)</option></select></div></div>
+<small class="fhint">En el paciente crítico, en la fase aguda, ESPEN recomienda no superar el 70 % del gasto estimado los primeros días; en riesgo de síndrome de realimentación, empezar con 10–20 kcal/kg e ir subiendo.</small></div>
+<div class="question"><div class="question-title"><span class="number">04</span><span>Proteínas · situación clínica</span></div>
+<div class="field"><label for="proteina">Aporte proteico recomendado</label><select id="proteina">
+<option value="sano">0,8 g/kg · Adulto sano</option>
+<option value="hosp" selected>1,0 g/kg · Hospitalizado polimórbido o mayor de 65 años</option>
+<option value="agudo">1,2–1,5 g/kg · Enfermedad aguda, desnutrición o úlceras por presión</option>
+<option value="critico">1,3 g/kg · Paciente crítico</option>
+<option value="quemado">1,5–2,0 g/kg · Gran quemado, politraumatismo</option>
+<option value="cirrosis">1,2–1,5 g/kg · Cirrosis hepática</option>
+<option value="erc">0,55–0,6 g/kg · ERC 3–5 estable sin diálisis</option>
+<option value="ercdm">0,6–0,8 g/kg · ERC 3–5 sin diálisis con diabetes</option>
+<option value="dialisis">1,0–1,2 g/kg · Hemodiálisis o diálisis peritoneal</option>
+</select></div></div>
+<div class="question"><div class="question-title"><span class="number">05</span><span>Líquidos · mantenimiento</span></div>
+<div class="field"><label for="liquidos">Método</label><select id="liquidos"><option value="espen" selected>30–35 ml/kg/día (ESPEN)</option><option value="nice">25–30 ml/kg/día (NICE, sueroterapia de mantenimiento)</option><option value="hs">Holliday-Segar (100/50/20 ml/kg)</option><option value="kcal">1 ml por kcal administrada</option></select><small class="fhint">Necesidades basales: sumar pérdidas (fiebre, diarrea, drenajes, sudoración) y restar en insuficiencia cardiaca, renal o hepática con sobrecarga.</small></div></div>
+</div></section>
+<aside aria-label="Resultados" class="sidebar"><div class="score-head"><h2>Requerimientos diarios</h2><p>Se calculan al completar los datos del paciente</p></div><div class="body">
+<div aria-live="polite" role="status" id="verdict" class="nutriRes">
+<div class="resbox"><div class="reslabel">Energía</div><strong id="energia">—</strong><span id="energiaDet">kcal/día</span></div>
+<div class="resbox"><div class="reslabel">Proteínas</div><strong id="proteinas">—</strong><span id="proteinasDet">g/día</span></div>
+<div class="resbox"><div class="reslabel">Líquidos</div><strong id="agua">—</strong><span id="aguaDet">ml/día</span></div>
+</div>
+<section class="scoreMeaning"><div class="scoreMeaningHeading">Detalle del cálculo</div><h3 id="resultTitle">Valoración pendiente</h3><p id="resultText">Complete sexo, edad, peso y talla.</p></section>
+<label class="reportlabel" for="report">Texto para la historia clínica</label><textarea class="report" id="report" placeholder="Complete los datos para generar el informe." readonly=""></textarea><div class="actions"><button class="btn primary pc-copy" disabled="" id="copy" type="button">Copiar resultado</button><button class="btn" disabled="" id="print" type="button">Imprimir</button><button class="btn" id="reset" type="button">Nueva evaluación</button></div><div aria-live="polite" class="status" id="status" role="status"></div></div></aside></main>
+<section class="wrap sources"><details><summary>Referencias y metodología</summary><p>Herramienta orientativa de apoyo clínico: los requerimientos calculados son una estimación inicial y deben ajustarse según la evolución, la tolerancia y, si se dispone, la calorimetría indirecta. No almacena ni envía datos a servidores.</p><ul>
+<li><strong>Harris-Benedict (1918–1919):</strong> hombre 66,473 + 13,7516·peso + 5,0033·talla − 6,755·edad; mujer 655,0955 + 9,5634·peso + 1,8496·talla − 4,6756·edad (kcal/día, kg, cm, años). <a href="https://pubmed.ncbi.nlm.nih.gov/?term=Harris+Benedict+A+biometric+study+of+human+basal+metabolism" target="_blank" rel="noopener noreferrer">Harris JA, Benedict FG. Proc Natl Acad Sci USA 1918;4:370-3</a>.</li>
+<li><strong>Factores de actividad y estrés:</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/?term=Long+Metabolic+response+to+injury+and+illness+estimation+of+energy+and+protein+needs+from+indirect+calorimetry+and+nitrogen+balance" target="_blank" rel="noopener noreferrer">Long CL, et al. JPEN 1979;3:452-6</a>. Valores orientativos; la literatura da rangos.</li>
+<li><strong>Peso ideal</strong> (Devine): 50 kg (hombre) o 45,5 kg (mujer) + 0,9055 kg por cada cm por encima de 152,4 cm. <strong>Peso ajustado</strong> = ideal + 0,25 × (real − ideal), usado en obesidad (IMC ≥30).</li>
+<li><strong>Proteínas:</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/?term=ESPEN+guidelines+on+nutritional+support+for+polymorbid+internal+medicine+patients" target="_blank" rel="noopener noreferrer">ESPEN, paciente polimórbido hospitalizado (Gomes, Clin Nutr 2018)</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/?term=ESPEN+guideline+on+clinical+nutrition+and+hydration+in+geriatrics" target="_blank" rel="noopener noreferrer">ESPEN geriatría (Volkert, Clin Nutr 2019)</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/?term=ESPEN+guideline+on+clinical+nutrition+in+the+intensive+care+unit+Singer+2019" target="_blank" rel="noopener noreferrer">ESPEN paciente crítico (Singer, Clin Nutr 2019)</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/?term=ESPEN+guideline+on+clinical+nutrition+in+liver+disease" target="_blank" rel="noopener noreferrer">ESPEN hepatopatía (Plauth, Clin Nutr 2019)</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/?term=KDOQI+Clinical+Practice+Guideline+for+Nutrition+in+CKD+2020+Update" target="_blank" rel="noopener noreferrer">KDOQI nutrición en ERC (Ikizler, Am J Kidney Dis 2020)</a>.</li>
+<li><strong>Líquidos:</strong> 30–35 ml/kg/día en adultos (ESPEN; en mayores, al menos 1,6 l/día en mujeres y 2,0 l/día en hombres salvo restricción). <a href="https://www.nice.org.uk/guidance/cg174" target="_blank" rel="noopener noreferrer">NICE CG174, sueroterapia intravenosa en adultos</a>: 25–30 ml/kg/día. <a href="https://pubmed.ncbi.nlm.nih.gov/?term=Holliday+Segar+The+maintenance+need+for+water+in+parenteral+fluid+therapy" target="_blank" rel="noopener noreferrer">Holliday MA, Segar WE. Pediatrics 1957;19:823-32</a>: 100 ml/kg los primeros 10 kg, 50 ml/kg los 10 siguientes y 20 ml/kg el resto.</li>
+</ul></details></section>
+<footer class="wrap footer">Aplicación HTML local · Medicina Interna · Diseño no afiliado oficialmente a sociedades científicas.</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const PROT={sano:[0.8,0.8,'adulto sano'],hosp:[1.0,1.0,'hospitalizado polimórbido o mayor de 65 años'],agudo:[1.2,1.5,'enfermedad aguda, desnutrición o úlceras por presión'],critico:[1.3,1.3,'paciente crítico'],quemado:[1.5,2.0,'gran quemado o politraumatismo'],cirrosis:[1.2,1.5,'cirrosis hepática'],erc:[0.55,0.6,'ERC 3–5 estable sin diálisis'],ercdm:[0.6,0.8,'ERC 3–5 sin diálisis con diabetes'],dialisis:[1.0,1.2,'hemodiálisis o diálisis peritoneal']};
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)?n:NaN};
+const fmt=(n,d=0)=>n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const rango=(a,b,d=0)=>Math.round(a*10**d)===Math.round(b*10**d)?fmt(a,d):fmt(a,d)+'–'+fmt(b,d);
+// Harris-Benedict original (1918-1919): kcal/día con peso en kg, talla en cm y edad en años.
+function harrisBenedict(sexo,peso,talla,edad){return sexo==='H'?66.473+13.7516*peso+5.0033*talla-6.755*edad:655.0955+9.5634*peso+1.8496*talla-4.6756*edad}
+// Devine: 50 / 45,5 kg + 0,9055 kg por cm por encima de 152,4 cm.
+function pesoIdeal(sexo,talla){return (sexo==='H'?50:45.5)+0.9055*(talla-152.4)}
+// Holliday-Segar: 100 ml/kg (primeros 10 kg) + 50 ml/kg (10 siguientes) + 20 ml/kg (resto).
+function hollidaySegar(p){return p<=10?100*p:p<=20?1000+50*(p-10):1500+20*(p-20)}
+function datos(){
+ const sexo=document.querySelector('input[name=sexo]:checked')?.value;
+ const edad=num($('edad').value),peso=num($('peso').value),talla=num($('talla').value);
+ const ok=sexo&&edad>=18&&edad<=110&&peso>=25&&peso<=350&&talla>=120&&talla<=230;
+ return {sexo,edad,peso,talla,ok};
+}
+function update(){
+ const d=datos();
+ if(d.peso>0&&d.talla>0&&d.sexo){
+   const imc=d.peso/((d.talla/100)**2),pi=pesoIdeal(d.sexo,d.talla),pa=pi+0.25*(d.peso-pi);
+   $('pesoInfo').textContent='IMC '+fmt(imc,1)+' kg/m² · peso ideal '+fmt(pi,1)+' kg · peso ajustado '+fmt(pa,1)+' kg.';
+ }else $('pesoInfo').textContent='Introduzca sexo, peso y talla para ver IMC, peso ideal y ajustado.';
+ if(!d.ok){
+   ['energia','proteinas','agua'].forEach(id=>$(id).textContent='—');
+   $('resultTitle').textContent='Valoración pendiente';
+   $('resultText').textContent=(d.edad>0&&d.edad<18)?'Calculadora para adultos (≥18 años).':'Complete sexo, edad (18–110 años), peso (25–350 kg) y talla (120–230 cm).';
+   $('report').value='';$('copy').disabled=true;$('print').disabled=true;return;
+ }
+ const imc=d.peso/((d.talla/100)**2),pi=pesoIdeal(d.sexo,d.talla),pa=pi+0.25*(d.peso-pi);
+ let modo=$('pesoCalc').value;if(modo==='auto')modo=imc>=30?'ajustado':'real';
+ // En bajo peso o talla baja el peso ideal puede superar al real: no se usa un peso mayor que el real.
+ const pc=modo==='real'?d.peso:Math.min(d.peso,modo==='ideal'?pi:pa);
+ const nombrePeso={real:'real',ajustado:'ajustado',ideal:'ideal'}[modo];
+ const geb=harrisBenedict(d.sexo,pc,d.talla,d.edad);
+ const fa=num($('actividad').value),fe=num($('estres').value);
+ const kcal=geb*fa*fe;
+ const [pmin,pmax,psit]=PROT[$('proteina').value];
+ const gmin=pmin*pc,gmax=pmax*pc;
+ const met=$('liquidos').value;let amin,amax,ametodo;
+ if(met==='espen'){amin=30*pc;amax=35*pc;ametodo='30–35 ml/kg'}
+ else if(met==='nice'){amin=25*pc;amax=30*pc;ametodo='25–30 ml/kg'}
+ else if(met==='hs'){amin=amax=hollidaySegar(pc);ametodo='Holliday-Segar'}
+ else{amin=amax=kcal;ametodo='1 ml/kcal'}
+ const r10=x=>Math.round(x/10)*10;
+ $('energia').textContent=fmt(Math.round(kcal));$('energiaDet').textContent='kcal/día · '+fmt(kcal/pc,0)+' kcal/kg';
+ $('proteinas').textContent=rango(Math.round(gmin),Math.round(gmax));$('proteinasDet').textContent='g/día · '+rango(pmin,pmax,Math.round(pmin*100)%10?2:1)+' g/kg';
+ $('agua').textContent=rango(r10(amin),r10(amax));$('aguaDet').textContent='ml/día · '+ametodo;
+ $('resultTitle').textContent='Peso de cálculo: '+fmt(pc,1)+' kg ('+nombrePeso+')';
+ $('resultText').textContent='Gasto energético basal (Harris-Benedict) '+fmt(Math.round(geb))+' kcal × actividad '+fmt(fa,1)+' × estrés '+fmt(fe,1)+'. Contraste rápido: 25–30 kcal/kg = '+fmt(r10(25*pc))+'–'+fmt(r10(30*pc))+' kcal/día.'+(imc>=30&&modo==='real'?' Con IMC ≥30 se suele usar el peso ajustado.':'')+(imc<18.5?' Bajo peso: valorar riesgo de síndrome de realimentación.':'');
+ $('report').value='Requerimientos nutricionales ('+(d.sexo==='H'?'hombre':'mujer')+', '+d.edad+' años, '+fmt(d.peso,1)+' kg, '+fmt(d.talla,0)+' cm, IMC '+fmt(imc,1)+'; peso de cálculo '+nombrePeso+' '+fmt(pc,1)+' kg).\n'+
+  'Energía: Harris-Benedict '+fmt(Math.round(geb))+' kcal × FA '+fmt(fa,1)+' × FE '+fmt(fe,1)+' = '+fmt(Math.round(kcal))+' kcal/día.\n'+
+  'Proteínas: '+rango(pmin,pmax,Math.round(pmin*100)%10?2:1)+' g/kg ('+psit+') = '+rango(Math.round(gmin),Math.round(gmax))+' g/día.\n'+
+  'Líquidos: '+ametodo+' = '+rango(r10(amin),r10(amax))+' ml/día (añadir pérdidas extraordinarias).';
+ $('copy').disabled=false;$('print').disabled=false;
+}
+async function copyReport(){
+ const value=$('report').value;if(!value)return;
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{$('report').select();if(!document.execCommand('copy'))throw new Error('copy')} $('status').textContent='Informe copiado al portapapeles.'}
+ catch(e){$('report').focus();$('report').select();$('status').textContent='Seleccione el texto del informe y cópielo manualmente.'}
+}
+document.querySelectorAll('main input,main select').forEach(el=>{el.addEventListener('input',()=>{$('status').textContent='';update()});el.addEventListener('change',update)});
+$('copy').addEventListener('click',copyReport);
+$('print').addEventListener('click',()=>{if(datos().ok)window.print()});
+$('reset').addEventListener('click',()=>{
+ document.querySelectorAll('main input[type=radio]').forEach(x=>x.checked=false);
+ ['edad','peso','talla'].forEach(id=>$(id).value='');
+ document.querySelectorAll('main select').forEach(s=>{s.selectedIndex=[...s.options].findIndex(o=>o.defaultSelected);if(s.selectedIndex<0)s.selectedIndex=0});
+ $('status').textContent='Nueva evaluación iniciada.';update();
+});
+update();
+</script>
+<aside class="portalNotice"><p><strong>Aviso de uso clínico.</strong> Herramienta de apoyo a la práctica clínica dirigida a profesionales sanitarios. Sus resultados son orientativos y no sustituyen el juicio clínico ni la valoración individualizada del paciente.</p></aside><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a><a href="condiciones-de-uso.html">Condiciones de uso</a><a href="propiedad-intelectual.html">Propiedad intelectual</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=75" defer></script></body></html>

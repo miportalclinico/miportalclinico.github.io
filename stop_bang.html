@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="light" name="color-scheme"/><title>STOP-Bang · Cribado de apnea obstructiva del sueño · Herramientas clínicas</title>
+<link rel="stylesheet" href="css/plantilla.css?v=83"><style>:root{--cat:#4a5866;--cat-pale:#f0f2f4}</style><link href="favicon.ico" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#52606d" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link rel="stylesheet" href="legal.css?v=71"><style>body>header{background:linear-gradient(115deg,#20394A,#27465B)!important}</style><link rel="stylesheet" href="calculadoras_v70.css?v=77"><link rel="stylesheet" href="portal_v70.css?v=72"><link rel="stylesheet" href="css/navegacion.css?v=82"><script src="tema_oscuro.js?v=1"></script></head><body>
+<header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="calculadoras.html#/categoria/miscelanea">← Volver a Miscelánea</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">MEDICINA INTERNA · MISCELÁNEA</div></div>
+<h1>STOP-Bang · Apnea obstructiva del sueño</h1><p>Cuestionario de ocho preguntas para estimar la probabilidad de apnea obstructiva del sueño (AOS) moderada o grave en adultos.</p><div class="chips"><span class="chip">Cribado de AOS · 0–8 puntos</span></div></div></header>
+<main class="wrap layout"><section class="maincol"><div class="card"><div class="section-heading"><h2>Cuestionario clínico</h2><p>Responda Sí o No a cada pregunta. No hay valores preseleccionados.</p></div><form autocomplete="off" id="questionForm"><div id="questions"></div></form><p class="note">Es una herramienta de cribado, no diagnóstica: un resultado alto indica la conveniencia de estudio del sueño (poligrafía o polisomnografía). Validada en adultos en consulta y en valoración preoperatoria.</p></div></section>
+<aside aria-label="Resultados" class="sidebar"><div class="score-head"><h2>Resultado · STOP-Bang</h2><p>Interpretación automática tras completar todos los apartados</p></div><div class="body"><div class="progressinfo" id="progressText">0 apartados completados</div><div aria-hidden="true" class="track"><div class="fill" id="fill"></div></div><div aria-live="polite" class="verdict" id="verdict" role="status"><div class="stat"><strong aria-live="polite" id="score">—</strong><span>puntos</span></div></div><section class="scoreMeaning"><div class="scoreMeaningHeading">Significado de la puntuación</div><h3 id="resultTitle">Valoración pendiente</h3><p id="resultText">Responda las ocho preguntas para calcular el resultado.</p></section><label class="reportlabel" for="report">Texto para la historia clínica</label><textarea class="report" id="report" placeholder="Responda el cuestionario para generar el informe." readonly=""></textarea><div class="actions"><button class="btn primary pc-copy" disabled="" id="copy" type="button">Copiar resultado</button><button class="btn" disabled="" id="print" type="button">Imprimir</button><button class="btn" id="reset" type="button">Nueva evaluación</button></div><div aria-live="polite" class="status" id="status" role="status"></div></div></aside></main>
+<section class="wrap sources"><details><summary>Referencias y metodología</summary><p>Herramienta orientativa de apoyo clínico. Las puntuaciones e interpretaciones requieren confirmar la situación del paciente y el contexto de aplicación. No almacena ni envía respuestas a servidores.</p><ul id="sourcesList"></ul></details></section>
+<footer class="wrap footer">Aplicación HTML local · Medicina Interna · Diseño no afiliado oficialmente a sociedades científicas.</footer>
+<script>
+'use strict';
+const CFG={"title": "STOP-Bang · Apnea obstructiva del sueño", "short": "STOP-Bang", "max": 8, "id": "stop_bang", "source": [["Chung F, et al. STOP questionnaire: a tool to screen patients for obstructive sleep apnea. Anesthesiology 2008;108:812-21", "https://pubmed.ncbi.nlm.nih.gov/?term=STOP+questionnaire+a+tool+to+screen+patients+for+obstructive+sleep+apnea"], ["Chung F, et al. High STOP-Bang score indicates a high probability of obstructive sleep apnoea. Br J Anaesth 2012;108:768-75", "https://pubmed.ncbi.nlm.nih.gov/?term=High+STOP-Bang+score+indicates+a+high+probability+of+obstructive+sleep+apnoea"], ["Chung F, Abdullah HR, Liao P. STOP-Bang Questionnaire: a practical approach to screen for obstructive sleep apnea. Chest 2016;149:631-8", "https://pubmed.ncbi.nlm.nih.gov/?term=STOP-Bang+Questionnaire+A+Practical+Approach+to+Screen+for+Obstructive+Sleep+Apnea"], ["Cuestionario original y versión en español: stopbang.ca (University Health Network, Toronto)", "https://www.stopbang.ca/"]], "questions": [{"id": "ronquido", "letter": "S", "label": "Ronquido (Snoring)", "hint": "¿Ronca fuerte, más que al hablar o lo bastante para oírse con la puerta cerrada?", "choices": ["No", "Sí"]}, {"id": "cansancio", "letter": "T", "label": "Cansancio (Tired)", "hint": "¿Se siente a menudo cansado, fatigado o somnoliento durante el día, o se duerme conduciendo?", "choices": ["No", "Sí"]}, {"id": "apneas", "letter": "O", "label": "Apneas observadas (Observed)", "hint": "¿Alguien le ha visto dejar de respirar, atragantarse o jadear mientras duerme?", "choices": ["No", "Sí"]}, {"id": "presion", "letter": "P", "label": "Presión arterial (Pressure)", "hint": "¿Tiene hipertensión arterial o recibe tratamiento para ella?", "choices": ["No", "Sí"]}, {"id": "imc", "letter": "B", "label": "IMC > 35 kg/m² (BMI)", "choices": ["No", "Sí"]}, {"id": "edad", "letter": "A", "label": "Edad > 50 años (Age)", "choices": ["No", "Sí"]}, {"id": "cuello", "letter": "N", "label": "Perímetro de cuello > 40 cm (Neck)", "hint": "Medido a la altura de la nuez (cartílago tiroides).", "choices": ["No", "Sí"]}, {"id": "sexo", "letter": "G", "label": "Sexo masculino (Gender)", "choices": ["No", "Sí"]}]};
+const $=id=>document.getElementById(id);
+const answers={};
+const fmt=n=>Number.isInteger(n)?String(n):String(n).replace('.',',');
+function create(){
+ const target=$('questions');
+ CFG.questions.forEach((q,i)=>{
+   const section=document.createElement('div');section.className='question';
+   const title=document.createElement('div');title.className='question-title';
+   const num=document.createElement('span');num.className='number';num.textContent=q.letter||String(i+1).padStart(2,'0');
+   const word=document.createElement('span');word.textContent=q.label;title.append(num,word);section.append(title);
+   if(q.hint){const hint=document.createElement('small');hint.className='help';hint.textContent=q.hint;section.append(hint)}
+   const choices=document.createElement('div');choices.className='choices';choices.setAttribute('role','group');choices.setAttribute('aria-label',q.label);
+   q.choices.forEach((label,j)=>{
+      const value=q.values ? q.values[j] : j;
+      const l=document.createElement('label');l.className='choice';
+      const r=document.createElement('input');r.type='radio';r.name='ans-'+q.id;r.value=String(j);r.autocomplete='off';
+      r.addEventListener('change',()=>{answers[q.id]={value,label};$('status').textContent='';update()});
+      const span=document.createElement('span');span.textContent=label;
+      l.append(r,span);choices.append(l);
+   });
+   section.append(choices);target.append(section)
+ });
+ const ul=$('sourcesList');CFG.source.forEach(([title,url])=>{const li=document.createElement('li');if(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=title;li.append(a)}else{li.textContent=title}ul.append(li)});
+ update();
+}
+function data(){
+ let total=0,completed=0;const parts=[];
+ for(const q of CFG.questions){const a=answers[q.id];if(!a)continue;const n=Number(a.value);if(!Number.isFinite(n))continue;total+=n;completed++;parts.push({label:q.label,answer:a.label,points:n})}
+ return {total,completed,complete:completed===CFG.questions.length,parts};
+}
+function assessment(s){
+ // Chung 2016: 0–2 bajo, 3–4 intermedio, 5–8 alto. Con 3–4 puntos, también alto si hay ≥2 de los
+ // cuatro ítems STOP y además sexo masculino, IMC >35 o cuello >40 cm.
+ const yes=id=>Number(answers[id]?.value)===1;
+ const stop=['ronquido','cansancio','apneas','presion'].filter(yes).length;
+ const extra=yes('sexo')||yes('imc')||yes('cuello');
+ if(s.total<=2)return {title:'Riesgo bajo de AOS moderada-grave',detail:'STOP-Bang 0–2: probabilidad baja de apnea obstructiva del sueño moderada o grave. Si la sospecha clínica es alta, valorar estudio igualmente.',style:'good'};
+ if(s.total>=5)return {title:'Riesgo alto de AOS moderada-grave',detail:'STOP-Bang 5–8: probabilidad alta de apnea obstructiva del sueño moderada o grave. Indicado estudio del sueño (poligrafía o polisomnografía).',style:'risk'};
+ if(stop>=2&&extra)return {title:'Riesgo alto de AOS moderada-grave',detail:'STOP-Bang '+s.total+' puntos con '+stop+' de los 4 ítems STOP y además sexo masculino, IMC >35 o cuello >40 cm: se clasifica como riesgo alto (Chung 2016). Indicado estudio del sueño.',style:'risk'};
+ return {title:'Riesgo intermedio de AOS moderada-grave',detail:'STOP-Bang 3–4: probabilidad intermedia. Valorar estudio del sueño según la clínica (somnolencia, HTA resistente, FA, insuficiencia cardiaca, valoración preoperatoria).',style:'warn'};
+}
+function makeReport(s,r){
+ const pos=CFG.questions.filter(q=>Number(answers[q.id]?.value)===1).map(q=>q.letter);
+ return CFG.short+': '+s.total+'/8 puntos'+(pos.length?' ('+pos.join(', ')+')':'')+'. '+r.title+'.';
+}
+function update(){
+ const s=data();$('progressText').textContent=s.completed+' de '+CFG.questions.length+' apartados completados';
+ $('fill').style.width=(100*s.completed/CFG.questions.length)+'%';
+ $('score').textContent=s.complete?String(s.total):'—';
+ const box=$('verdict');box.className='verdict';
+ if(!s.complete){$('resultTitle').textContent='Valoración pendiente';$('resultText').textContent='Complete los apartados para obtener la puntuación. No se interpretan las respuestas parciales.';$('report').value='';$('copy').disabled=true;$('print').disabled=true;return}
+ const r=assessment(s);box.classList.add(r.style);$('resultTitle').textContent=r.title;$('resultText').textContent=r.detail;
+ $('report').value=makeReport(s,r);$('copy').disabled=false;$('print').disabled=false;
+}
+async function copyReport(){
+ const value=$('report').value;if(!value)return;
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{$('report').select();if(!document.execCommand('copy'))throw new Error('copy')} $('status').textContent='Informe copiado al portapapeles.'}
+ catch(e){$('report').focus();$('report').select();$('status').textContent='Seleccione el texto del informe y cópielo manualmente.'}
+}
+$('copy').addEventListener('click',copyReport);
+$('print').addEventListener('click',()=>{if(data().complete)window.print()});
+$('reset').addEventListener('click',()=>{
+ if(data().completed>0&&!confirm('¿Borrar todas las respuestas de esta evaluación?'))return;
+ document.querySelectorAll('#questions input').forEach(x=>x.checked=false);
+ for(const key of Object.keys(answers))delete answers[key];$('status').textContent='Nueva evaluación iniciada.';update();
+});
+create();
+</script><aside class="portalNotice"><p><strong>Aviso de uso clínico.</strong> Herramienta de apoyo a la práctica clínica dirigida a profesionales sanitarios. Sus resultados son orientativos y no sustituyen el juicio clínico ni la valoración individualizada del paciente.</p></aside><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a><a href="condiciones-de-uso.html">Condiciones de uso</a><a href="propiedad-intelectual.html">Propiedad intelectual</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=75" defer></script></body></html>
