@@ -44,6 +44,11 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 07/12/2026 · Claude · plantilla única en la zona ChatGPT (con permiso de Javier)
+- Nueva `css/plantilla_consulta.css`, enlazada justo antes de `css/navegacion.css` en `vademecum.html`, `vademecum_clinico.html`, `equivalencias.html`, `eucast.html`, `analizador_tratamientos.html`, `editor_analiticas.html` y `editor_ia_local.html`. Solo iguala con las calculadoras la cabecera (azul oscuro, título, línea de área), el ancho (1180 px), el fondo y las tarjetas.
+- En el HTML de esas páginas solo cambian textos de cabecera: botón «← Volver a …» como en las calculadoras y línea «MEDICINA INTERNA · FARMACOLOGÍA CLÍNICA». **No se ha tocado ningún `.js` ni la lógica.**
+- **Para ChatGPT:** al rehacer estas páginas (p. ej. con TypeScript), conservar la línea `<link rel="stylesheet" href="css/plantilla_consulta.css?v=1">` antes de `css/navegacion.css`.
+
 ### 07/12/2026 · Claude · navegación y encabezados iguales en todas las páginas (pedido por Javier)
 - Botón de volver siempre igual (`.pcNav` de `css/navegacion.css?v=86`): «← Inicio» en páginas que cuelgan de la portada, «← Calculadoras clínicas» en todas las calculadoras (el enlace sigue llevando a su categoría), «← Farmacología clínica», «← Recursos clínicos» o «← Editor de analíticas» en sus subpáginas. Logotipo (inicio) siempre a la derecha.
 - Rótulo superior sin «Medicina interna»: en las calculadoras pone «CALCULADORAS CLÍNICAS»; en subpáginas de farmacología, «FARMACOLOGÍA CLÍNICA»; en páginas de sección (calculadoras, recursos, IA, farmacología, editor) se quita porque repetía el título.

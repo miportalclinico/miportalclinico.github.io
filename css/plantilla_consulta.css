@@ -1,0 +1,18 @@
+/* Plantilla única para las herramientas de consulta (farmacología, analizador y editor de analíticas)
+   Iguala con las calculadoras la cabecera (azul oscuro, línea de área, título), el ancho, el fondo
+   y las tarjetas, sin tocar el contenido ni la lógica de cada herramienta.
+   Uso: <link rel="stylesheet" href="css/plantilla_consulta.css?v=1"> justo antes de css/navegacion.css */
+@media screen{
+body{background:#f7f8fb}
+body>header,body>.hero{background:linear-gradient(115deg,#20394A,#27465B)!important;color:#fff;padding:21px 0 30px}
+body>header .wrap,body>.hero .container{max-width:1180px;padding-left:24px;padding-right:24px;margin:auto}
+body>header h1,body>.hero h1{font-size:clamp(26px,3.8vw,39px);line-height:1.15;letter-spacing:-.025em;margin:22px 0 7px;color:#fff}
+body>header p,body>.hero p{font-size:14px;color:#e3ebf2;max-width:820px;margin:0}
+body>header .brand{font-size:12px;font-weight:750;letter-spacing:.06em;color:#fff}
+body>header .top,body>header .bar{margin-top:16px}
+main.wrap,main.container{max-width:1180px;padding-left:24px;padding-right:24px}
+.card,.panel{border-color:#e2e8ee;border-radius:15px;box-shadow:0 5px 20px #1a2e4410}
+}
+@media screen and (max-width:600px){
+body>header .wrap,body>.hero .container,main.wrap,main.container{padding-left:14px;padding-right:14px}
+}
