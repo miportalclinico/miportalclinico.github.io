@@ -44,6 +44,14 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 07/12/2026 · Claude · navegación y encabezados iguales en todas las páginas (pedido por Javier)
+- Botón de volver siempre igual (`.pcNav` de `css/navegacion.css?v=86`): «← Inicio» en páginas que cuelgan de la portada, «← Calculadoras clínicas» en todas las calculadoras (el enlace sigue llevando a su categoría), «← Farmacología clínica», «← Recursos clínicos» o «← Editor de analíticas» en sus subpáginas. Logotipo (inicio) siempre a la derecha.
+- Rótulo superior sin «Medicina interna»: en las calculadoras pone «CALCULADORAS CLÍNICAS»; en subpáginas de farmacología, «FARMACOLOGÍA CLÍNICA»; en páginas de sección (calculadoras, recursos, IA, farmacología, editor) se quita porque repetía el título.
+- **Zona ChatGPT, solo cabecera:** `vademecum.html`, `vademecum_clinico.html`, `equivalencias.html`, `eucast.html`, `analizador_tratamientos.html`, `editor_analiticas.html` (Copilot sigue en la fila, clase `pcNavExtra`) y `editor_ia_local.html` usan ya la fila común y enlazan `css/navegacion.css?v=86`. Si se regeneran esas páginas, conservar la `<nav class="pcNav">`.
+- Pies de página y títulos de pestaña: «Medicina Interna» sustituido por «MI Portal Clínico» o eliminado.
+- Área privada (`acceso.html`), `servicio.html` y `privacidad.html`: misma fila de navegación (después de fusionar el PR del servicio).
+- **Calculadoras nuevas:** `<a class="pcBack" href="calculadoras.html#/categoria/ID">← Calculadoras clínicas</a>` y rótulo `CALCULADORAS CLÍNICAS`.
+
 ### 07/12/2026 · Claude · organización del servicio en el área privada (acordado con Javier)
 - **Javier lo pidió expresamente** (toca `acceso.*` y Supabase, zona "no tocar sin acuerdo").
 - `servicio.html` + `servicio.css` + `servicio_app.js`: organizador del servicio v1.0.14 de Javier, sin la lista de profesionales (vacía en el código) y sin el selector de perfiles de prueba. `servicio_portal.js` usa la sesión de `acceso.html`, lee el rol con `rpc/service_role` y carga/guarda todo el estado en la tabla `service_state` (una fila, control de versión para no pisar cambios). Nada del servicio se guarda en el navegador.
@@ -137,7 +145,7 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 ### 05/12/2026 · Claude · navegación común
 - Todas las páginas (salvo portada y zona ChatGPT) usan la misma fila de navegación arriba: botón blanco «← Volver a …» a la izquierda y logotipo (inicio) a la derecha. Estilos en `css/navegacion.css`; sustituye a `css/boton_inicio.css` y `css/boton_volver.css` (eliminados).
 - Nombres de categoría unificados en el botón (p. ej. «Volver a Cronicidad y pluripatología»).
-- **Calculadoras nuevas:** primera línea dentro de `<header>`: `<nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="calculadoras.html#/categoria/ID">← Volver a Categoría</a><a class="pcHomeLink" href="index.html" ...><img alt="" src="logo_sin_mi.png?v=71"></a></nav>` y enlazar `css/navegacion.css?v=82` al final del `<head>`.
+- **Calculadoras nuevas:** primera línea dentro de `<header>`: `<nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="calculadoras.html#/categoria/ID">← Calculadoras clínicas</a><a class="pcHomeLink" href="index.html" ...><img alt="" src="logo_sin_mi.png?v=71"></a></nav>` y enlazar `css/navegacion.css?v=86` al final del `<head>`.
 - `ia.html`: su CSP bloqueaba sus propias hojas de estilo; ahora las permite.
 - `sw.js`: caché v82.
 
