@@ -1,0 +1,80 @@
+/* Plantilla única para herramientas complejas (diseño propio) · MI Portal Clínico
+   Páginas: índice cintura-altura, H2FPEF, 4AT, Villalta, sarcopenia y fragilidad, VExUS,
+            escalas de TEP, ETV a largo plazo y Shorter is better.
+   Iguala con css/plantilla.css lo que se ve en todas las calculadoras: ancho, fondo, tarjetas,
+   títulos de apartado, cabecera de color del resultado, puntuación grande centrada,
+   texto para la historia clínica y botones.
+   Uso: enlazar después del <style> propio de la página y fijar antes el color del área:
+   <style>:root{--cat:#...;--cat-pale:#...}</style><link rel="stylesheet" href="css/plantilla_complejas.css?v=1"> */
+@media screen{
+/* Página */
+body{background:#f7f8fb;font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+.wrap{max-width:1180px;padding-left:24px;padding-right:24px}
+.layout,main.main{gap:22px;margin-top:27px}
+/* Tarjetas */
+.card,.panel,.summary,.sidebar,.scorecard,.sources{background:#fff;border:1px solid #e2e8ee;border-radius:15px;box-shadow:0 5px 20px #1a2e4410}
+/* Títulos de apartado: tamaño y número de la plantilla */
+.card h2,.panel h2,.cardhead h2,.sectionhead h2,.heading h2{font-size:18px;line-height:1.3;letter-spacing:normal;text-transform:none}
+.ordinal,.step,.num,.numb{background:var(--cat);color:#fff;border-radius:9px}
+/* Cabecera del resultado */
+.summaryhead,.summary-title,.summary-head,.summaryheader,.score-head,.scoretop{background:var(--cat);color:#fff;padding:19px 22px;border-bottom:0}
+:is(.summaryhead,.summary-title,.summary-head,.summaryheader,.score-head) h2{font-size:18px;margin:0}
+:is(.summaryhead,.summary-title,.summary-head,.summaryheader,.score-head) p{color:#ffffffde;font-size:12px}
+.scoretop .eyebrow,.scoretop .sublabel,.scoretop small,.scoretop p{color:#ffffffde}
+.summarybody,.summary-body,.scorebody{padding:18px 21px}
+/* Puntuación grande centrada */
+.big,.bigscore,.verdict .score{font-size:48px;line-height:1.1;font-weight:800;letter-spacing:-.02em;color:#22364a;text-align:center}
+.score{justify-content:center}
+.score strong,.score b{font-size:48px;line-height:1.1;color:#22364a}
+/* Texto para la historia clínica */
+.reportlabel,.report-label,.reportbox label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#62758b}
+textarea.report,.reportbox textarea,#report{border:1px solid #dce4ea;border-radius:9px;background:#fafbfd;color:#304659;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+/* Botones */
+.actions{gap:8px}
+.actions .btn,.actions>button{flex:1;font-size:13px;font-weight:700;padding:11px 12px;border-radius:9px;border:1px solid #d6dce4;background:#fff;color:#26374a}
+.actions .btn.primary,.actions>button.primary{background:var(--cat);border-color:var(--cat);color:#fff}
+/* Opciones marcadas con el color del área */
+.choice:has(input:checked),.pattern:has(input:checked),.option:has(input:checked){border-color:var(--cat);background:var(--cat-pale);box-shadow:inset 0 0 0 1px var(--cat)}
+.sources summary{color:#22364a}
+}
+@media screen and (max-width:600px){.wrap{padding-left:14px;padding-right:14px}.big,.bigscore,.score strong,.score b{font-size:40px}}
+/* Proporciones de columnas de la plantilla en escritorio */
+@media screen and (min-width:931px){.layout,main.main{grid-template-columns:minmax(0,1.55fr) minmax(290px,.84fr)}}
+/* 4AT: cabecera de resultado como la plantilla y progreso debajo */
+@media screen{
+.scoretop h2.eyebrow{font-size:18px;letter-spacing:normal;text-transform:none;color:#fff;margin:0}
+.scoretop p{font-size:12px;margin:4px 0 0}
+.scoreprogress{padding:16px 21px 0}
+.scoreprogress .meter{display:block;margin-top:8px;background:#e7ebef}
+.scoreprogress .fill{background:var(--cat)}
+.bigscore small{font-size:13px;color:#62758b;letter-spacing:0}
+}
+/* VExUS y sarcopenia: puntuación centrada; primer apartado alineado con el resultado */
+@media screen{
+.grade{justify-content:center}
+.grade strong{font-size:48px;line-height:1.1;letter-spacing:-.02em;color:#22364a}
+.formcol form>details.assessment-step{margin-top:0}
+}
+@media screen and (max-width:600px){.grade strong{font-size:40px}}
+/* Escalas de TEP: cabecera del resultado y botones */
+@media screen{
+.scorecard>.cardhead{background:var(--cat);color:#fff;padding:19px 22px}
+.scorecard>.cardhead p{color:#ffffffde}
+.bar{gap:8px}
+.bar .action{flex:1;font-size:13px;font-weight:700;padding:11px 12px;border-radius:9px;border:1px solid #d6dce4;background:#fff;color:#26374a}
+.bar .action.primary{background:var(--cat);border-color:var(--cat);color:#fff}
+.tab[aria-selected="true"]{border-color:var(--cat);background:var(--cat-pale);border-bottom-color:var(--cat)}
+.tab .abbr{color:var(--cat)}
+}
+/* Shorter is better (tabla de consulta): cabecera y tarjeta como las calculadoras */
+@media screen{
+header.tablehead{background:linear-gradient(115deg,#20394A,#27465B)}
+.tablehead .brand{font-size:12px;font-weight:750;letter-spacing:.06em;margin-top:16px}
+.tablehead .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.tablehead .chip{border:1px solid #ffffff59;border-radius:999px;padding:4px 11px;font-size:12px;color:#fff}
+.tablepage{margin-top:27px;margin-bottom:40px}
+.tablepage>.card{padding:22px 24px}
+.tablepage h2{font-size:18px;margin:22px 0 10px}
+.tablepage th{background:var(--cat-pale)}
+}
+@media screen and (max-width:600px){.tablepage>.card{padding:16px}}
