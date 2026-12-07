@@ -44,6 +44,14 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 07/12/2026 · Claude · organización del servicio en el área privada (acordado con Javier)
+- **Javier lo pidió expresamente** (toca `acceso.*` y Supabase, zona "no tocar sin acuerdo").
+- `servicio.html` + `servicio.css` + `servicio_app.js`: organizador del servicio v1.0.14 de Javier, sin la lista de profesionales (vacía en el código) y sin el selector de perfiles de prueba. `servicio_portal.js` usa la sesión de `acceso.html`, lee el rol con `rpc/service_role` y carga/guarda todo el estado en la tabla `service_state` (una fila, control de versión para no pisar cambios). Nada del servicio se guarda en el navegador.
+- `supabase/servicio.sql`: tablas `service_members` (rol manager/coordinator/reader) y `service_state`, función `service_role()` y reglas RLS. **Hay que ejecutarlo en Supabase antes de usarlo.**
+- `acceso.html/js/css`: pestaña "Servicio" visible solo si el usuario tiene rol en el servicio.
+- Motivos de ausencia sin datos de salud ni sindicales (quitados BL, Médico y LS). `privacidad.html` actualizado.
+- **Nunca** subir al repositorio copias del organizador con nombres: el repositorio es público.
+
 ### 07/12/2026 · Claude · textos legales en 2 páginas (acordado con Javier)
 - **Javier lo pidió expresamente** (los textos legales están en "No tocar sin acuerdo expreso").
 - `aviso-legal.html` pasa a ser **Aviso legal y condiciones de uso**: titular, finalidad prevista (material de consulta, no producto sanitario), condiciones, responsabilidad, propiedad intelectual y fuentes. `privacidad.html` pasa a ser **Privacidad y cookies**: datos, bases jurídicas, plazos, proveedores (Supabase en Irlanda), derechos y almacenamiento en el navegador. Incluye ya el organizador de turnos del área privada.
