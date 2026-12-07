@@ -10,33 +10,101 @@
   // PDF.js está empaquetado como scripts clásicos para funcionar también en file://.
   // El manejador de mensajes está cargado localmente (sin Worker de módulo).
 
-  // PDF.js 6.5 uses modern built-ins absent in some older environments.
-  // Compatibility shims are local and never require a network request.
-  if (typeof Promise.try !== 'function') {
-    Promise.try = (fn, ...args) => Promise.resolve().then(() => fn(...args));
+  // Load this file BEFORE either PDF.js script. The bundled worker accesses
+  // Iterator during evaluation; several other APIs are absent on older Chromium.
+  // Only add missing methods; keep native implementations whenever available.
+  function install(target, key, value) {
+    if (typeof target[key] !== 'function') {
+      Object.defineProperty(target, key, {value, configurable: true, writable: true});
+    }
   }
-  if (typeof Map.prototype.getOrInsertComputed !== 'function') {
-    Map.prototype.getOrInsertComputed = function(key, callback) {
-      if (this.has(key)) return this.get(key);
-      const value = callback(key);
-      this.set(key, value);
-      return value;
-    };
+  install(Promise, 'withResolvers', function () {
+    let resolve, reject;
+    const promise = new this((res, rej) => { resolve = res; reject = rej; });
+    return {promise, resolve, reject};
+  });
+  install(Promise, 'try', function (fn, ...args) {
+    return new this(resolve => resolve(fn(...args)));
+  });
+  install(Map.prototype, 'getOrInsert', function (key, value) {
+    if (!this.has(key)) this.set(key, value);
+    return this.get(key);
+  });
+  install(Map.prototype, 'getOrInsertComputed', function (key, callback) {
+    if (!this.has(key)) this.set(key, callback(key));
+    return this.get(key);
+  });
+  install(Math, 'sumPrecise', values => { let sum = 0; for (const n of values) sum += n; return sum; });
+  install(Uint8Array.prototype, 'toHex', function () {
+    let out = '';
+    for (const n of this) out += n.toString(16).padStart(2, '0');
+    return out;
+  });
+  install(Uint8Array, 'fromBase64', function (s) {
+    return Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  });
+  install(Uint8Array.prototype, 'toBase64', function () {
+    let raw = '';
+    for (const n of this) raw += String.fromCharCode(n);
+    return btoa(raw);
+  });
+  install(URL, 'parse', function (value, base) {
+    try { return base === undefined ? new URL(value) : new URL(value, base); }
+    catch (_) { return null; }
+  });
+  if (typeof global.Iterator !== 'function') {
+    const IteratorCompat = function () { throw new TypeError('Iterator no es construible'); };
+    IteratorCompat.prototype = Object.getPrototypeOf(Object.getPrototypeOf([][Symbol.iterator]()));
+    install(global, 'Iterator', IteratorCompat);
   }
-  if (typeof Math.sumPrecise !== 'function') {
-    Math.sumPrecise = values => { let sum = 0; for (const n of values) sum += n; return sum; };
+  const iter = global.Iterator.prototype;
+  install(iter, 'join', function (separator) { return Array.from(this).join(separator); });
+  install(iter, 'toArray', function () { return Array.from(this); });
+  install(iter, 'find', function (fn) {
+    let i = 0; for (const v of this) if (fn(v, i++)) return v;
+  });
+  install(iter, 'some', function (fn) {
+    let i = 0; for (const v of this) if (fn(v, i++)) return true;
+    return false;
+  });
+  install(iter, 'filter', function* (fn) {
+    let i = 0; for (const v of this) if (fn(v, i++)) yield v;
+  });
+
+  // Read bytes locally, never upload; FileReader is a compatibility path only
+  // for browsers without Blob.arrayBuffer(), not a way around access policies.
+  async function readBytes(file) {
+    if (!file) throw Error('No se ha seleccionado ningún archivo.');
+    if (file.size > MAX_SIZE) throw Error('Archivo demasiado grande (máximo 20 MB).');
+    try {
+      if (typeof file.arrayBuffer === 'function') return await file.arrayBuffer();
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error || Error('Lectura fallida'));
+        reader.onabort = () => reject(Error('Lectura cancelada'));
+        reader.readAsArrayBuffer(file);
+      });
+    } catch (err) {
+      const failure = Error('El navegador no ha permitido leer el archivo local. Si es una restricción del equipo, consulta a Informática del SES. Puedes pegar texto previamente anonimizado si está permitido.');
+      failure.name = 'LocalFileReadError';
+      throw failure;
+    }
   }
-  if (typeof Uint8Array.prototype.toHex !== 'function') {
-    Uint8Array.prototype.toHex = function() {
-      let out = '';
-      for (let i = 0; i < this.length; i++) out += this[i].toString(16).padStart(2, '0');
-      return out;
-    };
+
+  function errorMessage(err) {
+    if (err && err.name === 'LocalFileReadError') return err.message;
+    if (err && err.name === 'PdfEngineUnavailable') return err.message;
+    if (err && (err.name === 'TypeError' || err.name === 'ReferenceError' || err.name === 'SyntaxError')) return 'El motor PDF local no es compatible con este navegador o no ha podido iniciarse. Actualiza la página; si persiste, consulta a Informática del SES.';
+    if (err && /^(?:PDF demasiado|Archivo demasiado|No se ha seleccionado|El archivo no tiene|Número de páginas|El texto extraído|La página \d+|No se ha podido reconstruir|PDF protegido|Solo admite|Analítica no procesable)/.test(err.message || '')) return err.message;
+    return 'No se pudo procesar el archivo local. Comprueba que es un PDF con texto seleccionable o un TXT válido.';
   }
 
   function getPdfJs() {
     if (!global.pdfjsLib?.getDocument || !global.pdfjsWorker?.WorkerMessageHandler) {
-      throw Error('No se ha cargado el motor PDF local. Comprueba los archivos pdf.compat.js y pdf.worker.compat.js en la raíz del portal.');
+      const error = Error('No se ha cargado el motor PDF local. Actualiza la página; si persiste, puede haber una incompatibilidad o restricción del navegador.');
+      error.name = 'PdfEngineUnavailable';
+      throw error;
     }
     // PDF.js utiliza un worker simulado en este mismo contexto. Evita
     // importación de módulos y evita depender de permisos file://.
@@ -132,9 +200,9 @@
     return {identities,date,dates,dateSource,service,petition,time,dob,sex,demographicConflict:sexes.length>1||births.length>1,petitionConflict:petitions.length>1,age};
   }
   function toISO(x,birth=false){if(!x)return '';let d,m,y;const v=x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();if(/^\d{4}-/.test(v)){[y,m,d]=v.split('-').map(Number);}else{let a=v.replace(/\s+de\s+/g,'-').replace(/\s/g,'').replace(/\.(?=-)/g,'').split(/[-/.]/);if(a.length!==3)return '';d=Number(a[0]);m=Number(a[1])||['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'].indexOf(a[1].slice(0,3))+1;y=Number(a[2]);if(y<100){const current=new Date().getFullYear()%100;y+=(y>current+(birth?0:20)?1900:2000);}}const t=new Date(Date.UTC(y,m-1,d));if(t.getUTCFullYear()!==y||t.getUTCMonth()!==m-1||t.getUTCDate()!==d)return '';return t.toISOString().slice(0,10);}
-  async function extractPdf(file) {
+  async function extractPdf(file, bytes) {
     if (file.size > MAX_SIZE) throw Error('PDF demasiado grande (máximo 20 MB).');
-    const arr = new Uint8Array(await file.arrayBuffer());
+    const arr = new Uint8Array(bytes || await readBytes(file));
     if (new TextDecoder('latin1').decode(arr.slice(0, 5)) !== '%PDF-')
       throw Error('El archivo no tiene una cabecera PDF válida.');
 
@@ -148,6 +216,10 @@
         data: arr,
         isEvalSupported: false, // do not evaluate PDF-embedded JavaScript
         enableXfa: false,
+        useWasm: false, // Text extraction under the existing restrictive CSP.
+        disableWorkerRendering: true, // This tool extracts text, never renders a page.
+        isOffscreenCanvasSupported: false,
+        isImageDecoderSupported: false,
         useSystemFonts: true,
         disableFontFace: true,
         stopAtErrors: true,
@@ -195,14 +267,14 @@
     }
   }
 
-  async function read(file) {
+  async function read(file, bytes) {
     if (!file) throw Error('No se ha seleccionado ningún archivo.');
     if (file.size > MAX_SIZE) throw Error('Archivo demasiado grande (máximo 20 MB).');
     if (/\.(txt|text)$/i.test(file.name) || file.type === 'text/plain')
-      {const text=await file.text();return {text,metadata:metadata(text),type:'txt'};}
+      {const text=new TextDecoder('utf-8').decode(bytes || await readBytes(file));return {text,metadata:metadata(text),type:'txt'};}
     if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf')
-      return extractPdf(file);
+      return extractPdf(file, bytes);
     throw Error('Solo admite archivos PDF con texto seleccionable o TXT.');
   }
-  global.LabFileReader = {read, reconstructRows,metadata};
+  global.LabFileReader = {read, readBytes, errorMessage, reconstructRows, metadata};
 })(window);
