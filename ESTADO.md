@@ -44,6 +44,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 07/12/2026 · Claude · navegación y encabezados iguales en todas las páginas (pedido por Javier)
+- Botón de volver siempre igual (`.pcNav` de `css/navegacion.css?v=86`): «← Inicio» en páginas que cuelgan de la portada, «← Calculadoras clínicas» en todas las calculadoras (el enlace sigue llevando a su categoría), «← Farmacología clínica», «← Recursos clínicos» o «← Editor de analíticas» en sus subpáginas. Logotipo (inicio) siempre a la derecha.
+- Rótulo superior sin «Medicina interna»: en las calculadoras pone «CALCULADORAS CLÍNICAS»; en subpáginas de farmacología, «FARMACOLOGÍA CLÍNICA»; en páginas de sección (calculadoras, recursos, IA, farmacología, editor) se quita porque repetía el título.
+- **Zona ChatGPT, solo cabecera:** `vademecum.html`, `vademecum_clinico.html`, `equivalencias.html`, `eucast.html`, `analizador_tratamientos.html`, `editor_analiticas.html` (Copilot sigue en la fila, clase `pcNavExtra`) y `editor_ia_local.html` usan ya la fila común y enlazan `css/navegacion.css?v=86`. Si se regeneran esas páginas, conservar la `<nav class="pcNav">`.
+- Sin tocar: `acceso.html` y `privacidad.html` (los cambia el PR del área de servicio), pies de página.
+- **Calculadoras nuevas:** `<a class="pcBack" href="calculadoras.html#/categoria/ID">← Calculadoras clínicas</a>` y rótulo `CALCULADORAS CLÍNICAS`.
+
 ### 07/12/2026 · Claude · textos legales en 2 páginas (acordado con Javier)
 - **Javier lo pidió expresamente** (los textos legales están en "No tocar sin acuerdo expreso").
 - `aviso-legal.html` pasa a ser **Aviso legal y condiciones de uso**: titular, finalidad prevista (material de consulta, no producto sanitario), condiciones, responsabilidad, propiedad intelectual y fuentes. `privacidad.html` pasa a ser **Privacidad y cookies**: datos, bases jurídicas, plazos, proveedores (Supabase en Irlanda), derechos y almacenamiento en el navegador. Incluye ya el organizador de turnos del área privada.
@@ -129,7 +136,7 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 ### 05/12/2026 · Claude · navegación común
 - Todas las páginas (salvo portada y zona ChatGPT) usan la misma fila de navegación arriba: botón blanco «← Volver a …» a la izquierda y logotipo (inicio) a la derecha. Estilos en `css/navegacion.css`; sustituye a `css/boton_inicio.css` y `css/boton_volver.css` (eliminados).
 - Nombres de categoría unificados en el botón (p. ej. «Volver a Cronicidad y pluripatología»).
-- **Calculadoras nuevas:** primera línea dentro de `<header>`: `<nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="calculadoras.html#/categoria/ID">← Volver a Categoría</a><a class="pcHomeLink" href="index.html" ...><img alt="" src="logo_sin_mi.png?v=71"></a></nav>` y enlazar `css/navegacion.css?v=82` al final del `<head>`.
+- **Calculadoras nuevas:** primera línea dentro de `<header>`: `<nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="calculadoras.html#/categoria/ID">← Calculadoras clínicas</a><a class="pcHomeLink" href="index.html" ...><img alt="" src="logo_sin_mi.png?v=71"></a></nav>` y enlazar `css/navegacion.css?v=86` al final del `<head>`.
 - `ia.html`: su CSP bloqueaba sus propias hojas de estilo; ahora las permite.
 - `sw.js`: caché v82.
 
