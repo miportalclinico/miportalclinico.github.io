@@ -44,6 +44,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 07/12/2026 · Claude · textos legales en 2 páginas (acordado con Javier)
+- **Javier lo pidió expresamente** (los textos legales están en "No tocar sin acuerdo expreso").
+- `aviso-legal.html` pasa a ser **Aviso legal y condiciones de uso**: titular, finalidad prevista (material de consulta, no producto sanitario), condiciones, responsabilidad, propiedad intelectual y fuentes. `privacidad.html` pasa a ser **Privacidad y cookies**: datos, bases jurídicas, plazos, proveedores (Supabase en Irlanda), derechos y almacenamiento en el navegador. Incluye ya el organizador de turnos del área privada.
+- `cookies.html`, `condiciones-de-uso.html` y `propiedad-intelectual.html` quedan como redirecciones a la sección correspondiente (no borrarlas: hay enlaces antiguos).
+- Pie común: los 5 enlaces legales pasan a 2 en todas las páginas (también en la zona ChatGPT, solo esa línea del pie). **Para ChatGPT:** en páginas nuevas, copiar el pie actual.
+- Titular sin nombre por ahora (decisión de Javier); cuando quiera, se añade en "Titular" y en "Responsable".
 ### 07/12/2026 · Claude · plantilla única en las herramientas complejas
 - Nueva `css/plantilla_complejas.css`: iguala con la plantilla (ancho, fondo, tarjetas, títulos de apartado, cabecera de color del resultado, puntuación grande centrada, texto para la historia clínica y botones) las herramientas con diseño propio, sin rehacerlas. Cada página fija antes su color (`--cat`, `--cat-pale`) y la enlaza justo antes de `css/navegacion.css`.
 - Aplicada a: índice cintura-altura, 4AT, Villalta, sarcopenia y fragilidad, VExUS, escalas de TEP, ETV a largo plazo y «Shorter is better» (esta última, tabla de consulta: misma cabecera y contenido dentro de una tarjeta).
@@ -160,4 +166,4 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 - CSP pendiente solo en 5 páginas de la zona ChatGPT (ver arriba).
 - Estilos comunes, fase 1 hecha (ver arriba). Fase 2 pendiente: unificar las ~6 familias de diseño en una sola plantilla (implica pequeños cambios visuales).
-- Textos legales en borrador (ver README).
+- Textos legales: falta el nombre del titular (pendiente de Javier).
