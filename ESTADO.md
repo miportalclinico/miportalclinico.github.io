@@ -48,7 +48,8 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - Botón de volver siempre igual (`.pcNav` de `css/navegacion.css?v=86`): «← Inicio» en páginas que cuelgan de la portada, «← Calculadoras clínicas» en todas las calculadoras (el enlace sigue llevando a su categoría), «← Farmacología clínica», «← Recursos clínicos» o «← Editor de analíticas» en sus subpáginas. Logotipo (inicio) siempre a la derecha.
 - Rótulo superior sin «Medicina interna»: en las calculadoras pone «CALCULADORAS CLÍNICAS»; en subpáginas de farmacología, «FARMACOLOGÍA CLÍNICA»; en páginas de sección (calculadoras, recursos, IA, farmacología, editor) se quita porque repetía el título.
 - **Zona ChatGPT, solo cabecera:** `vademecum.html`, `vademecum_clinico.html`, `equivalencias.html`, `eucast.html`, `analizador_tratamientos.html`, `editor_analiticas.html` (Copilot sigue en la fila, clase `pcNavExtra`) y `editor_ia_local.html` usan ya la fila común y enlazan `css/navegacion.css?v=86`. Si se regeneran esas páginas, conservar la `<nav class="pcNav">`.
-- Sin tocar: `acceso.html` y `privacidad.html` (los cambia el PR del área de servicio), pies de página.
+- Pies de página y títulos de pestaña: «Medicina Interna» sustituido por «MI Portal Clínico» o eliminado.
+- Sin tocar: `acceso.html` y `privacidad.html` (los cambia el PR del área de servicio).
 - **Calculadoras nuevas:** `<a class="pcBack" href="calculadoras.html#/categoria/ID">← Calculadoras clínicas</a>` y rótulo `CALCULADORAS CLÍNICAS`.
 
 ### 07/12/2026 · Claude · textos legales en 2 páginas (acordado con Javier)
