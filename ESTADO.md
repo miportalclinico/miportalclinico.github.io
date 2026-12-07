@@ -2,7 +2,7 @@
 
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
-> Última actualización: 05/12/2026 (Claude).
+> Última actualización: 07/12/2026 (Claude).
 
 ## Versión publicada
 
@@ -43,6 +43,14 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 4. TypeScript: los `.ts` irán en una carpeta de código fuente (por acordar, p. ej. `src/`); los `.js` generados a partir de ellos no se editan a mano.
 
 ## Últimos cambios
+
+### 07/12/2026 · Claude · plantilla única en las herramientas complejas
+- Nueva `css/plantilla_complejas.css`: iguala con la plantilla (ancho, fondo, tarjetas, títulos de apartado, cabecera de color del resultado, puntuación grande centrada, texto para la historia clínica y botones) las herramientas con diseño propio, sin rehacerlas. Cada página fija antes su color (`--cat`, `--cat-pale`) y la enlaza justo antes de `css/navegacion.css`.
+- Aplicada a: índice cintura-altura, 4AT, Villalta, sarcopenia y fragilidad, VExUS, escalas de TEP, ETV a largo plazo y «Shorter is better» (esta última, tabla de consulta: misma cabecera y contenido dentro de una tarjeta).
+- Títulos de apartado en mayúsculas pasados a minúscula normal; 4AT con cabecera de resultado de color; sarcopenia y fragilidad con la línea de área «Cronicidad y pluripatología».
+- H₂FPEF pasa a `css/plantilla.css` como CHA₂DS₂-VASc: botones No/Sí en lugar de desplegables (su prueba usa ahora `c.opcion`).
+- Con esto todas las calculadoras y escalas de la zona Claude usan la plantilla única. Quedan fuera las páginas de la zona ChatGPT (vademécum, equivalencias, EUCAST, analizador, editores).
+- `sw.js`: lista sin conexión rehecha (`node tests/lista_offline.js`).
 
 ### 05/12/2026 · Claude · modo oscuro automático
 - Nuevo `tema_oscuro.js`: si el móvil u ordenador está en modo oscuro, la página se ve en oscuro. Lee los estilos de la página y crea la versión oscura de cada color (fondos claros → oscuros del mismo tono, textos oscuros → claros; cabeceras y botones de color se mantienen). Sin cambios en modo claro.
