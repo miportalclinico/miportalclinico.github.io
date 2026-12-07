@@ -10,10 +10,15 @@
 (() => {
   'use strict';
   if (document.getElementById('pc-tema-oscuro')) return;
-  const meta = document.createElement('meta');
-  meta.name = 'color-scheme';
-  meta.content = 'light dark';
-  document.head.append(meta);
+  // Algunas páginas fijan color-scheme "light": se cambia a "light dark" (en claro no cambia nada).
+  const metas = document.querySelectorAll('meta[name="color-scheme"]');
+  metas.forEach((m) => { m.content = 'light dark'; });
+  if (!metas.length) {
+    const meta = document.createElement('meta');
+    meta.name = 'color-scheme';
+    meta.content = 'light dark';
+    document.head.append(meta);
+  }
 
   const NOMBRES = { white: [255, 255, 255, 1], black: [0, 0, 0, 1] };
 
@@ -114,14 +119,15 @@
     }
   }
   function transformar(valor, papel) {
-    return cambiarVars(valor, papel).replace(COLOR, (t) => { const c = aRgb(t); return c ? texto(oscurecer(c, papel)) : t; });
+    // Las imágenes url(...) se dejan tal cual; solo cambian los colores de fuera.
+    return valor.split(/(url\((?:"[^"]*"|'[^']*'|[^)]*)\))/i).map((trozo, i) => (i % 2 ? trozo
+      : cambiarVars(trozo, papel).replace(COLOR, (t) => { const c = aRgb(t); return c ? texto(oscurecer(c, papel)) : t; }))).join('');
   }
-  function reglaOscura(regla) {
+  function declaracionesOscuras(cssText, forzar) {
     const nuevas = [];
-    for (let [prop, valor] of declaraciones(regla.style.cssText)) {
-      const imp = /!important\s*$/i.test(valor) ? ' !important' : '';
+    for (let [prop, valor] of declaraciones(cssText)) {
+      const imp = forzar || /!important\s*$/i.test(valor) ? ' !important' : '';
       valor = valor.replace(/!important\s*$/i, '').trim();
-      if (/url\(/i.test(valor)) continue;
       if (prop.startsWith('--')) {
         if (!COLOR_O_VAR.test(valor)) continue;
         for (const p of PAPELES) {
@@ -135,6 +141,10 @@
       const v2 = transformar(valor, papel);
       if (v2 !== valor) nuevas.push(`${prop}:${v2}${imp}`);
     }
+    return nuevas;
+  }
+  function reglaOscura(regla) {
+    const nuevas = declaracionesOscuras(regla.style.cssText, false);
     return nuevas.length ? `${regla.selectorText}{${nuevas.join(';')}}` : '';
   }
   function recorrer(reglas) {
@@ -161,9 +171,73 @@
     if (reglas) css += recorrer(reglas);
   }
   // Base: fondo y texto de la página aunque la página no los fije.
-  const base = 'html,body{background-color:#12161b;color:#dfe5ec}';
+  const base = 'html{color-scheme:dark}html,body{background-color:#12161b;color:#dfe5ec}';
+  // Si la CSP de la página no deja usar <style> (acceso.html), se usa una hoja construida.
+  function ponerCss(el, textoCss) {
+    el.textContent = textoCss;
+    if (el.sheet && el.sheet.cssRules.length) return;
+    if (!el._hoja && typeof CSSStyleSheet === 'function' && 'adoptedStyleSheets' in document) {
+      try { el._hoja = new CSSStyleSheet(); document.adoptedStyleSheets = [...document.adoptedStyleSheets, el._hoja]; } catch { return; }
+    }
+    if (el._hoja) el._hoja.replaceSync(textoCss);
+  }
   const estilo = document.createElement('style');
   estilo.id = 'pc-tema-oscuro';
-  estilo.textContent = `@media (prefers-color-scheme: dark){${base}${css}}`;
   document.head.append(estilo);
+  ponerCss(estilo, `@media (prefers-color-scheme: dark){${base}${css}}`);
+
+  // Colores puestos con style="..." (en el HTML o desde JavaScript): cada estilo distinto
+  // recibe una regla oscura con !important, aplicada con el atributo data-pc-oscuro.
+  const OSCURO = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  const enLinea = document.createElement('style');
+  enLinea.id = 'pc-tema-oscuro-en-linea';
+  const vistos = new Map();
+  let reglasEnLinea = '';
+  function revisar(el) {
+    const st = el.getAttribute('style');
+    if (!st || !COLOR_O_VAR.test(st)) { if (el.hasAttribute('data-pc-oscuro')) el.removeAttribute('data-pc-oscuro'); return; }
+    let id = vistos.get(st);
+    if (id === undefined) {
+      const nuevas = declaracionesOscuras(st, true);
+      id = nuevas.length ? String(vistos.size + 1) : '';
+      vistos.set(st, id);
+      if (id) reglasEnLinea += `[data-pc-oscuro="${id}"]{${nuevas.join(';')}}`;
+    }
+    if (id) { if (el.getAttribute('data-pc-oscuro') !== id) el.setAttribute('data-pc-oscuro', id); }
+    else if (el.hasAttribute('data-pc-oscuro')) el.removeAttribute('data-pc-oscuro');
+  }
+  let pendientes = new Set(), programado = false, activo = false;
+  function aplicar() {
+    programado = false;
+    const antes = reglasEnLinea;
+    for (const el of pendientes) {
+      if (el.nodeType !== 1) continue;
+      if (el.hasAttribute('style')) revisar(el);
+      el.querySelectorAll('[style]').forEach(revisar);
+    }
+    pendientes = new Set();
+    if (reglasEnLinea !== antes) ponerCss(enLinea, `@media (prefers-color-scheme: dark){${reglasEnLinea}}`);
+  }
+  function encolar(el) {
+    pendientes.add(el);
+    if (!programado) { programado = true; (window.requestAnimationFrame || setTimeout)(aplicar); }
+  }
+  function activar() {
+    if (activo) return;
+    activo = true;
+    document.head.append(enLinea);
+    encolar(document.documentElement);
+    new MutationObserver((cambios) => {
+      for (const c of cambios) {
+        if (c.type === 'attributes') { if (c.attributeName === 'style') encolar(c.target); }
+        else c.addedNodes.forEach((n) => { if (n.nodeType === 1) encolar(n); });
+      }
+    }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
+  }
+  function iniciar() {
+    if (!OSCURO || OSCURO.matches) activar();
+    else if (OSCURO.addEventListener) OSCURO.addEventListener('change', (e) => { if (e.matches) activar(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar, { once: true });
+  else iniciar();
 })();

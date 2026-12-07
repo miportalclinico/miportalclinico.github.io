@@ -114,3 +114,24 @@ test('Herzig: profilaxis de hemorragia digestiva en ingresados', () => con('herz
   assert.match(await c.texto('score'), /^12\b/);
   assert.match(await c.texto('resultTitle'), /^Riesgo alto/);
 }));
+
+test('STOP-Bang: riesgo de apnea obstructiva del sueño (Chung 2016)', () => con('stop_bang.html', async (c) => {
+  // Todo "No" → 0 puntos, riesgo bajo.
+  await c.todas('ans-', 0);
+  assert.equal(await c.texto('score'), '0');
+  assert.match(await c.texto('resultTitle'), /bajo/i);
+  // Presión + edad + sexo = 3 puntos con un solo ítem STOP → intermedio.
+  await c.opcion('ans-presion', 1); await c.opcion('ans-edad', 1); await c.opcion('ans-sexo', 1);
+  assert.equal(await c.texto('score'), '3');
+  assert.match(await c.texto('resultTitle'), /intermedio/i);
+  // Ronquido + cansancio + sexo masculino = 3 puntos, pero ≥2 STOP + varón → alto.
+  await c.opcion('ans-presion', 0); await c.opcion('ans-edad', 0);
+  await c.opcion('ans-ronquido', 1); await c.opcion('ans-cansancio', 1);
+  assert.equal(await c.texto('score'), '3');
+  assert.match(await c.texto('resultTitle'), /alto/i);
+  // 5 puntos → alto.
+  await c.opcion('ans-apneas', 1); await c.opcion('ans-cuello', 1);
+  assert.equal(await c.texto('score'), '5');
+  assert.match(await c.texto('resultTitle'), /alto/i);
+  assert.match(await c.texto('report'), /STOP-Bang: 5\/8/);
+}));
