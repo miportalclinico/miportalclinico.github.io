@@ -44,6 +44,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 08/12/2026 · Claude · seguridad y rendimiento (pedido por Javier)
+- `sw.js`: los archivos con versión (`?v=`) ya guardados se sirven sin volver a descargarlos en cada visita.
+- Iconos (`icon-512`, `icon-maskable-512`, `icon-192`, `apple-touch-icon`) comprimidos: 415 KB → 211 KB, mismo aspecto.
+- `anti_marco.js` en `acceso.html` y `servicio.html`: si otra web las mete en un marco, se ocultan (clickjacking).
+- Supabase (aplicado, copia en `supabase/mejoras_2026-12-08.sql`): sin permiso de ejecución por API en 3 funciones internas; 11 reglas RLS con `(select auth.uid())`; 8 índices nuevos.
+- Pendiente para ChatGPT (propuesto, no hecho): CSP en 5 páginas; `editor_analiticas` carga PDF.js (3 MB) al abrir; `analizador_tratamientos` carga 405 KB de interacciones al abrir.
+
 ### 08/12/2026 · ChatGPT · Terapia inhalada (rama desarrollo/chatgpt-terapia-inhalada)
 - Integración de la versión v0.20 acordada con Javier (189 presentaciones; catálogo, fichas, filtros, favoritos de inhaladores, instrucciones y evaluación inicial de EPOC). No se modifica la lógica clínica ni el catálogo aprobado.
 - `terapia_inhalada.html` y tarjeta en `vademecum.html`. Navegación, plantilla de farmacología y modo oscuro comunes. CSP permite únicamente imágenes de CIMA como recurso externo; sin envío de datos clínicos.
