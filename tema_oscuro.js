@@ -1,24 +1,40 @@
-/* MI Portal Clínico · modo oscuro automático.
-   Sigue el ajuste del móvil u ordenador (modo oscuro del sistema). No guarda nada.
+/* MI Portal Clínico · modo oscuro.
+   Por defecto sigue el ajuste del móvil u ordenador (modo oscuro del sistema). Un botón con
+   luna/sol en la fila de navegación (o arriba a la derecha en la portada) permite cambiarlo a
+   voluntad; la elección se guarda en localStorage (clave «miportal.tema»: «oscuro» o «claro»)
+   y vale para todas las páginas. Si la elección vuelve a coincidir con el sistema, se borra
+   y la página sigue de nuevo al sistema.
    Cómo funciona: lee los estilos de la página (hojas propias y bloques <style>) y crea
-   una versión oscura de cada color dentro de @media (prefers-color-scheme: dark):
+   una versión oscura de cada color, activa solo cuando toca el modo oscuro:
    - fondos claros → fondos oscuros del mismo tono; fondos ya oscuros o de color se mantienen;
    - textos oscuros → textos claros del mismo tono; textos blancos se mantienen;
    - bordes claros → bordes oscuros; sombras → negras suaves.
-   Uso: <script src="tema_oscuro.js?v=1"></script> como ÚLTIMA línea antes de </head>
+   Uso: <script src="tema_oscuro.js?v=3"></script> como ÚLTIMA línea antes de </head>
    (así ya están cargadas todas las hojas de estilo y no hay destello blanco). */
 (() => {
   'use strict';
   if (document.getElementById('pc-tema-oscuro')) return;
-  // Algunas páginas fijan color-scheme "light": se cambia a "light dark" (en claro no cambia nada).
-  const metas = document.querySelectorAll('meta[name="color-scheme"]');
-  metas.forEach((m) => { m.content = 'light dark'; });
+  // Preferencia guardada: 'oscuro', 'claro' o null (seguir al sistema).
+  const CLAVE = 'miportal.tema';
+  const leerModo = () => { try { const v = localStorage.getItem(CLAVE); return v === 'oscuro' || v === 'claro' ? v : null; } catch { return null; } };
+  const OSCURO = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  const sistemaOscuro = () => !!(OSCURO && OSCURO.matches);
+  let modo = leerModo();
+  const esOscuro = () => (modo ? modo === 'oscuro' : sistemaOscuro());
+  // Condición @media de los estilos oscuros según la preferencia.
+  const condicion = () => (modo === 'oscuro' ? 'all' : modo === 'claro' ? 'not all' : '(prefers-color-scheme: dark)');
+
+  // Algunas páginas fijan color-scheme "light": se cambia a "light dark" (en claro no cambia nada),
+  // o al modo elegido si el usuario lo ha fijado (campos de formulario y barras de desplazamiento).
+  let metas = [...document.querySelectorAll('meta[name="color-scheme"]')];
   if (!metas.length) {
     const meta = document.createElement('meta');
     meta.name = 'color-scheme';
-    meta.content = 'light dark';
     document.head.append(meta);
+    metas = [meta];
   }
+  const ponerMetas = () => metas.forEach((m) => { m.content = modo === 'oscuro' ? 'dark' : modo === 'claro' ? 'light' : 'light dark'; });
+  ponerMetas();
 
   const NOMBRES = { white: [255, 255, 255, 1], black: [0, 0, 0, 1] };
 
@@ -184,11 +200,11 @@
   const estilo = document.createElement('style');
   estilo.id = 'pc-tema-oscuro';
   document.head.append(estilo);
-  ponerCss(estilo, `@media (prefers-color-scheme: dark){${base}${css}}`);
+  // Si se fija el modo claro en un dispositivo oscuro, los campos de formulario siguen en claro.
+  const pintarEstilo = () => ponerCss(estilo, `${modo === 'claro' ? ':root{color-scheme:light!important}' : ''}@media ${condicion()}{${base}${css}${BOTON_OSCURO}}`);
 
   // Colores puestos con style="..." (en el HTML o desde JavaScript): cada estilo distinto
   // recibe una regla oscura con !important, aplicada con el atributo data-pc-oscuro.
-  const OSCURO = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const enLinea = document.createElement('style');
   enLinea.id = 'pc-tema-oscuro-en-linea';
   const vistos = new Map();
@@ -216,8 +232,9 @@
       el.querySelectorAll('[style]').forEach(revisar);
     }
     pendientes = new Set();
-    if (reglasEnLinea !== antes) ponerCss(enLinea, `@media (prefers-color-scheme: dark){${reglasEnLinea}}`);
+    if (reglasEnLinea !== antes) pintarEnLinea();
   }
+  const pintarEnLinea = () => ponerCss(enLinea, `@media ${condicion()}{${reglasEnLinea}}`);
   function encolar(el) {
     pendientes.add(el);
     if (!programado) { programado = true; (window.requestAnimationFrame || setTimeout)(aplicar); }
@@ -234,9 +251,77 @@
       }
     }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
   }
+
+  // ── Botón luna/sol para cambiar el modo a voluntad ──
+  const LUNA = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>';
+  const SOL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+  // Estilo del botón. Sobre cabeceras de color: blanco translúcido; sobre fondo claro: gris.
+  // !important y «button.pcTema» para que no los pisen los estilos de botones de cada página.
+  const BOTON = '.pcNav .pcTema{margin-left:auto!important}.pcNav .pcNavExtra~.pcTema{margin-left:0!important}.pcNav .pcTema+.pcHomeLink{margin-left:0!important}'
+    + 'button.pcTema{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;margin:0;padding:0!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:10px!important;background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .16s ease}'
+    + 'button.pcTema:hover{background:rgba(255,255,255,.26)!important}button.pcTema:focus-visible{outline:3px solid #fff!important;outline-offset:2px!important}'
+    + '.pcNav--light button.pcTema,button.pcTema.pcTema--claro{background:#f3f6f9!important;border-color:#c3ced8!important;color:#20394A!important}'
+    + '.pcNav--light button.pcTema:hover,button.pcTema.pcTema--claro:hover{background:#e4ebf1!important}.pcNav--light button.pcTema:focus-visible,button.pcTema.pcTema--claro:focus-visible{outline-color:#245b8f!important}'
+    + 'button.pcTema.pcTema--flota{position:absolute!important;top:12px!important;right:12px!important;z-index:30!important}'
+    + '@media(max-width:570px){button.pcTema{width:40px!important;height:40px!important}.pcTema svg{width:20px;height:20px}}'
+    + '@media print{button.pcTema{display:none!important}}@media(prefers-reduced-motion:reduce){button.pcTema{transition:none}}';
+  // Versión oscura del botón sobre fondo claro (va dentro de los estilos oscuros; «html» le da prioridad).
+  const BOTON_OSCURO = 'html .pcNav--light button.pcTema,html button.pcTema.pcTema--claro{background:#1d252e!important;border-color:#3a4754!important;color:#dfe5ec!important}'
+    + 'html .pcNav--light button.pcTema:hover,html button.pcTema.pcTema--claro:hover{background:#28323d!important}html .pcNav--light button.pcTema:focus-visible,html button.pcTema.pcTema--claro:focus-visible{outline-color:#8cb8e6!important}';
+  const estiloBoton = document.createElement('style');
+  estiloBoton.id = 'pc-tema-boton';
+  document.head.append(estiloBoton);
+  ponerCss(estiloBoton, BOTON);
+  pintarEstilo();
+
+  let boton = null;
+  function pintarBoton() {
+    if (!boton) return;
+    const oscuro = esOscuro();
+    boton.innerHTML = oscuro ? SOL : LUNA;
+    boton.setAttribute('aria-pressed', String(oscuro));
+    boton.title = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+  }
+  function aplicarModo() {
+    ponerMetas();
+    pintarEstilo();
+    if (activo) pintarEnLinea();
+    if (esOscuro()) activar();
+    pintarBoton();
+  }
+  function cambiar() {
+    const nuevo = esOscuro() ? 'claro' : 'oscuro';
+    // Si la elección coincide con el sistema, se borra: la página vuelve a seguir al sistema.
+    modo = (nuevo === 'oscuro') === sistemaOscuro() ? null : nuevo;
+    try { if (modo) localStorage.setItem(CLAVE, modo); else localStorage.removeItem(CLAVE); } catch { /* sin almacenamiento: vale para esta página */ }
+    aplicarModo();
+  }
+  function ponerBoton() {
+    if (boton || document.querySelector('.pcTema')) return;
+    boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'pcTema';
+    boton.setAttribute('aria-label', 'Modo oscuro');
+    boton.addEventListener('click', cambiar);
+    const nav = document.querySelector('.pcNav');
+    const inicio = nav && nav.querySelector('.pcHomeLink');
+    if (nav) nav.insertBefore(boton, inicio || null);
+    else {
+      // Páginas sin fila de navegación (portada, invitación): arriba a la derecha.
+      const cabecera = document.querySelector('body > header');
+      boton.classList.add('pcTema--flota');
+      if (!cabecera || getComputedStyle(cabecera).position === 'static' && !cabecera.matches('.hero')) boton.classList.add('pcTema--claro');
+      document.body.prepend(boton);
+    }
+    pintarBoton();
+  }
+
   function iniciar() {
-    if (!OSCURO || OSCURO.matches) activar();
-    else if (OSCURO.addEventListener) OSCURO.addEventListener('change', (e) => { if (e.matches) activar(); });
+    if (esOscuro()) activar();
+    if (OSCURO && OSCURO.addEventListener) OSCURO.addEventListener('change', () => { if (!modo) aplicarModo(); });
+    // Cambio hecho en otra pestaña del portal.
+    window.addEventListener('storage', (e) => { if (e.key === CLAVE || e.key === null) { modo = leerModo(); aplicarModo(); } });
+    if (document.body) ponerBoton();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar, { once: true });
   else iniciar();
