@@ -44,6 +44,14 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 07/12/2026 · Claude · plantilla única en la zona ChatGPT y colores de sección (con permiso de Javier)
+- Nueva `css/plantilla_consulta.css`, enlazada justo antes de `css/navegacion.css` en `vademecum.html`, `vademecum_clinico.html`, `equivalencias.html`, `eucast.html`, `analizador_tratamientos.html`, `editor_analiticas.html` y `editor_ia_local.html`. Iguala con las calculadoras la cabecera, el ancho (1180 px), el fondo y las tarjetas. **No se ha tocado ningún `.js` ni la lógica.**
+- **Color de cabecera = color de la sección en la portada** (pedido por Javier). Cada página fija `<style>:root{--sec:#...;--sec-dark:#...}</style>` antes del CSS: farmacología `#35777b` (también «Shorter is better»), revisión de tratamientos `#6E5A80`, editor de analíticas `#426B98`; calculadoras `#27465B` y recursos `#94604F` ya coincidían.
+- Portada: el botón del directorio pasa de ocre a verde suave (`#4A7556`, fondo `#EFF5F0`).
+- Revisión de tratamientos pasa de gris azulado a ciruela (`#6E5A80`), en la portada y en su cabecera. El verde de la cabecera de la portada (`#016d14`, el del icono) se mantiene: es el color de marca.
+- **Nombres nuevos de sección** (Javier): «Calculadoras clínicas» → «Calculadoras y escalas», «Editor de analíticas» → «Analíticas», «Analizador de tratamientos» → «Revisión de tratamientos». Cambiados en portada, títulos, cabeceras, botones de volver, buscador (`portal_index_v70.js`) y registro (`portal_registry_v70.js`). **No** se cambian los nombres de archivo ni la clave interna `editor:'Editor de analíticas'` de `editor_ui.js` (la usan las preferencias exportadas).
+- **Para ChatGPT:** al rehacer estas páginas (p. ej. con TypeScript), conservar esas dos líneas antes de `css/navegacion.css`.
+
 ### 07/12/2026 · Claude · navegación y encabezados iguales en todas las páginas (pedido por Javier)
 - Botón de volver siempre igual (`.pcNav` de `css/navegacion.css?v=86`): «← Inicio» en páginas que cuelgan de la portada, «← Calculadoras clínicas» en todas las calculadoras (el enlace sigue llevando a su categoría), «← Farmacología clínica», «← Recursos clínicos» o «← Editor de analíticas» en sus subpáginas. Logotipo (inicio) siempre a la derecha.
 - Rótulo superior sin «Medicina interna»: en las calculadoras pone «CALCULADORAS CLÍNICAS»; en subpáginas de farmacología, «FARMACOLOGÍA CLÍNICA»; en páginas de sección (calculadoras, recursos, IA, farmacología, editor) se quita porque repetía el título.

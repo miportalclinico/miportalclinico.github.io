@@ -68,7 +68,7 @@ textarea.report,.reportbox textarea,#report{border:1px solid #dce4ea;border-radi
 }
 /* Shorter is better (tabla de consulta): cabecera y tarjeta como las calculadoras */
 @media screen{
-header.tablehead{background:linear-gradient(115deg,#20394A,#27465B)}
+header.tablehead{background:linear-gradient(115deg,#285c5f,#35777b)}
 .tablehead .brand{font-size:12px;font-weight:750;letter-spacing:.06em;margin-top:16px}
 .tablehead .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
 .tablehead .chip{border:1px solid #ffffff59;border-radius:999px;padding:4px 11px;font-size:12px;color:#fff}
