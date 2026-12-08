@@ -130,6 +130,7 @@ test('Insulina · cambio entre insulinas y alta', () => {
 
 test('Pautas de insulina: la página calcula en cada apartado', () => con('pautas_insulina.html', async (c) => {
   // Inicio: glucemia 300 → basal-bolo 0,4 UI/kg × 80 kg: basal 16 UI y 5 UI por comida.
+  await c.opcion('modulo', 'inicio');
   await c.escribir('peso', 80); await c.opcion('edadR', '60'); await c.opcion('glucR', '300');
   assert.match(await c.texto('report'), /edad <70 años, glucemia al ingreso >250 mg\/dl/);
   assert.match(await c.texto('verdict'), /Insulina basal 16 UI/i);
@@ -183,4 +184,18 @@ test('Pautas de insulina: la página calcula en cada apartado', () => con('pauta
   assert.match(t, /Insulina glargina U100 \(lenta\): 16 unidades por la noche/);
   assert.match(t, /\(rápida\): 4 unidades antes del desayuno/);
   assert.match(t, /AJUSTE DE LA INSULINA LENTA/); assert.match(t, /AJUSTE DE LA INSULINA RÁPIDA/);
+}));
+
+test('Pautas de insulina: pauta rápida', () => con('pautas_insulina.html', async (c) => {
+  // Abre en «Pauta rápida». 70 kg, basal-bolo 0,4 UI/kg = 28 UI: 14 basal + 5-5-5.
+  await c.escribir('rPeso', 70);
+  assert.match(await c.texto('verdict'), /Insulina basal 14 UI/i);
+  assert.match(await c.texto('verdict'), /5-5-5 UI/);
+  assert.match(await c.texto('orden'), /Insulina aspart 5-5-5 UI s\.c\./);
+  // Solo basal y mayor de 70: 0,15 UI/kg = 11 UI; FG 15–29: −25 % → 8 UI.
+  await c.opcion('rPauta', 'basal'); await c.casilla('rMayor', true);
+  assert.match(await c.texto('verdict'), /Insulina basal 11 UI/i);
+  await c.opcion('rFg', '20');
+  assert.match(await c.texto('verdict'), /Insulina basal 8 UI/i);
+  assert.match(await c.texto('orden'), /70–140 mg\/dl: no administrar/);
 }));
