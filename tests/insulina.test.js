@@ -119,6 +119,11 @@ test('Insulina · cambio entre insulinas y alta', () => {
   assert.equal(r.basal, 16); assert.equal(r.prandial, null);
   r = P.alta({ hba1c: 10, previo: 'ado', basalHosp: 20, prandialHosp: 15, pauta: 'basalbolo' });
   assert.equal(r.basal, 16); assert.equal(r.prandial, 4);
+  // Basal plus: 80 % de la basal + 4 UI (o 10 % de la basal si es mayor) en la comida principal.
+  r = P.alta({ hba1c: 10, previo: 'ado', basalHosp: 60, pauta: 'basalplus' });
+  assert.equal(r.basal, 48); assert.equal(r.prandial, 5); assert.equal(r.plus, true);
+  let tp = P.instruccionesAlta({ basal: 48, prandial: 5, plus: true, basalNombre: 'glargina U100', rapida: 'aspart', hora: 'noche' }).join('\n');
+  assert.match(tp, /5 unidades antes de la comida principal/); assert.doesNotMatch(tp, /antes del desayuno, 5/);
   assert.equal(P.alta({ hba1c: 6.5, previo: 'ado' }).basal, null);
   assert.equal(P.alta({ hba1c: 6.5, previo: 'insulina', basalHosp: 30, prandialHosp: 30 }).basal, 24);
 });
@@ -143,19 +148,21 @@ test('Pautas de insulina: la página calcula en cada apartado', () => con('pauta
   await c.opcion('glucR', '130'); await c.casilla('exCirrosis', true);
   assert.match(await c.texto('resultText'), /iDPP4 no indicado: cirrosis hepática/);
   await c.casilla('exCirrosis', false); await c.opcion('glucR', '300');
-  // Seguimiento dentro de «Inicio en planta»: 260 mg/dl con 50 UI/día → +5 UI; ajuste 190 mg/dl sobre 20 UI → 24 UI.
-  await c.escribir('corrDtd', 50); await c.escribir('corrGluc', 260);
-  assert.match(await c.texto('verdict'), /Corrección \+5 UI/i);
-  await c.escribir('ajBasal', 20); await c.escribir('ajAyunas', 190);
-  assert.match(await c.texto('verdict'), /Nueva basal 24 UI/i);
-  assert.match(await c.texto('verdict'), /Insulina basal 16 UI/i);
-  // Sin dosis escrita, la columna sale de la pauta calculada (31 UI/día, <40): 260 → +3.
-  await c.escribir('corrDtd', '');
-  assert.match(await c.texto('verdict'), /Corrección \+3 UI/i);
+  // Titulación de la basal a las 48 h: ayunas 180–200 → +4 sobre 16 = 20 UI.
+  await c.opcion('ajR', '4');
+  assert.match(await c.texto('verdict'), /Basal a las 48 h 20 UI/i);
+  await c.opcion('ajR', '-6');
+  assert.match(await c.texto('verdict'), /Basal a las 48 h 10 UI/i);
+  await c.opcion('ajR', '');
   // Corticoides, al marcar «Toma corticoides»: prednisona 30 mg con 80 kg → NPH 24 UI.
   await c.casilla('corticoides', true);
   await c.escribir('ctDosis', 30);
   assert.match(await c.texto('verdict'), /NPH\/NPL 24 UI/i);
+  // Ayunas <140 con posprandial ≥200 → solo prandial (0,05–0,1 UI/kg = 4–8 UI en 80 kg).
+  await c.opcion('gbR', '120'); await c.opcion('gppR', '250');
+  assert.match(await c.texto('verdict'), /Prandial 4–8 UI/i);
+  assert.match(await c.texto('report'), /Glucemia en ayunas <140 y posprandial ≥200 mg\/dl/);
+  await c.opcion('gbR', ''); await c.opcion('gppR', '');
   // IV: 240 mg/dl, pauta 1, 50 UI en 500 ml → 3 UI/h = 30 ml/h.
   await c.opcion('modulo', 'iv');
   await c.escribir('ivGluc', 240); await c.elegir('ivDil', '50/500');
