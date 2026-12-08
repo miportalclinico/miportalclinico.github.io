@@ -46,10 +46,35 @@ function aviso(titulo,texto,enlace){
 }
 function mostrarEstado(t,error){const e=$('servicioEstado');if(!e)return;e.textContent=t;e.classList.toggle('error',!!error);}
 
+// Copia para internistas: solo lo publicado, sin borradores, sin correos ni perfiles,
+// sin calendarios personales ni sorteos de otros y sin preferencias (cada uno recibe las suyas aparte).
+function publicada(S){
+  const d=JSON.parse(JSON.stringify(S||{}));
+  const pub=d.pub||{};
+  for(const t of ['g','b','p']){const out={};for(const [k,v] of Object.entries(pub))if(k[0]===t&&v&&typeof v==='object')Object.assign(out,v);d[t]=out;}
+  d.planLists=JSON.parse(JSON.stringify(d.pubLists||{}));
+  d.notes=JSON.parse(JSON.stringify(d.pubNotes||{}));
+  d.hist=(d.hist||[]).filter(x=>x&&x.confirmed);
+  if(d.htb11){d.htb11.days={};d.htb11.pending=[];}
+  d.people=(d.people||[]).map(({email,perfil,access,...x})=>x);
+  d.preferences106=[];d.draws=[];d.personal={};
+  delete d.interconsultas106;delete d.localCalendarPerson;
+  return d;
+}
+window.ServicioPublicada=publicada;
+
+async function escribirPublicada(datos){
+  await api('/rest/v1/service_published?on_conflict=id',{method:'POST',body:{id:'main',data:publicada(datos),updated_at:new Date().toISOString()},prefer:'resolution=merge-duplicates,return=minimal'});
+}
+
 async function escribir(){
   if(!pendiente||guardando||bloqueado)return;
   guardando=true;const datos=pendiente;pendiente=null;mostrarEstado('Guardando…');
   try{
+    if(window.ServicioPortal.rol==='reader'){
+      await api('/rest/v1/service_personal?on_conflict=user_id',{method:'POST',body:datos,prefer:'resolution=merge-duplicates,return=minimal'});
+      mostrarEstado('Guardado');return;
+    }
     let filas;
     if(existe){
       filas=await api('/rest/v1/service_state?id=eq.main&version=eq.'+version,{method:'PATCH',body:{data:datos,version:version+1,updated_at:new Date().toISOString()},prefer:'return=representation'});
@@ -58,7 +83,9 @@ async function escribir(){
       filas=await api('/rest/v1/service_state',{method:'POST',body:{id:'main',data:datos,version:1},prefer:'return=representation'});
       existe=true;
     }
-    version=filas[0].version;mostrarEstado('Guardado');
+    version=filas[0].version;
+    await escribirPublicada(datos);
+    mostrarEstado('Guardado');
   }catch(e){
     pendiente=pendiente||datos;
     mostrarEstado(e.sesion?'La sesión ha caducado: vuelve a entrar en el área privada para guardar. Tus cambios siguen en esta pestaña.':'No se ha podido guardar ('+e.message+'). Se reintentará.',true);
@@ -68,41 +95,68 @@ async function escribir(){
 function programar(){clearTimeout(temporizador);temporizador=setTimeout(escribir,1200);}
 
 window.ServicioPortal={
-  datos:null, rol:'reader',
+  datos:null, rol:'reader', persona:null,
   guardar(S){
-    if(!['manager','coordinator'].includes(this.rol))return;
     if(bloqueado){mostrarEstado('Otra persona ha guardado cambios. Recarga la página antes de seguir editando.',true);return;}
-    pendiente=JSON.parse(JSON.stringify(S));actividad();programar();
+    if(this.rol==='reader'){
+      // El internista solo guarda lo suyo: sus sorteos y su calendario personal.
+      const mio=this.persona&&S.personal?.[this.persona];
+      pendiente={data:{draws:(S.draws||[]).slice(-200),personal:mio||null},updated_at:new Date().toISOString()};
+    }else if(['manager','coordinator'].includes(this.rol))pendiente=JSON.parse(JSON.stringify(S));
+    else return;
+    actividad();programar();
+  },
+  async guardarPreferencias(convocatoria,rangos){
+    actividad();
+    try{await api('/rest/v1/rpc/service_save_preference',{method:'POST',body:{conv:convocatoria,ranks:rangos}});}
+    catch(e){throw Error(e.sesion?'La sesión ha caducado: vuelve a entrar en el área privada.':e.status===400||e.status===403?'No se han podido guardar: la convocatoria está cerrada o ha cambiado. Recarga la página.':e.message);}
   }
 };
 addEventListener('beforeunload',e=>{if(pendiente||guardando){e.preventDefault();e.returnValue='';}});
 
+function cargarScript(src){return new Promise((ok,mal)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=mal;document.body.append(s);});}
+
 async function iniciar(){
   ses=leerSesion();
   if(!ses){aviso('Inicia sesión','La organización del servicio forma parte del área privada. Entra con tu cuenta y vuelve a esta página.',true);return;}
-  let rol, filas;
+  let yo, datos=null;
   try{
-    rol=await api('/rest/v1/rpc/service_role',{method:'POST',body:{}});
-    if(!rol){aviso('Sin acceso','Tu cuenta no tiene acceso a la organización del servicio. Pide a la jefatura del servicio que te añada.',false);return;}
-    filas=await api('/rest/v1/service_state?id=eq.main&select=data,version');
+    yo=await api('/rest/v1/rpc/service_me',{method:'POST',body:{}});
+    if(!yo?.rol){aviso('Sin acceso','Tu cuenta no tiene acceso a la organización del servicio. Pide a la jefatura del servicio que te añada.',false);return;}
+    if(yo.rol==='reader'){
+      const [pub,propio,prefs]=await Promise.all([
+        api('/rest/v1/service_published?id=eq.main&select=data'),
+        api('/rest/v1/service_personal?select=data'),
+        api('/rest/v1/rpc/service_my_preferences',{method:'POST',body:{}})
+      ]);
+      if(!pub?.length){aviso('Sin planillas publicadas','Todavía no hay planillas publicadas en la organización del servicio.',false);return;}
+      datos=pub[0].data;
+      const mio=propio?.[0]?.data||{};
+      datos.draws=Array.isArray(mio.draws)?mio.draws:[];
+      datos.personal=yo.persona&&mio.personal?{[yo.persona]:mio.personal}:{};
+      datos.preferences106=Array.isArray(prefs)?prefs:[];
+      existe=true;
+    }else{
+      const filas=await api('/rest/v1/service_state?id=eq.main&select=data,version');
+      existe=!!filas?.length;version=existe?filas[0].version:0;datos=existe?filas[0].data:null;
+    }
   }catch(e){
     if(e.sesion)aviso('Sesión caducada','Vuelve a entrar en el área privada y abre de nuevo la organización del servicio.',true);
     else if(e.status===404)aviso('Pendiente de activar','La organización del servicio todavía no está activada en el servidor.',false);
     else aviso('No disponible',e.message,false);
     return;
   }
-  existe=!!filas?.length;version=existe?filas[0].version:0;
-  window.ServicioPortal.datos=existe?filas[0].data:null;
-  window.ServicioPortal.rol=rol;
+  const rol=yo.rol;
+  Object.assign(window.ServicioPortal,{datos,rol,persona:yo.persona||null});
   document.body.classList.add('servicio-rol-'+rol);
   $('servicioGate').hidden=true;$('servicioApp').hidden=false;
   if(!existe&&rol==='manager')mostrarEstado('Aún no hay datos guardados. Importa tu copia de seguridad desde Configuración.');
-  const s=document.createElement('script');s.src='servicio_app.js?v=1';
-  s.onload=()=>{
-    const original=window.roleSet12;
-    if(typeof original==='function'){window.roleSet12=r=>original(rol);if(rol!=='manager')original(rol);}
-  };
-  document.body.append(s);
+  // Mantiene al día la copia publicada para internistas.
+  if(existe&&rol!=='reader')escribirPublicada(datos).catch(()=>{});
+  await cargarScript('servicio_app.js?v=2');
+  const original=window.roleSet12;
+  if(typeof original==='function'){window.roleSet12=r=>original(rol);if(rol!=='manager')original(rol);}
+  await cargarScript('servicio_perfiles.js?v=1');
 }
 iniciar();
 })();
