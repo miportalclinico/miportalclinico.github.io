@@ -44,6 +44,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 09/12/2026 · Claude · sección Formación y hoja de pase de planta (pedido por Javier)
+- `formacion.html`: nueva sección para estudiantes y residentes rotantes, con acceso en la portada dentro de «Otros accesos» (debajo de Herramientas de IA). Cinco apartados: Anamnesis e historia clínica, Exploración física, Pruebas complementarias, Tratamientos y Autoevaluación (los cuatro últimos, «Próximamente»). Color de sección ocre (`#7A5C1A`, cabecera `#6B5119`→`#8A6822`).
+- `formacion_anamnesis.html` y `formacion_hoja_pase.html` + `formacion_hoja_pase.js`: hoja A4 apaisada para el pase (tabla de 6 u 8 pacientes o fichas de 2 por hoja, 1–4 hojas). Se imprime en blanco o rellenada en pantalla; lo escrito no se guarda ni se envía.
+- Compartidos: enlace en `index.html`, altas en `portal_index_v70.js` y `portal_registry_v70.js`, `sw.js` regenerado. Pruebas en `tests/formacion.test.js`.
+- Imágenes de la sección (ECG, Rx…): solo con licencia libre o generadas; fuentes solo en Referencias.
+
 ### 08/12/2026 · ChatGPT · Terapia inhalada (rama desarrollo/chatgpt-terapia-inhalada)
 - Integración de la versión v0.20 acordada con Javier (189 presentaciones; catálogo, fichas, filtros, favoritos de inhaladores, instrucciones y evaluación inicial de EPOC). No se modifica la lógica clínica ni el catálogo aprobado.
 - `terapia_inhalada.html` y tarjeta en `vademecum.html`. Navegación, plantilla de farmacología y modo oscuro comunes. CSP permite únicamente imágenes de CIMA como recurso externo; sin envío de datos clínicos.
