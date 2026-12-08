@@ -49,6 +49,24 @@ test('Insulina · escala de corrección y ajuste de la basal (SEMI 2023)', () =>
   assert.equal(P.ajusteBasal(70).ui, -6);
 });
 
+test('Insulina · texto de la pauta de corrección para la hoja de tratamiento', () => {
+  // Con rápida pautada se suma o resta; sin ella, por debajo de 141 no se administra.
+  let l = P.ordenCorreccion(1, 'aspart', 'dcc', true).join('\n');
+  assert.match(l, /80–90 mg\/dl: −1 UI/); assert.match(l, />400 mg\/dl: \+10 UI y avisar/);
+  l = P.ordenCorreccion(0, 'aspart', '8h', false).join('\n');
+  assert.match(l, /cada 8 horas/); assert.match(l, /70–140 mg\/dl: no administrar/); assert.doesNotMatch(l, /−1 UI/);
+});
+
+test('Insulina · instrucciones de alta', () => {
+  // DTD 18 + 3·4 = 30 UI → 1800/30 = 60 mg/dl por unidad: 151–210 +1, 211–270 +2…
+  let t = P.instruccionesAlta({ basal: 18, prandial: 4, basalNombre: 'glargina U100', rapida: 'aspart', hora: 'noche' }).join('\n');
+  assert.match(t, /151–210 mg\/dl: 1 unidad más/); assert.match(t, /211–270 mg\/dl: 2 unidades más/);
+  assert.match(t, /por encima de 130 mg\/dl: subir 2 unidades/); assert.match(t, /bajar 2–4 unidades/);
+  // Solo basal y frágil: objetivo 90–150, sin apartado de rápida.
+  t = P.instruccionesAlta({ basal: 10, basalNombre: 'degludec', rapida: 'aspart', hora: 'desayuno', fragil: true }).join('\n');
+  assert.match(t, /90–150 mg\/dl/); assert.match(t, /10 unidades con el desayuno/); assert.doesNotMatch(t, /RÁPIDA/);
+});
+
 test('Insulina · corticoides (infografía SEMI)', () => {
   // Prednisona 30 mg dosis única → perfil A, NPH 0,3 UI/kg × 70 = 21 UI.
   let r = P.corticoides({ peso: 70, tipo: 'prednisona', dosis: 30, pauta: 'unica' });
@@ -93,6 +111,8 @@ test('Insulina · cambio entre insulinas y alta', () => {
   // Umpierrez 2014: HbA1c 8 % → basal al 50 % (20 → 10 UI); >9 % → 80 %; insulina previa → basal-bolo 80 %.
   assert.equal(P.alta({ hba1c: 8, previo: 'ado', basalHosp: 20 }).basal, 10);
   r = P.alta({ hba1c: 10, previo: 'ado', basalHosp: 20, prandialHosp: 15 });
+  assert.equal(r.basal, 16); assert.equal(r.prandial, null);
+  r = P.alta({ hba1c: 10, previo: 'ado', basalHosp: 20, prandialHosp: 15, pauta: 'basalbolo' });
   assert.equal(r.basal, 16); assert.equal(r.prandial, 4);
   assert.equal(P.alta({ hba1c: 6.5, previo: 'ado' }).basal, null);
   assert.equal(P.alta({ hba1c: 6.5, previo: 'insulina', basalHosp: 30, prandialHosp: 30 }).basal, 24);
@@ -104,14 +124,25 @@ test('Pautas de insulina: la página calcula en cada apartado', () => con('pauta
   assert.match(await c.texto('verdict'), /Insulina basal 16 UI/i);
   assert.match(await c.texto('verdict'), /Prandial 5 UI/i);
   assert.match(await c.texto('report'), /Insulina basal 16 UI una vez al día/);
-  // Corrección: 260 mg/dl con 50 UI/día → +5 UI; ajuste 190 mg/dl sobre 20 UI → 24 UI.
-  await c.opcion('modulo', 'correccion');
+  // Pauta para la hoja de tratamiento: dosis fijas + controles + escala de corrección (columna <40 UI/día).
+  assert.match(await c.texto('orden'), /Insulina glargina U100 16 UI s\.c\./);
+  assert.match(await c.texto('orden'), /Insulina aspart 5-5-5 UI s\.c\. antes de desayuno, comida y cena/);
+  assert.match(await c.texto('orden'), /Glucemia capilar antes de desayuno, comida y cena/);
+  assert.match(await c.texto('orden'), /251–300 mg\/dl: \+3 UI/);
+  await c.elegir('controles', '8h'); await c.elegir('insRapida', 'lispro');
+  assert.match(await c.texto('orden'), /Glucemia capilar cada 8 horas/);
+  assert.match(await c.texto('orden'), /Pauta de corrección con insulina lispro/);
+  // Seguimiento dentro de «Inicio en planta»: 260 mg/dl con 50 UI/día → +5 UI; ajuste 190 mg/dl sobre 20 UI → 24 UI.
   await c.escribir('corrDtd', 50); await c.escribir('corrGluc', 260);
-  assert.match(await c.texto('verdict'), /\+5 UI/i);
+  assert.match(await c.texto('verdict'), /Corrección \+5 UI/i);
   await c.escribir('ajBasal', 20); await c.escribir('ajAyunas', 190);
   assert.match(await c.texto('verdict'), /Nueva basal 24 UI/i);
-  // Corticoides: prednisona 30 mg con 80 kg → NPH 24 UI.
-  await c.opcion('modulo', 'corticoides');
+  assert.match(await c.texto('verdict'), /Insulina basal 16 UI/i);
+  // Sin dosis escrita, la columna sale de la pauta calculada (31 UI/día, <40): 260 → +3.
+  await c.escribir('corrDtd', '');
+  assert.match(await c.texto('verdict'), /Corrección \+3 UI/i);
+  // Corticoides, al marcar «Toma corticoides»: prednisona 30 mg con 80 kg → NPH 24 UI.
+  await c.casilla('corticoides', true);
   await c.escribir('ctDosis', 30);
   assert.match(await c.texto('verdict'), /NPH\/NPL 24 UI/i);
   // IV: 240 mg/dl, pauta 1, 50 UI en 500 ml → 3 UI/h = 30 ml/h.
@@ -128,4 +159,10 @@ test('Pautas de insulina: la página calcula en cada apartado', () => con('pauta
   await c.opcion('modulo', 'alta');
   await c.escribir('alA1c', 8); await c.escribir('alBasal', 20);
   assert.match(await c.texto('verdict'), /Basal al alta 10 UI/i);
+  // Instrucciones para el paciente: dosis y hora, ajuste de la lenta y de la rápida.
+  await c.opcion('alPrevio', 'insulina'); await c.escribir('alPrandial', 15);
+  const t = await c.texto('report');
+  assert.match(t, /Insulina glargina U100 \(lenta\): 16 unidades por la noche/);
+  assert.match(t, /\(rápida\): 4 unidades antes del desayuno/);
+  assert.match(t, /AJUSTE DE LA INSULINA LENTA/); assert.match(t, /AJUSTE DE LA INSULINA RÁPIDA/);
 }));

@@ -314,7 +314,7 @@
 
   /* ---------- Pauta al alta (Umpierrez 2014; SEMI transición al alta) ---------- */
 
-  /** d: {hba1c, previo ('dieta'|'ado'|'insulina'), basalHosp, prandialHosp, ic, erc, ecv, obesidad, fragil} */
+  /** d: {hba1c, previo ('dieta'|'ado'|'insulina'), basalHosp, prandialHosp, pauta ('basal'|'basalbolo', con HbA1c >9 %), ic, erc, ecv, obesidad, fragil} */
   function alta(d) {
     if (!fin(d.hba1c)) return null;
     const bH = fin(d.basalHosp) ? d.basalHosp : 0, pH = fin(d.prandialHosp) ? d.prandialHosp : 0;
@@ -331,9 +331,15 @@
       basal = R(bH * 0.5);
       txt = `HbA1c 7–9 %: su tratamiento oral previo + insulina basal ${basal} UI/día (50 % de la basal hospitalaria).`;
     } else {
-      titulo = 'Orales + basal al 80 %, o basal-bolo al 80 %';
-      basal = R(bH * 0.8); prandial = R(pH * 0.8 / 3);
-      txt = `HbA1c >9 %: antidiabéticos orales + basal ${basal} UI/día (80 % de la basal hospitalaria), o basal-bolo: basal ${basal} UI y ${prandial} UI de rápida en cada comida.`;
+      basal = R(bH * 0.8);
+      if (d.pauta === 'basalbolo') {
+        titulo = 'Basal-bolo al 80 %';
+        prandial = R(pH * 0.8 / 3);
+        txt = `HbA1c >9 %: basal-bolo al 80 % de la dosis hospitalaria: basal ${basal} UI/día y ${prandial} UI de rápida en cada comida.`;
+      } else {
+        titulo = 'Orales + basal al 80 %';
+        txt = `HbA1c >9 %: antidiabéticos orales + basal ${basal} UI/día (80 % de la basal hospitalaria). Alternativa: basal-bolo al 80 %.`;
+      }
     }
     const farmacos = [];
     if (d.ic) farmacos.push('iSGLT2 por insuficiencia cardiaca');
@@ -344,13 +350,103 @@
     return { titulo, txt, basal, prandial, farmacos, necesitaDosis: d.previo === 'insulina' || d.hba1c >= 7 };
   }
 
+  /* ---------- Texto para la hoja de tratamiento ---------- */
+
+  const CONTROLES = {
+    dcc: 'antes de desayuno, comida y cena', '8h': 'cada 8 horas', '6h': 'cada 6 horas', '4h': 'cada 4 horas',
+  };
+
+  /**
+   * Pauta de corrección lista para copiar. col = columna SEMI; conPrandial = hay rápida pautada en las comidas.
+   * Sin rápida pautada, las filas que restan pasan a «no administrar».
+   */
+  function ordenCorreccion(col, rapida, controles, conPrandial) {
+    const l = [];
+    l.push(`Glucemia capilar ${CONTROLES[controles] || CONTROLES.dcc}.`);
+    l.push(`Pauta de corrección con insulina ${rapida} s.c.` + (conPrandial ? ' (sumar o restar a la dosis pautada):' : ':'));
+    l.push('- <70 mg/dl: no administrar; protocolo de hipoglucemia.');
+    if (conPrandial) l.push('- 70–79 mg/dl: restar el 50 % de la dosis pautada.');
+    else l.push('- 70–140 mg/dl: no administrar.');
+    for (const [a, b, u] of ESCALA) {
+      const ui = u[col];
+      if (!conPrandial && ui <= 0) continue;
+      const rango = b === Infinity ? '>400' : `${a}–${b}`;
+      const txt = ui === 0 ? 'dosis pautada, sin cambios' : (ui > 0 ? '+' : '−') + Math.abs(ui) + ' UI';
+      l.push(`- ${rango} mg/dl: ${txt}` + (b === Infinity ? ' y avisar al médico.' : '.'));
+    }
+    return l;
+  }
+
+  /** Líneas de insulina programada. prandial = número (igual en las 3 comidas) o array [D, C, Ce]. */
+  function ordenPauta({ basal, basalNombre, basalHora, prandial, rapida }) {
+    const l = [];
+    if (basal) l.push(`Insulina ${basalNombre} ${basal} UI s.c. ${basalHora || 'una vez al día, siempre a la misma hora'}.`);
+    const p = Array.isArray(prandial) ? prandial : prandial ? [prandial, prandial, prandial] : null;
+    if (p && p.some((x) => x > 0)) l.push(`Insulina ${rapida} ${p.join('-')} UI s.c. antes de desayuno, comida y cena (no administrar si no come).`);
+    return l;
+  }
+
+  /* ---------- Instrucciones para el paciente al alta ---------- */
+
+  const HORAS = { noche: 'por la noche (por ejemplo, a las 22 h)', cena: 'con la cena', desayuno: 'con el desayuno' };
+
+  /** Factor de sensibilidad (regla de 1800 para análogos, 1500 para regular), redondeado a 10 y entre 20 y 100 mg/dl. */
+  function factorSensibilidad(dtd, rapida) {
+    const regla = rapida === 'regular' ? 1500 : 1800;
+    return Math.min(100, Math.max(20, Math.round(regla / dtd / 10) * 10));
+  }
+
+  /**
+   * Texto práctico para el informe de alta: dosis y hora de cada insulina, controles, ajuste de la lenta
+   * (ADA 2026, secc. 9: +2 UI cada 3 días hasta objetivo; −10–20 % si hipoglucemia) y de la rápida
+   * (mitad de dosis con <80, como en planta; corrección con la regla de 1800/1500 por encima de 150 mg/dl).
+   * Objetivo en ayunas 80–130 mg/dl, o 90–150 si es mayor frágil (ADA 2026, secc. 13).
+   */
+  function instruccionesAlta({ basal, prandial, basalNombre, rapida, hora, fragil }) {
+    const [lo, hi] = fragil ? [90, 150] : [80, 130];
+    const l = [];
+    l.push('TRATAMIENTO CON INSULINA');
+    if (basal) l.push(`- Insulina ${basalNombre} (lenta): ${basal} unidades ${HORAS[hora] || HORAS.noche}, todos los días a la misma hora.`);
+    if (prandial) l.push(`- Insulina ${rapida} (rápida): ${prandial} unidades antes del desayuno, ${prandial} antes de la comida y ${prandial} antes de la cena` + (rapida === 'regular' ? ', 20–30 minutos antes de comer.' : ', justo antes de comer (0–15 minutos).') + ' Si no va a comer, no se la ponga.');
+    l.push('');
+    l.push('CONTROLES DE GLUCEMIA');
+    l.push(prandial ? '- Antes del desayuno, de la comida y de la cena, y siempre que note síntomas de hipoglucemia.'
+      : '- En ayunas todos los días mientras se ajusta la dosis (después, 2–3 días por semana), y siempre que note síntomas de hipoglucemia.');
+    l.push(`- Objetivo en ayunas y antes de las comidas: ${lo}–${hi} mg/dl.`);
+    if (basal) {
+      const b1 = Math.max(1, R(basal * 0.1)), b2 = Math.max(2, R(basal * 0.2));
+      l.push('');
+      l.push('AJUSTE DE LA INSULINA LENTA (cada 3 días, según la glucemia en ayunas)');
+      l.push(`- Si las glucemias en ayunas de los últimos 3 días están por encima de ${hi} mg/dl: subir 2 unidades.`);
+      l.push(`- Si alguna está por debajo de ${lo} mg/dl o ha tenido una hipoglucemia: bajar ${b1}–${b2} unidades.`);
+      l.push('- En los demás casos, mantener la misma dosis.');
+    }
+    if (prandial) {
+      const dtd = (basal || 0) + prandial * 3;
+      const fs = factorSensibilidad(dtd, rapida);
+      l.push('');
+      l.push('AJUSTE DE LA INSULINA RÁPIDA (antes de cada comida, según la glucemia en ese momento)');
+      l.push('- Menos de 70 mg/dl: no ponerse la rápida; tratar la hipoglucemia (ver abajo) y comer.');
+      l.push('- 70–79 mg/dl: ponerse la mitad de la dosis.');
+      l.push('- 80–150 mg/dl: la dosis habitual.');
+      for (let k = 1; k <= 4; k++) l.push(`- ${150 + (k - 1) * fs + 1}–${150 + k * fs} mg/dl: ${k} ${k === 1 ? 'unidad' : 'unidades'} más.`);
+      l.push(`- Más de ${150 + 4 * fs} mg/dl: 5 unidades más, y consultar si se repite.`);
+      l.push('- Si la glucemia antes de la comida siguiente está por encima de 180 mg/dl varios días seguidos, subir 1–2 unidades la dosis de la comida anterior.');
+    }
+    l.push('');
+    l.push('HIPOGLUCEMIA (glucemia menor de 70 mg/dl, o sudor, temblor, hambre, mareo o confusión)');
+    l.push('- Tomar 15 g de azúcar (un vaso de zumo o 3 sobres de azúcar en agua), repetir la glucemia a los 15 minutos y repetir si sigue por debajo de 70. Después, comer algo.');
+    l.push('- Si las hipoglucemias se repiten, consultar con su médico.');
+    return l;
+  }
+
   function fmt(n, dec = 0) { return Number(n).toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   const API = {
     factorRenal, sitagliptina, ESCALA, COLUMNAS, columnaCorreccion, correccion, ajusteBasal,
     inicio, NOMBRE_ESQUEMA, CORTICOIDES, ukgCorticoide, corticoides, PERFUSION, DILUCIONES, perfusion, transicion,
-    INSULINAS, convertir, alta, fmt,
+    INSULINAS, convertir, alta, fmt, CONTROLES, ordenCorreccion, ordenPauta, HORAS, factorSensibilidad, instruccionesAlta,
   };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else raiz.PautasInsulina = API;
