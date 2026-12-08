@@ -44,6 +44,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 08/12/2026 · Claude · botón para cambiar el modo oscuro a voluntad (pedido por Javier)
+- `tema_oscuro.js` (v3) añade un botón luna/sol en todas las páginas: en la fila de navegación, junto al logotipo; en la portada y en `invitacion.html`, arriba a la derecha. No hay que tocar el HTML de cada página: lo crea el propio script.
+- Por defecto sigue al sistema. Al pulsarlo se guarda la elección en `localStorage` (clave `miportal.tema`: `oscuro` o `claro`) y vale para todo el portal, también en otras pestañas abiertas. Si la elección vuelve a coincidir con el sistema, se borra y se sigue de nuevo al sistema. Se aplica antes de pintar la página (sin destello).
+- Todas las páginas pasan a `<script src="tema_oscuro.js?v=3"></script>` (solo cambia el número, también en la zona ChatGPT). **Para ChatGPT:** mantener esa línea como última antes de `</head>`; no poner un botón con clase `pcTema` propio.
+- `privacidad.html`: la tabla de almacenamiento menciona la elección de modo claro/oscuro (antes decía que el modo oscuro no guardaba nada).
+- Pruebas: el botón existe y cambia el modo en todas las páginas (sistema claro y oscuro), la elección se recuerda entre páginas y vuelve al sistema, y ninguna página deja fondos claros con el modo oscuro elegido con el botón.
+
 ### 07/12/2026 · Claude · plantilla única en la zona ChatGPT y colores de sección (con permiso de Javier)
 - Nueva `css/plantilla_consulta.css`, enlazada justo antes de `css/navegacion.css` en `vademecum.html`, `vademecum_clinico.html`, `equivalencias.html`, `eucast.html`, `analizador_tratamientos.html`, `editor_analiticas.html` y `editor_ia_local.html`. Iguala con las calculadoras la cabecera, el ancho (1180 px), el fondo y las tarjetas. **No se ha tocado ningún `.js` ni la lógica.**
 - **Color de cabecera = color de la sección en la portada** (pedido por Javier). Cada página fija `<style>:root{--sec:#...;--sec-dark:#...}</style>` antes del CSS: farmacología `#35777b` (también «Shorter is better»), revisión de tratamientos `#6E5A80`, editor de analíticas `#426B98`; calculadoras `#27465B` y recursos `#94604F` ya coincidían.

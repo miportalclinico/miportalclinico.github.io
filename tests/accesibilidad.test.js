@@ -49,9 +49,11 @@ test('modo oscuro: cada página carga tema_oscuro.js justo antes de </head>', ()
 // Todas las páginas (también farmacología, analizadores, acceso y textos legales):
 // en modo oscuro no debe quedar ningún bloque con fondo claro, incluidos los colores
 // puestos con style="..." y los campos de formulario.
-test('modo oscuro: ninguna página deja fondos claros', async () => {
+// Se comprueba con el sistema en oscuro y con el sistema en claro y el modo oscuro elegido con el botón.
+for (const [nombre, sistema, eleccion] of [['sistema oscuro', 'dark', null], ['elegido con el botón', 'light', 'oscuro']]) test(`modo oscuro (${nombre}): ninguna página deja fondos claros`, async () => {
   const { navegador, base } = navegadorYBase();
-  const contexto = await navegador.newContext({ serviceWorkers: 'block', colorScheme: 'dark', viewport: { width: 1280, height: 900 } });
+  const contexto = await navegador.newContext({ serviceWorkers: 'block', colorScheme: sistema, viewport: { width: 1280, height: 900 } });
+  if (eleccion) await contexto.addInitScript((v) => localStorage.setItem('miportal.tema', v), eleccion);
   const fallos = [];
   try {
     for (const p of todas) {
@@ -76,6 +78,54 @@ test('modo oscuro: ninguna página deja fondos claros', async () => {
     }
   } finally {
     await contexto.close();
+  }
+  assert.deepEqual(fallos, []);
+});
+
+// Botón luna/sol: cambia el modo a voluntad, se recuerda entre páginas y,
+// si la elección vuelve a coincidir con el sistema, la página sigue de nuevo al sistema.
+test('modo oscuro: el botón luna/sol está en todas las páginas y cambia el modo', async () => {
+  const { navegador, base } = navegadorYBase();
+  const fondo = (page) => page.evaluate(() => { const m = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; });
+  const fallos = [];
+  for (const tema of ['light', 'dark']) {
+    const contexto = await navegador.newContext({ serviceWorkers: 'block', colorScheme: tema, viewport: { width: 412, height: 900 } });
+    try {
+      for (const p of todas) {
+        const t = fs.readFileSync(path.join(RAIZ, p), 'utf8');
+        if (!t.includes('</head>') || /http-equiv="refresh"/.test(t)) continue;
+        const page = await contexto.newPage();
+        await page.route(/^https?:\/\//, (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+        await page.goto(base + p);
+        const boton = page.locator('button.pcTema');
+        if ((await boton.count()) !== 1 || !(await boton.isVisible())) { fallos.push(`${p} (${tema}): sin botón visible`); await page.close(); continue; }
+        const oscuroAntes = (await boton.getAttribute('aria-pressed')) === 'true';
+        if (oscuroAntes !== (tema === 'dark')) fallos.push(`${p} (${tema}): estado inicial distinto del sistema`);
+        await boton.click();
+        await page.waitForTimeout(50);
+        if ((await boton.getAttribute('aria-pressed')) === String(oscuroAntes)) fallos.push(`${p} (${tema}): no cambia`);
+        await boton.click(); // vuelve al modo del sistema para la página siguiente
+        if (await page.evaluate(() => localStorage.getItem('miportal.tema')) !== null) fallos.push(`${p} (${tema}): no vuelve al sistema`);
+        await page.close();
+      }
+      // Recordado entre páginas y vuelta al sistema.
+      const page = await contexto.newPage();
+      await page.route(/^https?:\/\//, (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+      await page.goto(base + 'imc.html');
+      await page.evaluate(() => localStorage.removeItem('miportal.tema'));
+      await page.reload();
+      const inicial = await fondo(page);
+      await page.click('button.pcTema');
+      await page.goto(base + 'index.html');
+      const otra = await fondo(page);
+      if (tema === 'light' ? otra > 0.3 : otra < 0.6) fallos.push(`${tema}: la elección no se recuerda en otra página (brillo ${otra.toFixed(2)})`);
+      await page.click('button.pcTema');
+      if (await page.evaluate(() => localStorage.getItem('miportal.tema')) !== null) fallos.push(`${tema}: al volver al modo del sistema no se borra la elección`);
+      if (Math.abs((await fondo(page)) - inicial) > 0.5) fallos.push(`${tema}: no vuelve al modo del sistema`);
+      await page.close();
+    } finally {
+      await contexto.close();
+    }
   }
   assert.deepEqual(fallos, []);
 });
