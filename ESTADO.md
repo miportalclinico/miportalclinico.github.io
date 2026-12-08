@@ -75,6 +75,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - Motivos de ausencia sin datos de salud ni sindicales (quitados BL, Médico y LS). `privacidad.html` actualizado.
 - **Nunca** subir al repositorio copias del organizador con nombres: el repositorio es público.
 
+### 08/12/2026 · Claude · perfiles del organizador del servicio (acordado con Javier)
+- **Javier lo pidió expresamente.** Perfiles: **Jefe de servicio** (`manager`, todo), **Coordinador HTB** (`coordinator`, ve todo y edita planificación y camas del HTB, también Reparto de preferencias y Sorteador), **Internista** (`reader`, solo lo publicado, su calendario, Sorteador con historial personal y Reparto de preferencias para responder las suyas). Sin Configuración para el internista.
+- El jefe asigna **correo + perfil** en Profesionales (`servicio_perfiles.js`); un disparador en Supabase rellena `service_members` (con `person_id`) a partir de esos correos. Solo el jefe puede cambiar correos y perfiles (lo comprueba el servidor).
+- `service_state` (con borradores) ya solo la leen jefe y coordinador. El internista lee `service_published` (copia sin borradores, sin correos, sin preferencias ni calendarios de otros, que escribe la app del jefe/coordinador al guardar), su fila de `service_personal` (sorteos y calendario propios) y sus convocatorias con `rpc/service_my_preferences`; guarda sus preferencias con `rpc/service_save_preference`. `rpc/service_me` devuelve rol y profesional vinculado.
+- SQL en `supabase/servicio.sql` (apartado 6), **ya aplicado** en Supabase (migración `servicio_perfiles`). `privacidad.html`: fila del organizador ampliada.
+
 ### 07/12/2026 · Claude · textos legales en 2 páginas (acordado con Javier)
 - **Javier lo pidió expresamente** (los textos legales están en "No tocar sin acuerdo expreso").
 - `aviso-legal.html` pasa a ser **Aviso legal y condiciones de uso**: titular, finalidad prevista (material de consulta, no producto sanitario), condiciones, responsabilidad, propiedad intelectual y fuentes. `privacidad.html` pasa a ser **Privacidad y cookies**: datos, bases jurídicas, plazos, proveedores (Supabase en Irlanda), derechos y almacenamiento en el navegador. Incluye ya el organizador de turnos del área privada.
