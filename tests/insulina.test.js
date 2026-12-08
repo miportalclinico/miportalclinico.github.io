@@ -32,6 +32,11 @@ test('Insulina · inicio en planta según SEMI 2023', () => {
   // Con corticoides el iDPP4 no está indicado: basal sola.
   r = P.inicio({ peso: 60, edad: 80, glucemia: 160, hba1c: 6.8, previo: 'ado1', fragil: true, ingesta: 'oral', corticoides: true });
   assert.equal(r.esquema, 'basal');
+  // Cirrosis (contraindicación de iDPP4) → basal sola; DM1 → basal-bolo.
+  r = P.inicio({ peso: 60, glucemia: 160, previo: 'ado1', ingesta: 'oral', contraDpp4: 'cirrosis hepática' });
+  assert.equal(r.esquema, 'basal'); assert.match(r.notas.join(' '), /cirrosis hepática/);
+  r = P.inicio({ peso: 60, glucemia: 160, previo: 'ado1', ingesta: 'oral', dm1: true });
+  assert.equal(r.esquema, 'basalbolo');
 });
 
 test('Insulina · escala de corrección y ajuste de la basal (SEMI 2023)', () => {
@@ -120,8 +125,10 @@ test('Insulina · cambio entre insulinas y alta', () => {
 
 test('Pautas de insulina: la página calcula en cada apartado', () => con('pautas_insulina.html', async (c) => {
   // Inicio: glucemia 300 → basal-bolo 0,4 UI/kg × 80 kg: basal 16 UI y 5 UI por comida.
-  await c.escribir('peso', 80); await c.escribir('edad', 60); await c.escribir('glucemia', 300);
+  await c.escribir('peso', 80); await c.opcion('edadR', '60'); await c.opcion('glucR', '300');
+  assert.match(await c.texto('report'), /edad <70 años, glucemia al ingreso >250 mg\/dl/);
   assert.match(await c.texto('verdict'), /Insulina basal 16 UI/i);
+  assert.match(await c.texto('objetivo'), /ayunas <140 mg\/dl · a lo largo del día 140–180 mg\/dl/);
   assert.match(await c.texto('verdict'), /Prandial 5 UI/i);
   assert.match(await c.texto('report'), /Insulina basal 16 UI una vez al día/);
   // Pauta para la hoja de tratamiento: dosis fijas + controles + escala de corrección (columna <40 UI/día).
@@ -132,6 +139,10 @@ test('Pautas de insulina: la página calcula en cada apartado', () => con('pauta
   await c.elegir('controles', '8h'); await c.elegir('insRapida', 'lispro');
   assert.match(await c.texto('orden'), /Glucemia capilar cada 8 horas/);
   assert.match(await c.texto('orden'), /Pauta de corrección con insulina lispro/);
+  // Contraindicación marcada una a una: aparece en el detalle.
+  await c.opcion('glucR', '130'); await c.casilla('exCirrosis', true);
+  assert.match(await c.texto('resultText'), /iDPP4 no indicado: cirrosis hepática/);
+  await c.casilla('exCirrosis', false); await c.opcion('glucR', '300');
   // Seguimiento dentro de «Inicio en planta»: 260 mg/dl con 50 UI/día → +5 UI; ajuste 190 mg/dl sobre 20 UI → 24 UI.
   await c.escribir('corrDtd', 50); await c.escribir('corrGluc', 260);
   assert.match(await c.texto('verdict'), /Corrección \+5 UI/i);

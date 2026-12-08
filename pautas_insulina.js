@@ -85,7 +85,7 @@
 
   /**
    * d: {peso, edad, fg, creat, imc, glucemia, hba1c, previo ('dieta'|'ado1'|'ado2'|'insulina'), dosisPrevia,
-   *     fragil, ingesta ('oral'|'absoluta'), corticoides, contraDpp4, esquema ('auto'|clave), rango ('bajo'|'alto')}
+   *     fragil, ingesta ('oral'|'absoluta'), corticoides, dm1, contraDpp4 (texto o true), esquema ('auto'|clave), rango ('bajo'|'alto')}
    */
   function inicio(d) {
     const notas = [];
@@ -106,9 +106,10 @@
     if (fin(d.glucemia) && d.glucemia > 250) hiper.push('glucemia al ingreso >250 mg/dl');
     if (fin(d.hba1c) && d.hba1c > 8.5) hiper.push('HbA1c >8,5 %');
     if (ukgPrevia > 0.6) hiper.push('insulina previa >0,6 UI/kg/día');
+    if (d.dm1) hiper.push('diabetes tipo 1');
     const otras = [];
     if (d.corticoides) otras.push('tratamiento con glucocorticoides');
-    if (d.contraDpp4) otras.push('inestabilidad clínica, pancreatitis o cólicos biliares, cirrosis o cetoacidosis previa');
+    if (d.contraDpp4) otras.push(d.contraDpp4 === true ? 'inestabilidad clínica, pancreatitis o cólicos biliares, cirrosis o cetoacidosis previa' : d.contraDpp4);
     if (d.ingesta === 'absoluta') otras.push('dieta absoluta (el iDPP4 es oral)');
 
     let esquema;
@@ -271,7 +272,7 @@
       txt = `Dosis total SC = 80 % de ${R(iv24)} UI = ${R(dtd)} UI/día` + (d.come ? ', mitad basal y mitad prandial.' : ', toda como basal (no come).');
     } else {
       basal = R(iv24 * 0.5);
-      txt = `Basal = 50 % de ${R(iv24)} UI = ${basal} UI/día (SEMI).` + (d.come ? ' Prandial y corrección según controles.' : '');
+      txt = `Basal = 50 % de ${R(iv24)} UI = ${basal} UI/día.` + (d.come ? ' Prandial y corrección según controles.' : '');
     }
     return { iv24: R(iv24), origen, metodo: d.metodo === '80' ? '80' : 'semi', basal, prandial, txt };
   }
