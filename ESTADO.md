@@ -2,7 +2,7 @@
 
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
-> Última actualización: 08/12/2026 (ChatGPT).
+> Última actualización: 08/12/2026 (Claude).
 
 ## Versión publicada
 
@@ -43,6 +43,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 4. TypeScript: los `.ts` irán en una carpeta de código fuente (por acordar, p. ej. `src/`); los `.js` generados a partir de ellos no se editan a mano.
 
 ## Últimos cambios
+
+### 08/12/2026 · Claude · pautas de insulina en planta (herramienta nueva, pedida por Javier)
+- `pautas_insulina.html` (Diabetes, obesidad y nutrición) + `pautas_insulina.js` (solo cálculos, sin DOM; lo usan la página y las pruebas). Seis apartados: inicio en planta, corrección y ajuste de la basal, corticoides, insulina IV (perfusión y paso a subcutánea), cambio entre insulinas (premezcla a basal-bolo, NPH y basales entre sí, basal plus) y pauta al alta.
+- Fuente principal: consenso SEMI 2023 de hiperglucemia en el paciente no crítico e infografías SEMI de corticoides y alta; ADA 2026 (secciones 9 y 16), EMCrit IBCC y Umpierrez 2014 como apoyo.
+- Decisiones de Javier: reducción renal −25 % con FG <30 y −50 % con FG <15 (solo en dosis calculadas por peso); paso a subcutánea con basal al 50 % (SEMI) o dosis total al 80 % (opción), basal 2 h antes de parar la bomba; basal-bolo sin reducción por edad o fragilidad (SEMI); perfusión con 100 UI/100 ml, 50 UI/500 ml o 50 UI/50 ml. Fuera de esta versión: DM1, paciente crítico, cetoacidosis/hiperosmolar, embarazo, nutrición enteral/parenteral.
+- Registrada en `calculadoras.html`, `portal_index_v70.js` y `portal_registry_v70.js`; `sw.js` regenerado; pruebas en `tests/insulina.test.js`.
 
 ### 08/12/2026 · ChatGPT · Terapia inhalada (rama desarrollo/chatgpt-terapia-inhalada)
 - Integración de la versión v0.20 acordada con Javier (189 presentaciones; catálogo, fichas, filtros, favoritos de inhaladores, instrucciones y evaluación inicial de EPOC). No se modifica la lógica clínica ni el catálogo aprobado.
