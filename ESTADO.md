@@ -2,7 +2,7 @@
 
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
-> Última actualización: 07/12/2026 (Claude).
+> Última actualización: 08/12/2026 (ChatGPT).
 
 ## Versión publicada
 
@@ -14,7 +14,7 @@
 Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisados aquí.
 
 **ChatGPT** (farmacología y analizadores):
-- `vademecum*`, `equivalencias*`, `eucast*`
+- `vademecum*`, `equivalencias*`, `eucast*`, `terapia_inhalada.html`
 - `analizador_tratamientos*`
 - `editor_analiticas*`, `editor_ui.js`, `evolucionador*`, `pdf_local_reader.js`, `laboratorio_catalogo*`, `bicarbonato_core.js`
 - Interacciones: `interacciones_motor_*`, `portal_interacciones_data.js`, `datos_interacciones_v05/`
@@ -43,6 +43,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 4. TypeScript: los `.ts` irán en una carpeta de código fuente (por acordar, p. ej. `src/`); los `.js` generados a partir de ellos no se editan a mano.
 
 ## Últimos cambios
+
+### 08/12/2026 · ChatGPT · Terapia inhalada (rama desarrollo/chatgpt-terapia-inhalada)
+- Integración de la versión v0.20 acordada con Javier (189 presentaciones; catálogo, fichas, filtros, favoritos de inhaladores, instrucciones y evaluación inicial de EPOC). No se modifica la lógica clínica ni el catálogo aprobado.
+- `terapia_inhalada.html` y tarjeta en `vademecum.html`. Navegación, plantilla de farmacología y modo oscuro comunes. CSP permite únicamente imágenes de CIMA como recurso externo; sin envío de datos clínicos.
+- Cambios compartidos mínimos: alta en `portal_index_v70.js`, `portal_registry_v70.js` y lista de `sw.js` para disponer del módulo sin conexión (las fotos CIMA requieren internet). Sin tocar Supabase, textos legales ni otras herramientas.
+- Pendiente de fusión/revisión en GitHub. La parte de asma queda como referencia visual, según lo acordado; disponibilidad comercial sujeta a CIMA.
 
 ### 08/12/2026 · Claude · botón para cambiar el modo oscuro a voluntad (pedido por Javier)
 - `tema_oscuro.js` (v3) añade un botón luna/sol en todas las páginas: en la fila de navegación, junto al logotipo; en la portada y en `invitacion.html`, arriba a la derecha. No hay que tocar el HTML de cada página: lo crea el propio script.
@@ -204,3 +210,4 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - CSP pendiente solo en 5 páginas de la zona ChatGPT (ver arriba).
 - Estilos comunes, fase 1 hecha (ver arriba). Fase 2 pendiente: unificar las ~6 familias de diseño en una sola plantilla (implica pequeños cambios visuales).
 - Textos legales: falta el nombre del titular (pendiente de Javier).
+
