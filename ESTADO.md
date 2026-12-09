@@ -47,6 +47,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 09/12/2026 · Claude · nutrición clínica: cribado, suplementos y sonda (pedido por Javier)
+- Tres herramientas nuevas en Diabetes, obesidad y nutrición, a partir de los documentos de nutrición que aportó Javier (guía SEXMI y guías extremeñas de uso racional, hospitalaria y ambulatoria). Cada una tiene su archivo de cálculos sin DOM (lo usan la página y `tests/desnutricion.test.js`).
+- `cribado_desnutricion.html` + `desnutricion.js`: MUST (por defecto), NRS-2002 y MNA-SF; criterios GLIM con gravedad y tipo; CONUT opcional. Con peso, talla y peso previo se marcan solos los botones de IMC y pérdida de peso (se pueden corregir).
+- `suplementos_nutricionales.html` + `suplementos.js`: indicación (dieta primero, suplemento, nutrición enteral oral, sonda o parenteral), tipo genérico de fórmula según enfermedades (sin marcas), envases (máximo 2, entre comidas) y déficit estimado.
+- `nutricion_sonda.html` + `sonda.js`: vía de acceso, fórmula, ml/día y ritmo, inicio y progresión (50-75-100 % o 25 ml/h +10 cada 6–8 h, o bolos), agua libre, riesgo de realimentación (criterios NICE, 10/5 kcal/kg, tiamina), complicaciones y medicación por sonda.
+- Los PDF tenían erratas (Harris-Benedict con sexos intercambiados, signos de puntos de corte invertidos): se usaron los valores de las publicaciones originales.
+
 ### 09/12/2026 · Claude · Formación: lector guiado de ECG (pedido por Javier)
 - `formacion_pruebas.html`: índice de «Pruebas complementarias» (ECG activo; Rx de tórax y abdomen, analítica y ecografía a pie de cama, «Próximamente»). La tarjeta de Pruebas de `formacion.html` ya enlaza aquí.
 - `formacion_ecg.html` + `formacion_ecg.js` (lector), `formacion_ecg_motor.js` (genera y dibuja en SVG ECG de 12 derivaciones a partir de parámetros; no son de pacientes) y `formacion_ecg_casos.js` (18 casos). Método en dos pasos: descripción en 6 parámetros (frecuencia, ritmo, intervalos, eje, HVI, Q-R-ST-T) y después impresión clínica. Corrección razonada en cada paso y lectura final redactada como para la historia. No se guarda nada en el navegador.

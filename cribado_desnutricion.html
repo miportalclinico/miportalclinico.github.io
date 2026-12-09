@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="light" name="color-scheme"/><title>Desnutrición · Cribado y diagnóstico · Herramientas clínicas</title>
+<link rel="stylesheet" href="css/plantilla.css?v=83"><style>:root{--cat:#4a721d;--cat-pale:#f1f8e8}[hidden]{display:none!important}.fields3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;margin-left:32px}.field{margin:11px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}.field input,.field select{width:100%;min-height:44px;border:1px solid #cfd9e2;border-radius:10px;padding:9px 11px;background:#fff;color:#22364a;font:inherit}.field input:focus-visible,.field select:focus-visible{outline:3px solid #cfe0ef;outline-offset:1px}.fhint{display:block;font-size:12px;color:#607184;margin:6px 0 0 32px}.req{color:#b3261e;font-weight:800}.grupo{display:block;font-size:12px;font-weight:750;color:#53657b;margin:14px 0 0 32px;text-transform:uppercase;letter-spacing:.04em}.sub{margin:12px 0 0 32px}.sub .choices,.sub .help{margin-left:0}.subtitulo{display:block;font-size:13px;font-weight:700;color:#31465c}.choices.columna{flex-direction:column;align-items:stretch}.choices.columna .choice{justify-content:flex-start;text-align:left}.modulos .choice{flex:1 1 170px}.titulacion summary{cursor:pointer;font-size:14px;font-weight:700;list-style-position:inside}.titulacion summary .number{margin-right:6px}.nutRes{display:grid;gap:10px;margin:4px 0 14px}.resbox{border:1px solid #d6e6c4;background:var(--cat-pale);border-radius:11px;padding:11px 14px;text-align:center}.reslabel{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#3f6118}.resbox strong{display:block;font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums;color:#22364a}.resbox span{font-size:12px;color:#53657b}.nutRes[data-estado=risk] .resbox:first-child,.nutRes[data-estado=risk] .resbox:nth-child(2){border-color:#edc4cc;background:#fff4f6}.nutRes[data-estado=warn] .resbox:first-child{border-color:#ead6b4;background:#fff9ef}#resultText ul{margin:6px 0 0;padding-left:18px}#resultText li{font-size:13px;margin:3px 0}#resultText .subtit{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#3f6118;margin:12px 0 0}.siguiente a,.help a{color:#3f6118;font-weight:700}.tablaWrap{overflow-x:auto}.tablaN{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0 4px;font-variant-numeric:tabular-nums}.tablaN th,.tablaN td{border:1px solid #dde5ec;padding:5px 6px;text-align:center}.tablaN th{background:#f3f6f9;font-weight:700}ul.lista{font-size:13px;margin:10px 0 0 32px;padding-left:18px}ul.lista li{margin:5px 0}@media(max-width:840px){.body>*{grid-column:1/-1}}@media(max-width:600px){.fields3{grid-template-columns:1fr;margin-left:0}.fhint,.grupo,.sub,ul.lista{margin-left:0}}</style><link href="favicon.ico" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#8bc53f" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link rel="stylesheet" href="legal.css?v=71"><style>body>header{background:linear-gradient(115deg,#20394A,#27465B)!important}</style><link rel="stylesheet" href="calculadoras_v70.css?v=77"><link rel="stylesheet" href="portal_v70.css?v=72"><link rel="stylesheet" href="css/navegacion.css?v=86"><script src="tema_oscuro.js?v=3"></script></head><body>
+<header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="calculadoras.html#/categoria/nutricion">← Calculadoras y escalas</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">CALCULADORAS Y ESCALAS</div></div>
+<h1>Desnutrición · cribado y diagnóstico</h1><p>Cribado de riesgo nutricional en adultos (MUST, NRS-2002 o MNA-SF) y, si es positivo, diagnóstico y gravedad de la desnutrición con criterios GLIM. Índice CONUT opcional con la analítica.</p><div class="chips"><span class="chip">MUST</span><span class="chip">NRS-2002</span><span class="chip">MNA-SF</span><span class="chip">GLIM</span><span class="chip">CONUT</span></div></div></header>
+<main class="wrap layout"><section class="maincol"><div class="card">
+<div class="section-heading"><h2>Valoración nutricional</h2><p>Con peso, talla y peso previo se marcan solos el IMC y la pérdida de peso en cada escala; se pueden corregir a mano. Lo que no conste no se tiene en cuenta.</p></div>
+
+<div class="question"><div class="question-title"><span class="number">01</span><span>Datos del paciente</span></div>
+<span class="grupo">Edad <span class="req" aria-hidden="true">*</span></span><div class="choices" role="group" aria-label="Edad"><label class="choice"><input type="radio" name="edad" value="adulto"><span>18–64 años</span></label><label class="choice"><input type="radio" name="edad" value="65"><span>65–69 años</span></label><label class="choice"><input type="radio" name="edad" value="70"><span>≥70 años</span></label></div>
+<div class="fields3"><div class="field"><label for="peso">Peso actual (kg) <span class="req" aria-hidden="true">*</span></label><input id="peso" type="number" inputmode="decimal" min="20" max="300" step="any"></div><div class="field"><label for="talla">Talla (cm) <span class="req" aria-hidden="true">*</span></label><input id="talla" type="number" inputmode="decimal" min="120" max="220" step="any"></div><div class="field"><label for="pesoPrevio">Peso habitual o previo (kg)</label><input id="pesoPrevio" type="number" inputmode="decimal" min="20" max="300" step="any"></div></div>
+<span class="grupo">¿Cuándo pesaba eso?</span><div class="choices" role="group" aria-label="Tiempo desde el peso previo"><label class="choice"><input type="radio" name="periodo" value="1"><span>Hace 1 mes</span></label><label class="choice"><input type="radio" name="periodo" value="2"><span>Hace 2 meses</span></label><label class="choice"><input type="radio" name="periodo" value="3"><span>Hace 3 meses</span></label><label class="choice"><input type="radio" name="periodo" value="6"><span>Hace 3–6 meses</span></label><label class="choice"><input type="radio" name="periodo" value="12"><span>Hace más de 6 meses</span></label></div>
+<small class="fhint" id="datosInfo" aria-live="polite">Introduzca peso y talla para ver el IMC.</small>
+<small class="fhint">Si no se puede pesar o tallar, marque directamente los botones de IMC y pérdida de peso en cada escala.</small></div>
+
+<div class="question"><div class="question-title"><span class="number">02</span><span>Cribado</span></div>
+<div class="choices modulos" role="group" aria-label="Escala de cribado"><label class="choice"><input type="radio" name="escala" value="must" checked><span>MUST · cualquier adulto</span></label><label class="choice"><input type="radio" name="escala" value="nrs"><span>NRS-2002 · hospitalizado</span></label><label class="choice"><input type="radio" name="escala" value="mna"><span>MNA-SF · 65 años o más</span></label></div></div>
+
+<div data-escala="must">
+<div class="question"><div class="question-title"><span class="number">A</span><span>IMC (kg/m²)</span></div><div id="g-mustImc"></div></div>
+<div class="question"><div class="question-title"><span class="number">B</span><span>Pérdida de peso involuntaria en los últimos 3–6 meses</span></div><div id="g-mustPerdida"></div></div>
+<div class="question"><div class="question-title"><span class="number">C</span><span>Efecto de la enfermedad aguda</span></div><small class="help">Paciente muy enfermo que no ha comido, o es probable que no coma, durante más de 5 días. Rara vez aplica fuera del hospital.</small><div id="g-mustAgudo"></div></div>
+<div class="question"><div class="question-title"><span class="number">D</span><span>Dónde está el paciente</span></div><small class="help">Solo cambia la frecuencia de reevaluación del plan.</small><div id="g-ambito"></div></div>
+</div>
+
+<div data-escala="nrs" hidden>
+<div class="question"><div class="question-title"><span class="number">A</span><span>Cribado inicial</span></div><small class="help">Si las cuatro son «No», no hace falta seguir: se repite cada semana.</small><div id="g-nrsPrevio"></div></div>
+<div class="question" id="nrsFinal"><div class="question-title"><span class="number">B</span><span>Deterioro del estado nutricional</span></div><small class="help">Elija el nivel más alto que cumpla. Ingesta en % de lo que necesita.</small><div id="g-nrsEstado"></div>
+<div class="question-title" style="margin-top:18px"><span class="number">C</span><span>Gravedad de la enfermedad (aumento de requerimientos)</span></div><div id="g-nrsGravedad"></div>
+<small class="fhint" id="nrsEdad">Edad ≥70 años: +1 punto (se toma de los datos del paciente).</small></div>
+</div>
+
+<div data-escala="mna" hidden>
+<div class="question"><div class="question-title"><span class="number">A</span><span>¿Ha comido menos en los últimos 3 meses?</span></div><small class="help">Por falta de apetito, problemas digestivos o dificultad para masticar o tragar.</small><div id="g-mnaA"></div></div>
+<div class="question"><div class="question-title"><span class="number">B</span><span>Pérdida de peso en los últimos 3 meses</span></div><div id="g-mnaB"></div></div>
+<div class="question"><div class="question-title"><span class="number">C</span><span>Movilidad</span></div><div id="g-mnaC"></div></div>
+<div class="question"><div class="question-title"><span class="number">D</span><span>Enfermedad aguda o estrés psicológico en los últimos 3 meses</span></div><div id="g-mnaD"></div></div>
+<div class="question"><div class="question-title"><span class="number">E</span><span>Problemas neuropsicológicos</span></div><div id="g-mnaE"></div></div>
+<div class="question"><div class="question-title"><span class="number">F</span><span>IMC (kg/m²) o, si no se puede calcular, perímetro de pantorrilla</span></div><div id="g-mnaF"></div></div>
+</div>
+
+<div class="question"><div class="question-title"><span class="number">03</span><span>Diagnóstico de desnutrición (criterios GLIM)</span></div><small class="help">Tras un cribado positivo. Hace falta al menos un criterio fenotípico y uno etiológico; la gravedad la marca el criterio fenotípico más alterado.</small>
+<span class="grupo">Criterios fenotípicos</span>
+<div class="sub"><span class="subtitulo">Pérdida de peso</span><div id="g-glimPerdida"></div></div>
+<div class="sub"><span class="subtitulo">IMC bajo</span><div id="g-glimImc"></div></div>
+<div class="sub"><span class="subtitulo">Masa muscular</span><small class="help">Por exploración (atrofia temporal, deltoidea, interóseos, cuádriceps), perímetro de pantorrilla (&lt;33 cm en mujeres, &lt;34 cm en hombres), dinamometría como apoyo, o bioimpedancia, ecografía o TC si se dispone.</small><div id="g-glimMusculo"></div></div>
+<span class="grupo">Criterios etiológicos</span>
+<div class="sub"><span class="subtitulo">Ingesta o absorción reducida</span><small class="help">Come ≤50 % de lo que necesita más de 1 semana, cualquier reducción durante más de 2 semanas, o enfermedad digestiva crónica que impide absorber (intestino corto, insuficiencia pancreática, vómitos o diarrea crónicos…).</small><div id="g-glimIngesta"></div></div>
+<div class="sub"><span class="subtitulo">Enfermedad de base e inflamación</span><div id="g-glimInflamacion"></div></div>
+</div>
+
+<div class="question"><details class="titulacion" id="conutBloque"><summary><span class="number">04</span> Analítica · índice CONUT (opcional)</summary>
+<small class="help">La albúmina y los linfocitos bajan también por inflamación: CONUT apoya, no sustituye, a la valoración clínica.</small>
+<div class="sub"><span class="subtitulo">Albúmina (g/dl)</span><div id="g-conutAlb"></div></div>
+<div class="sub"><span class="subtitulo">Linfocitos totales (/mm³)</span><div id="g-conutLinf"></div></div>
+<div class="sub"><span class="subtitulo">Colesterol total (mg/dl)</span><div id="g-conutCol"></div></div>
+</details></div>
+</div></section>
+<aside aria-label="Resultados" class="sidebar"><div class="score-head"><h2>Resultado</h2><p>Se actualiza al marcar cada apartado</p></div><div class="body">
+<div aria-live="polite" role="status" id="verdict" class="nutRes"><div class="resbox"><div class="reslabel">Cribado</div><strong id="cribado">—</strong><span id="cribadoDet">Pendiente</span></div><div class="resbox"><div class="reslabel">Diagnóstico GLIM</div><strong id="glim">—</strong><span id="glimDet">Pendiente</span></div><div class="resbox" id="conutBox" hidden><div class="reslabel">CONUT</div><strong id="conut">—</strong><span id="conutDet"></span></div></div>
+<section class="scoreMeaning"><div class="scoreMeaningHeading">Qué hacer</div><h3 id="resultTitle">Valoración pendiente</h3><div id="resultText"><p>Complete la edad y la escala de cribado.</p></div></section>
+<label class="reportlabel" for="report">Texto para la historia clínica</label><textarea class="report" id="report" placeholder="Complete la valoración para generar el informe." readonly=""></textarea><div class="actions"><button class="btn primary pc-copy" disabled="" id="copy" type="button">Copiar resultado</button><button class="btn" disabled="" id="print" type="button">Imprimir</button><button class="btn" id="reset" type="button">Nueva evaluación</button></div><div aria-live="polite" class="status" id="status" role="status"></div>
+<p class="note siguiente">Siguiente paso: <a href="nutricion_clinica.html">requerimientos diarios</a> (energía, proteínas y líquidos).</p></div></aside></main>
+<section class="wrap sources"><details><summary>Referencias y metodología</summary><p>Herramienta orientativa de apoyo clínico para adultos. El cribado detecta riesgo; el diagnóstico de desnutrición se hace con criterios GLIM tras un cribado positivo. No almacena ni envía datos a servidores.</p><ul>
+<li>MUST: Elia M. The 'MUST' report. BAPEN, 2003. <a href="https://www.bapen.org.uk/must-and-self-screening/must/" target="_blank" rel="noopener noreferrer">Herramienta y guía explicativa (BAPEN)</a>. Stratton RJ, et al. Malnutrition in hospital outpatients and inpatients: prevalence, concurrent validity and ease of use of the 'MUST' for adults. <a href="https://pubmed.ncbi.nlm.nih.gov/15533269/" target="_blank" rel="noopener noreferrer">Br J Nutr 2004;92:799-808</a>.</li>
+<li>NRS-2002: Kondrup J, et al. Nutritional risk screening (NRS 2002): a new method based on an analysis of controlled clinical trials. <a href="https://pubmed.ncbi.nlm.nih.gov/12765673/" target="_blank" rel="noopener noreferrer">Clin Nutr 2003;22:321-36</a>. Kondrup J, et al. ESPEN guidelines for nutrition screening 2002. <a href="https://pubmed.ncbi.nlm.nih.gov/12880610/" target="_blank" rel="noopener noreferrer">Clin Nutr 2003;22:415-21</a>.</li>
+<li>MNA-SF: Rubenstein LZ, et al. Screening for undernutrition in geriatric practice: developing the short-form MNA (MNA-SF). <a href="https://pubmed.ncbi.nlm.nih.gov/11382797/" target="_blank" rel="noopener noreferrer">J Gerontol A Biol Sci Med Sci 2001;56:M366-72</a>. Kaiser MJ, et al. Validation of the MNA-SF: a practical tool for identification of nutritional status (perímetro de pantorrilla como alternativa al IMC). <a href="https://pubmed.ncbi.nlm.nih.gov/19812868/" target="_blank" rel="noopener noreferrer">J Nutr Health Aging 2009;13:782-8</a>.</li>
+<li>GLIM: Cederholm T, et al. GLIM criteria for the diagnosis of malnutrition: a consensus report from the global clinical nutrition community. <a href="https://pubmed.ncbi.nlm.nih.gov/30181091/" target="_blank" rel="noopener noreferrer">Clin Nutr 2019;38:1-9</a>. Masa muscular: Barazzoni R, et al. Guidance for assessment of the muscle mass phenotypic criterion for the GLIM diagnosis of malnutrition. <a href="https://pubmed.ncbi.nlm.nih.gov/35450768/" target="_blank" rel="noopener noreferrer">Clin Nutr 2022;41:1425-33</a>.</li>
+<li>CONUT: Ignacio de Ulíbarri J, et al. CONUT: a tool for controlling nutritional status. First validation in a hospital population. <a href="https://pubmed.ncbi.nlm.nih.gov/15762418/" target="_blank" rel="noopener noreferrer">Nutr Hosp 2005;20:38-45</a>. Puntos: albúmina ≥3,5 / 3,0–3,49 / 2,5–2,99 / &lt;2,5 g/dl = 0/2/4/6; linfocitos ≥1.600 / 1.200–1.599 / 800–1.199 / &lt;800 = 0/1/2/3; colesterol ≥180 / 140–179 / 100–139 / &lt;100 mg/dl = 0/1/2/3. Total 0–1 normal, 2–4 leve, 5–8 moderado, 9–12 grave.</li>
+<li>Documentos de partida: Guía práctica de nutrición en el paciente de Medicina Interna (Sociedad Extremeña de Medicina Interna); Guías sobre uso racional del soporte nutricional en el ámbito hospitalario y ambulatorio (Unidades de Nutrición Clínica y Dietética de Extremadura, 2019). Recomiendan MUST para el cribado y GLIM para el diagnóstico. Los puntos de corte se han contrastado con las publicaciones originales.</li>
+</ul></details></section>
+<footer class="wrap footer">Aplicación HTML local · Diseño no afiliado oficialmente a sociedades científicas.</footer>
+<script src="desnutricion.js?v=1"></script>
+<script>
+'use strict';
+const D=window.Desnutricion;
+const $=id=>document.getElementById(id);
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)?n:NaN};
+const fmt=(n,d=0)=>D.fmt(n,d);
+const valor=n=>{const r=document.querySelector('input[name="'+n+'"]:checked');return r?r.value:null};
+const entero=n=>{const v=valor(n);return v==null||v===''?null:Number(v)};
+
+/* Grupos de botones: [nombre, contenedor, opciones [valor, texto], columna] */
+const GRUPOS=[
+ ['mustImc','g-mustImc',[['0','>20 · 0 puntos'],['1','18,5–20 · 1 punto'],['2','<18,5 · 2 puntos']]],
+ ['mustPerdida','g-mustPerdida',[['0','<5 % · 0 puntos'],['1','5–10 % · 1 punto'],['2','>10 % · 2 puntos']]],
+ ['mustAgudo','g-mustAgudo',[['0','No'],['2','Sí · 2 puntos']]],
+ ['ambito','g-ambito',[['hospital','Hospital'],['residencia','Residencia'],['comunidad','Domicilio o consulta']]],
+ ['nrsEstado','g-nrsEstado',[['0','<strong>Normal</strong> · 0'],['1','<strong>Leve · 1</strong>: pérdida >5 % en 3 meses, o ingesta 50–75 % la última semana'],['2','<strong>Moderado · 2</strong>: pérdida >5 % en 2 meses, o IMC 18,5–20,5 con mal estado general, o ingesta 25–60 %'],['3','<strong>Grave · 3</strong>: pérdida >5 % en 1 mes (>15 % en 3 meses), o IMC <18,5 con mal estado general, o ingesta 0–25 %']],true],
+ ['nrsGravedad','g-nrsGravedad',[['0','<strong>Ausente · 0</strong>: requerimientos normales'],['1','<strong>Leve · 1</strong>: fractura de cadera, crónico con complicación aguda (cirrosis, EPOC, hemodiálisis, diabetes, cáncer)'],['2','<strong>Moderada · 2</strong>: cirugía mayor abdominal, ictus, neumonía grave, neoplasia hematológica'],['3','<strong>Grave · 3</strong>: TCE, trasplante de médula, paciente crítico (APACHE >10)']],true],
+ ['mnaA','g-mnaA',[['0','Mucho menos · 0'],['1','Algo menos · 1'],['2','Igual · 2']]],
+ ['mnaB','g-mnaB',[['0','>3 kg · 0'],['1','No lo sabe · 1'],['2','1–3 kg · 2'],['3','Sin pérdida · 3']]],
+ ['mnaC','g-mnaC',[['0','Cama o sillón · 0'],['1','Se levanta pero no sale de casa · 1'],['2','Sale de casa · 2']]],
+ ['mnaD','g-mnaD',[['0','Sí · 0'],['2','No · 2']]],
+ ['mnaE','g-mnaE',[['0','Demencia o depresión grave · 0'],['1','Demencia leve · 1'],['2','Sin problemas · 2']]],
+ ['mnaF','g-mnaF',[['0','IMC <19 · 0'],['1','IMC 19–20,9 · 1'],['2','IMC 21–22,9 · 2'],['3','IMC ≥23 · 3'],['p0','Pantorrilla <31 cm · 0'],['p3','Pantorrilla ≥31 cm · 3']]],
+ ['glimPerdida','g-glimPerdida',[['0','No'],['1','<strong>Moderada</strong>: >5 % en ≤6 meses o >10 % en >6 meses'],['2','<strong>Grave</strong>: >10 % en ≤6 meses o >20 % en >6 meses']],true],
+ ['glimImc','g-glimImc',[['0','No'],['1','<strong>Moderado</strong>: <20 (<70 años) o <22 (≥70 años)'],['2','<strong>Grave</strong>: <18,5 (<70 años) o <20 (≥70 años)']],true],
+ ['glimMusculo','g-glimMusculo',[['0','Normal'],['1','Déficit leve-moderado'],['2','Déficit grave']]],
+ ['glimIngesta','g-glimIngesta',[['0','No reducida'],['1','Reducida']]],
+ ['glimInflamacion','g-glimInflamacion',[['aguda','<strong>Enfermedad aguda o lesión grave</strong>: sepsis, neumonía grave, cirugía mayor, quemados, politraumatismo'],['cronica','<strong>Enfermedad crónica con inflamación</strong>: cáncer, EPOC, insuficiencia cardiaca, ERC, cirrosis, artritis reumatoide…'],['cronicaSin','<strong>Enfermedad crónica sin inflamación apreciable</strong>: p. ej., disfagia neurológica, demencia'],['ayuno','<strong>Sin enfermedad</strong>: ayuno, falta de acceso a alimentos o causa psicosocial']],true],
+ ['conutAlb','g-conutAlb',[['0','≥3,5'],['2','3,0–3,49'],['4','2,5–2,99'],['6','<2,5']]],
+ ['conutLinf','g-conutLinf',[['0','≥1.600'],['1','1.200–1.599'],['2','800–1.199'],['3','<800']]],
+ ['conutCol','g-conutCol',[['0','≥180'],['1','140–179'],['2','100–139'],['3','<100']]],
+];
+const NRS_PREVIO=['IMC <20,5','Ha perdido peso en los últimos 3 meses','Ha comido menos la última semana','Está gravemente enfermo (p. ej., en UCI)'];
+function crearGrupo(nombre,destino,opciones,columna,etiqueta){
+ const g=document.createElement('div');g.className='choices'+(columna?' columna':'');g.setAttribute('role','group');
+ g.setAttribute('aria-label',etiqueta||destino.closest('.sub,.question')?.querySelector('.subtitulo,.question-title span:last-child')?.textContent||nombre);
+ for(const [v,t] of opciones){const l=document.createElement('label');l.className='choice';const r=document.createElement('input');r.type='radio';r.name=nombre;r.value=v;const s=document.createElement('span');s.innerHTML=t.replace(/<(?!\/?strong>)/g,'&lt;');l.append(r,s);g.append(l)}
+ destino.append(g);return g;
+}
+for(const [n,id,op,col] of GRUPOS)crearGrupo(n,$(id),op,col);
+NRS_PREVIO.forEach((t,i)=>{const w=document.createElement('div');w.className='sub';const s=document.createElement('span');s.className='subtitulo';s.textContent=t;w.append(s);$('g-nrsPrevio').append(w);crearGrupo('nrsPrevio'+i,w,[['0','No'],['1','Sí']],false,t)});
+document.querySelector('input[name=ambito][value=hospital]').checked=true;
+
+/* Marca los botones que se deducen de los datos solo cuando cambia lo deducido: así el usuario puede corregirlos a mano. */
+const ultimo={};
+function marcar(nombre,v){
+ if(ultimo[nombre]===v)return;
+ const antes=ultimo[nombre];ultimo[nombre]=v;
+ if(v==null){const r=document.querySelector('input[name="'+nombre+'"][value="'+antes+'"]');if(r&&r.checked)r.checked=false;return}
+ const r=document.querySelector('input[name="'+nombre+'"][value="'+v+'"]');if(r)r.checked=true;
+}
+function datos(){
+ const edad=valor('edad'),peso=num($('peso').value),talla=num($('talla').value),previo=num($('pesoPrevio').value),per=valor('periodo');
+ const i=peso>=20&&peso<=300&&talla>=120&&talla<=220?D.imc(peso,talla):NaN;
+ const pct=peso>=20&&previo>=20&&previo<=300?D.perdida(previo,peso):NaN;
+ const meses=per?D.PERIODOS[per].meses:NaN;
+ return {edad,edad70:edad==null?null:edad==='70',peso,talla,previo,per,meses,imc:i,pct,kg:previo-peso};
+}
+function deducir(d){
+ const pp=Number.isFinite(d.pct)&&Number.isFinite(d.meses)?Math.max(d.pct,0):NaN;
+ marcar('mustImc',Number.isFinite(d.imc)?String(D.mustImc(d.imc)):null);
+ marcar('mustPerdida',Number.isFinite(pp)&&d.meses<=6?String(D.mustPerdida(pp)):null);
+ marcar('nrsPrevio0',Number.isFinite(d.imc)?(d.imc<20.5?'1':'0'):null);
+ marcar('nrsPrevio1',Number.isFinite(pp)&&d.meses<=3?(pp>0?'1':'0'):null);
+ marcar('mnaB',Number.isFinite(pp)&&d.meses<=3?String(D.mnaPerdidaKg(Math.max(d.kg,0))):null);
+ marcar('mnaF',Number.isFinite(d.imc)?String(D.mnaImc(d.imc)):null);
+ marcar('glimPerdida',Number.isFinite(pp)?String(D.glimPerdida(pp,d.meses)):null);
+ marcar('glimImc',Number.isFinite(d.imc)&&d.edad70!=null?String(D.glimImc(d.imc,d.edad70)):null);
+}
+function infoDatos(d){
+ const p=[];
+ if(Number.isFinite(d.imc))p.push('IMC '+fmt(d.imc,1)+' kg/m²');
+ if(Number.isFinite(d.pct)){
+   if(d.pct>0)p.push('pérdida de '+fmt(d.kg,1)+' kg ('+fmt(d.pct,1)+' %)'+(d.per?' '+D.PERIODOS[d.per].txt:' · indique cuándo pesaba eso'));
+   else p.push('sin pérdida de peso');
+ }
+ $('datosInfo').textContent=p.length?p.join(' · ')+'.':'Introduzca peso y talla para ver el IMC.';
+}
+function cribado(d){
+ const esc=valor('escala');
+ if(esc==='must')return D.must({imcPts:entero('mustImc'),perdidaPts:entero('mustPerdida'),agudo:valor('mustAgudo')==null?null:valor('mustAgudo')==='2',ambito:valor('ambito')});
+ if(esc==='nrs'){
+   const previo=[0,1,2,3].map(i=>{const v=valor('nrsPrevio'+i);return v==null?null:v==='1'});
+   $('nrsFinal').hidden=previo.every(x=>x===false);
+   $('nrsEdad').textContent=d.edad70==null?'Edad ≥70 años: +1 punto (marque la edad en los datos del paciente).':d.edad70?'Edad ≥70 años: +1 punto.':'Edad <70 años: sin punto por edad.';
+   return D.nrs({previo,estado:entero('nrsEstado'),gravedad:entero('nrsGravedad'),edad70:d.edad70});
+ }
+ const f=valor('mnaF');
+ return D.mnaSf({a:entero('mnaA'),b:entero('mnaB'),c:entero('mnaC'),d:entero('mnaD'),e:entero('mnaE'),f:f==null?null:Number(f.replace('p',''))});
+}
+function lista(el,items){el.replaceChildren();if(!items.length)return;const ul=document.createElement('ul');for(const t of items){const li=document.createElement('li');li.textContent=t;ul.append(li)}el.append(ul)}
+function update(){
+ const d=datos();deducir(d);infoDatos(d);
+ const esc=valor('escala');document.querySelectorAll('[data-escala]').forEach(b=>b.hidden=b.dataset.escala!==esc);
+ const c=d.edad==null?null:cribado(d);
+ const g=D.glim({perdida:entero('glimPerdida'),imc:entero('glimImc'),musculo:entero('glimMusculo'),ingesta:valor('glimIngesta')==null?null:valor('glimIngesta')==='1',inflamacion:valor('glimInflamacion')});
+ const k=D.conut({alb:entero('conutAlb'),linf:entero('conutLinf'),col:entero('conutCol')});
+ // Cuadros
+ $('cribado').textContent=c?(c.total==null?'Negativo':c.total+(c.max?'/'+c.max:'')):'—';
+ $('cribadoDet').textContent=c?c.escala+' · '+c.riesgo:(d.edad==null?'Marque la edad':'Pendiente');
+ $('glim').textContent=g?(g.diagnostico?(g.grave?'Grave':'Moderada'):g.completo?'No':'—'):'—';
+ $('glimDet').textContent=g?(g.diagnostico?'desnutrición '+g.grado:g.titulo):'Pendiente';
+ $('conutBox').hidden=!k;if(k){$('conut').textContent=k.total+'/12';$('conutDet').textContent=k.grado==='normal'?'normal':'riesgo '+k.grado}
+ const box=$('verdict');box.dataset.estado=g&&g.diagnostico?(g.grave?'risk':'warn'):c?(c.alto?'risk':c.positivo?'warn':'good'):'';
+ // Qué hacer
+ const acc=[];
+ if(c)acc.push(c.plan);
+ if(c&&c.positivo&&!(g&&g.completo))acc.push('Cribado positivo: completar los criterios GLIM para confirmar el diagnóstico y su gravedad.');
+ if(g&&g.diagnostico){
+   acc.push('Calcular requerimientos de energía y proteínas y registrar la ingesta.');
+   acc.push('Empezar por medidas dietéticas (enriquecer platos, 5–6 tomas); si no cubre necesidades, suplementos orales; si la ingesta es <50 % y se prevé así 5–7 días, valorar nutrición enteral.');
+   acc.push('Antes de aumentar el aporte, valorar el riesgo de síndrome de realimentación (fósforo, potasio, magnesio, tiamina).');
+   acc.push('Hacer constar el diagnóstico de desnutrición en el informe de alta.');
+ }
+ if(!c&&!g){$('resultTitle').textContent='Valoración pendiente';$('resultText').replaceChildren(Object.assign(document.createElement('p'),{textContent:d.edad==null?'Marque la edad y complete la escala de cribado.':'Complete la escala de cribado.'}));$('report').value='';$('copy').disabled=true;$('print').disabled=true;return}
+ $('resultTitle').textContent=g&&g.diagnostico?g.texto.replace(/\.$/,''):c?c.titulo:g.titulo;
+ if(g&&!g.diagnostico&&g.texto&&!(c&&!c.positivo&&!g.completo))acc.push(g.texto);
+ lista($('resultText'),acc);
+ // Informe
+ const r=[];
+ const dd=[];if(Number.isFinite(d.peso))dd.push('peso '+fmt(d.peso,1)+' kg');if(Number.isFinite(d.talla))dd.push('talla '+fmt(d.talla,0)+' cm');if(Number.isFinite(d.imc))dd.push('IMC '+fmt(d.imc,1)+' kg/m²');
+ if(Number.isFinite(d.pct)&&d.pct>0)dd.push('pérdida de '+fmt(d.kg,1)+' kg ('+fmt(d.pct,1)+' %)'+(d.per?' '+D.PERIODOS[d.per].txt:''));
+ if(dd.length)r.push('Valoración nutricional: '+dd.join(', ')+'.');
+ if(c){
+   let det='';
+   if(c.escala==='MUST')det=' [IMC '+entero('mustImc')+' + pérdida de peso '+entero('mustPerdida')+' + enfermedad aguda '+(valor('mustAgudo')==='2'?2:0)+']';
+   if(c.escala==='NRS-2002'&&c.total!=null)det=' [estado nutricional '+entero('nrsEstado')+' + gravedad '+entero('nrsGravedad')+' + edad '+(d.edad70?1:0)+']';
+   r.push('Cribado: '+c.resumen+det+'.');
+ }
+ if(g&&g.resumen){
+   let det='';
+   if(g.diagnostico){const cr=[];const P=entero('glimPerdida'),I=entero('glimImc'),M=entero('glimMusculo');if(P)cr.push('pérdida de peso '+(P===2?'grave':'moderada'));if(I)cr.push('IMC bajo'+(I===2?' grave':''));if(M)cr.push('masa muscular reducida'+(M===2?' (grave)':''));if(valor('glimIngesta')==='1')cr.push('ingesta o absorción reducida');if(['aguda','cronica'].includes(valor('glimInflamacion')))cr.push('inflamación por enfermedad '+(valor('glimInflamacion')==='aguda'?'aguda':'crónica'));det=' (criterios: '+cr.join(', ')+')'}
+   r.push('Diagnóstico '+g.resumen.replace(/^GLIM:/,'GLIM:')+det+'.');
+ }
+ if(k)r.push('Analítica: '+k.resumen+'.');
+ if(acc.length)r.push('Plan: '+acc.filter(x=>!/^Falta|^Cribado positivo/.test(x)).join(' '));
+ $('report').value=r.join('\n');$('copy').disabled=false;$('print').disabled=false;
+}
+async function copyReport(){
+ const value=$('report').value;if(!value)return;
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{$('report').select();if(!document.execCommand('copy'))throw new Error('copy')} $('status').textContent='Informe copiado al portapapeles.'}
+ catch(e){$('report').focus();$('report').select();$('status').textContent='Seleccione el texto del informe y cópielo manualmente.'}
+}
+document.querySelector('main').addEventListener('input',()=>{$('status').textContent='';update()});
+document.querySelector('main').addEventListener('change',update);
+$('copy').addEventListener('click',copyReport);
+$('print').addEventListener('click',()=>{if($('report').value)window.print()});
+$('reset').addEventListener('click',()=>{
+ document.querySelectorAll('main input[type=radio]').forEach(x=>x.checked=false);
+ document.querySelectorAll('main input[type=number]').forEach(x=>x.value='');
+ for(const k of Object.keys(ultimo))delete ultimo[k];
+ document.querySelector('input[name=escala][value=must]').checked=true;document.querySelector('input[name=ambito][value=hospital]').checked=true;
+ $('status').textContent='Nueva evaluación iniciada.';update();
+});
+update();
+</script>
+<aside class="portalNotice"><p><strong>Aviso de uso clínico.</strong> Herramienta de apoyo a la práctica clínica dirigida a profesionales sanitarios. Sus resultados son orientativos y no sustituyen el juicio clínico ni la valoración individualizada del paciente.</p></aside><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=75" defer></script></body></html>
