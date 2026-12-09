@@ -51,6 +51,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - «Pauta rápida» (pestaña por defecto): peso, alimentación, FG y basal-bolo o solo basal → pauta copiable. Después, cuatro apartados (Javier): «Pauta detallada» (antes «Inicio en planta») incluye corticoides (al marcar «Toma corticoides») y el seguimiento (corrección puntual y ajuste de la basal); «Insulina IV»; «Cambio de insulina»; «Pauta al alta». Solo el peso es imprescindible (asterisco); edad, FG, glucemia y HbA1c por rangos («No consta» por defecto); contraindicaciones del iDPP4 una a una; objetivo de glucemia en planta visible arriba; titulación de la basal a las 48 h en un desplegable por rangos de ayunas; glucemias con corticoides por rangos y plegadas (sin «intraarticular»); al alta, con HbA1c >9 %: orales + basal, orales + basal plus o basal-bolo. Sin IMC. Las guías solo se citan en «Referencias», no en los textos de la calculadora (Javier).
 - Cuadro «Pauta para la hoja de tratamiento» con botón de copiar (dosis fijas, controles de glucemia capilar y escala de corrección). Al alta, el texto para la historia da instrucciones al paciente: dosis y hora de cada insulina, ajuste de la lenta cada 3 días (ADA) y de la rápida con la regla de 1800/1500, e hipoglucemia.
 - Registrada en `calculadoras.html`, `portal_index_v70.js` y `portal_registry_v70.js`; `sw.js` regenerado; pruebas en `tests/insulina.test.js`.
+### 08/12/2026 · Claude · seguridad y rendimiento (pedido por Javier)
+- `sw.js`: los archivos con versión (`?v=`) ya guardados se sirven sin volver a descargarlos en cada visita.
+- Iconos (`icon-512`, `icon-maskable-512`, `icon-192`, `apple-touch-icon`) comprimidos: 415 KB → 211 KB, mismo aspecto.
+- `anti_marco.js` en `acceso.html` y `servicio.html`: si otra web las mete en un marco, se ocultan (clickjacking).
+- Supabase (aplicado, copia en `supabase/mejoras_2026-12-08.sql`): sin permiso de ejecución por API en 3 funciones internas; 11 reglas RLS con `(select auth.uid())`; 8 índices nuevos.
+- Pendiente para ChatGPT (propuesto, no hecho): CSP en 5 páginas; `editor_analiticas` carga PDF.js (3 MB) al abrir; `analizador_tratamientos` carga 405 KB de interacciones al abrir.
 
 ### 08/12/2026 · ChatGPT · Terapia inhalada (rama desarrollo/chatgpt-terapia-inhalada)
 - Integración de la versión v0.20 acordada con Javier (189 presentaciones; catálogo, fichas, filtros, favoritos de inhaladores, instrucciones y evaluación inicial de EPOC). No se modifica la lógica clínica ni el catálogo aprobado.
