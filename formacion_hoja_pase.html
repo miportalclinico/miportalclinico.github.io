@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Hoja de pase de planta · MI Portal Clínico</title><style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#193550;background:#f4f7fa}*{box-sizing:border-box}body{margin:0}a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:0 22px}.hero{color:#fff;padding:23px 0 46px}.hero h1{font-size:clamp(28px,4.4vw,40px);line-height:1.14;margin:26px 0 10px}.hero p{max-width:750px;font-size:14px;line-height:1.55;margin:0}.main{position:relative;margin-top:-20px}
+.panel{background:#fff;border:1px solid #ecd9df;border-radius:16px;box-shadow:0 9px 28px #17405014;padding:20px 22px;margin-bottom:18px}
+.opciones{display:flex;flex-wrap:wrap;gap:16px 34px;align-items:flex-start}
+.grupo{border:0;margin:0;padding:0;min-width:0}.grupo legend{font-size:13px;font-weight:750;color:#4f5d6b;margin-bottom:8px;padding:0}
+.botones{display:flex;flex-wrap:wrap;gap:6px}
+.opcion{font:inherit;font-size:14px;font-weight:650;border:1px solid #dcc3cb;background:#fff;color:#3c4a57;border-radius:10px;padding:9px 15px;cursor:pointer;min-height:40px}
+.opcion[aria-pressed="true"]{background:#8E3551;border-color:#8E3551;color:#fff}
+.opcion:focus-visible,.accion:focus-visible{outline:3px solid #8E3551;outline-offset:2px}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;width:100%;align-items:center;border-top:1px solid #f0e3e7;padding-top:16px}
+.accion{font:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:10px 16px;cursor:pointer;border:1px solid #8E3551;background:#8E3551;color:#fff;min-height:42px}
+.accion.sec{background:#fff;color:#8E3551}.accion.leve{border-color:#cfd6de;background:#fff;color:#4f5d6b;margin-left:auto}
+.aviso{width:100%;margin:0;font-size:13px;line-height:1.55;color:#56626e}
+.vista{overflow-x:auto;padding:4px 2px 18px;-webkit-overflow-scrolling:touch}
+.ayudaMovil{display:none;font-size:13px;color:#56626e;margin:0 0 8px}
+@media(max-width:760px){.ayudaMovil{display:block}.wrap{padding:0 15px}.panel{padding:16px}.accion.leve{margin-left:0}}
+/* Hoja (A4 apaisado) */
+.hoja{width:281mm;min-height:194mm;margin:0 auto 18px;background:#fff;color:#111;border:1px solid #cfd6de;box-shadow:0 6px 20px #17405014;padding:7mm;display:flex;flex-direction:column;font-size:10.5pt;line-height:1.3}
+.hojaCab{display:flex;flex-wrap:wrap;align-items:baseline;gap:2mm 6mm;margin-bottom:4mm}
+.hojaTit{font-size:14pt;margin-right:4mm}
+.hojaCab .linea{flex:1;min-width:38mm}
+.linea{display:flex;align-items:baseline;gap:1.5mm;min-width:0}
+.rotulo{font-size:7.5pt;color:#555;text-transform:uppercase;letter-spacing:.03em;flex:none}
+.campo{display:block;min-height:1.3em;outline:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.campo.enLinea{flex:1;border-bottom:1px solid #b8b8b8;min-width:8mm}
+.campo:focus{background:#fdf0f4}
+.hoja table{width:100%;border-collapse:collapse;table-layout:fixed;flex:1}
+.hoja th{font-size:8.5pt;text-align:left;background:#f6eaee;border:1px solid #777;padding:1.5mm 2mm}
+.hoja td{border:1px solid #777;vertical-align:top;padding:1.5mm 2mm}
+.hoja td>.campo{height:100%}
+.cHab{width:15mm}.cPac{width:45mm}.cAnt{width:45mm}.cPro{width:56mm}.cPru{width:56mm}.cPlan{width:auto}
+.tabla.n6 tbody tr{height:26.5mm}.tabla.n8 tbody tr{height:19.8mm}
+.tabla .linea+.linea,.tabla .dos{margin-top:.8mm}
+.dos{display:flex;gap:3mm}.dos .linea{flex:1;min-width:0}.dos .campo.enLinea{min-width:0}
+.tareas{display:flex;flex-direction:column;gap:1.2mm}
+.tarea{display:flex;align-items:flex-end;gap:1.5mm}
+.casilla{flex:none;width:3mm;height:3mm;border:1px solid #444;margin-bottom:.6mm}
+.hab{font-weight:700;text-align:center}
+.ficha{flex:1;border:1px solid #777;display:flex;flex-direction:column;margin-top:3mm;break-inside:avoid}
+.fichaCab{display:grid;grid-template-columns:22mm 1.6fr 1.2fr 1.4fr;gap:2mm 5mm;padding:2mm 3mm;background:#f6eaee;border-bottom:1px solid #777;align-items:end}
+.fichaCab .dos{gap:4mm}
+.fichaCuerpo{flex:1;display:grid;grid-template-columns:1fr 1.25fr 1.25fr 1.1fr}
+.fichaCuerpo>div{border-right:1px solid #777;padding:2mm 3mm;display:flex;flex-direction:column}
+.fichaCuerpo>div:last-child{border-right:0}
+.fichaCuerpo h3{margin:0 0 1.5mm;font-size:8.5pt;text-transform:uppercase;letter-spacing:.03em;color:#333}
+.fichaCuerpo .campo:not(.enLinea){flex:1}
+.fichaCuerpo .tareas{gap:2.6mm}
+@page{size:A4 landscape;margin:7mm}
+@media print{
+  html:root{color-scheme:light!important}
+  html:root,html:root body{background:#fff!important}
+  body>header,body>footer,.noPrint,.ayudaMovil,.pc-favorite-toggle{display:none!important}
+  .main{margin:0!important;padding:0!important;max-width:none!important}.vista{overflow:visible;padding:0}
+  .hoja{margin:0;border:0;box-shadow:none;padding:0;width:auto;min-height:0;height:auto;break-after:page;page-break-after:always}
+  .hoja.fichas{height:192mm}
+  .tabla.n6 tbody tr{height:25mm}.tabla.n8 tbody tr{height:18.5mm}
+  .hoja:last-child{break-after:auto;page-break-after:auto}
+  .hoja,.hoja *{color:#111!important;background:transparent!important;border-color:#777!important}
+  .hoja th,.fichaCab{background:#f6eaee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rotulo{color:#555!important}.campo.enLinea{border-color:#b8b8b8!important}.casilla{border-color:#444!important}
+  .campo:focus{background:transparent!important}
+  .enBlanco .campo{color:transparent!important}
+}
+</style><link href="favicon.ico" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#004c19" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link href="legal.css?v=71" rel="stylesheet"/><style>body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}</style><link rel="stylesheet" href="portal_v70.css?v=72"><style id="v70-specific">body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}body>header p{color:#fff!important;opacity:1}.symbol{color:#8E3551!important;background:#F8E8EE!important}.cta{color:#8E3551!important}#results article strong{color:#000!important;font-weight:750}</style><link rel="stylesheet" href="css/navegacion.css?v=86"><script src="tema_oscuro.js?v=3"></script></head><body><header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="formacion_anamnesis.html">← Anamnesis e historia clínica</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><h1>Hoja de pase de planta</h1><p>Una hoja A4 apaisada para llevar al pase. Puedes imprimirla en blanco o rellenarla aquí antes de imprimir.</p></div></header><main class="wrap main"><section class="panel opciones noPrint" aria-label="Opciones de la hoja">
+<fieldset class="grupo"><legend>Formato</legend><div class="botones"><button type="button" class="opcion" data-opcion="formato:tabla">Tabla</button><button type="button" class="opcion" data-opcion="formato:fichas">Fichas · 2 por hoja</button></div></fieldset>
+<fieldset class="grupo" id="grupoPorHoja"><legend>Pacientes por hoja</legend><div class="botones"><button type="button" class="opcion" data-opcion="porHoja:6">6</button><button type="button" class="opcion" data-opcion="porHoja:8">8</button></div></fieldset>
+<fieldset class="grupo"><legend>Número de hojas</legend><div class="botones"><button type="button" class="opcion" data-opcion="hojas:1">1</button><button type="button" class="opcion" data-opcion="hojas:2">2</button><button type="button" class="opcion" data-opcion="hojas:3">3</button><button type="button" class="opcion" data-opcion="hojas:4">4</button></div></fieldset>
+<div class="acciones"><button type="button" class="accion" id="imprimirBlanco">Imprimir en blanco</button><button type="button" class="accion sec" id="imprimirEscrito">Imprimir lo escrito</button><button type="button" class="accion leve" id="vaciar">Vaciar la hoja</button>
+<p class="aviso">Lo que escribas aquí no se guarda ni se envía a ningún sitio: desaparece al cerrar o recargar la página. Al imprimir, elige orientación horizontal si tu impresora no la toma sola.</p></div></section>
+<p class="ayudaMovil noPrint">Desliza la hoja a los lados para verla entera.</p><div class="vista" id="hojas" tabindex="0" role="region" aria-label="Vista previa de la hoja"></div></main><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="formacion_hoja_pase.js?v=1" defer></script><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=75" defer></script></body></html>

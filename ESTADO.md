@@ -44,6 +44,11 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 09/12/2026 · Claude · sección Formación y hoja de pase de planta (pedido por Javier)
+- `formacion.html`: nueva sección para estudiantes y residentes rotantes, con acceso en la portada dentro de «Otros accesos» (debajo de Herramientas de IA). Cinco apartados: Anamnesis e historia clínica, Exploración física, Pruebas complementarias, Tratamientos y Autoevaluación (los cuatro últimos, «Próximamente»). Color de sección frambuesa (`#8E3551`, cabecera `#7D2E47`→`#9B3D5A`).
+- `formacion_anamnesis.html` y `formacion_hoja_pase.html` + `formacion_hoja_pase.js`: hoja A4 apaisada para el pase (tabla de 6 u 8 pacientes o fichas de 2 por hoja, 1–4 hojas). Se imprime en blanco o rellenada en pantalla; lo escrito no se guarda ni se envía.
+- Compartidos: enlace en `index.html`, altas en `portal_index_v70.js` y `portal_registry_v70.js`, `sw.js` regenerado. Pruebas en `tests/formacion.test.js`.
+- Imágenes de la sección (ECG, Rx…): solo con licencia libre o generadas; fuentes solo en Referencias.
 ### 08/12/2026 · Claude · pautas de insulina en planta (herramienta nueva, pedida por Javier)
 - `pautas_insulina.html` (Diabetes, obesidad y nutrición) + `pautas_insulina.js` (solo cálculos, sin DOM; lo usan la página y las pruebas). Seis apartados: inicio en planta, corrección y ajuste de la basal, corticoides, insulina IV (perfusión y paso a subcutánea), cambio entre insulinas (premezcla a basal-bolo, NPH y basales entre sí, basal plus) y pauta al alta.
 - Fuente principal: consenso SEMI 2023 de hiperglucemia en el paciente no crítico e infografías SEMI de corticoides y alta; ADA 2026 (secciones 9 y 16), EMCrit IBCC y Umpierrez 2014 como apoyo.
