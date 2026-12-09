@@ -47,6 +47,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 09/12/2026 · Claude · Formación: lector guiado de ECG (pedido por Javier)
+- `formacion_pruebas.html`: índice de «Pruebas complementarias» (ECG activo; Rx de tórax y abdomen, analítica y ecografía a pie de cama, «Próximamente»). La tarjeta de Pruebas de `formacion.html` ya enlaza aquí.
+- `formacion_ecg.html` + `formacion_ecg.js` (lector), `formacion_ecg_motor.js` (genera y dibuja en SVG ECG de 12 derivaciones a partir de parámetros; no son de pacientes) y `formacion_ecg_casos.js` (18 casos). Método en dos pasos: descripción en 6 parámetros (frecuencia, ritmo, intervalos, eje, HVI, Q-R-ST-T) y después impresión clínica. Corrección razonada en cada paso y lectura final redactada como para la historia. No se guarda nada en el navegador.
+- Casos nuevos: añadir un objeto a `formacion_ecg_casos.js`; la prueba comprueba que frecuencia, eje, HVI, QRS, QT y PR declarados coinciden con el trazado generado.
+- Compartidos: altas en `portal_index_v70.js` y `portal_registry_v70.js`, `sw.js` regenerado. Pruebas en `tests/formacion.test.js`.
+
 ### 09/12/2026 · Claude · datos del paciente pegados por descuido: se ignoran, sin error (pedido por Javier)
 - El lector ya no detiene la lectura si el texto trae datos del paciente: quita esas líneas (nombre/apellidos, paciente, DNI/NIE, CIP, NHC, NSS, historia clínica, fecha de nacimiento, domicilio, teléfono, cama, solicitante, validado por) antes de leer y sigue con los resultados. Nunca llegan al informe ni a la revisión; en «Otras comprobaciones» solo aparece «Se han ignorado N líneas con datos del paciente», sin su contenido.
 - `LabEditor.parse()` devuelve siempre `personal: false`. **Para ChatGPT:** el aviso «Posibles datos identificativos…» de `editor_ui.js` y los bloqueos por `parsed.personal` del evolucionador y del motor clínico ya no se disparan; se pueden quitar cuando toques esos archivos. Los datos de cabecera de los PDF (`metadata.identities`) no cambian.
