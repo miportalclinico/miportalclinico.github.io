@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="light" name="color-scheme"/><title>Pautas de insulina en planta · Herramientas clínicas</title>
+<link rel="stylesheet" href="css/plantilla.css?v=83"><style>:root{--cat:#4a721d;--cat-pale:#f1f8e8}[hidden]{display:none!important}.fields2,.fields3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin-left:32px}.fields3{grid-template-columns:repeat(3,minmax(0,1fr))}.question>.field{margin-left:32px}.field{margin:11px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}.field input,.field select{width:100%;min-height:44px;border:1px solid #cfd9e2;border-radius:10px;padding:9px 11px;background:#fff;color:#22364a;font:inherit}.field input:focus-visible,.field select:focus-visible{outline:3px solid #cfe0ef;outline-offset:1px}.fhint{display:block;font-size:12px;color:#607184;margin:6px 0 0 32px}.field .fhint{margin-left:0}.modulos .choice{flex:1 1 150px}.req{color:#b3261e;font-weight:800}.objetivo{margin:4px 0 6px}.titulacion summary{cursor:pointer;font-size:14px;font-weight:700;list-style-position:inside}.titulacion summary .number{margin-right:6px}.tabla48{flex-direction:column;align-items:stretch;max-width:420px}.tabla48 .choice{justify-content:flex-start}.grupo{display:block;font-size:12px;font-weight:750;color:#53657b;margin:14px 0 0 32px}.insRes{display:grid;gap:10px;margin:4px 0 6px}.resbox{border:1px solid #d6e6c4;background:var(--cat-pale);border-radius:11px;padding:11px 14px;text-align:center}.reslabel{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#3f6118}.resbox strong{display:block;font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums;color:#22364a}.resbox span{font-size:12px;color:#53657b}#resultText{text-align:left}#resultText ul{margin:6px 0 0;padding-left:18px}#resultText li{font-size:13px;margin:3px 0}.tablaIns{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0 4px;font-variant-numeric:tabular-nums}.tablaIns caption{text-align:left;font-weight:800;font-size:12px;letter-spacing:.035em;text-transform:uppercase;color:#376773;margin-bottom:6px}.tablaIns th,.tablaIns td{border:1px solid #dde5ec;padding:5px 6px;text-align:center}.tablaIns th{background:#f3f6f9;font-weight:700}.tablaIns .sel{background:var(--cat-pale);font-weight:800;color:#2c4a12}.tablaWrap{overflow-x:auto}@media(max-width:840px){.body>*{grid-column:1/-1}}@media(max-width:600px){.fields2,.fields3{grid-template-columns:1fr;margin-left:0}.question>.field,.fhint,.grupo{margin-left:0}}</style><link href="favicon.ico" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#8bc53f" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link rel="stylesheet" href="legal.css?v=71"><style>body>header{background:linear-gradient(115deg,#20394A,#27465B)!important}</style><link rel="stylesheet" href="calculadoras_v70.css?v=77"><link rel="stylesheet" href="portal_v70.css?v=72"><link rel="stylesheet" href="css/navegacion.css?v=86"><script src="tema_oscuro.js?v=3"></script></head><body>
+<header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="calculadoras.html#/categoria/nutricion">← Calculadoras y escalas</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">CALCULADORAS Y ESCALAS</div></div>
+<h1>Pautas de insulina en planta</h1><p>Paciente adulto con diabetes tipo 2 o hiperglucemia, hospitalizado y no crítico: inicio de pauta, corrección, corticoides, insulina intravenosa, cambio entre insulinas y pauta al alta.</p><div class="chips"><span class="chip">Basal-bolo</span><span class="chip">Corticoides</span><span class="chip">Insulina IV</span><span class="chip">Alta</span></div></div></header>
+<main class="wrap layout"><section class="maincol"><div class="card">
+<div class="section-heading"><h2>¿Qué quieres calcular?</h2><p>Glucemias en mg/dl y dosis en UI. No incluye diabetes tipo 1, paciente crítico, cetoacidosis, situación hiperosmolar, embarazo ni nutrición enteral o parenteral.</p></div>
+<div class="question"><div class="choices modulos" role="group" aria-label="Apartado"><label class="choice"><input type="radio" name="modulo" value="rapida" checked><span>Pauta rápida</span></label><label class="choice"><input type="radio" name="modulo" value="inicio"><span>Pauta detallada</span></label><label class="choice"><input type="radio" name="modulo" value="iv"><span>Insulina IV</span></label><label class="choice"><input type="radio" name="modulo" value="conversion"><span>Cambio de insulina</span></label><label class="choice"><input type="radio" name="modulo" value="alta"><span>Pauta al alta</span></label></div></div>
+
+<p class="note objetivo" id="objetivo"><strong>Objetivo de glucemia en planta:</strong> en ayunas &lt;140 mg/dl · a lo largo del día 140–180 mg/dl.</p>
+<div id="bloquePaciente" class="question"><div class="question-title"><span class="number">01</span><span>Datos del paciente</span></div><small class="help"><span class="req" aria-hidden="true">*</span> Imprescindible. Lo que no conste no se tiene en cuenta.</small>
+<div class="fields3"><div class="field"><label for="peso">Peso (kg) <span class="req" aria-hidden="true">*</span></label><input id="peso" type="number" inputmode="decimal" min="25" max="300" step="any"></div></div>
+<span class="grupo">Edad</span><div class="choices" role="group" aria-label="Edad"><label class="choice"><input type="radio" name="edadR" value="" checked><span>No consta</span></label><label class="choice"><input type="radio" name="edadR" value="60"><span>&lt;70 años</span></label><label class="choice"><input type="radio" name="edadR" value="72"><span>70–74 años</span></label><label class="choice"><input type="radio" name="edadR" value="80"><span>≥75 años</span></label></div>
+<span class="grupo">Función renal (FG, ml/min/1,73 m²)</span><div class="choices" role="group" aria-label="Función renal (FG, ml/min/1,73 m²)"><label class="choice"><input type="radio" name="fgR" value="" checked><span>No consta</span></label><label class="choice"><input type="radio" name="fgR" value="60"><span>&gt;45</span></label><label class="choice"><input type="radio" name="fgR" value="40"><span>30–45</span></label><label class="choice"><input type="radio" name="fgR" value="20"><span>15–29</span></label><label class="choice"><input type="radio" name="fgR" value="10"><span>&lt;15 o diálisis</span></label></div>
+<div class="choices" role="group" aria-label="Creatinina"><label class="choice"><input type="checkbox" id="creat2"><span>Creatinina &gt;2 mg/dl</span></label></div>
+<small class="fhint">Función renal: con FG &lt;30 ml/min la dosis calculada por peso se reduce un 25 %, y con FG &lt;15 ml/min, un 50 %.</small></div>
+
+<!-- Inicio en planta -->
+<div data-modulo="inicio" hidden>
+<div class="question"><div class="question-title"><span class="number">02</span><span>Tratamiento previo al ingreso</span></div><small class="help">Elija una opción.</small>
+<div class="choices" role="group" aria-label="Tratamiento previo"><label class="choice"><input type="radio" name="previo" value="dieta" checked><span>Dieta o sin diagnóstico</span></label><label class="choice"><input type="radio" name="previo" value="ado1"><span>1 antidiabético</span></label><label class="choice"><input type="radio" name="previo" value="ado2"><span>≥2 antidiabéticos</span></label><label class="choice"><input type="radio" name="previo" value="insulina"><span>Insulina</span></label></div>
+<div class="field" id="campoDosisPrevia" hidden><label for="dosisPrevia">Dosis total de insulina en domicilio (UI/día)</label><input id="dosisPrevia" type="number" inputmode="decimal" min="1" max="400" step="any"></div></div>
+<div class="question"><div class="question-title"><span class="number">03</span><span>Alimentación</span></div><small class="help">Elija una opción.</small>
+<div class="choices" role="group" aria-label="Ingesta"><label class="choice"><input type="radio" name="ingesta" value="oral" checked><span>Come</span></label><label class="choice"><input type="radio" name="ingesta" value="absoluta"><span>Dieta absoluta</span></label></div></div>
+<div class="question"><div class="question-title"><span class="number">04</span><span>Situaciones que cambian la pauta</span></div><small class="help">Marque todas las que tenga.</small>
+<div class="choices" role="group" aria-label="Situaciones que cambian la pauta"><label class="choice"><input type="checkbox" id="fragil"><span>Fragilidad</span></label><label class="choice"><input type="checkbox" id="corticoides"><span>Toma corticoides</span></label></div>
+<span class="grupo">Contraindican el iDPP4</span><div class="choices" role="group" aria-label="Contraindicaciones del iDPP4"><label class="choice"><input type="checkbox" id="exDm1"><span>Diabetes tipo 1</span></label><label class="choice"><input type="checkbox" id="exInestable"><span>Inestabilidad clínica</span></label><label class="choice"><input type="checkbox" id="exPancreas"><span>Pancreatitis o cólicos biliares</span></label><label class="choice"><input type="checkbox" id="exCirrosis"><span>Cirrosis hepática</span></label><label class="choice"><input type="checkbox" id="exCad"><span>Cetoacidosis previa</span></label></div>
+<small class="fhint">También excluyen el iDPP4, y se tienen en cuenta solos: glucemia al ingreso &gt;250 mg/dl, HbA1c &gt;8,5 %, insulina previa &gt;0,6 UI/kg/día y corticoides. En diabetes tipo 1 se propone basal-bolo (nunca solo corrección); la herramienta no está pensada para DM1.</small></div>
+<div id="bloqueCorticoides" hidden>
+<div class="question"><div class="question-title"><span class="number">↳</span><span>Corticoide</span></div>
+<div class="fields2"><div class="field"><label for="ctTipo">Corticoide</label><select id="ctTipo"><option value="prednisona" selected>Prednisona</option><option value="metilprednisolona">Metilprednisolona</option><option value="dexametasona">Dexametasona</option><option value="hidrocortisona">Hidrocortisona</option><option value="deflazacort">Deflazacort</option></select></div><div class="field"><label for="ctDosis">Dosis total al día (mg)</label><input id="ctDosis" type="number" inputmode="decimal" min="0.5" max="2000" step="any"></div></div>
+<span class="grupo">Forma de administración (una opción)</span><div class="choices" role="group" aria-label="Forma de administración"><label class="choice"><input type="radio" name="ctPauta" value="unica" checked><span>Dosis única por la mañana</span></label><label class="choice"><input type="radio" name="ctPauta" value="varias"><span>Dos o más dosis al día</span></label></div>
+<small class="fhint">Perfil A: dosis única matutina de prednisona o metilprednisolona (hiperglucemia por la tarde): NPH/NPL. Perfil B: dexametasona o varias dosis (hiperglucemia todo el día): glargina o detemir.</small></div>
+<div class="question"><details class="titulacion"><summary><span class="number">↳</span> Glucemias con el corticoide, tras 48–72 h</summary>
+<span class="grupo">En ayunas</span><div class="choices" role="group" aria-label="En ayunas"><label class="choice"><input type="radio" name="gbR" value="" checked><span>Sin datos aún</span></label><label class="choice"><input type="radio" name="gbR" value="120"><span>&lt;140 mg/dl</span></label><label class="choice"><input type="radio" name="gbR" value="160"><span>≥140 mg/dl</span></label></div><span class="grupo">Posprandial</span><div class="choices" role="group" aria-label="Posprandial"><label class="choice"><input type="radio" name="gppR" value="" checked><span>Sin datos aún</span></label><label class="choice"><input type="radio" name="gppR" value="180"><span>&lt;200 mg/dl</span></label><label class="choice"><input type="radio" name="gppR" value="250"><span>≥200 mg/dl</span></label></div></details></div>
+</div>
+<div class="question" id="qControl"><div class="question-title"><span class="number">05</span><span>Control glucémico</span></div>
+<span class="grupo">Glucemia al ingreso (mg/dl)</span><div class="choices" role="group" aria-label="Glucemia al ingreso (mg/dl)"><label class="choice"><input type="radio" name="glucR" value="" checked><span>No consta</span></label><label class="choice"><input type="radio" name="glucR" value="130"><span>&lt;150</span></label><label class="choice"><input type="radio" name="glucR" value="165"><span>150–179</span></label><label class="choice"><input type="radio" name="glucR" value="215"><span>180–250</span></label><label class="choice"><input type="radio" name="glucR" value="300"><span>&gt;250</span></label></div>
+<span class="grupo">HbA1c</span><div class="choices" role="group" aria-label="HbA1c"><label class="choice"><input type="radio" name="a1cR" value="" checked><span>No consta</span></label><label class="choice"><input type="radio" name="a1cR" value="6.5"><span>&lt;7 %</span></label><label class="choice"><input type="radio" name="a1cR" value="7.8"><span>7–8,5 %</span></label><label class="choice"><input type="radio" name="a1cR" value="9.5"><span>&gt;8,5 %</span></label></div></div>
+<div class="question" id="qEsquema"><div class="question-title"><span class="number">06</span><span>Esquema</span></div>
+<div class="fields2"><div class="field"><label for="esquema">Esquema de tratamiento</label><select id="esquema"><option value="auto" selected>Automático</option><option value="dpp4">iDPP4 + corrección</option><option value="dpp4basal">iDPP4 + basal + corrección</option><option value="basal">Basal + corrección</option><option value="basalbolo">Basal-bolo + corrección</option></select></div><div class="field"><label for="rango">Dosis dentro del rango</label><select id="rango"><option value="bajo" selected>Extremo bajo (basal-bolo 0,4 UI/kg)</option><option value="alto">Extremo alto (basal-bolo 0,5 UI/kg)</option></select></div></div>
+<small class="fhint">El algoritmo sitúa al paciente en un escalón (1 a 3) según tratamiento previo, fragilidad y edad, HbA1c y glucemia al ingreso. Aquí se usa la media de los escalones, redondeada.</small></div>
+<div id="bloqueSeguimiento" class="question"><details class="titulacion"><summary><span class="number">+</span> Titulación de la basal cada 48 h</summary>
+<small class="help">Glucemia en ayunas (o nocturna, si es baja) de las últimas 48 h. Se suma o resta a la basal calculada.</small>
+<div class="choices tabla48" role="group" aria-label="Glucemia en ayunas"><label class="choice"><input type="radio" name="ajR" value="" checked><span>Sin datos aún</span></label><label class="choice"><input type="radio" name="ajR" value="6"><span><strong>&gt;200 mg/dl</strong> · subir 6 UI</span></label><label class="choice"><input type="radio" name="ajR" value="4"><span><strong>180–200 mg/dl</strong> · subir 4 UI</span></label><label class="choice"><input type="radio" name="ajR" value="2"><span><strong>140–180 mg/dl</strong> · subir 2 UI</span></label><label class="choice"><input type="radio" name="ajR" value="0"><span><strong>100–140 mg/dl</strong> · no modificar</span></label><label class="choice"><input type="radio" name="ajR" value="-4"><span><strong>80–100 mg/dl</strong> · bajar 4 UI</span></label><label class="choice"><input type="radio" name="ajR" value="-6"><span><strong>&lt;80 mg/dl</strong> · bajar 6 UI</span></label></div></details></div>
+</div>
+
+<!-- Pauta rápida -->
+<div data-modulo="rapida">
+<div class="question"><div class="question-title"><span class="number">01</span><span>Paciente</span></div>
+<div class="fields3"><div class="field"><label for="rPeso">Peso (kg)</label><input id="rPeso" type="number" inputmode="decimal" min="25" max="300" step="any"></div></div>
+<span class="grupo">Alimentación</span><div class="choices" role="group" aria-label="Alimentación"><label class="choice"><input type="radio" name="rIngesta" value="oral" checked><span>Come</span></label><label class="choice"><input type="radio" name="rIngesta" value="absoluta"><span>Dieta absoluta</span></label></div>
+<span class="grupo">Función renal (FG, ml/min/1,73 m²)</span><div class="choices" role="group" aria-label="Función renal"><label class="choice"><input type="radio" name="rFg" value="" checked><span>≥30 o no consta</span></label><label class="choice"><input type="radio" name="rFg" value="20"><span>15–29</span></label><label class="choice"><input type="radio" name="rFg" value="10"><span>&lt;15 o diálisis</span></label></div></div>
+<div class="question"><div class="question-title"><span class="number">02</span><span>Pauta</span></div>
+<div class="choices" role="group" aria-label="Pauta"><label class="choice"><input type="radio" name="rPauta" value="basalbolo" checked><span>Basal-bolo + corrección</span></label><label class="choice"><input type="radio" name="rPauta" value="basal"><span>Solo basal + corrección</span></label></div>
+<div class="choices" role="group" aria-label="Riesgo de hipoglucemia"><label class="choice"><input type="checkbox" id="rMayor"><span>Mayor de 70 años o glucemia &lt;150</span></label></div>
+<small class="fhint">Basal-bolo: 0,4 UI/kg/día, mitad basal y mitad rápida en las tres comidas. Solo basal: 0,2 UI/kg/día (0,15 si mayor de 70 años o glucemia &lt;150). Para elegir el esquema con más datos (HbA1c, tratamiento previo, corticoides…), usar «Pauta detallada».</small></div>
+</div>
+
+<!-- Insulina IV -->
+<div data-modulo="iv" hidden>
+<div class="question"><div class="question-title"><span class="number">01</span><span>Perfusión de insulina regular</span></div>
+<div class="fields2"><div class="field"><label for="ivGluc">Glucemia actual (mg/dl)</label><input id="ivGluc" type="number" inputmode="numeric" min="20" max="1500" step="1"></div><div class="field"><label for="ivPrevia">Glucemia hace 1 h (mg/dl)</label><input id="ivPrevia" type="number" inputmode="numeric" min="20" max="1500" step="1"></div></div>
+<div class="field"><label for="ivDil">Preparación</label><select id="ivDil"><option value="100/100" selected>100 UI en 100 ml de SF (1 UI/ml)</option><option value="50/500">50 UI en 500 ml de SF (0,1 UI/ml)</option><option value="50/50">50 UI en 50 ml de SF (1 UI/ml, jeringa)</option></select></div>
+<span class="grupo">Pauta (una opción)</span><div class="choices" role="group" aria-label="Pauta de perfusión"><label class="choice"><input type="radio" name="ivPauta" value="1" checked><span>Pauta 1 (inicio)</span></label><label class="choice"><input type="radio" name="ivPauta" value="2"><span>Pauta 2</span></label></div>
+<small class="fhint">Indicaciones en planta: hiperglucemia mantenida &gt;300 mg/dl, sepsis grave o hiperglucemia por corticoides no controlada. Antes de empezar, comprobar el potasio: no iniciar con K &lt;3,3 mEq/l. Glucemia cada hora hasta el objetivo (140–180 mg/dl) y luego cada 2–4 h. Pasar a pauta 2 si la glucemia no baja más de 60 mg/dl en 1 h.</small></div>
+<div class="question"><div class="question-title"><span class="number">02</span><span>Paso a subcutánea</span></div>
+<div class="fields2"><div class="field"><label for="tr24">Insulina IV en las últimas 24 h (UI)</label><input id="tr24" type="number" inputmode="decimal" min="1" max="1000" step="any"></div><div class="field"><label for="trRitmo">O ritmo medio últimas 6–8 h (UI/h)</label><input id="trRitmo" type="number" inputmode="decimal" min="0.1" max="50" step="any"></div></div>
+<span class="grupo">Cálculo (una opción)</span><div class="choices" role="group" aria-label="Método"><label class="choice"><input type="radio" name="trMetodo" value="semi" checked><span>Basal 50 %</span></label><label class="choice"><input type="radio" name="trMetodo" value="80"><span>Dosis total 80 %</span></label></div><span class="grupo">Alimentación</span><div class="choices" role="group" aria-label="Alimentación tras la perfusión"><label class="choice"><input type="checkbox" id="trCome"><span>Ya come</span></label></div>
+<small class="fhint">Paso a subcutánea con el paciente estable, comiendo o a punto de comer, y glucemias en objetivo. Poner la basal al menos 2 h antes de parar la perfusión, y mantener la perfusión 2 h tras una dosis de rápida.</small></div>
+</div>
+
+<!-- Conversión -->
+<div data-modulo="conversion" hidden>
+<div class="question"><div class="question-title"><span class="number">01</span><span>Insulina actual</span></div>
+<div class="fields2"><div class="field"><label for="cvOrigen">Pauta actual</label><select id="cvOrigen"><option value="mixta" selected>Insulina premezclada (mixta)</option><option value="nph">NPH/NPL (1 o 2 dosis)</option><option value="g100">Glargina U100</option><option value="g300">Glargina U300</option><option value="detemir">Detemir</option><option value="degludec">Degludec</option></select></div><div class="field" id="campoDestino" hidden><label for="cvDestino">Cambiar a</label><select id="cvDestino"></select></div></div>
+<div class="fields3" id="camposMixta"><div class="field"><label for="cvDes">Desayuno (UI)</label><input id="cvDes" type="number" inputmode="decimal" min="0" max="200" step="any"></div><div class="field"><label for="cvCom">Comida (UI)</label><input id="cvCom" type="number" inputmode="decimal" min="0" max="200" step="any"></div><div class="field"><label for="cvCen">Cena (UI)</label><input id="cvCen" type="number" inputmode="decimal" min="0" max="200" step="any"></div></div>
+<div class="field" id="campoCvDosis" hidden><label for="cvDosis">Dosis total al día (UI)</label><input id="cvDosis" type="number" inputmode="decimal" min="1" max="400" step="any"></div>
+<small class="fhint" id="cvAyuda">De premezcla a basal-bolo: dosis total − 20 %, mitad basal y mitad prandial repartida en las tres comidas.</small></div>
+</div>
+
+<!-- Alta -->
+<div data-modulo="alta" hidden>
+<div class="question"><div class="question-title"><span class="number">01</span><span>Situación al alta</span></div>
+<div class="fields2"><div class="field"><label for="alA1c">HbA1c al ingreso (%)</label><input id="alA1c" type="number" inputmode="decimal" min="4" max="20" step="0.1"></div></div>
+<span class="grupo">Tratamiento previo al ingreso (una opción)</span><div class="choices" role="group" aria-label="Tratamiento previo al ingreso"><label class="choice"><input type="radio" name="alPrevio" value="ado" checked><span>Dieta u orales</span></label><label class="choice"><input type="radio" name="alPrevio" value="insulina"><span>Insulina</span></label></div>
+<div class="fields2"><div class="field"><label for="alBasal">Basal en planta, últimas 24 h (UI)</label><input id="alBasal" type="number" inputmode="decimal" min="0" max="300" step="any"></div><div class="field"><label for="alPrandial">Rápida en planta, últimas 24 h (UI)</label><input id="alPrandial" type="number" inputmode="decimal" min="0" max="300" step="any"></div></div>
+<span class="grupo">Si HbA1c &gt;9 % sin insulina previa (una opción)</span><div class="choices" role="group" aria-label="Esquema al alta"><label class="choice"><input type="radio" name="alPauta" value="basal" checked><span>Orales + basal</span></label><label class="choice"><input type="radio" name="alPauta" value="basalplus"><span>Orales + basal plus</span></label><label class="choice"><input type="radio" name="alPauta" value="basalbolo"><span>Basal-bolo</span></label></div>
+<span class="grupo">Insulina lenta al alta</span><div class="fields2"><div class="field"><label for="alHora">Hora de la insulina lenta</label><select id="alHora"><option value="noche" selected>Por la noche (22 h)</option><option value="cena">Con la cena</option><option value="desayuno">Con el desayuno</option></select></div></div></div>
+<div class="question"><div class="question-title"><span class="number">02</span><span>Comorbilidades</span></div><small class="help">Marque todas las que tenga.</small>
+<div class="choices" role="group" aria-label="Comorbilidades"><label class="choice"><input type="checkbox" id="alIc"><span>Insuficiencia cardiaca</span></label><label class="choice"><input type="checkbox" id="alErc"><span>Enfermedad renal</span></label><label class="choice"><input type="checkbox" id="alEcv"><span>Enfermedad cardiovascular</span></label><label class="choice"><input type="checkbox" id="alObes"><span>Obesidad</span></label><label class="choice"><input type="checkbox" id="alFragil"><span>Fragilidad</span></label></div></div>
+</div>
+<div id="bloqueOrden" class="question"><div class="question-title"><span class="number">✎</span><span>Insulinas y controles</span></div>
+<div class="fields3"><div class="field"><label for="insBasal">Insulina basal</label><select id="insBasal"><option value="glargina U100" selected>Glargina U100</option><option value="glargina U300">Glargina U300</option><option value="detemir">Detemir</option><option value="degludec">Degludec</option></select></div><div class="field"><label for="insRapida">Insulina rápida</label><select id="insRapida"><option value="aspart" selected>Aspart</option><option value="lispro">Lispro</option><option value="glulisina">Glulisina</option><option value="regular">Regular (humana)</option></select></div><div class="field" id="campoControles"><label for="controles">Glucemia capilar</label><select id="controles"><option value="auto" selected>Automático (comidas; cada 6 h si no come)</option><option value="dcc">Antes de desayuno, comida y cena</option><option value="8h">Cada 8 horas</option><option value="6h">Cada 6 horas</option><option value="4h">Cada 4 horas</option></select></div></div></div>
+</div></section>
+<aside aria-label="Resultados" class="sidebar"><div class="score-head"><h2 id="resHead">Pauta propuesta</h2><p id="resSub">Se calcula al completar los datos</p></div><div class="body">
+<div aria-live="polite" role="status" id="verdict" class="insRes"></div>
+<section class="scoreMeaning"><div class="scoreMeaningHeading">Detalle</div><h3 id="resultTitle">Valoración pendiente</h3><div id="resultText"><p>Complete los datos.</p></div></section>
+<div id="tablaZona" class="tablaWrap"></div>
+<div id="ordenZona" hidden><label class="reportlabel" for="orden">Pauta para la hoja de tratamiento</label><textarea class="report" id="orden" readonly=""></textarea><div class="actions"><button class="btn primary" id="copyOrden" type="button">Copiar pauta</button></div><div aria-live="polite" class="status" id="statusOrden" role="status"></div></div><label class="reportlabel" for="report">Texto para la historia clínica</label><textarea class="report" id="report" placeholder="Complete los datos para generar el texto." readonly=""></textarea><div class="actions"><button class="btn primary pc-copy" disabled="" id="copy" type="button">Copiar resultado</button><button class="btn" disabled="" id="print" type="button">Imprimir</button><button class="btn" id="reset" type="button">Nueva evaluación</button></div><div aria-live="polite" class="status" id="status" role="status"></div></div></aside></main>
+<section class="wrap sources"><details><summary>Referencias y metodología</summary><p>Herramienta orientativa de apoyo clínico para adultos hospitalizados no críticos. Las dosis son un punto de partida que se ajusta con las glucemias capilares; no sustituyen el protocolo del centro. No almacena ni envía datos.</p><ul>
+<li><strong>Inicio, corrección, ajuste e insulina IV:</strong> <a href="https://www.fesemi.org/sites/default/files/documentos/protocolohiperglucemia2023.pdf" target="_blank" rel="noopener noreferrer">SEMI, Grupo de Diabetes, Obesidad y Nutrición. Abordaje inicial de la hiperglucemia en pacientes hospitalizados no críticos. Documento de consenso 2023</a>. Basal + iDPP4 0,2 UI/kg/día (0,15 si glucemia &lt;150, edad &gt;70 o creatinina &gt;2; el criterio de IMC &lt;20 de la SEMI no se usa); basal-bolo 0,4–0,5 UI/kg/día, 50 % basal y 50 % prandial (si la insulina previa es &gt;0,6 UI/kg/día, su dosis habitual); dieta absoluta 0,2–0,3 (o 0,4–0,5) UI/kg/día con la basal al 50 %. Objetivo: ayunas &lt;140 y resto del día 140–180 mg/dl.</li>
+<li><strong>Función renal:</strong> reducción de la dosis calculada por peso del 25 % con FG &lt;30 ml/min y del 50 % con FG &lt;15 ml/min (criterio práctico acordado; la SEMI recomienda reducir dosis con FG bajo).</li>
+<li><strong>Corticoides:</strong> <a href="https://www.fesemi.org/sites/default/files/documentos/801.pdf" target="_blank" rel="noopener noreferrer">SEMI. Abordaje de la diabetes esteroidea o hiperglucemia secundaria a esteroides</a>. NPH/NPL (perfil A) según prednisona o metilprednisolona 10/20/30/≥40 mg → 0,1/0,2/0,3/0,4 UI/kg; glargina o detemir (perfil B) según dexametasona 2/4/6/≥8 mg → 0,1–0,4 UI/kg; dosis intermedias interpoladas. Prandial 0,05–0,1 UI/kg. Ajuste del 20 % cada 48–72 h. Hidrocortisona y deflazacort por su equivalencia en prednisona (20 mg y 6 mg = 5 mg). Si ya lleva insulina, subir un 20–30 % y bajar en proporción al descenso del corticoide (<a href="https://www.fesemi.org/sites/default/files/documentos/796.pdf" target="_blank" rel="noopener noreferrer">SEMI, transición al alta</a>).</li>
+<li><strong>Paso de IV a subcutánea:</strong> SEMI 2023 (basal al 50 % de la dosis IV de 24 h); <a href="https://emcrit.org/ibcc/glucose/" target="_blank" rel="noopener noreferrer">EMCrit IBCC, hiperglucemia</a> (dosis total 60–80 % de la IV; en ayunas toda basal, si come 50/50); basal al menos 2 h antes de parar la perfusión (<a href="https://doi.org/10.2337/dc26-S016" target="_blank" rel="noopener noreferrer">ADA, Standards of Care in Diabetes 2026, sección 16</a>).</li>
+<li><strong>Cambio entre insulinas:</strong> ADA 2026, sección 9: las basales se cambian unidad por unidad, reduciendo un 10–20 % al pasar desde NPH o glargina U300; basal plus con 4 UI o el 10 % de la basal en la comida principal. Fichas técnicas (CIMA): de glargina U100 a U300 suele hacer falta más dosis. Premezcla a basal-bolo: dosis total − 20 %, 50 % basal y 50 % prandial (práctica habitual).</li>
+<li><strong>Alta:</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/25168125/" target="_blank" rel="noopener noreferrer">Umpierrez GE, et al. Hospital discharge algorithm based on admission HbA1c. Diabetes Care 2014;37:2934-9</a>: HbA1c &lt;7 % tratamiento previo; 7–9 % orales + basal al 50 %; &gt;9 % orales + basal al 80 % o basal-bolo al 80 %; si ya usaba insulina, basal-bolo al 80 %. Fármacos según comorbilidad: SEMI.</li>
+<li><strong>Instrucciones al alta:</strong> ajuste de la lenta cada 3 días (+2 UI si ayunas por encima del objetivo; −10–20 % si hipoglucemia) según <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12690185/" target="_blank" rel="noopener noreferrer">ADA 2026, sección 9</a>; objetivo 80–130 mg/dl (90–150 en el mayor frágil, ADA sección 13). Corrección de la rápida en domicilio con el factor de sensibilidad (regla de 1800 para análogos y 1500 para regular, como en la calculadora de <a href="factor_sensibilidad_insulina.html">factor de sensibilidad a la insulina</a>) por encima de 150 mg/dl; mitad de dosis con 70–79 mg/dl, como en planta. Hipoglucemia: regla de los 15 g.</li>
+</ul></details></section>
+<footer class="wrap footer">Aplicación HTML local · Diseño no afiliado oficialmente a sociedades científicas.</footer>
+<script src="pautas_insulina.js?v=1"></script>
+<script>
+'use strict';
+const P=window.PautasInsulina;
+const $=id=>document.getElementById(id);
+const num=id=>{const el=$(id);if(!el)return NaN;const n=parseFloat(String(el.value).replace(',','.'));return Number.isFinite(n)?n:NaN};
+const val=n=>{const n2=parseFloat(String(n).replace(',','.'));return Number.isFinite(n2)?n2:undefined};
+const v=id=>val($(id).value);
+const radio=name=>document.querySelector('input[name="'+name+'"]:checked')?.value;
+const f=P.fmt;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DESTINOS={nph:['g100','g300','detemir','degludec'],g100:['g300','detemir','degludec','basalplus'],g300:['g100','detemir','degludec','basalplus'],detemir:['g100','g300','degludec','basalplus'],degludec:['g100','g300','detemir','basalplus']};
+const NOMBRE_DEST={g100:'Glargina U100',g300:'Glargina U300',detemir:'Detemir',degludec:'Degludec',basalplus:'Basal plus (añadir 1 dosis de rápida)'};
+const TITULOS={rapida:'Pauta rápida',inicio:'Pauta en planta',correccion:'Corrección y ajuste',corticoides:'Hiperglucemia por corticoides',iv:'Insulina intravenosa',conversion:'Cambio de insulina',alta:'Pauta al alta'};
+
+function rot(name,pre,post=''){const el=document.querySelector('input[name="'+name+'"]:checked');return el&&el.value?pre+el.nextElementSibling.textContent+post:''}
+function paciente(){
+ return {peso:v('peso'),edad:val(radio('edadR')),fg:val(radio('fgR')),creat:$('creat2').checked?3:undefined};
+}
+function boxes(list){$('verdict').innerHTML=list.map(b=>'<div class="resbox"><div class="reslabel">'+esc(b[0])+'</div><strong>'+esc(b[1])+'</strong><span>'+esc(b[2]||'')+'</span></div>').join('')}
+function mostrar(o){
+ boxes(o.boxes||[]);
+ $('resultTitle').textContent=o.titulo||'Valoración pendiente';
+ $('resultText').innerHTML=(o.texto?'<p>'+esc(o.texto)+'</p>':'')+(o.lineas&&o.lineas.length?'<ul>'+o.lineas.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'');
+ $('tablaZona').innerHTML=o.tabla||'';
+ $('ordenZona').hidden=!o.orden;$('orden').value=o.orden||'';
+ $('report').value=o.informe||'';$('copy').disabled=!o.informe;$('print').disabled=!o.informe;
+}
+function pendiente(txt){mostrar({titulo:'Valoración pendiente',texto:txt})}
+function pend(txt){return {titulo:'Valoración pendiente',texto:txt,pend:true}}
+
+function tablaEscala(col){
+ let h='<table class="tablaIns"><caption>Corrección prandial</caption><thead><tr><th scope="col">Glucemia (mg/dl)</th>'+P.COLUMNAS.map((c,i)=>'<th scope="col"'+(i===col?' class="sel"':'')+'>'+c+'</th>').join('')+'</tr></thead><tbody>';
+ h+='<tr><th scope="row">&lt;80</th><td colspan="3">Restar el 50 % de la rápida pautada</td></tr>';
+ for(const [a,b,u] of P.ESCALA){h+='<tr><th scope="row">'+(b===Infinity?'&gt;400':a+'–'+b)+'</th>'+u.map((x,i)=>'<td'+(i===col?' class="sel"':'')+'>'+(x>0?'+':'')+x+'</td>').join('')+'</tr>'}
+ return h+'</tbody></table>';
+}
+function textoEscala(col){return 'Corrección con análogo rápido antes de cada comida (columna '+P.COLUMNAS[col]+'): '+P.ESCALA.filter(r=>r[2][col]!==0).map(([a,b,u])=>(b===Infinity?'>400':a+'–'+b)+': '+(u[col]>0?'+':'')+u[col]).join('; ')+' UI; <80 mg/dl: restar el 50 % de la rápida pautada.'}
+
+function ins(){return {basalNombre:$('insBasal').value,rapida:$('insRapida').value}}
+function ctrl(come){const c=$('controles').value;return c==='auto'?(come?'dcc':'6h'):c}
+function orden(pauta,dtd,come){const i=ins();const conP=Array.isArray(pauta.prandial)?pauta.prandial.some(x=>x>0):pauta.prandial>0;return [...P.ordenPauta({...pauta,basalNombre:pauta.basalNombre||i.basalNombre,rapida:i.rapida}),...P.ordenCorreccion(P.columnaCorreccion(dtd),i.rapida,ctrl(come),conP)].join('\n')}
+function calcRapida(){
+ const peso=v('rPeso');
+ if(!(peso>=25&&peso<=300))return pendiente('Introduzca el peso (25–300 kg).');
+ const esq=radio('rPauta'),mayor=$('rMayor').checked,ingesta=radio('rIngesta');
+ const r=P.inicio({peso,edad:mayor?72:undefined,fg:val(radio('rFg')),previo:'dieta',ingesta,esquema:esq,rango:'bajo'});
+ const bx=[];
+ if(r.basal)bx.push(['Insulina basal',r.basal+' UI','una vez al día']);
+ if(r.prandial)bx.push(['Rápida',r.prandial+'-'+r.prandial+'-'+r.prandial+' UI','desayuno, comida y cena']);
+ const notas=r.notas.filter(n=>!/iDPP4|Paciente mayor/.test(n));
+ const ord=orden({basal:r.basal,prandial:r.prandial},r.dtd,ingesta!=='absoluta');
+ mostrar({boxes:bx,titulo:r.nombre,lineas:[r.calculo,...notas,'Objetivo: ayunas <140 y resto del día 140–180 mg/dl. Ajustar la basal cada 48 h (tabla en «Pauta detallada»).'],tabla:tablaEscala(r.columna),orden:ord,
+  informe:'Pauta de insulina en planta ('+f(peso,1)+' kg'+(ingesta==='absoluta'?', dieta absoluta':'')+rot('rFg',', FG ',' ml/min').replace(', FG ≥30 o no consta ml/min','')+'): '+r.nombre.toLowerCase()+'.\n'+ord});
+}
+function calcInicio(){
+ const p=paciente();
+ if(!(p.peso>=25&&p.peso<=300))return pend('Introduzca al menos el peso (25–300 kg). Edad, FG, glucemia y HbA1c afinan el esquema.');
+ const previo=radio('previo');
+ const d={...p,glucemia:val(radio('glucR')),hba1c:val(radio('a1cR')),previo,dosisPrevia:v('dosisPrevia'),fragil:$('fragil').checked,ingesta:radio('ingesta'),corticoides:$('corticoides').checked,dm1:$('exDm1').checked,contraDpp4:['exInestable','exPancreas','exCirrosis','exCad'].filter(id=>$(id).checked).map(id=>({exInestable:'inestabilidad clínica',exPancreas:'pancreatitis o cólicos biliares',exCirrosis:'cirrosis hepática',exCad:'cetoacidosis previa'})[id]).join(', '),esquema:$('esquema').value,rango:$('rango').value};
+ if(previo==='insulina'&&!(d.dosisPrevia>0))return pend('Indique la dosis total de insulina que usa en domicilio.');
+ const r=P.inicio(d);
+ const bx=[];
+ if(r.basal)bx.push(['Insulina basal',r.basal+' UI','una vez al día (glargina, detemir o degludec)']);
+ if(r.prandial)bx.push(['Prandial',r.prandial+' UI','análogo rápido en desayuno, comida y cena']);
+ if(r.dpp4)bx.push(['iDPP4',r.esquema==='dpp4'?'Sin basal':'+ basal',r.dpp4]);
+ const lineas=[r.calculo];
+ if(r.basal||r.prandial)lineas.push('Dosis total programada: '+r.dtd+' UI/día.');
+ lineas.push('Escalones del algoritmo: '+r.niveles.map(n=>n[0]+' '+n[1]).join(' · ')+(($('esquema').value==='auto')?' → escalón '+r.nivel+'.':' (esquema elegido a mano).'));
+ lineas.push(...r.notas);
+ lineas.push('Ajustar la basal cada 48 h según la glucemia en ayunas (titulación, más abajo). Objetivo: ayunas <140 y resto del día 140–180 mg/dl.');
+ const inf=['Pauta de insulina en planta: '+r.nombre+'.',
+  'Paciente '+f(p.peso,1)+' kg'+rot('edadR',', edad ')+rot('fgR',', FG ',' ml/min')+($('creat2').checked?', creatinina >2 mg/dl':'')+rot('glucR',', glucemia al ingreso ',' mg/dl')+rot('a1cR',', HbA1c ')+(d.ingesta==='absoluta'?', dieta absoluta':'')+'.'];
+ if(r.dpp4)inf.push(r.dpp4);
+ if(r.basal)inf.push('Insulina basal '+r.basal+' UI una vez al día.');
+ if(r.prandial)inf.push('Análogo rápido '+r.prandial+' UI antes de desayuno, comida y cena (omitir si no come).');
+ inf.push(textoEscala(r.columna));
+ inf.push('Objetivo: glucemia en ayunas <140 mg/dl y 140–180 mg/dl el resto del día. Ajuste de la basal cada 48 h.');
+ const ord=(r.dpp4?r.dpp4.replace(' (con el almuerzo)',' con la comida')+'\n':'')+orden({basal:r.basal,prandial:r.prandial},r.dtd,d.ingesta!=='absoluta');
+ return ({dtd:r.dtd,basal:r.basal,boxes:bx.length?bx:[['Pauta','Corrección','sin insulina programada']],titulo:r.nombre,lineas,tabla:tablaEscala(r.columna),informe:inf.join('\n'),orden:ord});
+}
+
+
+function calcCorticoides(){
+ const p=paciente();
+ if(!(p.peso>=25&&p.peso<=300))return pend('Introduzca el peso (25–300 kg) en los datos del paciente.');
+ const d={peso:p.peso,fg:p.fg,tipo:$('ctTipo').value,dosis:v('ctDosis'),pauta:radio('ctPauta'),gb:val(radio('gbR')),gpp:val(radio('gppR')),insulinaPrevia:radio('previo')==='insulina',dtdPrevia:v('dosisPrevia')};
+ const r=P.corticoides(d);
+ if(!r)return pend('Introduzca la dosis diaria del corticoide.');
+ const tipoIns=r.perfil==='A'?'NPH/NPL':'Glargina/detemir';
+ const bx=[],lineas=[],inf=[];
+ const basalTxt=tipoIns+' '+r.basal+' UI '+(r.perfil==='A'?'antes del desayuno':'una vez al día');
+ const prandTxt=r.pmin+'–'+r.pmax+' UI de análogo rápido en '+r.comidas;
+ lineas.push('Perfil '+r.perfil+': '+r.nombre+' '+f(d.dosis,d.dosis%1?1:0)+' mg/día'+r.equivalente+' → '+f(r.ukg,2)+' UI/kg × '+f(p.peso,1)+' kg.');
+ if(r.patron==='prandial'){bx.push(['Prandial',r.pmin+'–'+r.pmax+' UI','en '+r.comidas+' (0,05–0,1 UI/kg)']);lineas.push('Glucemia basal <140 con posprandial >200 mg/dl: solo insulina prandial.');inf.push('Hiperglucemia por corticoides, perfil '+r.perfil+'. Glucemia en ayunas '+rot('gbR','').replace(' mg/dl','')+' y posprandial '+rot('gppR','')+': '+prandTxt+'.')}
+ else if(r.patron==='control'){bx.push(['Insulina','No precisa','glucemias en objetivo']);lineas.push('Glucemia basal <140 y posprandial <200 mg/dl: mantener controles.');inf.push('Hiperglucemia por corticoides, perfil '+r.perfil+': glucemias en objetivo, mantener controles.')}
+ else{bx.push([tipoIns,r.basal+' UI',r.perfil==='A'?'antes del desayuno':'una vez al día']);bx.push(['Prandial si GPP >200',r.pmin+'–'+r.pmax+' UI','en '+r.comidas]);inf.push('Hiperglucemia por corticoides ('+r.nombre+' '+f(d.dosis,d.dosis%1?1:0)+' mg/día), perfil '+r.perfil+': '+basalTxt+' ('+f(r.ukg,2)+' UI/kg). Si glucemia posprandial >200 mg/dl, añadir '+prandTxt+'.')}
+ if(r.previa){bx.push(['Si ya lleva insulina',r.previa.min+'–'+r.previa.max+' UI/día','dosis total actual +20–30 %']);lineas.push('Con insulina previa: subir la dosis total un 20–30 % ('+r.previa.min+'–'+r.previa.max+' UI/día) en lugar de añadir la tabla.');inf.push('Ya lleva insulina: aumentar la dosis total un 20–30 % ('+r.previa.min+'–'+r.previa.max+' UI/día).')}
+ lineas.push(...r.notas);
+ lineas.push('Ajustar un 20 % cada 48–72 h hasta objetivo (basal <140, posprandial <200 mg/dl). Al bajar el corticoide, bajar la insulina en la misma proporción. Si la glucemia se mantiene >300 mg/dl, insulina IV.');
+ inf.push('Ajuste del 20 % cada 48–72 h; reducir en proporción al descenso del corticoide.');
+ let ord='';
+ if(r.patron==='prandial'){const pr=r.perfil==='A'?[r.pmin,r.pmin,0]:[r.pmin,r.pmin,r.pmin];ord=orden({prandial:pr},pr.reduce((a,b)=>a+b,0),true)}
+ else if(r.patron!=='control'){ord=orden({basal:r.basal,basalNombre:r.perfil==='A'?'NPH':$('insBasal').value,basalHora:r.perfil==='A'?'antes del desayuno':''},r.basal,true)}
+ return ({basal:r.patron==='basal'||r.patron==='sin glucemias'?r.basal:0,dtd:r.patron==='prandial'?(r.perfil==='A'?2:3)*r.pmin:r.patron==='control'?0:r.basal,orden:ord,boxes:bx,titulo:'Perfil '+r.perfil+' · '+(r.perfil==='A'?'dosis única matutina':'hiperglucemia todo el día'),lineas,informe:inf.join('\n')});
+}
+
+function tablaPerfusion(fila,pauta){
+ let h='<table class="tablaIns"><caption>Perfusión IV</caption><thead><tr><th scope="col">Glucemia (mg/dl)</th><th scope="col"'+(pauta===1?' class="sel"':'')+'>Pauta 1 (UI/h)</th><th scope="col"'+(pauta===2?' class="sel"':'')+'>Pauta 2 (UI/h)</th><th scope="col">SG 5 % (ml/h)</th></tr></thead><tbody><tr><th scope="row">&lt;70</th><td colspan="3">Protocolo de hipoglucemia</td></tr>';
+ P.PERFUSION.forEach(([a,b,p1,p2,sg],i)=>{const s=i===fila?' class="sel"':'';h+='<tr><th scope="row"'+s+'>'+(b===Infinity?'&gt;350':a+'–'+b)+'</th><td'+s+'>'+p1+'</td><td'+s+'>'+p2+'</td><td'+s+'>'+sg+'</td></tr>'});
+ return h+'</tbody></table>';
+}
+function calcIv(){
+ const pauta=Number(radio('ivPauta'));
+ const r=P.perfusion({glucemia:v('ivGluc'),pauta,dilucion:$('ivDil').value,previa:v('ivPrevia')});
+ const t=P.transicion({iv24:v('tr24'),ritmo:v('trRitmo'),metodo:radio('trMetodo'),come:$('trCome').checked});
+ const bx=[],lineas=[],inf=[];
+ if(r&&r.hipo){bx.push(['Glucemia <70','Parar','protocolo de hipoglucemia']);lineas.push('Glucemia <70 mg/dl: suspender la perfusión y tratar la hipoglucemia. Reevaluar en 15 min.');inf.push('Perfusión de insulina: glucemia '+v('ivGluc')+' mg/dl, suspender y protocolo de hipoglucemia.')}
+ else if(r){
+  bx.push(['Perfusión',f(r.uih,0)+' UI/h',f(r.mlh,r.mlh%1?1:0)+' ml/h · pauta '+r.pauta]);
+  bx.push(['Glucosado 5 %',r.sg+' ml/h',v('ivGluc')>250?'si glucemia >250: SF 100–500 ml/h':'línea 2, en Y']);
+  lineas.push('Preparación: '+r.dil.txt+'.');
+  if(r.cambio)lineas.push(r.cambio);
+  lineas.push('Glucemia cada hora hasta 140–180 mg/dl, luego cada 2–4 h. Comprobar potasio (no iniciar con K <3,3 mEq/l).');
+  inf.push('Perfusión de insulina regular: '+r.dil.txt+'. Glucemia '+v('ivGluc')+' mg/dl, pauta '+r.pauta+': '+f(r.uih,0)+' UI/h = '+f(r.mlh,r.mlh%1?1:0)+' ml/h. Línea 2: '+(v('ivGluc')>250?'SF 0,9 % 100–500 ml/h':'SG 5 % '+r.sg+' ml/h')+'. Objetivo 140–180 mg/dl.');
+ }
+ if(t){
+  bx.push(['Basal SC',t.basal+' UI','2 h antes de parar la perfusión']);
+  if(t.prandial)bx.push(['Prandial SC',t.prandial+' UI','en desayuno, comida y cena']);
+  lineas.push('Paso a SC ('+t.origen+'): '+t.txt);
+  inf.push('Paso a subcutánea: '+t.txt+' Basal '+t.basal+' UI al menos 2 h antes de suspender la perfusión'+(t.prandial?'; análogo rápido '+t.prandial+' UI en cada comida':'')+'; corrección según escala.');
+ }
+ if(!bx.length)return mostrar({titulo:'Valoración pendiente',texto:'Introduzca la glucemia actual para la perfusión, o la insulina IV recibida para el paso a subcutánea.',tabla:tablaPerfusion(-1,pauta)});
+ mostrar({orden:t?orden({basal:t.basal,basalHora:'al menos 2 h antes de suspender la perfusión y luego cada 24 h',prandial:t.prandial},t.basal+t.prandial*3,$('trCome').checked):'',boxes:bx,titulo:r&&!r.hipo?'Pauta '+r.pauta+' · '+(P.PERFUSION[r.fila][1]===Infinity?'>350':P.PERFUSION[r.fila][0]+'–'+P.PERFUSION[r.fila][1])+' mg/dl':'Insulina intravenosa',lineas,tabla:tablaPerfusion(r&&!r.hipo?r.fila:-1,pauta),informe:inf.join('\n')});
+}
+
+function prepararDestinos(){
+ const o=$('cvOrigen').value,mixta=o==='mixta';
+ $('camposMixta').hidden=!mixta;$('campoCvDosis').hidden=mixta;$('campoDestino').hidden=mixta;
+ if(!mixta){const sel=$('cvDestino'),prev=sel.value;sel.innerHTML=DESTINOS[o].map(k=>'<option value="'+k+'">'+NOMBRE_DEST[k]+'</option>').join('');if(DESTINOS[o].includes(prev))sel.value=prev}
+ $('cvAyuda').textContent=mixta?'De premezcla a basal-bolo: dosis total − 20 %, mitad basal y mitad prandial repartida en las tres comidas.':o==='nph'?'De NPH a un análogo basal: 80 % de la dosis total de NPH, una vez al día.':'Las basales se cambian unidad por unidad, salvo desde glargina U300 (reducir un 20 %).';
+}
+function calcConversion(){
+ const o=$('cvOrigen').value;
+ const r=P.convertir({origen:o,destino:$('cvDestino').value,dosis:v('cvDosis'),desayuno:v('cvDes'),comida:v('cvCom'),cena:v('cvCen')});
+ if(!r)return pendiente(o==='mixta'?'Introduzca las dosis de premezcla.':'Introduzca la dosis total al día.');
+ let bx;
+ if(r.tipo==='mixta')bx=[['Basal',r.basal+' UI','una vez al día'],['Prandial',r.prandial+' UI','en desayuno, comida y cena']];
+ else if(r.tipo==='basalplus')bx=[['Basal',r.basal+' UI','sin cambios'],['Rápida',r.prandial+' UI','en la comida principal']];
+ else bx=[[r.a,r.nueva+' UI','una vez al día']];
+ let ord;
+ if(r.tipo==='mixta')ord=orden({basal:r.basal,prandial:r.prandial},r.basal+3*r.prandial,true);
+ else if(r.tipo==='basalplus')ord=orden({basal:r.basal,prandial:[0,4,0]},r.basal+4,true).replace(/0-4-0 UI s\.c\. antes de desayuno, comida y cena/,'4 UI s.c. antes de la comida principal');
+ else ord=orden({basal:r.nueva,basalNombre:r.a},r.nueva,true);
+ mostrar({orden:ord,boxes:bx,titulo:r.tipo==='mixta'?'Premezcla → basal-bolo':r.tipo==='basalplus'?'Basal → basal plus':r.de+' → '+r.a,lineas:[r.txt,'Añadir corrección y ajustar la basal cada 48 h según la glucemia en ayunas.'],informe:'Cambio de insulina: '+r.txt});
+}
+
+function calcAlta(){
+ const r=P.alta({hba1c:v('alA1c'),previo:radio('alPrevio'),basalHosp:v('alBasal'),prandialHosp:v('alPrandial'),pauta:radio('alPauta'),ic:$('alIc').checked,erc:$('alErc').checked,ecv:$('alEcv').checked,obesidad:$('alObes').checked,fragil:$('alFragil').checked});
+ if(!r)return pendiente('Introduzca la HbA1c al ingreso.');
+ if(r.necesitaDosis&&v('alBasal')===undefined)return pendiente('Introduzca la insulina basal de las últimas 24 h en planta.');
+ const bx=[];
+ if(r.basal!==null)bx.push(['Basal al alta',r.basal+' UI','una vez al día']);
+ if(r.prandial)bx.push(['Rápida al alta',r.prandial+' UI',r.plus?'antes de la comida principal':'en cada comida']);
+ if(!bx.length)bx.push(['Al alta','Previo','tratamiento previo al ingreso']);
+ const lineas=[r.txt];if(r.farmacos.length)lineas.push('Valorar: '+r.farmacos.join('; ')+'.');
+ lineas.push('Revisión en 1–2 semanas si se cambia el tratamiento. Educación en autocontrol e hipoglucemias.');
+ const i=ins();
+ const cab='Pauta al alta (HbA1c al ingreso '+f(v('alA1c'),1)+' %): '+r.txt+(r.farmacos.length?' Valorar: '+r.farmacos.join('; ')+'.':'');
+ const instr=r.basal||r.prandial?P.instruccionesAlta({basal:r.basal,prandial:r.prandial,plus:r.plus,basalNombre:i.basalNombre,rapida:i.rapida,hora:$('alHora').value,fragil:$('alFragil').checked}).join('\n'):'';
+ mostrar({boxes:bx,titulo:r.titulo,lineas,informe:cab+(instr?'\n\n'+instr:'')});
+}
+
+function calcPlanta(){
+ const cort=$('corticoides').checked;
+ const o=cort?calcCorticoides():calcInicio();
+ if(o.pend)return mostrar(o);
+ const aj=val(radio('ajR'));
+ if(aj!==undefined){
+  if(o.basal>0){const nueva=Math.max(0,o.basal+aj),txt=aj===0?'no modificar':(aj>0?'subir ':'bajar ')+Math.abs(aj)+' UI';
+   o.boxes=[...(o.boxes||[]),['Basal a las 48 h',nueva+' UI',txt+' sobre '+o.basal+' UI']];
+   o.lineas=[...(o.lineas||[]),'Titulación de la basal: '+txt+' → '+nueva+' UI/día.'];
+   o.informe=(o.informe?o.informe+'\n':'')+'Titulación a las 48 h: '+txt+'; basal '+nueva+' UI/día.';}
+  else o.lineas=[...(o.lineas||[]),'La titulación se aplica a la insulina basal; esta pauta no lleva basal.'];
+ }
+ mostrar(o);
+}
+function update(){
+ const m=radio('modulo');
+ document.querySelectorAll('[data-modulo]').forEach(b=>b.hidden=b.dataset.modulo!==m);
+ $('bloquePaciente').hidden=m!=='inicio';$('objetivo').hidden=!(m==='inicio'||m==='iv'||m==='rapida');
+ const ct=$('corticoides').checked;$('bloqueCorticoides').hidden=!ct;$('qControl').hidden=ct;$('qEsquema').hidden=ct;
+ $('campoControles').hidden=m==='alta';
+ $('resHead').textContent=TITULOS[m];
+ $('campoDosisPrevia').hidden=radio('previo')!=='insulina';
+ $('resSub').textContent='Se calcula al completar los datos';
+ ({rapida:calcRapida,inicio:calcPlanta,iv:calcIv,conversion:calcConversion,alta:calcAlta})[m]();
+}
+async function copyReport(){
+ const value=$('report').value;if(!value)return;
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{$('report').select();if(!document.execCommand('copy'))throw new Error('copy')} $('status').textContent='Texto copiado al portapapeles.'}
+ catch(e){$('report').focus();$('report').select();$('status').textContent='Seleccione el texto y cópielo manualmente.'}
+}
+$('cvOrigen').addEventListener('change',prepararDestinos);
+document.querySelectorAll('main input,main select').forEach(el=>{el.addEventListener('input',()=>{$('status').textContent='';$('statusOrden').textContent='';update()});el.addEventListener('change',update)});
+$('copy').addEventListener('click',copyReport);
+$('copyOrden').addEventListener('click',async()=>{const t=$('orden').value;if(!t)return;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t)}else{$('orden').select();if(!document.execCommand('copy'))throw new Error('copy')}$('statusOrden').textContent='Pauta copiada al portapapeles.'}catch(e){$('orden').focus();$('orden').select();$('statusOrden').textContent='Seleccione el texto y cópielo manualmente.'}});
+$('print').addEventListener('click',()=>{if($('report').value)window.print()});
+$('reset').addEventListener('click',()=>{
+ const m=radio('modulo');
+ document.querySelectorAll('main input[type=number]').forEach(x=>x.value='');
+ document.querySelectorAll('main input[type=checkbox]').forEach(x=>x.checked=false);
+ document.querySelectorAll('main input[type=radio]').forEach(x=>{if(x.name!=='modulo')x.checked=x.defaultChecked});
+ document.querySelectorAll('main select').forEach(s=>{s.selectedIndex=Math.max(0,[...s.options].findIndex(o=>o.defaultSelected))});
+ prepararDestinos();
+ $('status').textContent='Nueva evaluación iniciada.';update();
+ document.querySelector('input[name=modulo][value="'+m+'"]').checked=true;update();
+});
+prepararDestinos();update();
+</script>
+<aside class="portalNotice"><p><strong>Aviso de uso clínico.</strong> Herramienta de apoyo a la práctica clínica dirigida a profesionales sanitarios. Sus resultados son orientativos y no sustituyen el juicio clínico ni la valoración individualizada del paciente.</p></aside><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=75" defer></script></body></html>
