@@ -3,6 +3,7 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > Última actualización: 09/12/2026 (Claude).
+> Última actualización: 08/12/2026 (Claude).
 
 ## Versión publicada
 
@@ -51,6 +52,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - Pruebas del lector: `tests/analiticas.test.js` con casos inventados en `tests/analiticas/casos/` (texto + `.esperado.txt`). Las analíticas reales que aporte Javier entran ahí **solo anonimizadas por él** (sin nombre, NHC, DNI ni fechas reales); el repositorio es público.
 - Arreglos de lectura (`editor_analiticas.js?v=80`, mismo formato de salida): varias pruebas en una línea («Urea 68, creatinina 1,45, Na 131»), punto de miles según prueba e intervalo («D-dímero 2.350» = 2350), intervalos sin paréntesis, antes del valor o con «< x», banderas H/L/*, resultado anterior detrás del intervalo (se omite), puntos de relleno, cruces en orina y tablas con una celda por línea. Nuevo: filas con varias columnas de fechas, cifras ambiguas en x10³ y valores imposibles para la prueba (p. ej. sodio 13,5) **no entran en el informe** y aparecen en «Otras comprobaciones».
 - PDF.js (unos 3 MB) ya no se carga al abrir el editor: `pdf_local_reader.js` lo carga la primera vez que se abre un PDF (mismo origen, misma CSP).
+### 08/12/2026 · Claude · pautas de insulina en planta (herramienta nueva, pedida por Javier)
+- `pautas_insulina.html` (Diabetes, obesidad y nutrición) + `pautas_insulina.js` (solo cálculos, sin DOM; lo usan la página y las pruebas). Seis apartados: inicio en planta, corrección y ajuste de la basal, corticoides, insulina IV (perfusión y paso a subcutánea), cambio entre insulinas (premezcla a basal-bolo, NPH y basales entre sí, basal plus) y pauta al alta.
+- Fuente principal: consenso SEMI 2023 de hiperglucemia en el paciente no crítico e infografías SEMI de corticoides y alta; ADA 2026 (secciones 9 y 16), EMCrit IBCC y Umpierrez 2014 como apoyo.
+- Decisiones de Javier: reducción renal −25 % con FG <30 y −50 % con FG <15 (solo en dosis calculadas por peso); paso a subcutánea con basal al 50 % (SEMI) o dosis total al 80 % (opción), basal 2 h antes de parar la bomba; basal-bolo sin reducción por edad o fragilidad (SEMI); perfusión con 100 UI/100 ml, 50 UI/500 ml o 50 UI/50 ml. Fuera de esta versión: DM1, paciente crítico, cetoacidosis/hiperosmolar, embarazo, nutrición enteral/parenteral.
+- «Pauta rápida» (pestaña por defecto): peso, alimentación, FG y basal-bolo o solo basal → pauta copiable. Después, cuatro apartados (Javier): «Pauta detallada» (antes «Inicio en planta») incluye corticoides (al marcar «Toma corticoides») y el seguimiento (corrección puntual y ajuste de la basal); «Insulina IV»; «Cambio de insulina»; «Pauta al alta». Solo el peso es imprescindible (asterisco); edad, FG, glucemia y HbA1c por rangos («No consta» por defecto); contraindicaciones del iDPP4 una a una; objetivo de glucemia en planta visible arriba; titulación de la basal a las 48 h en un desplegable por rangos de ayunas; glucemias con corticoides por rangos y plegadas (sin «intraarticular»); al alta, con HbA1c >9 %: orales + basal, orales + basal plus o basal-bolo. Sin IMC. Las guías solo se citan en «Referencias», no en los textos de la calculadora (Javier).
+- Cuadro «Pauta para la hoja de tratamiento» con botón de copiar (dosis fijas, controles de glucemia capilar y escala de corrección). Al alta, el texto para la historia da instrucciones al paciente: dosis y hora de cada insulina, ajuste de la lenta cada 3 días (ADA) y de la rápida con la regla de 1800/1500, e hipoglucemia.
+- Registrada en `calculadoras.html`, `portal_index_v70.js` y `portal_registry_v70.js`; `sw.js` regenerado; pruebas en `tests/insulina.test.js`.
 ### 08/12/2026 · Claude · seguridad y rendimiento (pedido por Javier)
 - `sw.js`: los archivos con versión (`?v=`) ya guardados se sirven sin volver a descargarlos en cada visita.
 - Iconos (`icon-512`, `icon-maskable-512`, `icon-192`, `apple-touch-icon`) comprimidos: 415 KB → 211 KB, mismo aspecto.
