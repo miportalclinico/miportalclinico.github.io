@@ -1,0 +1,116 @@
+import type {Alias} from './tipos';
+import {ALIASES} from './catalogo';
+import {clean} from './texto';
+import {numericOrQualitative} from './valor';
+
+export function matchEntry(line: string): Alias|null{const norm=clean(line).replace(/^[\-•\s]+/,'');for(const a of ALIASES){if(norm.startsWith(a.alias)){const next=norm[a.alias.length]||'';if(next&&!/[^\p{L}\p{N}]/u.test(next))continue;return a;}}return null;}
+export function stripReferencePrefix(line){
+ const m=line.match(/^\s*(\(\s*[<>]?\s*[-\d.,]+\s*[-–]\s*[-\d.,]+\s*\)|\(?\s*<\s*[\d.,]+\s*\)?)\s+(.*)$/);
+ return m?{reference:m[1].replace(/^\(|\)$/g,'').trim(),rest:m[2]}:{reference:'',rest:line};
+}
+export function normalizeSESLine(line){
+ let src=line.trim();const leading=stripReferencePrefix(src),ref=leading.reference;
+ let body=leading.rest;
+ // Reports from the laboratory often prefix the value before the analyte name.
+ const m=body.match(/^(?<value>(?:[<>]=?\s*)?[-+]?\d+(?:[.,]\d+)*|Negativo|Positivo|Normal|Trazas)\s+(?<name>[A-ZÁÉÍÓÚa-záéíóú][^:]*)$/i);
+ if(m){const named=m.groups.name.trim();const match=findEntryAnywhere(named);
+  if(match&&match.pos===0){const raw=m.groups.value;return{line:named.slice(0,match.length)+': '+raw+' '+named.slice(match.length)+(ref?' ('+ref+')':''),prefixed:true};}
+ }
+ // Keep ranges attached to a conventional line if they were printed before the analyte.
+ if(ref){const match=findEntryAnywhere(body);if(match&&match.pos===0)return{line:body+' ('+ref+')',prefixed:false};}
+ return{line:src,prefixed:false};
+}
+export function findEntryAnywhere(line){const n=clean(line);for(const a of ALIASES){const idx=n.indexOf(a.alias);if(idx!==0)continue;const next=n[a.alias.length]||'';if(next&&/[\p{L}\p{N}]/u.test(next))continue;return {...a,pos:idx,length:a.alias.length};}return null;}
+export function isHeader(gn: string): string{
+ if(/^(?:hemograma)(?:\s+hemograma)?$/.test(gn))return 'hemograma';
+ if(/^(?:sistematico orina|sistematico de orina|sedimento urinario)$/.test(gn))return 'orina';
+ if(/^(?:analisis de orina|urianalisis|sedimento microscopico)(?:\s|$)/.test(gn))return 'orina';
+ if(/^coacgoualgaucliaocnion$/.test(gn))return 'coagulacion';
+ if(/^bioqbuioimquicimai cean esna snagrere$/.test(gn))return 'bioquimica';
+ if(/^(?:bioquimica en sangre|oquimica en sangre|bioquimica)(?:\s+bioquimica en sangre)?$/.test(gn))return 'bioquimica';
+ if(/^(?:metabolismo lipidico|perfil lipidico)(?:\s+metabolismo lipidico)?$/.test(gn))return 'lipidico';
+ if(/^(?:bioquimica en orina aislada|orina|sedimento urinario)(?:\s+bioquimica en orina aislada)?$/.test(gn))return 'orina';
+ if(/^(?:hormonas|hormona)(?:\s+hormonas)?$/.test(gn))return 'hormonas';
+ if(/^(?:marcadores\s+tumorales|marcadores\s+oncologicos)(?:\s+marcadores\s+tumorales)?$/.test(gn))return 'tumorales';
+ if(/^(?:proteinas especiales)(?:\s+proteinas especiales)?$/.test(gn))return 'pcr';
+ if(/^(?:hemoglobina hplc)(?:\s+hemoglobina hplc)?$/.test(gn))return 'diabetico';
+ if(/^(?:serologias?|serologia viral)(?:\s+.*)?$/.test(gn))return 'serologias';
+ if(/(?:^|\s)(?:orina aislada|bioquimica en orina)(?:$|\s)/.test(gn))return 'orina';
+ if(/^(?:microbiologia|icrobiologia|bacteriologia|estudios microbiologicos)(?:\s+.*)?$/.test(gn))return 'microbiologia';
+ if(/^(?:coagulacion|vitaminas|perfil ferrico|autoinmunidad|gasometria)(?:\s+.*)?$/.test(gn))return gn.split(' ')[0];
+ return '';
+}
+export function normalizeSource(source: unknown): string{
+ let t=String(source||'').replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16)))
+ .replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(+n))
+ .replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&')
+ .replace(/\\\*/g,'*').replace(/\*\*/g,'').replace(/\\\|/g,'|')
+ .replace(/\r/g,'').replace(/[\u00a0\u200b\u200c\u200d]/g,' ')
+ // Puntos de relleno entre el nombre y el valor («Hemoglobina......10,2»).
+ .replace(/([\p{L})\]])\s*\.{3,}\s*(?=[<>≤≥]?\s*-?\d)/gu,'$1 ');
+ // Copias del visor: determinación | vacío | valor | intervalo | técnico | muestra.
+ // Nunca importar columnas de profesionales ni otras columnas no clínicas.
+ const copiedViewer=/(?:\|[^\n]*\bTEL\s*:|\|\s*[-:]+\s*\|)/i.test(t);
+ t=t.split('\n').map(l=>{
+  if(/^\s*\|.*\|\s*$/.test(l)){
+   const cells=l.replace(/^\s*\||\|\s*$/g,'').split('|').map(x=>x.trim());
+   if(cells.every(x=>!x||/^:?-{1,}:?$/.test(x)))return '';
+   const name=cells[0]||'';
+   if(!name||/^\s*\(?[-+]?\d+(?:[.,]\d+)?\s*[-–]\s*\d+\)?\s*$/.test(name))return '';
+   if(/^TEL\s*:/i.test(name))return '';
+   if(cells.length>=3 && cells.some(x=>/^TEL\s*:/i.test(x))){
+    const value=(cells[2]||cells[1]||'').trim();const range=(cells[3]||'').trim();
+    return [name,value,/^\([^()]*\)$/.test(range)?range:''].filter(Boolean).join(' ');
+   }
+   return cells.filter(Boolean).join(' ');
+  }
+  if(copiedViewer&&/^(?:SUERO|ORINA|SANGRE (?:EDTA|ARTERIAL|VENOSA)|PLASMA CITRATO)\s*$/i.test(l.trim()))return '';
+  if(copiedViewer&&/^(?:Un valor de NT-proBNP|Por otra parte los valores ajustados|Un de NT-proBNP)/i.test(l.trim()))return '';
+  return l;
+ }).join('\n');
+ if(copiedViewer)t=t.replace(/\bNT-proBNP\s*\n\s*([<>]?\s*\d[\d.,]*\s*pg\/mL)\b/gi,'NT-proBNP $1');
+ t=t.replace(/(concentraci[oó]n de hemoglobina corpuscular)\s*\n\s*(media eritrocitaria)/gi,'$1 $2')
+ .replace(/(tiempo parcial de tromboplastina activado)\s*\n\s*(\(aPTT\))/gi,'$1 $2')
+ .replace(/(tiempo de tromboplastina parcial activada)\s*\n\s*(\(aPTT\))/gi,'$1 $2');
+ // Join split reference ranges, and vertical table rows only when the label is exact.
+ t=t.replace(/(\(\s*[<>]?\s*[-\d.,]+\s*[-–])\s*\n\s*([-\d.,]+\s*\))/g,'$1 $2');
+ // Tablas copiadas con una celda por línea: nombre / valor / unidad / intervalo.
+ // Solo se unen si el nombre es exactamente una determinación conocida.
+ const vertical=t.split('\n').map(x=>x.trim()).filter(Boolean),merged=[];
+ const VALUE_CELL=/^[* ]*[<>≤≥]?\s*-?\d[\d.,]*(?:\s+(?:[a-zµμ%°][^;]{0,40}))?\s*\*?$/i,QUAL_CELL=/^(positivo|negativo|reactivo|no reactivo|detectado|no detectado)\b/i;
+ const UNIT_CELL=/^(?:[a-zµμ%°][a-zµμ%°0-9^\/.·*\- ]{0,24}|(?:x\s*)?10\s*\^?\s*\d+\s*\/\s*[a-zµμ]+)$/i,RANGE_CELL=/^[(\[]?\s*[<>≤≥]?\s*-?[\d.,]+\s*(?:[-–—]\s*-?[\d.,]+)?\s*[)\]]?$/;
+ for(let i=0;i<vertical.length;i++){
+  let l=vertical[i];const a=matchEntry(l);
+  if(a&&clean(l).replace(/[:* ]+$/,'')===a.alias&&i+1<vertical.length&&(VALUE_CELL.test(vertical[i+1])||QUAL_CELL.test(vertical[i+1]))){
+   l+=' '+vertical[++i];
+   if(i+1<vertical.length&&/^[<>≤≥]?\s*-?\d[\d.,]*$/.test(vertical[i].replace(/^[* ]+|\*$/g,''))&&UNIT_CELL.test(vertical[i+1])&&!matchEntry(vertical[i+1]))l+=' '+vertical[++i];
+   if(i+1<vertical.length&&RANGE_CELL.test(vertical[i+1])&&/[-–—<>≤≥]/.test(vertical[i+1])){const r=vertical[++i];l+=' '+(/^[(\[]/.test(r)?r:'('+r+')');}
+  }
+  merged.push(l);
+ }
+ t=merged.join('\n');
+ return t;
+}
+
+// Solo estados expresos del laboratorio; «PENDIENTE» nunca se infiere de un valor ausente.
+export const LAB_CANCELLED = /\b(?:prueba\s+anulad[ao]|anulad[ao]\s+por\s+regla|no\s+procede|muestra\s+(?:no\s+recibida|no\s+disponible|no\s+procesada|insuficiente|coagulada|hemolizada|hemol[ií]tica|contaminada|rechazada)|(?:tubo|muestra)\s+con\s+(?:hem[oó]lisis|co[aá]gulo)|error\s+(?:de\s+)?laboratorio|determinaci[oó]n\s+no\s+realizada|prueba\s+rechazada|no\s+se\s+realiza|no\s+se\s+ha\s+realizado|incidencias?|hem[oó]lisis|muestra\s+lip[eé]mica|interferencia\s+anal[ií]tica|sin\s+muestra)\b/i;
+export const LAB_NOTES = /^(?:servicio\s+extreme[nñ]o\s+de\s+salud|informe\s+(?:parcial|de\s+laboratorio)|(?:determinaci[oó]n|descripci[oó]n)\s+(?:resultado|valor)|(?:v\.?\s*referencia|rango|unidades)\s*$|hem[aá]timetri[aá]|hematolog[ií]a|bioqu[ií]mica|marcadores(?:\s+bioqu[ií]micos)?\s+de\s+anemia|marcadores\s+tumorales|metabolismo\s+lip[ií]dico|serolog[ií]a|microbiolog[ií]a|hormonas|sistem[aá]tico\s+orina|validado\s+por|validadores?\s+cl[ií]nicos?|validadores?\s+t[eé]cnicos?|f\.?\s*firma|n[º°]\s*(?:de\s*)?petici[oó]n|p[aá]gina\s+\d+|resultado\s+rescatado\s+de\s+hist[oó]rico|el\s+resultado\s+mostrado|valores\s+recomendados|riesgo\s+aterog[eé]nico|normal\s+o\s+indicador|cociente\s+no\s+calculable|prueba\s+trepon[eé]mica|determinaci[oó]n\s+cualitativa|no\s+procede\s+la\s+repetici[oó]n|seg[uú]n\s+las\s+recomendaciones)/i;
+export const ADMIN_LINE = /^(?:fecha(?:\s+de)?|f\.?(?:\s*ingr|\s*firma)|paciente|solicitante|solicitado\s+por|procedencia|petici[oó]n|n[º°uú]mero|laboratorio|hospital|servicio\s+(?:extreme[nñ]o|de)|muestra|sexo|edad|unidad|identificador|secci[oó]n|observaciones|comentarios\s+generales|nombre|apellidos|cip|dni|nss|domicilio|poblaci[oó]n|provincia|cama|centro\s+solicitante|diagn[oó]stico|categ\.?)\b/i;
+// No dejar pasar cabeceras personales ni a los resultados ni a los listados de revisión.
+export const PERSONAL_MARKERS = /(?:\b(?:dni|cip|nss|domicilio|nombre|apellidos|paciente|identificador|nhc)\s*:|\bdatos\s+del\s+paciente\b|\bnombre\s+y\s+apellidos\b|\bhistoria\s+cl[ií]nica\b|\bn\.?\s*historia\s*:)/i;
+// Varias determinaciones en una sola línea: «Urea 68, creatinina 1,45, Na 131»
+// o «Na 131 K 5,6 Cl 98 mmol/L». Solo se separa si CADA trozo empieza por una
+// prueba conocida y tiene su propio valor; si no, la línea queda como estaba.
+export function splitAnalytes(line: string): string[]{
+ if(line.length>220||!/\d/.test(line))return [line];
+ const cuts=[0];
+ // Posibles cortes: tras una coma o punto y coma, o tras «cifra [unidad]» y un espacio.
+ // (Sin lookbehind: Safari antiguo no lo admite.)
+ const re=/([,;]\s*|\d(?:\s*[a-zµμ%°\/^0-9]{1,12})?\s+)(?=[A-Za-zÁÉÍÓÚáéíóúÑñ])/g;
+ let m;
+ while((m=re.exec(line))){const at=m.index+m[0].length;const a=matchEntry(line.slice(at));if(a)cuts.push(at);re.lastIndex=at;}
+ if(cuts.length<2)return [line];
+ const parts=cuts.map((c,i)=>line.slice(c,cuts[i+1]).replace(/[,;\s]+$/,'').trim());
+ const ok=parts.every(p=>{const a=matchEntry(p);if(!a)return false;const v=numericOrQualitative(p.slice(a.alias.length).replace(/^[\s:=–—]+/,''));return v&&!v.columns;});
+ return ok?parts:[line];
+}
