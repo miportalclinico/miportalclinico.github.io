@@ -82,15 +82,16 @@ function createEsmolol(d){
  const loadResult=element('div','selectedPreparation esmololResult'),loadCopy=copyButton('Copiar carga',()=>{const w=Number(input.value);return w>=20&&w<=250?`Esmolol: carga opcional de ${es(w*.5)} mg IV (${es(w*.05)} ml a 10 mg/ml), durante 1 minuto. Peso: ${es(w)} kg.`:''});
  load.append(loadResult,loadCopy);
  maint.append(element('h4','','Perfusión de mantenimiento'),element('p','specialUnitLabel','Dosis en µg/kg/min · Velocidad en ml/h · Concentración 10 mg/ml'));
- const table=makeTable(['Peso','50','100','150','200']);maint.append(table.wrap);
- const maintResult=element('div','selectedPreparation esmololResult'),maintCopy=copyButton('Copiar mantenimiento',()=>{const w=Number(input.value);return w>=20&&w<=250?`Esmolol: Brevibloc 2.500 mg en 250 ml (10 mg/ml), perfusión IV a ${es(selectedDose*w*.006)} ml/h (${es(selectedDose)} µg/kg/min para ${es(w)} kg).`:''});maint.append(maintResult,maintCopy);
+ const doses=[25,50,100,150,200,250,300];
+ const table=makeTable(['Peso',...doses.map(n=>String(n)+(n>200?' *':''))]);maint.append(table.wrap,element('p','small','* 250–300 µg/kg/min: únicamente para indicaciones hipertensivas seleccionadas bajo protocolo; no son dosis habituales de control de frecuencia.'));
+ const maintResult=element('div','selectedPreparation esmololResult'),maintCopy=copyButton('Copiar mantenimiento',()=>{const w=Number(input.value);return w>=20&&w<=250?`Esmolol: Brevibloc 2.500 mg en 250 ml (10 mg/ml), perfusión IV a ${es(selectedDose*w*.006)} ml/h (${es(selectedDose)} µg/kg/min para ${es(w)} kg).${selectedDose>200?' Dosis alta reservada a indicaciones hipertensivas específicas bajo protocolo.':''}`:''});maint.append(maintResult,maintCopy);
  let selectedDose=50;
  function render(){const w=Number(input.value),ok=input.value.trim()!==''&&w>=20&&w<=250;loadCopy.disabled=maintCopy.disabled=!ok;
   loadResult.textContent=ok?`Dosis: ${es(w*.5)} mg · Volumen: ${es(w*.05)} ml (10 mg/ml)`:'Introduce un peso entre 20 y 250 kg.';
   table.body.replaceChildren();maintResult.textContent=ok?`Mantenimiento: ${es(selectedDose)} µg/kg/min → ${es(selectedDose*w*.006)} ml/h`:'Introduce un peso válido.';
   if(!ok)return;
   const tr=table.body.insertRow(),th=document.createElement('th');th.scope='row';th.textContent=es(w)+' kg';tr.append(th);
-  for(const n of [50,100,150,200]){const td=tr.insertCell(),b=addTableChoice(td,es(n*w*.006),()=>{selectedDose=n;render()},`${n} µg/kg/min para ${es(w)} kg`);if(n===selectedDose)b.classList.add('chosen')}
+  for(const n of doses){const td=tr.insertCell(),b=addTableChoice(td,es(n*w*.006),()=>{selectedDose=n;render()},`${n} µg/kg/min para ${es(w)} kg`);if(n===selectedDose)b.classList.add('chosen')}
  }
  input.addEventListener('input',render);render();return host;
 }
@@ -205,11 +206,12 @@ function createSpecialInfusion(d){
  }
  host.append(area,order);
  if(conf.equivalent)host.append(element('p','small equivalentPreparation',conf.equivalent));
- host.append(element('p','small infusionCaution','Velocidades calculadas matemáticamente para la concentración seleccionada. Verificar prescripción, volumen final, bomba y condiciones del centro.'));if(d.id==='solinitrina_fuerte')host.append(element('p','warn','Usar recipiente de vidrio y equipo compatible sin PVC. No administrar el concentrado directamente.'));
+ host.append(element('p','small infusionCaution','Velocidades calculadas matemáticamente para la concentración seleccionada. Verificar prescripción, volumen final, bomba y condiciones del centro.'));if(d.id==='solinitrina_fuerte')host.append(element('p','warn','Usar recipiente de vidrio y equipo compatible sin PVC. No administrar el concentrado directamente.'));if(d.id==='nitroprusiato')host.append(element('p','warn','Alto riesgo de toxicidad por cianuro y tiocianato. Fotoproteger; no administrar en bolo. Uso en críticos con monitorización estrecha.'));
  function effect(n){return n<=2?'dopaminergic':n<=10?'beta':'alpha'}
  function orderText(p,w,dose,rate){const mg=es(p.amountMg),vol=es(p.volumeMl),r=fmt(rate);
-   if(conf.kind==='fixed'){const nitro=d.id==='solinitrina_fuerte';return `${d.name}: ${mg} mg en ${vol} ml finales de ${p.solvent||'SG 5 %'}. Perfusión IV continua a ${r} ml/h (${es(dose)} mg/h${nitro?' ≈ '+fmt(dose*1000/60)+' µg/min':''}).${nitro?' Recipiente de vidrio y equipo compatible sin PVC; titular bajo monitorización.':''}`;}
+   if(conf.kind==='fixed'){if(d.id==='clevidipino')return `Clevidipino (Cleviprex 0,5 mg/ml, emulsión sin diluir): perfusión IV a ${r} ml/h (${es(dose)} mg/h), vía exclusiva. No superar 1.000 ml/24 h.${dose>21?' Dosis alta: solo contexto perioperatorio bajo protocolo.':''}`;const nitro=d.id==='solinitrina_fuerte';return `${d.name}: ${mg} mg en ${vol} ml finales de ${p.solvent||'SG 5 %'}. Perfusión IV continua a ${r} ml/h (${es(dose)} mg/h${nitro?' ≈ '+fmt(dose*1000/60)+' µg/min':''}).${nitro?' Recipiente de vidrio y equipo compatible sin PVC; titular bajo monitorización.':''}`;}
    if(conf.kind==='fixed_micro')return `${d.name}: ${mg} mg en ${vol} ml finales de SF 0,9 %. Perfusión IV continua a ${r} ml/h (${es(dose)} µg/min).`;
+   if(d.id==='nitroprusiato')return `Nitroprusiato sódico: ${mg} mg en ${vol} ml finales de SG 5 %. Perfusión IV continua a ${r} ml/h (${es(dose)} µg/kg/min para ${es(w)} kg). Fotoproteger, usar luz exclusiva y bomba. Solo con monitorización estrecha en críticos; verificar preparación local y duración.`;
    const dil=d.id==='adrenalina'?solvent:d.id==='dobutamina'?'SG 5 %':d.id==='dopamina'||d.id==='noradrenalina'?'SG 5 %':'diluyente indicado';
    return `${d.name}: ${mg} mg en ${vol} ml finales de ${dil}. Perfusión IV continua a ${r} ml/h (${es(dose)} µg/kg/min para ${es(w)} kg).`
  }
@@ -229,7 +231,7 @@ function createSpecialInfusion(d){
    if(!fixed&&!validKg){area.append(element('p','weightWarning','Introduce peso válido entre 20 y 250 kg.'));order.setOrder('');return}
    const all=[40,50,60,70,80,90,100,110,120];const rows=fixed?conf.doses:(full?[...new Set([...all,kg])].sort((a,b)=>a-b):[kg]);
    for(const row of rows){const tr=document.createElement('tr');if(!fixed&&row===kg)tr.className='selectedWeightRow';
-     const title=document.createElement('th');title.scope='row';title.textContent=fixed?es(row)+(micro?' µg/min':' mg/h')+(d.id==='solinitrina_fuerte'?' · ≈ '+fmt(row*1000/60)+' µg/min':''):es(row)+' kg';tr.append(title);
+     const title=document.createElement('th');title.scope='row';title.textContent=fixed?es(row)+(micro?' µg/min':' mg/h')+(d.id==='solinitrina_fuerte'?' · ≈ '+fmt(row*1000/60)+' µg/min':'')+(d.id==='clevidipino'&&row>21?' *':''):es(row)+' kg';tr.append(title);
      const ds=fixed?[row]:conf.doses;
      for(const dose of ds){const rate=fixed?(micro?dose*60*p.volumeMl/(1000*p.amountMg):dose*p.volumeMl/p.amountMg):dose*row*60*p.volumeMl/(1000*p.amountMg);
        const td=document.createElement('td'),b=element('button','cellChoice',es(Number(rate.toFixed(conf.decimals??2))));b.type='button';
@@ -374,6 +376,40 @@ function sectionGroup(d,selector){return (d.special?.sections||[]).filter(s=>sel
 function infoItems(items){const host=element('div','infoItems');for(const item of items){const p=element('div','infoItem');p.append(element('b','',item.title),element('p','',item.text));host.append(p)}return host}
 function addDisclosure(parent,title,content){const h=specialDisclosure(title,content,'clinicalFold v49Fold');parent.append(h);return h}
 const V83_IDS=new Set(['noradrenalina','adrenalina','dopamina','dobutamina','levosimendan','isoprenalina','milrinona','fenilefrina','terlipresina']);
+const ANTIHTA_IDS=new Set(['labetalol','solinitrina_fuerte','clevidipino','esmolol','urapidilo','nitroprusiato','nicardipino']);
+function showAntihypertensiveTransition(){
+ current='transicion-oral';const e=$('drugDetail'),stored=$('lyticBox');if(stored&&stored.parentNode!==$('lyticHome'))$('lyticHome').append(stored);
+ $('genericAccordion').open=false;e.replaceChildren();
+ e.append(element('h2','','Emergencias hipertensivas y transición oral'));
+ e.append(element('p','warn','Sin daño agudo de órgano diana: no reducir la PA bruscamente ni utilizar IV por la cifra aislada.'));
+ const table=makeTable(['Situación clínica','Objetivo de PA y plazo','Fármacos de elección']);
+ table.wrap.classList.add('htaTableWrap');
+ table.table.classList.add('htaTable');
+ const rows=[
+  ['Emergencia sin objetivo específico','PAS: descenso ≤25 % en 1 h; <160/100 en 2–6 h si estable; reducción gradual en 24–48 h.','Según órgano afectado.'],
+  ['HTA maligna ± lesión renal aguda','PAM: ↓20–25 % en varias horas.','Labetalol o nicardipino; urapidilo como alternativa.'],
+  ['Encefalopatía hipertensiva / PRES','PAM: ↓20–25 % en 1 h.','Nicardipino o labetalol.'],
+  ['Síndrome coronario agudo hipertensivo','PAS <140 en 1 h si tolera; conservar perfusión coronaria.','Nitroglicerina; labetalol o esmolol si no IC aguda, bajo gasto ni otras contraindicaciones.'],
+  ['Edema agudo de pulmón hipertensivo','PAS <140 rápidamente si tolera.','Nitroglicerina; urapidilo como alternativa. Evitar betabloqueantes IV en IC aguda.'],
+  ['Síndrome aórtico agudo','PAS <120 y FC ≤60 lpm rápidamente, manteniendo perfusión.','Esmolol o labetalol primero; añadir nicardipino o nitroglicerina si precisa.'],
+  ['Hemorragia intracerebral','Leve/moderada, PAS 150–220: objetivo 140 (130–150) en ~1 h. Individualizar si grave o PAS >220.','Nicardipino o labetalol.'],
+  ['Ictus isquémico · reperfusión','Trombólisis: <185/110 antes, <180/105 durante 24 h. Trombectomía: ≤185/110 antes si no trombólisis; ≤180/105 durante y 24 h después.','Labetalol o nicardipino.'],
+  ['Ictus isquémico · sin reperfusión','Si <220/120, no bajar de rutina. Si ≥220/120, valorar ↓15 % en 24 h (beneficio incierto). Excepción: otra emergencia.','Labetalol o nicardipino si precisa.'],
+  ['Preeclampsia / eclampsia / HELLP','PA persistente ≥160 sistólica o ≥110 diastólica: <160/110 en 30–60 min.','Labetalol IV o nifedipino VO según protocolo obstétrico; hidralazina de segunda línea. MgSO₄ si indicado para convulsiones.']
+ ];
+ for(const [condition,target,preferred] of rows){
+  const tr=table.body.insertRow(),th=element('th','',condition);th.scope='row';tr.append(th);
+  for(const value of [target,preferred])tr.insertCell().textContent=value;
+ }
+ e.append(table.wrap,element('p','small','PA en mmHg. En hemorragia intracerebral leve/moderada evitar PAS <130 y descensos >70 mmHg. Tras trombectomía efectiva, no buscar PAS <140 durante 72 h salvo otra indicación. Clevidipino: alternativa seleccionada fuera de ficha técnica no perioperatoria; nitroprusiato: de reserva. Confirmar disponibilidad de nicardipino. Monitorización y protocolo específicos según patología.'));
+ e.append(element('h3','','Transición a vía oral'));
+ e.append(infoItems([
+  {title:'Cuándo',text:'Tras varias horas de estabilidad, con lesión aguda controlada y tolerancia oral.'},
+  {title:'Cómo',text:'Reintroducir o iniciar VO de forma progresiva; reducir IV conforme empieza el efecto oral. Vigilar hipotensión por solapamiento.'},
+  {title:'Qué elegir',text:'Según tratamiento habitual, respuesta al IV y comorbilidad: nifedipino de liberación prolongada tras vasodilatador arterial; labetalol/carvedilol según FC y estabilidad; IECA/ARA-II según función renal y K⁺. Amlodipino para mantenimiento, no para control rápido. No usar nifedipino inmediato como rescate general (excepción obstétrica).'}
+ ]));
+ const refs=element('div','sourceLinks');for(const [t,u] of [['ESC · Guía de hipertensión 2024','https://doi.org/10.1093/eurheartj/ehae178'],['AHA/ACC · Guía de hipertensión 2025','https://doi.org/10.1161/CIR.0000000000001356'],['ESC · Enfermedades aórticas 2024','https://academic.oup.com/eurheartj/article/45/36/3538/7738955'],['AHA/ASA · Ictus isquémico 2026','https://doi.org/10.1161/STR.0000000000000513'],['AHA/ASA · Hemorragia intracerebral 2022','https://doi.org/10.1161/STR.0000000000000407'],['ESO/EANS · Hemorragia intracerebral 2025','https://eso-stroke.org/wp-content/uploads/2025-ESO-ICH-guideline-ESOC.pdf'],['ESC · Cardiopatía y embarazo 2025','https://academic.oup.com/eurheartj/article/46/43/4462/8234487'],['AHA · PA elevada en cuidados agudos 2024','https://doi.org/10.1161/HYP.0000000000000238'],['EMCrit · Emergencias hipertensivas y transición oral','https://emcrit.org/ibcc/htn/'],['AEMPS · Trandate','https://cima.aemps.es/cima/dochtml/ft/55318/FT_55318.html']]){const a=element('a','',t);a.href=u;a.target='_blank';a.rel='noopener noreferrer';refs.append(a)}refs.append(element('p','sourceNote','Bibliografía de apoyo: Manual de Urgencias de Toledo, tabla 33.2; Manual clínico de Urgencias Virgen del Rocío, pp. 409–410, aportados por el usuario. Objetivos contrastados con guías específicas.'));e.append(specialDisclosure('Fuentes bibliográficas',refs));renderList();if(window.innerWidth<801)e.scrollIntoView({block:'start'});
+}
 function showV83Comparator(){
  current='comparador'; const e=$('drugDetail'),stored=$('lyticBox'); if(stored&&stored.parentNode!==$('lyticHome'))$('lyticHome').append(stored);e.replaceChildren();
  e.append(element('h2','','Comparador de vasoactivos e inotrópicos'),element('p','small','Adultos · perfiles fisiológicos orientativos, dependientes de dosis y situación hemodinámica. No equivale a un algoritmo de selección ni a una escala de potencia.'));
@@ -392,10 +428,22 @@ function showV83Comparator(){
  ['dopamina','>10–20','α₁ / β₁','↑↑','↑↑','↑↑','Variable','↑↑↑','↑','Alto','Alternativa secundaria']]],
  ['Vasoconstrictor de predominio esplácnico',[
  ['terlipresina','SHR 2 mg/24 h inicial; HDA 1–2 mg/4 h','V1a','↓','↔','↑','↔ / ↓','↑','Variable','Sí','SHR y hemorragia variceal; no sustituye vasopresina en shock séptico']]]];
- const table=makeTable(['Fármaco / dosis de referencia','Mecanismo','FC','Inotropismo','RVS','GC','PA','RVP','Riesgo arrítmico','Uso principal','Acceso']);table.table.classList.add('v83Comparison');
- for(const [group,rows] of groups){const tr=table.body.insertRow(),th=document.createElement('th');th.colSpan=11;th.scope='colgroup';th.className='v83Group';th.textContent=group;tr.append(th);
-  for(const [id,dose,...values] of rows){const d=D.find(x=>x.id===id);if(!d)continue;const r=table.body.insertRow(),td=r.insertCell(),a=element('a','',d.name+(d.reviewed?'':' *'));a.href='#'+id;td.append(a,element('p','small',dose));for(const v of values){const cell=r.insertCell();cell.textContent=v;if(v.startsWith('↑'))cell.className='v83Up';if(v.startsWith('↓'))cell.className='v83Down'}const cell=r.insertCell(),access=element('div','v81Access '+(d.access?.level||'amber'));access.append(element('span','v81AccessDot'),element('span','',d.access?.text||'Acceso venoso no establecido'));cell.append(access)}}
- e.append(table.wrap,element('p','small','Dosis en µg/kg/min salvo unidades expresamente indicadas. FC: frecuencia cardíaca; RVS/RVP: resistencias vasculares sistémicas/pulmonares; GC: gasto cardíaco; PA: presión arterial. ↑ / ↓ tendencias; ↔ escasa modificación. Riesgo arrítmico cualitativo, no comparaciones de incidencia. * Ficha o preparación pendiente de confirmación local. Acceso según formulación, concentración y duración.'));
+ const controls=element('div','v83CompareControls'),toggle=element('button','viewButton','Ampliar tabla'),area=element('div','v83CompareArea'),legend=element('p','small v83CompareLegend');let full=false;
+ toggle.type='button';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','v83CompareArea');area.id='v83CompareArea';controls.append(toggle);e.append(controls,area,legend);
+ function paint(){
+  const headings=full?['Fármaco / dosis de referencia','Mecanismo','FC','Inotropismo','RVS','GC','PA','RVP','Riesgo arrítmico','Uso principal','Acceso']:['Fármaco / dosis','FC','Inot.','RVS','GC','PA','RVP','Uso principal'];
+  const table=makeTable(headings);table.table.classList.add('v83Comparison');if(!full){table.table.classList.add('v83Compact');table.table.tHead.rows[0].cells[2].title='Inotropismo'}
+  for(const [group,rows] of groups){const tr=table.body.insertRow(),th=document.createElement('th');th.colSpan=headings.length;th.scope='colgroup';th.className='v83Group';th.textContent=group;tr.append(th);
+   for(const [id,dose,...values] of rows){const d=D.find(x=>x.id===id);if(!d)continue;const r=table.body.insertRow(),td=r.insertCell(),a=element('a','',d.name+(d.reviewed?'':' *'));a.href='#'+id;td.append(a,element('p','small',dose));
+    const visible=full?values:[...values.slice(1,7),values[8]];
+    for(const v of visible){const cell=r.insertCell();cell.textContent=!full?v.replace('Variable','Var.'):v;if(cell.textContent!==v)cell.title=v;if(v.startsWith('↑'))cell.className='v83Up';if(v.startsWith('↓'))cell.className='v83Down'}
+    if(full){const cell=r.insertCell(),access=element('div','v81Access '+(d.access?.level||'amber'));access.append(element('span','v81AccessDot'),element('span','',d.access?.text||'Acceso venoso no establecido'));cell.append(access)}
+   }
+  }
+  area.replaceChildren(table.wrap);toggle.textContent=full?'Vista compacta':'Ampliar tabla';toggle.setAttribute('aria-expanded',String(full));
+  legend.textContent='Dosis en µg/kg/min salvo unidades indicadas. FC: frecuencia cardíaca; Inot.: inotropismo; RVS/RVP: resistencias vasculares sistémicas/pulmonares; GC: gasto cardíaco; PA: presión arterial. ↑ / ↓ tendencias; ↔ escasa modificación; Var.: variable. * Ficha o preparación pendiente de confirmación local.'+(full?' Riesgo arrítmico cualitativo, no comparaciones de incidencia. Acceso según formulación, concentración y duración.':'');
+ }
+ toggle.onclick=()=>{full=!full;paint()};paint();
  const refs=element('div','sourceLinks');for(const [t,u] of [['EMCrit · Shock y vasoactivos','https://emcrit.org/ibcc/shock/'],['ESC · Insuficiencia cardíaca','https://doi.org/10.1093/eurheartj/ehab368']]){const a=element('a','',t);a.href=u;a.target='_blank';a.rel='noopener noreferrer';refs.append(a)}e.append(specialDisclosure('Fuentes bibliográficas',refs));renderList();if(window.innerWidth<801)e.scrollIntoView({block:'start'});
 }
 function createV83Infusion(d){
@@ -437,7 +485,7 @@ function createV83Infusion(d){
 function show(id,scroll){const d=D.find(x=>x.id===id);if(!d)return;if(current!==id)$('genericAccordion').open=false;current=id;if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);const e=$('drugDetail');const stored=$('lyticBox');if(stored&&stored.parentNode!==$('lyticHome'))$('lyticHome').append(stored);e.replaceChildren();
 const status=element('span','status'+(d.reviewed?' ready':''),d.reviewed?'Ficha clínica':'Pendiente de validación');const hd=element('div','drugHead'),hwrap=element('div','');hwrap.append(status,element('h2','',d.name),element('div','subdrug',d.brand+' · '+d.routes));
 if(d.access){const access=element('div','v81Access '+d.access.level);access.append(element('span','v81AccessDot'),element('span','',d.access.text));hwrap.append(access)}
-if(d.briefMechanism||(['adrenalina','dopamina','dobutamina','levosimendan','isoprenalina'].includes(d.id)&&d.mechanism))hwrap.append(element('div','mechanismBrief',d.briefMechanism||d.mechanism));const star=makeStar(id);star.id='detailStar';hd.append(hwrap,star);e.append(hd);if(V83_IDS.has(id)){const a=element('a','v83CompareLink','↔ Comparador de vasoactivos e inotrópicos');a.href='#comparador';e.append(a)}
+if(d.briefMechanism||(['adrenalina','dopamina','dobutamina','levosimendan','isoprenalina'].includes(d.id)&&d.mechanism))hwrap.append(element('div','mechanismBrief',d.briefMechanism||d.mechanism));const star=makeStar(id);star.id='detailStar';hd.append(hwrap,star);e.append(hd);if(V83_IDS.has(id)){const a=element('a','v83CompareLink','↔ Comparador de vasoactivos e inotrópicos');a.href='#comparador';e.append(a)}if(ANTIHTA_IDS.has(id)){const a=element('a','v83CompareLink','↔ Emergencias hipertensivas y transición oral');a.href='#transicion-oral';e.append(a)}
 const present=element('div','v38PresentationHeader v81Presentation');for(const [title,value] of [['Presentación',d.presentation],['Diluyentes',d.diluent],['Administración',d.administration]])if(value){const cell=element('div','v81PresentCell');cell.append(element('b','',title),element('p','',value));present.append(cell)}if(present.children.length)e.append(present);
 if(d.notes){e.append(specialDisclosure(d.noteTitle||'Nota importante',d.notes,'v81Note v83Note'))}
 const doseCard=element('section','dosePanel'+(d.reviewed?'':' pending')+(['aas','clopidogrel','prasugrel','ticagrelor','triflusal'].includes(d.id)?' antiagDose':''));doseCard.append(element('h3','','Dosis de referencia'));
@@ -490,5 +538,5 @@ const conc=amount/vol,ml=rate/conc;if(!Number.isFinite(ml)||ml<=0||ml>1e6){out.c
 function calcLytic(){const kg=val('lyticWeight'),type=$('lyticType').value,out=$('lyticResult');out.replaceChildren();if(!(kg>=20&&kg<=250)){out.textContent='Introduce peso entre 20 y 250 kg.';return}let text='';if(type==='alteplase_stroke'){const tot=Math.min(90,kg*.9),bolus=tot*.1;text=`Alteplasa ICTUS · total ${fmt(tot)} mg; bolo 10% ${fmt(bolus)} mg en 1 min; inmediatamente después perfusión 60 min ${fmt(tot-bolus)} mg (máx. 90 mg). A 1 mg/mL: bolo ${fmt(bolus)} mL, perfusión ${fmt(tot-bolus)} mL/h. Si viales de 50 mg, disponer de ${Math.ceil(tot/50)}; administrar solo dosis calculada.`}else if(type==='alteplase_mi'){const a=kg>=65?50:0.75*kg,b=kg>=65?35:0.5*kg;text=`Alteplasa IAM (90 min): total ${fmt(15+a+b)} mg; bolo 15 mg; ${fmt(a)} mg en 30 min; ${fmt(b)} mg en 60 min. Si reconstituida a 1 mg/mL, respectivamente 15, ${fmt(a)} y ${fmt(b)} mL.`;}else if(type==='alteplase_pe'){const total=kg>=65?100:1.5*kg;text=`Alteplasa TEP de alto riesgo: ${fmt(total)} mg total; bolo 10 mg en 1–2 min y ${fmt(total-10)} mg en 2 h. A 1 mg/mL: 10 mL y ${fmt(total-10)} mL, perfusión ${fmt((total-10)/2)} mL/h.`;}else{let i=kg<60?0:kg<70?1:kg<80?2:kg<90?3:4;const stroke=type==='tenecteplase_stroke',mg=(stroke?[15,17.5,20,22.5,25]:[30,35,40,45,50])[i];text=`Tenecteplasa ${stroke?'ICTUS (vial 25 mg)':'IAM (presentación IAM)'} · ${fmt(mg)} mg = ${fmt(mg*200)} unidades; bolo IV único. Banda ${['<60','60–<70','70–<80','80–<90','≥90'][i]} kg.`;if(stroke&&kg<=50)text+=' Precaución: datos limitados con peso ≤50 kg.'}out.append(element('strong','',text),element('div','small','No verifica elegibilidad, tiempo, anticoagulación ni contraindicaciones.'));const b=element('button','action','Revisar y copiar cálculo');b.type='button';b.onclick=async()=>{if(!confirm('¿Has revisado peso, indicación, contraindicaciones, presentación y dosis?'))return;try{await navigator.clipboard.writeText('Peso: '+fmt(kg)+' kg. '+text);b.textContent='Copiado';}catch{b.textContent='Seleccionar y copiar manualmente';}};out.append(b);}
 for(const id of ['patientWeight','doseKind','orderedDose','drugAmount','drugAmountUnit','finalVolume'])$(id).addEventListener('input',calculate);for(const id of ['lyticWeight','lyticType'])$(id).addEventListener('input',calcLytic);for(const id of ['drugSearch','drugGroup','drugStatus'])$(id).addEventListener(id==='drugSearch'?'input':'change',renderList);
 $('resetCalc').onclick=()=>{for(const id of ['patientWeight','orderedDose','drugAmount','finalVolume'])$(id).value='';$('doseKind').value='mcgkgmin';$('drugAmountUnit').value='mg';calculate()};$('copyCalc').onclick=async()=>{if(!lastCopy)return;try{await navigator.clipboard.writeText(asciiFractions(lastCopy));$('copyCalc').textContent='Copiado'}catch(e){const t=document.createElement('textarea');t.value=asciiFractions(lastCopy);document.body.append(t);t.select();document.execCommand('copy');t.remove();$('copyCalc').textContent='Copiado'}};
-$('onlyFaves').onclick=()=>{onlyFavorites=!onlyFavorites;$('onlyFaves').setAttribute('aria-pressed',String(onlyFavorites));$('onlyFaves').textContent=(onlyFavorites?'★':'☆')+' Solo favoritos';renderList()};window.addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(id==='comparador')showV83Comparator();else if(id&&id!==current)show(id,false);else if(!id){current='';emptyDetail();renderList()}});const firstId=decodeURIComponent(location.hash.slice(1));if(firstId==='comparador')showV83Comparator();else if(firstId==='bicarbonato')show('bicarbonato_1m',false);else if(firstId&&D.some(d=>d.id===firstId))show(firstId,false);else{emptyDetail();renderList()}calculate();
+$('onlyFaves').onclick=()=>{onlyFavorites=!onlyFavorites;$('onlyFaves').setAttribute('aria-pressed',String(onlyFavorites));$('onlyFaves').textContent=(onlyFavorites?'★':'☆')+' Solo favoritos';renderList()};window.addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(id==='comparador')showV83Comparator();else if(id==='transicion-oral')showAntihypertensiveTransition();else if(id&&id!==current)show(id,false);else if(!id){current='';emptyDetail();renderList()}});const firstId=decodeURIComponent(location.hash.slice(1));if(firstId==='comparador')showV83Comparator();else if(firstId==='transicion-oral')showAntihypertensiveTransition();else if(firstId==='bicarbonato')show('bicarbonato_1m',false);else if(firstId&&D.some(d=>d.id===firstId))show(firstId,false);else{emptyDetail();renderList()}calculate();
 })();
