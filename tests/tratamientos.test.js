@@ -144,3 +144,23 @@ test('Datos del paciente pegados: se quitan esas líneas y se sigue', () => {
   assert.equal(p.items.length, 1);
   assert.ok(!JSON.stringify(p.items).includes('PRUEBA'));
 });
+
+test('Carga anticolinérgica: clasificación alta/baja y total ACB', () => {
+  const T = require('./tratamientos/lector.js').cargar.contexto();
+  const evaluar = (t) => T.TreatmentAnticholinergic.evaluar(T.TreatmentAnalyzer.parse(t).items);
+  let r = evaluar('Oxibutinina 5 mg 1-0-1\nOmeprazol 20 mg 1-0-0\nLorazepam 1 mg 0-0-1');
+  assert.equal(r.total, 4);
+  assert.equal(r.carga, 'alta');
+  assert.equal(r.hallazgos[0].nivel, 'alta');
+  assert.match(r.hallazgos[0].alternativa, /mirabegrón/);
+  r = evaluar('Atorvastatina 40 mg 0-0-1\nEnalapril 10 mg 1-0-0');
+  assert.equal(r.total, 0);
+  assert.equal(r.carga, 'nula');
+  // Colchimax lleva dicicloverina: alta aunque el principio reconocido sea colchicina.
+  r = evaluar('COLCHIMAX 0,5 MG/5 MG COMPRIMIDOS: 1 cada 24 horas');
+  assert.equal(r.hallazgos[0].nivel, 'alta');
+  // Puntos 2 de la ACB (carbamazepina) y discrepancias marcadas.
+  r = evaluar('Carbamazepina 200 mg cada 12 horas\nQuetiapina 25 mg 0-0-1');
+  assert.equal(r.total, 3);
+  assert.ok(r.hallazgos.every((h) => h.discrepancia));
+});

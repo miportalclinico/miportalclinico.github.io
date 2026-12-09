@@ -46,6 +46,10 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 09/12/2026 · Claude · carga anticolinérgica en la revisión de tratamientos (pedido por Javier)
+- `src/tratamientos/anticolinergicos.ts` (en el mismo `analizador_tratamientos_captador.js`, `window.TreatmentAnticholinergic.evaluar(items)`): clasificación alta/baja, comentarios y alternativas de la tabla del Bol Ter Andal 2021;36(2); total con la escala ACB (alta 3, baja 1; 2 en carbamazepina, oxcarbazepina, amantadina, ciproheptadina, loxapina, levomepromazina, meperidina y pimozida). ACB ≥3 = carga alta; aviso si hay ≥2 de actividad alta. Se reconoce también por marca (Colchimax = colchicina + dicicloverina → alta).
+- Interfaz: bloque «◐ Carga anticolinérgica» en el paso 4; fuentes solo en «Referencias». Se quita del aviso inicial «aún no se calcula la carga anticolinérgica».
+
 ### 09/12/2026 · Claude · captador de tratamientos: no mezcla dosis, lee texto libre y marca dudas (pedido por Javier)
 - **Cambio de zona:** la revisión de tratamientos y las interacciones pasan a Claude por encargo de Javier. Ninguna rama de ChatGPT las tocaba.
 - Nuevo captador en TypeScript (`src/tratamientos/`) → `analizador_tratamientos_captador.js` (generado con `node tests/construir.js` desde `tests/`; no se edita a mano). `analizador_tratamientos_core.js` lo usa si está cargado; la forma de `window.TreatmentAnalyzer` no cambia.
