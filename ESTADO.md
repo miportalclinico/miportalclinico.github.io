@@ -51,6 +51,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - Pruebas del lector: `tests/analiticas.test.js` con casos inventados en `tests/analiticas/casos/` (texto + `.esperado.txt`). Las analíticas reales que aporte Javier entran ahí **solo anonimizadas por él** (sin nombre, NHC, DNI ni fechas reales); el repositorio es público.
 - Arreglos de lectura (`editor_analiticas.js?v=80`, mismo formato de salida): varias pruebas en una línea («Urea 68, creatinina 1,45, Na 131»), punto de miles según prueba e intervalo («D-dímero 2.350» = 2350), intervalos sin paréntesis, antes del valor o con «< x», banderas H/L/*, resultado anterior detrás del intervalo (se omite), puntos de relleno, cruces en orina y tablas con una celda por línea. Nuevo: filas con varias columnas de fechas, cifras ambiguas en x10³ y valores imposibles para la prueba (p. ej. sodio 13,5) **no entran en el informe** y aparecen en «Otras comprobaciones».
 - PDF.js (unos 3 MB) ya no se carga al abrir el editor: `pdf_local_reader.js` lo carga la primera vez que se abre un PDF (mismo origen, misma CSP).
+### 08/12/2026 · Claude · seguridad y rendimiento (pedido por Javier)
+- `sw.js`: los archivos con versión (`?v=`) ya guardados se sirven sin volver a descargarlos en cada visita.
+- Iconos (`icon-512`, `icon-maskable-512`, `icon-192`, `apple-touch-icon`) comprimidos: 415 KB → 211 KB, mismo aspecto.
+- `anti_marco.js` en `acceso.html` y `servicio.html`: si otra web las mete en un marco, se ocultan (clickjacking).
+- Supabase (aplicado, copia en `supabase/mejoras_2026-12-08.sql`): sin permiso de ejecución por API en 3 funciones internas; 11 reglas RLS con `(select auth.uid())`; 8 índices nuevos.
+- Pendiente para ChatGPT (propuesto, no hecho): CSP en 5 páginas; `editor_analiticas` carga PDF.js (3 MB) al abrir; `analizador_tratamientos` carga 405 KB de interacciones al abrir.
 
 ### 08/12/2026 · ChatGPT · Terapia inhalada (rama desarrollo/chatgpt-terapia-inhalada)
 - Integración de la versión v0.20 acordada con Javier (189 presentaciones; catálogo, fichas, filtros, favoritos de inhaladores, instrucciones y evaluación inicial de EPOC). No se modifica la lógica clínica ni el catálogo aprobado.
