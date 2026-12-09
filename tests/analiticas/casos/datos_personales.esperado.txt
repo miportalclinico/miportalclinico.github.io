@@ -1,5 +1,8 @@
 # Informe
-(bloqueado: datos identificativos)
+- Hemograma: Hb 10,2 g/dL.
 
 # Valores leídos
 hb = 10,2 g/dL
+
+# No reconocidas
+[Datos del paciente]  {Se han ignorado 2 líneas con datos del paciente: no se usan ni aparecen en el informe}
