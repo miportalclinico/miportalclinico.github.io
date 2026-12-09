@@ -1,0 +1,10 @@
+# Informe
+- Bioquímica: osmolalidad 306 mOsm/kg, osmolalidad calculada 270,7 mOsm/kg.
+- Orina: proteínas 25 mg/dL, bilirrubina: Negativo, osmolalidad 450 mOsm/kg.
+
+# Valores leídos
+osmol = 306 mOsm/kg [280-301] (alto)
+osmol_calc = 270,7 mOsm/kg [275-301] (bajo)
+osmol_orina = 450 mOsm/kg
+proteinas = 25 mg/dL (alto)
+bili_orina = Negativo

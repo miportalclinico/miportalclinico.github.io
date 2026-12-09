@@ -179,7 +179,7 @@ export function parse(source: string): Parsed{
    continue;
   }
   let normalized=normalizeSESLine(line);
-  const mapped=matchEntry(normalized.line);
+  let mapped=matchEntry(normalized.line);
   if(mapped){
    const tail=normalized.line.slice(mapped.alias.length).replace(/^[\s:=–—]+/,'').replace(/^(?:orina|urinari[oa])\s+/i,'');
    let val=explicitPending(tail)?{num:NaN,raw:'PENDIENTE',unit:'',range:null,abnormal:null,qualitative:true}:numericOrQualitative(tail);
@@ -204,10 +204,10 @@ export function parse(source: string): Parsed{
    if(sectionHint==='orina'||/\b(?:en orina|orina|urinari[ao]s?)\b/i.test(line)){
      if(key==='uacr'){section='orina_bioq';}
      else if(['sodio_creat_orina','potasio_creat_orina','bun_creat_orina'].includes(key)){section='orina_bioq';}
-     else if(['creatinina','urea','albumina','sodio','potasio','cloro','glucosa'].includes(key)){
+     else if(['creatinina','urea','albumina','sodio','potasio','cloro','glucosa','osmol'].includes(key)){
        section='orina_bioq';key=key+'_orina';
      }else if(['ph','hematíes','leucocitos','glucosa','proteinas','bili_total','nitrito_orina','cetonas_orina','urobilinogeno_orina'].includes(key)||['leuc_orina','hem_orina','proteinuria','densidad'].includes(key)){
-       section='orina_sistema';if(key==='ph')key='ph_orina';if(key==='hematíes')key='hematíes_orina';if(key==='leucocitos')key='leucocitos_orina';if(key==='bili_total')key='bili_orina';
+       section='orina_sistema';if(key==='ph')key='ph_orina';if(key==='hematíes')key='hematíes_orina';if(key==='leucocitos')key='leucocitos_orina';if(key==='bili_total'){key='bili_orina';mapped={...mapped,name:'Bilirrubina en orina',short:'bilirrubina'};};
      }
    }
    // El catálogo local puede asignar IDs genéricos a analitos urinarios.

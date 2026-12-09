@@ -10,7 +10,7 @@ const esbuild = require('esbuild');
 const RAIZ = path.resolve(__dirname, '..');
 const OBJETIVOS = [
   {entrada: 'src/analiticas/index.ts', salida: 'editor_analiticas.js',
-   cabecera: '/* Editor de analíticas · v57 · GENERADO desde src/analiticas/ con node tests/construir.js: no editar a mano. */'},
+   cabecera: '/* Editor de analíticas · v58 · GENERADO desde src/analiticas/ con node tests/construir.js: no editar a mano. */'},
 ];
 
 function generar(o) {

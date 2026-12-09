@@ -47,6 +47,10 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 09/12/2026 · Claude · lector de analíticas probado con analíticas reales anonimizadas
+- 5 analíticas reales del laboratorio (anonimizadas por Javier) como casos `tests/analiticas/casos/real_*`: solo el texto que extrae la web, sin cabeceras ni nombres. Los PDF no se suben.
+- Arreglos (`editor_analiticas.js?v=82`, desde `src/analiticas/`): osmolalidad sérica y calculada ya salen en bioquímica (antes se perdían sin aviso); «Osmolalidad» en orina va a orina; bilirrubina del sistemático sale como «bilirrubina», no «bilirrubina total»; proteínas con asterisco y referencia NEG se marcan alteradas; aviso del laboratorio sobre la muestra de gasometría como frase aparte; orden: TP ratio tras TP, hierro primero en perfil férrico, glucosa de orina en su sitio.
+
 ### 09/12/2026 · Claude · el lector de analíticas pasa a TypeScript
 - Código fuente en `src/analiticas/*.ts`, separado por pasos: `texto` (números y limpieza), `catalogo` (pruebas y nombres alternativos), `filas` (limpieza del texto pegado y separación de filas), `valor` (valor, unidad, intervalo, banderas, miles, inverosímiles), `micro` (cultivos y serologías), `lector` (`parse`), `informe` (`format`), tipos de datos en `tipos.ts`.
 - `editor_analiticas.js` **se genera** con `node tests/construir.js` (esbuild): no editarlo a mano. Las pruebas fallan si no coincide con `src/` o si hay errores de tipos (`tests/typescript.test.js`, TypeScript 7 en `tests/package.json`).

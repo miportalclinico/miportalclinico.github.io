@@ -310,9 +310,9 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
   }
   if(opts.profile!=='evolutivo'&&extras.bySection&&Array.isArray(extras.bySection[sec]))parts.push(...extras.bySection[sec]);
   if(!parts.length)continue;
-  if(sec==='gasometria'&&parsed.gas?.comment&&parts.length)parts.push(parsed.gas.comment);
   const title=sec==='gasometria'?'Gasometría'+(opts.gasType?' '+opts.gasType:''):opts.profile==='evolutivo'&&sec==='cardiacos'?'NT-proBNP':TITLES[sec];
   sections[sec]=['serologias','autoinmunidad','cultivos','microbiologia'].includes(sec)?'- '+(sec==='cultivos'?'Microbiología':title)+':\n    '+parts.map(v=>'• '+v).join('\n    '):
+   sec==='gasometria'&&parsed.gas?.comment?'- '+title+': '+parts.join(', ')+'. '+parsed.gas.comment:
    sec==='tumorales'?'- '+parts.join(', ')+'.':
    '- '+title+': '+((sec==='pcr'||sec==='vsg'||sec==='pct')?parts.join(', ').replace(/^(?:PCR|VSG|Procalcitonina)[: ]+/, ''):parts.join(sec==='cultivos'?'; ':', '))+( ['proteinograma','frotis'].includes(sec)&&/[.!?]$/.test(parts[parts.length-1])?'':'.');
  }

@@ -35,6 +35,8 @@ export function extractValue(line: string): Value|null{const m=line.match(/(?:^|
   if(limit.op==='<')abnormal=comparator==='<'&&n<=limit.value?'normal':n>limit.value||n===limit.value&&comparator==='>'?'high':comparator==='>'?null:'normal';
   else abnormal=comparator==='>'&&n>=limit.value?'normal':n<limit.value||n===limit.value&&comparator==='<'?'low':comparator==='<'?null:'normal';
  }
+ // Referencia «NEG» con asterisco del laboratorio y cifra positiva: alterado.
+ if(!abnormal&&(/\*\s*$/.test(prefix)||flag&&flag.startsWith('*'))&&/(?:^|\s)NEG(?:ATIVO)?\b/i.test(after)&&n>0)abnormal='high';
  const critical=/\b(?:critico|valor de alarma|panic value)\b|!!/.test(clean(line));
  const out: Value={num:n,raw:m[1].trim(),unit,range:ref?{low:ref.low,high:ref.high}:limit&&limit.op==='<'?{low:0,high:limit.value}:null,abnormal,critical};
  if(limit)out.limit=limit.op+' '+displayNum(limit.value,4);
