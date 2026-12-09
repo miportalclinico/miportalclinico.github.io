@@ -1,0 +1,6 @@
+# Informe
+- Bioquímica: glucosa 132 mg/dL, urea 68 mg/dL.
+
+# Valores leídos
+glucosa = 132 mg/dL [70-110] (alto)
+urea = 68 mg/dL [15-45] (alto)

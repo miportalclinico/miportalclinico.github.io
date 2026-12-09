@@ -1,0 +1,3 @@
+Plaquetas 1.234 x10^3/uL
+Leucocitos 8,5 x10^9/L
+Plaquetas 245.000 /mm3

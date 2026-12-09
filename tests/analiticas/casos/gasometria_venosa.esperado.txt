@@ -1,0 +1,8 @@
+# Informe
+- Gasometría: pH 7,31, pCO₂ 52 mmHg, HCO₃ 25,1 mmol/L, lactato 2,8 mmol/L.
+
+# Valores leídos
+ph = 7,31
+pco2 = 52 mmHg
+hco3 = 25,1 mmol/L
+lactato = 2,8 mmol/L

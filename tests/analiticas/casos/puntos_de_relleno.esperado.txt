@@ -1,0 +1,5 @@
+# Informe
+- Hemograma: Hb 10,2 g/dL.
+
+# Valores leídos
+hb = 10,2 g/dL [12-16] (bajo)

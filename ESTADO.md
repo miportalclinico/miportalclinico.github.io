@@ -2,6 +2,7 @@
 
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
+> Última actualización: 09/12/2026 (Claude).
 > Última actualización: 08/12/2026 (Claude).
 
 ## Versión publicada
@@ -16,12 +17,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 **ChatGPT** (farmacología y analizadores):
 - `vademecum*`, `equivalencias*`, `eucast*`, `terapia_inhalada.html`
 - `analizador_tratamientos*`
-- `editor_analiticas*`, `editor_ui.js`, `evolucionador*`, `pdf_local_reader.js`, `laboratorio_catalogo*`, `bicarbonato_core.js`
+- `editor_ui.js`, `evolucionador*`, `bicarbonato_core.js`, `editor_ia_local*`, `motor_clinico_experimental.js`, `interpretacion_clinica*`
 - Interacciones: `interacciones_motor_*`, `portal_interacciones_data.js`, `datos_interacciones_v05/`
 - Paso a TypeScript de los analizadores (en curso).
 
 **Claude** (estructura y herramientas nuevas):
 - Calculadoras y escalas (`*.html` de calculadoras), estilos comunes, pruebas automáticas, PWA (`sw.js`, iconos, manifest), limpieza, herramientas nuevas.
+- **Lector de texto de analíticas** (desde el 09/12/2026, por encargo de Javier): `editor_analiticas.js`, `editor_analiticas.html`, `laboratorio_catalogo*`, `pdf_local_reader.js` y su paso a TypeScript. Las pantallas que lo usan (`editor_ui.js`, evolucionador, motor clínico) siguen con ChatGPT.
 
 **Compartidos** (cambios pequeños, de uno en uno, anotados abajo):
 - `index.html`, `portal_index_v70.js`, `portal_registry_v70.js`, `portal_preferences_v70.js`, `portal_v70.css`, `sw.js`, `novedades.html`, `README.md`, este archivo.
@@ -33,7 +35,8 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 | Quién | Qué | Archivos |
 |---|---|---|
 | ChatGPT | Farmacología clínica (vademécum) | `vademecum*` |
-| ChatGPT | Analizadores de tratamientos y analíticas a TypeScript | zona analizadores |
+| ChatGPT | Analizador de tratamientos a TypeScript | `analizador_tratamientos*` |
+| Claude | Lector de texto de analíticas: pruebas, arreglos y paso a TypeScript | `editor_analiticas.js`, `pdf_local_reader.js` |
 
 ## Normas de trabajo
 
@@ -44,6 +47,11 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 09/12/2026 · Claude · el lector de analíticas pasa a la zona de Claude (pedido por Javier)
+- **Para ChatGPT:** no cambiar `editor_analiticas.js`, `editor_analiticas.html`, `laboratorio_catalogo*` ni `pdf_local_reader.js`; lo que haga falta en el lector, anotarlo aquí. Lo que devuelve `LabEditor.parse()` y `format()` no cambia de forma: `editor_ui.js`, el evolucionador y el motor clínico siguen funcionando igual. La rama `desarrollo/chatgpt-analiticas` solo toca `editor_ui.js` y la página; si se fusiona, conservar `pdf_local_reader.js?v=86` y no volver a poner `pdf.compat.js` en el HTML.
+- Pruebas del lector: `tests/analiticas.test.js` con casos inventados en `tests/analiticas/casos/` (texto + `.esperado.txt`). Las analíticas reales que aporte Javier entran ahí **solo anonimizadas por él** (sin nombre, NHC, DNI ni fechas reales); el repositorio es público.
+- Arreglos de lectura (`editor_analiticas.js?v=80`, mismo formato de salida): varias pruebas en una línea («Urea 68, creatinina 1,45, Na 131»), punto de miles según prueba e intervalo («D-dímero 2.350» = 2350), intervalos sin paréntesis, antes del valor o con «< x», banderas H/L/*, resultado anterior detrás del intervalo (se omite), puntos de relleno, cruces en orina y tablas con una celda por línea. Nuevo: filas con varias columnas de fechas, cifras ambiguas en x10³ y valores imposibles para la prueba (p. ej. sodio 13,5) **no entran en el informe** y aparecen en «Otras comprobaciones».
+- PDF.js (unos 3 MB) ya no se carga al abrir el editor: `pdf_local_reader.js` lo carga la primera vez que se abre un PDF (mismo origen, misma CSP).
 ### 09/12/2026 · Claude · sección Formación y hoja de pase de planta (pedido por Javier)
 - `formacion.html`: nueva sección para estudiantes y residentes rotantes, con acceso en la portada dentro de «Otros accesos» (debajo de Herramientas de IA). Cinco apartados: Anamnesis e historia clínica, Exploración física, Pruebas complementarias, Tratamientos y Autoevaluación (los cuatro últimos, «Próximamente»). Color de sección frambuesa (`#8E3551`, cabecera `#7D2E47`→`#9B3D5A`).
 - `formacion_anamnesis.html` y `formacion_hoja_pase.html` + `formacion_hoja_pase.js`: hoja A4 apaisada para el pase (tabla de 6 u 8 pacientes o fichas de 2 por hoja, 1–4 hojas). Se imprime en blanco o rellenada en pantalla; lo escrito no se guarda ni se envía.

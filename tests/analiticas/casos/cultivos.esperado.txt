@@ -1,0 +1,8 @@
+# Informe
+- Microbiología:
+    • Hemocultivos: negativos
+    • Urocultivo: Escherichia coli
+
+# Valores leídos
+cultivo Hemocultivos = negativo
+cultivo Urocultivo = positivo Escherichia coli

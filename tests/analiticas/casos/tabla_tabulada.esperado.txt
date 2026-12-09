@@ -1,0 +1,9 @@
+# Informe
+- Hemograma: Hb 10,2 g/dL, Plaquetas 145.000/mm3.
+- Bioquímica: glucosa 132 mg/dL, K 5,6 mmol/L.
+
+# Valores leídos
+hb = 10,2 g/dL [12-16] (bajo)
+plaquetas = 145 10^3/µL [150-400] (bajo)
+glucosa = 132 mg/dL [70-110] (alto)
+potasio = 5,6 mmol/L [3.5-5.1] (alto)

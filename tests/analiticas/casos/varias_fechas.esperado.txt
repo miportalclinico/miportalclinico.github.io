@@ -1,0 +1,8 @@
+# Informe
+(vacío)
+
+# Valores leídos
+
+# No reconocidas
+Creatinina	1,2	1,6	2,1  {Varios resultados en la misma fila (¿columnas de varias fechas?): copia solo la columna que quieras}
+Potasio	4,5	5,2	5,9  {Varios resultados en la misma fila (¿columnas de varias fechas?): copia solo la columna que quieras}

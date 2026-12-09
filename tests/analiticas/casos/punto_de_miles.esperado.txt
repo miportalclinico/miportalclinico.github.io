@@ -1,0 +1,9 @@
+# Informe
+- Coagulación: dímero D 2.350 ng/mL FEU.
+- Marcadores cardíacos: NT-proBNP 4.520 pg/mL.
+- Perfil férrico: ferritina 1.250 ng/mL.
+
+# Valores leídos
+dimero_d = 2.350 ng/mL FEU [0-500] (alto)
+ntprobnp = 4.520 pg/mL [0-125] (alto)
+ferritina = 1.250 ng/mL [15-150] (alto)

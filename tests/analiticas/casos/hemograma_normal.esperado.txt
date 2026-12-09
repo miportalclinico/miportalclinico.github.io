@@ -1,0 +1,11 @@
+# Informe
+- Hemograma: Hb 13,8 g/dL, Hto 41,2 %, VCM 88 fL, Leucocitos 7.200/mm3 (neutrófilos 4.100/mm3, linfocitos 2.200/mm3), Plaquetas 245.000/mm3.
+
+# Valores leídos
+hb = 13,8 g/dL [12-16] (normal)
+hematocrito = 41,2 % [36-46] (normal)
+vcm = 88 fL [80-100] (normal)
+leucocitos = 7,2 x10^3/µL [4-11] (normal)
+neutro = 4,1 x10^3/µL [2-7.5] (normal)
+linfo = 2,2 x10^3/µL [1-4] (normal)
+plaquetas = 245 x10^3/µL [150-400] (normal)

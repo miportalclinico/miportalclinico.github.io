@@ -1,0 +1,16 @@
+# Informe
+- Bioquímica: glucosa 132 mg/dL, urea 68 mg/dL, creatinina 1,45 mg/dL, FGe 42 mL/min/1,73m2, Na 131 mmol/L, K 5,6 mmol/L, Cl 99 mmol/L, GOT 60 U/L, GPT 85 U/L, bilirrubina total 1,8 mg/dL, GGT 40 U/L, FA 150 U/L.
+
+# Valores leídos
+glucosa = 132 mg/dL [70-110] (alto)
+urea = 68 mg/dL [15-45] (alto)
+creatinina = 1,45 mg/dL [0.5-0.9] (alto)
+fg = 42 mL/min/1,73m2
+sodio = 131 mmol/L [136-145] (bajo)
+potasio = 5,6 mmol/L [3.5-5.1] (alto)
+cloro = 99 mmol/L [98-107] (normal)
+ast = 60 U/L [5-34] (alto)
+alt = 85 U/L [0-55] (alto)
+ggt = 40 U/L [9-36] (alto)
+alp = 150 U/L [40-150] (normal)
+bili_total = 1,8 mg/dL [0.2-1.2] (alto)

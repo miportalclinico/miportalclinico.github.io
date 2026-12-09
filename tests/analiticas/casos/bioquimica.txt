@@ -1,0 +1,13 @@
+BIOQUÍMICA
+Glucosa: 132 mg/dL (70-110)
+Urea: 68 mg/dL (15-45)
+Creatinina: 1,45 mg/dL (0,50-0,90)
+Filtrado glomerular estimado (CKD-EPI) 42 mL/min/1,73m2
+Sodio: 131 mmol/L (136-145)
+Potasio: 5,6 mmol/L (3,5-5,1)
+Cloro: 99 mmol/L (98-107)
+GOT: 60 U/L (5-34)
+GPT: 85 U/L (0-55)
+GGT: 40 U/L (9-36)
+Fosfatasa alcalina: 150 U/L (40-150)
+Bilirrubina total: 1,8 mg/dL (0,2-1,2)

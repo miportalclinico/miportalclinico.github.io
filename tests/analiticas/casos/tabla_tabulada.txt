@@ -1,0 +1,6 @@
+HEMOGRAMA
+Hemoglobina	10,2	g/dL	12,0 - 16,0
+Plaquetas	145	10^3/µL	150 - 400
+BIOQUÍMICA
+Glucosa	132	mg/dL	70 - 110
+Potasio	5,6	mmol/L	3,5 - 5,1
