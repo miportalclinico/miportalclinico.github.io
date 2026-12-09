@@ -275,9 +275,20 @@ function makeLink(text,url){
  const l=el('a','',text);l.href=url;l.target='_blank';l.rel='noopener noreferrer';return l;
 }
 function sectionHeading(text){return el('h3','docSectionHeading',text);}
+// La base de interacciones (≈500 KB) se descarga solo la primera vez que hace falta.
+let interactionsLoading=null;
+function loadInteractions(){
+ if(window.DocumentalInteractionEngine)return Promise.resolve();
+ if(interactionsLoading)return interactionsLoading;
+ const tpl=document.getElementById('interaccionesDiferidas');
+ const srcs=tpl?[...tpl.content.querySelectorAll('script')].map(x=>x.getAttribute('src')):[];
+ interactionsLoading=srcs.reduce((p,src)=>p.then(()=>new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>ko(new Error(src));document.head.append(sc);})),Promise.resolve());
+ interactionsLoading.catch(()=>{interactionsLoading=null;});
+ return interactionsLoading;
+}
 function renderDocumental(dest){
  const engine=window.DocumentalInteractionEngine;
- if(!engine){addAlert(dest,'Base documental no disponible','No se puede ejecutar la comprobación.');return;}
+ if(!engine){const wait=el('p','hint','Cargando la base de interacciones…');dest.append(wait);loadInteractions().then(()=>{if(items.length)renderClinical();}).catch(()=>{wait.textContent='No se ha podido cargar la base de interacciones (¿sin conexión?). Vuelve a pulsar «Reconocer tratamiento».';});return;}
  const result=engine.analyze(items);
  dest.append(el('p','hint','Función en pruebas. La ausencia de coincidencias no descarta interacciones.'));
  if(!result.matched.length){dest.append(el('p','hint','No se han detectado coincidencias.'));}

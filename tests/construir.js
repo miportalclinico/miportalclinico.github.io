@@ -11,6 +11,8 @@ const RAIZ = path.resolve(__dirname, '..');
 const OBJETIVOS = [
   {entrada: 'src/analiticas/index.ts', salida: 'editor_analiticas.js',
    cabecera: '/* Editor de analíticas · v59 · GENERADO desde src/analiticas/ con node tests/construir.js: no editar a mano. */'},
+  {entrada: 'src/interacciones/index.ts', salida: 'interacciones_grupos.js',
+   cabecera: '/* Interacciones por grupos de riesgo · GENERADO desde src/interacciones/ con node tests/construir.js: no editar a mano. */'},
   {entrada: 'src/tratamientos/index.ts', salida: 'analizador_tratamientos_captador.js',
    cabecera: '/* Captador de tratamientos · GENERADO desde src/tratamientos/ con node tests/construir.js: no editar a mano. */'},
 ];
@@ -24,13 +26,37 @@ function generar(o) {
   return r.outputFiles[0].text;
 }
 
+// Catálogo ligero de nombres para reconocer medicamentos al abrir la página (sin las
+// reglas de interacción, que se cargan solo al revisar): base por parejas + grupos.
+function catalogoLigero() {
+  const vm = require('node:vm');
+  const ctx = vm.createContext({});
+  ctx.window = ctx;
+  vm.runInContext(fs.readFileSync(path.join(RAIZ, 'portal_interacciones_data.js'), 'utf8'), ctx);
+  vm.runInContext(generar(OBJETIVOS.find((o) => o.salida === 'interacciones_grupos.js')), ctx);
+  const seed = ctx.PCInteractionSeed;
+  const grupos = ctx.PCInteractionGroups.catalogo();
+  const meds = seed.medicamentos.map((m) => ({id: m.id, nombre: m.nombre, familias: m.familias, alias: m.alias || []}));
+  const porId = new Map(meds.map((m) => [m.id, m]));
+  for (const g of grupos) {
+    const m = porId.get(g.id);
+    if (m) { for (const a of g.alias) if (!m.alias.includes(a)) m.alias.push(a); }
+    else if (g.nuevo) { const n = {id: g.id, nombre: g.nombre, familias: g.familias, alias: g.alias}; meds.push(n); porId.set(g.id, n); }
+  }
+  meds.sort((a, b) => a.id.localeCompare(b.id));
+  const comb = seed.combinaciones.map((c) => ({id: c.id, marca: c.marca, alias: c.alias || [], componentes: c.componentes}));
+  return '/* Catálogo de nombres para el reconocimiento de tratamientos · GENERADO con node tests/construir.js: no editar a mano. */\n'
+    + '(function(root){root.PCTreatmentCatalogue=' + JSON.stringify({medicamentos: meds, combinaciones: comb}) + ';})(typeof window!=="undefined"?window:globalThis);\n';
+}
+OBJETIVOS.push({salida: 'analizador_tratamientos_datos.js', generar: catalogoLigero});
+
 let distintos = 0;
 for (const o of OBJETIVOS) {
-  const texto = generar(o);
+  const texto = o.generar ? o.generar() : generar(o);
   const destino = path.join(RAIZ, o.salida);
   if (process.argv.includes('--comprobar')) {
     if (!fs.existsSync(destino) || fs.readFileSync(destino, 'utf8') !== texto) {
-      console.error(o.salida + ' no coincide con ' + path.dirname(o.entrada) + '/. Ejecuta: node tests/construir.js');
+      console.error(o.salida + ' no coincide con ' + (o.entrada ? path.dirname(o.entrada) + '/' : 'sus datos') + '. Ejecuta: node tests/construir.js');
       distintos++;
     }
   } else {

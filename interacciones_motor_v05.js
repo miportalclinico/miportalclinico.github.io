@@ -12,6 +12,9 @@ for(const drug of seed.medicamentos){
  const names=[drug.id,drug.nombre,...(drug.alias||[])];
  for(const name of names){if(!name||name.trim().length<3)continue;aliases.push({alias:normAlias(name),id});}
 }
+// Fármacos y nombres añadidos por la base de grupos de riesgo (interacciones_grupos.js).
+const groupBase=root.PCInteractionGroups;
+if(groupBase){for(const g of groupBase.catalogo()){const id=clean(g.id);if(!catalogue.has(id)){if(!g.nuevo)continue;catalogue.set(id,{id:g.id,nombre:g.nombre,familias:g.familias,alias:g.alias});}for(const name of [g.id,g.nombre,...g.alias]){if(!name||name.trim().length<3)continue;const al=normAlias(name);if(!aliases.some(x=>x.alias===al))aliases.push({alias:al,id});}}}
 aliases.sort((a,b)=>b.alias.length-a.alias.length);
 const combos=seed.combinaciones.map(c=>({id:clean(c.id),marca:c.marca,aliases:[c.marca,...(c.alias||[])].map(normAlias),components:c.componentes.map(clean)}));
 // Sólo reconocemos nombres en el comienzo de cada ficha, nunca subcadenas arbitrarias.
@@ -89,12 +92,13 @@ function analyze(items){
    }
   }
  }
+ if(groupBase){const extra=groupBase.analizar(entries,(x,y)=>indices.has([x,y].sort().join('||')));matched.push(...extra);}
  matched.sort((x,y)=>(priority[x.rule.categoria]??10)-(priority[y.rule.categoria]??10)||x.rule.id.localeCompare(y.rule.id));
  const unknown=entries.filter(x=>!x.ingredientIds.length||x.uncertain).map(x=>x.item);
  const combosIdentified=entries.filter(x=>x.combo).map(x=>({name:x.item.rawName,combo:x.combo,components:x.ingredientIds}));
  return {matched,withheld,unknown,combosIdentified,recognized:entries.length-unknown.length,total:entries.length,baseRules:seed.reglas.length,baseDrugs:seed.medicamentos.length};
 }
-const api={analyze,ingredientsFor,entriesFor,labels,priority,version:'0.5.0'};
+const api={analyze,ingredientsFor,entriesFor,labels,priority,version:'0.6.0',groups:!!groupBase};
 root.DocumentalInteractionEngine=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

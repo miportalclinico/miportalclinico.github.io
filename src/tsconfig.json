@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["analiticas/**/*.ts", "tratamientos/**/*.ts"]
+  "include": ["analiticas/**/*.ts", "tratamientos/**/*.ts", "interacciones/**/*.ts"]
 }
