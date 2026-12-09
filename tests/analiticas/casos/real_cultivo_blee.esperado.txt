@@ -1,0 +1,8 @@
+# Informe
+- Microbiología:
+    • Cultivo bacteriológico: Escherichia coli (cepa productora de betalactamasa de espectro extendido)
+        Sensible: amoxicilina/clavulanico, piperacilina/tazobactam, ertapenem, meropenem, tobramicina, amikacina, cotrimoxazol, gentamicina
+        Resistente: ampicilina, cefuroxima axetil, cefotaxima, ceftazidima, cefepima, ciprofloxacino, levofloxacino
+
+# Valores leídos
+cultivo Cultivo bacteriológico = positivo Escherichia coli

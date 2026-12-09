@@ -1,0 +1,21 @@
+/* Lector de texto de analíticas (MI Portal Clínico).
+ * Punto de entrada: expone window.LabEditor como siempre, para editor_ui.js,
+ * el evolucionador y el motor clínico. Pasos del lector:
+ *   texto.ts     números, limpieza de texto y unidades de células
+ *   catalogo.ts  determinaciones conocidas, nombres alternativos y orden del informe
+ *   filas.ts     limpieza del texto pegado, cabeceras y separación de filas
+ *   valor.ts     valor, unidad, intervalo, banderas, miles y valores inverosímiles
+ *   micro.ts     cultivos, antibiogramas y serologías
+ *   lector.ts    parse(): de texto a resultados
+ *   informe.ts   format(): de resultados al texto del informe */
+import {ORDER, TITLES} from './catalogo';
+import {parse} from './lector';
+import {format, urineGap, autoAssociations} from './informe';
+import {clean, numberOf, asCells} from './texto';
+import type {FormatOptions} from './tipos';
+
+export const defaults: FormatOptions={profile:'completo',normal:false,inferUnits:true,units:true,omitPending:false,rnl:false,nonhdl:false,retic:false,sodiumCorr:false,fena:false,feurea:false,ureaRatio:false,crRatio:false,rfi:false,anionGap:false,deltaRatio:false,tibc:false,cmi:false,microDetail:false,vpm:true,differentialPct:false,gasFormat:'barras',includeStandard:false,hemogramShort:false,gasType:''};
+
+const LabEditor = {parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, asCells};
+(globalThis as any).LabEditor = LabEditor;
+export default LabEditor;

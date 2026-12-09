@@ -43,9 +43,19 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 1. Cada sesión parte de la versión actual de `main` (en GitHub: botón verde **Code → Download ZIP**), no de un ZIP antiguo.
 2. Al terminar, entregar **solo los archivos cambiados** y una nota breve de cambios.
 3. No volver a añadir archivos que se han eliminado (lista abajo).
-4. TypeScript: los `.ts` irán en una carpeta de código fuente (por acordar, p. ej. `src/`); los `.js` generados a partir de ellos no se editan a mano.
+4. TypeScript: los `.ts` van en `src/` (primera: `src/analiticas/`); los `.js` se generan con `node tests/construir.js` y no se editan a mano.
 
 ## Últimos cambios
+
+### 09/12/2026 · Claude · lector de analíticas probado con analíticas reales anonimizadas
+- 5 analíticas reales del laboratorio (anonimizadas por Javier) como casos `tests/analiticas/casos/real_*`: solo el texto que extrae la web, sin cabeceras ni nombres. Los PDF no se suben.
+- Arreglos (`editor_analiticas.js?v=82`, desde `src/analiticas/`): osmolalidad sérica y calculada ya salen en bioquímica (antes se perdían sin aviso); «Osmolalidad» en orina va a orina; bilirrubina del sistemático sale como «bilirrubina», no «bilirrubina total»; proteínas con asterisco y referencia NEG se marcan alteradas; aviso del laboratorio sobre la muestra de gasometría como frase aparte; orden: TP ratio tras TP, hierro primero en perfil férrico, glucosa de orina en su sitio.
+
+### 09/12/2026 · Claude · el lector de analíticas pasa a TypeScript
+- Código fuente en `src/analiticas/*.ts`, separado por pasos: `texto` (números y limpieza), `catalogo` (pruebas y nombres alternativos), `filas` (limpieza del texto pegado y separación de filas), `valor` (valor, unidad, intervalo, banderas, miles, inverosímiles), `micro` (cultivos y serologías), `lector` (`parse`), `informe` (`format`), tipos de datos en `tipos.ts`.
+- `editor_analiticas.js` **se genera** con `node tests/construir.js` (esbuild): no editarlo a mano. Las pruebas fallan si no coincide con `src/` o si hay errores de tipos (`tests/typescript.test.js`, TypeScript 7 en `tests/package.json`).
+- Mismo comportamiento: comparado con la versión anterior en 4.000 textos mezclados con todas las opciones del informe, sin ninguna diferencia. `window.LabEditor` igual para `editor_ui.js`, evolucionador y motor clínico.
+- **Para ChatGPT:** si pasas otros analizadores a TypeScript, puedes usar la misma carpeta `src/` y añadir tu archivo a `OBJETIVOS` en `tests/construir.js`.
 
 ### 09/12/2026 · Claude · el lector de analíticas pasa a la zona de Claude (pedido por Javier)
 - **Para ChatGPT:** no cambiar `editor_analiticas.js`, `editor_analiticas.html`, `laboratorio_catalogo*` ni `pdf_local_reader.js`; lo que haga falta en el lector, anotarlo aquí. Lo que devuelve `LabEditor.parse()` y `format()` no cambia de forma: `editor_ui.js`, el evolucionador y el motor clínico siguen funcionando igual. La rama `desarrollo/chatgpt-analiticas` solo toca `editor_ui.js` y la página; si se fusiona, conservar `pdf_local_reader.js?v=86` y no volver a poner `pdf.compat.js` en el HTML.

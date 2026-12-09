@@ -1,0 +1,68 @@
+# Informe
+- Hemograma: Hb 12,10 g/dL, Hto 37,30 %, VCM 94,40 fL, HCM 30,60 pg, CHCM 32,40 g/dL, ADE 14,90 %, Leucocitos 6.200/mm3 (neutrófilos 4.980/mm3, linfocitos 1.090/mm3, monocitos 130/mm3, eosinófilos 0/mm3, basófilos 0/mm3), Plaquetas 209.000/mm3, VPM 10,6 fL.
+- Coagulación: TP 15 seg, TP ratio 1,28, actividad de protrombina 65,0 %, INR 1,29, TTPA 28 seg, ratio TTPA 0,90, fibrinógeno 876 mg/dL.
+- Bioquímica: glucosa 121 mg/dL, urea 51 mg/dL, creatinina 0,39 mg/dL, Na 149 mmol/L, K 3,2 mmol/L, LDH 399 UI/L, GPT 40 UI/L, bilirrubina total 0,5 mg/dL, amilasa 54 UI/L.
+- PCR: 205,0 mg/L.
+- Marcadores cardíacos: NT-proBNP 2883,00 pg/mL.
+- Gasometría: 7,51/38,5/51/30,1, lactato 1,8 mmol/L. El laboratorio advierte que el tipo de muestra podría no corresponder al solicitado.
+- Orina: densidad 1015, pH 7,0, Leucocitos: Negativo, Hematíes 10, nitritos: Negativo, glucosa: Normal, proteínas 25 mg/dL, cetonas: Negativo, urobilinógeno 8 mg/dL, bilirrubina: Negativo.
+
+# Valores leídos
+hematíes = 3,95 x10^12/L [4.3-5.8] (bajo)
+hb = 12,10 g/dL [13-17.8] (bajo)
+hematocrito = 37,30 % [41-52] (bajo)
+vcm = 94,40 fL [80-96] (normal)
+hcm = 30,60 pg [26-33] (normal)
+chcm = 32,40 g/dL [31-36] (normal)
+ade = 14,90 % [11-15.5] (normal)
+leucocitos = 6,20 x10^9/L [4-12] (normal)
+neutro = 80,30 % [45-75] (alto)
+neutro = 4,98 x10^9/L [1.8-7.5] (normal)
+linfo = 17,60 % [22-50] (bajo)
+linfo = 1,09 x10^9/L [1-4.5] (normal)
+mono = 2,10 % [3.4-10] (bajo)
+mono = 0,13 x10^9/L [0.2-1] (bajo)
+eos = 0,00 % [0-7] (normal)
+eos = 0,00 x10^9/L [0-0.6] (normal)
+baso = 0,00 % [0-1.5] (normal)
+baso = 0,00 x10^9/L [0-0.2] (normal)
+plaquetas = 209 x10^9/L [150-450] (normal)
+vpm = 10,6 fL [8-13] (normal)
+tp_ratio = 1,28
+tp_act = 65,0 % [70-120] (bajo)
+tp = 15 seg [10-15] (normal)
+inr = 1,29 [0.7-1.2] (alto)
+tpta = 28 seg [26-42] (normal)
+tpta_ratio = 0,90 [0.75-1.2] (normal)
+fibrinogeno = 876 mg/dL [150-600] (alto)
+ph = 7,511 [7.35-7.45] (alto)
+pco2 = 38,5 mmHg [35-48] (normal)
+po2 = 51,0 mmHg [83-108] (bajo)
+hco3_std = 30,3 mmol/L [22.5-26.9] (alto)
+hco3 = 30,1 mmol/L [21-28] (alto)
+co2_total = 31,3 mmol/L [23-29] (alto)
+be_std = 7,1 mmol/L [-3-3] (alto)
+be = 6,7 mmol/L [-2-3] (alto)
+so2 = 88,5 % [95-99] (bajo)
+lactato = 1,8 mmol/L [0.55-2.22] (normal)
+glucosa = 121 mg/dL [65-110] (alto)
+urea = 51 mg/dL [12-50] (alto)
+creatinina = 0,39 mg/dL [0.6-1.4] (bajo)
+bili_total = 0,5 mg/dL [0.2-1.2] (normal)
+sodio = 149 mmol/L [135-145] (alto)
+potasio = 3,2 mmol/L [3.5-5.1] (bajo)
+ldh = 399 UI/L [135-250] (alto)
+alt = 40 UI/L [5-41] (normal)
+amilasa = 54 UI/L [30-118] (normal)
+ntprobnp = 2883,00 pg/mL [0-300] (alto)
+pcr = 205,0 mg/L [0.3-5] (alto)
+densidad = 1015 [1005-1030] (normal)
+ph_orina = 7,0 [5-7] (normal)
+hematíes_orina = 10 [0-49] (normal)
+leucocitos_orina = Negativo
+nitrito_orina = Negativo
+glucosa_orina = Normal
+proteinas = 25 mg/dL (alto)
+cetonas_orina = Negativo
+urobilinogeno_orina = 8 mg/dL [0-1] (alto)
+bili_orina = Negativo

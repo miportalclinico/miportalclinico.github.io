@@ -1,0 +1,154 @@
+import type {Alias} from './tipos';
+import {clean} from './texto';
+
+// Orden fijo de presentación acordado. Los apartados vacíos no se imprimen.
+export const ORDER=['hemograma','vsg','frotis','coagulacion','bioquimica','tumorales','pcr','pct','cardiacos','gasometria','orina','diabetico','lipidico','ferrico','vitaminas','hormonas','proteinograma','autoinmunidad','cultivos','microbiologia','serologias','otros'];
+export const TITLES={hemograma:'Hemograma',vsg:'VSG',frotis:'Frotis de sangre periférica',coagulacion:'Coagulación',bioquimica:'Bioquímica',tumorales:'CEA, CA 19-9 y otros',pcr:'PCR',pct:'Procalcitonina',cardiacos:'Marcadores cardíacos',gasometria:'Gasometría',orina:'Orina',orina_bioq:'Orina',orina_sistema:'Orina',indices_renales:'Orina',diabetico:'Perfil diabético',lipidico:'Perfil lipídico',ferrico:'Perfil férrico',vitaminas:'Vitaminas',hormonas:'Hormonas',proteinograma:'Proteinograma',autoinmunidad:'Autoinmunidad',cultivos:'Cultivos',microbiologia:'Microbiología',serologias:'Serología',otros:'Otros resultados'};
+export const DEF: string[][]=[
+['hb','Hemoglobina','Hb','hemograma','hemoglobina|hgb|hb'],
+['hematocrito','Hematocrito','Hto','hemograma','hematocrito|hct|hto'],
+['vcm','VCM','VCM','hemograma','volumen corpuscular medio|vcm|mcv'],
+['hcm','HCM','HCM','hemograma','hemoglobina corpuscular media|hcm|mch'],
+['chcm','CHCM','CHCM','hemograma','concentracion de hemoglobina corpuscular media|concentracion de hemoglobina corpuscular|chcm|mchc'],
+['ade','ADE','ADE','hemograma','amplitud de distribucion eritrocitaria|ancho de distribucion eritrocitaria|rdw-cv|rdw|ade'],
+['hematíes','Hematíes','Hematíes','hemograma','hematies|eritrocitos|rbc'],
+['leucocitos','Leucocitos','Leucocitos','hemograma','recuento de leucocitos|globulos blancos|leucocitos|wbc'],
+['neutro','Neutrófilos','Neutrófilos','hemograma','neutrofilos absolutos|neutrofilos|neutros'],
+['linfo','Linfocitos','Linfocitos','hemograma','linfocitos absolutos|linfocitos|linfos'],
+['mono','Monocitos','Monocitos','hemograma','monocitos'],
+['eos','Eosinófilos','Eosinófilos','hemograma','eosinofilos'],
+['baso','Basófilos','Basófilos','hemograma','basofilos'],
+['plaquetas','Plaquetas','Plaquetas','hemograma','plaquetas|platelets|plt'],
+['vpm','VPM','VPM','hemograma','volumen plaquetario medio|volumen plaquetar medio|vpm|mpv'],
+['retic_abs','Reticulocitos absolutos','Reticulocitos absolutos','hemograma','reticulocitos absolutos|recuento absoluto de reticulocitos'],
+['retic','Reticulocitos','Reticulocitos','hemograma','reticulocitos|retic'],
+['vsg','VSG','VSG','vsg','velocidad de sedimentacion globular|velocidad de sedimentacion|vsg'],
+['tp','TP','TP','coagulacion','tiempo de protrombina|tp'],
+    ['tp_ratio','TP ratio','TP ratio','coagulacion','tp ratio|ratio tp|ratio de protrombina'],
+    ['cea','Antígeno carcinoembrionario (CEA)','CEA','tumorales','ag carcinoembrionario (cea)|antigeno carcinoembrionario|cea'],
+    ['ca199','CA 19-9','CA 19-9','tumorales','ca 19-9 ag|ca 19-9|ca19-9|ca 199'],
+    ['ca125','CA 125','CA 125','tumorales','ca 125 ag|ca 125|ca125'],
+    ['ca153','CA 15-3','CA 15-3','tumorales','ca 15-3 ag|ca 15-3|ca15-3'],
+    ['afp','Alfafetoproteína','AFP','tumorales','alfa fetoproteina|alfafetoproteina|afp'],
+    ['psa_libre','PSA libre','PSA libre','tumorales','antigeno prostatico especifico libre|psa libre|free psa'],
+    ['psa_total','PSA total','PSA total','tumorales','antigeno prostatico especifico total|antigeno prostatico especifico|psa total|psa'],
+    ['bhcg','Beta-hCG','β-hCG','tumorales','beta-hcg|beta hcg|bhcg|β-hcg'],
+    ['nse','Enolasa neuronal específica','NSE','tumorales','enolasa neuronal especifica|nse'],
+    ['cyfra211','CYFRA 21-1','CYFRA 21-1','tumorales','cyfra 21-1|cyfra21-1'],
+    ['cromogranina_a','Cromogranina A','cromogranina A','tumorales','cromogranina a|chromogranin a'],
+    ['calcitonina','Calcitonina','calcitonina','tumorales','calcitonina'],
+    ['scc','Antígeno SCC','SCC','tumorales','antigeno scc|scc'],
+['inr','INR','INR','coagulacion','indice internacional normalizado|inr'],
+['tpta','TTPA','TTPA','coagulacion','tiempo parcial de tromboplastina activado|tiempo de tromboplastina parcial activada|tpta|tt pa|ttpa|aptt'],
+['tpta_ratio','Ratio TTPA','ratio TTPA','coagulacion','ratio del aptt|ttpa ratio|ratio ttp a|ratio tpta|ratio ttp a'],
+['tp_act','Actividad de protrombina','actividad de protrombina','coagulacion','actividad de protrombina'],
+['fibrinogeno','Fibrinógeno','fibrinógeno','coagulacion','fibrinogeno'],
+['dimero_d','Dímero D','dímero D','coagulacion','dimero d|d-dimero'],
+['glucosa','Glucosa','glucosa','bioquimica','glucosa|glucemia'],
+['urea','Urea','urea','bioquimica','urea'],
+['creatinina','Creatinina','creatinina','bioquimica','creatinina|creat'],
+['fg','Filtrado glomerular','FGe','bioquimica','filtrado glomerular estimado|tasa de filtracion glomerular|fg estimado|fg-e|egfr|ckd-epi|fge'],
+['sodio','Sodio','Na','bioquimica','sodio|na+|na'],
+['potasio','Potasio','K','bioquimica','potasio|k+|k'],
+['cloro','Cloro','Cl','bioquimica','cloruro|cloro|cl-|cl'],
+['osmol_calc','Osmolalidad calculada','osmolalidad calculada','bioquimica','osmolalidad calculada|osmolaridad calculada|osmolalidad plasmatica calculada|osmolalidad serica calculada'],
+['osmol','Osmolalidad','osmolalidad','bioquimica','osmolalidad serica|osmolalidad plasmatica|osmolalidad en suero|osmolalidad|osmolaridad serica|osmolaridad plasmatica|osmolaridad'],
+['calcio','Calcio','calcio','bioquimica','calcio total|calcio'],
+['calcio_corr','Calcio corregido','calcio corregido','bioquimica','calcio corregido'],
+['magnesio','Magnesio','magnesio','bioquimica','magnesio'],
+['fosforo','Fosfato','fosfato','bioquimica','fosforo|fosfato'],
+['proteinas','Proteínas totales','proteínas','bioquimica','proteinas totales|proteinas sericas totales|proteinas'],
+['albumina','Albúmina','albúmina','bioquimica','albumina serica|albumina'],
+['urato','Urato','urato','bioquimica','acido urico|urato|uricemia'],
+['bili_total','Bilirrubina total','bilirrubina total','bioquimica','bilirrubina total|bilirrubina'],
+['bili_directa','Bilirrubina directa','bilirrubina directa','bioquimica','bilirrubina directa|bilirrubina conjugada'],
+['bili_indirecta','Bilirrubina indirecta','bilirrubina indirecta','bioquimica','bilirrubina indirecta|bilirrubina no conjugada'],
+['cpk','CPK','CPK','bioquimica','creatinfosfoquinasa|creatinquinasa|creatin quinasa|creatina quinasa|ck total|cpk|ck'],
+['ldh','LDH','LDH','bioquimica','lactato deshidrogenasa|ldh|ld'],
+['ast','GOT/AST','GOT','bioquimica','aspartato aminotransferasa|transaminasa got|got|ast|asat'],
+['alt','GPT/ALT','GPT','bioquimica','alanina aminotransferasa|transaminasa gpt|gpt|alt|alat'],
+['ggt','GGT','GGT','bioquimica','gamma glutamil transferasa|gamma gt|gamma-gt|ggt'],
+['amilasa','Amilasa','amilasa','bioquimica','amilasa serica|amilasa'],
+['lipasa','Lipasa','lipasa','bioquimica','lipasa serica|lipasa'],
+['alp','Fosfatasa alcalina','FA','bioquimica','fosfatasa alcalina|alp|fa'],
+['ferritina','Ferritina','ferritina','ferrico','ferritina'],
+['transferrina','Transferrina','transferrina','ferrico','transferrina'],
+['sat_trans','Índice de saturación de transferrina','IST','ferrico','indice de saturacion de la transferrina|indice de saturacion de transferrina|saturacion de transferrina|saturacion transferrina|ist'],
+['hierro','Hierro','hierro','ferrico','hierro serico|sideremia|hierro'],
+['col_total','Colesterol total','colesterol total','lipidico','colesterol total|colesterol'],
+['col_hdl','Colesterol HDL','HDL','lipidico','colesterol hdl|hdl-colesterol|hdl colesterol|hdl'],
+['col_ldl','Colesterol LDL','LDL','lipidico','colesterol ldl|ldl-colesterol|ldl colesterol|ldl'],
+['col_non_hdl','Colesterol no-HDL','no-HDL','lipidico','colesterol no-hdl|colesterol no hdl|non-hdl|no-hdl'],
+['tg','Triglicéridos','triglicéridos','lipidico','trigliceridos|triglicéridos|tg'],
+['lpa','Lipoproteína (a)','Lp(a)','lipidico','lipoproteina (a)|lipoproteina a|lp(a)'],
+['apoa','Apolipoproteína A','Apo-A','lipidico','apolipoproteina a1|apolipoproteina a|apo-a1|apo-a'],
+['apob','Apolipoproteína B','Apo-B','lipidico','apolipoproteina b|apo-b'],
+['hba1c','HbA1c','HbA1c','diabetico','hemoglobina glicosilada|hemoglobina glicada|hba1c'],
+['cpeptido','Péptido C','péptido C','diabetico','peptido c'],
+['uacr','Cociente albúmina/creatinina en orina','cociente albúmina/creatinina','orina_bioq','cociente albumina/creatinina|relacion albumina creatinina|albumina/creatinina|uacr|rac'],
+['tsh','TSH','TSH','hormonas','tirotropina|tsh'],
+['ft4','T4 libre','T4L','hormonas','tiroxina libre|t4 libre|t4l|ft4'],
+['ft3','T3 libre','T3L','hormonas','triyodotironina libre|t3 libre|t3l|ft3'],
+['cortisol','Cortisol','cortisol','hormonas','cortisol'],
+['vitd','25-OH vitamina D','25-OH vitamina D','vitaminas','25-oh vitamina d|25 hidroxi vitamina d|vitamina d'],
+['b12','Vitamina B12','vitamina B12','vitaminas','vitamina b12|cobalamina|b12'],
+['folato','Folato','folato','vitaminas','acido folico|folato|folico'],
+['troponina','Troponina','troponina','cardiacos','troponina t ultrasensible|troponina i ultrasensible|troponina t|troponina i|troponina'],
+['ntprobnp','NT-proBNP','NT-proBNP','cardiacos','nt-probnp|nt probnp'],
+['bnp','BNP','BNP','cardiacos','bnp'],
+['ana','ANA','ANA','autoinmunidad','anticuerpos antinucleares|ana'],
+['anca','ANCA','ANCA','autoinmunidad','anticuerpos anca|anca'],
+['c3','C3','C3','autoinmunidad','complemento c3|c3'],
+['c4','C4','C4','autoinmunidad','complemento c4|c4'],
+['sodio_creat_orina','Sodio/creatinina urinarios','Na/creatinina','orina_bioq','sodio/creatinina'],
+['potasio_creat_orina','Potasio/creatinina urinarios','K/creatinina','orina_bioq','potasio/creatinina'],
+['bun_creat_orina','Nitrógeno ureico/creatinina urinarios','nitrógeno ureico/creatinina','orina_bioq','nitrogeno ureico/creatinina'],
+['leuc_orina','Leucocitos en orina','leucocitos orina','orina','leucocitos en orina|leucocituria'],
+['hem_orina','Hematíes en orina','hematíes orina','orina','hematies en orina|hematuria'],
+['proteinuria','Proteinuria','proteinuria','orina','proteinuria|proteinas en orina'],
+['nitrito_orina','Nitrito','nitritos','orina_sistema','nitrito|nitritos'],
+['cetonas_orina','Cetonas','cetonas','orina_sistema','cetonas|cuerpos cetonicos'],
+['urobilinogeno_orina','Urobilinógeno','urobilinógeno','orina_sistema','urobilinogeno'],
+['densidad','Densidad urinaria','densidad','orina','densidad urinaria|densidad orina|densidad'],
+['ph','pH','pH','gasometria','ph sangre arterial|ph sangre venosa|ph'],
+['pco2','pCO₂','pCO₂','gasometria','pco2|p co2'],
+['po2','pO₂','pO₂','gasometria','po2|p o2'],
+['hco3_std','Bicarbonato estándar','bicarbonato estándar','gasometria','bicarbonato estandar|hco3 estandar|hco3 std'],
+['hco3','Bicarbonato','HCO₃','gasometria','bicarbonato actual|bicarbonato|hco3- actual|hco3-|hco3'],
+['so2','Saturación de oxígeno','SatO₂','gasometria','saturacion de oxigeno|saturacion o2|sato2|so2'],
+['fio2','FiO₂','FiO₂','gasometria','fio2'],
+['lactato','Lactato','lactato','gasometria','acido lactico|lactato'],
+['co2_total','CO₂ total','CO₂ total','gasometria','dioxido de carbono total|dioxido carbono total|co2 total'],
+['be_std','Exceso de bases estándar','EB estándar','gasometria','exceso de bases estandar'],
+['be','Exceso de bases','EB','gasometria','exceso de bases'],
+['pcr','Proteína C reactiva','PCR','pcr','proteina c reactiva|pcr|crp'],
+['pct','Procalcitonina','Procalcitonina','pct','procalcitonina serica (pct)|procalcitonina (pct)|procalcitonina serica|procalcitonina'],
+];
+export const AUTO_ASSOC={"dsdna": "LES; especialmente nefritis lúpica en el contexto adecuado.", "sm": "LES; alta especificidad.", "ro52": "Conectivopatías y miopatías inflamatorias; posible asociación pulmonar, baja especificidad aislada.", "ro60": "Sjögren, LES y lupus cutáneo subagudo.", "ssa": "Sjögren, LES; lupus neonatal y bloqueo AV congénito en gestación.", "ssb": "Sjögren, LES; menor valor si aislado.", "scl70": "Esclerosis sistémica, especialmente difusa; riesgo de EPI.", "centromero": "Esclerosis sistémica limitada; otras conectivopatías.", "rnapiii": "Esclerosis sistémica difusa; asociación con crisis renal esclerodérmica.", "u1rnp": "Enfermedad mixta del tejido conectivo, LES, solapamientos.", "u3rnp": "Esclerosis sistémica.", "thto": "Esclerosis sistémica limitada; posible afectación pulmonar.", "pmscl": "Escleromiositis y síndromes de solapamiento.", "mda5": "Dermatomiositis, incluida amiopática; asociación con EPI rápidamente progresiva.", "tif1": "Dermatomiositis; asociación con neoplasia en adultos.", "mi2": "Dermatomiositis.", "hmgcr": "Miopatía necrosante inmunomediada.", "srp": "Miopatía necrosante inmunomediada.", "nxp2": "Dermatomiositis.", "sae": "Dermatomiositis.", "ku": "Síndromes de solapamiento de miopatías y conectivopatías.", "mpo": "Vasculitis asociada a ANCA, especialmente poliangeítis microscópica.", "pr3": "Vasculitis asociada a ANCA, especialmente granulomatosis con poliangeítis.", "canca": "Patrón asociado a GPA; confirmar especificidad PR3/MPO.", "panca": "Patrón asociado a MPA y otras entidades; confirmar especificidad MPO/PR3.", "gbm": "Enfermedad anti-MBG; síndrome pulmón-riñón.", "ccp": "Artritis reumatoide.", "acl": "Síndrome antifosfolípido, LES; valorar título, persistencia y contexto.", "b2gp": "Síndrome antifosfolípido, LES; valorar persistencia y contexto.", "la": "Síndrome antifosfolípido; interferencias por anticoagulantes, valorar persistencia.", "c1q": "LES, especialmente nefritis; vasculitis urticarial hipocomplementémica.", "histona": "Lupus inducido por fármacos y LES.", "nucleosoma": "LES.", "ama": "Colangitis biliar primaria.", "asma": "Hepatitis autoinmune tipo 1.", "lkm": "Hepatitis autoinmune tipo 2.", "lc1": "Hepatitis autoinmune tipo 2.", "sla": "Hepatitis autoinmune.", "gp210": "Colangitis biliar primaria.", "sp100": "Colangitis biliar primaria.", "pla2r": "Nefropatía membranosa asociada a PLA2R.", "thsd7a": "Nefropatía membranosa.", "ttg": "Enfermedad celíaca; valorar IgA total y contexto.", "ema": "Enfermedad celíaca.", "tpo": "Tiroiditis autoinmune.", "tgab": "Autoinmunidad tiroidea.", "trab": "Enfermedad de Graves.", "ifab": "Gastritis autoinmune / anemia perniciosa.", "parietal": "Gastritis autoinmune; menor especificidad.", "achr": "Miastenia gravis.", "musk": "Miastenia gravis.", "aqp4": "Trastorno del espectro de neuromielitis óptica.", "mog": "Enfermedad asociada a anticuerpos MOG.", "jo-1": "Síndrome antisintetasa; posible miositis y enfermedad pulmonar intersticial.", "pl-7": "Síndrome antisintetasa; posible miositis y enfermedad pulmonar intersticial.", "pl-12": "Síndrome antisintetasa; posible miositis y enfermedad pulmonar intersticial.", "ej": "Síndrome antisintetasa; posible miositis y enfermedad pulmonar intersticial.", "oj": "Síndrome antisintetasa; posible miositis y enfermedad pulmonar intersticial.", "ks": "Síndrome antisintetasa; posible miositis y enfermedad pulmonar intersticial.", "ana": "LES, Sjögren, esclerosis sistémica y otras enfermedades; baja especificidad aislada.", "anca": "Vasculitis asociadas a ANCA y otras condiciones; confirmar especificidad MPO/PR3."};
+DEF.push(...[["dsdna", "Anti-dsDNA", "Anti-dsDNA", "autoinmunidad", "anti-dsdna|anti-adn de doble cadena|anti-adn bicatenario|anti dna doble cadena|anticuerpos anti-dna"], ["sm", "Anti-Sm", "Anti-Sm", "autoinmunidad", "anti-sm|anti smith|anticuerpos anti-sm"], ["ro52", "Anti-Ro52", "Anti-Ro52", "autoinmunidad", "anti-ro52|ro52|anti-ro 52"], ["ro60", "Anti-Ro60", "Anti-Ro60", "autoinmunidad", "anti-ro60|ro60|anti-ro 60"], ["ssa", "Anti-SSA/Ro", "Anti-SSA/Ro", "autoinmunidad", "anti-ssa|anti-ro|ssa/ro|anti-ssa/ro"], ["ssb", "Anti-SSB/La", "Anti-SSB/La", "autoinmunidad", "anti-ssb|anti-la|ssb/la|anti-ssb/la"], ["scl70", "Anti-Scl-70", "Anti-Scl-70", "autoinmunidad", "anti-scl-70|scl-70|anti-topoisomerasa i|scl70"], ["centromero", "Anticentrómero", "Anticentrómero", "autoinmunidad", "anticentromero|anti-centromero|anticuerpos anticentromero"], ["rnapiii", "Anti-ARN polimerasa III", "Anti-ARN polimerasa III", "autoinmunidad", "anti-arn polimerasa iii|anti-rna polimerasa iii|anti-rna polymerase iii"], ["u1rnp", "Anti-U1-RNP", "Anti-U1-RNP", "autoinmunidad", "anti-u1-rnp|anti-u1-snrnp|anti-rnp|u1-rnp"], ["u3rnp", "Anti-U3-RNP", "Anti-U3-RNP", "autoinmunidad", "anti-u3-rnp|anti-u3-snrnp|antifibrilarina"], ["thto", "Anti-Th/To", "Anti-Th/To", "autoinmunidad", "anti-th/to|th/to"], ["pmscl", "Anti-PM/Scl", "Anti-PM/Scl", "autoinmunidad", "anti-pm/scl|pm/scl|anti-pm-scl|pm/scl-75|pm/scl-100"], ["mda5", "Anti-MDA5", "Anti-MDA5", "autoinmunidad", "anti-mda5|mda5"], ["tif1", "Anti-TIF1-γ", "Anti-TIF1-γ", "autoinmunidad", "anti-tif1-gamma|anti-tif1-γ|anti-tif1|tif1-gamma"], ["mi2", "Anti-Mi-2", "Anti-Mi-2", "autoinmunidad", "anti-mi-2|mi-2|anti-mi2"], ["hmgcr", "Anti-HMGCR", "Anti-HMGCR", "autoinmunidad", "anti-hmgcr|hmgcr"], ["srp", "Anti-SRP", "Anti-SRP", "autoinmunidad", "anti-srp|srp"], ["nxp2", "Anti-NXP2", "Anti-NXP2", "autoinmunidad", "anti-nxp2|nxp2"], ["sae", "Anti-SAE", "Anti-SAE", "autoinmunidad", "anti-sae|anti-sae1"], ["ku", "Anti-Ku", "Anti-Ku", "autoinmunidad", "anti-ku"], ["mpo", "Anti-MPO", "Anti-MPO", "autoinmunidad", "anti-mpo|anticuerpos antimieloperoxidasa|mieloperoxidasa (mpo)"], ["pr3", "Anti-PR3", "Anti-PR3", "autoinmunidad", "anti-pr3|anticuerpos antiproteinasa 3|proteinasa 3 (pr3)"], ["canca", "C-ANCA", "C-ANCA", "autoinmunidad", "c-anca|anca c|anca citoplasmatico"], ["panca", "P-ANCA", "P-ANCA", "autoinmunidad", "p-anca|anca p|anca perinuclear"], ["gbm", "Anti-MBG", "Anti-MBG", "autoinmunidad", "anti-mbg|anti-gbm|antimembrana basal glomerular"], ["ccp", "Anti-CCP", "Anti-CCP", "autoinmunidad", "anti-ccp|anticuerpos antipeptido citrulinado|acpa"], ["acl", "Anticardiolipina", "Anticardiolipina", "autoinmunidad", "anticardiolipina|anti-cardiolipina|anticuerpos anticardiolipina"], ["b2gp", "Anti-β2-glicoproteína I", "Anti-β2-glicoproteína I", "autoinmunidad", "anti-beta2-glicoproteina i|anti beta 2 glicoproteina i|anti-beta-2-glicoproteina i|anti-β2-glicoproteina i|anti beta2 glicoproteina i"], ["la", "Anticoagulante lúpico", "Anticoagulante lúpico", "autoinmunidad", "anticoagulante lupico"], ["c1q", "Anti-C1q", "Anti-C1q", "autoinmunidad", "anti-c1q|anticuerpos anti-c1q"], ["histona", "Antihistonas", "Antihistonas", "autoinmunidad", "antihistonas|anti-histona|anti-histonas"], ["nucleosoma", "Antinucleosoma", "Antinucleosoma", "autoinmunidad", "antinucleosoma|anti-nucleosoma|anticromatina"], ["ama", "AMA-M2", "AMA-M2", "autoinmunidad", "ama-m2|anti-m2|antimitocondriales m2|anticuerpos antimitocondriales"], ["asma", "ASMA", "ASMA", "autoinmunidad", "asma|anticuerpos antimusculo liso|anti-musculo liso"], ["lkm", "Anti-LKM-1", "Anti-LKM-1", "autoinmunidad", "anti-lkm-1|anti-lkm1|lkm-1"], ["lc1", "Anti-LC1", "Anti-LC1", "autoinmunidad", "anti-lc1|anti-lc-1"], ["sla", "Anti-SLA/LP", "Anti-SLA/LP", "autoinmunidad", "anti-sla/lp|anti-sla"], ["gp210", "Anti-gp210", "Anti-gp210", "autoinmunidad", "anti-gp210|gp210"], ["sp100", "Anti-sp100", "Anti-sp100", "autoinmunidad", "anti-sp100|sp100"], ["pla2r", "Anti-PLA2R", "Anti-PLA2R", "autoinmunidad", "anti-pla2r|pla2r"], ["thsd7a", "Anti-THSD7A", "Anti-THSD7A", "autoinmunidad", "anti-thsd7a|thsd7a"], ["ttg", "Antitransglutaminasa", "Antitransglutaminasa", "autoinmunidad", "antitransglutaminasa|anti-transglutaminasa|anticuerpos antitransglutaminasa"], ["ema", "Antiendomisio", "Antiendomisio", "autoinmunidad", "antiendomisio|anti-endomisio"], ["tpo", "Anti-TPO", "Anti-TPO", "autoinmunidad", "anti-tpo|antiperoxidasa tiroidea"], ["tgab", "Antitiroglobulina", "Antitiroglobulina", "autoinmunidad", "antitiroglobulina|anti-tiroglobulina"], ["trab", "TRAb", "TRAb", "autoinmunidad", "trab|anticuerpos receptor tsh|anti-receptor tsh"], ["ifab", "Antifactor intrínseco", "Antifactor intrínseco", "autoinmunidad", "antifactor intrinseco|anti-factor intrinseco"], ["parietal", "Anticélulas parietales", "Anticélulas parietales", "autoinmunidad", "anticelulas parietales|anti-celulas parietales"], ["achr", "Anti-AChR", "Anti-AChR", "autoinmunidad", "anti-achr|anticuerpos receptor acetilcolina"], ["musk", "Anti-MuSK", "Anti-MuSK", "autoinmunidad", "anti-musk"], ["aqp4", "Anti-AQP4", "Anti-AQP4", "autoinmunidad", "anti-aqp4|acuaporina 4"], ["mog", "Anti-MOG", "Anti-MOG", "autoinmunidad", "anti-mog"], ["jo-1", "Anti-JO-1", "Anti-JO-1", "autoinmunidad", "anti-jo-1|jo-1"], ["pl-7", "Anti-PL-7", "Anti-PL-7", "autoinmunidad", "anti-pl-7|pl-7"], ["pl-12", "Anti-PL-12", "Anti-PL-12", "autoinmunidad", "anti-pl-12|pl-12"], ["ej", "Anti-EJ", "Anti-EJ", "autoinmunidad", "anti-ej|ej"], ["oj", "Anti-OJ", "Anti-OJ", "autoinmunidad", "anti-oj|oj"], ["ks", "Anti-KS", "Anti-KS", "autoinmunidad", "anti-ks|ks"]]);
+DEF.push(...[["osmol_orina", "Osmolalidad urinaria", "Osmolalidad urinaria", "orina_bioq", "osmolalidad urinaria|osmolalidad en orina|osmolalidad orina|osmolaridad urinaria|osmolaridad en orina"], ["sodio_orina", "Sodio urinario", "Sodio urinario", "orina_bioq", "sodio urinario|sodio en orina|sodio orina"], ["potasio_orina", "Potasio urinario", "Potasio urinario", "orina_bioq", "potasio urinario|potasio en orina|potasio orina"], ["urea_orina", "Urea urinaria", "Urea urinaria", "orina_bioq", "urea urinaria|urea en orina|urea orina"], ["uun_orina", "Nitrógeno ureico urinario", "Nitrógeno ureico urinario", "orina_bioq", "nitrogeno ureico urinario|nitrogeno ureico en orina|bun urinario"], ["glucosa_orina", "Glucosa urinaria", "Glucosa urinaria", "orina_bioq", "glucosa urinaria|glucosa en orina|glucosa orina"]]);
+export const ALIASES: Alias[]=[];
+for(const [key,name,short,section,aliasString] of DEF){for(const alias of aliasString.split('|')) ALIASES.push({key,name,short,section,alias:clean(alias)});}
+ALIASES.sort((a,b)=>b.alias.length-a.alias.length);
+// Extra nombres conocidos en el catálogo histórico. No se usan sus códigos como
+// equivalentes de determinaciones (riesgo de colisiones). No se importan rangos.
+if((globalThis as any).LabCatalog?.entries){
+ const known=new Set(DEF.flatMap(x=>x[4].split('|').map(clean)));
+ const added=new Set();
+ for(const r of (globalThis as any).LabCatalog.entries){
+  const name=clean(r.name);
+  if(name.length<6||known.has(name)||added.has(name)||/(?:\(|\)|\/|\dª|\d+º)/.test(r.name))continue;
+  if(/^(?:coagulacion basica|hemograma \(perfil\)|gasometria \(perfil\)|cultivo bacteriologico|glucosa curva)/.test(name))continue;
+  const section=({Hemograma:'hemograma',Coagulación:'coagulacion',Bioquímica:'bioquimica',Lípidos:'lipidico',Hierro:'ferrico',Hormonas:'hormonas',Vitaminas:'vitaminas',Cardíacos:'cardiacos',Orina:'orina_bioq',Gasometría:'gasometria',Autoinmunidad:'autoinmunidad',Proteinograma:'proteinograma',Microbiología:'microbiologia'})[r.area]||'otros';
+  if(section==='otros'||r.specimen==='ORINA 24 HORAS')continue;
+  const key='catalogo_'+r.id;
+  ALIASES.push({key,name:r.name,short:r.name,section,alias:name});added.add(name);
+ }
+ ALIASES.sort((a,b)=>b.alias.length-a.alias.length);
+}
+
+export const NEVER=new Set(['hematíes']);
+export const HEMO=new Set(['hb','vcm','hcm','ade','leucocitos','neutro','linfo','plaquetas','retic','retic_abs']);
+export const ENZYMES=new Set(['cpk','ldh','ast','alt','ggt','alp','amilasa','lipasa']);
+export const FIELD_ORDER={bioquimica:['glucosa','urea','creatinina','fg','urato','proteinas','albumina','sodio','potasio','cloro','calcio','calcio_corr','magnesio','fosforo','osmol','osmol_calc','cpk','ldh','ast','alt','bili_total','bili_directa','bili_indirecta','ggt','alp','amilasa','lipasa'],ferrico:['hierro','ferritina','transferrina','sat_trans'],lipidico:['col_total','col_hdl','col_ldl','col_non_hdl','tg','lpa','apoa','apob'],diabetico:['hba1c','cpeptido'],orina:['densidad','ph_orina','leucocitos_orina','hematíes_orina','nitrito_orina','glucosa','glucosa_orina','proteinas','cetonas_orina','urobilinogeno_orina','bili_orina','creatinina_orina','urea_orina','albumina_orina','uacr','sodio_orina','sodio_creat_orina','potasio_orina','potasio_creat_orina','cloro_orina','bun_creat_orina'],coagulacion:['tp','tp_ratio','tp_act','inr','tpta','tpta_ratio','fibrinogeno','dimero_d'],hormonas:['tsh','ft4','ft3','cortisol'],vitaminas:['b12','folato','vitd'],cardiacos:['troponina','ntprobnp','bnp'],tumorales:['cea','ca199','ca125','ca153','afp','psa_total','psa_libre','bhcg','nse','cyfra211','cromogranina_a','calcitonina','scc']};
+export function sorted(items,section){const order=FIELD_ORDER[section];if(!order)return items;return [...items].sort((a,b)=>{const ai=order.indexOf(a.key),bi=order.indexOf(b.key);return (ai<0?999:ai)-(bi<0?999:bi)});}

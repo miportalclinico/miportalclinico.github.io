@@ -1,0 +1,77 @@
+HEMOGRAMA
+Hematíes	* 3,95	x10^12/L	(4,3 - 5,8)
+Hemoglobina	* 12,10	g/dL	(13,00 - 17,80)
+Hematocrito	* 37,30	%	(41,00 - 52,00)
+VCM	94,40	fL	(80 - 96)
+HCM	30,60	pg	(26 - 33)
+CHCM	32,40	g/dL	(31 - 36)
+ADE	14,90	%	(11 - 15,5)
+Leucocitos	6,20	x10^9/L	(4 - 12)
+Neutrófilos %	* 80,30	%	(45 - 75)
+Neutrófilos	4,98	x10^9/L	(1,8 - 7,5)
+Linfocitos %	* 17,60	%	(22 - 50)
+Linfocitos	1,09	x10^9/L	(1 - 4,5)
+Monocitos %	* 2,10	%	(3,40 - 10,00)
+Monocitos	* 0,13	x10^9/L	(0,20 - 1,00)
+Eosinófilos %	0,00	%	(0 - 7)
+Eosinófilos	0,00	x10^9/L	(0 - 0,60)
+Basófilos %	0,00	%	(0 - 1,5)
+Basófilos	0,00	x10^9/L	(0 - 0,2)
+Plaquetas	209	x10^9/L	(150 - 450)
+VPM	10,6	fL	(8 - 13)
+COAGULACIÓN
+TP Ratio	1,28
+Actividad de protrombina	* 65,0	%	(70 - 120)
+Tiempo de Protrombina	15	seg	(10 - 15)
+INR	* 1,29	(0,70 - 1,2)
+TTPA	28	seg	(26 - 42)
+TTPA Ratio	0,90	(0,75 - 1,2)
+Fibrinógeno	* 876	mg/dL	(150 - 600)
+BIOQUÍMICA
+Comentario gasometría
+Los resultados obtenidos parecen corresponder a muestra venosa. Valorar clínicamente y si procede, repetir la
+extracción con nueva petición
+Gasometría arterial
+pH	* 7,511	(7,350 - 7,450)
+pCO2	38,5	mmHg	(35 - 48)
+pO2	* 51,0	mmHg	(83 - 108)
+Bicarbonato estándar	* 30,3	mmol/L	(22.5 - 26.9)
+Bicarbonato	* 30,1	mmol/L	(21 - 28)
+Dioxido de carbono total	* 31,3	mmol/L	(23 - 29)
+Exceso de bases estándar	* 7,1	mmol/L	(-3 - 3)
+Exceso de bases	* 6,7	mmol/L	(-2 - 3)
+Saturación de oxígeno	* 88,5	%	(95 - 99)
+Lactato	1,8	mmol/L	(0,55 - 2,220)
+BIOQUÍMICA EN SANGRE
+Glucosa	* 121	mg/dL	(65 - 110)
+Urea	* 51	mg/dL	(12 - 50)
+Creatinina	* 0,39	mg/dL	(0,60 - 1,40)
+Bilirrubina total	0,5	mg/dL	(0,2 - 1,2)
+Sodio	* 149	mmol/L	(135 - 145)
+Potasio	* 3,2	mmol/L	(3,5 - 5,1)
+LDH	* 399	UI/L	(135 - 250)
+GPT	40	UI/L	(5 - 41)
+Amilasa	54	UI/L	(30 - 118)
+MARCADORES CARDIACOS
+NT-proBNP	* 2883,00	pg/mL	(0 - 300)
+Un valor de NT-proBNP <300pg/ml permite exluir la presencia de IC independientemente con una elevada probabilidad (valor
+predictivo negativo del 98%).
+Por otra parte los valores ajustados por edad, NT-proBNP >450pg/ml (<50 años), >900pg/ml (50-75 años) y >1800pg/ml (>75
+años) permiten identificar la presencia de IC con una elevada probabilidad (valor predictivo positivo del 88%). Un de NT-proBNP
+>5000pg/ml indica más riesgo de complicaciones graves.
+PROTEÍNAS ESPECIALES
+Proteína C reactiva	* 205,0	mg/L	(0,3 - 5,0)
+BIOQUÍMICA EN ORINA AISLADA
+Sistemático Orina
+Densidad	1015	(1005 - 1030)
+pH	7,0	(5 - 7)
+Hematíes	10	(0 - 49)
+Leucocitos	Negativo	(0 - 49)
+Nitrito	Negativo	NEG
+Glucosa	Normal	NEG
+Proteínas	* 25	mg/dL	NEG
+Cetonas	Negativo	NEG
+Urobilinógeno	* 8	mg/dL	(0 - 1)
+Bilirrubina	Negativo
+Sedimento urinario
+NO PROCEDE.
