@@ -47,6 +47,10 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 09/12/2026 · Claude · Ecografía clínica: función diastólica (pedido por Javier)
+- `funcion_diastolica.html` (Ecografía clínica, junto a VExUS): grado 0–III y presión de llenado del VI con E/A, e′ (septal, lateral o promedio, con sus cortes), E/e′ e IT ≥ 2,8 m/s, según el algoritmo ASE 2025. Si hacen falta, pide AI indexada, LARS, venas pulmonares o TRIV; sin ellos da «indeterminado». En FA indica que no es aplicable.
+- Esquemas Doppler propios en SVG (no se copia la infografía de Pocus101, que solo se cita). Pruebas en `tests/ecografia.test.js`.
+
 ### 09/12/2026 · Claude · Formación: lector guiado de ECG (pedido por Javier)
 - `formacion_pruebas.html`: índice de «Pruebas complementarias» (ECG activo; Rx de tórax y abdomen, analítica y ecografía a pie de cama, «Próximamente»). La tarjeta de Pruebas de `formacion.html` ya enlaza aquí.
 - `formacion_ecg.html` + `formacion_ecg.js` (lector), `formacion_ecg_motor.js` (genera y dibuja en SVG ECG de 12 derivaciones a partir de parámetros; no son de pacientes) y `formacion_ecg_casos.js` (18 casos). Método en dos pasos: descripción en 6 parámetros (frecuencia, ritmo, intervalos, eje, HVI, Q-R-ST-T) y después impresión clínica. Corrección razonada en cada paso y lectura final redactada como para la historia. No se guarda nada en el navegador.
