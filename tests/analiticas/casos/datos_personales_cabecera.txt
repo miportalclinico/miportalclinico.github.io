@@ -1,0 +1,9 @@
+NOMBRE INVENTADO APELLIDO INVENTADO Sexo: Hombre
+CIP: XXXX000000000000 FN: 01/04/1946 DNI: 00000000T NSS:
+Domicilio: Calle Inventada 1  Tlf: 600000000
+NHC 123456
+12345678Z
+Historia clínica: 99999
+Fecha de extracción: 01/12/2026
+Hemoglobina 10,2 g/dL (12-16)
+Creatinina 1,45 mg/dL (0,5-0,9)
