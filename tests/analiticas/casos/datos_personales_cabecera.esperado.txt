@@ -1,0 +1,10 @@
+# Informe
+- Hemograma: Hb 10,2 g/dL.
+- Bioquímica: creatinina 1,45 mg/dL.
+
+# Valores leídos
+hb = 10,2 g/dL [12-16] (bajo)
+creatinina = 1,45 mg/dL [0.5-0.9] (alto)
+
+# No reconocidas
+[Datos del paciente]  {Se han ignorado 5 líneas con datos del paciente: no se usan ni aparecen en el informe}

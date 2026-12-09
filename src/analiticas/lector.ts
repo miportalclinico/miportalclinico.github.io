@@ -1,5 +1,5 @@
 import type {Item, Parsed, Culture, Note, Value} from './tipos';
-import {ADMIN_LINE, LAB_CANCELLED, LAB_NOTES, PERSONAL_MARKERS, isHeader, matchEntry, normalizeSESLine, normalizeSource, splitAnalytes} from './filas';
+import {ADMIN_LINE, LAB_CANCELLED, LAB_NOTES, PERSONAL_LINE, isHeader, matchEntry, normalizeSESLine, normalizeSource, splitAnalytes} from './filas';
 import {addSusceptibility, emptyCulture, microAdd, microDrugName, microOrganism, serologyResult} from './micro';
 import {CULTURE_RE, DATE_RE, clean} from './texto';
 import {explicitPending, extractValue, implausible, numericOrQualitative, resolveThousands} from './valor';
@@ -9,10 +9,15 @@ export function parse(source: string): Parsed{
  // A copied PDF/table may join the chemistry heading to the end of a previous range.
  .replace(/(\d)\s+OQU[IÍ]MICA EN SANGRE(?:\s+BIOQU[IÍ]MICA EN SANGRE)?/gi,'$1)\nBIOQUÍMICA EN SANGRE')
  .replace(/\b(BIOQU[IÍ]MICA EN SANGRE)\s+\1/gi,'$1');
- const segments=text.split(/(\n|;(?=\s*[A-Za-zÁÉÍÓÚáéíóú]))/),lines=[],lineSeparators=[];for(let i=0;i<segments.length;i+=2){const l=segments[i].trim();if(l){for(const part of splitAnalytes(l)){lines.push(part);lineSeparators.push(i?segments[i-1]:'');}}}
+ // Datos del paciente pegados por descuido: esas líneas se quitan antes de leer
+ // y no llegan ni al informe ni a los listados de revisión. Solo se cuenta cuántas.
+ let personalLines=0;
+ const segments=text.split(/(\n|;(?=\s*[A-Za-zÁÉÍÓÚáéíóú]))/),lines=[],lineSeparators=[];for(let i=0;i<segments.length;i+=2){const l=segments[i].trim();if(l&&PERSONAL_LINE.test(l)){personalLines++;continue;}if(l){for(const part of splitAnalytes(l)){lines.push(part);lineSeparators.push(i?segments[i-1]:'');}}}
  const items: Item[]=[],unrecognized: Note[]=[],skipped: Note[]=[],dates=new Set<string>(),cultures: Culture[]=[],texts: Record<string, string>={};
  const gas={sourceType:'',suppliedType:false,comment:''};let respiratoryPanel=null,respiratoryBoilerplate=false,currentCulture=null,seenGas=false,sectionHint='',pendingAdministrative=false,microGroup='',microTable=false,microPending='',coagAnnulledCount=0,narrative='',captureNarrative=false;
- const personal=PERSONAL_MARKERS.test(text)||/\b(?:dni|cip|nss|historia\s+cl[ií]nica)\s*:/i.test(text);
+ // Ya no se detiene la lectura por datos personales: se han quitado arriba.
+ const personal=false;
+ if(personalLines)unrecognized.push({line:'[Datos del paciente]',reason:'Se '+(personalLines===1?'ha ignorado 1 línea':'han ignorado '+personalLines+' líneas')+' con datos del paciente: no se usan ni aparecen en el informe'});
  for(let lineIndex=0;lineIndex<lines.length;lineIndex++){
   const line=lines[lineIndex];if(/^[-|:\s]+$/.test(line))continue;if(/(?:resultados obtenidos|parecen corresponder).*(?:muestra|sangre)\s+(?:venosa|arterial)/i.test(line)){gas.comment='El laboratorio advierte que el tipo de muestra podría no corresponder al solicitado.';continue;}const ds=/\b(?:extracci[oó]n|toma de muestra|fecha (?:de )?realizaci[oó]n)\b/i.test(line)?line.match(DATE_RE):null;if(ds)for(const d of ds)dates.add(d.replace(/[.-]/g,'/'));
   // El laboratorio puede reutilizar un resultado previo en la petición actual.

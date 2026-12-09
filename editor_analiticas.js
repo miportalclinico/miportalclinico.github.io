@@ -1,4 +1,4 @@
-/* Editor de analíticas · v58 · GENERADO desde src/analiticas/ con node tests/construir.js: no editar a mano. */
+/* Editor de analíticas · v59 · GENERADO desde src/analiticas/ con node tests/construir.js: no editar a mano. */
 'use strict';
 (() => {
   // ../src/analiticas/texto.ts
@@ -433,7 +433,7 @@
   var LAB_CANCELLED = /\b(?:prueba\s+anulad[ao]|anulad[ao]\s+por\s+regla|no\s+procede|muestra\s+(?:no\s+recibida|no\s+disponible|no\s+procesada|insuficiente|coagulada|hemolizada|hemol[ií]tica|contaminada|rechazada)|(?:tubo|muestra)\s+con\s+(?:hem[oó]lisis|co[aá]gulo)|error\s+(?:de\s+)?laboratorio|determinaci[oó]n\s+no\s+realizada|prueba\s+rechazada|no\s+se\s+realiza|no\s+se\s+ha\s+realizado|incidencias?|hem[oó]lisis|muestra\s+lip[eé]mica|interferencia\s+anal[ií]tica|sin\s+muestra)\b/i;
   var LAB_NOTES = /^(?:servicio\s+extreme[nñ]o\s+de\s+salud|informe\s+(?:parcial|de\s+laboratorio)|(?:determinaci[oó]n|descripci[oó]n)\s+(?:resultado|valor)|(?:v\.?\s*referencia|rango|unidades)\s*$|hem[aá]timetri[aá]|hematolog[ií]a|bioqu[ií]mica|marcadores(?:\s+bioqu[ií]micos)?\s+de\s+anemia|marcadores\s+tumorales|metabolismo\s+lip[ií]dico|serolog[ií]a|microbiolog[ií]a|hormonas|sistem[aá]tico\s+orina|validado\s+por|validadores?\s+cl[ií]nicos?|validadores?\s+t[eé]cnicos?|f\.?\s*firma|n[º°]\s*(?:de\s*)?petici[oó]n|p[aá]gina\s+\d+|resultado\s+rescatado\s+de\s+hist[oó]rico|el\s+resultado\s+mostrado|valores\s+recomendados|riesgo\s+aterog[eé]nico|normal\s+o\s+indicador|cociente\s+no\s+calculable|prueba\s+trepon[eé]mica|determinaci[oó]n\s+cualitativa|no\s+procede\s+la\s+repetici[oó]n|seg[uú]n\s+las\s+recomendaciones)/i;
   var ADMIN_LINE = /^(?:fecha(?:\s+de)?|f\.?(?:\s*ingr|\s*firma)|paciente|solicitante|solicitado\s+por|procedencia|petici[oó]n|n[º°uú]mero|laboratorio|hospital|servicio\s+(?:extreme[nñ]o|de)|muestra|sexo|edad|unidad|identificador|secci[oó]n|observaciones|comentarios\s+generales|nombre|apellidos|cip|dni|nss|domicilio|poblaci[oó]n|provincia|cama|centro\s+solicitante|diagn[oó]stico|categ\.?)\b/i;
-  var PERSONAL_MARKERS = /(?:\b(?:dni|cip|nss|domicilio|nombre|apellidos|paciente|identificador|nhc)\s*:|\bdatos\s+del\s+paciente\b|\bnombre\s+y\s+apellidos\b|\bhistoria\s+cl[ií]nica\b|\bn\.?\s*historia\s*:)/i;
+  var PERSONAL_LINE = /(?:\b(?:dni|nie|cip|nss|nhc|n\.?\s*h\.?\s*c|fn|f\.?\s*nac(?:imiento)?|fecha\s+de\s+nacimiento|domicilio|direcci[oó]n|tlf|tel[eé]fono|m[oó]vil|nombre|apellidos?|paciente|identificador|n[ºo°]?\s*(?:de\s+)?historia|historia\s+cl[ií]nica|cama|habitaci[oó]n|solicitante|validado\s+por|m[eé]dico|facultativo)\s*[:.]|\b(?:nhc|dni|nie|cip|nss)\b\s*[:.\-]?\s*[A-Z]{0,4}\d|\bdatos\s+del\s+paciente\b|\bnombre\s+y\s+apellidos\b|\b\d{8}\s?[A-HJ-NP-TV-Z]\b|\b[XYZ]\d{7}\s?[A-Z]\b)/i;
   function splitAnalytes(line) {
     if (line.length > 220 || !/\d/.test(line)) return [line];
     const cuts = [0];
@@ -1108,9 +1108,14 @@
   // ../src/analiticas/lector.ts
   function parse(source) {
     const text = normalizeSource(source).replace(/(\d)\s+OQU[IÍ]MICA EN SANGRE(?:\s+BIOQU[IÍ]MICA EN SANGRE)?/gi, "$1)\nBIOQUÍMICA EN SANGRE").replace(/\b(BIOQU[IÍ]MICA EN SANGRE)\s+\1/gi, "$1");
+    let personalLines = 0;
     const segments = text.split(/(\n|;(?=\s*[A-Za-zÁÉÍÓÚáéíóú]))/), lines = [], lineSeparators = [];
     for (let i = 0; i < segments.length; i += 2) {
       const l = segments[i].trim();
+      if (l && PERSONAL_LINE.test(l)) {
+        personalLines++;
+        continue;
+      }
       if (l) {
         for (const part of splitAnalytes(l)) {
           lines.push(part);
@@ -1121,7 +1126,8 @@
     const items = [], unrecognized = [], skipped = [], dates = /* @__PURE__ */ new Set(), cultures = [], texts = {};
     const gas = { sourceType: "", suppliedType: false, comment: "" };
     let respiratoryPanel = null, respiratoryBoilerplate = false, currentCulture = null, seenGas = false, sectionHint = "", pendingAdministrative = false, microGroup = "", microTable = false, microPending = "", coagAnnulledCount = 0, narrative = "", captureNarrative = false;
-    const personal = PERSONAL_MARKERS.test(text) || /\b(?:dni|cip|nss|historia\s+cl[ií]nica)\s*:/i.test(text);
+    const personal = false;
+    if (personalLines) unrecognized.push({ line: "[Datos del paciente]", reason: "Se " + (personalLines === 1 ? "ha ignorado 1 línea" : "han ignorado " + personalLines + " líneas") + " con datos del paciente: no se usan ni aparecen en el informe" });
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
       const line = lines[lineIndex];
       if (/^[-|:\s]+$/.test(line)) continue;

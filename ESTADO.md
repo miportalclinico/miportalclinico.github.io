@@ -47,6 +47,10 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 09/12/2026 · Claude · datos del paciente pegados por descuido: se ignoran, sin error (pedido por Javier)
+- El lector ya no detiene la lectura si el texto trae datos del paciente: quita esas líneas (nombre/apellidos, paciente, DNI/NIE, CIP, NHC, NSS, historia clínica, fecha de nacimiento, domicilio, teléfono, cama, solicitante, validado por) antes de leer y sigue con los resultados. Nunca llegan al informe ni a la revisión; en «Otras comprobaciones» solo aparece «Se han ignorado N líneas con datos del paciente», sin su contenido.
+- `LabEditor.parse()` devuelve siempre `personal: false`. **Para ChatGPT:** el aviso «Posibles datos identificativos…» de `editor_ui.js` y los bloqueos por `parsed.personal` del evolucionador y del motor clínico ya no se disparan; se pueden quitar cuando toques esos archivos. Los datos de cabecera de los PDF (`metadata.identities`) no cambian.
+
 ### 09/12/2026 · Claude · lector de analíticas probado con analíticas reales anonimizadas
 - 5 analíticas reales del laboratorio (anonimizadas por Javier) como casos `tests/analiticas/casos/real_*`: solo el texto que extrae la web, sin cabeceras ni nombres. Los PDF no se suben.
 - Arreglos (`editor_analiticas.js?v=82`, desde `src/analiticas/`): osmolalidad sérica y calculada ya salen en bioquímica (antes se perdían sin aviso); «Osmolalidad» en orina va a orina; bilirrubina del sistemático sale como «bilirrubina», no «bilirrubina total»; proteínas con asterisco y referencia NEG se marcan alteradas; aviso del laboratorio sobre la muestra de gasometría como frase aparte; orden: TP ratio tras TP, hierro primero en perfil férrico, glucosa de orina en su sitio.
