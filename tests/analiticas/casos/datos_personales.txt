@@ -1,0 +1,3 @@
+Paciente: NOMBRE INVENTADO
+NHC 000000
+Hemoglobina 10,2 g/dL

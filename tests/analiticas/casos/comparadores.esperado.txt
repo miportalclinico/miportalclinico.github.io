@@ -1,0 +1,7 @@
+# Informe
+- PCR: <0,5 mg/dL.
+- Marcadores cardíacos: troponina <3 ng/L.
+
+# Valores leídos
+troponina = <3 ng/L [0-34] (normal)
+pcr = <0,5 mg/dL

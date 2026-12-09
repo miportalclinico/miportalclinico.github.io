@@ -96,14 +96,32 @@ test('FileReader solo si la API moderna no existe; TXT y límites locales', asyn
   await assert.rejects(R.read(syntheticPdf()), {name:'PdfEngineUnavailable'});
 });
 
-test('El lector se carga antes de PDF.js y el editor mantiene su CSP restrictiva', () => {
+test('PDF.js no se carga al abrir el editor, solo al leer el primer PDF', async () => {
   const html = read('editor_analiticas.html');
   const sw = read('sw.js');
-  assert.ok(html.indexOf('src="pdf_local_reader.js?v=85"') < html.indexOf('src="pdf.worker.compat.js"'));
-  assert.ok(html.indexOf('src="pdf_local_reader.js?v=85"') < html.indexOf('src="pdf.compat.js"'));
-  for (const file of ['pdf_local_reader.js?v=85', 'editor_ui.js?v=85', 'evolucionador_v76.js?v=85']) {
-    assert.ok(html.includes(file) && sw.includes(file));
+  assert.doesNotMatch(html, /src="pdf(?:\.worker)?\.compat\.js/);
+  for (const file of ['pdf_local_reader.js?v=86', 'editor_ui.js?v=85', 'evolucionador_v76.js?v=85']) {
+    assert.ok(html.includes(file) && sw.includes(file), file);
   }
+  // Documento simulado: cada <script> añadido se ejecuta en el mismo contexto.
+  const ctx = browser();
+  const cargados = [];
+  ctx.document.head = {appendChild(s) {
+    cargados.push(s.src);
+    vm.runInContext(read(s.src), ctx, {filename: s.src});
+    setTimeout(s.onload, 0);
+  }};
+  ctx.document.createElement = () => ({});
+  vm.runInContext(read('pdf_local_reader.js'), ctx);
+  assert.deepEqual(cargados, [], 'Nada de PDF.js al cargar la página');
+  const [a, b] = await Promise.all([ctx.LabFileReader.read(syntheticPdf()), ctx.LabFileReader.read(syntheticPdf())]);
+  assert.equal(a.text, 'Hemoglobina 13.5 g/dL\nGlucosa 95 mg/dL\nCreatinina 0.9 mg/dL');
+  assert.equal(b.text, a.text);
+  assert.deepEqual(cargados, ['pdf.worker.compat.js', 'pdf.compat.js'], 'Se carga una sola vez y en orden');
+});
+
+test('El editor mantiene su CSP restrictiva', () => {
+  const html = read('editor_analiticas.html');
   assert.match(html, /worker-src 'none'/);
   assert.match(html, /connect-src 'self'/);
   assert.match(html, /form-action 'none'/);

@@ -1,0 +1,6 @@
+# Informe
+- Hemograma: Leucocitos 8.500/mm3, Plaquetas 245.000/mm3.
+
+# Valores leídos
+plaquetas = 245.000 /mm3
+leucocitos = 8.500 /mm3

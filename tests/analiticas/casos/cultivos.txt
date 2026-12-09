@@ -1,0 +1,2 @@
+Hemocultivos: negativos
+Urocultivo: positivo para Escherichia coli >100.000 UFC/mL

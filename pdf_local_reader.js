@@ -100,15 +100,40 @@
     return 'No se pudo procesar el archivo local. Comprueba que es un PDF con texto seleccionable o un TXT válido.';
   }
 
+  // PDF.js (unos 3 MB) solo se carga la primera vez que se abre un PDF, no al
+  // abrir la página. Mismo origen y scripts clásicos: válido con la CSP
+  // (script-src 'self') y sin conexión (sw.js guarda ambos archivos).
+  const PDFJS_FILES = ['pdf.worker.compat.js', 'pdf.compat.js'];
+  let loadingPdfJs = null;
+  function engineReady() {
+    return !!(global.pdfjsLib?.getDocument && global.pdfjsWorker?.WorkerMessageHandler);
+  }
+  function engineError() {
+    const error = Error('No se ha cargado el motor PDF local. Actualiza la página; si persiste, puede haber una incompatibilidad o restricción del navegador.');
+    error.name = 'PdfEngineUnavailable';
+    return error;
+  }
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const doc = global.document;
+      const s = doc.createElement('script');
+      s.src = src;
+      s.async = false;
+      s.onload = () => resolve();
+      s.onerror = () => reject(engineError());
+      (doc.head || doc.documentElement).appendChild(s);
+    });
+  }
   function getPdfJs() {
-    if (!global.pdfjsLib?.getDocument || !global.pdfjsWorker?.WorkerMessageHandler) {
-      const error = Error('No se ha cargado el motor PDF local. Actualiza la página; si persiste, puede haber una incompatibilidad o restricción del navegador.');
-      error.name = 'PdfEngineUnavailable';
-      throw error;
+    if (engineReady()) return Promise.resolve(global.pdfjsLib);
+    if (typeof global.document?.createElement !== 'function') return Promise.reject(engineError());
+    if (!loadingPdfJs) {
+      // El trabajador va antes que la biblioteca, como en la carga original.
+      loadingPdfJs = PDFJS_FILES.reduce((p, f) => p.then(() => loadScript(f)), Promise.resolve())
+        .then(() => { if (!engineReady()) throw engineError(); return global.pdfjsLib; })
+        .catch(err => { loadingPdfJs = null; throw err; });
     }
-    // PDF.js utiliza un worker simulado en este mismo contexto. Evita
-    // importación de módulos y evita depender de permisos file://.
-    return Promise.resolve(global.pdfjsLib);
+    return loadingPdfJs;
   }
 
   // PDF text items expose their PDF-page coordinates. Reconstruct by baseline,

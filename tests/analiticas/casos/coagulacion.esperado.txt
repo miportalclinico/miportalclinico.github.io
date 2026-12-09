@@ -1,0 +1,9 @@
+# Informe
+- Coagulación: TP 14,2 seg, actividad de protrombina 65 %, INR 1,45, TTPA 32 seg, fibrinógeno 520 mg/dL.
+
+# Valores leídos
+tp = 14,2 seg
+tp_act = 65 %
+inr = 1,45
+tpta = 32 seg
+fibrinogeno = 520 mg/dL

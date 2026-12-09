@@ -1,0 +1,17 @@
+# Informe
+- Bioquímica: GOT 60 U/L, GPT 85 U/L.
+- Perfil diabético: HbA1c 7,8 %.
+- Perfil lipídico: LDL 145 mg/dL, triglicéridos 210 mg/dL.
+- Vitaminas: vitamina B12 150 pg/mL, folato 2,1 ng/mL.
+- Hormonas: TSH 6,2 µUI/mL, T4L 0,9 ng/dL.
+
+# Valores leídos
+alt = 85 U/L
+ast = 60 U/L
+tsh = 6,2 µUI/mL
+ft4 = 0,9 ng/dL
+hba1c = 7,8 %
+b12 = 150 pg/mL
+folato = 2,1 ng/mL
+col_ldl = 145 mg/dL
+tg = 210 mg/dL

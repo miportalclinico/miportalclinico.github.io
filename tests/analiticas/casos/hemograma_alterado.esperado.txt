@@ -1,0 +1,11 @@
+# Informe
+- Hemograma: Hb 8,9 g/dL, VCM 72 fL, HCM 23 pg, Leucocitos 15.300/mm3 (neutrófilos 13.100/mm3, linfocitos 800/mm3), Plaquetas 98.000/mm3.
+
+# Valores leídos
+hb = 8,9 g/dL [12-16] (bajo)
+vcm = 72 fL [80-100] (bajo)
+hcm = 23 pg [27-33] (bajo)
+leucocitos = 15,3 x10^3/µL [4-11] (alto)
+neutro = 13,1 x10^3/µL [2-7.5] (alto)
+linfo = 0,8 x10^3/µL [1-4] (bajo)
+plaquetas = 98 x10^3/µL [150-400] (bajo)

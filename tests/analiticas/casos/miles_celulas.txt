@@ -1,0 +1,2 @@
+Plaquetas 245.000 /mm3
+Leucocitos 8.500 /mm3

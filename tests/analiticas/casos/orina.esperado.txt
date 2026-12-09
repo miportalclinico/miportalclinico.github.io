@@ -1,0 +1,9 @@
+# Informe
+- Orina: densidad 1.025, pH 6, Leucocitos 75 Leu/µL, nitritos: Positivo, proteínas 30 mg/dL.
+
+# Valores leídos
+densidad = 1.025
+ph_orina = 6
+leucocitos_orina = 75 Leu/µL
+nitrito_orina = Positivo
+proteinas = 30 mg/dL
