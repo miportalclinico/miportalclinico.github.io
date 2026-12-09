@@ -1,0 +1,7 @@
+# Informe
+- PCR: 85,3 mg/L.
+- Marcadores cardíacos: NT-proBNP 920 pg/mL.
+
+# Valores leídos
+pcr = 85,3 mg/L [0-5] (alto)
+ntprobnp = 920 pg/mL [0-125] (alto)

@@ -1,0 +1,9 @@
+# Informe
+- Coagulación: INR 1,15.
+
+# Valores leídos
+inr = 1,15
+
+# No reconocidas
+Hemoglobina 1,2 g/dL (12-16)  {Valor poco verosímil para esta prueba (1,2 g/dL): comprueba el informe original}
+Sodio 13,5 mmol/L (136-145)  {Valor poco verosímil para esta prueba (13,5 mmol/L): comprueba el informe original}

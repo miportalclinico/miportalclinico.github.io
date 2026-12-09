@@ -1,0 +1,7 @@
+# Informe
+- Bioquímica: Na 131 mmol/L, K 5,6 mmol/L, Cl 98 mmol/L.
+
+# Valores leídos
+sodio = 131
+potasio = 5,6
+cloro = 98 mmol/L

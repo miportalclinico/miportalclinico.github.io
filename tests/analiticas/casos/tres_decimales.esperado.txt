@@ -1,0 +1,10 @@
+# Informe
+- Bioquímica: glucosa 1.025 mg/dL, creatinina 1.120 mg/dL.
+- Gasometría: pH 7.355.
+- Orina: densidad 1.025.
+
+# Valores leídos
+glucosa = 1.025 mg/dL [70-110] (alto)
+densidad = 1.025
+ph = 7.355
+creatinina = 1.120 mg/dL [0.5-0.9] (alto)

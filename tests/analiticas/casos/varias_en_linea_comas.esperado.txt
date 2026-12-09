@@ -1,0 +1,8 @@
+# Informe
+- Bioquímica: urea 68 mg/dL, creatinina 1,45 mg/dL, Na 131 mmol/L, K 5,6 mmol/L.
+
+# Valores leídos
+urea = 68
+creatinina = 1,45
+sodio = 131
+potasio = 5,6

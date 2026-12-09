@@ -1,0 +1,6 @@
+# Informe
+- Orina: Leucocitos: +++, Hematíes: ++.
+
+# Valores leídos
+hematíes_orina = ++
+leucocitos_orina = +++
