@@ -13,10 +13,11 @@ test('Insulina · pauta en planta (RABBIT 2, Basal Plus y SEMI)', () => {
   // Glucemias >200: 0,5 UI/kg → 20 basal + 7-7-7.
   r = P.planta({ peso: 80, pauta: 'basalbolo', glucemia: 'alta' });
   assert.equal(r.basal, 20); assert.equal(r.prandial, 7);
-  // ≥70 años o frágil, o FG <30: 0,3 UI/kg → 12 + 4-4-4.
+  // ≥70 años o frágil: el basal-bolo no cambia; FG <30: −25 % (0,375 × 80 = 30 → 15 + 5-5-5).
   r = P.planta({ peso: 80, pauta: 'basalbolo', glucemia: 'alta', riesgo: true });
-  assert.equal(r.basal, 12); assert.equal(r.prandial, 4); assert.equal(r.ukg, 0.3);
-  assert.deepEqual(P.planta({ peso: 80, pauta: 'basalbolo', fg: 20 }).basal, 12);
+  assert.equal(r.basal, 20); assert.equal(r.prandial, 7);
+  r = P.planta({ peso: 80, pauta: 'basalbolo', glucemia: 'alta', fg: 20 });
+  assert.equal(r.basal, 15); assert.equal(r.prandial, 5); assert.match(r.motivos.join(' '), /−25 % por FG <30/);
   // FG <15: la mitad (0,2 UI/kg) → 8 + 3-3-3.
   r = P.planta({ peso: 80, pauta: 'basalbolo', glucemia: 'baja', fg: 10 });
   assert.equal(r.basal, 8); assert.equal(r.prandial, 3);
@@ -27,9 +28,9 @@ test('Insulina · pauta en planta (RABBIT 2, Basal Plus y SEMI)', () => {
   // Dieta absoluta: solo la mitad basal de la dosis de basal-bolo (0,5 × 80 / 2 = 20), sin rápida pautada.
   r = P.planta({ peso: 80, ingesta: 'absoluta', pauta: 'basalbolo', glucemia: 'alta' });
   assert.equal(r.esquema, 'basal'); assert.equal(r.basal, 20); assert.equal(r.prandial, 0);
-  // Insulina en casa 50 UI/día con FG <30: −20 % = 40 UI → 20 + 7-7-7.
-  r = P.planta({ peso: 80, pauta: 'basalbolo', dosisCasa: 50, fg: 20 });
-  assert.equal(r.basal, 20); assert.equal(r.prandial, 7); assert.match(r.motivos.join(' '), /−20 % por FG <30/);
+  // Insulina en casa 50 UI/día: su dosis total → 25 + 8-8-8.
+  r = P.planta({ peso: 80, pauta: 'basalbolo', dosisCasa: 50 });
+  assert.equal(r.basal, 25); assert.equal(r.prandial, 8);
   // Corticoides por rangos: prednisona 30 mg matutina con 70 kg → NPH 21 UI; dexametasona 4 mg → 14 UI.
   assert.equal(P.corticoideRango({ peso: 70, perfil: 'A', dosis: 30 }).basal, 21);
   assert.equal(P.corticoideRango({ peso: 70, perfil: 'B', dosis: 4 }).perfil, 'B');
@@ -143,11 +144,11 @@ test('Pautas de insulina: la página calcula en cada apartado', () => con('pauta
   assert.match(await c.texto('orden'), /Glucemia capilar cada 8 horas/);
   assert.match(await c.texto('orden'), /Insulina lispro 5-5-5/);
   await c.elegir('controles', 'auto'); await c.elegir('insRapida', 'aspart');
-  // Glucemias >200 y ≥70 años: 0,3 UI/kg → 12 + 4-4-4; la regla lo explica.
-  await c.opcion('glucemia', 'alta'); await c.casilla('riesgo', true);
-  assert.match(await c.texto('verdict'), /Basal 12 UI/i);
-  assert.match(await c.texto('reglaMotivos'), /≥70 años o frágil → 0,3/);
-  await c.casilla('riesgo', false);
+  // Glucemias >200 y FG 15–30: 0,5 − 25 % → 15 + 5-5-5; la regla lo explica.
+  await c.opcion('glucemia', 'alta'); await c.opcion('fgR', '20');
+  assert.match(await c.texto('verdict'), /Basal 15 UI/i);
+  assert.match(await c.texto('reglaMotivos'), /−25 % por FG <30/);
+  await c.opcion('fgR', '');
   // Solo basal con FG 15–30: 0,15 UI/kg → 12 UI, corrección sin rápida pautada.
   await c.opcion('pauta', 'basal'); await c.opcion('fgR', '20');
   assert.match(await c.texto('verdict'), /Basal 12 UI/i);

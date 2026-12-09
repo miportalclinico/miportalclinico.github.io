@@ -68,7 +68,7 @@
     return { ui: -6, txt: 'Ayunas o nocturna <80 mg/dl: bajar 6 UI.' };
   }
 
-  /* ---------- Pauta en planta (dosis por kg de RABBIT 2 y Basal Plus) ---------- */
+  /* ---------- Pauta en planta (dosis por kg de la SEMI 2023) ---------- */
 
   /** Valores de la regla (UI/kg/día). */
   const REGLA = { min: 0.1, max: 0.6 };
@@ -76,10 +76,9 @@
   /**
    * d: {peso, ingesta ('oral'|'absoluta'), pauta ('basalbolo'|'basal'), glucemia ('baja' <200 | 'alta' >200),
    *     riesgo (≥70 años o frágil), fg (número: <15, 15–30 o ≥30/undefined), dosisCasa (UI/día, opcional)}
-   * Basal-bolo: 0,4 UI/kg/día (glucemias <200) o 0,5 (>200); 0,3 con ≥70 años, fragilidad o FG <30.
+   * Basal-bolo: 0,4 UI/kg/día (glucemias <200) o 0,5 (>200); −25 % con FG <30 (sin reducción por edad, como la SEMI).
    * Solo basal: 0,2 UI/kg/día; 0,15 con ≥70 años, fragilidad o FG <30. FG <15: la mitad de la dosis habitual.
-   * Dieta absoluta: solo la mitad basal de la dosis de basal-bolo. Insulina en casa: su dosis total
-   * (−20 % con riesgo o FG <30, −50 % con FG <15).
+   * Dieta absoluta: solo la mitad basal de la dosis de basal-bolo. Insulina en casa: su dosis total.
    */
   function planta(d) {
     const peso = d.peso;
@@ -94,12 +93,9 @@
     let total, basal, prandial = 0, calculo;
 
     if (fin(d.dosisCasa) && d.dosisCasa > 0) {
-      const f = fg15 ? 0.5 : riesgo ? 0.8 : 1;
-      total = d.dosisCasa * f;
-      motivos.push(`Parte de su dosis en casa: ${R(d.dosisCasa)} UI/día`);
-      if (fg15) motivos.push('−50 % por FG <15');
-      else if (riesgo) motivos.push(`−20 % por ${porRiesgo}`);
-      calculo = `Dosis en casa ${R(d.dosisCasa)} UI/día` + (f < 1 ? ` × ${fmt(f * 100, 0)} %` : '') + ` = ${R(total)} UI/día.`;
+      total = d.dosisCasa;
+      motivos.push(`Su dosis en casa: ${R(d.dosisCasa)} UI/día`);
+      calculo = `Dosis total en casa: ${R(total)} UI/día.`;
       if (esquema === 'basal') { basal = total / 2; calculo += ' Solo la mitad basal.'; } else { basal = total / 2; prandial = total / 2 / 3; }
     } else if (esquema === 'basal' && !ayunas) {
       const k = fg15 ? 0.1 : riesgo ? 0.15 : 0.2;
@@ -110,10 +106,10 @@
       calculo = `${String(k).replace(".", ",")} UI/kg/día × ${fmt(peso, peso % 1 ? 1 : 0)} kg = ${R(total)} UI/día de basal.`;
     } else {
       const base = d.glucemia === 'alta' ? 0.5 : 0.4;
-      const k = fg15 ? base / 2 : riesgo ? 0.3 : base;
+      const k = Math.round(base * (fg15 ? 0.5 : fg30 ? 0.75 : 1) * 100) / 100;
       motivos.push(`Glucemias ${d.glucemia === 'alta' ? '>200' : '<200'}: ${fmt(base, 1)} UI/kg/día`);
-      if (fg15) motivos.push(`Mitad por FG <15 → ${fmt(k, 2)}`);
-      else if (riesgo) motivos.push(`${porRiesgo} → 0,3`);
+      if (fg15) motivos.push(`−50 % por FG <15 → ${String(k).replace('.', ',')}`);
+      else if (fg30) motivos.push(`−25 % por FG <30 → ${String(k).replace('.', ',')}`);
       total = k * peso;
       calculo = `${String(k).replace(".", ",")} UI/kg/día × ${fmt(peso, peso % 1 ? 1 : 0)} kg = ${R(total)} UI/día`;
       if (ayunas) {
