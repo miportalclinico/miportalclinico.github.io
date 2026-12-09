@@ -49,6 +49,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - `formacion_anamnesis.html` y `formacion_hoja_pase.html` + `formacion_hoja_pase.js`: hoja A4 apaisada para el pase (tabla de 6 u 8 pacientes o fichas de 2 por hoja, 1–4 hojas). Se imprime en blanco o rellenada en pantalla; lo escrito no se guarda ni se envía.
 - Compartidos: enlace en `index.html`, altas en `portal_index_v70.js` y `portal_registry_v70.js`, `sw.js` regenerado. Pruebas en `tests/formacion.test.js`.
 - Imágenes de la sección (ECG, Rx…): solo con licencia libre o generadas; fuentes solo en Referencias.
+### 08/12/2026 · Claude · seguridad y rendimiento (pedido por Javier)
+- `sw.js`: los archivos con versión (`?v=`) ya guardados se sirven sin volver a descargarlos en cada visita.
+- Iconos (`icon-512`, `icon-maskable-512`, `icon-192`, `apple-touch-icon`) comprimidos: 415 KB → 211 KB, mismo aspecto.
+- `anti_marco.js` en `acceso.html` y `servicio.html`: si otra web las mete en un marco, se ocultan (clickjacking).
+- Supabase (aplicado, copia en `supabase/mejoras_2026-12-08.sql`): sin permiso de ejecución por API en 3 funciones internas; 11 reglas RLS con `(select auth.uid())`; 8 índices nuevos.
+- Pendiente para ChatGPT (propuesto, no hecho): CSP en 5 páginas; `editor_analiticas` carga PDF.js (3 MB) al abrir; `analizador_tratamientos` carga 405 KB de interacciones al abrir.
 
 ### 08/12/2026 · ChatGPT · Terapia inhalada (rama desarrollo/chatgpt-terapia-inhalada)
 - Integración de la versión v0.20 acordada con Javier (189 presentaciones; catálogo, fichas, filtros, favoritos de inhaladores, instrucciones y evaluación inicial de EPOC). No se modifica la lógica clínica ni el catálogo aprobado.
