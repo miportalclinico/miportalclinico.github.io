@@ -106,3 +106,15 @@ test('ECG: un caso completo, con corrección y lectura final', () => con('formac
   await c.pulsar('#siguiente');
   assert.equal(await c.texto('tituloCaso'), 'Caso 2 de ' + await c.page.locator('#casos button').count());
 }));
+
+test('Chuleta de ECG: enlazada desde el lector, dos tarjetas de doble cara en una sola página A4', () => con('formacion_ecg.html', async (c) => {
+  assert.equal(await c.page.locator('a[href="formacion_ecg_chuleta.html"]').count(), 1);
+  await c.page.goto(c.page.url().replace('formacion_ecg.html', 'formacion_ecg_chuleta.html'));
+  assert.equal(await c.page.locator('.par').count(), 2);
+  assert.equal(await c.page.locator('.cara').count(), 4);
+  assert.equal(await c.page.locator('.latidoSvg path.traza').count(), 2);
+  await c.page.emulateMedia({ media: 'print' });
+  assert.ok(await c.page.locator('.noPrint').isHidden());
+  const pdf = await c.page.pdf({ preferCSSPageSize: true });
+  assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, 1);
+}));

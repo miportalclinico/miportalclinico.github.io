@@ -47,6 +47,10 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 09/12/2026 · Claude · Formación: chuleta de ECG para imprimir (pedido por Javier)
+- `formacion_ecg_chuleta.html` + `formacion_ecg_chuleta.js`: tarjeta de bolsillo de doble cara (9,5 × 13,5 cm) con la lectura del ECG en dos pasos y seis parámetros. Dos copias en un A4 vertical para recortar y doblar. Los esquemas (regla de la frecuencia y latido con PR, QRS y QT) los dibuja `formacion_ecg_motor.js`; el del eje es un SVG fijo. Enlace desde `formacion_ecg.html`.
+- Compartidos: altas en `portal_index_v70.js` y `portal_registry_v70.js`, `sw.js` regenerado. Prueba en `tests/formacion.test.js`.
+
 ### 09/12/2026 · Claude · Formación: lector guiado de ECG (pedido por Javier)
 - `formacion_pruebas.html`: índice de «Pruebas complementarias» (ECG activo; Rx de tórax y abdomen, analítica y ecografía a pie de cama, «Próximamente»). La tarjeta de Pruebas de `formacion.html` ya enlaza aquí.
 - `formacion_ecg.html` + `formacion_ecg.js` (lector), `formacion_ecg_motor.js` (genera y dibuja en SVG ECG de 12 derivaciones a partir de parámetros; no son de pacientes) y `formacion_ecg_casos.js` (18 casos). Método en dos pasos: descripción en 6 parámetros (frecuencia, ritmo, intervalos, eje, HVI, Q-R-ST-T) y después impresión clínica. Corrección razonada en cada paso y lectura final redactada como para la historia. No se guarda nada en el navegador.
