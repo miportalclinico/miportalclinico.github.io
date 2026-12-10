@@ -1,4 +1,4 @@
-// Ecografía clínica: ACR TI-RADS y VExUS.
+// Ecografía clínica: ACR TI-RADS, VExUS y función diastólica.
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -53,4 +53,51 @@ test('VExUS: grados 0 a 3', () => con('vexus.html', async (c) => {
   await c.opcion('portal', 'severe');
   assert.equal(await c.texto('grade'), '3');
   assert.match(await c.texto('statusTitle'), /grave/i);
+}));
+
+// Función diastólica (Nagueh 2025): e′ reducida, E/e′ elevado e IT ≥ 2,8 m/s como variables principales.
+async function diastolica(c, { ea, sitio = 'septal', e, ee, it }) {
+  await c.opcion('ritmo', 'sinusal');
+  await c.opcion('ea', ea); await c.opcion('sitio', sitio);
+  await c.opcion('e', e); await c.opcion('ee', ee); await c.opcion('it', it);
+}
+
+test('Función diastólica: tres variables alteradas → grado II o III según E/A', () => con('funcion_diastolica.html', async (c) => {
+  await diastolica(c, { ea: 'media', e: 'reducida', ee: 'alto', it: 'alta' });
+  assert.equal(await c.texto('grade'), 'II');
+  assert.match(await c.texto('lap'), /elevada/);
+  assert.match(await c.texto('report'), /^Función diastólica del VI \(ecografía clínica\): grado II/);
+  await c.opcion('ea', 'alta');
+  assert.equal(await c.texto('grade'), 'III');
+  assert.match(await c.texto('resultTitle'), /restrictivo/);
+}));
+
+test('Función diastólica: todo normal → grado 0; solo e′ reducida con E/A ≤ 0,8 → grado I', () => con('funcion_diastolica.html', async (c) => {
+  await diastolica(c, { ea: 'media', e: 'normal', ee: 'normal', it: 'normal' });
+  assert.equal(await c.texto('grade'), '0');
+  assert.equal(await c.page.locator('#extra').isVisible(), false);
+  await c.opcion('ea', 'baja'); await c.opcion('e', 'reducida');
+  assert.equal(await c.texto('grade'), 'I');
+  assert.match(await c.texto('lap'), /normal/);
+}));
+
+test('Función diastólica: dos alteradas piden parámetros adicionales', () => con('funcion_diastolica.html', async (c) => {
+  await diastolica(c, { ea: 'media', e: 'reducida', ee: 'alto', it: 'nv' });
+  assert.equal(await c.page.locator('#extra').isVisible(), true);
+  assert.equal(await c.texto('grade'), '?');
+  for (const x of ['avi', 'lars', 'vp', 'triv']) await c.opcion('x-' + x, 'nm');
+  assert.match(await c.texto('resultTitle'), /no determinable/);
+  await c.opcion('x-avi', 'si'); // AI indexada > 34 ml/m² → presión elevada
+  assert.equal(await c.texto('grade'), 'II');
+  await c.opcion('x-avi', 'no'); // ninguno alterado → probablemente normal, e′ reducida → grado I
+  assert.equal(await c.texto('grade'), 'I');
+  assert.match(await c.texto('lap'), /probable/);
+}));
+
+test('Función diastólica: cortes según lugar de e′ y fibrilación auricular', () => con('funcion_diastolica.html', async (c) => {
+  await c.opcion('sitio', 'lateral');
+  assert.match(await c.todo(), /≤ 7 cm\/s · reducida/);
+  assert.match(await c.todo(), /≥ 13/);
+  await c.opcion('ritmo', 'fa');
+  assert.match(await c.texto('resultTitle'), /No aplicable/);
 }));

@@ -1,0 +1,11 @@
+Insulina | - | - | SC | según glucemias capilares
+    {revisar: Pauta variable («según…»): confirmar en la prescripción. / Cantidad por toma no indicada: confirmar. / No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Enalapril/furosemida (Enalapril + Furosemida) | - | 1 unidad | VO | cada 24 h | franjas: de 1
+    {revisar: Concentraciones de la combinación pendientes de comprobar. / Parece haber varios medicamentos en una línea: sepáralos antes de copiar.}
+Bisoprolol | - | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+¿Medicamento inventado? | 50 mg | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
+    {revisar: Medicamento no reconocido: confirmar nombre/principio activo.}
+Omeprazol | 20 mg | - | - | -
+    {revisar: Pauta no reconocida: «una pastilla». / No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Hidroclorotiazida | 25 mg | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1

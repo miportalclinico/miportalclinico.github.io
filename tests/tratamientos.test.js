@@ -1,0 +1,166 @@
+/* Captador de tratamientos (analizador_tratamientos_captador.js + _core.js), sin navegador.
+ * 1) Casos fijos: tests/tratamientos/casos/X.txt (listas inventadas, nunca de pacientes)
+ *    y lo que debe leerse en X.esperado.txt. Para ver qué lee ahora un texto:
+ *      node tests/tratamientos/lector.js tests/tratamientos/casos/X.txt
+ *    Para crear o rehacer el .esperado.txt de un caso (revísalo antes de subirlo):
+ *      node tests/tratamientos.test.js --actualizar X
+ * 2) Listas generadas al azar (semilla fija) en varios formatos: cada medicamento
+ *    debe salir una vez, con su dosis y su frecuencia, sin mezclarse con el siguiente. */
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const {test} = require('node:test');
+const {cargar, describir} = require('./tratamientos/lector.js');
+
+const DIR = path.join(__dirname, 'tratamientos', 'casos');
+const A = cargar();
+const casos = fs.readdirSync(DIR).filter(f => f.endsWith('.txt') && !f.endsWith('.esperado.txt')).sort();
+
+const i = process.argv.indexOf('--actualizar');
+if (i > 0) {
+  for (const nombre of process.argv.slice(i + 1)) {
+    const base = path.join(DIR, nombre.replace(/\.txt$/, ''));
+    fs.writeFileSync(base + '.esperado.txt', describir(A, fs.readFileSync(base + '.txt', 'utf8')));
+    console.log('Escrito ' + base + '.esperado.txt');
+  }
+  process.exit(0);
+}
+
+test('Hay casos de tratamientos y todos tienen resultado esperado', () => {
+  assert.ok(casos.length >= 8);
+  for (const f of casos) assert.ok(fs.existsSync(path.join(DIR, f.replace(/\.txt$/, '.esperado.txt'))), 'Falta ' + f.replace(/\.txt$/, '.esperado.txt'));
+});
+
+for (const f of casos) {
+  test('Tratamiento: ' + f.replace(/\.txt$/, '').replace(/_/g, ' '), () => {
+    const esperado = path.join(DIR, f.replace(/\.txt$/, '.esperado.txt'));
+    if (!fs.existsSync(esperado)) return;
+    assert.equal(describir(A, fs.readFileSync(path.join(DIR, f), 'utf8')), fs.readFileSync(esperado, 'utf8'));
+  });
+}
+
+// ---------- listas generadas ----------
+// [principio activo reconocido, nombre en el texto estructurado, nombre en texto libre, concentración]
+const FARMACOS = [
+  ['Omeprazol', 'OMEPRAZOL 20 MG CAPSULA DURA GASTRORRESISTENTE', 'Omeprazol', '20 mg'],
+  ['Enalapril', 'ENALAPRIL 10 MG COMPRIMIDO', 'Enalapril', '10 mg'],
+  ['Furosemida', 'SEGURIL 40 MG COMPRIMIDO', 'Furosemida', '40 mg'],
+  ['Atorvastatina', 'ATORVASTATINA CINFA 40 MG COMPRIMIDO RECUBIERTO', 'Atorvastatina', '40 mg'],
+  ['Metformina', 'METFORMINA 850 MG COMPRIMIDO', 'Metformina', '850 mg'],
+  ['Bisoprolol', 'BISOPROLOL 2,5 MG COMPRIMIDO', 'Bisoprolol', '2,5 mg'],
+  ['Sertralina', 'SERTRALINA 50 MG COMPRIMIDO', 'Sertralina', '50 mg'],
+  ['Tramadol', 'TRAMADOL 50 MG CAPSULA', 'Tramadol', '50 mg'],
+  ['Levotiroxina', 'EUTIROX 75 MICROGRAMOS COMPRIMIDO', 'Levotiroxina', '75 mcg'],
+  ['Prednisona', 'PREDNISONA 5 MG COMPRIMIDO', 'Prednisona', '5 mg'],
+  ['Quetiapina', 'QUETIAPINA 25 MG COMPRIMIDO', 'Quetiapina', '25 mg'],
+  ['Apixabán', 'APIXABAN 5 MG COMPRIMIDO', 'Apixabán', '5 mg'],
+  ['Pregabalina', 'PREGABALINA 75 MG CAPSULA', 'Pregabalina', '75 mg'],
+  ['Amlodipino', 'AMLODIPINO 5 MG COMPRIMIDO', 'Amlodipino', '5 mg'],
+  ['Paracetamol', 'PARACETAMOL 1 G COMPRIMIDO', 'Paracetamol', '1 g'],
+  ['Clopidogrel', 'CLOPIDOGREL 75 MG COMPRIMIDO', 'Clopidogrel', '75 mg'],
+];
+// [pauta estructurada, pauta libre, cantidad esperada, frecuencia esperada]
+const PAUTAS = [
+  ['VO, 1 C/U, C 24 H', 'cada 24 horas', 1, 'cada 24 h'],
+  ['VO, 1 C/U, C 12 H', '1-0-1', 1, 'cada 12 h'],
+  ['VO, 1 C/U, C 8 H', '1-1-1', 1, 'cada 8 h'],
+  ['VO, 1/2 C/U, C 24 H', '1/2 comprimido cada 24 horas', 0.5, 'cada 24 h'],
+  ['VO, 0,5 C/U, C 12 H', '½-0-½', 0.5, 'cada 12 h'],
+  ['VO, 2 C/U, C 24 H', '2 comprimidos al día', 2, 'cada 24 h'],
+  ['VO, 1 C/U, C 48 H', '1 comprimido en días alternos', 1, 'cada 48 h'],
+  ['VO, 1 C/U, DE-CE', '1 comprimido en desayuno y cena', 1, 'cada 12 h'],
+];
+
+function azar(semilla) {
+  let x = semilla >>> 0;
+  return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 2 ** 32; };
+}
+const r = azar(20261209);
+const elegir = (l) => l[Math.floor(r() * l.length)];
+
+function lista(formato) {
+  const usados = new Set();
+  const filas = [];
+  const n = 3 + Math.floor(r() * 8);
+  while (filas.length < n) {
+    const f = elegir(FARMACOS);
+    if (usados.has(f[0])) continue;
+    usados.add(f[0]);
+    filas.push({f, p: elegir(PAUTAS)});
+  }
+  let texto;
+  if (formato === 'estructurado') texto = filas.map(({f, p}) => (r() < 0.5 ? 'CRÓNICO (' + f[1] + ')' : f[1]) + ' ' + p[0]).join('\n');
+  else if (formato === 'una línea') texto = filas.map(({f, p}) => f[1] + ' ' + p[0]).join(' ');
+  else if (formato === 'arroba') texto = filas.map(({f, p}) => f[1] + ' ' + p[0]).join('@0L@');
+  else if (formato === 'libre') texto = filas.map(({f, p}, k) => (r() < 0.3 ? (k + 1) + '. ' : r() < 0.3 ? '- ' : '') + f[2] + ' ' + f[3] + ' ' + p[1]).join('\n');
+  else texto = filas.map(({f, p}) => '- ' + f[1].toUpperCase() + (r() < 0.5 ? ' EFG' : '') + ': ' + p[1]).join('\n');
+  return {texto, filas};
+}
+
+for (const formato of ['estructurado', 'una línea', 'arroba', 'libre', 'receta']) {
+  test('Listas generadas (' + formato + '): cada medicamento con su dosis y frecuencia', () => {
+    for (let k = 0; k < 60; k++) {
+      const {texto, filas} = lista(formato);
+      const p = A.parse(texto);
+      const meds = p.items.filter((x) => x.kind === 'drug');
+      assert.equal(meds.length, filas.length, 'Número de medicamentos en:\n' + texto);
+      filas.forEach(({f, p: pauta}, j) => {
+        const m = meds[j];
+        const ctx = '\n' + texto + '\n→ ' + JSON.stringify([m.drugKey, m.dose, A.getFrequency(m), m.slotAmounts]);
+        assert.equal(m.drugKey, f[0], 'Medicamento' + ctx);
+        assert.equal(A.getFrequency(m), pauta[3], 'Frecuencia de ' + f[0] + ctx);
+        const unidades = A.unitsPerDose(m);
+        const franjas = (m.slotAmounts || []).filter((x) => x > 0);
+        assert.ok(unidades === pauta[2] || (franjas.length && franjas.every((x) => x === pauta[2])), 'Cantidad de ' + f[0] + ctx);
+      });
+    }
+  });
+}
+
+test('Franjas automáticas: cada 12 h → desayuno y cena; cada 24 h según el grupo', () => {
+  const franjas = (t) => {
+    const m = A.parse(t).items[0];
+    return [...(A.suggestedSchedule(m) || [0, 0, 0, 0, 0])];
+  };
+  assert.deepEqual(franjas('Metformina 850 mg cada 12 horas'), [1, 0, 0, 1, 0]);
+  assert.deepEqual(franjas('Pregabalina 75 mg cada 12 horas'), [1, 0, 0, 1, 0]);
+  for (const t of ['Enalapril 20 mg cada 24 horas', 'Amlodipino 5 mg cada 24 horas', 'Bisoprolol 5 mg cada 24 horas', 'Levotiroxina 50 mcg cada 24 horas',
+    'Prednisona 10 mg cada 24 horas', 'Furosemida 40 mg cada 24 horas', 'Hidroclorotiazida 25 mg cada 24 horas', 'Empagliflozina 10 mg cada 24 horas',
+    'Dapagliflozina 10 mg cada 24 horas', 'Espironolactona 25 mg cada 24 horas', 'Losartán 50 mg cada 24 horas'])
+    assert.deepEqual(franjas(t), [1, 0, 0, 0, 0], t);
+  for (const t of ['Atorvastatina 40 mg cada 24 horas', 'Rosuvastatina 10 mg cada 24 horas', 'Simvastatina 20 mg cada 24 horas'])
+    assert.deepEqual(franjas(t), [0, 0, 0, 1, 0], t);
+  // Lo que el texto dice explícitamente manda sobre la regla.
+  assert.deepEqual(franjas('Atorvastatina 40 mg en el desayuno'), [1, 0, 0, 0, 0]);
+  // Pautas a demanda: sin franjas.
+  assert.deepEqual(franjas('Paracetamol 1 g cada 8 horas si dolor'), [0, 0, 0, 0, 0]);
+});
+
+test('Datos del paciente pegados: se quitan esas líneas y se sigue', () => {
+  const p = A.parse('Paciente: PRUEBA PRUEBA\nDNI: 00000000T\nOmeprazol 20 mg 1-0-0');
+  assert.equal(p.blocked, false);
+  assert.equal(p.ignored, 2);
+  assert.equal(p.items.length, 1);
+  assert.ok(!JSON.stringify(p.items).includes('PRUEBA'));
+});
+
+test('Carga anticolinérgica: clasificación alta/baja y total ACB', () => {
+  const T = require('./tratamientos/lector.js').cargar.contexto();
+  const evaluar = (t) => T.TreatmentAnticholinergic.evaluar(T.TreatmentAnalyzer.parse(t).items);
+  let r = evaluar('Oxibutinina 5 mg 1-0-1\nOmeprazol 20 mg 1-0-0\nLorazepam 1 mg 0-0-1');
+  assert.equal(r.total, 4);
+  assert.equal(r.carga, 'alta');
+  assert.equal(r.hallazgos[0].nivel, 'alta');
+  assert.match(r.hallazgos[0].alternativa, /mirabegrón/);
+  r = evaluar('Atorvastatina 40 mg 0-0-1\nEnalapril 10 mg 1-0-0');
+  assert.equal(r.total, 0);
+  assert.equal(r.carga, 'nula');
+  // Colchimax lleva dicicloverina: alta aunque el principio reconocido sea colchicina.
+  r = evaluar('COLCHIMAX 0,5 MG/5 MG COMPRIMIDOS: 1 cada 24 horas');
+  assert.equal(r.hallazgos[0].nivel, 'alta');
+  // Puntos 2 de la ACB (carbamazepina) y discrepancias marcadas.
+  r = evaluar('Carbamazepina 200 mg cada 12 horas\nQuetiapina 25 mg 0-0-1');
+  assert.equal(r.total, 3);
+  assert.ok(r.hallazgos.every((h) => h.discrepancia));
+});
