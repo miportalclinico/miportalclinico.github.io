@@ -494,11 +494,30 @@ function createV83Infusion(d){
  weight.oninput=render;if(!terli)dose.oninput=render;render();return host;
 }
 
+// Distintivos visuales de los diluyentes documentados en cada ficha. No inferir
+// compatibilidad de una mención textual (puede ser una contraindicación).
+const DILUENT_TAGS={
+ adrenalina:['sg5','sf'],alteplasa:['sf'],amiodarona:['sg5'],ssh_ic:['sf'],
+ gluconato_calcico:['sf','sg5'],dobutamina:['sg5','sf','gs','rl'],dopamina:['sg5','sf','gs','rl'],
+ fenitoina:['sf'],fosfato_iv:['sf','sg5'],furosemida:['sf'],ferinject:['sf'],venofer:['sf'],
+ labetalol:['sg5'],levosimendan:['sg5'],naloxona:['sf','sg5'],nicardipino:['sf','sg5'],
+ solinitrina_fuerte:['sg5','sf'],noradrenalina:['sg5'],pantoprazol:['sf','sg5'],
+ magnesio_iv:['sf','sg5'],nitroprusiato:['sg5'],urapidilo:['sg5','sf','sg10'],
+ valproato:['sf','sg5'],zoledronato:['sf','sg5'],albumina:['sf','sg5'],
+ lacosamida:['sf','sg5','rl'],milrinona:['sf','sg5','sf045'],
+ clevidipino:['direct'],esmolol:['direct']
+};
+const DILUENT_LABELS={sf:'SF 0,9 %',sg5:'SG 5 %',sg10:'SG 10 %',gs:'Glucosalino',rl:'Ringer lactato',sf045:'NaCl 0,45 %',direct:'Sin diluir'};
+function diluentTags(d){
+ const tags=element('div','diluentTags');
+ for(const key of DILUENT_TAGS[d.id]||[])tags.append(element('span','diluentTag diluent-'+key,DILUENT_LABELS[key]));
+ return tags;
+}
 function show(id,scroll){const d=D.find(x=>x.id===id);if(!d)return;if(current!==id)$('genericAccordion').open=false;current=id;if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);const e=$('drugDetail');const stored=$('lyticBox');if(stored&&stored.parentNode!==$('lyticHome'))$('lyticHome').append(stored);e.replaceChildren();
 const status=element('span','status'+(d.reviewed?' ready':''),d.reviewed?'Ficha clínica':'Pendiente de validación');const hd=element('div','drugHead'),hwrap=element('div','');hwrap.append(status,element('h2','',d.name),element('div','subdrug',d.brand+' · '+d.routes));
 if(d.access){const access=element('div','v81Access '+d.access.level);access.append(element('span','v81AccessDot'),element('span','',d.access.text));hwrap.append(access)}
 if(d.briefMechanism||(['adrenalina','dopamina','dobutamina','levosimendan','isoprenalina'].includes(d.id)&&d.mechanism))hwrap.append(element('div','mechanismBrief',d.briefMechanism||d.mechanism));const star=makeStar(id);star.id='detailStar';hd.append(hwrap,star);e.append(hd);if(V83_IDS.has(id)){const a=element('a','v83CompareLink','↔ Comparador de vasoactivos e inotrópicos');a.href='#comparador';e.append(a)}if(ANTIHTA_IDS.has(id)){const a=element('a','v83CompareLink','↔ Emergencias hipertensivas y transición oral');a.href='#transicion-oral';e.append(a)}if(id==='furosemida'||id==='ssh_ic'){const a=element('a','v83CompareLink','↔ Protocolo de descongestión y resistencia diurética');a.href='#protocolo-diuresis';e.append(a)}
-const present=element('div','v38PresentationHeader v81Presentation');for(const [title,value] of [['Presentación',d.presentation],['Diluyentes',d.diluent],['Administración',d.administration]])if(value){const cell=element('div','v81PresentCell');cell.append(element('b','',title),element('p','',value));present.append(cell)}if(present.children.length)e.append(present);
+const present=element('div','v38PresentationHeader v81Presentation');for(const [title,value] of [['Presentación',d.presentation],['Diluyentes',d.diluent],['Administración',d.administration]])if(value){const cell=element('div','v81PresentCell');cell.append(element('b','',title));if(title==='Diluyentes'){const tags=diluentTags(d);if(tags.children.length)cell.append(tags)}cell.append(element('p','',value));present.append(cell)}if(present.children.length)e.append(present);
 if(d.notes){e.append(specialDisclosure(d.noteTitle||'Nota importante',d.notes,'v81Note v83Note'))}
 const doseCard=element('section','dosePanel'+(d.reviewed?'':' pending')+(['aas','clopidogrel','prasugrel','ticagrelor','triflusal'].includes(d.id)?' antiagDose':''));doseCard.append(element('h3','','Dosis de referencia'));
 doseCard.append(posologyText(d.referenceShort||d.dosingBrief||d.dosing,d.id,true));e.append(doseCard);

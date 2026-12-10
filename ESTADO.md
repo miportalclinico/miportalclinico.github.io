@@ -47,6 +47,10 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 10/12/2026 · ChatGPT · distintivos de diluyentes y terlipresina
+- Distintivos visuales de diluyentes documentados: SF azul, glucosado naranja, glucosalino amarillo, Ringer lactato rosa/morado. Mantener las condiciones y excepciones de cada ficha. Terlipresina: referencias de preparación del Hospital 12 de Octubre e INFUSE; reconstitución en preparación, sin habilitar una orden mientras no se identifique la presentación local.
+
+
 ### 10/12/2026 · ChatGPT · protocolo de descongestión y SSH
 - Vademécum: nuevo acceso `#protocolo-diuresis` desde el catálogo y fichas de furosemida/SSH, con cinco escalones y preparación conjunta seleccionable compartida. Base 100 ml SSF, cuatro tramos SEMI (fracciones 2 y 1/2, 1 y 1/2, 3/4 y 1/4), furosemida 125/250/500 mg; pauta copiable tras elegir ambas opciones. Advertencia explícita sobre velocidad/ototoxicidad. Hiponatremia sintomática fuera de este protocolo.
 - Scripts de vademécum a v86; lista offline actualizada. No se toca la zona de Claude.
