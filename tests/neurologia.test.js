@@ -40,13 +40,22 @@ test('NIHSS: suma de los 15 apartados y gravedad (Brott 1989)', () => con('nihss
   assert.equal(await c.texto('score'), '42');
 }));
 
-test('Rankin desde Neurología vuelve a Neurología', () => con('rankin.html?categoria=neurologia', async (c) => {
-  assert.equal(await c.page.locator('a.pcBack').getAttribute('href'), 'calculadoras.html#/categoria/neurologia');
-}));
+for (const p of ['rankin.html', 'pfeiffer.html']) {
+  test(`${p} desde Neurología vuelve a Neurología`, () => con(p + '?categoria=neurologia', async (c) => {
+    assert.equal(await c.page.locator('a.pcBack').getAttribute('href'), 'calculadoras.html#/categoria/neurologia');
+  }));
+}
 
 test('calculadoras.html muestra el área de Neurología con NIHSS', () => con('calculadoras.html#/categoria/neurologia', async (c) => {
   const t = await c.todo();
   assert.match(t, /NEUROLOGÍA/);
   assert.match(t, /NIHSS · Escala de ictus del NIH/);
   assert.match(t, /Rankin modificada/);
+  assert.match(t, /Pfeiffer/);
+}));
+
+test('el área de insuficiencia cardiaca se llama Cardiología', () => con('calculadoras.html', async (c) => {
+  const t = await c.todo();
+  assert.match(t, /CARDIOLOGÍA/);
+  assert.doesNotMatch(t, /FIBRILACIÓN AURICULAR/);
 }));
