@@ -3,6 +3,7 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > Última actualización: 10/12/2026 (Claude).
+> Última actualización: 09/12/2026 (Claude, revisión de tratamientos).
 > Última actualización: 08/12/2026 (Claude).
 
 ## Versión publicada
@@ -16,13 +17,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 **ChatGPT** (farmacología y analizadores):
 - `vademecum*`, `equivalencias*`, `eucast*`, `terapia_inhalada.html`
-- `analizador_tratamientos*`
 - `editor_ui.js`, `evolucionador*`, `bicarbonato_core.js`, `editor_ia_local*`, `motor_clinico_experimental.js`, `interpretacion_clinica*`
-- Interacciones: `interacciones_motor_*`, `portal_interacciones_data.js`, `datos_interacciones_v05/`
 - Paso a TypeScript de los analizadores (en curso).
 
 **Claude** (estructura y herramientas nuevas):
 - Calculadoras y escalas (`*.html` de calculadoras), estilos comunes, pruebas automáticas, PWA (`sw.js`, iconos, manifest), limpieza, herramientas nuevas.
+- **Revisión de tratamientos e interacciones** (desde el 09/12/2026, por encargo de Javier): `analizador_tratamientos*` (captador en `src/tratamientos/`), `interacciones_motor_*`, `portal_interacciones_data.js`, `datos_interacciones_v05/`.
 - **Lector de texto de analíticas** (desde el 09/12/2026, por encargo de Javier): `editor_analiticas.js`, `editor_analiticas.html`, `laboratorio_catalogo*`, `pdf_local_reader.js` y su paso a TypeScript. Las pantallas que lo usan (`editor_ui.js`, evolucionador, motor clínico) siguen con ChatGPT.
 
 **Compartidos** (cambios pequeños, de uno en uno, anotados abajo):
@@ -35,7 +35,7 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 | Quién | Qué | Archivos |
 |---|---|---|
 | ChatGPT | Farmacología clínica (vademécum) | `vademecum*` |
-| ChatGPT | Analizador de tratamientos a TypeScript | `analizador_tratamientos*` |
+| Claude | Revisión de tratamientos: captador (pruebas, arreglos, TypeScript) y ampliación de interacciones | `analizador_tratamientos*`, `src/tratamientos/`, interacciones |
 | Claude | Lector de texto de analíticas: pruebas, arreglos y paso a TypeScript | `editor_analiticas.js`, `pdf_local_reader.js` |
 
 ## Normas de trabajo
@@ -52,6 +52,47 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - Bloque «Riesgos y pronóstico» (pedido por Javier): criterios de paciente pluripatológico y de complejidad (definición andaluza de 2018), PROFUND, Downton (caídas) y Norton (UPP, opcional).
 - Las páginas sueltas de Barthel, Pfeiffer, SARC-F, sarcopenia/fragilidad y 4AT no cambian; la VGI repite sus ítems de forma compacta y enlaza a ellas. Si se cambian los ítems o cortes de esas páginas, revisar también `valoracion_geriatrica.js`.
 - Compartidos: alta en `calculadoras.html`, `portal_index_v70.js` y `portal_registry_v70.js`; `sw.js` regenerado. Pruebas en `tests/cronicidad.test.js`.
+### 10/12/2026 · Claude · NIHSS y nueva área «Neurología» (pedido por Javier)
+- `nihss.html`: escala de ictus del NIH, 15 apartados (1a–11), 0–42 puntos, sobre `css/plantilla.css` (color del área #3f4a9e). Opciones con su puntuación y descripción breve, agrupadas (conciencia, ojos y cara, fuerza, coordinación y sensibilidad, lenguaje y atención). «No valorable» en fuerza, ataxia y disartria: suma 0 y se indica en el informe. Momento de la valoración opcional. Gravedad: 0 sin déficit, 1–4 leve, 5–15 moderado, 16–20 moderado-grave, 21–42 grave; aviso de posible oclusión de gran vaso con ≥6. Informe: total, apartados que puntúan y desglose completo.
+- `calculadoras.html`: nueva área «Neurología» (icono de cerebro, color índigo) con NIHSS y accesos compartidos a Rankin y Pfeiffer (`?categoria=neurologia`, el botón de volver regresa a Neurología); ambas siguen también en Cronicidad.
+- El área «Insuficiencia cardiaca y fibrilación auricular» pasa a llamarse **«Cardiología»** (mismo id `cardiologia`, enlaces sin cambios; también en el buscador de la portada). GRACE y TIMI pasan de Miscelánea a Cardiología (color y botón de volver del área).
+- Registrada en `portal_index_v70.js` y `portal_registry_v70.js`; `sw.js` regenerado; pruebas en `tests/neurologia.test.js`.
+### 10/12/2026 · Claude · vademécum de nutrición enteral (pedido por Javier)
+- `productos_nutricion.html` (Calculadoras y escalas › Diabetes, obesidad y nutrición; nombre distinto de `vademecum*` para no pisar la zona de ChatGPT). Navegación en dos niveles con botones grandes (Dieta / Patología / Vía de administración / Producto → opciones), después fibra y vía; «Producto» busca por nombre, laboratorio o código nacional. Cada producto: «Financiado SNS», composición por 100 ml, aporte de un envase, todos sus códigos nacionales a la vista, enlace a la ficha y botón «Copiar».
+- Datos en `productos_nutricion_datos.js` (generado, no editar a mano): 291 productos de adultos de la lista pública de dietéticos financiados del Gobierno Vasco (01/10/2026; el nomenclátor estatal de dietéticos no es público), sin fórmulas infantiles ni de metabolopatías. Composición de 181 productos: fichas/webs de Fresenius, Nutricia, Abbott, Nestlé (wearenutrition.es, emparejado por código nacional), Adventia y Adubén; Vegenat y otros laboratorios sin fichas públicas, desde las tablas SENDIMAD 2025. El resto, «consultar ficha». Scripts de generación en la carpeta del proyecto (nutricion/generador_vademecum). Lógica sin DOM en `productos_nutricion.js`.
+- Enlaces: `suplementos_nutricionales.html` (vía oral) y `nutricion_sonda.html` (según el tipo elegido, por `#modo=…&op=…&via=…`). Pruebas en `tests/productos_nutricion.test.js`.
+
+### 09/12/2026 · Claude · nutrición clínica: cribado, suplementos y sonda (pedido por Javier)
+- Tres herramientas nuevas en Diabetes, obesidad y nutrición, a partir de los documentos de nutrición que aportó Javier (guía SEXMI y guías extremeñas de uso racional, hospitalaria y ambulatoria). Cada una tiene su archivo de cálculos sin DOM (lo usan la página y `tests/desnutricion.test.js`).
+- `cribado_desnutricion.html` + `desnutricion.js`: MUST (por defecto), NRS-2002 y MNA-SF; criterios GLIM con gravedad y tipo; CONUT opcional. Con peso, talla y peso previo se marcan solos los botones de IMC y pérdida de peso (se pueden corregir).
+- `suplementos_nutricionales.html` + `suplementos.js`: indicación (dieta primero, suplemento, nutrición enteral oral, sonda o parenteral), tipo genérico de fórmula según enfermedades (sin marcas), envases (máximo 2, entre comidas) y déficit estimado.
+- `nutricion_sonda.html` + `sonda.js`: vía de acceso, fórmula, ml/día y ritmo, inicio y progresión (50-75-100 % o 25 ml/h +10 cada 6–8 h, o bolos), agua libre, riesgo de realimentación (criterios NICE, 10/5 kcal/kg, tiamina), complicaciones y medicación por sonda.
+- Los PDF tenían erratas (Harris-Benedict con sexos intercambiados, signos de puntos de corte invertidos): se usaron los valores de las publicaciones originales.
+### 09/12/2026 · Claude · Formación: chuleta de ECG para imprimir (pedido por Javier)
+- `formacion_ecg_chuleta.html` + `formacion_ecg_chuleta.js`: tarjeta de bolsillo de doble cara (9,5 × 13,5 cm) con la lectura del ECG en dos pasos y seis parámetros. Dos copias en un A4 vertical para recortar y doblar. Los esquemas (regla de la frecuencia y latido con PR, QRS y QT) los dibuja `formacion_ecg_motor.js`; el del eje es un SVG fijo. Enlace desde `formacion_ecg.html`.
+- Compartidos: altas en `portal_index_v70.js` y `portal_registry_v70.js`, `sw.js` regenerado. Prueba en `tests/formacion.test.js`.
+### 09/12/2026 · Claude · interacciones por grupos de riesgo y carga diferida (pedido por Javier)
+- Nueva base `src/interacciones/` → `interacciones_grupos.js` (generado): ~280 fármacos con propiedades (QT conocido/posible, contraindica QT, serotoninérgico, IMAO, opioide, benzodiacepina/Z, gabapentinoide, depresor SNC, IECA/ARA II/ARNI/aliskiren, antialdosterónico, K, AINE, diurético, anticoagulante, antiagregante, ISRS, bradicardizantes, inhibidores/inductores de CYP3A4, P-gp, 2C9, 2C19, 2D6, 1A2, quelación, litio, metotrexato…) y ~80 reglas entre grupos con los mismos 3 niveles. Cubre antibióticos, corticoides, hipnóticos, antipsicóticos, antidepresivos, antiepilépticos, antihipertensivos, cardiológicos, inmunosupresores, antituberculosos, VIH, analgésicos y opioides.
+- `interacciones_motor_v05.js` (v0.6) añade estas coincidencias a las de pareja; **si ya hay regla por pareja para esos dos principios, manda la pareja**. Una coincidencia por pareja de medicamentos y tema (QT, 3A4…), la más grave. Regla de tres: diurético + IECA/ARA II + AINE. Fuentes en el detalle de cada interacción: solo las fichas técnicas de los fármacos implicados más las generales (CredibleMeds, Liverpool, FDA/Flockhart, AEMPS). Todo «pendiente de validación clínica», como la base por parejas.
+- **Carga diferida:** al abrir la página ya no se descargan los 414 KB de `portal_interacciones_data.js`. El reconocimiento usa `analizador_tratamientos_datos.js` (34 KB, generado: nombres y alias de las dos bases). La base completa (datos + grupos + motor) se carga al mostrar la revisión, desde `<template id="interaccionesDiferidas">` (así `lista_offline.js` la sigue guardando para uso sin conexión).
+- Fármacos nuevos reconocidos: metadona, codeína, isoniazida, valproico (alias), calcio, potasio, nitratos, PDE5, triptanes, IMAO-B, anticolinesterásicos, más benzodiacepinas, AINE y antipsicóticos.
+- Pruebas: `tests/interacciones.test.js` (coherencia de datos, 23 interacciones frecuentes, sin duplicados, nada en tratamiento sin interacciones, carga diferida, fuentes). Cobertura de 41 parejas frecuentes: antes 15, ahora 41.
+
+### 09/12/2026 · Claude · Ecografía clínica: función diastólica (pedido por Javier)
+- `funcion_diastolica.html` (Ecografía clínica, junto a VExUS): grado 0–III y presión de llenado del VI con E/A, e′ (septal, lateral o promedio, con sus cortes), E/e′ e IT ≥ 2,8 m/s, según el algoritmo ASE 2025. Si hacen falta, pide AI indexada, LARS, venas pulmonares o TRIV; sin ellos da «indeterminado». En FA indica que no es aplicable.
+- Esquemas Doppler propios en SVG (no se copia la infografía de Pocus101, que solo se cita). Pruebas en `tests/ecografia.test.js`.
+### 09/12/2026 · Claude · carga anticolinérgica en la revisión de tratamientos (pedido por Javier)
+- `src/tratamientos/anticolinergicos.ts` (en el mismo `analizador_tratamientos_captador.js`, `window.TreatmentAnticholinergic.evaluar(items)`): clasificación alta/baja, comentarios y alternativas de la tabla del Bol Ter Andal 2021;36(2); total con la escala ACB (alta 3, baja 1; 2 en carbamazepina, oxcarbazepina, amantadina, ciproheptadina, loxapina, levomepromazina, meperidina y pimozida). ACB ≥3 = carga alta; aviso si hay ≥2 de actividad alta. Se reconoce también por marca (Colchimax = colchicina + dicicloverina → alta).
+- Interfaz: bloque «◐ Carga anticolinérgica» en el paso 4; fuentes solo en «Referencias». Se quita del aviso inicial «aún no se calcula la carga anticolinérgica».
+
+### 09/12/2026 · Claude · captador de tratamientos: no mezcla dosis, lee texto libre y marca dudas (pedido por Javier)
+- **Cambio de zona:** la revisión de tratamientos y las interacciones pasan a Claude por encargo de Javier. Ninguna rama de ChatGPT las tocaba.
+- Nuevo captador en TypeScript (`src/tratamientos/`) → `analizador_tratamientos_captador.js` (generado con `node tests/construir.js` desde `tests/`; no se edita a mano). `analizador_tratamientos_core.js` lo usa si está cargado; la forma de `window.TreatmentAnalyzer` no cambia.
+- Arreglos: una pauta no reconocida (1/2 C/U, DE-CO-CE, varios días…) ya no pega el medicamento al siguiente ni le da su dosis; «CRÓNICO (X (PRINCIPIO))» se reconoce; texto libre («1-0-1», «cada 8 horas si dolor», «en la cena», «c/12h», «/8h», «días alternos», días de la semana, «al mes»); guiones, numeración y laboratorio/EFG; varias pautas en una sola línea o separadas por @0L@; amoxicilina/clavulánico y combinaciones con «875/125 mg».
+- Lo dudoso no se adivina: «según pauta», intervalos de dosis («1-2 C/U»), varias medicinas en una línea, «suspender», pauta no reconocida… salen con ⚠ en «Revisar medicamentos».
+- Datos del paciente pegados: se quitan esas líneas y se sigue (antes bloqueaba todo), como en analíticas.
+- Franjas automáticas (Javier): cada 12 h → desayuno y cena; cada 24 h → desayuno en antihipertensivos, levotiroxina, corticoides, diuréticos e iSGLT2; estatinas en la cena. Lo que diga el texto («en el desayuno») manda.
+- Pruebas: `tests/tratamientos.test.js` (casos inventados en `tests/tratamientos/casos/`, 300 listas generadas en 5 formatos, franjas automáticas). Ver lectura: `node tests/tratamientos/lector.js archivo.txt`.
 
 ### 09/12/2026 · Claude · Formación: lector guiado de ECG (pedido por Javier)
 - `formacion_pruebas.html`: índice de «Pruebas complementarias» (ECG activo; Rx de tórax y abdomen, analítica y ecografía a pie de cama, «Próximamente»). La tarjeta de Pruebas de `formacion.html` ya enlaza aquí.
@@ -83,6 +124,10 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - `formacion_anamnesis.html` y `formacion_hoja_pase.html` + `formacion_hoja_pase.js`: hoja A4 apaisada para el pase (tabla de 6 u 8 pacientes o fichas de 2 por hoja, 1–4 hojas). Se imprime en blanco o rellenada en pantalla; lo escrito no se guarda ni se envía.
 - Compartidos: enlace en `index.html`, altas en `portal_index_v70.js` y `portal_registry_v70.js`, `sw.js` regenerado. Pruebas en `tests/formacion.test.js`.
 - Imágenes de la sección (ECG, Rx…): solo con licencia libre o generadas; fuentes solo en Referencias.
+### 09/12/2026 · Claude · pautas de insulina simplificadas (pedido por Javier)
+- Cuatro pestañas: «Pauta en planta» (une la antigua pauta rápida y la detallada), «Insulina IV», «Cambio de insulina» y «Pauta al alta». Se quitan el algoritmo del iDPP4 y sus exclusiones, la HbA1c, la edad y la glucemia al ingreso como datos y el selector de esquema.
+- Pauta en planta: solo el peso es un número; lo demás por botones (come/dieta absoluta, basal-bolo/solo basal, glucemias <200/>200, ≥70 años o frágil, FG ≥30/15–30/<15). Regla 0,1–0,6 UI/kg/día con flecha (idea de Javier). Dosis según la SEMI (Javier, 09/12): basal-bolo 0,4 (<200) o 0,5 (>200), sin reducción por edad; solo basal 0,2, 0,15 con ≥70 años, fragilidad o FG <30; dosis por peso −25 % con FG <30 y −50 % con FG <15; dieta absoluta, la mitad basal; insulina en casa, su dosis total.
+- Plegados: insulina en casa, corticoides por rangos (NPH matutina que se suma, o más basal con dexametasona/varias dosis; opción «solo por corticoides»), titulación de la basal a las 48 h e «Insulinas y controles» (glargina U100 y aspart por defecto).
 ### 08/12/2026 · Claude · pautas de insulina en planta (herramienta nueva, pedida por Javier)
 - `pautas_insulina.html` (Diabetes, obesidad y nutrición) + `pautas_insulina.js` (solo cálculos, sin DOM; lo usan la página y las pruebas). Seis apartados: inicio en planta, corrección y ajuste de la basal, corticoides, insulina IV (perfusión y paso a subcutánea), cambio entre insulinas (premezcla a basal-bolo, NPH y basales entre sí, basal plus) y pauta al alta.
 - Fuente principal: consenso SEMI 2023 de hiperglucemia en el paciente no crítico e infografías SEMI de corticoides y alta; ADA 2026 (secciones 9 y 16), EMCrit IBCC y Umpierrez 2014 como apoyo.

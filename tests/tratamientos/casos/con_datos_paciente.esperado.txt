@@ -1,0 +1,3 @@
+(ignoradas 3 líneas con datos del paciente)
+Omeprazol | 20 mg | 1 unidad | VO | cada 24 h | franjas: de 1
+Amlodipino | 5 mg | 1 unidad | VO | cada 24 h | franjas: de 1
