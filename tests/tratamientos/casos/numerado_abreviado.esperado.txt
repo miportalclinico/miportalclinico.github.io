@@ -1,0 +1,11 @@
+Omeprazol | 20 mg | 20 mg | VO | cada 24 h
+Paracetamol | 1 g | 1 g | VO | cada 8 h si precisa por dolor
+Enalapril | 5 mg | 5 mg | VO | cada 12 h | franjas: de 1, ce 1
+Torasemida | 10 mg | 10 mg | VO | cada 24 h | franjas: de 1
+Clopidogrel | 75 mg | 1 unidad | VO | cada 24 h
+Acenocumarol | - | - | VO | según pauta de hematología
+    {revisar: Pauta variable («según…»): confirmar en la prescripción. / Cantidad por toma no indicada: confirmar. / No se ha recuperado una dosis o pauta completa; no inferirla del envase. / AVK: la concentración del comprimido no equivale a una pauta diaria; confirmar pauta individual.}
+Simvastatina | 20 mg | 1 unidad | VO | cada 24 h | franjas: ce 1
+Metamizol | 575 mg | 1 unidad | VO | cada 8 h si precisa por dolor
+Salbutamol | - | 2 inhalaciones | IN | cada 6 h si precisa por disnea
+Prednisona | 5 mg | 5 mg | VO | cada 48 h
