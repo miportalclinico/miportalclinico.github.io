@@ -46,6 +46,9 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 09/12/2026 · Claude · Ecografía clínica: función diastólica (pedido por Javier)
+- `funcion_diastolica.html` (Ecografía clínica, junto a VExUS): grado 0–III y presión de llenado del VI con E/A, e′ (septal, lateral o promedio, con sus cortes), E/e′ e IT ≥ 2,8 m/s, según el algoritmo ASE 2025. Si hacen falta, pide AI indexada, LARS, venas pulmonares o TRIV; sin ellos da «indeterminado». En FA indica que no es aplicable.
+- Esquemas Doppler propios en SVG (no se copia la infografía de Pocus101, que solo se cita). Pruebas en `tests/ecografia.test.js`.
 ### 09/12/2026 · Claude · carga anticolinérgica en la revisión de tratamientos (pedido por Javier)
 - `src/tratamientos/anticolinergicos.ts` (en el mismo `analizador_tratamientos_captador.js`, `window.TreatmentAnticholinergic.evaluar(items)`): clasificación alta/baja, comentarios y alternativas de la tabla del Bol Ter Andal 2021;36(2); total con la escala ACB (alta 3, baja 1; 2 en carbamazepina, oxcarbazepina, amantadina, ciproheptadina, loxapina, levomepromazina, meperidina y pimozida). ACB ≥3 = carga alta; aviso si hay ≥2 de actividad alta. Se reconoce también por marca (Colchimax = colchicina + dicicloverina → alta).
 - Interfaz: bloque «◐ Carga anticolinérgica» en el paso 4; fuentes solo en «Referencias». Se quita del aviso inicial «aún no se calcula la carga anticolinérgica».

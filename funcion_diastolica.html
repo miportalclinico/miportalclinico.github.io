@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="light" name="color-scheme"/><title>Función diastólica · Patrón de llenado del VI · Herramientas clínicas</title>
+<link rel="stylesheet" href="css/plantilla.css?v=83"><style>:root{--cat:#1b3963;--cat-pale:#edf2f9}
+/* Función diastólica: tarjetas con esquema Doppler propio, grupos de opciones y figura del resultado */
+.choices.cards .choice{flex-direction:column;align-items:stretch;min-width:118px;flex:1 1 118px;padding:9px 10px 8px}
+.choices.cards .choice .row{display:flex;gap:7px;align-items:center;justify-content:center}
+.dd-svg{display:block;width:100%;height:auto;max-height:76px;color:#20416a}
+.dd-svg .base{stroke:currentColor;stroke-width:1.2;opacity:.55}
+.dd-svg .onda{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.dd-svg .tisular{fill:none;stroke:#2f7fbf;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.dd-svg text{fill:currentColor;font:700 11px system-ui,sans-serif}
+.dd-svg .rot{font-weight:600;font-size:9.5px;opacity:.75}
+.subgroup{margin:4px 0 0 32px;font-size:12px;color:var(--muted)}
+.subgroup .choices{margin-left:0;margin-top:6px}
+.opt{font-weight:500;font-size:11px;color:var(--muted);margin-left:4px}
+.group-title{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--cat);margin:18px 0 0;padding-top:12px;border-top:1px solid #e9edf2}
+.group-title:first-child{margin-top:4px;border-top:0;padding-top:0}
+#extra[hidden],#faNote[hidden]{display:none}
+.extraIntro{font-size:12px;color:#4f5d6b;margin:10px 0 0}
+.figura{margin:12px 0 0;padding:10px 10px 6px;border:1px solid #e1e5eb;border-radius:11px;background:#fff}
+.figura[hidden]{display:none}
+.figura .dd-svg{max-height:none;height:150px}.figura figcaption{font-size:11px;color:var(--muted);text-align:center;margin-top:2px}
+.verdict .stat strong{font-size:40px}
+.lap{font-size:13px;font-weight:700;margin:6px 0 0}
+@media(max-width:600px){.subgroup{margin-left:0}.choices.cards .choice{min-width:96px}}
+</style><link href="favicon.ico" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#1b3963" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link rel="stylesheet" href="legal.css?v=71"><style>body>header{background:linear-gradient(115deg,#20394A,#27465B)!important}</style><link rel="stylesheet" href="calculadoras_v70.css?v=77"><link rel="stylesheet" href="portal_v70.css?v=72"><link rel="stylesheet" href="css/navegacion.css?v=86"><script src="tema_oscuro.js?v=3"></script></head><body>
+<header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="calculadoras.html#/categoria/ecografia">← Calculadoras y escalas</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">CALCULADORAS Y ESCALAS</div></div>
+<h1>Función diastólica · Patrón de llenado del VI</h1><p>Grado de disfunción diastólica (0–III) y estimación de la presión de llenado del ventrículo izquierdo a partir del flujo mitral, el Doppler tisular del anillo y la velocidad de la insuficiencia tricuspídea.</p><div class="chips"><span class="chip">Grados 0–III</span><span class="chip">E/A · e′ · E/e′ · IT</span><span class="chip">Ritmo sinusal</span></div></div></header>
+<main class="wrap layout"><section class="maincol"><div class="card"><div class="section-heading"><h2>Parámetros ecográficos</h2><p>Marque el intervalo de cada medida. No hay valores preseleccionados.</p></div>
+<form autocomplete="off" id="form">
+<div class="group-title">Contexto</div>
+<div class="question"><div class="question-title"><span class="number">01</span><span>Ritmo cardiaco</span></div>
+<div class="choices" role="group" aria-label="Ritmo cardiaco">
+<label class="choice"><input type="radio" name="ritmo" value="sinusal"><span>Sinusal</span></label>
+<label class="choice"><input type="radio" name="ritmo" value="fa"><span>Fibrilación auricular</span></label></div>
+<p class="note" id="faNote" hidden>En fibrilación auricular este algoritmo no es aplicable: no hay onda A y e′ varía latido a latido. Orientan a presión de llenado elevada: E/e′ septal ≥ 11, velocidad de IT &gt; 2,8 m/s, TRIV ≤ 65 ms o tiempo de desaceleración de E ≤ 160 ms con FEVI reducida (promediar 5–10 latidos).</p></div>
+
+<div class="group-title">Flujo mitral · Doppler pulsado en la punta de los velos (apical 4 cámaras)</div>
+<div class="question"><div class="question-title"><span class="number">02</span><span>Cociente E/A</span></div><small class="help">Relación entre la onda de llenado precoz (E) y la contracción auricular (A).</small>
+<div class="choices cards" role="group" aria-label="Cociente E/A" id="eaChoices"></div></div>
+
+<div class="group-title">Doppler tisular del anillo mitral</div>
+<div class="question"><div class="question-title"><span class="number">03</span><span>Lugar de medida de e′</span></div><small class="help">Ajusta los puntos de corte de e′ y de E/e′. Promedio = (septal + lateral) / 2.</small>
+<div class="choices" role="group" aria-label="Lugar de medida de e′">
+<label class="choice"><input type="radio" name="sitio" value="septal"><span>Septal</span></label>
+<label class="choice"><input type="radio" name="sitio" value="lateral"><span>Lateral</span></label>
+<label class="choice"><input type="radio" name="sitio" value="promedio"><span>Promedio</span></label></div></div>
+<div class="question"><div class="question-title"><span class="number">04</span><span>Velocidad e′ (relajación del VI)</span></div>
+<div class="choices cards" role="group" aria-label="Velocidad e′" id="eChoices"></div></div>
+<div class="question"><div class="question-title"><span class="number">05</span><span>Cociente E/e′</span></div><small class="help">Onda E del flujo mitral dividida por e′ del mismo lugar elegido arriba.</small>
+<div class="choices" role="group" aria-label="Cociente E/e′" id="eeChoices"></div></div>
+
+<div class="group-title">Presión pulmonar</div>
+<div class="question"><div class="question-title"><span class="number">06</span><span>Velocidad máxima de la insuficiencia tricuspídea (IT)</span></div><small class="help">Doppler continuo. Si se puede estimar la presión de la aurícula derecha, equivale a PSAP ≥ 35 mmHg.</small>
+<div class="choices" role="group" aria-label="Velocidad de la insuficiencia tricuspídea">
+<label class="choice"><input type="radio" name="it" value="normal"><span>&lt; 2,8 m/s</span></label>
+<label class="choice"><input type="radio" name="it" value="alta"><span>≥ 2,8 m/s</span></label>
+<label class="choice"><input type="radio" name="it" value="nv"><span>Sin IT valorable</span></label></div></div>
+
+<div id="extra" hidden>
+<div class="group-title">Parámetros adicionales<span class="opt">(necesarios en este caso)</span></div>
+<p class="extraIntro" id="extraWhy"></p>
+<div id="extraQs"></div>
+</div>
+</form>
+<p class="note">Orientativo para ecografía clínica. La graduación se basa en el algoritmo vigente de función diastólica en ritmo sinusal; no es válido con valvulopatía mitral significativa (estenosis, insuficiencia moderada-grave, prótesis o anillo muy calcificado), trasplante cardiaco, bloqueo de rama izquierda o marcapasos, taquicardia con fusión E-A ni miocardiopatía hipertrófica, constrictiva o restrictiva, que tienen criterios propios.</p></div></section>
+<aside aria-label="Resultados" class="sidebar"><div class="score-head"><h2>Resultado · Función diastólica</h2><p>Interpretación automática tras completar los apartados</p></div><div class="body"><div class="progressinfo" id="progressText">0 apartados completados</div><div aria-hidden="true" class="track"><div class="fill" id="fill"></div></div><div aria-live="polite" class="verdict" id="verdict" role="status"><div class="stat"><strong id="grade">—</strong><span id="gradeLabel">grado</span></div><p class="lap" id="lap"></p></div>
+<figure class="figura" id="figura" hidden><svg class="dd-svg" id="figSvg" viewBox="0 0 220 112" role="img" aria-label="Esquema del patrón"></svg><figcaption>Esquema orientativo: flujo mitral (arriba) y Doppler tisular e′/a′ (abajo).</figcaption></figure>
+<section class="scoreMeaning"><div class="scoreMeaningHeading">Interpretación</div><h3 id="resultTitle">Valoración pendiente</h3><p id="resultText">Complete los apartados para obtener el grado.</p></section><label class="reportlabel" for="report">Texto para la historia clínica</label><textarea class="report" id="report" placeholder="Complete los apartados para generar el informe." readonly=""></textarea><div class="actions"><button class="btn primary pc-copy" disabled="" id="copy" type="button">Copiar resultado</button><button class="btn" disabled="" id="print" type="button">Imprimir</button><button class="btn" id="reset" type="button">Nueva evaluación</button></div><div aria-live="polite" class="status" id="status" role="status"></div></div></aside></main>
+<section class="wrap sources"><details><summary>Referencias y metodología</summary><p>Algoritmo: tres variables principales (e′ reducida, E/e′ elevado y velocidad de IT ≥ 2,8 m/s). Las tres alteradas: presión de llenado elevada (grado II si E/A &lt; 2, grado III si E/A ≥ 2). Ninguna alterada: función normal. Solo e′ reducida con E/A ≤ 0,8: grado I. En el resto (una o dos alteradas, o solo e′ reducida con E/A &gt; 0,8) se recurre a volumen auricular indexado, strain de reservorio auricular (LARS), cociente S/D de venas pulmonares o TRIV: uno alterado indica presión elevada; si ninguno lo está, la presión es probablemente normal. Sin IT valorable se cuenta como no alterada, de modo que el resultado nunca se apoya solo en dos variables para afirmar presión elevada.</p><p>Puntos de corte de e′ y E/e′ por lugar de medida: septal ≤ 6 cm/s y ≥ 15; lateral ≤ 7 cm/s y ≥ 13; promedio ≤ 6,5 cm/s y ≥ 14. En menores de 40 años e′ normal es más alta (septal ≥ 7, lateral ≥ 10 cm/s), y un E/A ≥ 2 puede ser normal en jóvenes con buena relajación.</p><p>Herramienta orientativa de apoyo clínico; no sustituye un estudio ecocardiográfico reglado. No almacena ni envía datos.</p><ul id="sourcesList"></ul></details></section>
+<footer class="wrap footer">Aplicación HTML local · Diseño no afiliado oficialmente a sociedades científicas.</footer>
+<script>
+'use strict';
+const SOURCES=[
+ ['Nagueh SF, Sanborn DY, Oh JK, et al. Recommendations for the evaluation of left ventricular diastolic function by echocardiography and for heart failure with preserved ejection fraction diagnosis: an update from the American Society of Echocardiography. J Am Soc Echocardiogr 2025;38:537-69','https://www.asecho.org/guideline/left-ventricular-diastolic-function/'],
+ ['Nagueh SF, Smiseth OA, Appleton CP, et al. Recommendations for the evaluation of left ventricular diastolic function by echocardiography: an update from the ASE and the EACVI. J Am Soc Echocardiogr 2016;29:277-314','https://pubmed.ncbi.nlm.nih.gov/27037982/'],
+ ['POCUS 101. Diastolic dysfunction made easy (infografía de referencia para el planteamiento docente)','https://www.pocus101.com/']
+];
+// Puntos de corte por lugar de medida (e′ reducida si ≤; E/e′ elevado si ≥).
+const CORTES={septal:{e:6,ee:15,nombre:'septal'},lateral:{e:7,ee:13,nombre:'lateral'},promedio:{e:6.5,ee:14,nombre:'promedio'}};
+const fmt=n=>String(n).replace('.',',');
+const $=id=>document.getElementById(id);
+const val=name=>{const r=document.querySelector('input[name="'+name+'"]:checked');return r?r.value:null};
+
+// Esquemas propios: onda de flujo mitral (triángulos E y A sobre la línea de base)
+// y Doppler tisular (e′ y a′ por debajo). Alturas en unidades del dibujo.
+function picos(x0,base,alturas,clase,abajo){
+ const w=22,gap=20;let d='';
+ alturas.forEach((h,i)=>{const x=x0+i*(w+gap);const y=abajo?base+h:base-h;d+='M'+x+' '+base+' L'+(x+w/2)+' '+y+' L'+(x+w)+' '+base+' ';});
+ return '<path class="'+clase+'" d="'+d.trim()+'"/>';
+}
+function svgFlujo(E,A){
+ return '<svg class="dd-svg" viewBox="0 0 110 66" aria-hidden="true"><line class="base" x1="4" y1="50" x2="106" y2="50"/>'+picos(22,50,[E,A],'onda')+'<text x="27" y="63">E</text><text x="69" y="63">A</text></svg>';
+}
+function svgTisular(e,a){
+ return '<svg class="dd-svg" viewBox="0 0 110 54" aria-hidden="true"><line class="base" x1="4" y1="8" x2="106" y2="8"/>'+picos(22,8,[e,a],'tisular',true)+'<text x="29" y="52" class="rot">e′</text><text x="71" y="52" class="rot">a′</text></svg>';
+}
+const EA=[
+ {v:'baja',label:'≤ 0,8',svg:svgFlujo(22,38)},
+ {v:'media',label:'> 0,8 y < 2',svg:svgFlujo(38,25)},
+ {v:'alta',label:'≥ 2',svg:svgFlujo(44,12)}
+];
+function card(name,o){
+ const radio='<input type="radio" name="'+name+'" value="'+o.v+'"><span>'+o.label+'</span>';
+ return o.svg?'<label class="choice">'+o.svg+'<span class="row">'+radio+'</span></label>':'<label class="choice">'+radio+'</label>';
+}
+function pintarCortes(){
+ const sitio=val('sitio')||'septal',c=CORTES[sitio];
+ const prevE=val('e'),prevEE=val('ee');
+ $('eChoices').innerHTML=[
+  {v:'normal',label:'> '+fmt(c.e)+' cm/s · normal',svg:svgTisular(32,20)},
+  {v:'reducida',label:'≤ '+fmt(c.e)+' cm/s · reducida',svg:svgTisular(15,26)}
+ ].map(o=>card('e',o)).join('');
+ $('eeChoices').innerHTML=[{v:'normal',label:'< '+c.ee},{v:'alto',label:'≥ '+c.ee}].map(o=>card('ee',o)).join('');
+ if(prevE)document.querySelector('input[name="e"][value="'+prevE+'"]').checked=true;
+ if(prevEE)document.querySelector('input[name="ee"][value="'+prevEE+'"]').checked=true;
+}
+const EXTRA=[
+ {id:'avi',label:'Volumen de la aurícula izquierda indexado',alt:'> 34 ml/m²',norm:'≤ 34 ml/m²'},
+ {id:'lars',label:'Strain de reservorio de la aurícula izquierda (LARS)',alt:'≤ 18 %',norm:'> 18 %'},
+ {id:'vp',label:'Venas pulmonares, cociente S/D',alt:'≤ 0,67',norm:'> 0,67'},
+ {id:'triv',label:'Tiempo de relajación isovolumétrica (TRIV)',alt:'≤ 70 ms',norm:'> 70 ms'}
+];
+function crear(){
+ $('eaChoices').innerHTML=EA.map(o=>card('ea',o)).join('');
+ pintarCortes();
+ $('extraQs').innerHTML=EXTRA.map((q,i)=>'<div class="question"><div class="question-title"><span class="number">'+String(7+i).padStart(2,'0')+'</span><span>'+q.label+'</span></div><div class="choices" role="group" aria-label="'+q.label+'">'+
+  card('x-'+q.id,{v:'si',label:q.alt})+card('x-'+q.id,{v:'no',label:q.norm})+card('x-'+q.id,{v:'nm',label:'No medido'})+'</div></div>').join('');
+ const ul=$('sourcesList');SOURCES.forEach(([t,u])=>{const li=document.createElement('li');const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.textContent=t;li.append(a);ul.append(li)});
+ $('form').addEventListener('change',ev=>{if(ev.target.name==='sitio')pintarCortes();$('status').textContent='';update()});
+ update();
+}
+
+const GRADOS={
+ 0:{num:'0',titulo:'Función diastólica normal',estilo:'good',lap:'Presión de llenado del VI normal',fig:{E:36,A:24,e:30,a:18}},
+ 1:{num:'I',titulo:'Grado I · relajación alterada',estilo:'warn',lap:'Presión de llenado del VI normal',fig:{E:22,A:36,e:14,a:24}},
+ 2:{num:'II',titulo:'Grado II · patrón pseudonormal',estilo:'risk',lap:'Presión de llenado del VI elevada',fig:{E:38,A:25,e:13,a:10}},
+ 3:{num:'III',titulo:'Grado III · patrón restrictivo',estilo:'risk',lap:'Presión de llenado del VI muy elevada',fig:{E:46,A:11,e:10,a:6}}
+};
+// Devuelve {estado:'pendiente'|'fa'|'extra'|'indeterminado'|'grado', grado, motivo, ...}
+function evaluar(s){
+ if(s.ritmo==='fa')return {estado:'fa'};
+ const base=['ritmo','ea','sitio','e','ee','it'];
+ const hechos=base.filter(k=>s[k]).length;
+ if(hechos<base.length)return {estado:'pendiente',hechos,total:base.length};
+ const eRed=s.e==='reducida',eeAlto=s.ee==='alto',itAlta=s.it==='alta';
+ const n=eRed+eeAlto+itAlta;
+ const porEA=()=>s.ea==='alta'?3:2;
+ if(n===3)return {estado:'grado',grado:porEA(),via:'tres variables principales alteradas'};
+ if(n===0)return {estado:'grado',grado:0,via:'variables principales normales'};
+ if(n===1&&eRed&&s.ea==='baja')return {estado:'grado',grado:1,via:'e′ reducida con E/A ≤ 0,8, E/e′ e IT normales'};
+ let motivo;
+ if(n===2)motivo='Dos de las tres variables principales están alteradas.';
+ else if(eRed)motivo='La e′ está reducida con E/A > 0,8: la presión de llenado puede estar elevada aunque E/e′ e IT sean normales.';
+ else motivo='Solo '+(eeAlto?'el E/e′':'la velocidad de IT')+' está alterado: no basta para concluir.';
+ // Parámetros adicionales
+ const ex=EXTRA.map(q=>s['x-'+q.id]);
+ const hechosEx=ex.filter(Boolean).length;
+ if(ex.includes('si')){const cual=EXTRA.filter(q=>s['x-'+q.id]==='si').map(q=>q.id);return {estado:'grado',grado:porEA(),via:'presión elevada por parámetros adicionales',motivo,extra:cual,hechosEx}}
+ if(hechosEx<EXTRA.length)return {estado:'extra',motivo,hechos:base.length+hechosEx,total:base.length+EXTRA.length};
+ if(ex.includes('no'))return {estado:'grado',grado:eRed?1:0,via:'parámetros adicionales sin datos de presión elevada',motivo,probable:true};
+ return {estado:'indeterminado',motivo};
+}
+function etiqueta(s){
+ const c=CORTES[s.sitio];
+ const ea={baja:'≤ 0,8',media:'> 0,8 y < 2',alta:'≥ 2'}[s.ea];
+ const p=['E/A '+ea,'e′ '+c.nombre+' '+(s.e==='reducida'?'≤ '+fmt(c.e)+' cm/s (reducida)':'> '+fmt(c.e)+' cm/s'),'E/e′ '+c.nombre+' '+(s.ee==='alto'?'≥ ':'< ')+c.ee,
+  s.it==='nv'?'IT no valorable':'IT '+(s.it==='alta'?'≥ 2,8 m/s':'< 2,8 m/s')];
+ EXTRA.forEach(q=>{const v=s['x-'+q.id];if(v==='si')p.push(q.id==='avi'?'AI indexada '+q.alt:q.id==='lars'?'LARS '+q.alt:q.id==='vp'?'venas pulmonares S/D '+q.alt:'TRIV '+q.alt);else if(v==='no')p.push(q.id==='avi'?'AI indexada '+q.norm:q.id==='lars'?'LARS '+q.norm:q.id==='vp'?'venas pulmonares S/D '+q.norm:'TRIV '+q.norm)});
+ return p.join('; ');
+}
+function dibujar(g){
+ const f=GRADOS[g].fig;
+ $('figSvg').innerHTML='<line class="base" x1="8" y1="50" x2="212" y2="50"/>'+picos(60,50,[f.E,f.A],'onda')+'<text x="65" y="62">E</text><text x="107" y="62">A</text>'+
+  '<line class="base" x1="8" y1="72" x2="212" y2="72"/>'+picos(60,72,[f.e,f.a],'tisular',true)+'<text x="86" y="82" class="rot">e′</text><text x="128" y="82" class="rot">a′</text>'+
+  '<text x="8" y="14" class="rot">Flujo mitral</text><text x="8" y="106" class="rot">Doppler tisular</text>';
+ $('figura').hidden=false;
+}
+function update(){
+ const s={};['ritmo','ea','sitio','e','ee','it'].forEach(k=>s[k]=val(k));EXTRA.forEach(q=>s['x-'+q.id]=val('x-'+q.id));
+ $('faNote').hidden=s.ritmo!=='fa';
+ const r=evaluar(s);
+ const necesitaExtra=r.estado==='extra'||r.estado==='indeterminado'||(r.estado==='grado'&&r.motivo);
+ $('extra').hidden=!necesitaExtra;if(necesitaExtra)$('extraWhy').textContent=r.motivo+' Marque los que tenga; con uno alterado se considera presión elevada. Si no se ha medido, indíquelo.';
+ const total=6+(necesitaExtra?EXTRA.length:0);
+ const hechos=['ritmo','ea','sitio','e','ee','it'].filter(k=>s[k]).length+(necesitaExtra?EXTRA.filter(q=>s['x-'+q.id]).length:0);
+ $('progressText').textContent=r.estado==='fa'?'No aplicable en fibrilación auricular':hechos+' de '+total+' apartados completados';
+ $('fill').style.width=(r.estado==='fa'?100:100*hechos/total)+'%';
+ const box=$('verdict');box.className='verdict';$('figura').hidden=true;$('lap').textContent='';$('gradeLabel').textContent='grado';
+ const off=()=>{$('report').value='';$('copy').disabled=true;$('print').disabled=true};
+ if(r.estado==='pendiente'){$('grade').textContent='—';$('resultTitle').textContent='Valoración pendiente';$('resultText').textContent='Complete los apartados para obtener el grado. No se interpretan las respuestas parciales.';return off()}
+ if(r.estado==='fa'){$('grade').textContent='—';$('gradeLabel').textContent='no aplicable';box.classList.add('warn');$('resultTitle').textContent='No aplicable en fibrilación auricular';$('resultText').textContent='La graduación por E/A y e′ solo es válida en ritmo sinusal. Consulte los criterios orientativos bajo la pregunta del ritmo.';return off()}
+ if(r.estado==='extra'){$('grade').textContent='?';$('resultTitle').textContent='Faltan parámetros adicionales';$('resultText').textContent=r.motivo+' Complete los parámetros adicionales que aparecen al final del formulario.';return off()}
+ if(r.estado==='indeterminado'){
+  $('grade').textContent='?';$('gradeLabel').textContent='indeterminado';box.classList.add('warn');
+  $('resultTitle').textContent='Presión de llenado no determinable';
+  $('resultText').textContent=r.motivo+' Sin parámetros adicionales no se puede graduar. Valorar ecocardiografía reglada.';
+  $('report').value='Función diastólica del VI (ecografía clínica): indeterminada, presión de llenado no determinable con los parámetros disponibles. '+etiqueta(s)+'. Ritmo sinusal.';
+  $('copy').disabled=false;$('print').disabled=false;return;
+ }
+ const G=GRADOS[r.grado];
+ $('grade').textContent=G.num;box.classList.add(G.estilo);$('lap').textContent=G.lap+(r.probable?' (probable)':'')+'.';
+ $('resultTitle').textContent=G.titulo;
+ const notas=[];
+ if(r.grado===0)notas.push('Relajación y presiones de llenado normales.');
+ if(r.grado===1)notas.push('Relajación del VI enlentecida con presión de llenado normal en reposo. Si hay disnea de esfuerzo, la prueba de esfuerzo diastólica puede desenmascarar presiones elevadas.');
+ if(r.grado===2)notas.push('Relajación alterada con presión de la aurícula izquierda elevada; el E/A '+(s.ea==='baja'?'≤ 0,8 no excluye presión elevada cuando otros datos la confirman':'aparentemente normal se debe a la mayor presión auricular')+'.');
+ if(r.grado===3)notas.push('Presión de la aurícula izquierda muy elevada con llenado restrictivo (E/A ≥ 2). Se asocia a peor pronóstico.');
+ if(r.grado===0&&s.ea==='alta')notas.push('Un E/A ≥ 2 con e′ normal es habitual en jóvenes.');
+ if(s.it==='nv'&&r.grado!==3&&r.grado!==2)notas.push('Sin IT valorable: resultado con menor certeza.');
+ $('resultText').textContent=notas.join(' ');
+ dibujar(r.grado);
+ $('report').value='Función diastólica del VI (ecografía clínica): grado '+G.num+' ('+G.titulo.replace(/^Grado [IV0]+ · /,'').toLowerCase()+'). '+G.lap+(r.probable?' (probable)':'')+'. '+etiqueta(s)+'. Ritmo sinusal.';
+ $('copy').disabled=false;$('print').disabled=false;
+}
+async function copyReport(){
+ const value=$('report').value;if(!value)return;
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{$('report').select();if(!document.execCommand('copy'))throw new Error('copy')} $('status').textContent='Informe copiado al portapapeles.'}
+ catch(e){$('report').focus();$('report').select();$('status').textContent='Seleccione el texto del informe y cópielo manualmente.'}
+}
+$('copy').addEventListener('click',copyReport);
+$('print').addEventListener('click',()=>{if($('report').value)window.print()});
+$('reset').addEventListener('click',()=>{
+ if(document.querySelector('#form input:checked')&&!confirm('¿Borrar todas las respuestas de esta evaluación?'))return;
+ document.querySelectorAll('#form input').forEach(x=>x.checked=false);pintarCortes();$('status').textContent='Nueva evaluación iniciada.';update();
+});
+crear();
+</script><aside class="portalNotice"><p><strong>Aviso de uso clínico.</strong> Herramienta de apoyo a la práctica clínica dirigida a profesionales sanitarios. Sus resultados son orientativos y no sustituyen el juicio clínico ni la valoración individualizada del paciente.</p></aside><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=75" defer></script></body></html>
