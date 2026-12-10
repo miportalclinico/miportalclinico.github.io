@@ -30,7 +30,8 @@ add('Hidroclorotiazida','hta',[],'tiazida');add('Indapamida','hta',[],'tiazida')
 const normal=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 // En esta COPIA DE PRUEBA ampliar reconocimiento con el catálogo editorial v0.5.
 // No implica que el producto o presentación esté comercializado ni que la base esté validada.
-const editorialSeed=root.PCInteractionSeed;
+// Catálogo ligero (analizador_tratamientos_datos.js); la base completa de interacciones se carga al revisar.
+const editorialSeed=root.PCTreatmentCatalogue||root.PCInteractionSeed;
 if(editorialSeed){
  const groupFor=entry=>{const f=(entry.familias||[]).join(' ').toLowerCase();
    if(/antirretroviral|antibi[oó]tico|antituberculo|antif[uú]ngico|antiviral|antiinfeccio/.test(f))return 'antimicro';

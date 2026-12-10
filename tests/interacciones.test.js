@@ -1,0 +1,111 @@
+/* Interacciones: base por parejas (portal_interacciones_data.js) + grupos de riesgo
+ * (src/interacciones/ → interacciones_grupos.js), cruzadas por interacciones_motor_v05.js
+ * con lo que reconoce el captador. Listas inventadas, nunca de pacientes. */
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const {test} = require('node:test');
+const RAIZ = path.join(__dirname, '..');
+
+function cargar() {
+  const ctx = vm.createContext({console});
+  ctx.window = ctx;
+  for (const f of ['analizador_tratamientos_datos.js', 'analizador_tratamientos_captador.js', 'analizador_tratamientos_core.js',
+    'portal_interacciones_data.js', 'interacciones_grupos.js', 'interacciones_motor_v05.js']) {
+    vm.runInContext(fs.readFileSync(path.join(RAIZ, f), 'utf8'), ctx, {filename: f});
+  }
+  return ctx;
+}
+const C = cargar();
+const NIVEL = {contraindicacion: 'contraindicación', interaccion_clinicamente_relevante: 'relevante', precaucion_monitorizacion: 'precaución'};
+function interacciones(texto) {
+  const items = C.TreatmentAnalyzer.parse(texto).items;
+  return C.DocumentalInteractionEngine.analyze(items).matched.map((m) => ({
+    nivel: NIVEL[m.rule.categoria], id: m.rule.id,
+    farmacos: m.medications.map((x) => C.TreatmentAnalyzer.normal(x.drugKey || x.name)).sort().join(' + '),
+  }));
+}
+function hay(texto, farmacos, nivel) {
+  const r = interacciones(texto);
+  const f = farmacos.map((x) => C.TreatmentAnalyzer.normal(x)).sort().join(' + ');
+  const m = r.find((x) => x.farmacos === f);
+  assert.ok(m, 'Falta ' + f + ' en:\n' + texto + '\n→ ' + JSON.stringify(r));
+  if (nivel) assert.equal(m.nivel, nivel, f + ' (' + m.id + ')');
+  return m;
+}
+
+test('Grupos: datos coherentes (fuentes, grupos usados, fármacos de la base)', () => {
+  const G = C.PCInteractionGroups;
+  const seed = new Set(C.PCInteractionSeed.medicamentos.map((m) => m.id));
+  const props = new Set(Object.values(G.FARMACOS).flatMap((f) => [...f.p]));
+  for (const r of G.REGLAS) {
+    assert.ok(r.fuentes.length, r.id + ' sin fuentes');
+    for (const k of r.fuentes) assert.ok(G.FUENTES[k], r.id + ': fuente desconocida ' + k);
+    for (const s of [r.a, r.b, r.c].filter(Boolean)) {
+      if (s.startsWith('=')) assert.ok(G.FARMACOS[s.slice(1)], r.id + ': fármaco desconocido ' + s);
+      else assert.ok(props.has(s), r.id + ': ningún fármaco tiene el grupo ' + s);
+    }
+    assert.ok(/^(contraindicacion|interaccion_clinicamente_relevante|precaucion_monitorizacion)$/.test(r.categoria), r.id);
+  }
+  for (const [id, f] of Object.entries(G.FARMACOS)) assert.ok(f.nombre || seed.has(id), 'Fármaco ' + id + ' sin nombre y fuera de la base');
+  assert.equal(new Set(G.REGLAS.map((r) => r.id)).size, G.REGLAS.length, 'ids de regla repetidos');
+});
+
+test('Interacciones frecuentes en primaria y medicina interna', () => {
+  hay('Claritromicina 500 mg cada 12 horas\nAtorvastatina 40 mg 0-0-1', ['Claritromicina', 'Atorvastatina'], 'relevante');
+  hay('Claritromicina 500 mg cada 12 horas\nSimvastatina 20 mg 0-0-1', ['Claritromicina', 'Simvastatina'], 'contraindicación');
+  hay('Amlodipino 10 mg 1-0-0\nSimvastatina 40 mg 0-0-1', ['Amlodipino', 'Simvastatina']); // ya hay regla por pareja: manda la pareja
+  hay('Morfina 10 mg cada 4 horas\nLorazepam 1 mg 0-0-1', ['Morfina', 'Lorazepam'], 'relevante');
+  hay('Oxicodona 10 mg cada 12 horas\nPregabalina 75 mg cada 12 horas', ['Oxicodona', 'Pregabalina'], 'relevante');
+  hay('Quetiapina 25 mg 0-0-1\nCitalopram 20 mg 1-0-0', ['Quetiapina', 'Citalopram'], 'relevante');
+  hay('Escitalopram 10 mg 1-0-0\nLevofloxacino 500 mg cada 24 horas', ['Escitalopram', 'Levofloxacino'], 'contraindicación');
+  hay('Enalapril 10 mg 1-0-0\nIbuprofeno 600 mg cada 8 horas', ['Enalapril', 'Ibuprofeno'], 'precaución');
+  hay('Furosemida 40 mg 1-0-0\nEnalapril 10 mg 1-0-1\nIbuprofeno 600 mg cada 8 horas', ['Furosemida', 'Enalapril', 'Ibuprofeno'], 'relevante');
+  hay('Fluoxetina 20 mg 1-0-0\nTramadol 50 mg cada 8 horas', ['Fluoxetina', 'Tramadol']);
+  hay('Valproico 500 mg cada 12 horas\nLamotrigina 100 mg cada 12 horas', ['Valproato', 'Lamotrigina'], 'relevante');
+  hay('Isoniazida 300 mg cada 24 horas\nFenitoína 100 mg cada 8 horas', ['Isoniazida', 'Fenitoina'], 'relevante');
+  hay('Metadona 40 mg cada 24 horas\nCitalopram 20 mg 1-0-0', ['Metadona', 'Citalopram'], 'contraindicación');
+  hay('Bisoprolol 5 mg 1-0-0\nVerapamilo 80 mg cada 8 horas', ['Bisoprolol', 'Verapamilo'], 'relevante');
+  hay('Litio 400 mg cada 12 horas\nHidroclorotiazida 25 mg 1-0-0', ['Litio', 'Hidroclorotiazida'], 'relevante');
+  hay('Sildenafilo 50 mg si precisa\nMononitrato de isosorbida 40 mg 1-0-0', ['Sildenafilo', 'Mononitrato de isosorbida'], 'contraindicación');
+  hay('Tizanidina 4 mg cada 8 horas\nCiprofloxacino 500 mg cada 12 horas', ['Tizanidina', 'Ciprofloxacino'], 'contraindicación');
+  hay('Clopidogrel 75 mg 1-0-0\nOmeprazol 20 mg 1-0-0', ['Clopidogrel', 'Omeprazol']);
+  hay('Rifampicina 600 mg cada 24 horas\nDolutegravir 50 mg cada 24 horas', ['Rifampicina', 'Dolutegravir']);
+  hay('Ritonavir 100 mg cada 24 horas\nFluticasona 250 mcg 2 inhalaciones cada 12 horas', ['Ritonavir', 'Fluticasona'], 'relevante');
+  hay('Acenocumarol según pauta\nFluconazol 150 mg cada 24 horas', ['Acenocumarol', 'Fluconazol']);
+  hay('Prednisona 30 mg 1-0-0\nLevofloxacino 500 mg cada 24 horas', ['Prednisona', 'Levofloxacino'], 'precaución');
+  hay('Calcio 500 mg 0-1-0\nLevotiroxina 75 mcg 1-0-0', ['Carbonato calcico', 'Levotiroxina'], 'precaución');
+});
+
+test('Sin duplicados: una coincidencia por pareja y tema, la más grave', () => {
+  const r = interacciones('Citalopram 20 mg 1-0-0\nEscitalopram 10 mg 1-0-0');
+  const qt = r.filter((x) => /^G-QT/.test(x.id));
+  assert.equal(qt.length, 1);
+  assert.equal(qt[0].nivel, 'contraindicación');
+});
+
+test('Tratamiento sin interacciones conocidas: nada', () => {
+  assert.equal(interacciones('Paracetamol 1 g cada 8 horas\nOmeprazol 20 mg 1-0-0\nMetformina 850 mg 1-0-1').length, 0);
+});
+
+test('La base de interacciones no se descarga al abrir la página', () => {
+  const html = fs.readFileSync(path.join(RAIZ, 'analizador_tratamientos.html'), 'utf8');
+  const fuera = html.replace(/<template id="interaccionesDiferidas">[\s\S]*?<\/template>/, '');
+  for (const f of ['portal_interacciones_data.js', 'interacciones_grupos.js', 'interacciones_motor_v05.js']) {
+    assert.ok(!fuera.includes(f), f + ' se carga al abrir');
+    assert.ok(html.includes(f), f + ' no está en la carga diferida');
+  }
+  const tam = ['analizador_tratamientos_datos.js', 'analizador_tratamientos_captador.js', 'analizador_tratamientos_core.js', 'analizador_tratamientos_ui.js']
+    .reduce((s, f) => s + fs.statSync(path.join(RAIZ, f)).size, 0);
+  assert.ok(tam < 200000, 'Scripts al abrir: ' + tam + ' bytes');
+});
+
+test('Fuentes: solo las fichas técnicas de los fármacos implicados', () => {
+  const items = C.TreatmentAnalyzer.parse('Claritromicina 500 mg cada 12 horas\nEscitalopram 10 mg 1-0-0').items;
+  const m = C.DocumentalInteractionEngine.analyze(items).matched.find((x) => /^G-QT/.test(x.rule.id));
+  const docs = m.rule.fuentes.map((f) => f.documento).join(' | ');
+  assert.match(docs, /escitalopram/i);
+  assert.doesNotMatch(docs, /domperidona/i);
+});
