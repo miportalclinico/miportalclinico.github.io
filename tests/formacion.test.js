@@ -57,3 +57,52 @@ test('Hoja de pase: al imprimir solo sale la hoja, en una página A4 por hoja', 
     assert.equal(paginas, 2, `${formato}: ${paginas} páginas`);
   }
 }));
+
+test('Formación: Pruebas complementarias enlaza el lector de ECG', () => con('formacion.html', async (c) => {
+  assert.equal(await c.page.locator('a.card[href="formacion_pruebas.html"]').count(), 1);
+  await c.page.goto(c.page.url().replace('formacion.html', 'formacion_pruebas.html'));
+  assert.equal(await c.page.locator('a.card[href="formacion_ecg.html"]').count(), 1);
+}));
+
+test('ECG: las respuestas de cada caso coinciden con el trazado generado', () => con('formacion_ecg.html', async (c) => {
+  const fallos = await c.page.evaluate(() => {
+    const mal = [];
+    for (const k of window.ECG_CASOS) {
+      const m = window.ECG_MOTOR.medir(k.trazo);
+      const banda = m.fc < 60 ? '<60' : (m.fc > 100 ? '>100' : '60-100');
+      if (banda !== k.r.fc) mal.push(k.id + ': frecuencia ' + m.fc);
+      if (m.eje !== k.r.eje) mal.push(k.id + ': eje ' + m.eje);
+      if (k.r.hvi !== 'novalorable' && (m.hvi ? 'si' : 'no') !== k.r.hvi) mal.push(k.id + ': HVI ' + m.sokolow.toFixed(0) + '/' + m.rAVL.toFixed(0));
+      if ((k.trazo.qrs >= 0.12 ? 'ancho' : 'estrecho') !== k.r.qrs) mal.push(k.id + ': QRS');
+      if ((m.qtc > 0.46 ? 'largo' : 'normal') !== k.r.qt) mal.push(k.id + ': QTc ' + m.qtc.toFixed(2));
+      if (k.trazo.pr) {
+        const pr = k.trazo.pr > 0.2 ? 'largo' : (k.trazo.pr < 0.12 ? 'corto' : 'normal');
+        if (pr !== k.r.pr) mal.push(k.id + ': PR');
+      }
+      if (new Set(k.dx).size !== 4) mal.push(k.id + ': opciones de diagnóstico');
+    }
+    return mal;
+  });
+  assert.deepEqual(fallos, []);
+  assert.ok(await c.page.locator('#casos button').count() >= 15);
+}));
+
+test('ECG: un caso completo, con corrección y lectura final', () => con('formacion_ecg.html', async (c) => {
+  const elegir = async (k, v) => { await c.page.click(`button.opcion[data-k="${k}"][data-v="${v}"]`); };
+  assert.equal(await c.page.locator('.ecgSvg path').count() > 12, true);
+  await elegir('fc', '60-100'); await c.pulsar('#comprobar');
+  assert.match(await c.texto('pasos'), /Correcto\. En la tira de ritmo de 10 segundos hay 12 QRS/);
+  await elegir('ritmo', 'fa'); await c.pulsar('#comprobar');
+  assert.match(await c.texto('pasos'), /Revisa: sinusal/);
+  await elegir('pr', 'normal'); await elegir('qrs', 'estrecho'); await elegir('qt', 'normal'); await c.pulsar('#comprobar');
+  await elegir('eje', 'normal'); await c.pulsar('#comprobar');
+  await elegir('hvi', 'no'); await c.pulsar('#comprobar');
+  await elegir('qrst', 'normal'); await c.pulsar('#comprobar');
+  assert.match(await c.texto('pasos'), /preoperatorio/); // la clínica aparece solo en el paso 2
+  await elegir('dx', 'ECG normal'); await c.pulsar('#comprobar');
+  const t = await c.texto('pasos');
+  assert.match(t, /Resultado: 8 de 9/);
+  assert.match(t, /Ritmo sinusal, a unos 72 lpm.*Impresión: ECG normal\./);
+  await c.pulsar('#siguiente');
+  assert.equal(await c.texto('tituloCaso'), 'Caso 2 de ' + await c.page.locator('#casos button').count());
+}));
