@@ -58,16 +58,43 @@ test('Vademécum de nutrición · filtros', () => {
   assert.ok(P.filtrar(L, { grupo: 'espesante' }).every((p) => p.via === 'oral'));
 });
 
-test('Vademécum de nutrición · página: buscar, abrir y copiar; enlaces desde sonda', async () => {
-  await con('productos_nutricion.html#via=sonda&grupo=diabetes', async (c) => {
+test('Vademécum de nutrición · navegación por dieta, patología y vía', () => {
+  const L = D.lista;
+  const hphc = P.deOpcion(L, 'dieta', 'hphc');
+  assert.ok(hphc.length > 30 && hphc.some((p) => p.n === 'Fresubin 2 kcal Drink'));
+  assert.ok(P.deOpcion(L, 'dieta', 'hpnc').every((p) => p.hp !== 0));
+  const diab = P.deOpcion(L, 'patologia', 'diabetes');
+  assert.ok(diab.some((p) => p.n === 'Glucerna 1.5') && diab.every((p) => p.g === 'diabetes'));
+  assert.ok(P.deOpcion(L, 'patologia', 'disfagia').some((p) => p.g === 'espesante'));
+  assert.ok(P.deOpcion(L, 'via', 'sonda').every((p) => p.via !== 'oral'));
+  // Todos tienen código nacional y el texto copiado lo incluye junto con la financiación.
+  assert.ok(L.every((p) => p.p.length && p.p.every(([cn]) => /^\d{6}$/.test(cn))));
+  const t = P.textoProducto(buscar('Ensure Plus Advance'));
+  assert.match(t, /Financiado por el SNS/);
+  assert.match(t, /Código nacional: \d{6}/);
+});
+
+test('Vademécum de nutrición · página: botones, código nacional y copiar; enlaces desde sonda', async () => {
+  await con('productos_nutricion.html', async (c) => {
+    const b = (t) => c.page.locator('.navBtn', { hasText: t }).first();
+    await b('Patología').click();
+    await b('Diabetes').click();
     assert.match(await c.texto('cuenta'), /^\d+ productos$/);
+    await c.page.locator('#g-via input[value=sonda]').check();
+    const glu = c.page.locator('.prod', { hasText: 'Glucerna 1.5' }).first();
+    assert.match(await glu.innerText(), /Financiado SNS[\s\S]*CN \d{6}/);
+    await glu.locator('.copiaP').click();
+    assert.match(await c.texto('report'), /Glucerna 1\.5[\s\S]*1,5 kcal\/ml[\s\S]*500 ml: 750 kcal y 38 g[\s\S]*Código nacional: \d{6}/);
+    await b('Producto').click();
     await c.page.fill('#q', 'glucerna 1.5');
     assert.equal(await c.texto('cuenta'), '1 producto');
-    await c.page.locator('.prod summary').first().click();
-    assert.match(await c.texto('report'), /Glucerna 1\.5[\s\S]*1,5 kcal\/ml[\s\S]*500 ml: 750 kcal y 38 g/);
+  });
+  await con('productos_nutricion.html#modo=dieta&op=hphc&via=oral', async (c) => {
+    assert.equal(await c.page.getAttribute('.navBtn[aria-pressed=true] >> nth=1', 'aria-pressed'), 'true');
+    assert.match(await c.texto('cuenta'), /^\d+ productos$/);
   });
   await con('nutricion_sonda.html', async (c) => {
     await c.opcion('tipo', 'diabetes');
-    assert.match(await c.page.getAttribute('#enlaceVademecum', 'href'), /via=sonda&grupo=diabetes/);
+    assert.match(await c.page.getAttribute('#enlaceVademecum', 'href'), /modo=patologia&op=diabetes&via=sonda/);
   });
 });

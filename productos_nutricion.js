@@ -15,6 +15,30 @@
 
   const VIA = { oral: 'Oral', sonda: 'Sonda', ambas: 'Oral y sonda' };
 
+  /* Navegación por botones: primer nivel (modo) y segundo nivel (opción). */
+  const MODOS = [
+    ['dieta', 'Dieta'],
+    ['patologia', 'Patología'],
+    ['via', 'Vía de administración'],
+    ['producto', 'Producto']
+  ];
+  const OPCIONES = {
+    dieta: [['hphc', 'Hiperproteica - Hipercalórica'], ['hpnc', 'Hiperproteica - Normocalórica'], ['nphc', 'Normoproteica - Hipercalórica'], ['npnc', 'Normoproteica - Normocalórica'], ['hipo', 'Hipocalórica'], ['peptidica', 'Peptídica o elemental'], ['espesante', 'Espesantes'], ['modulo', 'Módulos']],
+    patologia: [['diabetes', 'Diabetes o hiperglucemia'], ['renal', 'Enfermedad renal'], ['hepatica', 'Hepatopatía'], ['disfagia', 'Disfagia'], ['malabsorcion', 'Malabsorción'], ['ulceras', 'Úlceras y cicatrización'], ['oncologia', 'Oncología'], ['inmuno', 'Cirugía e inmunonutrición'], ['respiratoria', 'Enfermedad respiratoria']],
+    via: [['oral', 'Oral'], ['sonda', 'Sonda']]
+  };
+
+  /* Productos de una opción de la navegación. */
+  function deOpcion(lista, modo, op) {
+    if (modo === 'dieta') {
+      if (op === 'peptidica' || op === 'espesante' || op === 'modulo') return lista.filter(p => p.g === op);
+      return lista.filter(p => p.dieta === op);
+    }
+    if (modo === 'patologia') return lista.filter(p => (p.pat || []).includes(op));
+    if (modo === 'via') return filtrar(lista, { via: op }).filter(p => p.g !== 'modulo' && p.g !== 'espesante');
+    return lista;
+  }
+
   const sinTildes = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
   const fmt = (n, d = 0) => (n == null || !Number.isFinite(n)) ? '—'
@@ -74,12 +98,13 @@
   }
 
   function textoProducto(p) {
-    const l = [p.n + ' (' + p.lab + ')', p.cat + ' · ' + VIA[p.via], resumenComposicion(p)];
+    const l = [p.n + ' (' + p.lab + ') · Financiado por el SNS (visado)', p.cat + ' · ' + VIA[p.via], resumenComposicion(p)];
     const a = aporteEnvase(p);
     if (a) l.push('Cada envase de ' + fmt(a.ml) + ' ml: ' + fmt(a.kcal) + ' kcal y ' + fmt(a.prot) + ' g de proteína');
+    l.push('Código nacional: ' + p.p.map(x => x[0] + ' (' + x[1] + ')').join('; '));
     return l.join('\n');
   }
 
-  const API = { GRUPOS, VIA, sinTildes, fmt, filtrar, envaseMenor, aporteEnvase, resumenComposicion, textoProducto };
+  const API = { GRUPOS, VIA, MODOS, OPCIONES, deOpcion, sinTildes, fmt, filtrar, envaseMenor, aporteEnvase, resumenComposicion, textoProducto };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else g.ProductosNutricion = API;
 })(this);
