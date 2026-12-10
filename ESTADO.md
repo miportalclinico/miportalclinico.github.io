@@ -47,6 +47,11 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 10/12/2026 · Claude · vademécum de nutrición enteral (pedido por Javier)
+- `productos_nutricion.html` (Calculadoras y escalas › Diabetes, obesidad y nutrición; nombre distinto de `vademecum*` para no pisar la zona de ChatGPT). Buscador por nombre, laboratorio o código nacional; filtros por tipo, vía, hiperproteica, hipercalórica y fibra. Cada producto: composición por 100 ml, aporte de un envase, presentaciones con código nacional y enlace a la ficha.
+- Datos en `productos_nutricion_datos.js` (generado, no editar a mano): 291 productos de adultos de la lista pública de dietéticos financiados del Gobierno Vasco (01/10/2026; el nomenclátor estatal de dietéticos no es público), sin fórmulas infantiles ni de metabolopatías. Composición de 113 productos desde fichas/webs de Fresenius, Nutricia y Abbott y el vademécum 2020 de Nestlé; el resto, «consultar ficha». Lógica sin DOM en `productos_nutricion.js`.
+- Enlaces: `suplementos_nutricionales.html` (vía oral) y `nutricion_sonda.html` (vía sonda y grupo según el tipo elegido, por `#via=…&grupo=…`). Pruebas en `tests/productos_nutricion.test.js`.
+
 ### 09/12/2026 · Claude · nutrición clínica: cribado, suplementos y sonda (pedido por Javier)
 - Tres herramientas nuevas en Diabetes, obesidad y nutrición, a partir de los documentos de nutrición que aportó Javier (guía SEXMI y guías extremeñas de uso racional, hospitalaria y ambulatoria). Cada una tiene su archivo de cálculos sin DOM (lo usan la página y `tests/desnutricion.test.js`).
 - `cribado_desnutricion.html` + `desnutricion.js`: MUST (por defecto), NRS-2002 y MNA-SF; criterios GLIM con gravedad y tipo; CONUT opcional. Con peso, talla y peso previo se marcan solos los botones de IMC y pérdida de peso (se pueden corregir).
