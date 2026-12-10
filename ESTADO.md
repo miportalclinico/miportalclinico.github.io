@@ -2,7 +2,7 @@
 
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
-> Última actualización: 09/12/2026 (Claude).
+> Última actualización: 09/12/2026 (Claude, revisión de tratamientos).
 > Última actualización: 08/12/2026 (Claude).
 
 ## Versión publicada
@@ -16,13 +16,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 **ChatGPT** (farmacología y analizadores):
 - `vademecum*`, `equivalencias*`, `eucast*`, `terapia_inhalada.html`
-- `analizador_tratamientos*`
 - `editor_ui.js`, `evolucionador*`, `bicarbonato_core.js`, `editor_ia_local*`, `motor_clinico_experimental.js`, `interpretacion_clinica*`
-- Interacciones: `interacciones_motor_*`, `portal_interacciones_data.js`, `datos_interacciones_v05/`
 - Paso a TypeScript de los analizadores (en curso).
 
 **Claude** (estructura y herramientas nuevas):
 - Calculadoras y escalas (`*.html` de calculadoras), estilos comunes, pruebas automáticas, PWA (`sw.js`, iconos, manifest), limpieza, herramientas nuevas.
+- **Revisión de tratamientos e interacciones** (desde el 09/12/2026, por encargo de Javier): `analizador_tratamientos*` (captador en `src/tratamientos/`), `interacciones_motor_*`, `portal_interacciones_data.js`, `datos_interacciones_v05/`.
 - **Lector de texto de analíticas** (desde el 09/12/2026, por encargo de Javier): `editor_analiticas.js`, `editor_analiticas.html`, `laboratorio_catalogo*`, `pdf_local_reader.js` y su paso a TypeScript. Las pantallas que lo usan (`editor_ui.js`, evolucionador, motor clínico) siguen con ChatGPT.
 
 **Compartidos** (cambios pequeños, de uno en uno, anotados abajo):
@@ -35,7 +34,7 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 | Quién | Qué | Archivos |
 |---|---|---|
 | ChatGPT | Farmacología clínica (vademécum) | `vademecum*` |
-| ChatGPT | Analizador de tratamientos a TypeScript | `analizador_tratamientos*` |
+| Claude | Revisión de tratamientos: captador (pruebas, arreglos, TypeScript) y ampliación de interacciones | `analizador_tratamientos*`, `src/tratamientos/`, interacciones |
 | Claude | Lector de texto de analíticas: pruebas, arreglos y paso a TypeScript | `editor_analiticas.js`, `pdf_local_reader.js` |
 
 ## Normas de trabajo
@@ -50,6 +49,18 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 ### 09/12/2026 · Claude · Ecografía clínica: función diastólica (pedido por Javier)
 - `funcion_diastolica.html` (Ecografía clínica, junto a VExUS): grado 0–III y presión de llenado del VI con E/A, e′ (septal, lateral o promedio, con sus cortes), E/e′ e IT ≥ 2,8 m/s, según el algoritmo ASE 2025. Si hacen falta, pide AI indexada, LARS, venas pulmonares o TRIV; sin ellos da «indeterminado». En FA indica que no es aplicable.
 - Esquemas Doppler propios en SVG (no se copia la infografía de Pocus101, que solo se cita). Pruebas en `tests/ecografia.test.js`.
+### 09/12/2026 · Claude · carga anticolinérgica en la revisión de tratamientos (pedido por Javier)
+- `src/tratamientos/anticolinergicos.ts` (en el mismo `analizador_tratamientos_captador.js`, `window.TreatmentAnticholinergic.evaluar(items)`): clasificación alta/baja, comentarios y alternativas de la tabla del Bol Ter Andal 2021;36(2); total con la escala ACB (alta 3, baja 1; 2 en carbamazepina, oxcarbazepina, amantadina, ciproheptadina, loxapina, levomepromazina, meperidina y pimozida). ACB ≥3 = carga alta; aviso si hay ≥2 de actividad alta. Se reconoce también por marca (Colchimax = colchicina + dicicloverina → alta).
+- Interfaz: bloque «◐ Carga anticolinérgica» en el paso 4; fuentes solo en «Referencias». Se quita del aviso inicial «aún no se calcula la carga anticolinérgica».
+
+### 09/12/2026 · Claude · captador de tratamientos: no mezcla dosis, lee texto libre y marca dudas (pedido por Javier)
+- **Cambio de zona:** la revisión de tratamientos y las interacciones pasan a Claude por encargo de Javier. Ninguna rama de ChatGPT las tocaba.
+- Nuevo captador en TypeScript (`src/tratamientos/`) → `analizador_tratamientos_captador.js` (generado con `node tests/construir.js` desde `tests/`; no se edita a mano). `analizador_tratamientos_core.js` lo usa si está cargado; la forma de `window.TreatmentAnalyzer` no cambia.
+- Arreglos: una pauta no reconocida (1/2 C/U, DE-CO-CE, varios días…) ya no pega el medicamento al siguiente ni le da su dosis; «CRÓNICO (X (PRINCIPIO))» se reconoce; texto libre («1-0-1», «cada 8 horas si dolor», «en la cena», «c/12h», «/8h», «días alternos», días de la semana, «al mes»); guiones, numeración y laboratorio/EFG; varias pautas en una sola línea o separadas por @0L@; amoxicilina/clavulánico y combinaciones con «875/125 mg».
+- Lo dudoso no se adivina: «según pauta», intervalos de dosis («1-2 C/U»), varias medicinas en una línea, «suspender», pauta no reconocida… salen con ⚠ en «Revisar medicamentos».
+- Datos del paciente pegados: se quitan esas líneas y se sigue (antes bloqueaba todo), como en analíticas.
+- Franjas automáticas (Javier): cada 12 h → desayuno y cena; cada 24 h → desayuno en antihipertensivos, levotiroxina, corticoides, diuréticos e iSGLT2; estatinas en la cena. Lo que diga el texto («en el desayuno») manda.
+- Pruebas: `tests/tratamientos.test.js` (casos inventados en `tests/tratamientos/casos/`, 300 listas generadas en 5 formatos, franjas automáticas). Ver lectura: `node tests/tratamientos/lector.js archivo.txt`.
 
 ### 09/12/2026 · Claude · Formación: lector guiado de ECG (pedido por Javier)
 - `formacion_pruebas.html`: índice de «Pruebas complementarias» (ECG activo; Rx de tórax y abdomen, analítica y ecografía a pie de cama, «Próximamente»). La tarjeta de Pruebas de `formacion.html` ya enlaza aquí.
@@ -81,6 +92,10 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - `formacion_anamnesis.html` y `formacion_hoja_pase.html` + `formacion_hoja_pase.js`: hoja A4 apaisada para el pase (tabla de 6 u 8 pacientes o fichas de 2 por hoja, 1–4 hojas). Se imprime en blanco o rellenada en pantalla; lo escrito no se guarda ni se envía.
 - Compartidos: enlace en `index.html`, altas en `portal_index_v70.js` y `portal_registry_v70.js`, `sw.js` regenerado. Pruebas en `tests/formacion.test.js`.
 - Imágenes de la sección (ECG, Rx…): solo con licencia libre o generadas; fuentes solo en Referencias.
+### 09/12/2026 · Claude · pautas de insulina simplificadas (pedido por Javier)
+- Cuatro pestañas: «Pauta en planta» (une la antigua pauta rápida y la detallada), «Insulina IV», «Cambio de insulina» y «Pauta al alta». Se quitan el algoritmo del iDPP4 y sus exclusiones, la HbA1c, la edad y la glucemia al ingreso como datos y el selector de esquema.
+- Pauta en planta: solo el peso es un número; lo demás por botones (come/dieta absoluta, basal-bolo/solo basal, glucemias <200/>200, ≥70 años o frágil, FG ≥30/15–30/<15). Regla 0,1–0,6 UI/kg/día con flecha (idea de Javier). Dosis según la SEMI (Javier, 09/12): basal-bolo 0,4 (<200) o 0,5 (>200), sin reducción por edad; solo basal 0,2, 0,15 con ≥70 años, fragilidad o FG <30; dosis por peso −25 % con FG <30 y −50 % con FG <15; dieta absoluta, la mitad basal; insulina en casa, su dosis total.
+- Plegados: insulina en casa, corticoides por rangos (NPH matutina que se suma, o más basal con dexametasona/varias dosis; opción «solo por corticoides»), titulación de la basal a las 48 h e «Insulinas y controles» (glargina U100 y aspart por defecto).
 ### 08/12/2026 · Claude · pautas de insulina en planta (herramienta nueva, pedida por Javier)
 - `pautas_insulina.html` (Diabetes, obesidad y nutrición) + `pautas_insulina.js` (solo cálculos, sin DOM; lo usan la página y las pruebas). Seis apartados: inicio en planta, corrección y ajuste de la basal, corticoides, insulina IV (perfusión y paso a subcutánea), cambio entre insulinas (premezcla a basal-bolo, NPH y basales entre sí, basal plus) y pauta al alta.
 - Fuente principal: consenso SEMI 2023 de hiperglucemia en el paciente no crítico e infografías SEMI de corticoides y alta; ADA 2026 (secciones 9 y 16), EMCrit IBCC y Umpierrez 2014 como apoyo.

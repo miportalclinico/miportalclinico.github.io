@@ -1,5 +1,5 @@
 // Genera los .js publicados a partir del código TypeScript de src/.
-//   node tests/construir.js            → reescribe editor_analiticas.js
+//   node tests/construir.js            → reescribe editor_analiticas.js y analizador_tratamientos_captador.js
 //   node tests/construir.js --comprobar → falla si el .js no coincide con src/
 // El .js generado no se edita a mano: se cambia src/ y se vuelve a generar.
 'use strict';
@@ -11,6 +11,8 @@ const RAIZ = path.resolve(__dirname, '..');
 const OBJETIVOS = [
   {entrada: 'src/analiticas/index.ts', salida: 'editor_analiticas.js',
    cabecera: '/* Editor de analíticas · v59 · GENERADO desde src/analiticas/ con node tests/construir.js: no editar a mano. */'},
+  {entrada: 'src/tratamientos/index.ts', salida: 'analizador_tratamientos_captador.js',
+   cabecera: '/* Captador de tratamientos · GENERADO desde src/tratamientos/ con node tests/construir.js: no editar a mano. */'},
 ];
 
 function generar(o) {

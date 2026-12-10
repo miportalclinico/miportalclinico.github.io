@@ -1,0 +1,23 @@
+Levofloxacino | 500 mg | 1 unidad | VO | cada 24 h
+Claritromicina | 500 mg | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
+    {revisar: Antiinfeccioso: duración o fecha de finalización no disponible.}
+Mirtazapina | 15 mg | 1 unidad | VO | cada 24 h | franjas: no 1
+Risperidona | 1 mg | 1 unidad | VO | cada 24 h | franjas: ce 1
+Enoxaparina | 40 mg | 40 mg | SC | cada 24 h
+Ibuprofeno | 600 mg | 600 mg | VO | cada 8 h si precisa por dolor
+Budesonida/formoterol (Budesonida + formoterol) | 160/4,5 µg | 2 inhalaciones | IN | cada 12 h
+Tiotropio | 2,5 µg | 2 inhalaciones | IN | cada 24 h
+Prednisona | 30 mg | 30 mg | VO | según hoja adjunta
+    {revisar: Pauta variable («según…»): confirmar en la prescripción.}
+¿Vitamina d (hidroferol)? | 0,266 mg | 1 unidad | VO | mensual
+    {revisar: Medicamento no reconocido: confirmar nombre/principio activo.}
+[nutrition] Espesante Nutrisens | - | - | - | -
+[device] Absorbentes de incontinencia | - | 1 unidad | VO | cada 24 h | franjas: no 1
+Ibuprofeno | - | - | - | -
+    {revisar: Indicación de suspender: no es una pauta activa; revisar si debe copiarse. / No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Omeprazol | 40 mg | 40 mg | VO | cada 12 h | franjas: de 1, ce 1
+Morfina | 10 mg | 10 mg | VO | cada 6 h si precisa por dolor
+Haloperidol | 2 mg | 5 gotas | VO | si precisa por agitación
+¿Valproico? | 500 mg | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
+    {revisar: Medicamento no reconocido: confirmar nombre/principio activo.}
+Lamotrigina | 100 mg | 100 mg | VO | cada 12 h | franjas: de 1, ce 1
