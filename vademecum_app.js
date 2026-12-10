@@ -500,7 +500,7 @@ const DILUENT_TAGS={
  adrenalina:['sg5','sf'],alteplasa:['sf'],amiodarona:['sg5'],ssh_ic:['sf'],
  gluconato_calcico:['sf','sg5'],dobutamina:['sg5','sf','gs','rl'],dopamina:['sg5','sf','gs','rl'],
  fenitoina:['sf'],fosfato_iv:['sf','sg5'],furosemida:['sf'],ferinject:['sf'],venofer:['sf'],
- labetalol:['sg5'],levosimendan:['sg5'],naloxona:['sf','sg5'],nicardipino:['sf','sg5'],
+ somatostatina:['sf'],labetalol:['sg5'],levosimendan:['sg5'],naloxona:['sf','sg5'],nicardipino:['sf','sg5'],
  solinitrina_fuerte:['sg5','sf'],noradrenalina:['sg5'],pantoprazol:['sf','sg5'],
  magnesio_iv:['sf','sg5'],nitroprusiato:['sg5'],urapidilo:['sg5','sf','sg10'],
  valproato:['sf','sg5'],zoledronato:['sf','sg5'],albumina:['sf','sg5'],

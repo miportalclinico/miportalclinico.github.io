@@ -47,6 +47,10 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 10/12/2026 · ChatGPT · somatostatina
+- Presentación local de 3 mg; bolo de 250 µg y única preparación de perfusión de 6 mg/100 ml finales de SF, con pautas de 250 y 500 µg/h, ajuste renal ponderal y preparación de bolo separada. Fuentes AEMPS, Rioja Salud, AGA y Baveno VIII.
+
+
 ### 10/12/2026 · ChatGPT · consolidación de acuerdos del vademécum
 - Amiodarona: comprimidos de 200 mg y ampollas de 150 mg. Adenosina: diferenciación de ERC y FT en nota; se mantienen dosis rápidas de referencia. Digoxina: tabla estática de carga IV/VO y mantenimiento, sin calculadora. Diltiazem: exclusivamente oral en el centro, retirada de pauta y calculadora IV. Resto de antiarrítmicos pendientes se dejan aparcados.
 

@@ -52,3 +52,18 @@ test('Acuerdos de catálogo: diltiazem solo VO, amiodarona IV/VO, digoxina sin c
   assert.equal(byId('amiodarona').routes,'IV, VO');assert.match(byId('amiodarona').presentation,/comprimidos de 200 mg/);
   const dig=byId('digoxina');assert.equal(dig.special.kind,'none');assert.equal(dig.referenceTable.rows.length,3);assert.equal(dig.mathInfusion,undefined);
 });
+
+test('Somatostatina: 3 mg por vial, única perfusión 6 mg/100 ml, carga y ritmos',()=>{
+  const ctx={window:{}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','vademecum_datos.js'),'utf8'),ctx);
+  const d=ctx.window.VADE_DRUGS.find(x=>x.id==='somatostatina');
+  assert.match(d.presentation,/Vial de 3 mg/);assert.equal(d.reviewed,true);
+  assert.match(d.doseRows[0].copy,/250 µg IV en 3 minutos/);
+  const perf=d.doseRows.slice(1);assert.equal(perf.length,2);
+  for(const [i,row] of perf.entries()){
+    const [dose,hours]=i===0?[250,24]:[500,12];
+    assert.match(row.copy,/6 mg en 100 ml finales/);assert.ok(row.copy.includes((dose/60).toFixed(2).replace('.',',')+' ml/h'));
+    assert.ok(row.copy.includes(hours+' horas'));assert.equal(dose*hours,6000);
+  }
+  assert.match(d.referenceShort,/ClCr ≤30 ml\/min/);assert.match(d.referenceShort,/1,75 µg\/kg\/h/);
+});
