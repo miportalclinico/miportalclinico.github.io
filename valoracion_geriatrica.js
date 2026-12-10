@@ -70,7 +70,7 @@
       enlace: ['nutricion_clinica.html', 'Nutrición clínica'],
     },
     {
-      id: 'charlson', esfera: 'clinica', nombre: 'Comorbilidad · Charlson', tipo: 'unica', completa: true,
+      id: 'charlson', esfera: 'clinica', nombre: 'Comorbilidad · Charlson', tipo: 'unica',
       ayuda: 'Anote el resultado si ya lo ha calculado.',
       opciones: [{ t: '0–1 puntos', p: 0 }, { t: '2 puntos', p: 1 }, { t: '3 o más', p: 2 }],
       interpretar(v) {
@@ -169,7 +169,7 @@
       },
     },
     {
-      id: 'tug', esfera: 'funcional', nombre: 'TUG · Levántate y anda', tipo: 'unica', completa: true,
+      id: 'tug', esfera: 'funcional', nombre: 'TUG · Levántate y anda', tipo: 'unica',
       ayuda: 'Levantarse de una silla, caminar 3 metros, girar, volver y sentarse, a paso habitual y con su ayuda técnica.',
       opciones: [{ t: '< 10 s', p: 0 }, { t: '10–11,9 s', p: 1 }, { t: '12–19,9 s', p: 2 }, { t: '20–29,9 s', p: 3 }, { t: '≥ 30 s', p: 4 }, { t: 'No puede', p: 5 }],
       interpretar(v) {
@@ -197,7 +197,7 @@
       enlace: ['sarcopenia_fragilidad.html', 'Sarcopenia y fragilidad'],
     },
     {
-      id: 'sarcf', esfera: 'funcional', nombre: 'SARC-F · Sarcopenia', tipo: 'items', max: 10, completa: true,
+      id: 'sarcf', esfera: 'funcional', nombre: 'SARC-F · Sarcopenia', tipo: 'items', max: 10,
       items: [
         { t: 'Dificultad para levantar y llevar 4,5 kg', o: [{ t: 'Ninguna', p: 0 }, { t: 'Alguna', p: 1 }, { t: 'Mucha o incapaz', p: 2 }] },
         { t: 'Dificultad para cruzar una habitación caminando', o: [{ t: 'Ninguna', p: 0 }, { t: 'Alguna', p: 1 }, { t: 'Mucha, con ayuda o incapaz', p: 2 }] },
@@ -235,7 +235,7 @@
       enlace: ['pfeiffer.html', 'Página del Pfeiffer'],
     },
     {
-      id: 'mmse', esfera: 'mental', nombre: 'MMSE (puntuación obtenida)', tipo: 'unica', completa: true,
+      id: 'mmse', esfera: 'mental', nombre: 'MMSE (puntuación obtenida)', tipo: 'unica',
       ayuda: 'Anote el rango si ya lo ha pasado (0–30). Interpretar según edad y escolaridad.',
       opciones: [{ t: '27–30', p: 0 }, { t: '24–26', p: 1 }, { t: '18–23', p: 2 }, { t: '< 18', p: 3 }],
       interpretar(v) {
@@ -247,7 +247,7 @@
       },
     },
     {
-      id: 'moca', esfera: 'mental', nombre: 'MoCA (puntuación obtenida)', tipo: 'unica', completa: true,
+      id: 'moca', esfera: 'mental', nombre: 'MoCA (puntuación obtenida)', tipo: 'unica',
       ayuda: 'Anote el rango (0–30), ya con el punto añadido si tiene 12 años de estudios o menos.',
       opciones: [{ t: '26–30', p: 0 }, { t: '18–25', p: 1 }, { t: '< 18', p: 2 }],
       interpretar(v) {
@@ -280,7 +280,7 @@
       },
     },
     {
-      id: 'cuatroat', esfera: 'mental', nombre: 'Delirium · 4AT', tipo: 'items', max: 12, completa: true, etiqueta: 'si ingresado',
+      id: 'cuatroat', esfera: 'mental', nombre: 'Delirium · 4AT', tipo: 'items', max: 12, etiqueta: 'si ingresado',
       items: [
         { t: 'Nivel de alerta', o: [{ t: 'Normal o somnolencia < 10 s al despertar', p: 0 }, { t: 'Claramente anormal', p: 4 }] },
         { t: 'AMT4: edad, fecha de nacimiento, lugar, año', o: [{ t: 'Sin errores', p: 0 }, { t: '1 error', p: 1 }, { t: '≥ 2 errores o no evaluable', p: 2 }] },
@@ -319,7 +319,7 @@
       },
     },
     {
-      id: 'zarit', esfera: 'social', nombre: 'Sobrecarga del cuidador · Zarit', tipo: 'unica', completa: true,
+      id: 'zarit', esfera: 'social', nombre: 'Sobrecarga del cuidador · Zarit', tipo: 'unica',
       ayuda: 'Anote el resultado de la versión de 22 ítems puntuados de 1 a 5 (22–110), contestada por el cuidador principal.',
       opciones: [{ t: '22–46', p: 0 }, { t: '47–55', p: 1 }, { t: '56–110', p: 2 }],
       interpretar(v) {
@@ -420,7 +420,7 @@
       },
     },
     {
-      id: 'norton', esfera: 'riesgos', nombre: 'Riesgo de úlceras por presión · Norton', tipo: 'items', max: 20, completa: true, etiqueta: 'si encamado o ingresado',
+      id: 'norton', esfera: 'riesgos', nombre: 'Riesgo de úlceras por presión · Norton', tipo: 'items', max: 20, etiqueta: 'si encamado o ingresado',
       items: [
         { t: 'Estado físico general', o: [{ t: 'Bueno', p: 4 }, { t: 'Mediano', p: 3 }, { t: 'Regular', p: 2 }, { t: 'Muy malo', p: 1 }] },
         { t: 'Estado mental', o: [{ t: 'Alerta', p: 4 }, { t: 'Apático', p: 3 }, { t: 'Confuso', p: 2 }, { t: 'Estuporoso o comatoso', p: 1 }] },
@@ -462,9 +462,6 @@
 
   // Respuestas: resp[escala.id] = { i: índiceOpción } (items), número (unica) o Set (checks).
   const resp = {};
-  let modo = 'basica';
-
-  const visible = (e) => modo === 'completa' || !e.completa;
 
   function estado(e) {
     const r = resp[e.id];
@@ -583,13 +580,12 @@
       h.firstChild.textContent = (k + 1) + ' · ' + esf.titulo; sec.append(h);
       ESCALAS.filter((e) => e.esfera === esf.id).forEach((e) => {
         const fila = document.createElement('div'); fila.className = 'vgiEscala'; fila.dataset.escala = e.id;
-        if (e.completa) fila.dataset.completa = '1';
         const b = document.createElement('button'); b.type = 'button'; b.className = 'vgiFila'; b.id = 'fila-' + e.id;
         b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'panel-' + e.id);
         const nom = document.createElement('b'); nom.textContent = e.nombre;
         b.append(nom);
-        if (e.completa || e.etiqueta) { const o = document.createElement('span'); o.className = 'vgiOpc'; o.textContent = e.etiqueta || 'opcional'; b.append(o); }
-        const pill = document.createElement('span'); pill.className = 'vgiPill pend'; pill.id = 'pill-' + e.id; pill.textContent = 'Pendiente'; b.append(pill);
+        if (e.etiqueta) { const o = document.createElement('span'); o.className = 'vgiOpc'; o.textContent = e.etiqueta; b.append(o); }
+        const pill = document.createElement('span'); pill.className = 'vgiPill vacia'; pill.id = 'pill-' + e.id; b.append(pill);
         const fl = document.createElement('span'); fl.className = 'vgiFlecha'; fl.setAttribute('aria-hidden', 'true'); fl.textContent = '▾'; b.append(fl);
         const panel = panelEscala(e);
         b.addEventListener('click', () => { const abrir = panel.hidden; panel.hidden = !abrir; b.setAttribute('aria-expanded', String(abrir)); });
@@ -599,38 +595,33 @@
     });
     const ul = $('sourcesList');
     FUENTES.forEach(([t, u]) => { const li = document.createElement('li'); if (u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = t; li.append(a); } else li.textContent = t; ul.append(li); });
-    document.querySelectorAll('.vgiModo button').forEach((b) => b.addEventListener('click', () => { modo = b.dataset.modo; actualizar(); }));
   }
 
   // ───────── Resumen ─────────
   function actualizar() {
-    document.querySelectorAll('.vgiModo button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === modo)));
     const lineas = [], problemas = [];
     ESFERAS.forEach((esf) => {
       const escalas = ESCALAS.filter((e) => e.esfera === esf.id);
-      let hechas = 0, cuenta = 0; const textos = [];
+      let hechas = 0; const textos = [];
       escalas.forEach((e) => {
-        const st = estado(e), fila = document.querySelector('[data-escala="' + e.id + '"]');
-        const vis = visible(e) || !!st.res; // una escala opcional ya respondida sigue a la vista
-        fila.hidden = !vis;
-        if (vis) cuenta++;
+        const st = estado(e);
         const pill = $('pill-' + e.id);
         if (st.res) {
           hechas++; textos.push(st.res.texto); if (st.res.problema) problemas.push(st.res.problema);
           pill.textContent = st.res.pill; pill.className = 'vgiPill ' + st.res.nivel;
         } else {
-          pill.textContent = st.hechos ? st.hechos + ' de ' + st.total : 'Pendiente'; pill.className = 'vgiPill pend';
+          pill.textContent = st.hechos ? st.hechos + ' de ' + st.total : ''; pill.className = 'vgiPill ' + (st.hechos ? 'pend' : 'vacia');
         }
       });
-      document.querySelector('#esfera-' + esf.id + ' .vgiCuenta').textContent = hechas + ' de ' + cuenta;
+      document.querySelector('#esfera-' + esf.id + ' .vgiCuenta').textContent = hechas ? hechas + (hechas === 1 ? ' escala hecha' : ' escalas hechas') : '';
       const v = $('res-' + esf.id);
-      v.textContent = textos.length ? textos.join('; ') : 'Pendiente';
+      v.textContent = textos.length ? textos.join('; ') : 'No valorada';
       v.className = textos.length ? '' : 'vgiPendiente';
       if (textos.length) lineas.push(esf.titulo + ': ' + textos.join('; ') + '.');
     });
     const ul = $('problemas'); ul.textContent = '';
     if (problemas.length) problemas.forEach((p) => { const li = document.createElement('li'); li.textContent = p; ul.append(li); });
-    else { const li = document.createElement('li'); li.className = 'vgiPendiente'; li.textContent = lineas.length ? 'Ninguno detectado por ahora' : 'Pendiente'; ul.append(li); }
+    else { const li = document.createElement('li'); li.className = 'vgiPendiente'; li.textContent = lineas.length ? 'Ninguno en las escalas hechas' : '—'; ul.append(li); }
     let rep = '';
     if (lineas.length) {
       rep = 'Valoración geriátrica integral\n' + lineas.map((l) => '- ' + l).join('\n');

@@ -181,23 +181,27 @@ test('Valoración geriátrica integral: escalas por esfera y resumen único', ()
   assert.equal(await c.page.locator('#sind_0').isChecked(), false);
 }));
 
-test('Valoración geriátrica integral: modo completo muestra las escalas opcionales', () => con('valoracion_geriatrica.html', async (c) => {
-  assert.equal(await c.page.locator('[data-escala="tug"]').isVisible(), false);
-  await c.pulsar('button[data-modo="completa"]');
+test('Valoración geriátrica integral: ninguna escala es obligatoria', () => con('valoracion_geriatrica.html', async (c) => {
+  // Todas las escalas están a la vista y el resumen sale con una sola escala hecha.
   assert.equal(await c.page.locator('[data-escala="tug"]').isVisible(), true);
+  assert.equal(await c.page.locator('[data-escala="zarit"]').isVisible(), true);
+  assert.equal(await c.page.locator('#copy').isDisabled(), true);
   await c.pulsar('#fila-tug');
   await c.opcion('tug', 2); // 12–19,9 s
   assert.match(await c.texto('pill-tug'), /riesgo de caídas/);
+  assert.match(await c.texto('report'), /Funcional: TUG 12–19,9 s \(riesgo de caídas aumentado\)\./);
+  assert.doesNotMatch(await c.texto('report'), /Clínica|Mental|Social/);
+  assert.equal(await c.page.locator('#copy').isDisabled(), false);
   // FRAIL (Morley 2012): 3 respuestas afirmativas = frágil.
   for (let i = 0; i < 5; i++) await c.opcion(`frail_${i}`, i < 3 ? 0 : 1);
   assert.equal(await c.texto('pill-frail'), '3/5 · frágil');
   // 4AT: alerta normal, 1 error AMT4, atención normal, cambio agudo sí → 5, posible delirium.
   for (const [i, v] of [[0, 0], [1, 1], [2, 0], [3, 0]]) await c.opcion(`cuatroat_${i}`, v);
   assert.equal(await c.texto('pill-cuatroat'), '5 · posible delirium');
-  // Una escala opcional ya respondida sigue visible al volver a básica.
-  await c.pulsar('button[data-modo="basica"]');
-  assert.equal(await c.page.locator('[data-escala="tug"]').isVisible(), true);
-  assert.equal(await c.page.locator('[data-escala="zarit"]').isVisible(), false);
+  // Una escala a medias no entra en el resumen.
+  await c.opcion('gds_0', 0);
+  assert.equal(await c.texto('pill-gds'), '1 de 15');
+  assert.equal(await c.texto('res-social'), 'No valorada');
 }));
 
 test('Valoración geriátrica integral: pluripatológico, PROFUND, Downton y Norton', () => con('valoracion_geriatrica.html', async (c) => {
@@ -228,7 +232,6 @@ test('Valoración geriátrica integral: pluripatológico, PROFUND, Downton y Nor
   assert.equal(await c.texto('pill-downton'), '1 · riesgo bajo');
 
   // Norton (opcional): 3+3+2+2+2 = 12 → riesgo alto (10–12).
-  await c.pulsar('button[data-modo="completa"]');
   for (const [i, v] of [[0, 1], [1, 1], [2, 2], [3, 2], [4, 2]]) await c.opcion(`norton_${i}`, v);
   assert.equal(await c.texto('pill-norton'), '12 · riesgo alto');
   assert.match(await c.texto('report'), /Riesgos y pronóstico: paciente pluripatológico \(categorías A, B; sin criterios de complejidad\); PROFUND 13\/30/);
