@@ -18,6 +18,7 @@ da errores de JavaScript al abrirse.
 | `digestivo.test.js` | Child-Pugh, MELD, MELD-Na, Ranson, CIWA-Ar, AUDIT-C, FIB-4 |
 | `nutricion.test.js` | IMC, índice cintura-altura, EOSS, factor de sensibilidad a la insulina |
 | `miscelanea.test.js` | PAM, sodio corregido, déficit de agua libre y de bicarbonato, función renal, paquetes-año, UBE, Duke-ISCVID, Herzig |
+| `neurologia.test.js` | NIHSS, área de Neurología y acceso compartido a Rankin |
 | `ecografia.test.js` | ACR TI-RADS, VExUS |
 | `formacion.test.js` | Formación: acceso desde la portada, apartados, hoja de pase de planta (formatos, nada guardado, una página A4 por hoja) y lector de ECG (respuestas coherentes con cada trazado, caso completo) |
 | `offline.test.js` | Uso sin conexión: la lista de `sw.js` está al día y, sin internet, abren la portada y todas las calculadoras |

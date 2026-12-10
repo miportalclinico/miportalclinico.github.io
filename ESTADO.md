@@ -47,6 +47,11 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 10/12/2026 · Claude · NIHSS y nueva área «Neurología» (pedido por Javier)
+- `nihss.html`: escala de ictus del NIH, 15 apartados (1a–11), 0–42 puntos, sobre `css/plantilla.css` (color del área #3f4a9e). Opciones con su puntuación y descripción breve, agrupadas (conciencia, ojos y cara, fuerza, coordinación y sensibilidad, lenguaje y atención). «No valorable» en fuerza, ataxia y disartria: suma 0 y se indica en el informe. Momento de la valoración opcional. Gravedad: 0 sin déficit, 1–4 leve, 5–15 moderado, 16–20 moderado-grave, 21–42 grave; aviso de posible oclusión de gran vaso con ≥6. Informe: total, apartados que puntúan y desglose completo.
+- `calculadoras.html`: nueva área «Neurología» (icono de cerebro, color índigo) con NIHSS y un acceso compartido a Rankin (`rankin.html?categoria=neurologia`, el botón de volver regresa a Neurología). Rankin sigue también en Cronicidad.
+- Registrada en `portal_index_v70.js` y `portal_registry_v70.js`; `sw.js` regenerado; pruebas en `tests/neurologia.test.js`.
+
 ### 09/12/2026 · Claude · Formación: lector guiado de ECG (pedido por Javier)
 - `formacion_pruebas.html`: índice de «Pruebas complementarias» (ECG activo; Rx de tórax y abdomen, analítica y ecografía a pie de cama, «Próximamente»). La tarjeta de Pruebas de `formacion.html` ya enlaza aquí.
 - `formacion_ecg.html` + `formacion_ecg.js` (lector), `formacion_ecg_motor.js` (genera y dibuja en SVG ECG de 12 derivaciones a partir de parámetros; no son de pacientes) y `formacion_ecg_casos.js` (18 casos). Método en dos pasos: descripción en 6 parámetros (frecuencia, ritmo, intervalos, eje, HVI, Q-R-ST-T) y después impresión clínica. Corrección razonada en cada paso y lectura final redactada como para la historia. No se guarda nada en el navegador.

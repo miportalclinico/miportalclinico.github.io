@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="light" name="color-scheme"/><title>NIHSS · Escala de ictus del NIH · Herramientas clínicas</title>
+<link rel="stylesheet" href="css/plantilla.css?v=83"><style>:root{--cat:#3f4a9e;--cat-pale:#eef0fa}.grupo{margin:22px 0 2px;padding-top:4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cat)}.grupo:first-child{margin-top:4px}.choices.nih{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.choices.nih .choice{justify-content:flex-start;align-items:flex-start;text-align:left;padding:9px 11px}.choices.nih .choice input{margin-top:2px}.choice .pt{font-weight:800;color:var(--cat);margin-right:4px}.choice .opt-d{display:block;font-size:12px;font-weight:450;color:#5d6d7e;margin-top:1px}.choice.un .pt{color:#62758b}.optional{font-size:12px;font-weight:500;color:#62758b;margin-left:6px}.choices.mom .choice{flex-grow:0}</style><link href="favicon.ico" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#3f4a9e" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link rel="stylesheet" href="legal.css?v=71"><style>body>header{background:linear-gradient(115deg,#20394A,#27465B)!important}</style><link rel="stylesheet" href="calculadoras_v70.css?v=77"><link rel="stylesheet" href="portal_v70.css?v=72"><link rel="stylesheet" href="css/navegacion.css?v=86"><script src="tema_oscuro.js?v=3"></script></head><body>
+<header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="calculadoras.html#/categoria/neurologia">← Calculadoras y escalas</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">CALCULADORAS Y ESCALAS</div></div>
+<h1>NIHSS · Escala de ictus del NIH</h1><p>Gravedad del déficit neurológico en el ictus agudo: 15 apartados, de 0 a 42 puntos. Explore en el orden indicado y puntúe lo que el paciente hace, no lo que cree que podría hacer.</p><div class="chips"><span class="chip">Ictus agudo · 0–42 puntos</span><span class="chip">Valoración seriada</span></div></div></header>
+<main class="wrap layout"><section class="maincol"><div class="card"><div class="section-heading"><h2>Exploración</h2><p>Una respuesta por apartado. No hay valores preseleccionados. Anote la primera respuesta, sin ayudar al paciente.</p></div>
+<div class="question"><div class="question-title"><span class="number"></span><span>Momento de la valoración<span class="optional">(opcional)</span></span></div><div class="choices mom" role="group" aria-label="Momento de la valoración" id="momento"></div></div>
+<form autocomplete="off" id="questionForm"><div id="questions"></div></form><p class="note">Los apartados marcados como «No valorable» (amputación, fusión articular, intubación) suman 0 y se indican en el informe. En el paciente en coma (1a = 3), la sensibilidad puntúa 2, el lenguaje 3 y la ataxia 0.</p></div></section>
+<aside aria-label="Resultados" class="sidebar"><div class="score-head"><h2>Resultado · NIHSS</h2><p>Interpretación automática tras completar todos los apartados</p></div><div class="body"><div class="progressinfo" id="progressText">0 apartados completados</div><div aria-hidden="true" class="track"><div class="fill" id="fill"></div></div><div aria-live="polite" class="verdict" id="verdict" role="status"><div class="stat"><strong aria-live="polite" id="score">—</strong><span>/ 42 puntos</span></div></div><section class="scoreMeaning"><div class="scoreMeaningHeading">Significado de la puntuación</div><h3 id="resultTitle">Valoración pendiente</h3><p id="resultText">Complete los 15 apartados para calcular el resultado.</p></section><label class="reportlabel" for="report">Texto para la historia clínica</label><textarea class="report" id="report" placeholder="Complete la exploración para generar el informe." readonly=""></textarea><div class="actions"><button class="btn primary pc-copy" disabled="" id="copy" type="button">Copiar resultado</button><button class="btn" disabled="" id="print" type="button">Imprimir</button><button class="btn" id="reset" type="button">Nueva evaluación</button></div><div aria-live="polite" class="status" id="status" role="status"></div></div></aside></main>
+<section class="wrap sources"><details><summary>Referencias y metodología</summary><p>Herramienta orientativa de apoyo clínico. Los apartados y criterios siguen la escala original del NIH y su adaptación validada al español. Rangos de gravedad: 0 sin déficit, 1–4 leve, 5–15 moderado, 16–20 moderado-grave, 21–42 grave. La puntuación no establece por sí sola la indicación de tratamiento de reperfusión. No almacena ni envía respuestas a servidores.</p><ul id="sourcesList"></ul></details></section>
+<footer class="wrap footer">Aplicación HTML local · Diseño no afiliado oficialmente a sociedades científicas.</footer>
+<script>
+'use strict';
+const UN={un:true,t:'No valorable',d:'Amputación o fusión articular'};
+const MOTOR_BRAZO=[{t:'Sin caída',d:'Mantiene 10 s a 90° (sentado) o 45° (tumbado)'},{t:'Claudica',d:'Cae antes de 10 s sin llegar a tocar la cama'},{t:'Algún esfuerzo contra gravedad',d:'No alcanza o no mantiene la posición, cae'},{t:'Sin esfuerzo contra gravedad',d:'Cae, solo mueve en el plano de la cama'},{t:'Ningún movimiento'},UN];
+const MOTOR_PIERNA=[{t:'Sin caída',d:'Mantiene 5 s a 30° en decúbito'},{t:'Claudica',d:'Cae antes de 5 s sin llegar a tocar la cama'},{t:'Algún esfuerzo contra gravedad',d:'Cae a la cama antes de 5 s'},{t:'Sin esfuerzo contra gravedad',d:'Cae inmediatamente'},{t:'Ningún movimiento'},UN];
+const CFG={title:'NIHSS · Escala de ictus del NIH',short:'NIHSS',max:42,
+source:[["Brott T, et al. Measurements of acute cerebral infarction: a clinical examination scale. Stroke 1989;20:864-70","https://pubmed.ncbi.nlm.nih.gov/?term=Measurements+of+acute+cerebral+infarction+a+clinical+examination+scale"],["Montaner J, Álvarez-Sabín J. La escala de ictus del National Institute of Health (NIHSS) y su adaptación al español. Neurología 2006;21:192-202","https://pubmed.ncbi.nlm.nih.gov/?term=escala+de+ictus+del+National+Institute+of+Health+NIHSS+adaptaci%C3%B3n+al+espa%C3%B1ol"],["Lyden P, et al. Improved reliability of the NIH Stroke Scale using video training. Stroke 1994;25:2220-6","https://pubmed.ncbi.nlm.nih.gov/?term=Improved+reliability+of+the+NIH+Stroke+Scale+using+video+training"],["Heldner MR, et al. National Institutes of Health Stroke Scale score and vessel occlusion in 2152 patients with acute ischemic stroke. Stroke 2013;44:1153-7","https://pubmed.ncbi.nlm.nih.gov/?term=National+Institutes+of+Health+Stroke+Scale+score+and+vessel+occlusion+in+2152+patients"],["NIH Stroke Scale: formulario e instrucciones oficiales (National Institute of Neurological Disorders and Stroke)","https://www.ninds.nih.gov/health-information/stroke/assess-and-treat/nih-stroke-scale"]],
+questions:[
+{id:'1a',group:'Nivel de conciencia',label:'Nivel de conciencia',short:'conciencia',choices:[{t:'Alerta',d:'Responde con viveza'},{t:'Somnoliento',d:'Despierta y obedece con estímulos mínimos'},{t:'Estuporoso',d:'Precisa estímulos repetidos o dolorosos'},{t:'Coma',d:'Solo respuestas reflejas o ninguna'}]},
+{id:'1b',label:'Preguntas: mes actual y edad',short:'preguntas',hint:'Afasia o estupor que impide comprender: 2. Intubación, disartria grave o barrera idiomática: 1.',choices:[{t:'Ambas correctas'},{t:'Una correcta'},{t:'Ninguna correcta'}]},
+{id:'1c',label:'Órdenes: abrir y cerrar los ojos, apretar y soltar la mano no parética',short:'órdenes',hint:'Vale el intento inequívoco aunque no se complete por debilidad.',choices:[{t:'Ambas correctas'},{t:'Una correcta'},{t:'Ninguna correcta'}]},
+{id:'2',group:'Ojos y cara',label:'Mirada conjugada horizontal',short:'mirada',choices:[{t:'Normal'},{t:'Parálisis parcial',d:'Anormal en uno o ambos ojos, sin desviación forzada'},{t:'Desviación forzada',d:'O parálisis total no vencida con maniobras oculocefálicas'}]},
+{id:'3',label:'Campos visuales',short:'campos visuales',hint:'Por confrontación. Ceguera unilateral: puntúe el campo del ojo sano.',choices:[{t:'Normal'},{t:'Hemianopsia parcial',d:'Cuadrantanopsia o extinción visual'},{t:'Hemianopsia completa'},{t:'Hemianopsia bilateral',d:'Incluida la ceguera cortical'}]},
+{id:'4',label:'Parálisis facial',short:'facial',choices:[{t:'Normal'},{t:'Paresia leve',d:'Asimetría del surco nasogeniano o de la sonrisa'},{t:'Parálisis parcial',d:'Total o casi total de la parte inferior'},{t:'Parálisis completa',d:'Superior e inferior, uni o bilateral'}]},
+{id:'5a',group:'Fuerza',label:'Brazo izquierdo',short:'brazo izquierdo',choices:MOTOR_BRAZO},
+{id:'5b',label:'Brazo derecho',short:'brazo derecho',choices:MOTOR_BRAZO},
+{id:'6a',label:'Pierna izquierda',short:'pierna izquierda',choices:MOTOR_PIERNA},
+{id:'6b',label:'Pierna derecha',short:'pierna derecha',choices:MOTOR_PIERNA},
+{id:'7',group:'Coordinación y sensibilidad',label:'Ataxia de miembros',short:'ataxia',hint:'Dedo-nariz y talón-rodilla. Puntúa 0 si la debilidad lo explica o si no comprende.',choices:[{t:'Ausente'},{t:'En un miembro'},{t:'En dos miembros'},UN]},
+{id:'8',label:'Sensibilidad',short:'sensibilidad',hint:'Pinchazo en cara, brazos, tronco y piernas.',choices:[{t:'Normal'},{t:'Pérdida leve-moderada',d:'Nota menos el pinchazo, pero lo percibe'},{t:'Pérdida grave o total',d:'No nota que le tocan; también coma o déficit bilateral'}]},
+{id:'9',group:'Lenguaje y atención',label:'Lenguaje',short:'lenguaje',hint:'Describir una lámina, nombrar objetos y leer frases.',choices:[{t:'Normal'},{t:'Afasia leve-moderada',d:'Se entiende el contenido con dificultad'},{t:'Afasia grave',d:'Expresión fragmentada; el examinador debe adivinar'},{t:'Mutismo o afasia global',d:'Sin lenguaje útil ni comprensión; también coma'}]},
+{id:'10',label:'Disartria',short:'disartria',choices:[{t:'Normal'},{t:'Leve-moderada',d:'Arrastra palabras, pero se le entiende'},{t:'Grave o anartria',d:'Ininteligible, sin relación con la afasia'},{un:true,t:'No valorable',d:'Intubación u otra barrera física'}]},
+{id:'11',label:'Extinción e inatención (negligencia)',short:'extinción',choices:[{t:'Normal'},{t:'En una modalidad',d:'Visual, táctil, auditiva, espacial o personal'},{t:'En más de una modalidad',d:'Hemi-inatención profunda; no reconoce su mano'}]}
+]};
+const MOMENTOS=['Al ingreso','Antes de la reperfusión','Tras la reperfusión','A las 24 h','Al alta','Reevaluación'];
+const $=id=>document.getElementById(id);
+const answers={};let momento='';
+function severity(total){
+ if(total===0)return {title:'Sin déficit medible',detail:'NIHSS 0: exploración sin déficit cuantificable por la escala. No descarta ictus de circulación posterior ni déficits no recogidos (marcha, ataxia troncular, diplopía).',style:'good'};
+ if(total<=4)return {title:'Ictus leve',detail:'NIHSS 1–4. Una puntuación baja no excluye un déficit discapacitante (p. ej., afasia, hemianopsia o paresia de la mano dominante aisladas) ni un ictus de circulación posterior.',style:'warn'};
+ if(total<=15)return {title:'Ictus moderado',detail:'NIHSS 5–15.'+(total>=6?' Con 6 puntos o más aumenta la probabilidad de oclusión de gran vaso: valorar estudio vascular urgente.':''),style:'risk'};
+ if(total<=20)return {title:'Ictus moderado-grave',detail:'NIHSS 16–20. Alta probabilidad de oclusión de gran vaso: valorar estudio vascular urgente.',style:'risk'};
+ return {title:'Ictus grave',detail:'NIHSS 21–42. Déficit grave; alta probabilidad de oclusión de gran vaso y peor pronóstico funcional.',style:'risk'};
+}
+function create(){
+ const mom=$('momento');
+ MOMENTOS.forEach(m=>{const l=document.createElement('label');l.className='choice';const r=document.createElement('input');r.type='radio';r.name='momento';r.value=m;r.addEventListener('click',()=>{if(momento===m){r.checked=false;momento=''}else momento=m;update()});const s=document.createElement('span');s.textContent=m;l.append(r,s);mom.append(l)});
+ const target=$('questions');
+ CFG.questions.forEach(q=>{
+   if(q.group){const g=document.createElement('div');g.className='grupo';g.textContent=q.group;target.append(g)}
+   const section=document.createElement('div');section.className='question';
+   const title=document.createElement('div');title.className='question-title';
+   const num=document.createElement('span');num.className='number';num.textContent=q.id;
+   const word=document.createElement('span');word.textContent=q.label;title.append(num,word);section.append(title);
+   if(q.hint){const hint=document.createElement('small');hint.className='help';hint.textContent=q.hint;section.append(hint)}
+   const choices=document.createElement('div');choices.className='choices nih';choices.setAttribute('role','group');choices.setAttribute('aria-label',q.id+' '+q.label);
+   let pts=0;
+   q.choices.forEach((c,j)=>{
+      const value=c.un?0:pts++;
+      const l=document.createElement('label');l.className='choice'+(c.un?' un':'');
+      const r=document.createElement('input');r.type='radio';r.name='ans-'+q.id;r.value=String(j);r.autocomplete='off';
+      r.addEventListener('change',()=>{answers[q.id]={value,un:!!c.un,label:c.t};$('status').textContent='';update()});
+      const span=document.createElement('span');
+      const pt=document.createElement('span');pt.className='pt';pt.textContent=c.un?'NV':String(value);
+      span.append(pt,document.createTextNode(c.t));
+      if(c.d){const d=document.createElement('span');d.className='opt-d';d.textContent=c.d;span.append(d)}
+      l.append(r,span);choices.append(l);
+   });
+   section.append(choices);target.append(section)
+ });
+ const ul=$('sourcesList');CFG.source.forEach(([title,url])=>{const li=document.createElement('li');const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=title;li.append(a);ul.append(li)});
+ update();
+}
+function data(){
+ let total=0,completed=0;
+ for(const q of CFG.questions){const a=answers[q.id];if(!a)continue;total+=a.value;completed++}
+ return {total,completed,complete:completed===CFG.questions.length};
+}
+function makeReport(s,r){
+ const pos=CFG.questions.filter(q=>answers[q.id].value>0).map(q=>q.id+' '+q.short+' '+answers[q.id].value);
+ const un=CFG.questions.filter(q=>answers[q.id].un).map(q=>q.id+' '+q.short);
+ const lines=['NIHSS'+(momento?' ('+momento.toLowerCase()+')':'')+': '+s.total+' puntos · '+r.title.toLowerCase()+'.'];
+ lines.push(pos.length?'Puntúan: '+pos.join(', ')+'.':'Ningún apartado puntúa.');
+ if(un.length)lines.push('No valorable: '+un.join(', ')+'.');
+ lines.push('Desglose: '+CFG.questions.map(q=>q.id+' '+(answers[q.id].un?'NV':answers[q.id].value)).join(' · ')+'.');
+ return lines.join('\n');
+}
+function update(){
+ const s=data();$('progressText').textContent=s.completed+' de '+CFG.questions.length+' apartados completados';
+ $('fill').style.width=(100*s.completed/CFG.questions.length)+'%';
+ $('score').textContent=s.complete?String(s.total):'—';
+ const box=$('verdict');box.className='verdict';
+ if(!s.complete){$('resultTitle').textContent='Valoración pendiente';$('resultText').textContent='Complete los 15 apartados para obtener la puntuación. No se interpretan las respuestas parciales.';$('report').value='';$('copy').disabled=true;$('print').disabled=true;return}
+ const r=severity(s.total);box.classList.add(r.style);$('resultTitle').textContent=r.title;$('resultText').textContent=r.detail;
+ $('report').value=makeReport(s,r);$('copy').disabled=false;$('print').disabled=false;
+}
+async function copyReport(){
+ const value=$('report').value;if(!value)return;
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{$('report').select();if(!document.execCommand('copy'))throw new Error('copy')} $('status').textContent='Informe copiado al portapapeles.'}
+ catch(e){$('report').focus();$('report').select();$('status').textContent='Seleccione el texto del informe y cópielo manualmente.'}
+}
+$('copy').addEventListener('click',copyReport);
+$('print').addEventListener('click',()=>{if(data().complete)window.print()});
+$('reset').addEventListener('click',()=>{
+ if(data().completed>0&&!confirm('¿Borrar todas las respuestas de esta evaluación?'))return;
+ document.querySelectorAll('#questions input,#momento input').forEach(x=>x.checked=false);
+ for(const key of Object.keys(answers))delete answers[key];momento='';$('status').textContent='Nueva evaluación iniciada.';update();
+});
+create();
+</script><aside class="portalNotice"><p><strong>Aviso de uso clínico.</strong> Herramienta de apoyo a la práctica clínica dirigida a profesionales sanitarios. Sus resultados son orientativos y no sustituyen el juicio clínico ni la valoración individualizada del paciente.</p></aside><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=75" defer></script></body></html>
