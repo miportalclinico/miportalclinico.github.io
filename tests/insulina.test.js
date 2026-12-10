@@ -6,37 +6,36 @@ const path = require('node:path');
 const P = require(path.join(__dirname, '..', 'pautas_insulina.js'));
 const { con } = require('./ayudas');
 
-test('Insulina · inicio en planta según SEMI 2023', () => {
-  // ≥2 antidiabéticos, 65 años, glucemia 220, HbA1c 8 → escalón 2: iDPP4 + basal 0,2 UI/kg (80 kg → 16 UI).
-  let r = P.inicio({ peso: 80, edad: 65, fg: 60, glucemia: 220, hba1c: 8, previo: 'ado2', ingesta: 'oral' });
-  assert.equal(r.esquema, 'dpp4basal'); assert.equal(r.basal, 16); assert.equal(r.prandial, 0);
-  assert.match(r.dpp4, /sitagliptina 100 mg/);
-  // Edad >70: 0,15 UI/kg (nota ** de SEMI) → 12 UI; FG 40 → sitagliptina 50 mg.
-  r = P.inicio({ peso: 80, edad: 72, fg: 40, glucemia: 220, hba1c: 8, previo: 'ado2', ingesta: 'oral' });
-  assert.equal(r.basal, 12); assert.match(r.dpp4, /sitagliptina 50 mg/);
-  // Glucemia >250 excluye iDPP4 → basal-bolo 0,4 UI/kg × 80 = 32 UI: 16 basal + 5-5-5.
-  r = P.inicio({ peso: 80, edad: 60, glucemia: 300, previo: 'ado1', ingesta: 'oral' });
+test('Insulina · pauta en planta (RABBIT 2, Basal Plus y SEMI)', () => {
+  // Basal-bolo, glucemias <200: 0,4 UI/kg × 80 kg = 32 UI → 16 basal + 5-5-5.
+  let r = P.planta({ peso: 80, ingesta: 'oral', pauta: 'basalbolo', glucemia: 'baja' });
   assert.equal(r.esquema, 'basalbolo'); assert.equal(r.basal, 16); assert.equal(r.prandial, 5);
-  // FG <30: −25 % (acordado con Javier) → 24 UI: 12 basal + 4-4-4.
-  r = P.inicio({ peso: 80, edad: 60, fg: 25, glucemia: 300, previo: 'ado1', ingesta: 'oral' });
-  assert.equal(r.basal, 12); assert.equal(r.prandial, 4);
-  // Insulina previa >0,6 UI/kg/día (60 UI en 80 kg): su dosis habitual, 30 basal + 10-10-10, sin reducción.
-  r = P.inicio({ peso: 80, previo: 'insulina', dosisPrevia: 60, glucemia: 200, ingesta: 'oral' });
-  assert.equal(r.basal, 30); assert.equal(r.prandial, 10);
-  // Dieta absoluta en basal-bolo: solo la basal (50 %).
-  r = P.inicio({ peso: 80, glucemia: 300, previo: 'ado1', ingesta: 'absoluta' });
-  assert.equal(r.basal, 16); assert.equal(r.prandial, 0);
-  // Frágil con 1 antidiabético y glucemia <180 → escalón 1: iDPP4 + corrección, sin insulina.
-  r = P.inicio({ peso: 60, edad: 80, glucemia: 160, hba1c: 6.8, previo: 'ado1', fragil: true, ingesta: 'oral' });
-  assert.equal(r.esquema, 'dpp4'); assert.equal(r.dtd, 0);
-  // Con corticoides el iDPP4 no está indicado: basal sola.
-  r = P.inicio({ peso: 60, edad: 80, glucemia: 160, hba1c: 6.8, previo: 'ado1', fragil: true, ingesta: 'oral', corticoides: true });
-  assert.equal(r.esquema, 'basal');
-  // Cirrosis (contraindicación de iDPP4) → basal sola; DM1 → basal-bolo.
-  r = P.inicio({ peso: 60, glucemia: 160, previo: 'ado1', ingesta: 'oral', contraDpp4: 'cirrosis hepática' });
-  assert.equal(r.esquema, 'basal'); assert.match(r.notas.join(' '), /cirrosis hepática/);
-  r = P.inicio({ peso: 60, glucemia: 160, previo: 'ado1', ingesta: 'oral', dm1: true });
-  assert.equal(r.esquema, 'basalbolo');
+  // Glucemias >200: 0,5 UI/kg → 20 basal + 7-7-7.
+  r = P.planta({ peso: 80, pauta: 'basalbolo', glucemia: 'alta' });
+  assert.equal(r.basal, 20); assert.equal(r.prandial, 7);
+  // ≥70 años o frágil: el basal-bolo no cambia; FG <30: −25 % (0,375 × 80 = 30 → 15 + 5-5-5).
+  r = P.planta({ peso: 80, pauta: 'basalbolo', glucemia: 'alta', riesgo: true });
+  assert.equal(r.basal, 20); assert.equal(r.prandial, 7);
+  r = P.planta({ peso: 80, pauta: 'basalbolo', glucemia: 'alta', fg: 20 });
+  assert.equal(r.basal, 15); assert.equal(r.prandial, 5); assert.match(r.motivos.join(' '), /−25 % por FG <30/);
+  // FG <15: la mitad (0,2 UI/kg) → 8 + 3-3-3.
+  r = P.planta({ peso: 80, pauta: 'basalbolo', glucemia: 'baja', fg: 10 });
+  assert.equal(r.basal, 8); assert.equal(r.prandial, 3);
+  // Solo basal: 0,2 → 16; 0,15 con riesgo → 12; 0,1 con FG <15 → 8.
+  assert.equal(P.planta({ peso: 80, pauta: 'basal' }).basal, 16);
+  assert.equal(P.planta({ peso: 80, pauta: 'basal', riesgo: true }).basal, 12);
+  assert.equal(P.planta({ peso: 80, pauta: 'basal', fg: 10 }).basal, 8);
+  // Dieta absoluta: solo la mitad basal de la dosis de basal-bolo (0,5 × 80 / 2 = 20), sin rápida pautada.
+  r = P.planta({ peso: 80, ingesta: 'absoluta', pauta: 'basalbolo', glucemia: 'alta' });
+  assert.equal(r.esquema, 'basal'); assert.equal(r.basal, 20); assert.equal(r.prandial, 0);
+  // Insulina en casa 50 UI/día: su dosis total → 25 + 8-8-8.
+  r = P.planta({ peso: 80, pauta: 'basalbolo', dosisCasa: 50 });
+  assert.equal(r.basal, 25); assert.equal(r.prandial, 8);
+  // Corticoides por rangos: prednisona 30 mg matutina con 70 kg → NPH 21 UI; dexametasona 4 mg → 14 UI.
+  assert.equal(P.corticoideRango({ peso: 70, perfil: 'A', dosis: 30 }).basal, 21);
+  assert.equal(P.corticoideRango({ peso: 70, perfil: 'B', dosis: 4 }).perfil, 'B');
+  assert.equal(P.corticoideRango({ peso: 70, perfil: 'B', dosis: 4 }).basal, 14);
+  assert.equal(P.planta({ peso: 0 }), null);
 });
 
 test('Insulina · escala de corrección y ajuste de la basal (SEMI 2023)', () => {
@@ -129,41 +128,47 @@ test('Insulina · cambio entre insulinas y alta', () => {
 });
 
 test('Pautas de insulina: la página calcula en cada apartado', () => con('pautas_insulina.html', async (c) => {
-  // Inicio: glucemia 300 → basal-bolo 0,4 UI/kg × 80 kg: basal 16 UI y 5 UI por comida.
-  await c.opcion('modulo', 'inicio');
-  await c.escribir('peso', 80); await c.opcion('edadR', '60'); await c.opcion('glucR', '300');
-  assert.match(await c.texto('report'), /edad <70 años, glucemia al ingreso >250 mg\/dl/);
-  assert.match(await c.texto('verdict'), /Insulina basal 16 UI/i);
+  // Abre en «Pauta en planta». 80 kg, basal-bolo, glucemias <200: 0,4 UI/kg → basal 16 UI y 5-5-5.
+  await c.escribir('peso', 80);
+  assert.match(await c.texto('verdict'), /Basal 16 UI/i);
+  assert.match(await c.texto('verdict'), /5-5-5 UI/);
+  assert.match(await c.texto('reglaValor'), /0,4 UI\/kg\/día/);
   assert.match(await c.texto('objetivo'), /ayunas <140 mg\/dl · a lo largo del día 140–180 mg\/dl/);
-  assert.match(await c.texto('verdict'), /Prandial 5 UI/i);
-  assert.match(await c.texto('report'), /Insulina basal 16 UI una vez al día/);
   // Pauta para la hoja de tratamiento: dosis fijas + controles + escala de corrección (columna <40 UI/día).
   assert.match(await c.texto('orden'), /Insulina glargina U100 16 UI s\.c\./);
   assert.match(await c.texto('orden'), /Insulina aspart 5-5-5 UI s\.c\. antes de desayuno, comida y cena/);
   assert.match(await c.texto('orden'), /Glucemia capilar antes de desayuno, comida y cena/);
   assert.match(await c.texto('orden'), /251–300 mg\/dl: \+3 UI/);
+  await c.page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
   await c.elegir('controles', '8h'); await c.elegir('insRapida', 'lispro');
   assert.match(await c.texto('orden'), /Glucemia capilar cada 8 horas/);
-  assert.match(await c.texto('orden'), /Pauta de corrección con insulina lispro/);
-  // Contraindicación marcada una a una: aparece en el detalle.
-  await c.opcion('glucR', '130'); await c.casilla('exCirrosis', true);
-  assert.match(await c.texto('resultText'), /iDPP4 no indicado: cirrosis hepática/);
-  await c.casilla('exCirrosis', false); await c.opcion('glucR', '300');
-  // Titulación de la basal a las 48 h: ayunas 180–200 → +4 sobre 16 = 20 UI.
+  assert.match(await c.texto('orden'), /Insulina lispro 5-5-5/);
+  await c.elegir('controles', 'auto'); await c.elegir('insRapida', 'aspart');
+  // Glucemias >200 y FG 15–30: 0,5 − 25 % → 15 + 5-5-5; la regla lo explica.
+  await c.opcion('glucemia', 'alta'); await c.opcion('fgR', '20');
+  assert.match(await c.texto('verdict'), /Basal 15 UI/i);
+  assert.match(await c.texto('reglaMotivos'), /−25 % por FG <30/);
+  await c.opcion('fgR', '');
+  // Solo basal con FG 15–30: 0,15 UI/kg → 12 UI, corrección sin rápida pautada.
+  await c.opcion('pauta', 'basal'); await c.opcion('fgR', '20');
+  assert.match(await c.texto('verdict'), /Basal 12 UI/i);
+  assert.match(await c.texto('orden'), /70–140 mg\/dl: no administrar/);
+  await c.opcion('fgR', ''); await c.opcion('pauta', 'basalbolo'); await c.opcion('glucemia', 'baja');
+  // Titulación a las 48 h: ayunas 180–200 → +4 sobre 16 = 20 UI.
   await c.opcion('ajR', '4');
-  assert.match(await c.texto('verdict'), /Basal a las 48 h 20 UI/i);
-  await c.opcion('ajR', '-6');
-  assert.match(await c.texto('verdict'), /Basal a las 48 h 10 UI/i);
+  assert.match(await c.texto('verdict'), /Basal 20 UI/i);
+  assert.match(await c.texto('resultText'), /subir 4 UI \(16 → 20 UI de basal\)/);
   await c.opcion('ajR', '');
-  // Corticoides, al marcar «Toma corticoides»: prednisona 30 mg con 80 kg → NPH 24 UI.
-  await c.casilla('corticoides', true);
-  await c.escribir('ctDosis', 30);
-  assert.match(await c.texto('verdict'), /NPH\/NPL 24 UI/i);
-  // Ayunas <140 con posprandial ≥200 → solo prandial (0,05–0,1 UI/kg = 4–8 UI en 80 kg).
-  await c.opcion('gbR', '120'); await c.opcion('gppR', '250');
-  assert.match(await c.texto('verdict'), /Prandial 4–8 UI/i);
-  assert.match(await c.texto('report'), /Glucemia en ayunas <140 y posprandial ≥200 mg\/dl/);
-  await c.opcion('gbR', ''); await c.opcion('gppR', '');
+  // Corticoides: prednisona 30 mg matutina con 80 kg → NPH 24 UI además de la pauta.
+  await c.opcion('ctR', 'A30');
+  assert.match(await c.texto('verdict'), /NPH por corticoide 24 UI/i);
+  assert.match(await c.texto('orden'), /Insulina NPH 24 UI s\.c\. antes del desayuno/);
+  assert.match(await c.texto('verdict'), /Basal 16 UI/i);
+  // Solo por corticoides: sin basal-bolo.
+  await c.casilla('soloCort', true);
+  assert.doesNotMatch(await c.texto('verdict'), /Basal 16/i);
+  assert.match(await c.texto('resultText'), /añadir 4–8 UI de rápida/);
+  await c.casilla('soloCort', false); await c.opcion('ctR', '');
   // IV: 240 mg/dl, pauta 1, 50 UI en 500 ml → 3 UI/h = 30 ml/h.
   await c.opcion('modulo', 'iv');
   await c.escribir('ivGluc', 240); await c.elegir('ivDil', '50/500');
@@ -184,18 +189,4 @@ test('Pautas de insulina: la página calcula en cada apartado', () => con('pauta
   assert.match(t, /Insulina glargina U100 \(lenta\): 16 unidades por la noche/);
   assert.match(t, /\(rápida\): 4 unidades antes del desayuno/);
   assert.match(t, /AJUSTE DE LA INSULINA LENTA/); assert.match(t, /AJUSTE DE LA INSULINA RÁPIDA/);
-}));
-
-test('Pautas de insulina: pauta rápida', () => con('pautas_insulina.html', async (c) => {
-  // Abre en «Pauta rápida». 70 kg, basal-bolo 0,4 UI/kg = 28 UI: 14 basal + 5-5-5.
-  await c.escribir('rPeso', 70);
-  assert.match(await c.texto('verdict'), /Insulina basal 14 UI/i);
-  assert.match(await c.texto('verdict'), /5-5-5 UI/);
-  assert.match(await c.texto('orden'), /Insulina aspart 5-5-5 UI s\.c\./);
-  // Solo basal y mayor de 70: 0,15 UI/kg = 11 UI; FG 15–29: −25 % → 8 UI.
-  await c.opcion('rPauta', 'basal'); await c.casilla('rMayor', true);
-  assert.match(await c.texto('verdict'), /Insulina basal 11 UI/i);
-  await c.opcion('rFg', '20');
-  assert.match(await c.texto('verdict'), /Insulina basal 8 UI/i);
-  assert.match(await c.texto('orden'), /70–140 mg\/dl: no administrar/);
 }));
