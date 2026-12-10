@@ -311,10 +311,34 @@ function renderDocumental(dest){
 function renderClinical(){
  const dest=$('clinicalReview');dest.replaceChildren();if(!items.length){dest.append(el('p','muted','Introduce un tratamiento.'));return;}
  const interactions=el('section','reviewBlock');interactions.append(el('h3','','⇄ Interacciones medicamentosas'));renderDocumental(interactions);dest.append(interactions);
+ const acBlock=el('section','reviewBlock');acBlock.append(el('h3','','◐ Carga anticolinérgica'));renderAnticholinergic(acBlock);dest.append(acBlock);
  const duplicateBlock=el('section','reviewBlock');duplicateBlock.append(el('h3','','▣ Duplicidades terapéuticas'));dest.append(duplicateBlock);const old=A.review(items);if(!old.duplicates.length)duplicateBlock.append(el('p','hint','No se han detectado duplicidades con las reglas disponibles.'));
  for(const duplicate of old.duplicates)addAlert(duplicateBlock,'Posible duplicidad · comprobar',duplicate);
  const fractionContainer=el('div','fractionWarnings');fractionContainer.id='fractionWarnings';dest.append(fractionContainer);
  renderFractionWarnings();renderOptimization();
+}
+// Carga anticolinérgica: clasificación alta/baja con comentario y alternativa; total con la escala ACB.
+function renderAnticholinergic(dest){
+ const ac=window.TreatmentAnticholinergic;if(!ac){dest.append(el('p','hint','No disponible.'));return;}
+ const r=ac.evaluar(items);
+ if(!r.hallazgos.length){dest.append(el('p','hint','Ningún fármaco reconocido con actividad anticolinérgica.'));}
+ else{
+  const txt={alta:'Carga anticolinérgica alta',moderada:'Carga anticolinérgica moderada',baja:'Carga anticolinérgica baja'}[r.carga];
+  const head=el('p','acTotal ac-'+r.carga);head.append(el('strong','',txt+' · ACB '+r.total),document.createTextNode(r.carga==='alta'?' (≥3: más riesgo de deterioro cognitivo, delirium y caídas en mayores; valorar desprescripción).':' (ACB ≥3 se considera alta).'));dest.append(head);
+  if(r.altos>=2)dest.append(el('p','acTotal ac-alta',r.altos+' fármacos de actividad anticolinérgica alta a la vez.'));
+  for(const h of r.hallazgos){
+   const node=el('details','docInteraction '+(h.nivel==='alta'?'doc-contra':'doc-acbaja'));
+   const summary=el('summary');summary.append(el('span','docLabel',h.nombre),el('span','docStatus',(h.nivel==='alta'?'Actividad alta (evitar en >65 años)':'Actividad baja (precaución en >65 años)')+' · '+h.puntos+' p.'));node.append(summary);
+   const inner=el('div','docBody');inner.append(el('p','',h.titulo+'.'));
+   for(const c of h.comentario)inner.append(el('p','',c));
+   if(h.alternativa){const p=el('p');p.append(el('strong','','Alternativa: '),document.createTextNode(h.alternativa));inner.append(p);}
+   if(h.discrepancia)inner.append(el('p','docFoot','Clasificación discrepante entre fuentes.'));
+   node.append(inner);dest.append(node);
+  }
+ }
+ const refs=el('div','docExternal');refs.append(el('strong','','Referencias: '));
+ refs.append(makeLink('Bol Ter Andal 2021;36(2): carga anticolinérgica','https://www.saludyfarmacos.org/boletin-farmacos/boletines/feb202205/36_ca/'),document.createTextNode(' · '),makeLink('Escala ACB (Boustani 2008; actualización 2012)','https://www.hii.iu.edu/resources/anticholinergic-cognitive-burden-scale.pdf'));
+ dest.append(refs);
 }
 function addAlert(target,title,text){const row=el('div','alertLine');row.append(el('strong','',title),el('span','',text));target.append(row);}
 function renderAll(){renderReview();renderOrder();renderFractionWarnings();}

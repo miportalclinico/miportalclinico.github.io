@@ -7,15 +7,17 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..', '..');
 const ARCHIVOS = ['analizador_tratamientos_datos.js', 'portal_interacciones_data.js', 'analizador_tratamientos_captador.js', 'analizador_tratamientos_core.js'];
 
-function cargar() {
+function contexto() {
   const ctx = vm.createContext({console});
   ctx.window = ctx;
   for (const f of ARCHIVOS) {
     if (!fs.existsSync(path.join(root, f))) continue;
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, {filename: f});
   }
-  return ctx.TreatmentAnalyzer;
+  return ctx;
 }
+function cargar() { return contexto().TreatmentAnalyzer; }
+cargar.contexto = contexto;
 
 const FRANJAS = ['de', 'co', 'me', 'ce', 'no'];
 
