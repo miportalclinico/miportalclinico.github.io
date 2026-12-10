@@ -59,3 +59,9 @@ test('el área de insuficiencia cardiaca se llama Cardiología', () => con('calc
   assert.match(t, /CARDIOLOGÍA/);
   assert.doesNotMatch(t, /FIBRILACIÓN AURICULAR/);
 }));
+
+for (const p of ['grace.html', 'timi.html']) {
+  test(`${p} está en Cardiología`, () => con(p, async (c) => {
+    assert.equal(await c.page.locator('a.pcBack').getAttribute('href'), 'calculadoras.html#/categoria/cardiologia');
+  }));
+}

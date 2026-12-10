@@ -50,7 +50,7 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 ### 10/12/2026 · Claude · NIHSS y nueva área «Neurología» (pedido por Javier)
 - `nihss.html`: escala de ictus del NIH, 15 apartados (1a–11), 0–42 puntos, sobre `css/plantilla.css` (color del área #3f4a9e). Opciones con su puntuación y descripción breve, agrupadas (conciencia, ojos y cara, fuerza, coordinación y sensibilidad, lenguaje y atención). «No valorable» en fuerza, ataxia y disartria: suma 0 y se indica en el informe. Momento de la valoración opcional. Gravedad: 0 sin déficit, 1–4 leve, 5–15 moderado, 16–20 moderado-grave, 21–42 grave; aviso de posible oclusión de gran vaso con ≥6. Informe: total, apartados que puntúan y desglose completo.
 - `calculadoras.html`: nueva área «Neurología» (icono de cerebro, color índigo) con NIHSS y accesos compartidos a Rankin y Pfeiffer (`?categoria=neurologia`, el botón de volver regresa a Neurología); ambas siguen también en Cronicidad.
-- El área «Insuficiencia cardiaca y fibrilación auricular» pasa a llamarse **«Cardiología»** (mismo id `cardiologia`, enlaces sin cambios; también en el buscador de la portada).
+- El área «Insuficiencia cardiaca y fibrilación auricular» pasa a llamarse **«Cardiología»** (mismo id `cardiologia`, enlaces sin cambios; también en el buscador de la portada). GRACE y TIMI pasan de Miscelánea a Cardiología (color y botón de volver del área).
 - Registrada en `portal_index_v70.js` y `portal_registry_v70.js`; `sw.js` regenerado; pruebas en `tests/neurologia.test.js`.
 
 ### 09/12/2026 · Claude · Formación: lector guiado de ECG (pedido por Javier)
