@@ -41,3 +41,14 @@ test('SSH: 4 tramos × 3 dosis, tiempos, texto copiable y concentración final',
     });
   });
 });
+
+test('Acuerdos de catálogo: diltiazem solo VO, amiodarona IV/VO, digoxina sin calculadora',()=>{
+  const ctx={window:{}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','vademecum_datos.js'),'utf8'),ctx);
+  const byId=id=>ctx.window.VADE_DRUGS.find(d=>d.id===id);
+  const dil=byId('diltiazem');
+  assert.equal(dil.routes,'VO');assert.equal(dil.mathInfusion,undefined);assert.equal(dil.diluent,undefined);
+  assert.ok(!dil.dosing.includes('mg/kg'));
+  assert.equal(byId('amiodarona').routes,'IV, VO');assert.match(byId('amiodarona').presentation,/comprimidos de 200 mg/);
+  const dig=byId('digoxina');assert.equal(dig.special.kind,'none');assert.equal(dig.referenceTable.rows.length,3);assert.equal(dig.mathInfusion,undefined);
+});

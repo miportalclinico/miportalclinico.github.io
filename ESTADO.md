@@ -47,6 +47,10 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 10/12/2026 · ChatGPT · consolidación de acuerdos del vademécum
+- Amiodarona: comprimidos de 200 mg y ampollas de 150 mg. Adenosina: diferenciación de ERC y FT en nota; se mantienen dosis rápidas de referencia. Digoxina: tabla estática de carga IV/VO y mantenimiento, sin calculadora. Diltiazem: exclusivamente oral en el centro, retirada de pauta y calculadora IV. Resto de antiarrítmicos pendientes se dejan aparcados.
+
+
 ### 10/12/2026 · ChatGPT · distintivos de diluyentes y terlipresina
 - Distintivos visuales de diluyentes documentados: SF azul, glucosado naranja, glucosalino amarillo, Ringer lactato rosa/morado. Mantener las condiciones y excepciones de cada ficha. Terlipresina: referencias de preparación del Hospital 12 de Octubre e INFUSE; reconstitución en preparación, sin habilitar una orden mientras no se identifique la presentación local.
 
