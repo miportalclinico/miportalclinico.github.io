@@ -1,0 +1,7 @@
+Omeprazol | 20 mg | 1 unidad | VO | cada 24 h
+Enalapril | 10 mg | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
+Furosemida | 40 mg | 0,5 unidad | VO | cada 24 h | franjas: de 0.5
+Insulina aspart | - | 4 UI | SC | en desayuno, comida y cena
+Salbutamol | 100 µg | 2 INHALACIONES | IN | cada 6 h
+Digoxina | 0,25 mg | 1 unidad | VO | cada 24 h | días: lunes, miércoles, viernes
+Tramadol | 50 mg | 1 unidad | VO | cada 8 h

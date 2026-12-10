@@ -1,0 +1,19 @@
+Medicamento	Dosis	Frecuencia
+Levofloxacino 500 mg	1 comp	c/24h x 7 días
+Claritromicina 500 mg	1 comp	c/12h
+Mirtazapina 15 mg	1 comp	noche
+Risperidona 1 mg	0-0-1
+Enoxaparina 40 mg sc cada 24 horas
+Ibuprofeno 600 mg 1 comp/8h si dolor
+Symbicort 160/4,5 mcg 2 inhalaciones cada 12 horas
+Spiriva Respimat 2,5 mcg 2 inhalaciones al día
+Prednisona 30 mg en pauta descendente según hoja adjunta
+Vitamina D (Hidroferol) 0,266 mg 1 cápsula al mes
+Nutrisens espesante 2 cacitos en cada vaso
+Absorbentes de noche
+Suspender ibuprofeno
+Omeprazol 40 mg/12h
+Morfina 10 mg/6h si dolor irruptivo
+Haloperidol 2 mg/ml gotas 5 gotas si agitación
+Valproico 500 mg 1-0-1
+Lamotrigina 100 mg cada 12 horas

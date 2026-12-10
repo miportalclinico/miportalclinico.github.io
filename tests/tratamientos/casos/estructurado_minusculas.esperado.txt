@@ -1,0 +1,15 @@
+Simvastatina | 20 mg | 1 unidad | VO | cada 24 h | franjas: ce 1
+Tamsulosina | 0,4 mg | 1 unidad | VO | cada 24 h
+Ceftriaxona | 1 g | 1 g | IV | cada 24 h | agudo
+    {revisar: Tratamiento agudo: revisar si pertenece al tratamiento habitual. / Antiinfeccioso: duración o fecha de finalización no disponible.}
+Enoxaparina | 40 mg | 40 mg | SC | cada 24 h
+Paracetamol | 1 g | 1 unidad | VO | cada 8 h a demanda
+Lactulosa | 10 g | 1 SOBRE | VO | cada 12 h
+Levetiracetam | 500 mg | 1-2 unidad | VO | cada 12 h
+    {revisar: Dosis en intervalo («1-2 C/U»): confirmar.}
+Dexketoprofeno | 25 mg | 1 unidad | VO | cada 8 h
+Mirtazapina | 15 mg | 1 unidad | VO | cada 24 h | franjas: ce 1
+¿Hidroferol? | 0,266 mg | 1 unidad | VO | cada 30 días
+    {revisar: Medicamento no reconocido: confirmar nombre/principio activo.}
+Metotrexato | 2,5 mg | 6 unidad | VO | cada 24 h | días: lunes
+Furosemida | 40 mg | 1 unidad | VO | cada 12 h | franjas: de 1, co 1

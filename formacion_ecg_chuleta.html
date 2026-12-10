@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Chuleta de ECG para imprimir · MI Portal Clínico</title><style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#193550;background:#f4f7fa}*{box-sizing:border-box}body{margin:0}a{color:#8E3551}.wrap{max-width:1180px;margin:auto;padding:0 22px}.hero{color:#fff;padding:23px 0 46px}.hero h1{font-size:clamp(28px,4.4vw,40px);line-height:1.14;margin:26px 0 10px}.hero p{max-width:760px;font-size:14px;line-height:1.55;margin:0}.main{position:relative;margin-top:-20px}
+.panel{background:#fff;border:1px solid #ecd9df;border-radius:16px;box-shadow:0 9px 28px #17405014;padding:18px 22px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.panel p{margin:0;font-size:14px;line-height:1.55;color:#3c4a57;flex:1;min-width:260px}
+#imprimir{font:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:10px 18px;cursor:pointer;border:1px solid #8E3551;background:#8E3551;color:#fff;min-height:42px}
+#imprimir:focus-visible{outline:3px solid #8E3551;outline-offset:2px}
+.vista{overflow-x:auto;padding:4px 2px 18px}
+.hoja{width:210mm;margin:0 auto;background:#fff;padding:6mm 10mm;box-shadow:0 6px 20px #17405014;border:1px solid #cfd6de}
+.par{display:flex;justify-content:center;position:relative}
+.par+.par{margin-top:5mm}
+.par::after{content:"";position:absolute;left:50%;top:-2mm;bottom:-2mm;border-left:.3mm dashed #999}
+.cara{width:95mm;height:135mm;border:.3mm dashed #999;padding:3.5mm 4mm;color:#111;font-size:7.4pt;line-height:1.28;display:flex;flex-direction:column;gap:1.6mm;overflow:hidden;background:#fff}
+.cara+.cara{border-left:0}
+.banda{background:#8E3551;color:#fff;border-radius:2mm;padding:1.8mm 3mm;display:flex;justify-content:space-between;align-items:baseline;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.banda strong{font-size:10.5pt;letter-spacing:.01em}.banda span{font-size:6.8pt;opacity:.95}
+.bloque{border:.25mm solid #d9c2ca;border-radius:1.6mm;padding:1.6mm 2.2mm}
+.bloque h3{margin:0 0 .8mm;font-size:8.2pt;color:#8E3551;display:flex;align-items:center;gap:1.6mm}
+.n{display:inline-grid;place-items:center;width:4.2mm;height:4.2mm;border-radius:50%;background:#8E3551;color:#fff;font-size:6.8pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bloque ul{margin:0;padding-left:3.2mm}.bloque li{margin:.2mm 0}
+.bloque p{margin:.4mm 0}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:1.6mm}
+.mini{display:block;width:100%;height:auto;margin:.6mm 0}
+.latidoSvg{width:auto;height:27mm;margin:.4mm auto}
+.gMen{stroke:#f2c6cd;stroke-width:.06}.gMay{stroke:#e39aa6;stroke-width:.14}
+.traza{fill:none;stroke:#111;stroke-width:.32;stroke-linejoin:round}
+.cota{fill:none;stroke:#8E3551;stroke-width:.25}
+.cotaTxt{font-size:2.1px;font-weight:700;fill:#8E3551;text-anchor:middle;font-family:system-ui,Arial,sans-serif}
+.ejeSvg{width:27mm;height:27mm;flex:none}
+.filaEje{display:flex;gap:2mm;align-items:center}
+.tabla{width:100%;border-collapse:collapse;font-size:7pt}.tabla td{padding:.3mm .8mm;border-bottom:.2mm solid #eadde1;vertical-align:top}.tabla td:first-child{font-weight:700;white-space:nowrap}
+.paso2{background:#f8e8ee;border-color:#e2bfcb;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pie{margin-top:auto;font-size:6.3pt;color:#555;text-align:center;border-top:.2mm solid #ddd;padding-top:1mm}
+.clave{font-weight:800}
+.copia{display:flex}
+@page{size:A4 portrait;margin:6mm}
+@media print{
+  html:root{color-scheme:light!important}
+  html:root,html:root body{background:#fff!important}
+  body>header,body>footer,.noPrint,.pc-favorite-toggle{display:none!important}
+  .main{margin:0!important;padding:0!important;max-width:none!important}.vista{overflow:visible;padding:0}
+  .hoja{box-shadow:none;border:0;margin:0;padding:0 0 0 4mm;width:auto}
+  .cara,.cara *{color:#111!important;background-color:transparent!important}
+  .banda,.n{background:#8E3551!important;color:#fff!important}.banda *{color:#fff!important}
+  .paso2{background:#f8e8ee!important}.bloque h3{color:#8E3551!important}
+}
+@media(max-width:760px){.wrap{padding:0 15px}}
+</style><link href="favicon.ico" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#004c19" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link href="legal.css?v=71" rel="stylesheet"/><style>body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}</style><link rel="stylesheet" href="portal_v70.css?v=72"><style id="v70-specific">body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}body>header p{color:#fff!important;opacity:1}.symbol{color:#8E3551!important;background:#F8E8EE!important}.cta{color:#8E3551!important}#results article strong{color:#000!important;font-weight:750}</style><link rel="stylesheet" href="css/navegacion.css?v=86"><script src="tema_oscuro.js?v=3"></script></head><body><header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="formacion_ecg.html">← ECG · Lector guiado</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><h1>Chuleta de ECG para imprimir</h1><p>Tarjeta de bolsillo con el método de lectura en dos pasos, para llevar en la bata.</p></div></header><main class="wrap main"><section class="panel noPrint"><p>Se imprime en un A4 vertical con dos tarjetas iguales. Recorta por la línea de puntos y dobla por el centro: queda una tarjeta de doble cara de 9,5 × 13,5 cm. Se lee bien también en blanco y negro.</p><button type="button" id="imprimir">Imprimir</button></section>
+<div class="vista" tabindex="0" role="region" aria-label="Vista previa de la chuleta"><div class="hoja"><div class="par"><article class="cara frente"><div class="banda"><strong>Lectura del ECG</strong><span>Paso 1 · Descripción</span></div>
+<p class="clave">Siempre los mismos 6 parámetros, en orden, antes de mirar la clínica.</p>
+<section class="bloque"><h3><span class="n">1</span>Frecuencia</h3><div class="dos"><div><p><b>Regular:</b> 300 ÷ cuadros grandes entre dos R.</p><p><b>Irregular:</b> QRS en 10 s × 6.</p></div><div data-dibujo="regla"></div></div></section>
+<section class="bloque"><h3><span class="n">2</span>Ritmo <small>(tira de II)</small></h3><ul><li>¿Hay P? ¿Positivas en II?</li><li>¿QRS estrecho o ancho?</li><li>¿Regular?</li><li>¿Cada P con su QRS y el mismo PR?</li></ul></section>
+<section class="bloque"><h3><span class="n">3</span>Intervalos</h3><div data-dibujo="latido"></div><table class="tabla"><tr><td>PR</td><td>120–200 ms · ≤1 cuadro grande</td></tr><tr><td>QRS</td><td>&lt;120 ms · ≤½ cuadro grande</td></tr><tr><td>QT</td><td>&lt;½ del RR (si FC 60–100)</td></tr></table></section>
+<p class="pie">25 mm/s · 10 mm/mV · 1 cuadrito = 40 ms · 1 cuadro grande = 200 ms</p></article><article class="cara dorso"><div class="banda"><strong>Lectura del ECG</strong><span>Paso 1 (sigue) y paso 2</span></div>
+<section class="bloque"><h3><span class="n">4</span>Eje <small>(QRS en I y aVF)</small></h3><div class="filaEje"><svg class="ejeSvg" viewBox="-15 -15 30 30" role="img" aria-label="Cuadrantes del eje según I y aVF">
+<path d="M0 0L13 0A13 13 0 0 1 0 13Z" fill="#dff0e3"/><path d="M0 0L13 0A13 13 0 0 0 0 -13Z" fill="#fbecd9"/><path d="M0 0L0 13A13 13 0 0 1 -13 0Z" fill="#e3ecf8"/><path d="M0 0L-13 0A13 13 0 0 1 0 -13Z" fill="#eee"/>
+<circle r="13" fill="none" stroke="#666" stroke-width=".3"/><path d="M-14 0H14M0 -14V14" stroke="#333" stroke-width=".35"/>
+<g font-size="2.6" font-family="system-ui,Arial,sans-serif" text-anchor="middle" fill="#111" font-weight="700"><text x="6.3" y="6.6">Normal</text><text x="6.3" y="-4.6">Izq.</text><text x="-6.3" y="6.6">Der.</text><text x="-6.3" y="-4.6">Indet.</text></g>
+<g font-size="2.2" font-family="system-ui,Arial,sans-serif" fill="#8E3551" font-weight="700"><text x="9.6" y="2.9">I 0°</text><text x="1" y="14.6">aVF 90°</text></g></svg><table class="tabla"><tr><td>Normal</td><td>I + · aVF +</td></tr><tr><td>Izquierdo</td><td>I + · aVF − <br>(II − → más de −45°)</td></tr><tr><td>Derecho</td><td>I − · aVF +</td></tr><tr><td>Indet.</td><td>I − · aVF −</td></tr></table></div></section>
+<section class="bloque"><h3><span class="n">5</span>Hipertrofia del VI</h3><ul><li>S (V1 o V2) + R (V5 o V6) <b>≥35 mm</b></li><li>R en aVL <b>≥12 mm</b> · basta uno</li><li>No vale con bloqueo de rama o marcapasos</li></ul></section>
+<section class="bloque"><h3><span class="n">6</span>Q · R · ST · T <small>(aVR aparte)</small></h3><ul><li><b>Q:</b> q pequeña lateral normal; Q ancha y profunda → infarto</li><li><b>R:</b> crece de V1 a V6; transición en V2–V4</li><li><b>ST-T:</b> ¿sube o baja?, ¿forma?, ¿espejo?</li></ul><table class="tabla"><tr><td>Inferior</td><td>II · III · aVF</td></tr><tr><td>Lateral</td><td>I · aVL · V5 · V6</td></tr><tr><td>Anterior</td><td>V1 – V4</td></tr></table></section>
+<section class="bloque paso2"><h3><span class="n">P2</span>Impresión clínica</h3><p>Solo ahora, junta lo descrito con el paciente: síntomas, contexto, fármacos, iones y ECG previos.</p></section>
+<p class="pie">MI Portal Clínico · Formación</p></article></div></div></div></main><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="formacion_ecg_motor.js?v=1" defer></script><script src="formacion_ecg_chuleta.js?v=1" defer></script><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=75" defer></script></body></html>

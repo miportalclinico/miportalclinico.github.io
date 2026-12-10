@@ -1,0 +1,5 @@
+Paciente: PRUEBA PRUEBA, INVENTADO
+NHC: 0000000
+DNI: 00000000T
+Omeprazol 20 mg 1-0-0
+Amlodipino 5 mg 1-0-0

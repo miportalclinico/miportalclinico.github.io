@@ -1,0 +1,17 @@
+Omeprazol | 20 mg | 1 unidad | VO | cada 24 h
+Enalapril | 10 mg | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
+Paracetamol | 1 g | 1 unidad | VO | cada 8 h
+Amoxicilina/ácido clavulánico (Amoxicilina + ácido clavulánico) | 875/125 mg | 1 unidad | VO | cada 8 h | agudo
+    {revisar: Tratamiento agudo: revisar si pertenece al tratamiento habitual. / Antiinfeccioso: duración o fecha de finalización no disponible.}
+Acenocumarol | 4 mg | 1 unidad | VO | cada 24 h
+    {revisar: AVK: la concentración del comprimido no equivale a una pauta diaria; confirmar pauta individual.}
+Lorazepam | 1 mg | 1 unidad | VO | a demanda
+Furosemida | 40 mg | 0,5 unidad | VO | cada 24 h | franjas: de 0.5
+Bisoprolol | 2,5 mg | 0,5 unidad | VO | cada 24 h | franjas: de 0.5
+Digoxina | 0,25 mg | 1 unidad | VO | cada 24 h | días: lunes, miércoles, viernes
+Alendronato | 70 mg | 1 unidad | VO | semanal
+Metformina | 850 mg | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
+Insulina glargina | 100 UI | 18 UI | SC | cada 24 h
+Insulina aspart | - | 4 UI | SC | en desayuno, comida y cena
+Salbutamol | 100 µg | 2 INHALACIONES | IN | cada 6 h
+Fentanilo | 25 µg | 1 unidad | TD | cada 72 h
