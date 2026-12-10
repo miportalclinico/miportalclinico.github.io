@@ -82,3 +82,27 @@ test('Fotoprotección: distintivo en administración solo según preparación; c
   const app=fs.readFileSync(path.join(__dirname,'..','vademecum_app.js'),'utf8');
   assert.match(app,/title==='Administración'&&d.lightProtection/);
 });
+
+test('Albúmina: frasco local de 10 g, sin velocidad automática y mantenimiento en 24 h',()=>{
+  class El{
+    constructor(tag){this.tag=tag;this.children=[];this.value='';this.dataset={};this.handlers={};this.textContent=''}
+    append(...items){for(const x of items){x.parentElement=this;this.children.push(x)}}
+    addEventListener(event,fn){this.handlers[event]=fn}
+    setAttribute(){}
+  }
+  const ctx={window:{},document:{createElement:tag=>new El(tag)},Option:class extends El{constructor(label,value){super('option');this.textContent=label;this.value=value}}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','vademecum_calculos_v75.js'),'utf8'),ctx);
+  const p=ctx.window.VadeCalc75.albumin(),labels=p.children.filter(x=>x.tag==='label');
+  const [ind,liters,w,dose]=labels.map(x=>x.children[0]);const r=p.children.find(x=>x.className==='calcresult'),b=p.children.find(x=>x.tag==='button');
+  assert.equal(labels.length,4);assert.equal(b.disabled,true);
+  ind.value='shr';dose.value='40';p.handlers.change();
+  assert.equal(r.dataset.copy,'Albúmina 20 %: 4 frascos (40 g) IV a pasar a lo largo de las próximas 24 horas.');
+  ind.value='para';liters.value='6';p.handlers.change();
+  assert.equal(r.dataset.copy,'Albúmina 20 %: 4,8 frascos (48 g; 240 ml) IV tras paracentesis.');
+  ind.value='pbe1';w.value='70';p.handlers.change();
+  assert.equal(r.dataset.copy,'Albúmina 20 %: 10,5 frascos (105 g; 525 ml) IV el día 1, al diagnóstico.');
+  ind.value='pbe3';p.handlers.change();assert.match(r.dataset.copy,/7 frascos \(70 g\) IV el día 3/);
+  ind.value='para';liters.value='4';p.handlers.change();assert.equal(b.disabled,true);
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','vademecum_datos.js'),'utf8'),ctx);
+  const d=ctx.window.VADE_DRUGS.find(x=>x.id==='albumina');assert.equal(d.reviewed,true);assert.match(d.presentation,/10 g\/50 ml/);assert.match(d.stability,/luz/);assert.equal(d.lightProtection,undefined);
+});

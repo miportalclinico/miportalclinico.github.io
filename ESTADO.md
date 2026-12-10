@@ -51,6 +51,9 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 10/12/2026 · ChatGPT · albúmina humana
+- Presentación local de 10 g/50 ml; calculadora y texto copiable en frascos, sin velocidad automática. En SHR-AKI, dosis de 2–4 frascos a lo largo de 24 h, reevaluación diaria. Sin redondear automáticamente. Fotoprotección de almacenamiento y notas de administración según FT.
+
 ### 10/12/2026 · ChatGPT · somatostatina
 - Presentación local de 3 mg; bolo de 250 µg y única preparación de perfusión de 6 mg/100 ml finales de SF, con pautas de 250 y 500 µg/h, ajuste renal ponderal y preparación de bolo separada. Fuentes AEMPS, Rioja Salud, AGA y Baveno VIII.
 
