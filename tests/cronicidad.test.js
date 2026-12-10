@@ -199,3 +199,37 @@ test('Valoración geriátrica integral: modo completo muestra las escalas opcion
   assert.equal(await c.page.locator('[data-escala="tug"]').isVisible(), true);
   assert.equal(await c.page.locator('[data-escala="zarit"]').isVisible(), false);
 }));
+
+test('Valoración geriátrica integral: pluripatológico, PROFUND, Downton y Norton', () => con('valoracion_geriatrica.html', async (c) => {
+  // Definición 2018: 2 o más categorías, o 1 categoría + 1 criterio de complejidad.
+  await c.casilla('pp_0_1'); // A2 cardiopatía isquémica
+  await c.casilla('pp_1_9'); // complejidad: ninguno
+  assert.equal(await c.texto('pill-pp'), 'No pluripatológico');
+  await c.casilla('pp_0_0'); // A1: misma categoría, sigue siendo 1 categoría
+  assert.equal(await c.texto('pill-pp'), 'No pluripatológico');
+  await c.casilla('pp_1_3'); // UPP grado ≥ II → 1 categoría + complejidad
+  assert.equal(await c.texto('pill-pp'), 'Pluripatológico · A · complejo');
+  assert.equal(await c.page.locator('#pp_1_9').isChecked(), false);
+  await c.casilla('pp_1_9'); await c.casilla('pp_0_3'); // complejidad «Ninguno» + B2 → categorías A y B
+  assert.equal(await c.texto('pill-pp'), 'Pluripatológico · A, B');
+
+  // PROFUND (Bernabeu-Wittel 2011): edad ≥85 (3) + Barthel <60 (4) = 7 → intermedio-alto.
+  await c.casilla('profund_0_0'); await c.casilla('profund_0_6');
+  assert.equal(await c.texto('pill-profund'), '7 · riesgo intermedio-alto');
+  await c.casilla('profund_0_1'); // + neoplasia activa (6) = 13 → alto
+  assert.equal(await c.texto('pill-profund'), '13 · riesgo alto');
+
+  // Downton: caídas previas 1 + diuréticos y antidepresivos 2 + ninguno sensorial + orientado + normal = 3 → alto (>2).
+  await c.opcion('downton_0', 0);
+  await c.casilla('downton_1_1'); await c.casilla('downton_1_4');
+  await c.casilla('downton_2_3'); await c.opcion('downton_3', 0); await c.opcion('downton_4', 0);
+  assert.equal(await c.texto('pill-downton'), '3 · riesgo alto');
+  await c.casilla('downton_1_5'); // «Ninguno de estos» desmarca los fármacos → 1
+  assert.equal(await c.texto('pill-downton'), '1 · riesgo bajo');
+
+  // Norton (opcional): 3+3+2+2+2 = 12 → riesgo alto (10–12).
+  await c.pulsar('button[data-modo="completa"]');
+  for (const [i, v] of [[0, 1], [1, 1], [2, 2], [3, 2], [4, 2]]) await c.opcion(`norton_${i}`, v);
+  assert.equal(await c.texto('pill-norton'), '12 · riesgo alto');
+  assert.match(await c.texto('report'), /Riesgos y pronóstico: paciente pluripatológico \(categorías A, B; sin criterios de complejidad\); PROFUND 13\/30/);
+}));

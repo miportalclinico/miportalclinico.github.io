@@ -49,6 +49,7 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ### 10/12/2026 · Claude · valoración geriátrica integral (pedida por Javier)
 - `valoracion_geriatrica.html` + `valoracion_geriatrica.js` (Cronicidad): una página con 4 esferas y resumen único copiable con lista de problemas. Modo básico: síndromes geriátricos, nº de fármacos, MNA-SF, Barthel, Lawton-Brody, Clinical Frailty Scale, SPPB, Pfeiffer, GDS-15 y Gijón. Modo completo añade Charlson (rango), TUG, FRAIL, SARC-F, MMSE y MoCA (solo rango; sus ítems tienen derechos de autor), 4AT y Zarit (solo rango).
+- Bloque «Riesgos y pronóstico» (pedido por Javier): criterios de paciente pluripatológico y de complejidad (definición andaluza de 2018), PROFUND, Downton (caídas) y Norton (UPP, opcional). FRAIL pasa al modo básico.
 - Las páginas sueltas de Barthel, Pfeiffer, SARC-F, sarcopenia/fragilidad y 4AT no cambian; la VGI repite sus ítems de forma compacta y enlaza a ellas. Si se cambian los ítems o cortes de esas páginas, revisar también `valoracion_geriatrica.js`.
 - Compartidos: alta en `calculadoras.html`, `portal_index_v70.js` y `portal_registry_v70.js`; `sw.js` regenerado. Pruebas en `tests/cronicidad.test.js`.
 

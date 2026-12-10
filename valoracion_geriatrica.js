@@ -15,6 +15,7 @@
     { id: 'funcional', titulo: 'Funcional' },
     { id: 'mental', titulo: 'Mental' },
     { id: 'social', titulo: 'Social' },
+    { id: 'riesgos', titulo: 'Riesgos y pronóstico' },
   ];
 
   // nivel: 'ok' (sin alteración), 'warn' (alteración leve o riesgo), 'bad' (alteración relevante).
@@ -180,7 +181,7 @@
       },
     },
     {
-      id: 'frail', esfera: 'funcional', nombre: 'Escala FRAIL', tipo: 'items', max: 5, completa: true,
+      id: 'frail', esfera: 'funcional', nombre: 'Fragilidad · FRAIL', tipo: 'items', max: 5,
       items: [
         { t: 'Cansancio la mayor parte del tiempo en las últimas 4 semanas', o: SI_NO(1, 0) },
         { t: 'Dificultad para subir 10 escalones sin descansar ni ayuda', o: SI_NO(1, 0) },
@@ -329,6 +330,111 @@
         return r;
       },
     },
+
+    // ───────── RIESGOS Y PRONÓSTICO ─────────
+    {
+      id: 'pp', esfera: 'riesgos', nombre: 'Paciente pluripatológico y complejidad', tipo: 'items', max: 0,
+      ayuda: 'Enfermedades crónicas por categorías. Es pluripatológico con 2 o más categorías, o con 1 categoría y al menos un criterio de complejidad.',
+      items: [
+        { t: 'Categorías clínicas', multi: true, vertical: true, o: [
+          { t: 'A1 · Insuficiencia cardiaca que, estable, ha estado en NYHA II o más', p: 1, cat: 'A' },
+          { t: 'A2 · Cardiopatía isquémica', p: 1, cat: 'A' },
+          { t: 'B1 · Vasculitis o enfermedad autoinmune sistémica', p: 1, cat: 'B' },
+          { t: 'B2 · Enfermedad renal crónica (FG < 60 o cociente albúmina/creatinina > 30 mg/g)', p: 1, cat: 'B' },
+          { t: 'C1 · Enfermedad respiratoria crónica: disnea MRC 2, FEV1 < 70 % o SatO₂ ≤ 90 % estable', p: 1, cat: 'C' },
+          { t: 'D1 · Enfermedad inflamatoria intestinal', p: 1, cat: 'D' },
+          { t: 'D2 · Hepatopatía crónica con insuficiencia hepatocelular (INR > 1,7, albúmina < 3,5 g/dl o bilirrubina > 2 mg/dl) o hipertensión portal', p: 1, cat: 'D' },
+          { t: 'E1 · Ictus', p: 1, cat: 'E' },
+          { t: 'E2 · Enfermedad neurológica con déficit motor permanente y Barthel < 60', p: 1, cat: 'E' },
+          { t: 'E3 · Enfermedad neurológica con deterioro cognitivo al menos moderado (Pfeiffer ≥ 5 errores)', p: 1, cat: 'E' },
+          { t: 'F1 · Arteriopatía periférica sintomática', p: 1, cat: 'F' },
+          { t: 'F2 · Diabetes con retinopatía proliferativa o neuropatía sintomática', p: 1, cat: 'F' },
+          { t: 'G1 · Anemia crónica (pérdidas digestivas o hemopatía no curable) con Hb < 10 g/dl en 2 controles separados > 3 meses', p: 1, cat: 'G' },
+          { t: 'G2 · Neoplasia activa sin tratamiento con intención curativa', p: 1, cat: 'G' },
+          { t: 'H1 · Enfermedad osteoarticular que por sí sola impide el traslado cama-sillón con seguridad', p: 1, cat: 'H' },
+          { t: 'H2 · Fractura osteoporótica de cadera previa', p: 1, cat: 'H' },
+          { t: 'Ninguna', p: 0, ninguno: true },
+        ] },
+        { t: 'Criterios de complejidad', multi: true, vertical: true, o: [
+          { t: 'Trastorno mental grave (esquizofrenia, trastorno bipolar o depresión mayor)', p: 1 },
+          { t: '10 o más principios activos crónicos', p: 1 },
+          { t: 'Riesgo sociofamiliar (Gijón > 10)', p: 1 },
+          { t: 'Úlceras por presión de grado II o mayor', p: 1 },
+          { t: 'Delirium actual o en ingresos previos', p: 1 },
+          { t: 'Desnutrición (IMC < 18,5)', p: 1 },
+          { t: 'Nutrición por sonda 3 meses o más', p: 1 },
+          { t: '2 o más ingresos en los últimos 12 meses', p: 1 },
+          { t: 'Alcoholismo', p: 1 },
+          { t: 'Ninguno', p: 0, ninguno: true },
+        ] },
+      ],
+      interpretar(_, d) {
+        const it = this.items;
+        const cats = [...new Set(d.sel[0].map((j) => it[0].o[j].cat).filter(Boolean))];
+        const comp = d.sel[1].filter((j) => !it[1].o[j].ninguno).length;
+        const es = cats.length >= 2 || (cats.length === 1 && comp >= 1);
+        const c = cats.length ? 'categorías ' + cats.join(', ') : 'sin categorías';
+        const cc = comp ? comp + (comp === 1 ? ' criterio' : ' criterios') + ' de complejidad' : 'sin criterios de complejidad';
+        if (!es) return { pill: 'No pluripatológico', nivel: 'ok', texto: 'no cumple criterios de paciente pluripatológico (' + c + '; ' + cc + ')' };
+        return { pill: 'Pluripatológico · ' + cats.join(', ') + (comp ? ' · complejo' : ''), nivel: comp ? 'bad' : 'warn',
+          texto: 'paciente pluripatológico (' + c + '; ' + cc + ')',
+          problema: 'Paciente pluripatológico (' + c + (comp ? '; ' + cc : '') + '): valorar PROFUND y plan de atención compartido' };
+      },
+    },
+    {
+      id: 'profund', esfera: 'riesgos', nombre: 'Pronóstico · PROFUND', tipo: 'items', max: 30, etiqueta: 'si pluripatológico',
+      ayuda: 'Marque las variables presentes. Validado en pacientes pluripatológicos.',
+      items: [
+        { t: 'Variables pronósticas', multi: true, vertical: true, o: [
+          { t: 'Edad ≥ 85 años', p: 3 }, { t: 'Neoplasia activa', p: 6 }, { t: 'Demencia', p: 3 },
+          { t: 'NYHA III–IV y/o disnea MRC 3–4', p: 3 }, { t: 'Delirium en el último ingreso', p: 3 },
+          { t: 'Hemoglobina < 10 g/dl', p: 3 }, { t: 'Barthel < 60', p: 4 },
+          { t: 'Sin cuidador o cuidador distinto del cónyuge', p: 2 }, { t: '4 o más ingresos en los últimos 12 meses', p: 3 },
+          { t: 'Ninguna', p: 0, ninguno: true },
+        ] },
+      ],
+      interpretar(s) {
+        const [g, m, n] = s <= 2 ? ['riesgo bajo', '12–15 %', 'ok'] : s <= 6 ? ['riesgo bajo-intermedio', '22–32 %', 'warn'] : s <= 10 ? ['riesgo intermedio-alto', '45–50 %', 'bad'] : ['riesgo alto', '61–68 %', 'bad'];
+        const r = { pill: s + ' · ' + g, nivel: n, texto: 'PROFUND ' + s + '/30 (' + g + ', mortalidad a 12 meses ' + m + ')' };
+        if (s >= 7) r.problema = 'Pronóstico desfavorable (PROFUND ' + s + ', mortalidad a 12 meses ' + m + '): adecuar objetivos y valorar necesidades paliativas';
+        return r;
+      },
+      enlace: ['profund.html', 'Página del PROFUND'],
+    },
+    {
+      id: 'downton', esfera: 'riesgos', nombre: 'Riesgo de caídas · Downton', tipo: 'items', max: 11,
+      items: [
+        { t: 'Caídas previas', o: SI_NO(1, 0) },
+        { t: 'Medicamentos', h: 'Un punto por cada grupo que toma.', multi: true, o: [
+          { t: 'Tranquilizantes o sedantes', p: 1 }, { t: 'Diuréticos', p: 1 }, { t: 'Hipotensores no diuréticos', p: 1 },
+          { t: 'Antiparkinsonianos', p: 1 }, { t: 'Antidepresivos', p: 1 }, { t: 'Ninguno de estos', p: 0, ninguno: true }] },
+        { t: 'Déficits sensoriales', multi: true, o: [
+          { t: 'Alteraciones visuales', p: 1 }, { t: 'Alteraciones auditivas', p: 1 }, { t: 'Extremidades (ictus, neuropatía…)', p: 1 }, { t: 'Ninguno', p: 0, ninguno: true }] },
+        { t: 'Estado mental', o: [{ t: 'Orientado', p: 0 }, { t: 'Confuso', p: 1 }] },
+        { t: 'Deambulación', o: [{ t: 'Normal', p: 0 }, { t: 'Segura con ayuda', p: 1 }, { t: 'Insegura, con o sin ayuda', p: 1 }, { t: 'Imposible', p: 1 }] },
+      ],
+      interpretar(s) {
+        if (s <= 2) return { pill: s + ' · riesgo bajo', nivel: 'ok', texto: 'Downton ' + s + ' (riesgo de caídas bajo)' };
+        return { pill: s + ' · riesgo alto', nivel: 'bad', texto: 'Downton ' + s + ' (riesgo de caídas alto)',
+          problema: 'Riesgo alto de caídas (Downton ' + s + '): medidas de prevención y revisión de fármacos' };
+      },
+    },
+    {
+      id: 'norton', esfera: 'riesgos', nombre: 'Riesgo de úlceras por presión · Norton', tipo: 'items', max: 20, completa: true, etiqueta: 'si encamado o ingresado',
+      items: [
+        { t: 'Estado físico general', o: [{ t: 'Bueno', p: 4 }, { t: 'Mediano', p: 3 }, { t: 'Regular', p: 2 }, { t: 'Muy malo', p: 1 }] },
+        { t: 'Estado mental', o: [{ t: 'Alerta', p: 4 }, { t: 'Apático', p: 3 }, { t: 'Confuso', p: 2 }, { t: 'Estuporoso o comatoso', p: 1 }] },
+        { t: 'Actividad', o: [{ t: 'Ambulante', p: 4 }, { t: 'Camina con ayuda', p: 3 }, { t: 'Sentado (silla)', p: 2 }, { t: 'Encamado', p: 1 }] },
+        { t: 'Movilidad', o: [{ t: 'Total', p: 4 }, { t: 'Ligeramente limitada', p: 3 }, { t: 'Muy limitada', p: 2 }, { t: 'Inmóvil', p: 1 }] },
+        { t: 'Incontinencia', o: [{ t: 'Ninguna', p: 4 }, { t: 'Ocasional', p: 3 }, { t: 'Urinaria o fecal habitual', p: 2 }, { t: 'Urinaria y fecal', p: 1 }] },
+      ],
+      interpretar(s) {
+        if (s > 14) return { pill: s + ' · riesgo mínimo', nivel: 'ok', texto: 'Norton ' + s + ' (riesgo de UPP mínimo)' };
+        const g = s >= 13 ? 'riesgo medio' : s >= 10 ? 'riesgo alto' : 'riesgo muy alto';
+        return { pill: s + ' · ' + g, nivel: s >= 13 ? 'warn' : 'bad', texto: 'Norton ' + s + ' (' + g + ' de UPP)',
+          problema: 'Riesgo de úlceras por presión (Norton ' + s + ', ' + g + '): cambios posturales, superficie especial y cuidado de la piel' };
+      },
+    },
   ];
 
   const FUENTES = [
@@ -347,6 +453,10 @@
     ['García González JV, et al. Evaluación de la fiabilidad y validez de una escala de valoración social en el anciano (escala de Gijón). Aten Primaria 1999;23:434-40', 'https://pubmed.ncbi.nlm.nih.gov/?term=Evaluaci%C3%B3n+de+la+fiabilidad+y+validez+de+una+escala+de+valoraci%C3%B3n+social+en+el+anciano'],
     ['Martín M, et al. Adaptación para nuestro medio de la Escala de Sobrecarga del Cuidador de Zarit. Rev Gerontol 1996;6:338-46', ''],
     ['Folstein MF, et al. Mini-Mental State. J Psychiatr Res 1975;12:189-98; Nasreddine ZS, et al. The Montreal Cognitive Assessment (MoCA). J Am Geriatr Soc 2005;53:695-9. Sus ítems tienen derechos de autor y no se reproducen aquí.', 'https://pubmed.ncbi.nlm.nih.gov/15817019/'],
+    ['Proceso Asistencial Integrado Atención a pacientes pluripatológicos, 3.ª ed. Consejería de Salud de Andalucía, 2018 (definición, categorías y criterios de complejidad)', 'https://cdn.juntadeandalucia.es/sites/default/files/2022-11/PAI_pluripatologicos_2018.pdf'],
+    ['Bernabeu-Wittel M, et al. Development of a new predictive model for polypathological patients. The PROFUND index. Eur J Intern Med 2011;22:311-7', 'https://pubmed.ncbi.nlm.nih.gov/?term=Development+of+a+new+predictive+model+for+polypathological+patients+PROFUND+index'],
+    ['Downton JH. Falls in the elderly. London: Edward Arnold; 1993. Versión de la Guía de cuidados de riesgo de caídas, Comunidad de Madrid (alto riesgo > 2)', 'https://www.comunidad.madrid/sites/default/files/doc/sanidad/chas/guia_de_cuidados_riesgo_caidas.pdf'],
+    ['Norton D, McLaren R, Exton-Smith AN. An investigation of geriatric nursing problems in hospital. London: National Corporation for the Care of Old People; 1962. Puntos de corte de la escala de Norton modificada', ''],
     ['Charlson ME, et al. A new method of classifying prognostic comorbidity in longitudinal studies. J Chronic Dis 1987;40:373-83', 'https://pubmed.ncbi.nlm.nih.gov/3558716/'],
   ];
 
@@ -368,17 +478,22 @@
       return { hechos: 1, total: 1, res: e.interpretar(e.opciones[r].p) };
     }
     const n = e.items.length;
-    const hechos = e.items.filter((_, i) => r && r[i] !== undefined).length;
+    const respondido = (it, i) => r && r[i] !== undefined && (!it.multi || r[i].size > 0);
+    const hechos = e.items.filter(respondido).length;
     if (hechos < n) return { hechos, total: n };
-    let s = 0, aplicables = 0; const puntos = [];
+    let s = 0, aplicables = 0; const puntos = [], sel = [];
     e.items.forEach((it, i) => {
-      const p = it.o[r[i]].p; puntos.push(p);
-      if (p === null) return;
+      // Ítem de selección múltiple: suma los puntos de lo marcado.
+      const elegidas = it.multi ? [...r[i]].sort((a, b) => a - b) : [r[i]];
+      sel.push(elegidas);
+      const vals = elegidas.map((j) => it.o[j].p);
+      if (vals.every((v) => v === null)) { puntos.push(null); return; }
+      const p = vals.reduce((a, b) => a + (b || 0), 0); puntos.push(p);
       if (!it.ajuste) aplicables++;
       s += p;
     });
     if (e.total) s = e.total(s);
-    return { hechos, total: n, res: e.interpretar(s, { aplicables, puntos }) };
+    return { hechos, total: n, res: e.interpretar(s, { aplicables, puntos, sel }) };
   }
 
   // ───────── Construcción de la página ─────────
@@ -405,10 +520,32 @@
         const q = document.createElement('div'); q.className = 'question';
         const t = document.createElement('div'); t.className = 'question-title'; t.textContent = it.t; q.append(t);
         if (it.h) { const h = document.createElement('small'); h.className = 'help'; h.textContent = it.h; q.append(h); }
-        const g = grupo(it.t, e.vertical);
-        it.o.forEach((o, j) => g.append(crearOpcion(e.id + '_' + i, j, o.t, o.h, 'radio', () => {
-          (resp[e.id] = resp[e.id] || {})[i] = j; actualizar();
-        })));
+        const g = grupo(it.t, e.vertical || it.vertical);
+        if (it.multi) {
+          // Casillas: la opción marcada con `ninguno` excluye a las demás.
+          g.setAttribute('role', 'group');
+          const cambiar = (ev) => {
+            const r = resp[e.id] = resp[e.id] || {};
+            const set = r[i] = r[i] || new Set();
+            const j = Number(ev.target.value), nin = it.o.findIndex((o) => o.ninguno);
+            if (j === nin) {
+              set.clear(); if (ev.target.checked) set.add(j);
+              g.querySelectorAll('input').forEach((x) => { if (Number(x.value) !== nin) x.checked = false; });
+            } else {
+              if (nin >= 0) { set.delete(nin); g.querySelector('input[value="' + nin + '"]').checked = false; }
+              if (ev.target.checked) set.add(j); else set.delete(j);
+            }
+            actualizar();
+          };
+          it.o.forEach((o, j) => {
+            const l = crearOpcion(e.id + '_' + i, j, o.t, o.h, 'checkbox', cambiar);
+            l.querySelector('input').id = e.id + '_' + i + '_' + j; g.append(l);
+          });
+        } else {
+          it.o.forEach((o, j) => g.append(crearOpcion(e.id + '_' + i, j, o.t, o.h, 'radio', () => {
+            (resp[e.id] = resp[e.id] || {})[i] = j; actualizar();
+          })));
+        }
         q.append(g); p.append(q);
       });
     } else if (e.tipo === 'unica') {
