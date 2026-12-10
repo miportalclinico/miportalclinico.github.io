@@ -20,6 +20,7 @@ da errores de JavaScript al abrirse.
 | `desnutricion.test.js` | Cribado de desnutrición (MUST, NRS-2002, MNA-SF), GLIM, CONUT, suplementos orales y nutrición por sonda |
 | `productos_nutricion.test.js` | Vademécum de nutrición enteral: datos (códigos, composición), filtros, página y enlace desde sonda |
 | `miscelanea.test.js` | PAM, sodio corregido, déficit de agua libre y de bicarbonato, función renal, paquetes-año, UBE, Duke-ISCVID, Herzig |
+| `neurologia.test.js` | NIHSS, área de Neurología, accesos compartidos a Rankin y Pfeiffer, nombre del área de Cardiología |
 | `ecografia.test.js` | ACR TI-RADS, VExUS |
 | `formacion.test.js` | Formación: acceso desde la portada, apartados, hoja de pase de planta (formatos, nada guardado, una página A4 por hoja) lector de ECG (respuestas coherentes con cada trazado, caso completo) y chuleta imprimible |
 | `offline.test.js` | Uso sin conexión: la lista de `sw.js` está al día y, sin internet, abren la portada y todas las calculadoras |
