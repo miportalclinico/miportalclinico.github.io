@@ -86,6 +86,8 @@ function renderReview(){
   if(m.verified48==='half')freq='0.5 comprimido cada 24 h · confirmado';
   if(m.verified48==='alternate')freq='cada 48 h · confirmado';
   ident.append(el('div','detail',freq+(!A.isAvk(m)&&m.dose&&A.normal(m.dose)!==A.normal(displayStrength)?' · Dosis: '+m.dose:'')));
+  // Dudas del captador: se muestran en vez de adivinar la pauta.
+  for(const n of (m.captureNotes||[]))ident.append(el('small','smallReview captureDoubt','⚠ '+n));
   if(!m.drugKey)ident.append(el('small','smallReview','No reconocido; comprueba el original.'));
   else if(!A.isAvk(m)&&m.interval==='48'&&!m.verified48)ident.append(button('⚠ Confirmar pauta',()=>{m._choose48=!m._choose48;renderReview();},'interval48'));
   else if(!A.isAvk(m)&&m.interval==='48')ident.append(button('Cambiar pauta',()=>{m._choose48=!m._choose48;renderReview();},'miniLinkButton'));
@@ -273,9 +275,20 @@ function makeLink(text,url){
  const l=el('a','',text);l.href=url;l.target='_blank';l.rel='noopener noreferrer';return l;
 }
 function sectionHeading(text){return el('h3','docSectionHeading',text);}
+// La base de interacciones (≈500 KB) se descarga solo la primera vez que hace falta.
+let interactionsLoading=null;
+function loadInteractions(){
+ if(window.DocumentalInteractionEngine)return Promise.resolve();
+ if(interactionsLoading)return interactionsLoading;
+ const tpl=document.getElementById('interaccionesDiferidas');
+ const srcs=tpl?[...tpl.content.querySelectorAll('script')].map(x=>x.getAttribute('src')):[];
+ interactionsLoading=srcs.reduce((p,src)=>p.then(()=>new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>ko(new Error(src));document.head.append(sc);})),Promise.resolve());
+ interactionsLoading.catch(()=>{interactionsLoading=null;});
+ return interactionsLoading;
+}
 function renderDocumental(dest){
  const engine=window.DocumentalInteractionEngine;
- if(!engine){addAlert(dest,'Base documental no disponible','No se puede ejecutar la comprobación.');return;}
+ if(!engine){const wait=el('p','hint','Cargando la base de interacciones…');dest.append(wait);loadInteractions().then(()=>{if(items.length)renderClinical();}).catch(()=>{wait.textContent='No se ha podido cargar la base de interacciones (¿sin conexión?). Vuelve a pulsar «Reconocer tratamiento».';});return;}
  const result=engine.analyze(items);
  dest.append(el('p','hint','Función en pruebas. La ausencia de coincidencias no descarta interacciones.'));
  if(!result.matched.length){dest.append(el('p','hint','No se han detectado coincidencias.'));}
@@ -309,10 +322,34 @@ function renderDocumental(dest){
 function renderClinical(){
  const dest=$('clinicalReview');dest.replaceChildren();if(!items.length){dest.append(el('p','muted','Introduce un tratamiento.'));return;}
  const interactions=el('section','reviewBlock');interactions.append(el('h3','','⇄ Interacciones medicamentosas'));renderDocumental(interactions);dest.append(interactions);
+ const acBlock=el('section','reviewBlock');acBlock.append(el('h3','','◐ Carga anticolinérgica'));renderAnticholinergic(acBlock);dest.append(acBlock);
  const duplicateBlock=el('section','reviewBlock');duplicateBlock.append(el('h3','','▣ Duplicidades terapéuticas'));dest.append(duplicateBlock);const old=A.review(items);if(!old.duplicates.length)duplicateBlock.append(el('p','hint','No se han detectado duplicidades con las reglas disponibles.'));
  for(const duplicate of old.duplicates)addAlert(duplicateBlock,'Posible duplicidad · comprobar',duplicate);
  const fractionContainer=el('div','fractionWarnings');fractionContainer.id='fractionWarnings';dest.append(fractionContainer);
  renderFractionWarnings();renderOptimization();
+}
+// Carga anticolinérgica: clasificación alta/baja con comentario y alternativa; total con la escala ACB.
+function renderAnticholinergic(dest){
+ const ac=window.TreatmentAnticholinergic;if(!ac){dest.append(el('p','hint','No disponible.'));return;}
+ const r=ac.evaluar(items);
+ if(!r.hallazgos.length){dest.append(el('p','hint','Ningún fármaco reconocido con actividad anticolinérgica.'));}
+ else{
+  const txt={alta:'Carga anticolinérgica alta',moderada:'Carga anticolinérgica moderada',baja:'Carga anticolinérgica baja'}[r.carga];
+  const head=el('p','acTotal ac-'+r.carga);head.append(el('strong','',txt+' · ACB '+r.total),document.createTextNode(r.carga==='alta'?' (≥3: más riesgo de deterioro cognitivo, delirium y caídas en mayores; valorar desprescripción).':' (ACB ≥3 se considera alta).'));dest.append(head);
+  if(r.altos>=2)dest.append(el('p','acTotal ac-alta',r.altos+' fármacos de actividad anticolinérgica alta a la vez.'));
+  for(const h of r.hallazgos){
+   const node=el('details','docInteraction '+(h.nivel==='alta'?'doc-contra':'doc-acbaja'));
+   const summary=el('summary');summary.append(el('span','docLabel',h.nombre),el('span','docStatus',(h.nivel==='alta'?'Actividad alta (evitar en >65 años)':'Actividad baja (precaución en >65 años)')+' · '+h.puntos+' p.'));node.append(summary);
+   const inner=el('div','docBody');inner.append(el('p','',h.titulo+'.'));
+   for(const c of h.comentario)inner.append(el('p','',c));
+   if(h.alternativa){const p=el('p');p.append(el('strong','','Alternativa: '),document.createTextNode(h.alternativa));inner.append(p);}
+   if(h.discrepancia)inner.append(el('p','docFoot','Clasificación discrepante entre fuentes.'));
+   node.append(inner);dest.append(node);
+  }
+ }
+ const refs=el('div','docExternal');refs.append(el('strong','','Referencias: '));
+ refs.append(makeLink('Bol Ter Andal 2021;36(2): carga anticolinérgica','https://www.saludyfarmacos.org/boletin-farmacos/boletines/feb202205/36_ca/'),document.createTextNode(' · '),makeLink('Escala ACB (Boustani 2008; actualización 2012)','https://www.hii.iu.edu/resources/anticholinergic-cognitive-burden-scale.pdf'));
+ dest.append(refs);
 }
 function addAlert(target,title,text){const row=el('div','alertLine');row.append(el('strong','',title),el('span','',text));target.append(row);}
 function renderAll(){renderReview();renderOrder();renderFractionWarnings();}
@@ -320,7 +357,7 @@ function prescriptionKey(m){return JSON.stringify([m.rawName,m.rawPauta,m.drugKe
 function preserveEdits(previous,previousOrder,previousPpi){const old=new Map(),fresh=new Map();for(const m of previous){const k=prescriptionKey(m);if(!old.has(k))old.set(k,[]);old.get(k).push(m);}for(const m of medicines()){const k=prescriptionKey(m);if(!fresh.has(k))fresh.set(k,[]);fresh.get(k).push(m);}const idMap=new Map();for(const [k,newItems] of fresh){const oldItems=old.get(k);if(newItems.length!==1||oldItems?.length!==1)continue;const a=oldItems[0],b=newItems[0];for(const field of ['excluded','confirmed','manualOrder','schedule','extraSlot','avkText','verified48','timeSlots','slotTouched','slotAmounts','amountEdited','irregular','avkSlot','inhalerDevice','chamber'])if(a[field]!==undefined)b[field]=JSON.parse(JSON.stringify(a[field]));idMap.set(a.id,b.id);if(previousPpi.has(a.id))ppiDecisions.set(b.id,JSON.parse(JSON.stringify(previousPpi.get(a.id))));}const retained=previousOrder.map(x=>idMap.get(x)).filter(Boolean);const sorted=A.sort(medicines().map(x=>({...x,excluded:false})),$('sortSelect').value).map(x=>x.id);order=[...retained,...sorted.filter(x=>!retained.includes(x))];return retained.length;}
 function parse(preserve=false){if(!preserve){$('suspendOthers').setAttribute('aria-pressed','false');$('suspendOthers').textContent='+ Resto de su medicación suspendida';}const prev=preserve===true?medicines().slice():[],prevOrder=order.slice(),prevPpi=ppiDecisions;const raw=$('rawInput').value;if(!raw.trim()){$('parseStatus').textContent='Introduce un tratamiento.';return;}const result=A.parse(raw);if(result.blocked){reset();$('parseStatus').classList.add('bad');$('parseStatus').textContent='Posible dato identificativo detectado: anonimiza el texto antes de procesarlo.';return;}
  $('parseStatus').classList.remove('bad');items=result.items;ppiDecisions=new Map();for(const m of medicines()){m.verified48='';m.slotAmounts=A.suggestedSchedule(m)||[0,0,0,0,0];m._choose48=false;m._confirmHalfPending=false;m.avkSlot=null;m.irregularOpen=false;m.editSlot=null;m.amountEdited=false;}
- const meds=medicines(),others=items.filter(x=>x.kind!=='drug');$('parseStatus').textContent=`Formato ${result.format}: ${meds.length} medicamentos y ${others.length} productos no farmacológicos. Revisa el texto antes de copiar.`;
+ const meds=medicines(),others=items.filter(x=>x.kind!=='drug');const doubtful=meds.filter(m=>(m.captureNotes||[]).length).length;$('parseStatus').textContent=`Formato ${result.format}: ${meds.length} medicamentos y ${others.length} productos no farmacológicos.`+(doubtful?` ${doubtful} con dudas marcadas con ⚠.`:'')+(result.ignored?` Se ${result.ignored===1?'ha ignorado 1 línea':'han ignorado '+result.ignored+' líneas'} con datos del paciente.`:'')+' Revisa el texto antes de copiar.';
  $('otherList').replaceChildren();$('additionalProducts').hidden=!others.length;$('otherCount').textContent=String(others.length);for(const other of others)$('otherList').append(el('span','other-chip',other.name));$('reviewStatus').textContent='';$('copyStatus').textContent='';if(preserve===true){const kept=preserveEdits(prev,prevOrder,prevPpi);renderAll();$('reviewStatus').textContent=kept+' prescripciones idénticas conservadas. Revisa las nuevas, modificadas o duplicadas.';}else{generatedOutput='';$('outputText').value='';chooseSort();}renderClinical();}
 function reset(){$('suspendOthers').setAttribute('aria-pressed','false');$('suspendOthers').textContent='+ Resto de su medicación suspendida';items=[];order=[];ppiDecisions=new Map();$('medList').replaceChildren(el('p','muted','Introduce un tratamiento para empezar.'));$('medCount').replaceChildren();$('otherList').replaceChildren();$('additionalProducts').hidden=true;$('outputText').value='';generatedOutput='';$('manualEditWarning').hidden=true;$('clinicalReview').replaceChildren(el('p','muted','Reconoce un tratamiento para consultar las comprobaciones disponibles.'));$('optimizationReview').replaceChildren();$('copyStatus').textContent='';$('reviewStatus').textContent='';$('parseStatus').textContent='';}
 async function copy(){if(orderedCopy().some(m=>m.prnSuggested&&m.interval==='other')&&!window.confirm('Hay analgésicos agudos sugeridos a demanda. Confirma que has revisado la pauta antes de copiar.'))return;const txt=$('outputText').value;if(!txt.trim()){$('copyStatus').textContent='No hay medicamentos para copiar.';return;}try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{$('outputText').focus();$('outputText').select();if(!document.execCommand('copy'))throw Error('no disponible');}$('copyStatus').textContent='Texto copiado. Los productos sanitarios y los espesantes no se incluyen.';}catch(e){$('outputText').focus();$('outputText').select();$('copyStatus').textContent='Selecciona el texto y pulsa Ctrl+C.';}}

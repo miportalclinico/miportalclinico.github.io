@@ -20,7 +20,7 @@ test('TypeScript: sin errores de tipos en src/', () => {
 
 for (const o of OBJETIVOS) {
   test('TypeScript: ' + o.salida + ' generado y al día', () => {
-    assert.equal(fs.readFileSync(path.join(RAIZ, o.salida), 'utf8'), generar(o),
+    assert.equal(fs.readFileSync(path.join(RAIZ, o.salida), 'utf8'), o.generar ? o.generar() : generar(o),
       o.salida + ' no coincide con src/: ejecuta node tests/construir.js (no se edita a mano)');
   });
 }

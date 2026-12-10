@@ -1,0 +1,1383 @@
+/* Interacciones por grupos de riesgo · GENERADO desde src/interacciones/ con node tests/construir.js: no editar a mano. */
+'use strict';
+(() => {
+  // ../src/interacciones/datos.ts
+  var HOY = "2026-12-09";
+  var FUENTES = {
+    crediblemeds: { organismo: "CredibleMeds (AZCERT)", documento: "QTdrugs List: riesgo conocido, posible y condicional de TdP", url: "https://www.crediblemeds.org/", consultado: HOY },
+    liverpool: { organismo: "University of Liverpool", documento: "HIV Drug Interactions", url: "https://www.hiv-druginteractions.org/checker", consultado: HOY },
+    fda_cyp: { organismo: "FDA", documento: "Drug Development and Drug Interactions: tabla de sustratos, inhibidores e inductores", url: "https://www.fda.gov/drugs/drug-interactions-labeling/healthcare-professionals-fdas-examples-drugs-interact-cyp-enzymes-and-transporter-systems", consultado: HOY },
+    flockhart: { organismo: "Indiana University", documento: "Flockhart Table: Drug Interactions (CYP450)", url: "https://drug-interactions.medicine.iu.edu/MainTable.aspx", consultado: HOY },
+    aemps_opioides: { organismo: "AEMPS", documento: "Boletín de seguridad: opioides con benzodiacepinas u otros depresores del SNC (depresión respiratoria)", url: "https://www.aemps.gob.es/informa/boletines-aemps/boletin-mensual-de-seguridad-de-la-aemps-sobre-medicamentos-de-uso-humano-del-mes-de-octubre-de-2022/", consultado: HOY },
+    ft_quetiapina: { organismo: "AEMPS - CIMA", documento: "Quetiapina Cinfa, ficha técnica (4.3, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/72882/FichaTecnica_72882.html", consultado: HOY },
+    ft_escitalopram: { organismo: "AEMPS - CIMA", documento: "Cipralex (escitalopram), ficha técnica (4.3)", url: "https://cima.aemps.es/cima/dochtml/ft/65230/FichaTecnica_65230.html", consultado: HOY },
+    ft_domperidona: { organismo: "AEMPS - CIMA", documento: "Motilium (domperidona), ficha técnica (4.3)", url: "https://cima.aemps.es/cima/dochtml/ft/55410/FichaTecnica_55410.html", consultado: HOY },
+    ft_simvastatina: { organismo: "AEMPS - CIMA", documento: "Simvastatina Normon, ficha técnica (4.2, 4.3, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/65198/FT_65198.html", consultado: HOY },
+    ft_ticagrelor: { organismo: "AEMPS - CIMA", documento: "Brilique (ticagrelor), ficha técnica (4.3, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/110655008/FT_110655008.html", consultado: HOY },
+    ft_ivabradina: { organismo: "EMA", documento: "Ivabradina Accord, ficha técnica (4.3, 4.5)", url: "https://www.ema.europa.eu/es/documents/product-information/ivabradine-accord-epar-product-information_es.pdf", consultado: HOY },
+    ft_claritromicina: { organismo: "AEMPS - CIMA", documento: "Claritromicina Normon 500 mg, ficha técnica (4.3, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/64825/FT_64825.html", consultado: HOY },
+    ft_apixaban: { organismo: "AEMPS - CIMA", documento: "Apixabán Teva 5 mg, ficha técnica (4.4, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/85788/FT_85788.html", consultado: HOY },
+    ft_rivaroxaban: { organismo: "AEMPS - CIMA", documento: "Rivaroxabán APC 20 mg, ficha técnica (4.4, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/89197/FT_89197.html", consultado: HOY },
+    ft_dabigatran: { organismo: "AEMPS - CIMA", documento: "Pradaxa 75 mg, ficha técnica (4.3, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/08442003/FT_08442003.html", consultado: HOY },
+    ft_digoxina: { organismo: "AEMPS - CIMA", documento: "Digoxina Teofarma 0,25 mg, ficha técnica (4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/23850/FT_23850.html", consultado: HOY },
+    ft_tacrolimus: { organismo: "AEMPS - CIMA", documento: "Prograf 1 mg (tacrolimus), ficha técnica (4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/61006/FichaTecnica_61006.html", consultado: HOY },
+    ft_ciclosporina: { organismo: "AEMPS - CIMA", documento: "Sandimmun Neoral, ficha técnica (4.3, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/60319/FT_60319.html", consultado: HOY },
+    ft_clopidogrel: { organismo: "AEMPS - CIMA", documento: "Clopidogrel Sandoz 75 mg, ficha técnica (4.4, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/71372/FT_71372.html", consultado: HOY },
+    ft_acenocumarol: { organismo: "AEMPS - CIMA", documento: "Sintrom 1 mg, ficha técnica (4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/58994/FT_58994.html", consultado: HOY },
+    ft_amiodarona: { organismo: "AEMPS - CIMA", documento: "Amiodarona Aurovitas 200 mg, ficha técnica (4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/81291/FT_81291.html", consultado: HOY },
+    ft_tramadol: { organismo: "AEMPS - CIMA", documento: "Tramadol Kern Pharma 50 mg, ficha técnica (4.4, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/63920/FT_63920.html", consultado: HOY },
+    ft_ibuprofeno: { organismo: "AEMPS - CIMA", documento: "Ibuprofeno Teva 400 mg, ficha técnica (4.4, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/67900/FT_67900.html", consultado: HOY },
+    ft_espironolactona: { organismo: "AEMPS - CIMA", documento: "Espironolactona Accord 25 mg, ficha técnica (4.3, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/81034/FT_81034.html", consultado: HOY },
+    ft_metotrexato: { organismo: "AEMPS - CIMA", documento: "Metotrexato semanal Cipla 2,5 mg, ficha técnica (4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/79758/FichaTecnica_79758.htm", consultado: HOY },
+    ft_ciprofloxacino: { organismo: "AEMPS - CIMA", documento: "Ciprofloxacino Normon 750 mg, ficha técnica (4.3, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/62301/FichaTecnica_62301.html", consultado: HOY },
+    ft_valproato: { organismo: "AEMPS - CIMA", documento: "Depakine 500 mg, ficha técnica (4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/54470/FT_54470.html", consultado: HOY },
+    ft_lamotrigina: { organismo: "AEMPS - CIMA", documento: "Lamotrigina Teva, ficha técnica (4.2, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/67352/FT_67352.html", consultado: HOY },
+    ft_colchicina: { organismo: "AEMPS - CIMA", documento: "Colchicina Tiofarma 0,5 mg, ficha técnica (4.3, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/86659/FT_86659.html", consultado: HOY },
+    ft_azatioprina: { organismo: "AEMPS - CIMA", documento: "Immufalk 75 mg (azatioprina), ficha técnica (4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/78165/FT_78165.html", consultado: HOY },
+    ft_odefsey: { organismo: "AEMPS - CIMA", documento: "Odefsey (rilpivirina), ficha técnica (4.3, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/1161112001/FT_1161112001.html", consultado: HOY },
+    ft_biktarvy: { organismo: "AEMPS - CIMA", documento: "Biktarvy, ficha técnica (4.3, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/1181289001/FT_1181289001.html", consultado: HOY },
+    ft_dovato: { organismo: "AEMPS - CIMA", documento: "Dovato (dolutegravir), ficha técnica (4.2, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/1191370001/FT_1191370001.html", consultado: HOY },
+    ft_entresto: { organismo: "AEMPS - CIMA", documento: "Entresto (sacubitrilo/valsartán), ficha técnica (4.3, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/1151058001/FT_1151058001.html", consultado: HOY },
+    aemps_sra: { organismo: "AEMPS", documento: "Nota informativa MUH (FV) 06/2014: uso combinado de IECA, ARA II y aliskireno", url: "https://www.aemps.gob.es/informa/notasinformativas/medicamentosusohumano-3/seguridad-1/2014/ni-muh_fv_06-renina-angiotensina/", consultado: HOY },
+    ft_metamizol: { organismo: "AEMPS - CIMA", documento: "Nolotil (metamizol), ficha técnica (4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/42304/FT_42304.html", consultado: HOY }
+  };
+  var FARMACOS = {
+    // --- Antibióticos y antiinfecciosos
+    "claritromicina": { p: ["qtK", "i3a4P", "ipgp"] },
+    "eritromicina": { p: ["qtK", "i3a4M", "ipgp"] },
+    "azitromicina": { p: ["qtK"] },
+    "levofloxacino": { p: ["qtK", "quino", "quel"] },
+    "moxifloxacino": { p: ["qtK", "quino", "quel"] },
+    "ciprofloxacino": { p: ["qtK", "quino", "quel", "i1a2", "i3a4M"] },
+    "norfloxacino": { nombre: "norfloxacino", familias: ["Antibióticos"], p: ["qtP", "quino", "quel", "i1a2"] },
+    "doxiciclina": { p: ["quel"] },
+    "minociclina": { nombre: "minociclina", familias: ["Antibióticos"], p: ["quel"] },
+    "cotrimoxazol": { p: ["i2c9", "trimet", "hiperK"] },
+    "trimetoprim": { nombre: "trimetoprim", familias: ["Antibióticos"], p: ["trimet", "hiperK"] },
+    "metronidazol": { p: ["qtP", "i2c9"] },
+    "linezolid": { p: ["imao"] },
+    "fluconazol": { p: ["qtK", "i3a4M", "i2c9", "i2c19"] },
+    "itraconazol": { p: ["i3a4P", "ipgp", "qtP"] },
+    "ketoconazol": { p: ["i3a4P", "ipgp", "qtP"] },
+    "voriconazol": { p: ["i3a4P", "i2c9", "i2c19", "qtP", "vIndX"] },
+    "posaconazol": { p: ["i3a4P", "qtP"] },
+    "miconazol": { nombre: "miconazol", alias: ["daktarin"], familias: ["Antifúngicos y antivirales"], p: ["i2c9", "i3a4M"] },
+    "terbinafina": { nombre: "terbinafina", alias: ["lamisil"], familias: ["Antifúngicos y antivirales"], p: ["i2d6"] },
+    "hidroxicloroquina": { p: ["qtK"] },
+    "cloroquina": { nombre: "cloroquina", familias: ["Reumatología y autoinmunidad"], p: ["qtK"] },
+    // --- Antituberculosos
+    "rifampicina": { p: ["ind3a4P"] },
+    "rifapentina": { p: ["ind3a4P"] },
+    "rifabutina": { p: ["ind3a4M", "v3a4M"] },
+    "isoniazida": { nombre: "isoniazida", alias: ["cemidon"], familias: ["Antituberculosos"], p: ["isoniazida"] },
+    "bedaquilina": { nombre: "bedaquilina", alias: ["sirturo"], familias: ["Antituberculosos"], p: ["qtK", "v3a4R", "vIndX"] },
+    // --- VIH
+    "ritonavir": { p: ["i3a4P", "boost", "ipgp", "vIndX"] },
+    "cobicistat": { p: ["i3a4P", "boost", "ipgp", "vIndX"] },
+    "darunavir": { p: ["vIndX"] },
+    "atazanavir": { p: ["vIndX", "ibpV"] },
+    "lopinavir": { nombre: "lopinavir", alias: ["kaletra"], familias: ["Antirretrovirales"], p: ["vIndX", "qtP"] },
+    "elvitegravir": { p: ["vIndX", "quel"] },
+    "bictegravir": { p: ["vIndX", "quel"] },
+    "dolutegravir": { p: ["vIndR", "quel"] },
+    "raltegravir": { nombre: "raltegravir", alias: ["isentress"], familias: ["Antirretrovirales"], p: ["vIndR", "quel"] },
+    "rilpivirina": { p: ["vIndX", "qtP", "ibpV"] },
+    "doravirina": { p: ["vIndX"] },
+    "efavirenz": { p: ["ind3a4M", "qtP"] },
+    "etravirina": { nombre: "etravirina", alias: ["intelence"], familias: ["Antirretrovirales"], p: ["ind3a4M"] },
+    "nevirapina": { nombre: "nevirapina", familias: ["Antirretrovirales"], p: ["ind3a4M"] },
+    // --- Antiepilépticos
+    "carbamazepina": { p: ["ind3a4P", "v3a4M"] },
+    "fenitoina": { p: ["ind3a4P", "v3a4M"] },
+    "fenobarbital": { p: ["ind3a4P", "sed"] },
+    "primidona": { p: ["ind3a4P", "sed"] },
+    "oxcarbazepina": { p: ["ind3a4M"] },
+    "eslicarbazepina": { nombre: "eslicarbazepina", alias: ["zebinix"], familias: ["Neurología y dolor neuropático"], p: ["ind3a4M"] },
+    "topiramato": { p: [] },
+    "valproato": { alias: ["acido valproico", "valproico", "valproato sodico", "depakine"], p: ["valpro"] },
+    "lamotrigina": { p: ["lamo"] },
+    "levetiracetam": { p: [] },
+    "lacosamida": { nombre: "lacosamida", alias: ["vimpat"], familias: ["Neurología y dolor neuropático"], p: [] },
+    "clobazam": { nombre: "clobazam", alias: ["noiafren"], familias: ["Antidepresivos y ansiolíticos"], p: ["bzd"] },
+    "gabapentina": { p: ["gaba"] },
+    "pregabalina": { p: ["gaba"] },
+    // --- Antidepresivos
+    "citalopram": { p: ["qtK", "qtX", "sero", "isrs"] },
+    "escitalopram": { p: ["qtK", "qtX", "sero", "isrs"] },
+    "sertralina": { p: ["qtP", "sero", "isrs"] },
+    "fluoxetina": { p: ["qtP", "sero", "isrs", "i2d6", "i2c19"] },
+    "paroxetina": { p: ["qtP", "sero", "isrs", "i2d6"] },
+    "fluvoxamina": { p: ["sero", "isrs", "i1a2", "i2c19", "i3a4M"] },
+    "venlafaxina": { p: ["qtP", "sero", "isrs"] },
+    "desvenlafaxina": { nombre: "desvenlafaxina", alias: ["pristiq"], familias: ["Antidepresivos y ansiolíticos"], p: ["sero", "isrs"] },
+    "duloxetina": { p: ["sero", "isrs", "v1a2X"] },
+    "vortioxetina": { p: ["sero"] },
+    "trazodona": { p: ["qtP", "sero", "sed"] },
+    "mirtazapina": { p: ["qtP", "sero", "sed"] },
+    "amitriptilina": { p: ["qtP", "sero", "sed"] },
+    "clomipramina": { p: ["qtP", "sero", "sed"] },
+    "imipramina": { nombre: "imipramina", alias: ["tofranil"], familias: ["Antidepresivos y ansiolíticos"], p: ["qtP", "sero", "sed"] },
+    "nortriptilina": { nombre: "nortriptilina", alias: ["paxtibi"], familias: ["Antidepresivos y ansiolíticos"], p: ["qtP", "sero", "sed"] },
+    "bupropion": { p: ["i2d6"] },
+    "agomelatina": { nombre: "agomelatina", alias: ["valdoxan"], familias: ["Antidepresivos y ansiolíticos"], p: ["v1a2X"] },
+    "moclobemida": { nombre: "moclobemida", alias: ["manerix"], familias: ["Antidepresivos y ansiolíticos"], p: ["imao"] },
+    "litio": { p: ["litio", "qtP", "sero"] },
+    // --- Antipsicóticos
+    "haloperidol": { p: ["qtK", "adop", "v3a4M"] },
+    "clorpromazina": { p: ["qtK", "adop", "sed"] },
+    "levomepromazina": { nombre: "levomepromazina", alias: ["sinogan"], familias: ["Antipsicóticos"], p: ["qtP", "adop", "sed"] },
+    "sulpirida": { p: ["qtK", "adop"] },
+    "tiaprida": { nombre: "tiaprida", alias: ["tiaprizal"], familias: ["Antipsicóticos"], p: ["qtP", "adop"] },
+    "amisulprida": { nombre: "amisulprida", alias: ["solian"], familias: ["Antipsicóticos"], p: ["qtK", "adop"] },
+    "pimozida": { p: ["qtK", "adop", "v3a4X"] },
+    "quetiapina": { p: ["qtP", "sed", "v3a4X", "vIndR"] },
+    "olanzapina": { p: ["qtP", "adop", "sed", "v1a2R"] },
+    "risperidona": { p: ["qtP", "adop"] },
+    "paliperidona": { nombre: "paliperidona", alias: ["invega", "xeplion"], familias: ["Antipsicóticos"], p: ["qtP", "adop"] },
+    "aripiprazol": { p: ["qtP", "adop"] },
+    "clozapina": { p: ["qtP", "sed", "v1a2R"] },
+    "lurasidona": { p: ["qtP", "adop", "v3a4X", "vIndX"] },
+    "ziprasidona": { nombre: "ziprasidona", alias: ["zeldox"], familias: ["Antipsicóticos"], p: ["qtK", "adop"] },
+    "sertindol": { p: ["qtK", "adop", "v3a4X"] },
+    // --- Hipnóticos y ansiolíticos
+    "alprazolam": { p: ["bzd", "v3a4R"] },
+    "lorazepam": { p: ["bzd"] },
+    "lormetazepam": { p: ["bzd"] },
+    "diazepam": { p: ["bzd"] },
+    "clonazepam": { p: ["bzd"] },
+    "midazolam": { p: ["bzd", "v3a4R"] },
+    "clorazepato": { nombre: "clorazepato dipotasico", alias: ["tranxilium", "clorazepato"], familias: ["Antidepresivos y ansiolíticos"], p: ["bzd"] },
+    "bromazepam": { nombre: "bromazepam", alias: ["lexatin"], familias: ["Antidepresivos y ansiolíticos"], p: ["bzd"] },
+    "ketazolam": { nombre: "ketazolam", alias: ["sedotime"], familias: ["Antidepresivos y ansiolíticos"], p: ["bzd"] },
+    "zolpidem": { p: ["bzd", "v3a4R"] },
+    "zopiclona": { nombre: "zopiclona", alias: ["limovan"], familias: ["Antidepresivos y ansiolíticos"], p: ["bzd"] },
+    "clometiazol": { nombre: "clometiazol", alias: ["distraneurine"], familias: ["Antidepresivos y ansiolíticos"], p: ["bzd"] },
+    "hidroxizina": { nombre: "hidroxizina", alias: ["atarax"], familias: ["Antidepresivos y ansiolíticos"], p: ["qtP", "sed"] },
+    // --- Analgésicos y opioides
+    "morfina": { p: ["opi"] },
+    "oxicodona": { p: ["opi", "v3a4R"] },
+    "fentanilo": { p: ["opi", "sero", "v3a4R", "vIndR"] },
+    "tramadol": { p: ["opi", "sero", "v2d6"] },
+    "tapentadol": { p: ["opi", "sero"] },
+    "buprenorfina": { p: ["opi", "qtP", "v3a4R"] },
+    "metadona": { nombre: "metadona", alias: ["metasedin", "eptadone"], familias: ["Analgésicos, AINE y opioides"], p: ["opi", "qtK", "sero", "v3a4R", "vIndR"] },
+    "codeina": { nombre: "codeina", alias: ["codeisan"], familias: ["Analgésicos, AINE y opioides"], p: ["opi", "v2d6"] },
+    "hidromorfona": { nombre: "hidromorfona", alias: ["jurnista", "palladone"], familias: ["Analgésicos, AINE y opioides"], p: ["opi"] },
+    "ibuprofeno": { p: ["aine"] },
+    "naproxeno": { p: ["aine"] },
+    "diclofenaco": { p: ["aine"] },
+    "dexketoprofeno": { p: ["aine"] },
+    "celecoxib": { p: ["aine"] },
+    "etoricoxib": { p: ["aine"] },
+    "meloxicam": { nombre: "meloxicam", alias: ["movalis"], familias: ["Analgésicos, AINE y opioides"], p: ["aine"] },
+    "aceclofenaco": { nombre: "aceclofenaco", alias: ["airtal"], familias: ["Analgésicos, AINE y opioides"], p: ["aine"] },
+    "ketorolaco": { nombre: "ketorolaco", alias: ["toradol"], familias: ["Analgésicos, AINE y opioides"], p: ["aine"] },
+    "indometacina": { nombre: "indometacina", alias: ["inacid"], familias: ["Analgésicos, AINE y opioides"], p: ["aine"] },
+    "metamizol": { p: ["metamizol"] },
+    "paracetamol": { p: ["paracetamol"] },
+    // --- Corticoides
+    "prednisona": { p: ["corti"] },
+    "prednisolona": { p: ["corti"] },
+    "metilprednisolona": { p: ["corti", "vIndR"] },
+    "deflazacort": { p: ["corti"] },
+    "dexametasona": { p: ["corti", "vIndR"] },
+    "hidrocortisona": { p: ["corti"] },
+    "budesonida": { p: ["corinh"] },
+    "fluticasona": { p: ["corinh"] },
+    "mometasona": { p: ["corinh"] },
+    // --- Antihipertensivos y cardiovasculares
+    "enalapril": { p: ["ras", "ieca"] },
+    "ramipril": { p: ["ras", "ieca"] },
+    "lisinopril": { p: ["ras", "ieca"] },
+    "perindopril": { p: ["ras", "ieca"] },
+    "captopril": { p: ["ras", "ieca"] },
+    "losartan": { p: ["ras", "ara2"] },
+    "valsartan": { p: ["ras", "ara2"] },
+    "candesartan": { p: ["ras", "ara2"] },
+    "irbesartan": { p: ["ras", "ara2"] },
+    "olmesartan": { p: ["ras", "ara2"] },
+    "telmisartan": { p: ["ras", "ara2"] },
+    "sacubitrilo": { p: ["ras", "arni"] },
+    "aliskiren": { nombre: "aliskiren", alias: ["rasilez"], familias: ["Cardiovascular / antihipertensivos"], p: ["ras", "alisk"] },
+    "espironolactona": { p: ["antiald"] },
+    "eplerenona": { p: ["antiald", "v3a4X"] },
+    "finerenona": { p: ["antiald", "v3a4X"] },
+    "amilorida": { p: ["ahorrK"] },
+    "triamtereno": { p: ["ahorrK"] },
+    "furosemida": { p: ["diur"] },
+    "torasemida": { p: ["diur"] },
+    "bumetanida": { p: ["diur"] },
+    "hidroclorotiazida": { p: ["diur", "tiaz"] },
+    "clortalidona": { nombre: "clortalidona", alias: ["hygroton"], familias: ["Cardiovascular / antihipertensivos"], p: ["diur", "tiaz"] },
+    "indapamida": { p: ["diur", "tiaz", "qtP"] },
+    "bisoprolol": { p: ["bb"] },
+    "atenolol": { p: ["bb"] },
+    "metoprolol": { p: ["bb", "v2d6"] },
+    "carvedilol": { p: ["bb"] },
+    "nebivolol": { p: ["bb", "v2d6"] },
+    "propranolol": { p: ["bb"] },
+    "sotalol": { p: ["bb", "qtK"] },
+    "verapamilo": { p: ["nodhp", "i3a4M", "ipgp"] },
+    "diltiazem": { p: ["nodhp", "i3a4M"] },
+    "amlodipino": { p: ["simva20"] },
+    "lercanidipino": { p: ["v3a4X"] },
+    "nifedipino": { p: ["v3a4R", "vIndR"] },
+    "digoxina": { p: ["bradi", "vpgp"] },
+    "amiodarona": { p: ["qtK", "bradi", "ipgp", "i2c9", "simva20"] },
+    "dronedarona": { p: ["qtK", "bradi", "ipgp", "i3a4M", "v3a4X"] },
+    "flecainida": { p: ["qtK", "v2d6"] },
+    "propafenona": { p: ["qtP", "v2d6", "ipgp"] },
+    "ivabradina": { p: ["bradi", "qtP", "v3a4X", "ivab"] },
+    "ranolazina": { p: ["qtP", "v3a4X", "ipgp"] },
+    "cilostazol": { p: ["qtK", "aplaq", "v3a4R"] },
+    "nitroglicerina": { p: ["nitrato"] },
+    "mononitrato de isosorbida": { nombre: "mononitrato de isosorbida", alias: ["isosorbida", "uniket", "cardionil"], familias: ["Cardiovascular / antihipertensivos"], p: ["nitrato"] },
+    "dinitrato de isosorbida": { nombre: "dinitrato de isosorbida", alias: ["iso lacer"], familias: ["Cardiovascular / antihipertensivos"], p: ["nitrato"] },
+    "sildenafilo": { nombre: "sildenafilo", alias: ["viagra", "revatio", "sildenafil"], familias: ["Nefrourología"], p: ["pde5", "v3a4R"] },
+    "tadalafilo": { nombre: "tadalafilo", alias: ["cialis", "tadalafil"], familias: ["Nefrourología"], p: ["pde5", "v3a4R"] },
+    "vardenafilo": { nombre: "vardenafilo", alias: ["levitra"], familias: ["Nefrourología"], p: ["pde5", "v3a4X"] },
+    "alfuzosina": { p: ["v3a4X"] },
+    "tamsulosina": { p: ["v3a4R"] },
+    // --- Hipolipemiantes
+    "simvastatina": { p: ["v3a4X", "simva"] },
+    "lovastatina": { p: ["v3a4X", "simva"] },
+    "atorvastatina": { p: ["v3a4R", "estatina_ciclo"] },
+    "rosuvastatina": { p: ["estatina_ciclo"] },
+    "pravastatina": { p: [] },
+    "gemfibrozilo": { p: ["gemfi"] },
+    // --- Anticoagulantes y antiagregantes
+    "acenocumarol": { p: ["acoag", "avk"] },
+    "warfarina": { p: ["acoag", "avk"] },
+    "apixaban": { p: ["acoag", "acod3a4"] },
+    "rivaroxaban": { p: ["acoag", "acod3a4"] },
+    "edoxaban": { p: ["acoag", "vpgp"] },
+    "dabigatran": { p: ["acoag", "vpgp", "dabi"] },
+    "enoxaparina": { p: ["acoag", "hiperK"] },
+    "bemiparina": { p: ["acoag", "hiperK"] },
+    "heparina": { p: ["acoag", "hiperK"] },
+    "acido acetilsalicilico": { p: ["aplaq"] },
+    "clopidogrel": { p: ["aplaq", "clopi"] },
+    "prasugrel": { p: ["aplaq"] },
+    "ticagrelor": { p: ["aplaq", "v3a4X", "vIndR", "simva40"] },
+    "dipiridamol": { nombre: "dipiridamol", alias: ["persantin"], familias: ["Anticoagulantes y antiagregantes"], p: ["aplaq"] },
+    // --- Inmunosupresores y reumatología
+    "tacrolimus": { p: ["v3a4M", "vIndR", "hiperK", "qtP"] },
+    "ciclosporina": { p: ["v3a4M", "vIndR", "hiperK", "ipgp", "ciclo"] },
+    "everolimus": { p: ["v3a4M", "vIndR"] },
+    "sirolimus": { p: ["v3a4M", "vIndR"] },
+    "azatioprina": { p: ["tiopur"] },
+    "mercaptopurina": { nombre: "mercaptopurina", alias: ["xaluprine"], familias: ["Inmunosupresores y reumatología"], p: ["tiopur"] },
+    "metotrexato": { p: ["mtx"] },
+    "micofenolato": { p: [] },
+    "alopurinol": { p: ["xo"] },
+    "febuxostat": { p: ["xo", "febux"] },
+    "colchicina": { p: ["colch"] },
+    // --- Digestivo
+    "omeprazol": { p: ["ibp", "i2c19", "qtP"] },
+    "esomeprazol": { p: ["ibp", "i2c19", "qtP"] },
+    "pantoprazol": { p: ["ibp", "qtP"] },
+    "lansoprazol": { p: ["ibp", "qtP"] },
+    "rabeprazol": { p: ["ibp"] },
+    "domperidona": { p: ["qtK", "qtX", "v3a4X"] },
+    "metoclopramida": { p: ["adop", "qtP"] },
+    "ondansetron": { p: ["qtK", "sero"] },
+    "loperamida": { p: ["qtP"] },
+    "almagato": { nombre: "almagato", alias: ["almax"], familias: ["Digestivo"], p: ["cation"] },
+    "magaldrato": { nombre: "magaldrato", alias: ["minoton"], familias: ["Digestivo"], p: ["cation"] },
+    "sucralfato": { p: ["cation"] },
+    "hierro": { p: ["cation"] },
+    "carbonato calcico": { nombre: "carbonato calcico", alias: ["calcio", "mastical", "caosina", "natecal", "ideos", "calcio/colecalciferol", "carbonato calcico/colecalciferol"], familias: ["Digestivo y otros"], p: ["cation"] },
+    "magnesio": { nombre: "magnesio", alias: ["magnesioboi", "lactato de magnesio", "oxido de magnesio"], familias: ["Digestivo y otros"], p: ["cation"] },
+    "levotiroxina": { p: ["quel"] },
+    "alendronato": { p: ["quel"] },
+    "risedronato": { nombre: "risedronato", alias: ["actonel"], familias: ["Digestivo y otros"], p: ["quel"] },
+    "cloruro potasico": { nombre: "cloruro potasico", alias: ["potasio", "potasion", "boi-k", "boi k"], familias: ["Digestivo y otros"], p: ["supK"] },
+    // --- Diabetes
+    "gliclazida": { p: ["su"] },
+    "glimepirida": { p: ["su"] },
+    "glibenclamida": { nombre: "glibenclamida", alias: ["daonil"], familias: ["Diabetes y endocrinología"], p: ["su"] },
+    "repaglinida": { p: ["su"] },
+    // --- Neurología
+    "levodopa": { p: ["dopa"] },
+    "pramipexol": { p: ["dopa"] },
+    "ropinirol": { p: ["dopa", "v1a2R"] },
+    "rotigotina": { nombre: "rotigotina", alias: ["neupro"], familias: ["Neurología y dolor neuropático"], p: ["dopa"] },
+    "rasagilina": { nombre: "rasagilina", alias: ["azilect"], familias: ["Neurología y dolor neuropático"], p: ["imao"] },
+    "selegilina": { nombre: "selegilina", alias: ["plurimen"], familias: ["Neurología y dolor neuropático"], p: ["imao"] },
+    "safinamida": { nombre: "safinamida", alias: ["xadago"], familias: ["Neurología y dolor neuropático"], p: ["imao"] },
+    "donepezilo": { nombre: "donepezilo", alias: ["aricept"], familias: ["Neurología y dolor neuropático"], p: ["qtK", "bradi"] },
+    "rivastigmina": { nombre: "rivastigmina", alias: ["exelon", "prometax"], familias: ["Neurología y dolor neuropático"], p: ["bradi"] },
+    "galantamina": { nombre: "galantamina", alias: ["reminyl"], familias: ["Neurología y dolor neuropático"], p: ["bradi", "qtP"] },
+    "tizanidina": { p: ["v1a2X"] },
+    "sumatriptan": { nombre: "sumatriptan", alias: ["imigran"], familias: ["Neurología y dolor neuropático"], p: ["sero"] },
+    "zolmitriptan": { nombre: "zolmitriptan", alias: ["zomig"], familias: ["Neurología y dolor neuropático"], p: ["sero"] },
+    "rizatriptan": { nombre: "rizatriptan", alias: ["maxalt"], familias: ["Neurología y dolor neuropático"], p: ["sero"] },
+    // --- Respiratorio
+    "teofilina": { p: ["v1a2R"] },
+    "salmeterol": { p: ["v3a4R"] },
+    // --- Otros
+    "tamoxifeno": { nombre: "tamoxifeno", alias: ["nolvadex"], familias: ["Pendiente de clasificación"], p: ["v2d6", "qtP"] },
+    "anticonceptivo hormonal": { nombre: "anticonceptivo hormonal", alias: ["etinilestradiol", "levonorgestrel", "desogestrel", "drospirenona", "yasmin", "cerazet"], familias: ["Diabetes y endocrinología"], p: ["vIndR"] },
+    "hiperico": { nombre: "hiperico", alias: ["hierba de san juan", "hypericum"], familias: ["Pendiente de clasificación"], p: ["ind3a4P", "sero"] },
+    "meropenem": { p: ["carbapenem"] },
+    "ertapenem": { p: ["carbapenem"] },
+    "imipenem": { nombre: "imipenem", alias: ["tienam", "imipenem/cilastatina"], familias: ["Antibióticos"], p: ["carbapenem"] }
+  };
+  var QT = ["crediblemeds"];
+  var CYP = ["fda_cyp", "flockhart"];
+  var REGLAS = [
+    // ---------- QT ----------
+    {
+      id: "G-QT-01",
+      a: "qtX",
+      b: "qtK",
+      categoria: "contraindicacion",
+      consecuencia: "Prolongación aditiva del QT y riesgo de torsade de pointes.",
+      actuacion: "Su ficha técnica contraindica el uso con otros fármacos que alargan el QT: elegir una alternativa sin efecto sobre el QT.",
+      mecanismo: "Efecto farmacodinámico aditivo sobre la repolarización ventricular.",
+      fuentes: ["ft_escitalopram", "ft_domperidona", ...QT]
+    },
+    {
+      id: "G-QT-02",
+      a: "qtX",
+      b: "qtP",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Posible prolongación aditiva del QT.",
+      actuacion: "Su ficha técnica contraindica asociarlo con fármacos que alargan el QT; valorar alternativa o, si se mantiene, ECG basal y control de K y Mg.",
+      mecanismo: "Efecto aditivo sobre la repolarización (el segundo fármaco tiene riesgo posible o condicional).",
+      fuentes: ["ft_escitalopram", "ft_domperidona", ...QT]
+    },
+    {
+      id: "G-QT-03",
+      a: "qtK",
+      b: "qtK",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Prolongación aditiva del QT y riesgo de torsade de pointes.",
+      actuacion: "Evitar la asociación si hay alternativa. Si se mantiene: ECG basal y tras el inicio, corregir K y Mg, revisar otros factores (bradicardia, cardiopatía, edad, mujer).",
+      mecanismo: "Dos fármacos con riesgo conocido de torsade de pointes.",
+      fuentes: QT
+    },
+    {
+      id: "G-QT-04",
+      a: "qtK",
+      b: "qtP",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Posible prolongación aditiva del QT.",
+      actuacion: "Vigilar si hay otros factores de riesgo (QT basal largo, hipopotasemia, hipomagnesemia, bradicardia, cardiopatía estructural): ECG si coinciden.",
+      mecanismo: "Riesgo conocido más riesgo posible o condicional.",
+      fuentes: QT
+    },
+    // ---------- Serotoninérgicos ----------
+    {
+      id: "G-SER-01",
+      a: "imao",
+      b: "sero",
+      categoria: "contraindicacion",
+      consecuencia: "Síndrome serotoninérgico (agitación, hipertermia, mioclonías, inestabilidad autonómica).",
+      actuacion: "No asociar. Respetar los periodos de lavado de la ficha técnica al cambiar entre ellos; linezolid solo con vigilancia estrecha si no hay alternativa.",
+      mecanismo: "Inhibición de la MAO más aumento de serotonina sináptica.",
+      fuentes: ["ft_escitalopram"]
+    },
+    {
+      id: "G-SER-02",
+      a: "sero",
+      b: "sero",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Riesgo de síndrome serotoninérgico, sobre todo al iniciar o subir dosis.",
+      actuacion: "Revisar si ambos son necesarios; informar de los síntomas de alarma y vigilar al subir dosis.",
+      mecanismo: "Efecto serotoninérgico aditivo.",
+      fuentes: ["ft_tramadol", "ft_escitalopram"]
+    },
+    // ---------- Depresión del SNC ----------
+    {
+      id: "G-SNC-01",
+      a: "opi",
+      b: "bzd",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Sedación profunda, depresión respiratoria, coma y muerte.",
+      actuacion: "Asociar solo si no hay alternativa: dosis mínimas, duración corta, vigilar sedación y respiración, informar al paciente y cuidadores.",
+      mecanismo: "Depresión aditiva del SNC.",
+      fuentes: ["aemps_opioides", "ft_tramadol"]
+    },
+    {
+      id: "G-SNC-02",
+      a: "opi",
+      b: "gaba",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Depresión respiratoria y sedación.",
+      actuacion: "Dosis bajas de inicio y subida lenta; vigilar sobre todo en mayores, EPOC, insuficiencia renal o dosis altas.",
+      mecanismo: "Depresión aditiva del SNC.",
+      fuentes: ["aemps_opioides"]
+    },
+    {
+      id: "G-SNC-03",
+      a: "opi",
+      b: "sed",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Sedación aditiva y riesgo de caídas o depresión respiratoria.",
+      actuacion: "Vigilar sedación, especialmente en mayores; usar la menor dosis eficaz.",
+      mecanismo: "Depresión aditiva del SNC.",
+      fuentes: ["aemps_opioides"]
+    },
+    {
+      id: "G-SNC-04",
+      a: "bzd",
+      b: "bzd",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Duplicidad de benzodiacepinas o hipnóticos: sedación, caídas y deterioro cognitivo.",
+      actuacion: "Revisar la indicación y dejar uno solo; retirada gradual.",
+      mecanismo: "Mismo mecanismo (receptor GABA-A).",
+      fuentes: ["aemps_opioides"]
+    },
+    {
+      id: "G-SNC-05",
+      a: "bzd",
+      b: "gaba",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Sedación aditiva, caídas y depresión respiratoria.",
+      actuacion: "Vigilar sedación, especialmente en mayores.",
+      mecanismo: "Depresión aditiva del SNC.",
+      fuentes: ["aemps_opioides"]
+    },
+    {
+      id: "G-SNC-06",
+      a: "opi",
+      b: "opi",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Duplicidad de opioides: más riesgo de sedación y depresión respiratoria.",
+      actuacion: "Comprobar que uno es de rescate y que la dosis total equivalente es adecuada.",
+      mecanismo: "Mismo mecanismo (receptor mu).",
+      fuentes: ["aemps_opioides"]
+    },
+    // ---------- Potasio, riñón y SRA ----------
+    {
+      id: "G-K-01",
+      a: "arni",
+      b: "ieca",
+      categoria: "contraindicacion",
+      consecuencia: "Angioedema.",
+      actuacion: "No asociar; dejar 36 horas entre la última dosis del IECA y la primera de sacubitrilo/valsartán.",
+      mecanismo: "Inhibición de la neprilisina y de la ECA (acumulación de bradicinina).",
+      fuentes: ["ft_entresto"]
+    },
+    {
+      id: "G-K-02",
+      a: "arni",
+      b: "ara2",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Doble bloqueo del sistema renina-angiotensina (sacubitrilo/valsartán ya lleva un ARA II): hipotensión, hiperpotasemia, fracaso renal.",
+      actuacion: "No asociar otro ARA II.",
+      mecanismo: "Duplicidad de ARA II.",
+      fuentes: ["ft_entresto"]
+    },
+    {
+      id: "G-K-03",
+      a: "ieca",
+      b: "ara2",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Doble bloqueo del sistema renina-angiotensina: hiperpotasemia, hipotensión y fracaso renal agudo.",
+      actuacion: "No se recomienda asociarlos; si se considera imprescindible, solo con supervisión especializada y control estrecho de función renal, K y PA.",
+      mecanismo: "Doble bloqueo del eje renina-angiotensina-aldosterona.",
+      fuentes: ["aemps_sra"]
+    },
+    {
+      id: "G-K-04",
+      a: "alisk",
+      b: "ras",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Doble bloqueo del sistema renina-angiotensina.",
+      actuacion: "Contraindicado en diabetes o con FG <60 mL/min; en el resto, no recomendado.",
+      mecanismo: "Doble bloqueo del eje renina-angiotensina-aldosterona.",
+      fuentes: ["aemps_sra"]
+    },
+    {
+      id: "G-K-05",
+      a: "ras",
+      b: "antiald",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Hiperpotasemia y deterioro de la función renal.",
+      actuacion: "Asociación útil en insuficiencia cardiaca: control de K y creatinina al inicio, a la semana, al mes y periódicamente.",
+      mecanismo: "Disminución aditiva de la excreción de potasio.",
+      fuentes: ["ft_espironolactona"]
+    },
+    {
+      id: "G-K-06",
+      a: "supK",
+      b: "antiald",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Hiperpotasemia grave.",
+      actuacion: "Evitar el suplemento salvo hipopotasemia documentada; controlar K.",
+      mecanismo: "Aporte de potasio con reducción de su excreción.",
+      fuentes: ["ft_espironolactona"]
+    },
+    {
+      id: "G-K-07",
+      a: "supK",
+      b: "ahorrK",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Hiperpotasemia grave.",
+      actuacion: "Evitar la asociación salvo hipopotasemia documentada; controlar K.",
+      mecanismo: "Aporte de potasio con reducción de su excreción.",
+      fuentes: ["ft_espironolactona"]
+    },
+    {
+      id: "G-K-08",
+      a: "antiald",
+      b: "ahorrK",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Hiperpotasemia grave.",
+      actuacion: "Evitar dos ahorradores de potasio; controlar K.",
+      mecanismo: "Reducción aditiva de la excreción de potasio.",
+      fuentes: ["ft_espironolactona"]
+    },
+    {
+      id: "G-K-09",
+      a: "hiperK",
+      b: "ras",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Hiperpotasemia.",
+      actuacion: "Controlar potasio, sobre todo en insuficiencia renal, diabetes o mayores.",
+      mecanismo: "Efecto aditivo sobre el potasio.",
+      fuentes: ["ft_espironolactona"]
+    },
+    {
+      id: "G-K-10",
+      a: "hiperK",
+      b: "antiald",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Hiperpotasemia.",
+      actuacion: "Controlar potasio a los pocos días y valorar alternativa (p. ej., otro antibiótico en lugar de trimetoprim).",
+      mecanismo: "Efecto aditivo sobre el potasio.",
+      fuentes: ["ft_espironolactona"]
+    },
+    {
+      id: "G-REN-01",
+      a: "diur",
+      b: "ras",
+      c: "aine",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "«Triple whammy»: riesgo alto de fracaso renal agudo.",
+      actuacion: "Evitar el AINE; si es imprescindible, el menor tiempo posible, con hidratación y control de creatinina y K.",
+      mecanismo: "El AINE bloquea la vasodilatación aferente, el IECA/ARA II la vasoconstricción eferente y el diurético reduce la volemia.",
+      fuentes: ["ft_ibuprofeno"]
+    },
+    {
+      id: "G-REN-02",
+      a: "ras",
+      b: "aine",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Menor efecto antihipertensivo, deterioro renal e hiperpotasemia.",
+      actuacion: "Usar el AINE el menor tiempo posible; controlar PA, creatinina y K en mayores o con ERC.",
+      mecanismo: "Inhibición de prostaglandinas renales.",
+      fuentes: ["ft_ibuprofeno"]
+    },
+    {
+      id: "G-REN-03",
+      a: "litio",
+      b: "tiaz",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de litemia y toxicidad por litio.",
+      actuacion: "Evitar o reducir la dosis de litio con litemias frecuentes al iniciar o cambiar.",
+      mecanismo: "Menor excreción renal de litio.",
+      fuentes: ["ft_ibuprofeno"]
+    },
+    {
+      id: "G-REN-04",
+      a: "litio",
+      b: "ras",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de litemia y toxicidad por litio.",
+      actuacion: "Litemia y función renal al iniciar o cambiar dosis.",
+      mecanismo: "Menor excreción renal de litio.",
+      fuentes: ["ft_ibuprofeno"]
+    },
+    {
+      id: "G-REN-05",
+      a: "litio",
+      b: "aine",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de litemia y toxicidad por litio.",
+      actuacion: "Evitar AINE; si se usa, litemia en pocos días. Paracetamol como alternativa.",
+      mecanismo: "Menor excreción renal de litio.",
+      fuentes: ["ft_ibuprofeno"]
+    },
+    // ---------- Sangrado ----------
+    {
+      id: "G-HEM-01",
+      a: "acoag",
+      b: "acoag",
+      categoria: "contraindicacion",
+      consecuencia: "Duplicidad de anticoagulantes: riesgo hemorrágico grave.",
+      actuacion: "No asociar salvo en el cambio de un anticoagulante a otro (según ficha técnica) o heparina para mantener un catéter.",
+      mecanismo: "Efecto anticoagulante aditivo.",
+      fuentes: ["ft_apixaban", "ft_rivaroxaban"]
+    },
+    {
+      id: "G-HEM-02",
+      a: "acoag",
+      b: "aplaq",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento del riesgo hemorrágico.",
+      actuacion: "Comprobar la indicación y la duración prevista del antiagregante; añadir IBP si hay riesgo digestivo.",
+      mecanismo: "Efecto antitrombótico aditivo.",
+      fuentes: ["ft_apixaban", "ft_rivaroxaban"]
+    },
+    {
+      id: "G-HEM-03",
+      a: "acoag",
+      b: "aine",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento del riesgo hemorrágico, sobre todo digestivo.",
+      actuacion: "Evitar el AINE (paracetamol como alternativa); si es imprescindible, corto y con IBP.",
+      mecanismo: "Efecto antiagregante y gastrolesivo del AINE.",
+      fuentes: ["ft_apixaban", "ft_ibuprofeno"]
+    },
+    {
+      id: "G-HEM-04",
+      a: "acoag",
+      b: "isrs",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Aumento del riesgo hemorrágico.",
+      actuacion: "Vigilar signos de sangrado; con AVK, control de INR al iniciar o cambiar.",
+      mecanismo: "Los ISRS/IRSN reducen la serotonina plaquetaria.",
+      fuentes: ["ft_apixaban", "ft_escitalopram"]
+    },
+    {
+      id: "G-HEM-05",
+      a: "aplaq",
+      b: "aine",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Aumento del riesgo hemorrágico digestivo; el ibuprofeno puede reducir el efecto antiagregante del AAS.",
+      actuacion: "Evitar AINE si es posible; si se usan, con IBP. Tomar el AAS antes que el ibuprofeno.",
+      mecanismo: "Efecto aditivo sobre la hemostasia y la mucosa gástrica.",
+      fuentes: ["ft_ibuprofeno"]
+    },
+    {
+      id: "G-HEM-06",
+      a: "isrs",
+      b: "aine",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Aumento del riesgo de hemorragia digestiva.",
+      actuacion: "Valorar IBP si se mantienen ambos, sobre todo en mayores.",
+      mecanismo: "Efecto aditivo sobre la hemostasia.",
+      fuentes: ["ft_escitalopram", "ft_ibuprofeno"]
+    },
+    {
+      id: "G-HEM-07",
+      a: "isrs",
+      b: "aplaq",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Aumento del riesgo hemorrágico.",
+      actuacion: "Vigilar sangrado; valorar IBP si hay riesgo digestivo.",
+      mecanismo: "Efecto aditivo sobre la función plaquetaria.",
+      fuentes: ["ft_escitalopram"]
+    },
+    {
+      id: "G-HEM-08",
+      a: "corti",
+      b: "aine",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Aumento del riesgo de úlcera y hemorragia digestiva.",
+      actuacion: "Evitar la asociación o añadir IBP.",
+      mecanismo: "Efecto gastrolesivo aditivo.",
+      fuentes: ["ft_ibuprofeno"]
+    },
+    {
+      id: "G-HEM-09",
+      a: "avk",
+      b: "paracetamol",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Paracetamol a dosis altas y regulares (≥2 g/día varios días) puede subir el INR.",
+      actuacion: "Control de INR si se toma de forma continuada.",
+      mecanismo: "Mecanismo no aclarado (interferencia con el ciclo de la vitamina K).",
+      fuentes: ["ft_acenocumarol"]
+    },
+    // ---------- Frecuencia cardiaca ----------
+    {
+      id: "G-FC-01",
+      a: "bb",
+      b: "nodhp",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Bradicardia, bloqueo AV e insuficiencia cardiaca.",
+      actuacion: "Evitar, sobre todo con disfunción ventricular o trastornos de conducción; si se asocian, control de FC y ECG.",
+      mecanismo: "Efecto cronotrópico y dromotrópico negativo aditivo.",
+      fuentes: ["ft_amiodarona"]
+    },
+    {
+      id: "G-FC-02",
+      a: "bradi",
+      b: "bb",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Bradicardia y bloqueo AV.",
+      actuacion: "Control de frecuencia cardiaca y ECG.",
+      mecanismo: "Efecto bradicardizante aditivo.",
+      fuentes: ["ft_amiodarona", "ft_digoxina"]
+    },
+    {
+      id: "G-FC-03",
+      a: "bradi",
+      b: "nodhp",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Bradicardia y bloqueo AV.",
+      actuacion: "Control de frecuencia cardiaca y ECG.",
+      mecanismo: "Efecto bradicardizante aditivo.",
+      fuentes: ["ft_amiodarona", "ft_digoxina"]
+    },
+    {
+      id: "G-FC-04",
+      a: "bradi",
+      b: "bradi",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Bradicardia y bloqueo AV.",
+      actuacion: "Control de frecuencia cardiaca y ECG.",
+      mecanismo: "Efecto bradicardizante aditivo.",
+      fuentes: ["ft_amiodarona", "ft_digoxina"]
+    },
+    {
+      id: "G-FC-05",
+      a: "ivab",
+      b: "nodhp",
+      categoria: "contraindicacion",
+      consecuencia: "Aumento de ivabradina y bradicardia excesiva.",
+      actuacion: "No asociar ivabradina con verapamilo ni diltiazem.",
+      mecanismo: "Inhibición moderada de CYP3A4 más efecto bradicardizante.",
+      fuentes: ["ft_ivabradina"]
+    },
+    // ---------- CYP3A4 ----------
+    {
+      id: "G-3A4-01",
+      a: "i3a4P",
+      b: "v3a4X",
+      categoria: "contraindicacion",
+      consecuencia: "Aumento importante de la exposición del segundo fármaco y de su toxicidad.",
+      actuacion: "Su ficha técnica contraindica la asociación con inhibidores potentes de CYP3A4: suspender temporalmente uno de los dos o elegir alternativa.",
+      mecanismo: "Inhibición potente de CYP3A4.",
+      fuentes: ["ft_simvastatina", "ft_quetiapina", "ft_ticagrelor", "ft_domperidona", "ft_ivabradina", ...CYP]
+    },
+    {
+      id: "G-3A4-02",
+      a: "i3a4P",
+      b: "v3a4R",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de la exposición del segundo fármaco (más efectos adversos o toxicidad).",
+      actuacion: "Evitar o reducir dosis y vigilar efectos adversos; consultar la ficha técnica para el ajuste.",
+      mecanismo: "Inhibición potente de CYP3A4.",
+      fuentes: CYP
+    },
+    {
+      id: "G-3A4-03",
+      a: "i3a4P",
+      b: "v3a4M",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de concentraciones de un fármaco de margen estrecho.",
+      actuacion: "Evitar o ajustar dosis con niveles plasmáticos (tacrolimus, ciclosporina, everolimus, sirolimus, carbamazepina, fenitoína) al iniciar y suspender.",
+      mecanismo: "Inhibición potente de CYP3A4.",
+      fuentes: ["ft_tacrolimus", "ft_ciclosporina", ...CYP]
+    },
+    {
+      id: "G-3A4-04",
+      a: "i3a4M",
+      b: "v3a4M",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de concentraciones de un fármaco de margen estrecho.",
+      actuacion: "Niveles plasmáticos y ajuste de dosis al iniciar o suspender el inhibidor.",
+      mecanismo: "Inhibición moderada de CYP3A4.",
+      fuentes: ["ft_tacrolimus", "ft_ciclosporina", ...CYP]
+    },
+    {
+      id: "G-3A4-05",
+      a: "i3a4M",
+      b: "v3a4X",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Aumento de la exposición del segundo fármaco.",
+      actuacion: "Revisar en su ficha técnica si exige ajuste de dosis con inhibidores moderados de CYP3A4.",
+      mecanismo: "Inhibición moderada de CYP3A4.",
+      fuentes: CYP
+    },
+    {
+      id: "G-3A4-06",
+      a: "simva20",
+      b: "simva",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de simvastatina/lovastatina y riesgo de miopatía y rabdomiólisis.",
+      actuacion: "No superar 20 mg/día de simvastatina, o cambiar a pravastatina o rosuvastatina.",
+      mecanismo: "Inhibición de CYP3A4 (amiodarona, amlodipino).",
+      fuentes: ["ft_simvastatina"]
+    },
+    {
+      id: "G-3A4-07",
+      a: "nodhp",
+      b: "simva",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de simvastatina/lovastatina y riesgo de miopatía y rabdomiólisis.",
+      actuacion: "No superar 20 mg/día de simvastatina, o cambiar a pravastatina o rosuvastatina.",
+      mecanismo: "Inhibición moderada de CYP3A4 (verapamilo, diltiazem).",
+      fuentes: ["ft_simvastatina"]
+    },
+    {
+      id: "G-3A4-08",
+      a: "simva40",
+      b: "simva",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Aumento de simvastatina/lovastatina.",
+      actuacion: "No se recomiendan dosis de simvastatina o lovastatina mayores de 40 mg con ticagrelor.",
+      mecanismo: "Inhibición débil de CYP3A4 por ticagrelor.",
+      fuentes: ["ft_ticagrelor"]
+    },
+    {
+      id: "G-3A4-09",
+      a: "ciclo",
+      b: "simva",
+      categoria: "contraindicacion",
+      consecuencia: "Miopatía y rabdomiólisis.",
+      actuacion: "No asociar simvastatina ni lovastatina con ciclosporina.",
+      mecanismo: "Inhibición de CYP3A4 y OATP1B1.",
+      fuentes: ["ft_simvastatina", "ft_ciclosporina"]
+    },
+    {
+      id: "G-3A4-10",
+      a: "ciclo",
+      b: "estatina_ciclo",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de la estatina y riesgo de miopatía.",
+      actuacion: "Dosis bajas de estatina según ficha técnica (rosuvastatina está contraindicada con ciclosporina).",
+      mecanismo: "Inhibición de OATP1B1 y CYP3A4.",
+      fuentes: ["ft_ciclosporina"]
+    },
+    {
+      id: "G-3A4-11",
+      a: "gemfi",
+      b: "simva",
+      categoria: "contraindicacion",
+      consecuencia: "Miopatía y rabdomiólisis.",
+      actuacion: "No asociar; si se necesita un fibrato, fenofibrato con vigilancia.",
+      mecanismo: "Inhibición de la glucuronidación y de OATP1B1.",
+      fuentes: ["ft_simvastatina"]
+    },
+    {
+      id: "G-3A4-12",
+      a: "boost",
+      b: "corinh",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Síndrome de Cushing e insuficiencia suprarrenal por aumento del corticoide inhalado o nasal.",
+      actuacion: "Cambiar a beclometasona, que se afecta menos.",
+      mecanismo: "Inhibición potente de CYP3A4 por el potenciador.",
+      fuentes: ["liverpool"]
+    },
+    {
+      id: "G-3A4-13",
+      a: "i3a4P",
+      b: "acod3a4",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de apixabán/rivaroxabán y del riesgo hemorrágico.",
+      actuacion: "No se recomienda con azoles (itraconazol, ketoconazol, voriconazol, posaconazol) ni inhibidores de la proteasa del VIH; con claritromicina, precaución.",
+      mecanismo: "Inhibición potente de CYP3A4 y de P-gp.",
+      fuentes: ["ft_apixaban", "ft_rivaroxaban"]
+    },
+    {
+      id: "G-3A4-16",
+      a: "=quetiapina",
+      b: "=eritromicina",
+      categoria: "contraindicacion",
+      consecuencia: "Aumento importante de quetiapina (sedación, hipotensión, QT).",
+      actuacion: "Su ficha técnica contraindica los inhibidores de CYP3A4, incluida la eritromicina: elegir otro antibiótico.",
+      mecanismo: "Inhibición de CYP3A4.",
+      fuentes: ["ft_quetiapina"]
+    },
+    {
+      id: "G-3A4-17",
+      a: "i3a4M",
+      b: "=atorvastatina",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Aumento de atorvastatina y riesgo de miopatía.",
+      actuacion: "Usar la menor dosis eficaz de atorvastatina y vigilar mialgias; valorar rosuvastatina o pravastatina.",
+      mecanismo: "Inhibición moderada de CYP3A4.",
+      fuentes: CYP
+    },
+    {
+      id: "G-3A4-14",
+      a: "=colchicina",
+      b: "i3a4P",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Toxicidad por colchicina (diarrea, miopatía, citopenias), a veces mortal.",
+      actuacion: "Contraindicado en insuficiencia renal o hepática; en el resto, reducir dosis o suspender la colchicina mientras dure el inhibidor.",
+      mecanismo: "Inhibición de CYP3A4 y P-gp.",
+      fuentes: ["ft_colchicina", "ft_claritromicina"]
+    },
+    {
+      id: "G-3A4-15",
+      a: "=colchicina",
+      b: "i3a4M",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Aumento de colchicina.",
+      actuacion: "Reducir dosis de colchicina y vigilar toxicidad.",
+      mecanismo: "Inhibición moderada de CYP3A4.",
+      fuentes: ["ft_colchicina"]
+    },
+    // ---------- Inductores ----------
+    {
+      id: "G-IND-01",
+      a: "ind3a4P",
+      b: "vIndX",
+      categoria: "contraindicacion",
+      consecuencia: "Pérdida de eficacia del segundo fármaco (en VIH, fracaso virológico y resistencias).",
+      actuacion: "No asociar; buscar alternativa al inductor o al antirretroviral.",
+      mecanismo: "Inducción potente de CYP3A4 (y UGT1A1/P-gp).",
+      fuentes: ["liverpool", "ft_biktarvy", "ft_odefsey", ...CYP]
+    },
+    {
+      id: "G-IND-02",
+      a: "ind3a4P",
+      b: "vIndR",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Disminución importante de concentraciones y pérdida de eficacia.",
+      actuacion: "Evitar o ajustar dosis (p. ej., dolutegravir 50 mg cada 12 h con rifampicina; anticoncepción no hormonal); vigilar efecto y niveles. El efecto dura 2-4 semanas tras suspender el inductor.",
+      mecanismo: "Inducción potente de CYP3A4.",
+      fuentes: ["liverpool", "ft_dovato", ...CYP]
+    },
+    {
+      id: "G-IND-03",
+      a: "ind3a4P",
+      b: "v3a4M",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Disminución de concentraciones de un fármaco de margen estrecho (rechazo de trasplante, pérdida de control).",
+      actuacion: "Evitar o ajustar dosis con niveles plasmáticos al iniciar y al suspender el inductor.",
+      mecanismo: "Inducción potente de CYP3A4.",
+      fuentes: ["ft_tacrolimus", "ft_ciclosporina", ...CYP]
+    },
+    {
+      id: "G-IND-04",
+      a: "ind3a4P",
+      b: "acod3a4",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Disminución de apixabán/rivaroxabán y riesgo trombótico.",
+      actuacion: "Evitar la asociación; valorar heparina u otra alternativa.",
+      mecanismo: "Inducción potente de CYP3A4 y P-gp.",
+      fuentes: ["ft_apixaban", "ft_rivaroxaban"]
+    },
+    {
+      id: "G-IND-05",
+      a: "ind3a4P",
+      b: "vpgp",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Disminución de concentraciones (dabigatrán, edoxabán, digoxina) y pérdida de eficacia.",
+      actuacion: "Evitar con ACOD; con digoxina, ajustar con niveles.",
+      mecanismo: "Inducción de P-gp.",
+      fuentes: ["ft_dabigatran", "ft_digoxina"]
+    },
+    {
+      id: "G-IND-06",
+      a: "ind3a4P",
+      b: "avk",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Disminución del efecto anticoagulante (INR bajo); al suspender el inductor, subida del INR.",
+      actuacion: "Controles de INR frecuentes al iniciar y al retirar el inductor.",
+      mecanismo: "Inducción enzimática.",
+      fuentes: ["ft_acenocumarol"]
+    },
+    {
+      id: "G-IND-07",
+      a: "ind3a4M",
+      b: "vIndX",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Disminución de concentraciones del antirretroviral o del fármaco afectado.",
+      actuacion: "Comprobar la combinación concreta en Liverpool o en la ficha técnica; puede estar contraindicada o requerir ajuste.",
+      mecanismo: "Inducción moderada de CYP3A4.",
+      fuentes: ["liverpool"]
+    },
+    {
+      id: "G-IND-08",
+      a: "ind3a4M",
+      b: "vIndR",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Posible disminución de concentraciones y eficacia.",
+      actuacion: "Vigilar la respuesta; valorar ajuste de dosis.",
+      mecanismo: "Inducción moderada de CYP3A4.",
+      fuentes: ["liverpool", ...CYP]
+    },
+    {
+      id: "G-IND-09",
+      a: "ind3a4P",
+      b: "v3a4R",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Disminución de concentraciones del segundo fármaco y menor efecto.",
+      actuacion: "Vigilar la respuesta; puede necesitar más dosis (y reducirla al suspender el inductor).",
+      mecanismo: "Inducción potente de CYP3A4.",
+      fuentes: CYP
+    },
+    // ---------- P-gp ----------
+    {
+      id: "G-PGP-01",
+      a: "dabi",
+      b: "=ketoconazol",
+      categoria: "contraindicacion",
+      consecuencia: "Aumento importante de dabigatrán y riesgo hemorrágico.",
+      actuacion: "No asociar.",
+      mecanismo: "Inhibición potente de P-gp.",
+      fuentes: ["ft_dabigatran"]
+    },
+    {
+      id: "G-PGP-02",
+      a: "dabi",
+      b: "=itraconazol",
+      categoria: "contraindicacion",
+      consecuencia: "Aumento importante de dabigatrán y riesgo hemorrágico.",
+      actuacion: "No asociar.",
+      mecanismo: "Inhibición potente de P-gp.",
+      fuentes: ["ft_dabigatran"]
+    },
+    {
+      id: "G-PGP-03",
+      a: "dabi",
+      b: "=ciclosporina",
+      categoria: "contraindicacion",
+      consecuencia: "Aumento importante de dabigatrán y riesgo hemorrágico.",
+      actuacion: "No asociar.",
+      mecanismo: "Inhibición potente de P-gp.",
+      fuentes: ["ft_dabigatran"]
+    },
+    {
+      id: "G-PGP-04",
+      a: "dabi",
+      b: "=dronedarona",
+      categoria: "contraindicacion",
+      consecuencia: "Aumento importante de dabigatrán y riesgo hemorrágico.",
+      actuacion: "No asociar.",
+      mecanismo: "Inhibición potente de P-gp.",
+      fuentes: ["ft_dabigatran"]
+    },
+    {
+      id: "G-PGP-05",
+      a: "vpgp",
+      b: "ipgp",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de concentraciones de un fármaco de margen estrecho (sangrado con ACOD; toxicidad digitálica).",
+      actuacion: "Dabigatrán/edoxabán: reducir dosis según ficha técnica y función renal. Digoxina: reducir dosis (p. ej., a la mitad con amiodarona) y controlar niveles.",
+      mecanismo: "Inhibición de la glicoproteína P.",
+      fuentes: ["ft_dabigatran", "ft_digoxina", "ft_amiodarona"]
+    },
+    // ---------- CYP2C9 / AVK ----------
+    {
+      id: "G-2C9-01",
+      a: "avk",
+      b: "i2c9",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento del INR y riesgo hemorrágico (con amiodarona, durante meses).",
+      actuacion: "Control de INR a los 3-5 días y ajuste de dosis; valorar alternativa al inhibidor (p. ej., otro antibiótico).",
+      mecanismo: "Inhibición de CYP2C9.",
+      fuentes: ["ft_acenocumarol", "ft_amiodarona"]
+    },
+    {
+      id: "G-2C9-02",
+      a: "avk",
+      b: "=miconazol",
+      categoria: "contraindicacion",
+      consecuencia: "Aumento marcado del INR y hemorragias (también con el gel oral).",
+      actuacion: "No asociar.",
+      mecanismo: "Inhibición de CYP2C9.",
+      fuentes: ["ft_acenocumarol"]
+    },
+    {
+      id: "G-2C9-03",
+      a: "su",
+      b: "i2c9",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Hipoglucemia.",
+      actuacion: "Vigilar glucemias o reducir la dosis de la sulfonilurea.",
+      mecanismo: "Inhibición de CYP2C9.",
+      fuentes: CYP
+    },
+    // ---------- CYP2C19 ----------
+    {
+      id: "G-2C19-01",
+      a: "clopi",
+      b: "i2c19",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Menor activación de clopidogrel y menor efecto antiagregante.",
+      actuacion: "Desaconsejado: con IBP, usar pantoprazol o rabeprazol en vez de omeprazol o esomeprazol.",
+      mecanismo: "Inhibición de CYP2C19 (clopidogrel es un profármaco).",
+      fuentes: ["ft_clopidogrel"]
+    },
+    // ---------- CYP2D6 ----------
+    {
+      id: "G-2D6-01",
+      a: "i2d6",
+      b: "v2d6",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Codeína y tramadol: menos analgesia. Tamoxifeno: menos eficacia. Metoprolol, nebivolol, flecainida, propafenona: más concentración (bradicardia, toxicidad).",
+      actuacion: "Con tamoxifeno, evitar fluoxetina, paroxetina y bupropión (alternativa: venlafaxina). En los demás, vigilar efecto y ajustar dosis.",
+      mecanismo: "Inhibición potente de CYP2D6.",
+      fuentes: CYP
+    },
+    // ---------- CYP1A2 ----------
+    {
+      id: "G-1A2-01",
+      a: "i1a2",
+      b: "v1a2X",
+      categoria: "contraindicacion",
+      consecuencia: "Aumento muy marcado de concentraciones (tizanidina: hipotensión y sedación; agomelatina y duloxetina: toxicidad).",
+      actuacion: "Su ficha técnica contraindica la asociación con inhibidores potentes de CYP1A2 (fluvoxamina, ciprofloxacino).",
+      mecanismo: "Inhibición potente de CYP1A2.",
+      fuentes: ["ft_ciprofloxacino", ...CYP]
+    },
+    {
+      id: "G-1A2-02",
+      a: "i1a2",
+      b: "v1a2R",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de concentraciones (teofilina, clozapina, olanzapina, ropinirol) y toxicidad.",
+      actuacion: "Evitar o reducir dosis; niveles de teofilina o clozapina si se asocian.",
+      mecanismo: "Inhibición potente de CYP1A2.",
+      fuentes: ["ft_ciprofloxacino", ...CYP]
+    },
+    // ---------- Absorción (quelación) ----------
+    {
+      id: "G-ABS-01",
+      a: "cation",
+      b: "quel",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Menor absorción (quinolonas, tetraciclinas, levotiroxina, bisfosfonatos, inhibidores de la integrasa).",
+      actuacion: "Separar las tomas: el fármaco afectado 2 h antes o 4-6 h después del calcio, hierro, magnesio o antiácido (levotiroxina, al menos 4 h).",
+      mecanismo: "Formación de complejos no absorbibles en el tubo digestivo.",
+      fuentes: ["ft_ciprofloxacino", "liverpool"]
+    },
+    {
+      id: "G-ABS-02",
+      a: "ibp",
+      b: "ibpV",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Menor absorción de rilpivirina oral o atazanavir y riesgo de fracaso virológico.",
+      actuacion: "Rilpivirina oral: IBP contraindicados (anti-H2 separados según ficha). Atazanavir: no recomendado.",
+      mecanismo: "Necesitan pH gástrico ácido para absorberse.",
+      fuentes: ["ft_odefsey", "liverpool"]
+    },
+    // ---------- Otros ----------
+    {
+      id: "G-OTR-01",
+      a: "pde5",
+      b: "nitrato",
+      categoria: "contraindicacion",
+      consecuencia: "Hipotensión grave.",
+      actuacion: "No asociar; separar según la ficha técnica del inhibidor de la PDE5.",
+      mecanismo: "Potenciación del efecto vasodilatador del óxido nítrico.",
+      fuentes: CYP
+    },
+    {
+      id: "G-OTR-02",
+      a: "corti",
+      b: "quino",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Tendinitis y rotura tendinosa (sobre todo en mayores).",
+      actuacion: "Evitar si hay alternativa; suspender la quinolona ante dolor tendinoso.",
+      mecanismo: "Efecto aditivo sobre el tendón.",
+      fuentes: ["ft_ciprofloxacino"]
+    },
+    {
+      id: "G-OTR-03",
+      a: "mtx",
+      b: "trimet",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Mielotoxicidad grave por metotrexato.",
+      actuacion: "Evitar trimetoprim o cotrimoxazol con metotrexato; si es imprescindible, hemograma estrecho.",
+      mecanismo: "Efecto antifolato aditivo y menor eliminación renal.",
+      fuentes: ["ft_metotrexato"]
+    },
+    {
+      id: "G-OTR-04",
+      a: "mtx",
+      b: "aine",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Menor eliminación de metotrexato y más toxicidad.",
+      actuacion: "Con dosis bajas semanales, vigilar hemograma y función renal.",
+      mecanismo: "Menor excreción renal.",
+      fuentes: ["ft_metotrexato"]
+    },
+    {
+      id: "G-OTR-05",
+      a: "mtx",
+      b: "metamizol",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Mayor riesgo de toxicidad hematológica.",
+      actuacion: "Evitar la asociación, sobre todo en mayores.",
+      mecanismo: "Efecto mielotóxico aditivo.",
+      fuentes: ["ft_metamizol"]
+    },
+    {
+      id: "G-OTR-06",
+      a: "ciclo",
+      b: "metamizol",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Disminución de ciclosporina.",
+      actuacion: "Controlar niveles de ciclosporina.",
+      mecanismo: "Inducción enzimática por metamizol.",
+      fuentes: ["ft_metamizol"]
+    },
+    {
+      id: "G-OTR-07",
+      a: "xo",
+      b: "tiopur",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Mielotoxicidad grave por acumulación de la tiopurina.",
+      actuacion: "Con febuxostat, contraindicado. Con alopurinol, reducir azatioprina o mercaptopurina a la cuarta parte y vigilar hemograma.",
+      mecanismo: "Inhibición de la xantina oxidasa.",
+      fuentes: ["ft_azatioprina"]
+    },
+    {
+      id: "G-OTR-08",
+      a: "valpro",
+      b: "lamo",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de lamotrigina y riesgo de exantema grave (Stevens-Johnson).",
+      actuacion: "Usar la pauta de inicio y mantenimiento de lamotrigina para pacientes con valproato (dosis aproximadamente a la mitad).",
+      mecanismo: "Inhibición de la glucuronidación de lamotrigina.",
+      fuentes: ["ft_lamotrigina", "ft_valproato"]
+    },
+    {
+      id: "G-OTR-09",
+      a: "valpro",
+      b: "carbapenem",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Caída rápida de valproato y riesgo de crisis.",
+      actuacion: "No se recomienda; usar otro antibiótico o cubrir con otro antiepiléptico.",
+      mecanismo: "Inhibición de la hidrólisis del glucurónido de valproato.",
+      fuentes: ["ft_valproato"]
+    },
+    {
+      id: "G-OTR-10",
+      a: "isoniazida",
+      b: "=fenitoina",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de fenitoína y toxicidad (sobre todo en acetiladores lentos).",
+      actuacion: "Niveles de fenitoína al iniciar y suspender.",
+      mecanismo: "Inhibición de CYP2C9/2C19 por isoniazida.",
+      fuentes: CYP
+    },
+    {
+      id: "G-OTR-11",
+      a: "isoniazida",
+      b: "=carbamazepina",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de carbamazepina y toxicidad; posible más hepatotoxicidad de isoniazida.",
+      actuacion: "Niveles de carbamazepina y vigilancia hepática.",
+      mecanismo: "Inhibición de CYP3A4 por isoniazida.",
+      fuentes: CYP
+    },
+    {
+      id: "G-OTR-12",
+      a: "dopa",
+      b: "adop",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Antagonismo: empeoramiento del parkinsonismo o menor efecto del antipsicótico.",
+      actuacion: "En Parkinson, evitar antipsicóticos típicos y metoclopramida (alternativas: quetiapina o clozapina; domperidona como antiemético).",
+      mecanismo: "Efecto opuesto sobre receptores dopaminérgicos D2.",
+      fuentes: CYP
+    },
+    {
+      id: "G-OTR-13",
+      a: "=rifabutina",
+      b: "i3a4P",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de rifabutina (uveítis, neutropenia).",
+      actuacion: "Reducir dosis de rifabutina según ficha o Liverpool.",
+      mecanismo: "Inhibición potente de CYP3A4.",
+      fuentes: ["liverpool", ...CYP]
+    }
+  ];
+
+  // ../src/interacciones/motor_grupos.ts
+  var PRIORIDAD = { contraindicacion: 0, interaccion_clinicamente_relevante: 1, precaucion_monitorizacion: 2 };
+  var props = /* @__PURE__ */ new Map();
+  for (const [id, f] of Object.entries(FARMACOS)) props.set(id, new Set(f.p));
+  function cumple(selector, id) {
+    if (selector.startsWith("=")) return id === selector.slice(1);
+    return !!props.get(id)?.has(selector);
+  }
+  function tema(r) {
+    return r.id.split("-")[1];
+  }
+  var FT_DE = { odefsey: "rilpivirina", biktarvy: "bictegravir", dovato: "dolutegravir", entresto: "sacubitrilo" };
+  function fuentesDe(r, ids) {
+    const propias = r.fuentes.filter((k) => {
+      if (!k.startsWith("ft_")) return true;
+      const f = FT_DE[k.slice(3)] || k.slice(3);
+      return !FARMACOS[f] || ids.includes(f);
+    });
+    return (propias.length ? propias : r.fuentes).map((k) => FUENTES[k]).filter(Boolean);
+  }
+  function registro(r, meds, ids) {
+    return {
+      rule: {
+        id: r.id,
+        principios_activos: ids,
+        categoria: r.categoria,
+        consecuencia: r.consecuencia,
+        actuacion_orientativa: r.actuacion,
+        mecanismo: r.mecanismo,
+        contexto_y_limitaciones: r.contexto || "",
+        fuentes: fuentesDe(r, ids),
+        estado: "documentada_pendiente_validacion_clinica",
+        grupo: true
+      },
+      medications: meds,
+      ingredients: ids,
+      decision: "documented",
+      needs: ""
+    };
+  }
+  function analizar(entries, tienePar = () => false) {
+    const mejores = /* @__PURE__ */ new Map();
+    const pares = REGLAS.filter((r) => !r.c);
+    for (let i = 0; i < entries.length; i++) {
+      for (let j = i + 1; j < entries.length; j++) {
+        for (const x of entries[i].ingredientIds) {
+          for (const y of entries[j].ingredientIds) {
+            if (x === y || tienePar(x, y)) continue;
+            for (const r of pares) {
+              let a = x, b = y;
+              if (cumple(r.a, x) && cumple(r.b, y)) {
+                a = x;
+                b = y;
+              } else if (cumple(r.a, y) && cumple(r.b, x)) {
+                a = y;
+                b = x;
+              } else continue;
+              const clave = i + "|" + j + "|" + tema(r);
+              const previa = mejores.get(clave);
+              if (!previa || PRIORIDAD[r.categoria] < PRIORIDAD[previa.r.categoria]) mejores.set(clave, { r, i, j, x: a, y: b });
+            }
+          }
+        }
+      }
+    }
+    const out = [];
+    const trios = /* @__PURE__ */ new Set();
+    for (const r of REGLAS.filter((q) => q.c)) {
+      const busca = (sel, usados) => {
+        for (let k = 0; k < entries.length; k++) {
+          if (usados.includes(k)) continue;
+          const id = entries[k].ingredientIds.find((z) => cumple(sel, z));
+          if (id) return { k, id };
+        }
+        return null;
+      };
+      const A = busca(r.a, []);
+      const B = A && busca(r.b, [A.k]);
+      const C = B && busca(r.c, [A.k, B.k]);
+      if (A && B && C) {
+        out.push(registro(r, [entries[A.k].item, entries[B.k].item, entries[C.k].item], [A.id, B.id, C.id]));
+        for (const [p, q] of [[A.k, C.k], [B.k, C.k], [A.k, B.k]]) trios.add(Math.min(p, q) + "|" + Math.max(p, q) + "|" + tema(r));
+      }
+    }
+    for (const [clave, m] of mejores) {
+      if (trios.has(clave)) continue;
+      out.push(registro(m.r, [entries[m.i].item, entries[m.j].item], [m.x, m.y]));
+    }
+    return out;
+  }
+  function catalogo() {
+    return Object.entries(FARMACOS).map(([id, f]) => ({ id, nombre: f.nombre || id, alias: f.alias || [], familias: f.familias || [], nuevo: !!f.nombre }));
+  }
+
+  // ../src/interacciones/index.ts
+  globalThis.PCInteractionGroups = { FARMACOS, FUENTES, REGLAS, analizar, catalogo, cumple, version: "1.0.0" };
+})();
