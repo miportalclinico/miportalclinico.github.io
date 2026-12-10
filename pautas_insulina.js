@@ -23,12 +23,6 @@
     return { f: 1, txt: '' };
   }
 
-  /** Sitagliptina ajustada a FG (SEMI 2023). Linagliptina 5 mg no necesita ajuste. */
-  function sitagliptina(fg) {
-    if (!fin(fg) || fg <= 0) return 100;
-    return fg > 45 ? 100 : fg >= 30 ? 50 : 25;
-  }
-
   /* ---------- Corrección y ajuste (SEMI 2023, tablas de la p. 8) ---------- */
 
   const COLUMNAS = ['<40 UI/día', '40–80 UI/día', '>80 UI/día'];
@@ -74,108 +68,69 @@
     return { ui: -6, txt: 'Ayunas o nocturna <80 mg/dl: bajar 6 UI.' };
   }
 
-  /* ---------- Inicio de pauta en planta (SEMI 2023, pp. 6-7) ---------- */
+  /* ---------- Pauta en planta (dosis por kg de la SEMI 2023) ---------- */
 
-  const NOMBRE_ESQUEMA = {
-    dpp4: 'iDPP4 + corrección',
-    dpp4basal: 'iDPP4 + insulina basal + corrección',
-    basal: 'Insulina basal + corrección (sin iDPP4)',
-    basalbolo: 'Basal + prandial (basal-bolo) + corrección',
-  };
+  /** Valores de la regla (UI/kg/día). */
+  const REGLA = { min: 0.1, max: 0.6 };
 
   /**
-   * d: {peso, edad, fg, creat, imc, glucemia, hba1c, previo ('dieta'|'ado1'|'ado2'|'insulina'), dosisPrevia,
-   *     fragil, ingesta ('oral'|'absoluta'), corticoides, dm1, contraDpp4 (texto o true), esquema ('auto'|clave), rango ('bajo'|'alto')}
+   * d: {peso, ingesta ('oral'|'absoluta'), pauta ('basalbolo'|'basal'), glucemia ('baja' <200 | 'alta' >200),
+   *     riesgo (≥70 años o frágil), fg (número: <15, 15–30 o ≥30/undefined), dosisCasa (UI/día, opcional)}
+   * Basal-bolo: 0,4 UI/kg/día (glucemias <200) o 0,5 (>200); −25 % con FG <30 (sin reducción por edad, como la SEMI).
+   * Solo basal: 0,2 UI/kg/día; 0,15 con ≥70 años, fragilidad o FG <30. FG <15: la mitad de la dosis habitual.
+   * Dieta absoluta: solo la mitad basal de la dosis de basal-bolo. Insulina en casa: su dosis total.
    */
-  function inicio(d) {
-    const notas = [];
+  function planta(d) {
     const peso = d.peso;
-    const ukgPrevia = d.previo === 'insulina' && fin(d.dosisPrevia) && peso > 0 ? d.dosisPrevia / peso : 0;
+    if (!(peso > 0)) return null;
+    const ayunas = d.ingesta === 'absoluta';
+    const fg15 = fin(d.fg) && d.fg < 15;
+    const fg30 = fin(d.fg) && d.fg < 30 && !fg15;
+    const riesgo = !!d.riesgo || fg30;
+    const porRiesgo = [d.riesgo ? '≥70 años o frágil' : '', fg30 ? 'FG <30' : ''].filter(Boolean).join(' y ');
+    const motivos = [];
+    let esquema = ayunas || d.pauta === 'basal' ? 'basal' : 'basalbolo';
+    let total, basal, prandial = 0, calculo;
 
-    // Escalón de la pirámide SEMI (1 = menor intensidad, 3 = mayor) para cada variable.
-    const niveles = [];
-    niveles.push(['Tratamiento previo', d.previo === 'insulina' ? (ukgPrevia >= 0.2 ? 3 : 2) : d.previo === 'ado2' ? 2 : 1]);
-    niveles.push(['Fragilidad y edad', d.fragil ? 1 : (fin(d.edad) && d.edad >= 75 ? 2 : 3)]);
-    if (fin(d.hba1c)) niveles.push(['HbA1c', d.hba1c < 7 ? 1 : d.hba1c <= 8.5 ? 2 : 3]);
-    if (fin(d.glucemia)) niveles.push(['Glucemia al ingreso', d.glucemia < 180 ? 1 : d.glucemia <= 250 ? 2 : 3]);
-    const media = niveles.reduce((s, n) => s + n[1], 0) / niveles.length;
-    let nivel = Math.min(3, Math.max(1, Math.round(media)));
-
-    // Criterios de exclusión del iDPP4 (SEMI 2023).
-    const hiper = [];
-    if (fin(d.glucemia) && d.glucemia > 250) hiper.push('glucemia al ingreso >250 mg/dl');
-    if (fin(d.hba1c) && d.hba1c > 8.5) hiper.push('HbA1c >8,5 %');
-    if (ukgPrevia > 0.6) hiper.push('insulina previa >0,6 UI/kg/día');
-    if (d.dm1) hiper.push('diabetes tipo 1');
-    const otras = [];
-    if (d.corticoides) otras.push('tratamiento con glucocorticoides');
-    if (d.contraDpp4) otras.push(d.contraDpp4 === true ? 'inestabilidad clínica, pancreatitis o cólicos biliares, cirrosis o cetoacidosis previa' : d.contraDpp4);
-    if (d.ingesta === 'absoluta') otras.push('dieta absoluta (el iDPP4 es oral)');
-
-    let esquema;
-    if (d.esquema && d.esquema !== 'auto') esquema = d.esquema;
-    else if (hiper.length) { esquema = 'basalbolo'; nivel = 3; }
-    else esquema = nivel === 1 ? 'dpp4' : nivel === 2 ? 'dpp4basal' : 'basalbolo';
-    if (otras.length && (esquema === 'dpp4' || esquema === 'dpp4basal')) {
-      esquema = 'basal';
-      notas.push('iDPP4 no indicado: ' + otras.join('; ') + '.');
+    if (fin(d.dosisCasa) && d.dosisCasa > 0) {
+      total = d.dosisCasa;
+      motivos.push(`Su dosis en casa: ${R(d.dosisCasa)} UI/día`);
+      calculo = `Dosis total en casa: ${R(total)} UI/día.`;
+      if (esquema === 'basal') { basal = total / 2; calculo += ' Solo la mitad basal.'; } else { basal = total / 2; prandial = total / 2 / 3; }
+    } else if (esquema === 'basal' && !ayunas) {
+      const k = fg15 ? 0.1 : riesgo ? 0.15 : 0.2;
+      motivos.push('Solo basal: 0,2 UI/kg/día');
+      if (fg15) motivos.push('Mitad por FG <15 → 0,1');
+      else if (riesgo) motivos.push(`${porRiesgo} → 0,15`);
+      total = k * peso; basal = total;
+      calculo = `${String(k).replace(".", ",")} UI/kg/día × ${fmt(peso, peso % 1 ? 1 : 0)} kg = ${R(total)} UI/día de basal.`;
+    } else {
+      const base = d.glucemia === 'alta' ? 0.5 : 0.4;
+      const k = Math.round(base * (fg15 ? 0.5 : fg30 ? 0.75 : 1) * 100) / 100;
+      motivos.push(`Glucemias ${d.glucemia === 'alta' ? '>200' : '<200'}: ${fmt(base, 1)} UI/kg/día`);
+      if (fg15) motivos.push(`−50 % por FG <15 → ${String(k).replace('.', ',')}`);
+      else if (fg30) motivos.push(`−25 % por FG <30 → ${String(k).replace('.', ',')}`);
+      total = k * peso;
+      calculo = `${String(k).replace(".", ",")} UI/kg/día × ${fmt(peso, peso % 1 ? 1 : 0)} kg = ${R(total)} UI/día`;
+      if (ayunas) {
+        basal = total / 2;
+        motivos.push('Dieta absoluta: solo la mitad basal');
+        calculo += '; en dieta absoluta, solo la mitad basal.';
+      } else { basal = total / 2; prandial = total / 2 / 3; calculo += ', mitad basal y mitad rápida en las tres comidas.'; }
     }
-    if (hiper.length && (!d.esquema || d.esquema === 'auto')) notas.push('Basal-bolo por: ' + hiper.join(', ') + '.');
-    if (d.corticoides) notas.push('Con corticoides, calcular la insulina en el apartado «Corticoides».');
-
-    const renal = factorRenal(d.fg);
-    let dtd = 0, basal = 0, prandial = 0, calculo = '', porPeso = true;
-
-    // Factores de la nota ** de SEMI: 0,15 UI/kg en lugar de 0,20 en la pauta iDPP4 + basal.
-    const bajos = [];
-    if (fin(d.glucemia) && d.glucemia < 150) bajos.push('glucemia <150');
-    if (fin(d.edad) && d.edad > 70) bajos.push('edad >70');
-    if (fin(d.creat) && d.creat > 2) bajos.push('creatinina >2');
-    if (fin(d.imc) && d.imc < 20) bajos.push('IMC <20');
-
-    if (esquema === 'dpp4') {
-      calculo = 'Sin insulina programada: solo corrección con análogo rápido.';
-    } else if (esquema === 'basalbolo') {
-      if (ukgPrevia > 0.6) {
-        dtd = d.dosisPrevia; porPeso = false;
-        calculo = `Insulina previa ${fmt(ukgPrevia, 2)} UI/kg/día (>0,6): se usa su dosis habitual, ${R(dtd)} UI/día.`;
-      } else {
-        const k = d.rango === 'alto' ? 0.5 : 0.4;
-        dtd = k * peso;
-        calculo = `${fmt(k, 1)} UI/kg/día × ${fmt(peso, 1)} kg = ${R(dtd)} UI/día.`;
-      }
-    } else { // basal sola (con o sin iDPP4)
-      const k = bajos.length ? 0.15 : 0.2;
-      dtd = k * peso;
-      calculo = `${fmt(k, 2)} UI/kg/día × ${fmt(peso, 1)} kg = ${R(dtd)} UI/día` + (bajos.length ? ` (0,15 por ${bajos.join(', ')}).` : '.');
-    }
-
-    if (dtd && porPeso && renal.f < 1) { dtd *= renal.f; notas.push(renal.txt); }
-
-    if (esquema === 'basalbolo') {
-      if (d.ingesta === 'absoluta') {
-        basal = dtd * 0.5; prandial = 0;
-        notas.push('Dieta absoluta: solo la basal (50 % de la dosis calculada) y corrección.');
-      } else { basal = dtd * 0.5; prandial = dtd * 0.5 / 3; }
-    } else if (esquema !== 'dpp4') {
-      basal = dtd;
-      if (d.ingesta === 'absoluta') {
-        // SEMI: sin ingesta oral, cálculo de 0,2–0,3 UI/kg/día y basal al 50 %.
-        const k = d.rango === 'alto' ? 0.3 : 0.2;
-        dtd = k * peso * (renal.f < 1 ? renal.f : 1); basal = dtd * 0.5;
-        calculo = `Dieta absoluta: ${fmt(k, 1)} UI/kg/día × ${fmt(peso, 1)} kg = ${R(k * peso)} UI/día; basal al 50 %.`;
-      }
-    }
+    const ukg = Math.round(((basal + prandial * 3) / peso) * 100) / 100;
     basal = R(basal); prandial = R(prandial);
-    const dtdReal = basal + prandial * 3;
-    const dpp4 = (esquema === 'dpp4' || esquema === 'dpp4basal')
-      ? `Linagliptina 5 mg/día o sitagliptina ${sitagliptina(d.fg)} mg/día (con el almuerzo).` : '';
-    if (d.edad >= 75 || d.fragil) notas.push('Paciente mayor o frágil: priorizar evitar hipoglucemias.');
+    if (prandial === 0 && esquema === 'basalbolo') esquema = 'basal';
+    const dtd = basal + prandial * 3;
+    return { esquema, ukg, dtd, basal, prandial, motivos, calculo, columna: columnaCorreccion(dtd) };
+  }
 
-    return {
-      esquema, nombre: NOMBRE_ESQUEMA[esquema], nivel, niveles, calculo, dtd: dtdReal, basal, prandial, dpp4,
-      columna: columnaCorreccion(dtdReal), notas,
-    };
+  /** Insulina por corticoides en rangos: perfil A (prednisona o metilprednisolona en una dosis matutina,
+   *  10/20/30/≥40 mg) o B (dexametasona o varias dosis, 2/4/6/≥8 mg de dexametasona) → 0,1–0,4 UI/kg. */
+  function corticoideRango(d) {
+    if (!(d.peso > 0) || !fin(d.dosis)) return null;
+    const r = corticoides({ peso: d.peso, fg: d.fg, tipo: d.perfil === 'B' ? 'dexametasona' : 'prednisona', dosis: d.dosis, pauta: d.perfil === 'B' ? 'varias' : 'unica' });
+    return r;
   }
 
   /* ---------- Corticoides (SEMI, infografía de diabetes esteroidea) ---------- */
@@ -452,8 +407,8 @@
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   const API = {
-    factorRenal, sitagliptina, ESCALA, COLUMNAS, columnaCorreccion, correccion, ajusteBasal,
-    inicio, NOMBRE_ESQUEMA, CORTICOIDES, ukgCorticoide, corticoides, PERFUSION, DILUCIONES, perfusion, transicion,
+    factorRenal, ESCALA, COLUMNAS, columnaCorreccion, correccion, ajusteBasal,
+    planta, REGLA, corticoideRango, CORTICOIDES, ukgCorticoide, corticoides, PERFUSION, DILUCIONES, perfusion, transicion,
     INSULINAS, convertir, alta, fmt, CONTROLES, ordenCorreccion, ordenPauta, HORAS, factorSensibilidad, instruccionesAlta,
   };
   if (typeof module === 'object' && module.exports) module.exports = API;
