@@ -47,6 +47,10 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 10/12/2026 · ChatGPT · protocolo de descongestión y SSH
+- Vademécum: nuevo acceso `#protocolo-diuresis` desde el catálogo y fichas de furosemida/SSH, con cinco escalones y preparación conjunta seleccionable compartida. Base 100 ml SSF, cuatro tramos SEMI (fracciones 2 y 1/2, 1 y 1/2, 3/4 y 1/4), furosemida 125/250/500 mg; pauta copiable tras elegir ambas opciones. Advertencia explícita sobre velocidad/ototoxicidad. Hiponatremia sintomática fuera de este protocolo.
+- Scripts de vademécum a v86; lista offline actualizada. No se toca la zona de Claude.
+
 ### 10/12/2026 · Claude · valoración geriátrica integral (pedida por Javier)
 - `valoracion_geriatrica.html` + `valoracion_geriatrica.js` (Cronicidad): una página con 4 esferas y resumen único copiable con lista de problemas. Ninguna escala es obligatoria (pedido por Javier): todas se ven plegadas y el resumen recoge solo las completadas. Escalas: síndromes geriátricos, nº de fármacos, MNA-SF, Charlson (rango), Barthel, Lawton-Brody, Clinical Frailty Scale, SPPB, TUG, FRAIL, SARC-F, Pfeiffer, MMSE y MoCA (solo rango; sus ítems tienen derechos de autor), GDS-15, 4AT, Gijón y Zarit (solo rango).
 - Bloque «Riesgos y pronóstico» (pedido por Javier): criterios de paciente pluripatológico y de complejidad (definición andaluza de 2018), PROFUND, Downton (caídas) y Norton (UPP, opcional).

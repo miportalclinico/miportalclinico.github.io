@@ -1,0 +1,43 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+
+// Aísla el selector del resto del vademécum para comprobar las pautas sin navegador.
+function selector(){
+  class El{
+    constructor(tag,cls='',text=''){this.tag=tag;this.cls=cls;this.textContent=text;this.children=[];this.dataset={};this.attrs={};this.classList={toggle(){}}}
+    append(...items){this.children.push(...items)}
+    insertCell(){const cell=new El('td');this.append(cell);return cell}
+    setAttribute(k,v){this.attrs[k]=v}
+  }
+  const element=(...args)=>new El(...args);
+  const helpers={element,document:{createElement:tag=>element(tag)},es:n=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:2}),
+    makeTable:()=>{const wrap=element('table'),body=element('tbody');wrap.append(body);return {wrap,body}},
+    addTableChoice:(td,label,fn,aria)=>{const b=element('button','cellChoice',label);b.onclick=fn;b.setAttribute('aria-label',aria);td.append(b);return b},
+    copyButton:(label,getText)=>{const b=element('button','copy',label);b.getText=getText;return b}};
+  const src=fs.readFileSync(path.join(__dirname,'..','vademecum_app.js'),'utf8');
+  const begin=src.indexOf('function createSSHProgram(){'),end=src.indexOf('// v51:',begin);
+  assert.ok(begin>=0&&end>begin);
+  const host=vm.runInNewContext(src.slice(begin,end)+'\ncreateSSHProgram()',helpers);
+  function all(node){return [node,...node.children.flatMap(all)]}
+  return all(host);
+}
+test('SSH: 4 tramos × 3 dosis, tiempos, texto copiable y concentración final',()=>{
+  const els=selector(),rows=els.filter(x=>x.cls==='cellChoice'),doses=els.filter(x=>x.cls==='preparationButton'),order=els.find(x=>x.cls==='v51Order'),copy=els.find(x=>x.cls==='copy');
+  const amps=['2 y 1/2','1 y 1/2','3/4','1/4'],meq=[86,51,26,9],vol=[25,15,7.5,2.5];
+  assert.equal(rows.length,4);assert.equal(doses.length,3);assert.equal(copy.disabled,true);
+  rows.forEach((row,i)=>{
+    row.onclick();if(i===0)assert.equal(copy.disabled,true);
+    doses.forEach((dose,j)=>{
+      dose.onclick();const mg=[125,250,500][j],min=mg===500?60:30;
+      const expected='100 ml de SSF + '+amps[i]+' ampollas de NaCl 20 % ('+meq[i]+' mEq) junto con '+mg+' mg de furosemida, a pasar en '+min+' minutos cada 12 horas.';
+      assert.equal(order.textContent,expected);assert.equal(copy.disabled,false);assert.equal(copy.getText(),expected);
+      const c=((.9+vol[i]*.2)*100/(100+vol[i]+mg/10)).toLocaleString('es-ES',{maximumFractionDigits:2});
+      assert.ok(els.some(x=>x.textContent.startsWith('NaCl final aproximado: '+c+' %')));
+      assert.equal(row.attrs['aria-pressed'],'true');assert.equal(dose.attrs['aria-pressed'],'true');
+    });
+  });
+});
