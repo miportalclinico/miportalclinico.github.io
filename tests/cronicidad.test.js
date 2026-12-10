@@ -125,3 +125,114 @@ test('Sarcopenia y fragilidad: EWGSOP2 y escala FRAIL', () => con('sarcopenia_fr
   assert.equal(await c.texto('frailScore'), '1');
 }));
 
+
+test('Valoración geriátrica integral: escalas por esfera y resumen único', () => con('valoracion_geriatrica.html', async (c) => {
+  // Barthel: todo independiente salvo deambulación «camina con ayuda» (10) → 95, dependencia leve.
+  for (let i = 0; i < 10; i++) {
+    const n = await c.page.locator(`input[name="barthel_${i}"]`).count();
+    await c.opcion(`barthel_${i}`, n - 1);
+  }
+  await c.opcion('barthel_8', 2);
+  assert.equal(await c.texto('pill-barthel'), '95 · dependencia leve');
+  assert.match(await c.texto('report'), /Funcional: Barthel 95\/100 \(dependencia leve\)/);
+  assert.match(await c.texto('problemas'), /Dependencia leve para ABVD/);
+
+  // Lawton-Brody: 8 ítems con 5 puntos → dependencia moderada (4–5).
+  // Índices: teléfono 0 (1), compras 1 (0), comida 3 (0), casa 1 (1), ropa 2 (0), transporte 0 (1), medicación 0 (1), dinero 0 (1).
+  for (const [i, v] of [[0, 0], [1, 1], [2, 3], [3, 1], [4, 2], [5, 0], [6, 0], [7, 0]]) await c.opcion(`lawton_${i}`, v);
+  assert.equal(await c.texto('pill-lawton'), '5/8 · dependencia moderada');
+  // Con «No aplica» en comida y ropa se puntúa sobre 6, sin grado.
+  await c.opcion('lawton_2', 4); await c.opcion('lawton_4', 3);
+  assert.equal(await c.texto('pill-lawton'), '5/6');
+
+  // SPPB (Guralnik 1994): equilibrio 3 + marcha 2 + silla 2 = 7 → limitación leve (<10).
+  await c.opcion('sppb_0', 3); await c.opcion('sppb_1', 2); await c.opcion('sppb_2', 2);
+  assert.equal(await c.texto('pill-sppb'), '7/12 · limitación leve');
+  assert.match(await c.texto('report'), /SPPB 7\/12, limitación leve \(equilibrio 3, marcha 2, silla 2\)/);
+
+  // CFS 6 = fragilidad moderada.
+  await c.opcion('cfs', 5);
+  assert.equal(await c.texto('pill-cfs'), '6 · fragilidad moderada');
+
+  // GDS-15 (Martínez de la Iglesia 2002): ≥5 probable depresión. Respuestas no depresivas a todo y 5 depresivas.
+  const depresivaSi = [false, true, true, true, false, true, false, true, true, true, false, true, false, true, true];
+  for (let i = 0; i < 15; i++) await c.opcion(`gds_${i}`, depresivaSi[i] ? 1 : 0); // 0 = Sí, 1 = No
+  assert.equal(await c.texto('pill-gds'), '0/15 · normal');
+  for (const i of [0, 1, 2, 4, 6]) await c.opcion(`gds_${i}`, depresivaSi[i] ? 0 : 1);
+  assert.equal(await c.texto('pill-gds'), '5/15 · probable depresión');
+
+  // Pfeiffer: 3 errores con nivel educativo bajo → 2 errores, normal.
+  for (let i = 0; i < 10; i++) await c.opcion(`pfeiffer_${i}`, i < 3 ? 1 : 0);
+  await c.opcion('pfeiffer_10', 1);
+  assert.equal(await c.texto('pill-pfeiffer'), '3 errores · deterioro leve');
+  await c.opcion('pfeiffer_10', 0);
+  assert.equal(await c.texto('pill-pfeiffer'), '2 errores · normal');
+
+  // Gijón (5–25): 2+3+2+3+2 = 12 → riesgo social (10–14).
+  for (const [i, v] of [[0, 1], [1, 2], [2, 1], [3, 2], [4, 1]]) await c.opcion(`gijon_${i}`, v);
+  assert.equal(await c.texto('pill-gijon'), '12 · riesgo social');
+  assert.match(await c.texto('report'), /Social: Gijón 12 \(riesgo social\)/);
+
+  // Síndromes: «Ninguno» desmarca el resto.
+  await c.casilla('sind_0'); await c.casilla('sind_2');
+  assert.equal(await c.texto('pill-sind'), '2 síndromes');
+  await c.casilla('sind_13');
+  assert.equal(await c.texto('pill-sind'), 'Ninguno');
+  assert.equal(await c.page.locator('#sind_0').isChecked(), false);
+}));
+
+test('Valoración geriátrica integral: ninguna escala es obligatoria', () => con('valoracion_geriatrica.html', async (c) => {
+  // Todas las escalas están a la vista y el resumen sale con una sola escala hecha.
+  assert.equal(await c.page.locator('[data-escala="tug"]').isVisible(), true);
+  assert.equal(await c.page.locator('[data-escala="zarit"]').isVisible(), true);
+  assert.equal(await c.page.locator('#copy').isDisabled(), true);
+  await c.pulsar('#fila-tug');
+  await c.opcion('tug', 2); // 12–19,9 s
+  assert.match(await c.texto('pill-tug'), /riesgo de caídas/);
+  assert.match(await c.texto('report'), /Funcional: TUG 12–19,9 s \(riesgo de caídas aumentado\)\./);
+  assert.doesNotMatch(await c.texto('report'), /Clínica|Mental|Social/);
+  assert.equal(await c.page.locator('#copy').isDisabled(), false);
+  // FRAIL (Morley 2012): 3 respuestas afirmativas = frágil.
+  for (let i = 0; i < 5; i++) await c.opcion(`frail_${i}`, i < 3 ? 0 : 1);
+  assert.equal(await c.texto('pill-frail'), '3/5 · frágil');
+  // 4AT: alerta normal, 1 error AMT4, atención normal, cambio agudo sí → 5, posible delirium.
+  for (const [i, v] of [[0, 0], [1, 1], [2, 0], [3, 0]]) await c.opcion(`cuatroat_${i}`, v);
+  assert.equal(await c.texto('pill-cuatroat'), '5 · posible delirium');
+  // Una escala a medias no entra en el resumen.
+  await c.opcion('gds_0', 0);
+  assert.equal(await c.texto('pill-gds'), '1 de 15');
+  assert.equal(await c.texto('res-social'), 'No valorada');
+}));
+
+test('Valoración geriátrica integral: pluripatológico, PROFUND, Downton y Norton', () => con('valoracion_geriatrica.html', async (c) => {
+  // Definición 2018: 2 o más categorías, o 1 categoría + 1 criterio de complejidad.
+  await c.casilla('pp_0_1'); // A2 cardiopatía isquémica
+  await c.casilla('pp_1_9'); // complejidad: ninguno
+  assert.equal(await c.texto('pill-pp'), 'No pluripatológico');
+  await c.casilla('pp_0_0'); // A1: misma categoría, sigue siendo 1 categoría
+  assert.equal(await c.texto('pill-pp'), 'No pluripatológico');
+  await c.casilla('pp_1_3'); // UPP grado ≥ II → 1 categoría + complejidad
+  assert.equal(await c.texto('pill-pp'), 'Pluripatológico · A · complejo');
+  assert.equal(await c.page.locator('#pp_1_9').isChecked(), false);
+  await c.casilla('pp_1_9'); await c.casilla('pp_0_3'); // complejidad «Ninguno» + B2 → categorías A y B
+  assert.equal(await c.texto('pill-pp'), 'Pluripatológico · A, B');
+
+  // PROFUND (Bernabeu-Wittel 2011): edad ≥85 (3) + Barthel <60 (4) = 7 → intermedio-alto.
+  await c.casilla('profund_0_0'); await c.casilla('profund_0_6');
+  assert.equal(await c.texto('pill-profund'), '7 · riesgo intermedio-alto');
+  await c.casilla('profund_0_1'); // + neoplasia activa (6) = 13 → alto
+  assert.equal(await c.texto('pill-profund'), '13 · riesgo alto');
+
+  // Downton: caídas previas 1 + diuréticos y antidepresivos 2 + ninguno sensorial + orientado + normal = 3 → alto (>2).
+  await c.opcion('downton_0', 0);
+  await c.casilla('downton_1_1'); await c.casilla('downton_1_4');
+  await c.casilla('downton_2_3'); await c.opcion('downton_3', 0); await c.opcion('downton_4', 0);
+  assert.equal(await c.texto('pill-downton'), '3 · riesgo alto');
+  await c.casilla('downton_1_5'); // «Ninguno de estos» desmarca los fármacos → 1
+  assert.equal(await c.texto('pill-downton'), '1 · riesgo bajo');
+
+  // Norton (opcional): 3+3+2+2+2 = 12 → riesgo alto (10–12).
+  for (const [i, v] of [[0, 1], [1, 1], [2, 2], [3, 2], [4, 2]]) await c.opcion(`norton_${i}`, v);
+  assert.equal(await c.texto('pill-norton'), '12 · riesgo alto');
+  assert.match(await c.texto('report'), /Riesgos y pronóstico: paciente pluripatológico \(categorías A, B; sin criterios de complejidad\); PROFUND 13\/30/);
+}));
