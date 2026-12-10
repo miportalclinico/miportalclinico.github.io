@@ -67,3 +67,18 @@ test('Somatostatina: 3 mg por vial, única perfusión 6 mg/100 ml, carga y ritmo
   }
   assert.match(d.referenceShort,/ClCr ≤30 ml\/min/);assert.match(d.referenceShort,/1,75 µg\/kg\/h/);
 });
+
+test('Fotoprotección: distintivo en administración solo según preparación; conservación permanece',()=>{
+  const ctx={window:{}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','vademecum_datos.js'),'utf8'),ctx);
+  const byId=id=>ctx.window.VADE_DRUGS.find(d=>d.id===id);
+  for(const id of ['nitroprusiato','somatostatina','furosemida']){
+    assert.ok(byId(id).lightProtection);assert.match(byId(id).stability,/luz/);
+  }
+  assert.match(byId('furosemida').lightProtection,/sin diluir/);
+  for(const id of ['amiodarona','labetalol','nicardipino','clevidipino','alteplasa']){
+    assert.equal(byId(id).lightProtection,undefined);assert.match(byId(id).stability,/luz|fotoprotec/i);
+  }
+  const app=fs.readFileSync(path.join(__dirname,'..','vademecum_app.js'),'utf8');
+  assert.match(app,/title==='Administración'&&d.lightProtection/);
+});

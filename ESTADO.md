@@ -11,6 +11,10 @@
 - Rama `main` = web publicada en GitHub Pages (miportalclinico.github.io). No se trabaja directamente en `main`.
 - Última versión fusionada en `main`: **v84 Vademécum** (ChatGPT), 05/12/2026. Sobre v1.0 (v80) cambia solo `vademecum_app.js`, `vademecum_clinico.html` y `vademecum_datos.js`.
 
+## Criterio común del vademécum IV
+
+- Revisar fotoprotección de cada presentación en AEMPS y guías de administración. Si corresponde durante administración, mostrar distintivo en «Administración» (campo `lightProtection`, con condiciones específicas). Si solo se exige almacenamiento, describirlo en «Conservación y estabilidad» y no mostrar distintivo. Mantener también las notas detalladas previas. No extrapolar a otras formulaciones.
+
 ## Reparto de zonas
 
 Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisados aquí.
