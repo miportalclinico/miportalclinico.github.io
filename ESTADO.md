@@ -46,6 +46,17 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 10/12/2026 · Claude · vademécum de nutrición enteral (pedido por Javier)
+- `productos_nutricion.html` (Calculadoras y escalas › Diabetes, obesidad y nutrición; nombre distinto de `vademecum*` para no pisar la zona de ChatGPT). Navegación en dos niveles con botones grandes (Dieta / Patología / Vía de administración / Producto → opciones), después fibra y vía; «Producto» busca por nombre, laboratorio o código nacional. Cada producto: «Financiado SNS», composición por 100 ml, aporte de un envase, todos sus códigos nacionales a la vista, enlace a la ficha y botón «Copiar».
+- Datos en `productos_nutricion_datos.js` (generado, no editar a mano): 291 productos de adultos de la lista pública de dietéticos financiados del Gobierno Vasco (01/10/2026; el nomenclátor estatal de dietéticos no es público), sin fórmulas infantiles ni de metabolopatías. Composición de 181 productos: fichas/webs de Fresenius, Nutricia, Abbott, Nestlé (wearenutrition.es, emparejado por código nacional), Adventia y Adubén; Vegenat y otros laboratorios sin fichas públicas, desde las tablas SENDIMAD 2025. El resto, «consultar ficha». Scripts de generación en la carpeta del proyecto (nutricion/generador_vademecum). Lógica sin DOM en `productos_nutricion.js`.
+- Enlaces: `suplementos_nutricionales.html` (vía oral) y `nutricion_sonda.html` (según el tipo elegido, por `#modo=…&op=…&via=…`). Pruebas en `tests/productos_nutricion.test.js`.
+
+### 09/12/2026 · Claude · nutrición clínica: cribado, suplementos y sonda (pedido por Javier)
+- Tres herramientas nuevas en Diabetes, obesidad y nutrición, a partir de los documentos de nutrición que aportó Javier (guía SEXMI y guías extremeñas de uso racional, hospitalaria y ambulatoria). Cada una tiene su archivo de cálculos sin DOM (lo usan la página y `tests/desnutricion.test.js`).
+- `cribado_desnutricion.html` + `desnutricion.js`: MUST (por defecto), NRS-2002 y MNA-SF; criterios GLIM con gravedad y tipo; CONUT opcional. Con peso, talla y peso previo se marcan solos los botones de IMC y pérdida de peso (se pueden corregir).
+- `suplementos_nutricionales.html` + `suplementos.js`: indicación (dieta primero, suplemento, nutrición enteral oral, sonda o parenteral), tipo genérico de fórmula según enfermedades (sin marcas), envases (máximo 2, entre comidas) y déficit estimado.
+- `nutricion_sonda.html` + `sonda.js`: vía de acceso, fórmula, ml/día y ritmo, inicio y progresión (50-75-100 % o 25 ml/h +10 cada 6–8 h, o bolos), agua libre, riesgo de realimentación (criterios NICE, 10/5 kcal/kg, tiamina), complicaciones y medicación por sonda.
+- Los PDF tenían erratas (Harris-Benedict con sexos intercambiados, signos de puntos de corte invertidos): se usaron los valores de las publicaciones originales.
 ### 09/12/2026 · Claude · Formación: chuleta de ECG para imprimir (pedido por Javier)
 - `formacion_ecg_chuleta.html` + `formacion_ecg_chuleta.js`: tarjeta de bolsillo de doble cara (9,5 × 13,5 cm) con la lectura del ECG en dos pasos y seis parámetros. Dos copias en un A4 vertical para recortar y doblar. Los esquemas (regla de la frecuencia y latido con PR, QRS y QT) los dibuja `formacion_ecg_motor.js`; el del eje es un SVG fijo. Enlace desde `formacion_ecg.html`.
 - Compartidos: altas en `portal_index_v70.js` y `portal_registry_v70.js`, `sw.js` regenerado. Prueba en `tests/formacion.test.js`.
