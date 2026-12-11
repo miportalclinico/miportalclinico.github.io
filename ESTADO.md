@@ -2,6 +2,7 @@
 
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
+> Última actualización: 11/12/2026 (ChatGPT, midazolam).
 > Última actualización: 10/12/2026 (Claude).
 > Última actualización: 09/12/2026 (Claude, revisión de tratamientos).
 > Última actualización: 08/12/2026 (Claude).
@@ -50,6 +51,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 4. TypeScript: los `.ts` van en `src/` (primera: `src/analiticas/`); los `.js` se generan con `node tests/construir.js` y no se editan a mano.
 
 ## Últimos cambios
+
+### 11/12/2026 · ChatGPT · midazolam (en revisión, sin implementar)
+- Acuerdo confirmado por Javier: en el hospital se dispone de las ampollas de 5 mg/5 ml (1 mg/ml) y 15 mg/3 ml (5 mg/ml). No dar por disponible 50 mg/10 ml.
+- Próxima ficha: estatus (distinguir rescate inicial de refractario/UCI), sedación procedimental, sedación en UCI mediante perfusión y sedación paliativa IV/SC. Mantener equivalencias VO independientes.
+- Revisión preliminar: FT AEMPS Midazolam Accord 72015/72016, NCS ENLS Status Epilepticus v6 y GPC GuíaSalud de atención paliativa. Accord documenta 0,015–0,15 mg/ml en perfusión; la preparación actual de 150 mg/500 ml (0,3 mg/ml) excede ese intervalo. Pendiente acordar concentración y preparación local validada antes de modificar la ficha o calculadora. Conservación de ampollas protegidas de luz; no se presupone fotoprotección durante infusión.
+- Estado: presentaciones confirmadas; resto de ficha pendiente de revisión/confirmación. Registrar acuerdos conforme se tomen, incluso antes de implementar. Leer ESTADO.md al retomar cada conversación.
 
 ### 11/12/2026 · ChatGPT · recuperación de acuerdos de diluciones IV
 - Rama consolidada desde PR #46, no fusionar sin indicación de Javier. Conserva los cambios de Claude ya presentes en la base.
