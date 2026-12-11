@@ -557,16 +557,16 @@ if(d.id.startsWith('bicarbonato_'))toolsPanel.append(VadeCalc75.bicarbonate(d));
 if(id==='albumina')toolsPanel.append(VadeCalc75.albumin());
 if(id==='valproato')toolsPanel.append(VadeCalc75.valproate());
 if(d.infusionReference){
- const ref=d.infusionReference;
+ const ref=d.infusionReference, amountUnit=ref.amountUnit||'mg';
  for(const indication of ref.indications){
   const host=element('section','specialInfusion');
   host.append(element('h3','specialTitle',indication.title),posologyText(indication.text,d.id));
-  const table=makeTable(['Preparación (volumen final)','Concentración','Preparación con SF 0,9 %']);
-  for(const p of ref.preparations){const tr=document.createElement('tr');tr.append(element('td','',p.label),element('td','',fmt(p.amountMg/p.volumeMl)+' mg/ml'),element('td','',p.detail));table.body.append(tr)}
+  const table=makeTable(['Preparación (volumen final)','Concentración',ref.preparationHeading||'Preparación con SF 0,9 %']);
+  for(const p of ref.preparations){const tr=document.createElement('tr');tr.append(element('td','',p.label),element('td','',fmt((p.amount??p.amountMg)/p.volumeMl)+' '+amountUnit+'/ml'),element('td','',p.detail));table.body.append(tr)}
   host.append(table.wrap,element('p','warn','Referencia hospitalaria: preparación pendiente de validación local. No usar como orden de administración.'));
   toolsPanel.append(host);
  }
- const a=element('a','v83CompareLink','Consultar flumazenilo (reversión; valorar contraindicaciones)');a.href='#flumazenilo';toolsPanel.append(a);
+ const antidote=ref.antidote||'flumazenilo';const a=element('a','v83CompareLink','Consultar '+antidote+' (reversión; valorar contraindicaciones)');a.href='#'+antidote;toolsPanel.append(a);
 }
 if(d.mathInfusion)toolsPanel.append(VadeCalc75.manualInfusion(d));
 // Calculadora de trombólisis, como preparación, antes de los apartados clínicos complementarios.
