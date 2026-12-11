@@ -1,0 +1,49 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+const ctx={window:{}};vm.runInNewContext(read('vademecum_datos.js'),ctx);
+const ds=ctx.window.VADE_DRUGS,drug=id=>ds.find(x=>x.id===id);
+test('catálogo: IDs únicos y presentaciones locales',()=>{
+ assert.equal(new Set(ds.map(d=>d.id)).size,ds.length);
+ for(const [id,p] of [['levetiracetam',/500 mg/],['lacosamida',/200 mg\/20 mL/],['fenitoina',/250 mg\/5 ml/],['fenobarbital',/200 mg\/1 ml/],['diazepam',/10 mg\/2 mL/]]){
+  assert.match(drug(id).presentation,p);assert.equal(drug(id).reviewed,true);assert.ok(drug(id).preparationDetail);
+ }
+});
+test('estatus: cargas y mantenimiento separados, fuentes ESETT',()=>{
+ for(const [id,dose,max] of [['valproato',40,'3.000'],['levetiracetam',60,'4.500']]){
+ const d=drug(id);assert.ok(d.referenceShort.includes(dose+' mg/kg'));assert.ok(d.referenceShort.includes(max+' mg'));assert.match(d.referenceShort,/10 min/);assert.match(d.referenceShort,/Mantenimiento/);assert.ok(d.sources.some(s=>s[1].includes('PMC7241415')));
+ }
+});
+test('diluyentes y velocidades de seguridad',()=>{
+ assert.match(drug('fenitoina').diluent,/Exclusivamente SF/);
+ assert.match(drug('fenitoina').administration,/50 mg\/min/);
+ assert.match(drug('fenobarbital').diluent,/Exclusivamente agua/);
+ assert.match(drug('fenobarbital').administration,/60 mg\/min/);
+ assert.match(drug('diazepam').diluent,/Sin diluir/);
+ assert.match(drug('diazepam').administration,/2–4 min/);
+ assert.match(drug('lacosamida').referenceShort,/30–60 min/);
+});
+test('octreotida pendiente, sin pautas copiables; midazolam IV todavía pendiente',()=>{
+ const d=drug('octreotida');assert.equal(d.reviewed,false);assert.equal(d.doseRows,undefined);assert.equal(d.copyPautas,undefined);
+ assert.equal(drug('midazolam').reviewed,false);
+});
+test('algoritmo accesible desde catálogo, carga inicial y hash, y enlaces a fichas',()=>{
+ const app=read('vademecum_app.js'),html=read('vademecum_clinico.html');
+ assert.match(html,/href="#estatus-epileptico"/);assert.match(app,/firstId==='estatus-epileptico'\)showStatusProtocol/);
+ assert.match(app,/id==='estatus-epileptico'\)showStatusProtocol/);assert.match(app,/STATUS_IDS.has\(id\)/);
+ const code=app.slice(app.indexOf('function showStatusProtocol(){'),app.indexOf('function showDiuresisProtocol(){'));
+ for(const id of ['valproato','levetiracetam','fenitoina','lacosamida','fenobarbital','diazepam','midazolam'])assert.ok(code.includes("'"+id+"'")&&drug(id));
+ assert.match(code,/Refractario · UCI/);assert.match(code,/No automatizar perfusiones anestésicas/);
+});
+test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin duplicado',()=>{
+ const s=read('equivalencias_v49.js'),c={};vm.runInNewContext(s.slice(s.indexOf('const BENZOS='),s.indexOf('const BENZO_CHARACTERISTICS='))+'\n'+s.slice(s.indexOf('function calcBenzo('),s.indexOf('function renderBz('))+'\nthis.data=BENZOS;this.convert=calcBenzo;',c);
+ const m=c.data.find(x=>x.id==='midazolam'),d=c.data.find(x=>x.id==='diazepam');
+ assert.equal(c.data.filter(x=>x.id==='midazolam').length,1);assert.deepEqual(Array.from(c.convert(m,d,7.5)),[5,5]);assert.deepEqual(Array.from(c.convert(d,m,5)),[7.5,7.5]);assert.equal(15*5/m.d[0],10);
+ assert.doesNotMatch(s,/No incluida en conversión oral/);assert.match(s,/BENZOS.forEach/);assert.match(s,/arr=isOp\?OPIOIDS:BENZOS/);
+ assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
+});
+test('versionado offline coherente con HTML',()=>{
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=92'],['vademecum_clinico.html','vademecum_app.js?v=92'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+});
