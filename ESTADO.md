@@ -14,7 +14,7 @@
 
 ## Criterio común del vademécum IV
 
-- Revisar fotoprotección de cada presentación en AEMPS y guías de administración. Si corresponde durante administración, mostrar distintivo en «Administración» (campo `lightProtection`, con condiciones específicas). Si solo se exige almacenamiento, describirlo en «Conservación y estabilidad» y no mostrar distintivo. Mantener también las notas detalladas previas. No extrapolar a otras formulaciones.
+- **Fotoprotección durante la administración (Javier, 11/12/2026):** el distintivo `lightProtection` en «Administración» debe aparecer únicamente cuando haya que proteger el medicamento de la luz mientras se administra al paciente (inyección, perfusión, bolsa/jeringa o sistema si corresponde). No activarlo por conservación de ampollas/viales ni por estabilidad o almacenamiento de preparaciones ya diluidas antes de usarlas. Esas condiciones, si relevantes, se describen exclusivamente en «Conservación y estabilidad», sin distintivo. Revisar la presentación y la concentración concreta en AEMPS y guías de administración; no extrapolar. Aplicar este criterio a todas las fichas, incluida la próxima de midazolam.
 
 ## Reparto de zonas
 
