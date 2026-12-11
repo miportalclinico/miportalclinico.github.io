@@ -51,6 +51,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 11/12/2026 · ChatGPT · recuperación de acuerdos de diluciones IV
+- Rama consolidada desde PR #46, no fusionar sin indicación de Javier. Conserva los cambios de Claude ya presentes en la base.
+- Anticomiciales: actualización de valproato, levetiracetam 500 mg/5 ml, lacosamida 200 mg/20 ml, fenitoína 250 mg/5 ml, fenobarbital 200 mg/ml y diazepam 10 mg/2 ml. Distinguir carga de estatus y mantenimiento, reconstitución fuera de pautas, fuentes SEN/ESETT/AEMPS. Algoritmo compacto de estatus convulsivo adulto con enlaces bidireccionales; refractario reservado a UCI.
+- Octreotida: borrador sin preparación ni orden copiable, confirmar presentación hospitalaria. Terlipresina sigue pendiente de identificación del preparado local.
+- Equivalencias: midazolam VO 7,5 mg ≈ diazepam VO 5 mg (SEFH); compartido en conversión, suma y tabla; no extrapolar a vías parenterales. La ficha IV de midazolam y brivaracetam quedan para revisión posterior; no se modifican aquí.
+- Recuperación a partir de acuerdos del chat anterior, no de su código local original. Pendientes: verificación clínica local de preparaciones y comprobación visual en equipos reales.
+
 ### 10/12/2026 · ChatGPT · albúmina humana
 - Presentación local de 10 g/50 ml; calculadora y texto copiable en frascos, sin velocidad automática. En SHR-AKI, dosis de 2–4 frascos a lo largo de 24 h, reevaluación diaria. Sin redondear automáticamente. Fotoprotección de almacenamiento y notas de administración según FT.
 
