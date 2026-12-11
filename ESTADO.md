@@ -66,6 +66,9 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - Javier precisa que la futura guía de sedoanalgesia procedimental debe ser sencilla: chuleta de consulta de una pantalla, no calculadora ni algoritmo exhaustivo. Priorizar pautas habituales por procedimiento (inducción, incrementos, límites orientativos, analgesia si procede), breve recordatorio de seguridad/monitorización y recuperación, y enlaces al vademécum. Distinguir sedación moderada de cardioversión/hipnosis profunda y no incluir UCI ni paliativos. Desarrollar después de validar pautas; sin herramienta nueva todavía.
 - Estado: contenido acordado implementado en la rama; pendiente validación de Farmacia y comprobación visual antes de publicación. Registrar acuerdos conforme se tomen, incluso antes de implementar. Leer ESTADO.md al retomar cada conversación.
 
+### 11/12/2026 · ChatGPT · siguiente fármaco
+- Javier confirma que no disponen de brivaracetam IV 50 mg/5 ml en su hospital. Se aplaza su revisión IV; no asumir disponibilidad ni activar preparación. Siguiente propuesta: fentanilo, para continuar con sedoanalgesia procedimental; confirmar presentación local. No se modifica la ficha de brivaracetam.
+
 ### 11/12/2026 · ChatGPT · recuperación de acuerdos de diluciones IV
 - Rama consolidada desde PR #46, no fusionar sin indicación de Javier. Conserva los cambios de Claude ya presentes en la base.
 - Anticomiciales: actualización de valproato, levetiracetam 500 mg/5 ml, lacosamida 200 mg/20 ml, fenitoína 250 mg/5 ml, fenobarbital 200 mg/ml y diazepam 10 mg/2 ml. Distinguir carga de estatus y mantenimiento, reconstitución fuera de pautas, fuentes SEN/ESETT/AEMPS. Algoritmo compacto de estatus convulsivo adulto con enlaces bidireccionales; refractario reservado a UCI.
