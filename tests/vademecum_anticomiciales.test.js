@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=94'],['vademecum_clinico.html','vademecum_app.js?v=93'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=95'],['vademecum_clinico.html','vademecum_app.js?v=94'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
@@ -55,4 +55,15 @@ test('midazolam: dos indicaciones de perfusión separadas, preparaciones coheren
  assert.deepEqual(Array.from(d.infusionReference.preparations,p=>[p.amountMg,p.volumeMl]),[[50,50],[60,50],[75,115]]);
  assert.match(d.referenceShort,/endoscopia/);assert.match(d.dosing,/sedación moderada/);assert.doesNotMatch(JSON.stringify(d),/paliativ/i);assert.match(d.administration,/No usar las perfusiones de UCI como pauta para procedimientos breves/);
  assert.match(read('vademecum_app.js'),/No usar como orden de administración/);
+});
+
+test('fentanilo: analgesia procedimental y UCI separadas, preparaciones en microgramos y sin orden automática',()=>{
+ const d=drug('fentanilo'),r=d.infusionReference;
+ assert.match(d.presentation,/150 µg\/3 ml/);assert.match(d.referenceShort,/0,5–1 µg\/kg/);assert.match(d.referenceShort,/Analgesia para procedimientos/);
+ assert.equal(d.reviewed,false);assert.equal(d.mathInfusion,undefined);assert.equal(d.copyPautas,undefined);assert.equal(d.lightProtection,undefined);
+ assert.equal(r.amountUnit,'µg');assert.equal(r.antidote,'naloxona');assert.ok(drug(r.antidote));assert.equal(r.indications.length,1);assert.match(r.indications[0].title,/UCI/);
+ assert.deepEqual(Array.from(r.preparations,p=>[p.amount,p.volumeMl,p.amount/p.volumeMl]),[[600,100,6],[900,50,18]]);
+ assert.match(r.preparations[0].detail,/88 ml/);assert.match(r.preparations[1].detail,/32 ml/);
+ assert.match(d.preparationDetail,/5 µg\/ml/);assert.doesNotMatch(JSON.stringify(d),/750 µg/);
+ assert.match(read('vademecum_app.js'),/ref.amountUnit\|\|'mg'/);
 });
