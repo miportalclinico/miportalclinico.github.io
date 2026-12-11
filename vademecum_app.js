@@ -381,7 +381,7 @@ function showStatusProtocol(){
  const link=(id,label)=>{const a=element('a','v83CompareLink',label||D.find(d=>d.id===id)?.name||id);a.href='#'+id;return a};
  step('1. Estabilización inmediata','ABCDE, ayuda urgente, monitorización y acceso IV/IO. Glucemia capilar y corrección de hipoglucemia si existe. Extraer analítica y buscar causa sin retrasar tratamiento.');
  const first=step('2. Benzodiacepina · desde los 5 min','Diazepam IV 0,15–0,2 mg/kg (máx. 10 mg por dosis), lentamente; repetir una vez si persiste según protocolo. Si no hay acceso IV, midazolam IM según protocolo (10 mg en adultos >40 kg). Contabilizar las dosis ya administradas y vigilar ventilación.');
- first.append(link('diazepam','Consultar diazepam'),link('midazolam','Consultar ficha de midazolam (pendiente de revisión)'));
+ first.append(link('diazepam','Consultar diazepam'),link('midazolam','Consultar midazolam'));
  const second=step('3. Estatus establecido · segunda línea','Si persiste tras benzodiacepina adecuada, administrar sin demora un anticomicial IV. Elegir según comorbilidades, tratamiento previo y disponibilidad; no administrar todos de forma sistemática.');
  const rows=[
  ['levetiracetam','60 mg/kg · máx. 4.500 mg','10 min (ESETT)','Pocas interacciones; ajustar mantenimiento renal.'],
@@ -556,6 +556,18 @@ if(!d.special&&(id==='ferinject'||id==='venofer'))toolsPanel.append(createIronCa
 if(d.id.startsWith('bicarbonato_'))toolsPanel.append(VadeCalc75.bicarbonate(d));
 if(id==='albumina')toolsPanel.append(VadeCalc75.albumin());
 if(id==='valproato')toolsPanel.append(VadeCalc75.valproate());
+if(d.infusionReference){
+ const ref=d.infusionReference;
+ for(const indication of ref.indications){
+  const host=element('section','specialInfusion');
+  host.append(element('h3','specialTitle',indication.title),posologyText(indication.text,d.id));
+  const table=makeTable(['Preparación (volumen final)','Concentración','Preparación con SF 0,9 %']);
+  for(const p of ref.preparations){const tr=document.createElement('tr');tr.append(element('td','',p.label),element('td','',fmt(p.amountMg/p.volumeMl)+' mg/ml'),element('td','',p.detail));table.body.append(tr)}
+  host.append(table.wrap,element('p','warn','Referencia hospitalaria: preparación pendiente de validación local. No usar como orden de administración.'));
+  toolsPanel.append(host);
+ }
+ const a=element('a','v83CompareLink','Consultar flumazenilo (reversión; valorar contraindicaciones)');a.href='#flumazenilo';toolsPanel.append(a);
+}
 if(d.mathInfusion)toolsPanel.append(VadeCalc75.manualInfusion(d));
 // Calculadora de trombólisis, como preparación, antes de los apartados clínicos complementarios.
 const lyticBox=$('lyticBox'),lyticHome=$('lyticHome');
