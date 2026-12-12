@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Pauta de insulina paso a paso · MI Portal Clínico</title><style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#193550;background:#f4f7fa}*{box-sizing:border-box}body{margin:0}a{color:#8E3551}.wrap{max-width:1180px;margin:auto;padding:0 22px}.hero{color:#fff;padding:23px 0 46px}.hero h1{font-size:clamp(28px,4.4vw,40px);line-height:1.14;margin:26px 0 10px}.hero p{max-width:760px;font-size:14px;line-height:1.55;margin:0}.main{position:relative;margin-top:-20px}body>.pc-favorite-toggle{margin:6px auto 22px}
+.panel{background:#fff;border:1px solid #ecd9df;border-radius:16px;box-shadow:0 9px 28px #17405014;padding:20px 22px;margin-bottom:18px}
+details.panel>summary{cursor:pointer;font-weight:800;font-size:17px;list-style-position:outside;margin-left:4px}
+details.panel[open]>summary{margin-bottom:12px}
+.guia{font-size:14.5px;line-height:1.6}.guia h3{font-size:15px;margin:16px 0 6px;color:#8E3551}.guia ul{margin:0;padding-left:20px}.guia li{margin:3px 0}.guia p{margin:6px 0}
+.cabCaso{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.cabCaso h2{margin:0;font-size:20px}
+.casos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.caso,.opcion,.comprobar,.secundario,#azar{font:inherit;cursor:pointer;border-radius:10px;min-height:40px}
+.caso{min-width:40px;font-size:14px;font-weight:700;border:1px solid #dcc3cb;background:#fff;color:#3c4a57;padding:6px 8px}
+.caso.hecho{background:#f8e8ee}
+.caso[aria-pressed="true"]{background:#8E3551;border-color:#8E3551;color:#fff}
+#azar{border:1px solid #8E3551;background:#fff;color:#8E3551;font-weight:700;font-size:14px;padding:8px 14px}
+.vista{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #ecd9df;border-radius:10px}
+.ecgSvg{display:block;width:100%;min-width:760px;height:auto}
+.nota{font-size:12.5px;color:#56626e;margin:8px 0 0}
+.paso{border:1px solid #e6dde0;border-radius:14px;padding:16px 18px;margin-top:12px;background:#fff}
+.paso.activo{border-color:#8E3551;box-shadow:0 0 0 2px #8E355122}
+.paso h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:9px}
+.num{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:#f8e8ee;color:#8E3551;font-size:13px;font-weight:800}
+.pregunta{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#3c4a57}
+.clinicaPaso{margin:0 0 10px;padding:10px 12px;background:#f6f0f2;border-left:4px solid #8E3551;border-radius:6px;font-size:14.5px;line-height:1.5}
+.subrotulo{margin:10px 0 6px;font-size:13px;font-weight:800;color:#4f5d6b}
+.opciones{display:flex;flex-wrap:wrap;gap:7px}
+.opcion{font-size:14px;font-weight:600;border:1px solid #dcc3cb;background:#fff;color:#2f3c48;padding:8px 13px;text-align:left}
+.opcion[aria-pressed="true"]{background:#8E3551;border-color:#8E3551;color:#fff}
+.opcion:disabled{cursor:default;opacity:1}
+.opcion.bien{background:#e3f3e6;border-color:#3b7d4a;color:#1d4a28}
+.opcion.mal{background:#fbe6e6;border-color:#b53a3a;color:#7a1f1f;text-decoration:line-through}
+.opcion:focus-visible,.caso:focus-visible,.comprobar:focus-visible,.secundario:focus-visible,#azar:focus-visible{outline:3px solid #8E3551;outline-offset:2px}
+.comprobar{margin-top:12px;border:1px solid #8E3551;background:#8E3551;color:#fff;font-weight:700;font-size:14px;padding:9px 18px}
+.comprobar:disabled{opacity:.45;cursor:default}
+.secundario{margin-top:12px;border:1px solid #cfd6de;background:#fff;color:#3c4a57;font-weight:700;font-size:14px;padding:9px 16px}
+.explica{margin-top:12px;padding:11px 13px;border-radius:9px;font-size:14px;line-height:1.55}
+.explica.ok{background:#eef7f0;border:1px solid #bfe0c7}.explica.ko{background:#fdf1ef;border:1px solid #efc6bf}
+.final{margin-top:14px;padding:18px;border-radius:14px;background:#f8e8ee;border:1px solid #e5c3cf}
+.final h3{margin:0 0 8px;font-size:18px}
+.rotuloLectura{margin:0 0 4px;font-size:13px;font-weight:700;color:#4f5d6b}
+.lectura{margin:0;font-size:14.5px;line-height:1.55;background:#fff;border-radius:8px;padding:10px 12px}
+.accionesFinal{display:flex;flex-wrap:wrap;gap:8px}
+.refs{font-size:13px;line-height:1.6;color:#4f5d6b}.refs li{margin:4px 0}
+@media(max-width:760px){.wrap{padding:0 15px}.panel{padding:15px}.paso{padding:13px}}
+h2{margin:0 0 6px;font-size:19px}.intro{margin:0 0 12px;font-size:14px;color:#3c4a57;line-height:1.5}
+.cinco{margin:0;padding-left:22px;font-size:14.5px;line-height:1.6}.cinco li{margin:6px 0}
+.regla{display:block;width:100%;max-width:520px;height:auto;margin:6px 0}.rTxt{font-size:6px;fill:#4f5d6b;text-anchor:middle;font-family:system-ui,Arial,sans-serif}.rFlecha{font-size:7px;font-weight:800;fill:#8E3551;text-anchor:middle;font-family:system-ui,Arial,sans-serif}
+.tablas{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-top:10px}.tablaScroll{overflow-x:auto}
+.tabla{border-collapse:collapse;font-size:13px;width:100%}.tabla th,.tabla td{border-bottom:1px solid #eadde1;padding:5px 8px;text-align:left}.tabla th{background:#f8e8ee;font-size:12.5px}
+.controles{display:flex;flex-wrap:wrap;gap:14px 26px;margin-bottom:14px}.grupo{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.leyenda{font-size:13px;font-weight:750;color:#4f5d6b;padding:0}
+.botones{display:flex;flex-wrap:wrap;gap:6px}#peso{font:inherit;font-size:16px;width:110px;padding:8px 10px;border:1px solid #dcc3cb;border-radius:10px}
+.pasosCalc{margin:0;padding-left:22px;font-size:14.5px;line-height:1.6}.pasosCalc li{margin:6px 0}.pasosCalc .nota{display:block}
+.pautaFinal{margin:12px 0 0;padding:10px 12px;background:#f8e8ee;border-radius:8px;font-size:14.5px}
+.clinica{margin:0 0 4px;padding:10px 12px;background:#f6f0f2;border-left:4px solid #8E3551;border-radius:6px;font-size:14.5px;line-height:1.5}
+.vacio{color:#56626e}
+[hidden]{display:none!important}
+@media(max-width:760px){.tablas{grid-template-columns:1fr}}
+</style><link href="favicon.ico" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#004c19" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link href="legal.css?v=71" rel="stylesheet"/><style>body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}</style><link rel="stylesheet" href="portal_v70.css?v=72"><style id="v70-specific">body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}body>header p{color:#fff!important;opacity:1}.symbol{color:#8E3551!important;background:#F8E8EE!important}.cta{color:#8E3551!important}#results article strong{color:#000!important;font-weight:750}</style><link rel="stylesheet" href="css/navegacion.css?v=86"><script src="tema_oscuro.js?v=3"></script></head><body><header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="formacion_tratamientos.html">← Tratamientos</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><h1>Pauta de insulina paso a paso</h1><p>Cómo calcular y repartir la insulina de un paciente ingresado que no está crítico: de la dosis por kilo a la pauta escrita, con casos para practicar.</p></div></header><main class="wrap main">
+<details class="panel guia" open><summary>Guía en 5 pasos</summary>
+<ol class="cinco">
+<li><b>¿Necesita insulina programada?</b> Si las glucemias pasan de 180 mg/dl de forma repetida, sí. La corrección sola no es una pauta: corrige tarde y produce subidas y bajadas.</li>
+<li><b>Elige el esquema.</b> Si come, basal-bolo: basal para el ayuno y rápida para las comidas. En dieta absoluta, solo la parte basal. En una persona mayor frágil que come poco, puede bastar con solo basal.</li>
+<li><b>Sitúa al paciente en la regla.</b> Basal-bolo: 0,4 UI/kg/día con glucemias por debajo de 200 y 0,5 por encima. Con FG &lt;30, un 25 % menos; con FG &lt;15, la mitad. Solo basal: 0,2, o 0,15 si es mayor de 70 años, frágil o tiene FG &lt;30. Si ya se pinchaba en casa y estaba bien controlado, se parte de su dosis total.<div id="reglaGuia"></div></li>
+<li><b>Calcula y reparte.</b> Dosis total = peso × UI/kg. La mitad es basal (glargina, una vez al día) y la otra mitad es rápida, repartida a partes iguales en las tres comidas. Ejemplo: 80 kg × 0,5 = 40 UI → glargina 20 UI + aspart 7-7-7.</li>
+<li><b>Corrige y ajusta.</b> Glucemia capilar antes de cada comida y al acostarse. La corrección se suma a la rápida según la escala; la columna depende de la dosis total. Cada 48 h, la basal se ajusta con la glucemia en ayunas.</li>
+</ol>
+<div class="tablas"><div><h3>Escala de corrección (UI de rápida que se suman o se restan)</h3><div class="tablaScroll"><table class="tabla" id="tablaCorreccion"></table></div><p class="nota">Con menos de 80 mg/dl, restar la mitad de la rápida pautada; con menos de 70, no ponerla y tratar la hipoglucemia.</p></div>
+<div><h3>Ajuste de la basal cada 48 h (glucemia en ayunas)</h3><table class="tabla" id="tablaAjuste"></table></div></div>
+</details>
+<section class="panel" aria-labelledby="tCalc"><h2 id="tCalc">Calculadora explicada</h2><p class="intro">Cambia los datos y mira cómo cambia cada paso. Usa las mismas cuentas que la <a href="pautas_insulina.html">calculadora de pautas de insulina</a>.</p>
+<div class="controles">
+<label class="grupo"><span class="leyenda">Peso (kg)</span><input id="peso" type="number" inputmode="decimal" min="30" max="250" step="1" value="80"></label>
+<fieldset class="grupo"><legend class="leyenda">¿Come?</legend><div class="botones"><button type="button" class="opcion" data-c="ingesta" data-v="oral">Come</button><button type="button" class="opcion" data-c="ingesta" data-v="absoluta">Dieta absoluta</button></div></fieldset>
+<fieldset class="grupo" id="grupoPauta"><legend class="leyenda">Esquema</legend><div class="botones"><button type="button" class="opcion" data-c="pauta" data-v="basalbolo">Basal-bolo</button><button type="button" class="opcion" data-c="pauta" data-v="basal">Solo basal</button></div></fieldset>
+<fieldset class="grupo" id="grupoGlucemia"><legend class="leyenda">Glucemias</legend><div class="botones"><button type="button" class="opcion" data-c="glucemia" data-v="baja">&lt;200 mg/dl</button><button type="button" class="opcion" data-c="glucemia" data-v="alta">&gt;200 mg/dl</button></div></fieldset>
+<fieldset class="grupo" id="grupoRiesgo"><legend class="leyenda">≥70 años o frágil</legend><div class="botones"><button type="button" class="opcion" data-c="riesgo" data-v="no">No</button><button type="button" class="opcion" data-c="riesgo" data-v="si">Sí</button></div></fieldset>
+<fieldset class="grupo"><legend class="leyenda">Filtrado glomerular</legend><div class="botones"><button type="button" class="opcion" data-c="fg" data-v="60">≥30</button><button type="button" class="opcion" data-c="fg" data-v="25">15–30</button><button type="button" class="opcion" data-c="fg" data-v="10">&lt;15</button></div></fieldset>
+</div>
+<div id="explicacion" aria-live="polite"></div></section>
+<section class="panel" aria-labelledby="tituloCaso"><div class="cabCaso"><h2 id="tituloCaso">Caso</h2></div><div class="casos" id="casos" role="group" aria-label="Elegir caso"></div><div id="pasos" aria-live="polite"></div></section>
+<details class="panel refs"><summary>Referencias</summary><ul>
+<li>Sociedad Española de Medicina Interna, Grupo de Diabetes, Obesidad y Nutrición. Abordaje inicial de la hiperglucemia en pacientes hospitalizados no críticos. Documento de consenso, 2023: dosis por kg, reparto 50/50, escala de corrección y ajuste de la basal.</li>
+<li>Umpierrez GE, et al. Randomized study of basal-bolus insulin therapy in the inpatient management of patients with type 2 diabetes (RABBIT 2 trial). Diabetes Care. 2007;30:2181-6.</li>
+<li>American Diabetes Association. Standards of Care in Diabetes—2026. Section 16: Diabetes care in the hospital.</li>
+<li>Ajuste por función renal (−25 % con FG &lt;30, −50 % con FG &lt;15): criterio práctico de la calculadora del portal. Los casos son inventados con fines docentes.</li>
+</ul></details>
+</main>
+<footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="pautas_insulina.js?v=2" defer></script><script src="formacion_insulina.js?v=1" defer></script><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=75" defer></script></body></html>

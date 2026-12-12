@@ -118,3 +118,37 @@ test('Chuleta de ECG: enlazada desde el lector, dos tarjetas de doble cara en un
   const pdf = await c.page.pdf({ preferCSSPageSize: true });
   assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, 1);
 }));
+
+test('Insulina: Tratamientos enlaza la ficha y la calculadora explicada coincide con la calculadora', () => con('formacion.html', async (c) => {
+  assert.equal(await c.page.locator('a.card[href="formacion_tratamientos.html"]').count(), 1);
+  await c.page.goto(c.page.url().replace('formacion.html', 'formacion_tratamientos.html'));
+  assert.equal(await c.page.locator('a.card[href="formacion_insulina.html"]').count(), 1);
+  await c.page.goto(c.page.url().replace('formacion_tratamientos.html', 'formacion_insulina.html'));
+  // 80 kg, come, glucemias >200: 0,5 × 80 = 40 UI → glargina 20 + aspart 7-7-7.
+  await c.pulsar('[data-c="glucemia"][data-v="alta"]');
+  assert.match(await c.texto('explicacion'), /0,5 UI\/kg\/día × 80 kg = 40 UI\/día.*Glargina 20 UI por la noche \+ aspart 7-7-7/);
+  assert.ok(await c.page.locator('#grupoRiesgo').isHidden());
+  // Solo basal, ≥70 años: 0,15 × 80 = 12 UI.
+  await c.pulsar('[data-c="pauta"][data-v="basal"]'); await c.pulsar('[data-c="riesgo"][data-v="si"]');
+  assert.match(await c.texto('explicacion'), /Glargina 12 UI por la noche/);
+  // FG <15 en basal-bolo: la mitad (0,25 × 80 = 20 UI).
+  await c.pulsar('[data-c="pauta"][data-v="basalbolo"]'); await c.pulsar('[data-c="fg"][data-v="10"]');
+  assert.match(await c.texto('explicacion'), /0,25 UI\/kg\/día × 80 kg = 20 UI\/día/);
+  // Las respuestas de los casos salen de la calculadora y son una de las opciones ofrecidas.
+  const mal = await c.page.evaluate(() => {
+    const F = window.FORMACION_INSULINA, out = [];
+    for (const k of F.CASOS) for (const q of F.preguntas(k)) if (!q.opciones.some((o) => o[0] === q.correcta)) out.push(k.id + ':' + q.k);
+    return out;
+  });
+  assert.deepEqual(mal, []);
+}));
+
+test('Insulina: un caso completo con ajuste a las 48 h', () => con('formacion_insulina.html', async (c) => {
+  const elegir = async (k, v) => { await c.page.click(`#pasos button.opcion[data-k="${k}"][data-v="${v}"]`); await c.pulsar('#comprobar'); };
+  await elegir('esquema', 'basalbolo');
+  await elegir('dosis', '0,5');
+  await elegir('pauta', 'Glargina 20 UI por la noche + aspart 7-7-7 UI antes de las comidas');
+  await elegir('columna', '1');
+  await elegir('ajuste', '4');
+  assert.match(await c.texto('pasos'), /Resultado: 5 de 5/);
+}));
