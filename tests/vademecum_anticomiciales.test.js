@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=104'],['vademecum_clinico.html','vademecum_app.js?v=98'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=105'],['vademecum_clinico.html','vademecum_app.js?v=98'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
@@ -153,4 +153,12 @@ test('remifentanilo: vial local 1, 2, 5 mg, preparación y tabla por minuto sin 
  assert.equal(c.calc(70,0.2,2000,100).rate,42);assert.equal(c.calc(0,0.1,5000,100),null);assert.equal(c.calc(70,0,5000,100),null);
  assert.match(js,/if\(d\.minuteInfusion\)toolsPanel\.append\(createHourlyInfusion\(d\)\)/);
  assert.match(js,/period=minute\?'min':'h'/);assert.match(js,/minute\?computeMinuteInfusion/);
+});
+
+test('antipsicóticos: presentaciones confirmadas, vías y límites; perfusión exclusivamente paliativa',()=>{
+ const h=drug('haloperidol'),o=drug('olanzapina'),l=drug('levomepromazina');assert.equal(drug('droperidol'),undefined);
+ for(const d of [h,o,l]){assert.equal(d.reviewed,false);assert.equal(d.group,'Analgesia y sedación');for(const k of ['bolusCalc','mathInfusion','hourlyInfusion','minuteInfusion','infusionReference','copyPautas'])assert.equal(d[k],undefined)}
+ assert.match(h.presentation,/5 mg\/1 ml/);assert.match(h.dosing,/1,5–3 mg\/24 h/);assert.match(h.administration,/No perfusión continua para agitación convencional/);assert.match(h.monitoring,/ECG continuo/);assert.match(h.precautions,/QTc >500 ms/);
+ assert.match(o.presentation,/10 mg/);assert.match(o.diluent,/2,1 ml/);assert.match(o.administration,/nunca IV ni SC/);assert.match(o.administration,/≥1 h/);assert.match(o.referenceShort,/20 mg\/día/);assert.match(o.monitoring,/4 h/);
+ assert.match(l.presentation,/25 mg\/1 ml/);assert.match(l.dosing,/50–75 mg\/24 h/);assert.match(l.compatibility,/no ofrecer mezcla/);assert.match(l.administration,/exclusivamente paliativos/);
 });
