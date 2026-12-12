@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=96'],['vademecum_clinico.html','vademecum_app.js?v=94'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=97'],['vademecum_clinico.html','vademecum_app.js?v=95'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
@@ -67,4 +67,12 @@ test('fentanilo: analgesia procedimental y UCI separadas, preparaciones en micro
  assert.match(r.preparations[0].detail,/88 ml/);assert.match(r.preparations[1].detail,/32 ml/);
  assert.match(d.preparationDetail,/5 µg\/ml/);assert.doesNotMatch(JSON.stringify(d),/750 µg/);
  assert.match(read('vademecum_app.js'),/ref.amountUnit\|\|'mg'/);
+});
+
+test('ketamina: tres finalidades de perfusión y dosis diferenciadas, sin calculadora ni antídoto incorrecto',()=>{
+ const d=drug('ketamina'),r=d.infusionReference;
+ assert.match(d.presentation,/500 mg\/10 ml/);assert.equal(d.reviewed,false);assert.equal(d.mathInfusion,undefined);assert.equal(d.copyPautas,undefined);assert.equal(d.lightProtection,undefined);assert.equal(r.antidote,null);
+ assert.equal(r.indications.length,3);assert.match(r.indications[0].text,/0,1–0,3 mg\/kg\/h/);assert.match(r.indications[0].text,/planta seleccionada/);assert.match(r.indications[1].text,/1–5 mg\/kg\/h/);assert.match(r.indications[2].text,/1–7,5 mg\/kg\/h/);
+ assert.deepEqual(Array.from(r.preparations,p=>[p.amountMg,p.volumeMl,p.amountMg/p.volumeMl]),[[500,500,1],[500,250,2],[400,50,8]]);
+ assert.ok(r.preparations.slice(0,2).every(p=>p.label.includes('volumétrica')));assert.match(r.preparations[2].label,/jeringa/);assert.match(read('vademecum_app.js'),/ref.antidote===null\?null/);
 });
