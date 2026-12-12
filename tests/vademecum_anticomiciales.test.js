@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=103'],['vademecum_clinico.html','vademecum_app.js?v=97'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=104'],['vademecum_clinico.html','vademecum_app.js?v=98'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
@@ -141,4 +141,16 @@ test('morfina: única presentación local, titulación y perfusión de referenci
  const d=drug('morfina');assert.equal(d.reviewed,false);assert.match(d.presentation,/10 mg\/1 ml/);assert.match(d.referenceShort,/2–3 mg/);assert.match(d.dosing,/1\/6–1\/10 de la dosis SC de 24 h/);assert.match(d.precautions,/FG <30/);assert.match(d.preparationDetail,/9 ml SF/);
  const p=d.infusionReference.preparations[0];assert.equal(p.amount/p.volumeMl,1);assert.match(p.detail,/10 ampollas/);assert.equal(d.infusionReference.antidote,'naloxona');assert.match(d.sourcesNotes,/Toledo/);assert.match(d.sourcesNotes,/Cáceres/);
  for(const field of ['bolusCalc','mathInfusion','copyPautas','lightProtection'])assert.equal(d[field],undefined);
+});
+
+test('remifentanilo: vial local 1, 2, 5 mg, preparación y tabla por minuto sin bolo ni VMNI calculable',()=>{
+ const d=drug('remifentanilo'),cfg=d.minuteInfusion;assert.equal(d.reviewed,false);assert.match(d.presentation,/1 mg, 2 mg y 5 mg/);assert.match(d.referenceShort,/0,1–0,15 µg\/kg\/min/);assert.match(d.administration,/No administrar bolo/);
+ assert.deepEqual(Array.from(cfg.preparations,p=>p.amount/p.volume),[50,20,25,100]);
+ assert.equal(cfg.indications.length,1);assert.match(cfg.indications[0].title,/UCI/);assert.equal(cfg.indications[0].load,undefined);assert.equal(d.hourlyInfusion,undefined);assert.equal(d.bolusCalc,undefined);
+ const js=read('vademecum_app.js'),c={};vm.runInNewContext(js.slice(js.indexOf('function computeHourlyInfusion('),js.indexOf('function createHourlyInfusion('))+'\nthis.calc=computeMinuteInfusion;',c);
+ assert.equal(c.calc(70,0.1,5000,100).rate,8.4);assert.equal(c.calc(70,0.1,5000,100).quantity,420);
+ assert.equal(c.calc(70,0.15,5000,50).rate,6.3);assert.equal(c.calc(70,0.05,2000,80).rate,8.4);
+ assert.equal(c.calc(70,0.2,2000,100).rate,42);assert.equal(c.calc(0,0.1,5000,100),null);assert.equal(c.calc(70,0,5000,100),null);
+ assert.match(js,/if\(d\.minuteInfusion\)toolsPanel\.append\(createHourlyInfusion\(d\)\)/);
+ assert.match(js,/period=minute\?'min':'h'/);assert.match(js,/minute\?computeMinuteInfusion/);
 });
