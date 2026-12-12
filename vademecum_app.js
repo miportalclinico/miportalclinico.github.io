@@ -551,27 +551,55 @@ function computeBolus(weight,row,amount,volume){
 function createBolusCalculator(d){
  const conf=d.bolusCalc,unit=conf.unit||'mg',host=element('section','specialInfusion');
  host.append(element('h3','specialTitle','Calculadora de dosis por peso'));
- host.append(element('p','small',fmt(conf.amount)+' '+unit+'/'+fmt(conf.volume)+' ml · '+conf.container+'. Volumen del medicamento, no volumen final de dilución.'));
- const label=element('label','small','Peso de dosificación (kg)'),weight=element('input','control');weight.type='number';weight.min='20';weight.max='250';weight.step='0.1';weight.inputMode='decimal';weight.placeholder='Introducir peso';weight.id='bolusWeight';label.htmlFor=weight.id;
+ host.append(element('p','small',fmt(conf.amount)+' '+unit+'/'+fmt(conf.volume)+' ml'+(conf.exactOnly?' · presentación de referencia':(' · '+conf.container))+'. Volumen del medicamento, no volumen final de dilución.'));
+ const label=element('label','small',conf.exactOnly?'Peso corporal real (kg)':'Peso de dosificación (kg)'),weight=element('input','control');weight.type='number';weight.min='20';weight.max='250';weight.step='0.1';weight.inputMode='decimal';weight.placeholder='Introducir peso';weight.id='bolusWeight';label.htmlFor=weight.id;
  host.append(label,weight);
  const result=element('div','');result.setAttribute('aria-live','polite');host.append(result);
  const range=(x,y)=>Math.abs(x-y)<1e-10?fmt(x):fmt(x)+'–'+fmt(y);
  function render(){
   result.replaceChildren();if(weight.value.trim()===''||!Number.isFinite(Number(weight.value))||Number(weight.value)<20||Number(weight.value)>250){result.append(element('p','small','Introduce el peso de dosificación de un adulto (20–250 kg).'));return;}
-  const t=makeTable(['Indicación','Dosis ('+unit+')','Volumen (ml)','Equivalencia práctica']);
+  const t=makeTable(conf.exactOnly?['Indicación','Dosis ('+unit+')','Volumen (ml)']:['Indicación','Dosis ('+unit+')','Volumen (ml)','Equivalencia práctica']);
   for(const row of conf.rows){const b=computeBolus(Number(weight.value),row,conf.amount,conf.volume);if(!b)continue;const tr=element('tr','');
    const name=element('td','');name.append(element('strong','',row[0]),element('div','small',range(row[1],row[2])+' '+unit+'/kg'+(row[3]?' · máx. '+fmt(row[3])+' '+unit:'')));
    const practical=element('td','');if(b.options.length){for(const x of b.options){practical.append(element('div','',fmt(x.containers)+' '+(x.containers>1?(conf.container==='vial'?'viales':conf.container+'s'):conf.container)+' ('+fmt(x.dose)+' '+unit+' · '+fmt(x.ml)+' ml)'));}}else practical.append(element('span','small','Sin múltiplo de ½ '+conf.container+' dentro de la pauta.'));
-   tr.append(name,element('td','',range(b.min,b.max)),element('td','',range(b.minMl,b.maxMl)),practical);t.body.append(tr);
+   tr.append(name,element('td','',range(b.min,b.max)),element('td','',range(b.minMl,b.maxMl)));if(!conf.exactOnly)tr.append(practical);t.body.append(tr);
   }result.append(t.wrap);
  }
  weight.addEventListener('input',render);render();
- host.append(element('p','small','Las fracciones de ½ envase son opciones matemáticas dentro del intervalo; no se redondea una dosis exacta. No equivalen al número de envases a abrir. Desechar sobrante según FT.'));
+ host.append(element('p','small',conf.exactOnly?'Dosis exacta sin redondeo ni equivalencia de envases: comprobar la presentación disponible.':'Las fracciones de ½ envase son opciones matemáticas dentro del intervalo; no se redondea una dosis exacta. No equivalen al número de envases a abrir. Desechar sobrante según FT.'));
  if(conf.note)host.append(element('p','warn',conf.note));
  return host;
 }
 
 // Perfusiones por peso y por HORA: ruta separada de las tablas de vasoactivos por minuto.
+
+function computeResponseInfusion(dose,factor,amount,volume){
+ if(![dose,factor,amount,volume].every(Number.isFinite)||dose<=0||dose>10||factor<=0||factor>1||amount<=0||volume<=0)return null;
+ const hourly=dose*factor,concentration=amount/volume;
+ return {hourly,rate:hourly/concentration,concentration};
+}
+function createResponseInfusion(d){
+ const conf=d.responseInfusion,host=element('section','specialInfusion');
+ host.append(element('h3','specialTitle','Perfusión según dosis eficaz de reversión'));
+ host.append(element('p','small','Introducir la dosis acumulada eficaz de la nueva titulación tras recurrencia de depresión respiratoria. No la dosis total administrada durante toda la estancia.'));
+ const label=element('label','small','Dosis eficaz acumulada (mg)'),input=element('input','control');input.type='number';input.inputMode='decimal';input.step='any';input.min='0.001';input.max='10';input.placeholder='Introducir dosis';input.id='responseDose_'+d.id;label.htmlFor=input.id;
+ const result=element('div','infusionTableArea');result.setAttribute('aria-live','polite');
+ host.append(label,input,result);
+ function form(v){return v.toLocaleString('es-ES',{maximumFractionDigits:4});}
+ function render(){
+  result.replaceChildren();
+  const dose=Number(input.value),p0=conf.preparations[0],x=computeResponseInfusion(dose,conf.factor,p0.amount,p0.volume);
+  if(!input.value.trim()||!x){result.append(element('p','small','Introduce una dosis válida mayor de 0 y hasta 10 mg; dosis mayores requieren valoración especializada.'));return;}
+  result.append(element('h4','', 'Ritmo inicial orientativo: '+form(x.hourly)+' mg/h (60 % de la dosis eficaz por hora).'));
+  const t=makeTable(['Preparación (volumen final)','Concentración','Ritmo (ml/h)']);
+  for(const p of conf.preparations){const r=computeResponseInfusion(dose,conf.factor,p.amount,p.volume);const tr=element('tr',''),prep=element('td','');prep.append(element('strong','',p.label),element('div','small',p.detail));tr.append(prep,element('td','',form(r.concentration*1000)+' µg/ml'),element('td','',form(r.rate)));t.body.append(tr);}
+  result.append(t.wrap);
+ }
+ input.addEventListener('input',render);render();
+ host.append(element('p','warn','RCEM 2024: ajustar por ventilación, recurrencia y abstinencia. Solo referencia matemática inicial; sin redosis ni órdenes automáticas. Confirmar preparación, dispositivo y ritmo con Farmacia/protocolo local.'));
+ return host;
+}
+
 function computeHourlyInfusion(weight,dose,amount,volume,minutes=null){
  if(![weight,dose,amount,volume].every(Number.isFinite)||weight<20||weight>250||dose<=0||amount<=0||volume<=0||(minutes!==null&&(!Number.isFinite(minutes)||minutes<=0)))return null;
  const quantity=weight*dose,ml=quantity*volume/amount;
@@ -618,6 +646,7 @@ if(d.referenceTable){const t=d.referenceTable;doseCard.append(element('h4','',t.
 e.append(renderIndications(d));
 const toolsPanel=element('section','v82Prescription');
 if(d.bolusCalc)toolsPanel.append(createBolusCalculator(d));
+if(d.responseInfusion)toolsPanel.append(createResponseInfusion(d));
 if(d.hourlyInfusion)toolsPanel.append(createHourlyInfusion(d));
 if(d.minuteInfusion)toolsPanel.append(createHourlyInfusion(d));
 if(d.reviewed&&(d.doseRows||[]).some(it=>it.copy)){const copies=element('section','specialInfusion v82DoseCopies');copies.append(element('h3','specialTitle','Pautas de administración'));showDoseRows(d,copies,true);toolsPanel.append(copies)}
