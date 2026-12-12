@@ -52,6 +52,10 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 12/12/2026 · ChatGPT · midazolam: cotejo de Toledo y 12 de Octubre
+- Javier aporta dos capturas y pregunta si se tuvieron en cuenta. Toledo, guía 3.ª ed. junio 2022 p.38: bomba de jeringa 50 mg/50 ml finales (1 mg/ml), coincide con la opción ya elegida; volumétrica 300 mg + 240 ml SF = 300 ml finales (1 mg/ml), y 800 mg + 240 ml SF = 400 ml finales (2 mg/ml). Ambas volumétricas se basan en ampollas 50 mg/10 ml, no confirmadas/disponibles localmente; no adoptarlas automáticamente ni trasladar el rango de 0,05–0,4 mg/kg/h a todas las indicaciones. Toledo permite SG5.
+- H. 12 de Octubre, Servicio de Urgencias, Perfusiones Intravenosas Estandarizadas (2022), p.12 PDF: https://cursomiva.com/wp-content/uploads/2022/07/Perfusiones-estandarizdas-Urgencias-Hospital-12-Octubre-PDF.pdf ; preparación 50 mg/250 ml finales (0,2 mg/ml), con preferencia SF, SG5 o Ringer, distinta de 50 mg/50 ml del manual H12 citado el 11/12. Ventilación mecánica 0,05–0,1 mg/kg/h; anticonvulsivo 0,001–0,015 mg/kg/min = 0,06–0,9 mg/kg/h. Son intervalos del protocolo de urgencias, no sustituyen automáticamente FT/ENLS. La preparación 50/250 no estaba seleccionada; propuesta valorar añadir como opción volumétrica o sustituir una alternativa redundante, conservación de 50/50 preferida. También excede el intervalo FT Accord 0,015–0,15 mg/ml; requiere validación local. No se modifican las pautas ni preparaciones hasta acordar con Javier. Ketamina sigue pendiente de confirmar presentación local.
+
 ### 11/12/2026 · ChatGPT · midazolam (implementado en rama, pendiente de validación local)
 - Acuerdo confirmado por Javier: en el hospital se dispone de las ampollas de 5 mg/5 ml (1 mg/ml) y 15 mg/3 ml (5 mg/ml). No dar por disponible 50 mg/10 ml.
 - Próxima ficha: estatus (distinguir rescate inicial de refractario/UCI), sedación procedimental, sedación en UCI mediante perfusión y sedación paliativa IV/SC. Mantener equivalencias VO independientes.
