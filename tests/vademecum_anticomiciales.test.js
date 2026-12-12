@@ -45,14 +45,15 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=95'],['vademecum_clinico.html','vademecum_app.js?v=94'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=96'],['vademecum_clinico.html','vademecum_app.js?v=94'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
  const d=drug('midazolam');assert.equal(d.mathInfusion,undefined);assert.equal(d.copyPautas,undefined);assert.equal(d.lightProtection,undefined);
  assert.match(d.presentation,/5 mg\/5 ml/);assert.match(d.presentation,/15 mg\/3 ml/);assert.doesNotMatch(d.presentation,/50 mg\/10/);
  assert.equal(d.infusionReference.indications.length,2);assert.match(d.infusionReference.indications[0].title,/sedación continua/);assert.match(d.infusionReference.indications[1].title,/estatus epiléptico refractario/);
- assert.deepEqual(Array.from(d.infusionReference.preparations,p=>[p.amountMg,p.volumeMl]),[[50,50],[60,50],[75,115]]);
+ assert.deepEqual(Array.from(d.infusionReference.preparations,p=>[p.amountMg,p.volumeMl]),[[50,250],[75,115],[50,50],[60,50]]);
+ assert.ok(d.infusionReference.preparations.slice(0,2).every(p=>p.label.includes('bomba volumétrica')));assert.ok(d.infusionReference.preparations.slice(2).every(p=>p.label.includes('bomba de jeringa')));assert.ok(d.infusionReference.preparations.every(p=>!p.label.includes('preferida')));assert.match(d.infusionReference.preparations[0].detail,/236 ml/);
  assert.match(d.referenceShort,/endoscopia/);assert.match(d.dosing,/sedación moderada/);assert.doesNotMatch(JSON.stringify(d),/paliativ/i);assert.match(d.administration,/No usar las perfusiones de UCI como pauta para procedimientos breves/);
  assert.match(read('vademecum_app.js'),/No usar como orden de administración/);
 });
