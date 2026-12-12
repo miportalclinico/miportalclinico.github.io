@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=97'],['vademecum_clinico.html','vademecum_app.js?v=95'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=98'],['vademecum_clinico.html','vademecum_app.js?v=95'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
@@ -75,4 +75,12 @@ test('ketamina: tres finalidades de perfusión y dosis diferenciadas, sin calcul
  assert.equal(r.indications.length,3);assert.match(r.indications[0].text,/0,1–0,3 mg\/kg\/h/);assert.match(r.indications[0].text,/planta seleccionada/);assert.match(r.indications[1].text,/1–5 mg\/kg\/h/);assert.match(r.indications[2].text,/1–7,5 mg\/kg\/h/);
  assert.deepEqual(Array.from(r.preparations,p=>[p.amountMg,p.volumeMl,p.amountMg/p.volumeMl]),[[500,500,1],[500,250,2],[400,50,8]]);
  assert.ok(r.preparations.slice(0,2).every(p=>p.label.includes('volumétrica')));assert.match(r.preparations[2].label,/jeringa/);assert.match(read('vademecum_app.js'),/ref.antidote===null\?null/);
+});
+
+
+test('etomidato: inducción y cardioversión separadas, sin perfusión ni orden automática',()=>{
+ const d=drug('etomidato');assert.equal(d.reviewed,true);assert.match(d.presentation,/20 mg\/10 ml \(2 mg\/ml\)/);
+ assert.match(d.referenceShort,/intubación \(SIR\): 0,3 mg\/kg/);assert.match(d.referenceShort,/cardioversión eléctrica: 0,1 mg\/kg/);assert.match(d.referenceShort,/0,05 mg\/kg tras reevaluar a los 3–5 min/);
+ assert.match(d.administration,/sin diluir/);assert.match(d.precautions,/supresión suprarrenal/i);assert.match(d.precautions,/No administrar corticoides sistemáticamente/);assert.match(d.notes,/fuera de la indicación/);
+ for(const field of ['infusionReference','mathInfusion','copyPautas','lightProtection'])assert.equal(d[field],undefined);
 });
