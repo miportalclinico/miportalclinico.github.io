@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=105'],['vademecum_clinico.html','vademecum_app.js?v=98'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=106'],['vademecum_clinico.html','vademecum_app.js?v=98'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
@@ -161,4 +161,12 @@ test('antipsicóticos: presentaciones confirmadas, vías y límites; perfusión 
  assert.match(h.presentation,/5 mg\/1 ml/);assert.match(h.dosing,/1,5–3 mg\/24 h/);assert.match(h.administration,/No perfusión continua para agitación convencional/);assert.match(h.monitoring,/ECG continuo/);assert.match(h.precautions,/QTc >500 ms/);
  assert.match(o.presentation,/10 mg/);assert.match(o.diluent,/2,1 ml/);assert.match(o.administration,/nunca IV ni SC/);assert.match(o.administration,/≥1 h/);assert.match(o.referenceShort,/20 mg\/día/);assert.match(o.monitoring,/4 h/);
  assert.match(l.presentation,/25 mg\/1 ml/);assert.match(l.dosing,/50–75 mg\/24 h/);assert.match(l.compatibility,/no ofrecer mezcla/);assert.match(l.administration,/exclusivamente paliativos/);
+});
+
+test('antipsicóticos orales y clorpromazina: presentaciones y seguridad',()=>{
+ const r=drug('risperidona'),q=drug('quetiapina'),c=drug('clorpromazina');
+ for(const d of [r,q,c]){assert.equal(d.reviewed,false);assert.equal(d.group,'Analgesia y sedación');for(const k of ['bolusCalc','mathInfusion','hourlyInfusion','minuteInfusion','infusionReference','copyPautas'])assert.equal(d[k],undefined)}
+ assert.equal(r.routes,'VO');assert.match(r.presentation,/0,5 y 1 mg/);assert.match(r.presentation,/1 mg\/ml/);assert.match(r.dosing,/0,25–0,5 mg/);assert.match(r.dosing,/a la mitad/);
+ assert.equal(q.routes,'VO');assert.match(q.presentation,/25 mg de liberación inmediata/);assert.match(q.administration,/dos dosis iguales/);assert.match(q.contraindication,/CYP3A4/);
+ assert.match(c.presentation,/25 mg\/5 ml/);assert.match(c.administration,/Nunca bolo IV directo/);assert.match(c.diluent,/25–50 min/);assert.match(c.dosing,/150 mg\/día/);assert.equal(c.lightProtection,undefined);
 });
