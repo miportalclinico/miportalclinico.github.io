@@ -26,6 +26,7 @@ const OP_CONVERSIONS=[...OPIOIDS];
 // Dosis de cada fármaco aproximadamente equipotentes a 5 mg de diazepam oral.
 const BENZOS=[
  {id:'diazepam',n:'Diazepam',d:[5,5]},
+ {id:'midazolam',n:'Midazolam (VO)',d:[7.5,7.5]},
  {id:'alprazolam',n:'Alprazolam',d:[.25,.5]},
  {id:'lorazepam',n:'Lorazepam',d:[.5,1]},
  {id:'clonazepam',n:'Clonazepam',d:[.25,.5]},
@@ -40,7 +41,7 @@ const BENZOS=[
  {id:'loprazolam',n:'Loprazolam',d:[.5,1]},
  {id:'flurazepam',n:'Flurazepam',d:[7.5,15]}
 ];
-const BENZO_CHARACTERISTICS={"alprazolam":["10–15 h","Intermedia; ansiolítica"],"lorazepam":["9–22 h","Intermedia; ansiolítica"],"lormetazepam":["10–15 h","Intermedia; hipnótica"],"diazepam":["30–200 h*","Larga; ansiolítica, anticonvulsivante"],"clorazepato":["30–200 h*","Larga, por metabolitos activos"],"clonazepam":["20–40 h","Larga; anticonvulsivante"]};
+const BENZO_CHARACTERISTICS={"midazolam":["1–3 h","Muy corta; hipnótica/sedante (oral)"],"alprazolam":["10–15 h","Intermedia; ansiolítica"],"lorazepam":["9–22 h","Intermedia; ansiolítica"],"lormetazepam":["10–15 h","Intermedia; hipnótica"],"diazepam":["30–200 h*","Larga; ansiolítica, anticonvulsivante"],"clorazepato":["30–200 h*","Larga, por metabolitos activos"],"clonazepam":["20–40 h","Larga; anticonvulsivante"]};
 const GLUCO=[
  {id:'hidrocortisona',n:'Hidrocortisona',d:20,gc:'1',mc:'1',life:'8–12 h'},
  {id:'cortisona',n:'Cortisona',d:25,gc:'0,8',mc:'0,8',life:'8–12 h'},
@@ -80,7 +81,6 @@ function setupTables(){
  const po=$('opioidReference'),bz=$('benzoReference'),gc=$('gcReference');
  OPIOIDS.forEach(d=>{let row=po.insertRow();row.insertCell().textContent=d.n;row.insertCell().textContent=d.eq});
  BENZOS.forEach(d=>{let row=bz.insertRow();row.insertCell().textContent=d.n;row.insertCell().textContent=range(...d.d,'mg');const char=BENZO_CHARACTERISTICS[d.id];row.insertCell().textContent=char?.[0]||'—';row.insertCell().textContent=char?.[1]||'—';});
- {const r=bz.insertRow();r.insertCell().textContent='Midazolam';r.insertCell().textContent='No incluida en conversión oral';r.insertCell().textContent='1–5 h';r.insertCell().textContent='Muy corta; hipnótica/sedante';}
  GLUCO.forEach(d=>{let row=gc.insertRow();[d.n,`${fmt(d.d)} mg`,d.gc,d.mc,d.life].forEach(v=>row.insertCell().textContent=v)});
 }
 let rowId=0;
@@ -91,7 +91,7 @@ function createDrugRow(kind,chosen){let isOp=kind==='op',arr=isOp?OPIOIDS:BENZOS
  const remove=document.createElement('button');remove.type='button';remove.textContent='Quitar';row.append(a,b,remove);holder.append(row);
  const picker=document.createElement('div');picker.className='field';picker.style.display='none';const pickLab=document.createElement('label');pickLab.textContent='Potencia parche (µg/h)';const patch=document.createElement('select');const custom=document.createElement('input');custom.type='number';custom.step='any';custom.min='0';custom.placeholder='Potencia (µg/h)';patchPicker(patch,custom);picker.append(pickLab,patch,custom);holder.append(picker);
  const detail=document.createElement('div');detail.className='drug-detail';holder.append(detail);root.append(holder);
- const refresh=()=>{let d=get(arr,sel.value),isPatch=isOp&&d&&d.id==='fentanilo_td';picker.style.display=isPatch?'grid':'none';b.hidden=isPatch;custom.hidden=patch.value!=='other';detail.textContent=d?`Unidad: ${d.u}`:'';refreshSum(kind)};
+ const refresh=()=>{let d=get(arr,sel.value),isPatch=isOp&&d&&d.id==='fentanilo_td';picker.style.display=isPatch?'grid':'none';b.hidden=isPatch;custom.hidden=patch.value!=='other';detail.textContent=d?`Unidad: ${isOp?d.u:'mg por vía oral/24 h'}`:'';refreshSum(kind)};
  [sel,input,patch,custom].forEach(el=>el.addEventListener(el===sel||el===patch?'change':'input',refresh));remove.addEventListener('click',()=>{holder.remove();refreshSum(kind)});refresh();
 }
 function selFillInto(select,arr){select.replaceChildren(new Option('Selecciona…',''));arr.forEach(x=>select.add(new Option(x.n,x.id)));}

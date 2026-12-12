@@ -373,6 +373,30 @@ function infoItems(items){const host=element('div','infoItems');for(const item o
 function addDisclosure(parent,title,content){const h=specialDisclosure(title,content,'clinicalFold v49Fold');parent.append(h);return h}
 const V83_IDS=new Set(['noradrenalina','adrenalina','dopamina','dobutamina','levosimendan','isoprenalina','milrinona','fenilefrina','terlipresina']);
 const ANTIHTA_IDS=new Set(['labetalol','solinitrina_fuerte','clevidipino','esmolol','urapidilo','nitroprusiato','nicardipino']);
+const STATUS_IDS=new Set(['diazepam','levetiracetam','valproato','fenitoina','lacosamida','fenobarbital','midazolam']);
+function showStatusProtocol(){
+ current='estatus-epileptico';const e=$('drugDetail'),stored=$('lyticBox');if(stored&&stored.parentNode!==$('lyticHome'))$('lyticHome').append(stored);$('genericAccordion').open=false;e.replaceChildren();
+ e.append(element('h2','','Estatus epiléptico convulsivo'),element('p','small','Adultos · crisis ≥5 min o repetidas sin recuperación. Tratamiento urgente simultáneo a la investigación etiológica. No extrapolar al estatus no convulsivo ni a pediatría.'));
+ const step=(title,text)=>{const card=element('section','dosePanel diuresisStep');card.append(element('h3','',title),posologyText(text,'estatus-epileptico'));e.append(card);return card};
+ const link=(id,label)=>{const a=element('a','v83CompareLink',label||D.find(d=>d.id===id)?.name||id);a.href='#'+id;return a};
+ step('1. Estabilización inmediata','ABCDE, ayuda urgente, monitorización y acceso IV/IO. Glucemia capilar y corrección de hipoglucemia si existe. Extraer analítica y buscar causa sin retrasar tratamiento.');
+ const first=step('2. Benzodiacepina · desde los 5 min','Diazepam IV 0,15–0,2 mg/kg (máx. 10 mg por dosis), lentamente; repetir una vez si persiste según protocolo. Si no hay acceso IV, midazolam IM según protocolo (10 mg en adultos >40 kg). Contabilizar las dosis ya administradas y vigilar ventilación.');
+ first.append(link('diazepam','Consultar diazepam'),link('midazolam','Consultar midazolam'));
+ const second=step('3. Estatus establecido · segunda línea','Si persiste tras benzodiacepina adecuada, administrar sin demora un anticomicial IV. Elegir según comorbilidades, tratamiento previo y disponibilidad; no administrar todos de forma sistemática.');
+ const rows=[
+ ['levetiracetam','60 mg/kg · máx. 4.500 mg','10 min (ESETT)','Pocas interacciones; ajustar mantenimiento renal.'],
+ ['valproato','40 mg/kg · máx. 3.000 mg','10 min (ESETT)','Evitar hepatopatía grave, POLG y situaciones reproductivas contraindicadas.'],
+ ['fenitoina','15–20 mg/kg','≤50 mg/min; menor si riesgo','ECG/PA; ESETT estudió fosfenitoína, no fenitoína.'],
+ ['lacosamida','200–400 mg','400 mg en 30–60 min','Alternativa seleccionada; vigilar PR y bloqueo AV.'],
+ ['fenobarbital','15–20 mg/kg','≤60 mg/min (FT española)','Alternativa seleccionada; depresión respiratoria y hemodinámica.']
+ ];
+ const t=makeTable(['Fármaco','Carga IV orientativa','Tiempo / límite','Selección y precauciones']);
+ for(const [id,dose,time,note] of rows){const tr=document.createElement('tr');const td=element('td','');td.append(link(id));tr.append(td,element('td','',dose),element('td','',time),element('td','',note));t.body.append(tr)}
+ second.append(t.wrap,element('p','small','Las cargas de estatus no son pautas de mantenimiento ni equivalen necesariamente a las dosis autorizadas. Consultar la ficha y protocolo de preparación antes de administrar.'));
+ step('4. Refractario · UCI / Neurología','Si persiste tras benzodiacepina y una segunda línea adecuadas: activar UCI, valorar control de vía aérea, anestesia IV y EEG continuo. No automatizar perfusiones anestésicas aquí. Si no recupera consciencia, valorar estatus no convulsivo con EEG.');
+ const refs=element('div','infoItems');for(const [title,url] of [['SEN · Neurología crítica 2023, cap. 5','https://www.sen.es/pdf/2023/MANUAL_NEUROLOGIA_CRITICA.pdf#page=71'],['SEN · Urgencias neurológicas 2023','https://www.sen.es/profesionales/guias-y-protocolos/3734-manual-de-urgencias-neurologicas'],['ESETT · segunda línea','https://pmc.ncbi.nlm.nih.gov/articles/PMC7241415/'],['AES · tratamiento inicial','https://aesnet.org/docs/default-source/pdfs-clinical/42981132_aes_summary_of_antiseizure_medications_available_in_the_united_states_4th_edition_april_2024.pdf']]){const a=element('a','v83CompareLink',title);a.href=url;a.target='_blank';a.rel='noopener noreferrer';refs.append(a)}addDisclosure(e,'Referencias clínicas',refs);
+ renderList();
+}
 function showDiuresisProtocol(){
  current='protocolo-diuresis';const e=$('drugDetail'),stored=$('lyticBox');if(stored&&stored.parentNode!==$('lyticHome'))$('lyticHome').append(stored);$('genericAccordion').open=false;e.replaceChildren();
  e.append(element('h2','','Descongestión y resistencia diurética'),element('p','small','Insuficiencia cardíaca aguda con congestión · adaptar a perfusión, función renal y electrolitos.'));
@@ -504,7 +528,7 @@ const DILUENT_TAGS={
  solinitrina_fuerte:['sg5','sf'],noradrenalina:['sg5'],pantoprazol:['sf','sg5'],
  magnesio_iv:['sf','sg5'],nitroprusiato:['sg5'],urapidilo:['sg5','sf','sg10'],
  valproato:['sf','sg5'],zoledronato:['sf','sg5'],albumina:['sf','sg5'],
- lacosamida:['sf','sg5','rl'],milrinona:['sf','sg5','sf045'],
+ levetiracetam:['sf','sg5','rl'],diazepam:['direct'],lacosamida:['direct','sf','sg5','rl'],milrinona:['sf','sg5','sf045'],
  clevidipino:['direct'],esmolol:['direct']
 };
 const DILUENT_LABELS={sf:'SF 0,9 %',sg5:'SG 5 %',sg10:'SG 10 %',gs:'Glucosalino',rl:'Ringer lactato',sf045:'NaCl 0,45 %',direct:'Sin diluir'};
@@ -513,16 +537,118 @@ function diluentTags(d){
  for(const key of DILUENT_TAGS[d.id]||[])tags.append(element('span','diluentTag diluent-'+key,DILUENT_LABELS[key]));
  return tags;
 }
+// Calculadora de bolos: extremos prescritos, sin redondear fuera del intervalo.
+function computeBolus(weight,row,amount,volume){
+ const [title,low,high,cap=Infinity]=row;
+ if(![weight,low,high,amount,volume].every(Number.isFinite)||weight<20||weight>250||low<=0||high<low||amount<=0||volume<=0||!(cap>0))return null;
+ const min=Math.min(weight*low,cap),max=Math.min(weight*high,cap),options=[];
+ // Enumerar medios envases; tolerancia únicamente para representación binaria.
+ const step=amount/2, tol=1e-10;
+ const first=Math.max(1,Math.ceil(min/step-tol)),last=Math.floor(max/step+tol);
+ for(let i=first;i<=last;i++){const dose=i*step;if(dose>=min-tol&&dose<=max+tol&&dose<=cap+tol)options.push({containers:i/2,dose,ml:dose*volume/amount});}
+ return {min,max,minMl:min*volume/amount,maxMl:max*volume/amount,options};
+}
+function createBolusCalculator(d){
+ const conf=d.bolusCalc,unit=conf.unit||'mg',host=element('section','specialInfusion');
+ host.append(element('h3','specialTitle','Calculadora de dosis por peso'));
+ host.append(element('p','small',fmt(conf.amount)+' '+unit+'/'+fmt(conf.volume)+' ml'+(conf.exactOnly?' · presentación de referencia':(' · '+conf.container))+'. Volumen del medicamento, no volumen final de dilución.'));
+ const label=element('label','small',conf.exactOnly?'Peso corporal real (kg)':'Peso de dosificación (kg)'),weight=element('input','control');weight.type='number';weight.min='20';weight.max='250';weight.step='0.1';weight.inputMode='decimal';weight.placeholder='Introducir peso';weight.id='bolusWeight';label.htmlFor=weight.id;
+ host.append(label,weight);
+ const result=element('div','');result.setAttribute('aria-live','polite');host.append(result);
+ const range=(x,y)=>Math.abs(x-y)<1e-10?fmt(x):fmt(x)+'–'+fmt(y);
+ function render(){
+  result.replaceChildren();if(weight.value.trim()===''||!Number.isFinite(Number(weight.value))||Number(weight.value)<20||Number(weight.value)>250){result.append(element('p','small','Introduce el peso de dosificación de un adulto (20–250 kg).'));return;}
+  const t=makeTable(conf.exactOnly?['Indicación','Dosis ('+unit+')','Volumen (ml)']:['Indicación','Dosis ('+unit+')','Volumen (ml)','Equivalencia práctica']);
+  for(const row of conf.rows){const b=computeBolus(Number(weight.value),row,conf.amount,conf.volume);if(!b)continue;const tr=element('tr','');
+   const name=element('td','');name.append(element('strong','',row[0]),element('div','small',range(row[1],row[2])+' '+unit+'/kg'+(row[3]?' · máx. '+fmt(row[3])+' '+unit:'')));
+   const practical=element('td','');if(b.options.length){for(const x of b.options){practical.append(element('div','',fmt(x.containers)+' '+(x.containers>1?(conf.container==='vial'?'viales':conf.container+'s'):conf.container)+' ('+fmt(x.dose)+' '+unit+' · '+fmt(x.ml)+' ml)'));}}else practical.append(element('span','small','Sin múltiplo de ½ '+conf.container+' dentro de la pauta.'));
+   tr.append(name,element('td','',range(b.min,b.max)),element('td','',range(b.minMl,b.maxMl)));if(!conf.exactOnly)tr.append(practical);t.body.append(tr);
+  }result.append(t.wrap);
+ }
+ weight.addEventListener('input',render);render();
+ host.append(element('p','small',conf.exactOnly?'Dosis exacta sin redondeo ni equivalencia de envases: comprobar la presentación disponible.':'Las fracciones de ½ envase son opciones matemáticas dentro del intervalo; no se redondea una dosis exacta. No equivalen al número de envases a abrir. Desechar sobrante según FT.'));
+ if(conf.note)host.append(element('p','warn',conf.note));
+ return host;
+}
+
+// Perfusiones por peso y por HORA: ruta separada de las tablas de vasoactivos por minuto.
+
+function computeResponseInfusion(dose,factor,amount,volume){
+ if(![dose,factor,amount,volume].every(Number.isFinite)||dose<=0||dose>10||factor<=0||factor>1||amount<=0||volume<=0)return null;
+ const hourly=dose*factor,concentration=amount/volume;
+ return {hourly,rate:hourly/concentration,concentration};
+}
+function createResponseInfusion(d){
+ const conf=d.responseInfusion,host=element('section','specialInfusion');
+ host.append(element('h3','specialTitle','Perfusión según dosis eficaz de reversión'));
+ host.append(element('p','small','Introducir la dosis acumulada eficaz de la nueva titulación tras recurrencia de depresión respiratoria. No la dosis total administrada durante toda la estancia.'));
+ const label=element('label','small','Dosis eficaz acumulada (mg)'),input=element('input','control');input.type='number';input.inputMode='decimal';input.step='any';input.min='0.001';input.max='10';input.placeholder='Introducir dosis';input.id='responseDose_'+d.id;label.htmlFor=input.id;
+ const result=element('div','infusionTableArea');result.setAttribute('aria-live','polite');
+ host.append(label,input,result);
+ function form(v){return v.toLocaleString('es-ES',{maximumFractionDigits:4});}
+ function render(){
+  result.replaceChildren();
+  const dose=Number(input.value),p0=conf.preparations[0],x=computeResponseInfusion(dose,conf.factor,p0.amount,p0.volume);
+  if(!input.value.trim()||!x){result.append(element('p','small','Introduce una dosis válida mayor de 0 y hasta 10 mg; dosis mayores requieren valoración especializada.'));return;}
+  result.append(element('h4','', 'Ritmo inicial orientativo: '+form(x.hourly)+' mg/h (60 % de la dosis eficaz por hora).'));
+  const t=makeTable(['Preparación (volumen final)','Concentración','Ritmo (ml/h)']);
+  for(const p of conf.preparations){const r=computeResponseInfusion(dose,conf.factor,p.amount,p.volume);const tr=element('tr',''),prep=element('td','');prep.append(element('strong','',p.label),element('div','small',p.detail));tr.append(prep,element('td','',form(r.concentration*1000)+' µg/ml'),element('td','',form(r.rate)));t.body.append(tr);}
+  result.append(t.wrap);
+ }
+ input.addEventListener('input',render);render();
+ host.append(element('p','warn','RCEM 2024: ajustar por ventilación, recurrencia y abstinencia. Solo referencia matemática inicial; sin redosis ni órdenes automáticas. Confirmar preparación, dispositivo y ritmo con Farmacia/protocolo local.'));
+ return host;
+}
+
+function computeHourlyInfusion(weight,dose,amount,volume,minutes=null){
+ if(![weight,dose,amount,volume].every(Number.isFinite)||weight<20||weight>250||dose<=0||amount<=0||volume<=0||(minutes!==null&&(!Number.isFinite(minutes)||minutes<=0)))return null;
+ const quantity=weight*dose,ml=quantity*volume/amount;
+ return {quantity,ml,rate:minutes===null?ml:ml*60/minutes};
+}
+function computeMinuteInfusion(weight,dose,amount,volume){
+ if(!Number.isFinite(dose)||dose<=0)return null;
+ return computeHourlyInfusion(weight,dose*60,amount,volume);
+}
+function createHourlyInfusion(d){
+ const minute=Boolean(d.minuteInfusion),conf=minute?d.minuteInfusion:d.hourlyInfusion,unit=conf.unit,period=minute?'min':'h',host=element('section','specialInfusion');
+ host.append(element('h3','specialTitle','Perfusión por peso · '+unit+'/kg/'+period));
+ const prepLabel=element('b','','Seleccionar preparación'),prepOptions=element('div','preparationOptions'),chosen=element('div','selectedPreparation');
+ const indicationLabel=element('b','','Indicación'),indicationOptions=element('div','preparationOptions'),indicationNote=element('p','small');
+ let pi=0,ii=0;
+ conf.preparations.forEach((p,i)=>{const b=element('button','preparationButton',p.label);b.type='button';b.onclick=()=>{pi=i;render()};prepOptions.append(b)});
+ conf.indications.forEach((p,i)=>{const b=element('button','preparationButton',p.title);b.type='button';b.onclick=()=>{ii=i;render()};indicationOptions.append(b)});
+ const wrap=element('div','weightInputGroup'),label=element('label','','Peso de dosificación (kg)'),weight=element('input','control');weight.type='number';weight.min='20';weight.max='250';weight.step='0.1';weight.inputMode='decimal';weight.placeholder='Introducir peso';weight.id='hourlyWeight_'+d.id;label.htmlFor=weight.id;wrap.append(label,weight);
+ const area=element('div','infusionTableArea');area.setAttribute('aria-live','polite');
+ host.append(prepLabel,prepOptions,chosen,indicationLabel,indicationOptions,indicationNote,wrap,area,element('p','warn','Verificar concentración, peso de dosificación, objetivo, monitorización y protocolo local. Solo cálculo matemático: no selecciona la dosis ni emite órdenes.'));
+ function selected(list,index){[...list.children].forEach((b,i)=>{b.classList.toggle('active',i===index);b.setAttribute('aria-pressed',String(i===index))})}
+ function render(){const p=conf.preparations[pi],ind=conf.indications[ii],kg=Number(weight.value);
+  selected(prepOptions,pi);selected(indicationOptions,ii);chosen.replaceChildren();chosen.append(element('strong','',p.label),element('span','selectedConcentration',fmt(p.amount/p.volume)+' '+unit+'/ml'),element('p','small',p.detail+' Volumen final incluido el medicamento.'));
+  indicationNote.textContent=ind.note;area.replaceChildren();if(weight.value.trim()===''||!Number.isFinite(kg)||kg<20||kg>250){area.append(element('p','small','Introduce peso de dosificación de un adulto (20–250 kg).'));return;}
+  const t=makeTable(['Dosis ('+unit+'/kg/'+period+')',unit+'/h','Velocidad (ml/h)']);
+  for(const dose of ind.doses){const r=minute?computeMinuteInfusion(kg,dose,p.amount,p.volume):computeHourlyInfusion(kg,dose,p.amount,p.volume);if(!r)continue;const tr=element('tr','');tr.append(element('td','',fmt(dose)),element('td','',fmt(r.quantity)),element('td','',fmt(r.rate)));t.body.append(tr)}area.append(t.wrap);
+  if(ind.load){const l=ind.load,lt=makeTable(['Carga ('+unit+'/kg)','Dosis ('+unit+')','Volumen (ml)','ml/h durante '+fmt(l.minutes)+' min']);
+   for(const dose of l.doses){const r=computeHourlyInfusion(kg,dose,p.amount,p.volume,l.minutes);if(!r)continue;const tr=element('tr','');tr.append(element('td','',fmt(dose)),element('td','',fmt(r.quantity)),element('td','',fmt(r.ml)),element('td','',fmt(r.rate)));lt.body.append(tr)}
+   area.append(element('h4','','Carga procedimental · NO bolo directo'),element('p','small',l.note),lt.wrap);
+  }
+ }
+ weight.addEventListener('input',render);render();return host;
+}
+
 function show(id,scroll){const d=D.find(x=>x.id===id);if(!d)return;if(current!==id)$('genericAccordion').open=false;current=id;if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);const e=$('drugDetail');const stored=$('lyticBox');if(stored&&stored.parentNode!==$('lyticHome'))$('lyticHome').append(stored);e.replaceChildren();
 const status=element('span','status'+(d.reviewed?' ready':''),d.reviewed?'Ficha clínica':'Pendiente de validación');const hd=element('div','drugHead'),hwrap=element('div','');hwrap.append(status,element('h2','',d.name),element('div','subdrug',d.brand+' · '+d.routes));
 if(d.access){const access=element('div','v81Access '+d.access.level);access.append(element('span','v81AccessDot'),element('span','',d.access.text));hwrap.append(access)}
 if(d.briefMechanism||(['adrenalina','dopamina','dobutamina','levosimendan','isoprenalina'].includes(d.id)&&d.mechanism))hwrap.append(element('div','mechanismBrief',d.briefMechanism||d.mechanism));const star=makeStar(id);star.id='detailStar';hd.append(hwrap,star);e.append(hd);if(V83_IDS.has(id)){const a=element('a','v83CompareLink','↔ Comparador de vasoactivos e inotrópicos');a.href='#comparador';e.append(a)}if(ANTIHTA_IDS.has(id)){const a=element('a','v83CompareLink','↔ Emergencias hipertensivas y transición oral');a.href='#transicion-oral';e.append(a)}if(id==='furosemida'||id==='ssh_ic'){const a=element('a','v83CompareLink','↔ Protocolo de descongestión y resistencia diurética');a.href='#protocolo-diuresis';e.append(a)}
+if(STATUS_IDS.has(id)){const a=element('a','v83CompareLink','↔ Algoritmo de estatus epiléptico');a.href='#estatus-epileptico';e.append(a)}
 const present=element('div','v38PresentationHeader v81Presentation');for(const [title,value] of [['Presentación',d.presentation],['Diluyentes',d.diluent],['Administración',d.administration]])if(value||(title==='Administración'&&d.lightProtection)){const cell=element('div','v81PresentCell');cell.append(element('b','',title));if(title==='Diluyentes'){const tags=diluentTags(d);if(tags.children.length)cell.append(tags)}if(title==='Administración'&&d.lightProtection)cell.append(element('span','lightProtectionTag','☀ '+d.lightProtection));if(value)cell.append(element('p','',value));present.append(cell)}if(present.children.length)e.append(present);
 if(d.notes){e.append(specialDisclosure(d.noteTitle||'Nota importante',d.notes,'v81Note v83Note'))}
 const doseCard=element('section','dosePanel'+(d.reviewed?'':' pending')+(['aas','clopidogrel','prasugrel','ticagrelor','triflusal'].includes(d.id)?' antiagDose':''));doseCard.append(element('h3','','Dosis de referencia'));
 if(d.referenceTable){const t=d.referenceTable;doseCard.append(element('h4','',t.title));const table=makeTable(t.headers);for(const row of t.rows){const tr=document.createElement('tr');for(const v of row)tr.append(element('td','',v));table.body.append(tr)}doseCard.append(table.wrap,element('p','small',t.note))}else doseCard.append(posologyText(d.referenceShort||d.dosingBrief||d.dosing,d.id,true));e.append(doseCard);
 e.append(renderIndications(d));
 const toolsPanel=element('section','v82Prescription');
+if(d.bolusCalc)toolsPanel.append(createBolusCalculator(d));
+if(d.responseInfusion)toolsPanel.append(createResponseInfusion(d));
+if(d.hourlyInfusion)toolsPanel.append(createHourlyInfusion(d));
+if(d.minuteInfusion)toolsPanel.append(createHourlyInfusion(d));
 if(d.reviewed&&(d.doseRows||[]).some(it=>it.copy)){const copies=element('section','specialInfusion v82DoseCopies');copies.append(element('h3','specialTitle','Pautas de administración'));showDoseRows(d,copies,true);toolsPanel.append(copies)}
 const copyPautas=(d.id==='atropina'||d.id==='furosemida'||d.doseRows?.length)?null:createPautaCopies(d);if(copyPautas)toolsPanel.append(copyPautas);
 if(d.id==='fosfato_iv'){toolsPanel.append(createPhosphateCalculator(),relatedPhosphateLink(id))}else if(d.id==='fosfatos_orales'){toolsPanel.append(relatedPhosphateLink(id))}
@@ -531,6 +657,18 @@ if(!d.special&&(id==='ferinject'||id==='venofer'))toolsPanel.append(createIronCa
 if(d.id.startsWith('bicarbonato_'))toolsPanel.append(VadeCalc75.bicarbonate(d));
 if(id==='albumina')toolsPanel.append(VadeCalc75.albumin());
 if(id==='valproato')toolsPanel.append(VadeCalc75.valproate());
+if(d.infusionReference){
+ const ref=d.infusionReference, amountUnit=ref.amountUnit||'mg';
+ for(const indication of ref.indications){
+  const host=element('section','specialInfusion');
+  host.append(element('h3','specialTitle',indication.title),posologyText(indication.text,d.id));
+  const table=makeTable(['Preparación (volumen final)','Concentración',ref.preparationHeading||'Preparación con SF 0,9 %']);
+  for(const p of ref.preparations){const tr=document.createElement('tr');tr.append(element('td','',p.label),element('td','',fmt((p.amount??p.amountMg)/p.volumeMl)+' '+amountUnit+'/ml'),element('td','',p.detail));table.body.append(tr)}
+  host.append(table.wrap,element('p','warn','Referencia hospitalaria: preparación pendiente de validación local. No usar como orden de administración.'));
+  toolsPanel.append(host);
+ }
+ const antidote=ref.antidote===null?null:(ref.antidote||'flumazenilo');if(antidote){const a=element('a','v83CompareLink','Consultar '+antidote+' (reversión; valorar contraindicaciones)');a.href='#'+antidote;toolsPanel.append(a);}
+}
 if(d.mathInfusion)toolsPanel.append(VadeCalc75.manualInfusion(d));
 // Calculadora de trombólisis, como preparación, antes de los apartados clínicos complementarios.
 const lyticBox=$('lyticBox'),lyticHome=$('lyticHome');
@@ -569,5 +707,5 @@ const conc=amount/vol,ml=rate/conc;if(!Number.isFinite(ml)||ml<=0||ml>1e6){out.c
 function calcLytic(){const kg=val('lyticWeight'),type=$('lyticType').value,out=$('lyticResult');out.replaceChildren();if(!(kg>=20&&kg<=250)){out.textContent='Introduce peso entre 20 y 250 kg.';return}let text='';if(type==='alteplase_stroke'){const tot=Math.min(90,kg*.9),bolus=tot*.1;text=`Alteplasa ICTUS · total ${fmt(tot)} mg; bolo 10% ${fmt(bolus)} mg en 1 min; inmediatamente después perfusión 60 min ${fmt(tot-bolus)} mg (máx. 90 mg). A 1 mg/mL: bolo ${fmt(bolus)} mL, perfusión ${fmt(tot-bolus)} mL/h. Si viales de 50 mg, disponer de ${Math.ceil(tot/50)}; administrar solo dosis calculada.`}else if(type==='alteplase_mi'){const a=kg>=65?50:0.75*kg,b=kg>=65?35:0.5*kg;text=`Alteplasa IAM (90 min): total ${fmt(15+a+b)} mg; bolo 15 mg; ${fmt(a)} mg en 30 min; ${fmt(b)} mg en 60 min. Si reconstituida a 1 mg/mL, respectivamente 15, ${fmt(a)} y ${fmt(b)} mL.`;}else if(type==='alteplase_pe'){const total=kg>=65?100:1.5*kg;text=`Alteplasa TEP de alto riesgo: ${fmt(total)} mg total; bolo 10 mg en 1–2 min y ${fmt(total-10)} mg en 2 h. A 1 mg/mL: 10 mL y ${fmt(total-10)} mL, perfusión ${fmt((total-10)/2)} mL/h.`;}else{let i=kg<60?0:kg<70?1:kg<80?2:kg<90?3:4;const stroke=type==='tenecteplase_stroke',mg=(stroke?[15,17.5,20,22.5,25]:[30,35,40,45,50])[i];text=`Tenecteplasa ${stroke?'ICTUS (vial 25 mg)':'IAM (presentación IAM)'} · ${fmt(mg)} mg = ${fmt(mg*200)} unidades; bolo IV único. Banda ${['<60','60–<70','70–<80','80–<90','≥90'][i]} kg.`;if(stroke&&kg<=50)text+=' Precaución: datos limitados con peso ≤50 kg.'}out.append(element('strong','',text),element('div','small','No verifica elegibilidad, tiempo, anticoagulación ni contraindicaciones.'));const b=element('button','action','Revisar y copiar cálculo');b.type='button';b.onclick=async()=>{if(!confirm('¿Has revisado peso, indicación, contraindicaciones, presentación y dosis?'))return;try{await navigator.clipboard.writeText('Peso: '+fmt(kg)+' kg. '+text);b.textContent='Copiado';}catch{b.textContent='Seleccionar y copiar manualmente';}};out.append(b);}
 for(const id of ['patientWeight','doseKind','orderedDose','drugAmount','drugAmountUnit','finalVolume'])$(id).addEventListener('input',calculate);for(const id of ['lyticWeight','lyticType'])$(id).addEventListener('input',calcLytic);for(const id of ['drugSearch','drugGroup','drugStatus'])$(id).addEventListener(id==='drugSearch'?'input':'change',renderList);
 $('resetCalc').onclick=()=>{for(const id of ['patientWeight','orderedDose','drugAmount','finalVolume'])$(id).value='';$('doseKind').value='mcgkgmin';$('drugAmountUnit').value='mg';calculate()};$('copyCalc').onclick=async()=>{if(!lastCopy)return;try{await navigator.clipboard.writeText(asciiFractions(lastCopy));$('copyCalc').textContent='Copiado'}catch(e){const t=document.createElement('textarea');t.value=asciiFractions(lastCopy);document.body.append(t);t.select();document.execCommand('copy');t.remove();$('copyCalc').textContent='Copiado'}};
-$('onlyFaves').onclick=()=>{onlyFavorites=!onlyFavorites;$('onlyFaves').setAttribute('aria-pressed',String(onlyFavorites));$('onlyFaves').textContent=(onlyFavorites?'★':'☆')+' Solo favoritos';renderList()};window.addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(id==='comparador')showV83Comparator();else if(id==='transicion-oral')showAntihypertensiveTransition();else if(id==='protocolo-diuresis')showDiuresisProtocol();else if(id&&id!==current)show(id,false);else if(!id){current='';emptyDetail();renderList()}});const firstId=decodeURIComponent(location.hash.slice(1));if(firstId==='comparador')showV83Comparator();else if(firstId==='transicion-oral')showAntihypertensiveTransition();else if(firstId==='protocolo-diuresis')showDiuresisProtocol();else if(firstId==='bicarbonato')show('bicarbonato_1m',false);else if(firstId&&D.some(d=>d.id===firstId))show(firstId,false);else{emptyDetail();renderList()}calculate();
+$('onlyFaves').onclick=()=>{onlyFavorites=!onlyFavorites;$('onlyFaves').setAttribute('aria-pressed',String(onlyFavorites));$('onlyFaves').textContent=(onlyFavorites?'★':'☆')+' Solo favoritos';renderList()};window.addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(id==='comparador')showV83Comparator();else if(id==='transicion-oral')showAntihypertensiveTransition();else if(id==='protocolo-diuresis')showDiuresisProtocol();else if(id==='estatus-epileptico')showStatusProtocol();else if(id&&id!==current)show(id,false);else if(!id){current='';emptyDetail();renderList()}});const firstId=decodeURIComponent(location.hash.slice(1));if(firstId==='comparador')showV83Comparator();else if(firstId==='transicion-oral')showAntihypertensiveTransition();else if(firstId==='protocolo-diuresis')showDiuresisProtocol();else if(firstId==='estatus-epileptico')showStatusProtocol();else if(firstId==='bicarbonato')show('bicarbonato_1m',false);else if(firstId&&D.some(d=>d.id===firstId))show(firstId,false);else{emptyDetail();renderList()}calculate();
 })();
