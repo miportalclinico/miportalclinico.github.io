@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=100'],['vademecum_clinico.html','vademecum_app.js?v=96'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=101'],['vademecum_clinico.html','vademecum_app.js?v=96'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
@@ -117,4 +117,11 @@ test('succinilcolina: presentación confirmada, bolo SIR, precauciones y equival
  assert.deepEqual(Array.from(calc(70,0).options,x=>[x.containers,x.dose,x.ml]),[[1,100,2]]);
  assert.deepEqual(Array.from(calc(80,0).options,x=>x.containers),[1]);
  assert.deepEqual(Array.from(calc(90,1).options),[]);assert.equal(calc(90,1).min,90);
+});
+
+test('cotejo rocuronio y succinilcolina: EMCrit, 12 de Octubre, límite de SIR y peso de dosificación',()=>{
+ const r=drug('rocuronio'),s=drug('succinilcolina');
+ for(const d of [r,s]){assert.ok(d.sources.some(x=>x[0].includes('EMCrit')));assert.ok(d.sources.some(x=>x[0].includes('12 de Octubre')));assert.match(d.sourcesNotes,/Toledo/);assert.match(d.sourcesNotes,/Cáceres/);}
+ assert.equal(r.bolusCalc.rows[1][3],150);assert.match(r.bolusCalc.note,/masa magra/);assert.match(s.bolusCalc.note,/peso real/);
+ assert.match(s.preparationDetail,/10 mg\/ml/);assert.equal(s.bolusCalc.amount/s.bolusCalc.volume,50);
 });
