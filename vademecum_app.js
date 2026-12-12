@@ -566,7 +566,7 @@ if(d.infusionReference){
   host.append(table.wrap,element('p','warn','Referencia hospitalaria: preparación pendiente de validación local. No usar como orden de administración.'));
   toolsPanel.append(host);
  }
- const antidote=ref.antidote||'flumazenilo';const a=element('a','v83CompareLink','Consultar '+antidote+' (reversión; valorar contraindicaciones)');a.href='#'+antidote;toolsPanel.append(a);
+ const antidote=ref.antidote===null?null:(ref.antidote||'flumazenilo');if(antidote){const a=element('a','v83CompareLink','Consultar '+antidote+' (reversión; valorar contraindicaciones)');a.href='#'+antidote;toolsPanel.append(a);}
 }
 if(d.mathInfusion)toolsPanel.append(VadeCalc75.manualInfusion(d));
 // Calculadora de trombólisis, como preparación, antes de los apartados clínicos complementarios.
