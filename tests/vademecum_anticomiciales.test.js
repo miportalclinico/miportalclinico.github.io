@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=106'],['vademecum_clinico.html','vademecum_app.js?v=98'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=107'],['vademecum_clinico.html','vademecum_app.js?v=99'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
@@ -169,4 +169,22 @@ test('antipsicóticos orales y clorpromazina: presentaciones y seguridad',()=>{
  assert.equal(r.routes,'VO');assert.match(r.presentation,/0,5 y 1 mg/);assert.match(r.presentation,/1 mg\/ml/);assert.match(r.dosing,/0,25–0,5 mg/);assert.match(r.dosing,/a la mitad/);
  assert.equal(q.routes,'VO');assert.match(q.presentation,/25 mg de liberación inmediata/);assert.match(q.administration,/dos dosis iguales/);assert.match(q.contraindication,/CYP3A4/);
  assert.match(c.presentation,/25 mg\/5 ml/);assert.match(c.administration,/Nunca bolo IV directo/);assert.match(c.diluent,/25–50 min/);assert.match(c.dosing,/150 mg\/día/);assert.equal(c.lightProtection,undefined);
+});
+
+test('naloxona: presentacion local, preparaciones, cálculo por respuesta y sin orden automática',()=>{
+ const d=drug('naloxona'),c=d.responseInfusion;assert.match(d.presentation,/0,4 mg\/1 ml/);assert.match(d.dosing,/nueva titulación/);assert.equal(c.factor,.6);assert.equal(d.mathInfusion,undefined);assert.equal(d.bolusCalc,undefined);assert.equal(d.copyPautas,undefined);
+ assert.deepEqual(Array.from(c.preparations,p=>[p.amount,p.volume,p.amount/p.volume]),[[2,250,.008],[2,100,.02],[4,40,.1]]);
+ const js=read('vademecum_app.js'),ctx={};vm.runInNewContext(js.slice(js.indexOf('function computeResponseInfusion('),js.indexOf('function createResponseInfusion('))+'\nthis.calc=computeResponseInfusion;',ctx);
+ assert.equal(ctx.calc(1,.6,2,250).rate,75);assert.equal(ctx.calc(1,.6,2,100).rate,30);assert.ok(Math.abs(ctx.calc(1,.6,4,40).rate-6)<1e-10);
+ assert.ok(Math.abs(ctx.calc(.4,.6,2,250).rate-30)<1e-10);for(const x of [0,-1,11,NaN,Infinity])assert.equal(ctx.calc(x,.6,2,250),null);
+ assert.match(js,/if\(d\.responseInfusion\)toolsPanel\.append\(createResponseInfusion\(d\)\)/);
+});
+test('flumazenilo: dosis diferenciadas, riesgo de convulsión y perfusión excepcional',()=>{
+ const d=drug('flumazenilo');assert.match(d.dosing,/0,2 mg IV en 15 s/);assert.match(d.dosing,/2 mg acumulados/);assert.match(d.dosing,/0,1–0,4 mg\/h/);assert.match(d.contraindication,/dependencia/);assert.match(d.preparationDetail,/225 ml SF/);assert.equal(d.mathInfusion,undefined);assert.equal(d.reviewed,false);
+});
+test('sugammadex: peso real, niveles de bloqueo y dosis exacta sin envases sin confirmar',()=>{
+ const d=drug('sugammadex'),c=d.bolusCalc;assert.equal(d.group,'Antídotos y reversores');assert.equal(c.exactOnly,true);assert.match(d.dosing,/peso real/);assert.match(d.dosing,/No extrapolar a vecuronio/);assert.match(d.monitoring,/≥0,9/);assert.match(d.contraindication,/ClCr <30/);assert.equal(d.reviewed,false);
+ const js=read('vademecum_app.js'),ctx={};vm.runInNewContext(js.slice(js.indexOf('function computeBolus('),js.indexOf('function createBolusCalculator('))+'\nthis.calc=computeBolus;',ctx);
+ for(const [i,dose,vol] of [[0,140,1.4],[1,280,2.8],[2,1120,11.2]]){const r=ctx.calc(70,c.rows[i],c.amount,c.volume);assert.equal(r.min,dose);assert.equal(r.max,dose);assert.equal(r.minMl,vol)}
+ assert.match(js,/if\(!conf\.exactOnly\)tr\.append\(practical\)/);
 });
