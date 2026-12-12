@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=101'],['vademecum_clinico.html','vademecum_app.js?v=96'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=102'],['vademecum_clinico.html','vademecum_app.js?v=97'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
@@ -124,4 +124,14 @@ test('cotejo rocuronio y succinilcolina: EMCrit, 12 de Octubre, límite de SIR y
  for(const d of [r,s]){assert.ok(d.sources.some(x=>x[0].includes('EMCrit')));assert.ok(d.sources.some(x=>x[0].includes('12 de Octubre')));assert.match(d.sourcesNotes,/Toledo/);assert.match(d.sourcesNotes,/Cáceres/);}
  assert.equal(r.bolusCalc.rows[1][3],150);assert.match(r.bolusCalc.note,/masa magra/);assert.match(s.bolusCalc.note,/peso real/);
  assert.match(s.preparationDetail,/10 mg\/ml/);assert.equal(s.bolusCalc.amount/s.bolusCalc.volume,50);
+});
+
+test('dexmedetomidina: perfusión por hora, concentración, límites por indicación y carga de 10 min',()=>{
+ const d=drug('dexmedetomidina'),cfg=d.hourlyInfusion;assert.equal(d.reviewed,true);assert.match(d.presentation,/disponibilidad local provisional/);assert.match(d.administration,/Sin bolo directo/);
+ assert.equal(d.mathInfusion,undefined);assert.equal(d.bolusCalc,undefined);assert.equal(d.lightProtection,undefined);assert.deepEqual(Array.from(cfg.preparations,p=>p.amount/p.volume),[4,4,8,8]);
+ assert.deepEqual(Array.from(cfg.indications,i=>Math.max(...i.doses)),[1.4,0.7,1]);assert.equal(cfg.indications[0].load,undefined);assert.equal(cfg.indications[1].load,undefined);assert.equal(cfg.indications[2].load.minutes,10);
+ const js=read('vademecum_app.js'),c={};vm.runInNewContext(js.slice(js.indexOf('function computeHourlyInfusion('),js.indexOf('function createHourlyInfusion('))+'\nthis.calc=computeHourlyInfusion;',c);
+ assert.equal(c.calc(70,0.7,200,50).rate,12.25);assert.equal(c.calc(70,1.4,1000,250).rate,24.5);assert.equal(c.calc(70,1.4,400,50).rate,12.25);
+ const l=c.calc(70,1,200,50,10);assert.equal(l.quantity,70);assert.equal(l.ml,17.5);assert.equal(l.rate,105);
+ assert.equal(c.calc(0,0.7,200,50),null);assert.match(js,/if\(d\.hourlyInfusion\)toolsPanel\.append\(createHourlyInfusion\(d\)\)/);
 });
