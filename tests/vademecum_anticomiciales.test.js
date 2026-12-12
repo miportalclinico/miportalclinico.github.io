@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=98'],['vademecum_clinico.html','vademecum_app.js?v=95'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=99'],['vademecum_clinico.html','vademecum_app.js?v=96'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
@@ -69,7 +69,7 @@ test('fentanilo: analgesia procedimental y UCI separadas, preparaciones en micro
  assert.match(read('vademecum_app.js'),/ref.amountUnit\|\|'mg'/);
 });
 
-test('ketamina: tres finalidades de perfusión y dosis diferenciadas, sin calculadora ni antídoto incorrecto',()=>{
+test('ketamina: tres finalidades de perfusión y dosis diferenciadas, sin calculadora de perfusión ni antídoto incorrecto',()=>{
  const d=drug('ketamina'),r=d.infusionReference;
  assert.match(d.presentation,/500 mg\/10 ml/);assert.equal(d.reviewed,false);assert.equal(d.mathInfusion,undefined);assert.equal(d.copyPautas,undefined);assert.equal(d.lightProtection,undefined);assert.equal(r.antidote,null);
  assert.equal(r.indications.length,3);assert.match(r.indications[0].text,/0,1–0,3 mg\/kg\/h/);assert.match(r.indications[0].text,/planta seleccionada/);assert.match(r.indications[1].text,/1–5 mg\/kg\/h/);assert.match(r.indications[2].text,/1–7,5 mg\/kg\/h/);
@@ -83,4 +83,27 @@ test('etomidato: inducción y cardioversión separadas, sin perfusión ni orden 
  assert.match(d.referenceShort,/intubación \(SIR\): 0,3 mg\/kg/);assert.match(d.referenceShort,/cardioversión eléctrica: 0,1 mg\/kg/);assert.match(d.referenceShort,/0,05 mg\/kg tras reevaluar a los 3–5 min/);
  assert.match(d.administration,/sin diluir/);assert.match(d.precautions,/supresión suprarrenal/i);assert.match(d.precautions,/No administrar corticoides sistemáticamente/);assert.match(d.notes,/fuera de la indicación/);
  for(const field of ['infusionReference','mathInfusion','copyPautas','lightProtection'])assert.equal(d[field],undefined);
+});
+
+test('bolos: solo medios envases dentro del rango, respetando máximos y dosis exactas',()=>{
+ const js=read('vademecum_app.js'),c={};vm.runInNewContext(js.slice(js.indexOf('function computeBolus('),js.indexOf('function createBolusCalculator('))+'\nthis.calc=computeBolus;',c);
+ const calc=(w,id,index=0)=>{const b=drug(id).bolusCalc;return c.calc(w,b.rows[index],b.amount,b.volume)};
+ const opts=r=>Array.from(r.options,x=>x.containers);
+ assert.deepEqual(opts(calc(70,'rocuronio',1)),[1.5]);
+ assert.deepEqual(opts(calc(90,'rocuronio',1)),[2]);
+ assert.deepEqual(opts(calc(125,'rocuronio',1)),[2.5,3]);
+ assert.deepEqual(opts(calc(90,'rocuronio',0)),[]);
+ assert.equal(calc(90,'rocuronio',0).minMl,5.4);
+ assert.deepEqual(opts(calc(100,'diazepam')),[1]);
+ assert.equal(calc(100,'diazepam').max,10);
+ assert.equal(calc(90,'valproato').max,3000);
+ assert.equal(calc(100,'levetiracetam').max,4500);
+ assert.deepEqual(opts(calc(70,'etomidato',1)),[]);
+ assert.deepEqual(opts(calc(70,'fentanilo',0)),[]);
+ assert.equal(calc(0,'rocuronio'),null);
+ for(const d of ds.filter(x=>x.bolusCalc))for(const row of d.bolusCalc.rows)for(const weight of [20,49.5,60,70,90,110,125,250]){
+  const b=c.calc(weight,row,d.bolusCalc.amount,d.bolusCalc.volume);assert.ok(b);
+  for(const x of b.options){assert.ok(x.dose>=b.min-1e-10&&x.dose<=b.max+1e-10);assert.ok(Number.isInteger(2*x.containers));assert.ok(x.dose<=(row[3]||Infinity));}
+ }
+ assert.match(js,/if\(d\.bolusCalc\)toolsPanel\.append\(createBolusCalculator\(d\)\)/);
 });

@@ -2,6 +2,7 @@
 
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
+> Última actualización: 12/12/2026 (ChatGPT, rocuronio y calculadora común de bolos).
 > Última actualización: 11/12/2026 (ChatGPT, fentanilo y revisión de ketamina).
 > Última actualización: 10/12/2026 (Claude).
 > Última actualización: 09/12/2026 (Claude, revisión de tratamientos).
@@ -13,6 +14,8 @@
 - Última versión fusionada en `main`: **v84 Vademécum** (ChatGPT), 05/12/2026. Sobre v1.0 (v80) cambia solo `vademecum_app.js`, `vademecum_clinico.html` y `vademecum_datos.js`.
 
 ## Criterio común del vademécum IV
+
+- **Bolos/cargas por peso (Javier, 12/12/2026):** usar un componente común `bolusCalc` si presentación y pauta son concretas y el cálculo aporta utilidad; peso de dosificación explícito, sin valor inicial, dosis y volumen exactos, y equivalencias únicamente de 0,5 envases en 0,5 dentro del intervalo y sus máximos. Mostrar todas las opciones válidas; si ninguna encaja, indicar dosis/volumen exactos; nunca redondear una dosis fija ni confundir cantidad administrada con envases abiertos. No extrapolar a preparados con concentración no confirmada, pautas tituladas complejas o perfusiones. Aplicar retrospectivamente y a fichas futuras; validar cada indicación, formulación y límites antes de activar. En perfusiones, mantener tablas dinámicas cuando aporten valor y exista concentración validada.
 
 - **Fotoprotección durante la administración (Javier, 11/12/2026):** el distintivo `lightProtection` en «Administración» debe aparecer únicamente cuando haya que proteger el medicamento de la luz mientras se administra al paciente (inyección, perfusión, bolsa/jeringa o sistema si corresponde). No activarlo por conservación de ampollas/viales ni por estabilidad o almacenamiento de preparaciones ya diluidas antes de usarlas. Esas condiciones, si relevantes, se describen exclusivamente en «Conservación y estabilidad», sin distintivo. Revisar la presentación y la concentración concreta en AEMPS y guías de administración; no extrapolar. Aplicar este criterio a todas las fichas, incluida la próxima de midazolam.
 

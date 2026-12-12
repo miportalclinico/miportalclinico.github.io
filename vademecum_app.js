@@ -537,6 +537,40 @@ function diluentTags(d){
  for(const key of DILUENT_TAGS[d.id]||[])tags.append(element('span','diluentTag diluent-'+key,DILUENT_LABELS[key]));
  return tags;
 }
+// Calculadora de bolos: extremos prescritos, sin redondear fuera del intervalo.
+function computeBolus(weight,row,amount,volume){
+ const [title,low,high,cap=Infinity]=row;
+ if(![weight,low,high,amount,volume].every(Number.isFinite)||weight<20||weight>250||low<=0||high<low||amount<=0||volume<=0||!(cap>0))return null;
+ const min=Math.min(weight*low,cap),max=Math.min(weight*high,cap),options=[];
+ // Enumerar medios envases; tolerancia únicamente para representación binaria.
+ const step=amount/2, tol=1e-10;
+ const first=Math.max(1,Math.ceil(min/step-tol)),last=Math.floor(max/step+tol);
+ for(let i=first;i<=last;i++){const dose=i*step;if(dose>=min-tol&&dose<=max+tol&&dose<=cap+tol)options.push({containers:i/2,dose,ml:dose*volume/amount});}
+ return {min,max,minMl:min*volume/amount,maxMl:max*volume/amount,options};
+}
+function createBolusCalculator(d){
+ const conf=d.bolusCalc,unit=conf.unit||'mg',host=element('section','specialInfusion');
+ host.append(element('h3','specialTitle','Calculadora de dosis por peso'));
+ host.append(element('p','small',fmt(conf.amount)+' '+unit+'/'+fmt(conf.volume)+' ml · '+conf.container+'. Volumen del medicamento, no volumen final de dilución.'));
+ const label=element('label','small','Peso de dosificación (kg)'),weight=element('input','control');weight.type='number';weight.min='20';weight.max='250';weight.step='0.1';weight.inputMode='decimal';weight.placeholder='Introducir peso';weight.id='bolusWeight';label.htmlFor=weight.id;
+ host.append(label,weight);
+ const result=element('div','');result.setAttribute('aria-live','polite');host.append(result);
+ const range=(x,y)=>Math.abs(x-y)<1e-10?fmt(x):fmt(x)+'–'+fmt(y);
+ function render(){
+  result.replaceChildren();if(weight.value.trim()===''||!Number.isFinite(Number(weight.value))||Number(weight.value)<20||Number(weight.value)>250){result.append(element('p','small','Introduce el peso de dosificación de un adulto (20–250 kg).'));return;}
+  const t=makeTable(['Indicación','Dosis ('+unit+')','Volumen (ml)','Equivalencia práctica']);
+  for(const row of conf.rows){const b=computeBolus(Number(weight.value),row,conf.amount,conf.volume);if(!b)continue;const tr=element('tr','');
+   const name=element('td','');name.append(element('strong','',row[0]),element('div','small',range(row[1],row[2])+' '+unit+'/kg'+(row[3]?' · máx. '+fmt(row[3])+' '+unit:'')));
+   const practical=element('td','');if(b.options.length){for(const x of b.options){practical.append(element('div','',fmt(x.containers)+' '+(x.containers>1?(conf.container==='vial'?'viales':conf.container+'s'):conf.container)+' ('+fmt(x.dose)+' '+unit+' · '+fmt(x.ml)+' ml)'));}}else practical.append(element('span','small','Sin múltiplo de ½ '+conf.container+' dentro de la pauta.'));
+   tr.append(name,element('td','',range(b.min,b.max)),element('td','',range(b.minMl,b.maxMl)),practical);t.body.append(tr);
+  }result.append(t.wrap);
+ }
+ weight.addEventListener('input',render);render();
+ host.append(element('p','small','Las fracciones de ½ envase son opciones matemáticas dentro del intervalo; no se redondea una dosis exacta. No equivalen al número de envases a abrir. Desechar sobrante según FT.'));
+ if(conf.note)host.append(element('p','warn',conf.note));
+ return host;
+}
+
 function show(id,scroll){const d=D.find(x=>x.id===id);if(!d)return;if(current!==id)$('genericAccordion').open=false;current=id;if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);const e=$('drugDetail');const stored=$('lyticBox');if(stored&&stored.parentNode!==$('lyticHome'))$('lyticHome').append(stored);e.replaceChildren();
 const status=element('span','status'+(d.reviewed?' ready':''),d.reviewed?'Ficha clínica':'Pendiente de validación');const hd=element('div','drugHead'),hwrap=element('div','');hwrap.append(status,element('h2','',d.name),element('div','subdrug',d.brand+' · '+d.routes));
 if(d.access){const access=element('div','v81Access '+d.access.level);access.append(element('span','v81AccessDot'),element('span','',d.access.text));hwrap.append(access)}
@@ -548,6 +582,7 @@ const doseCard=element('section','dosePanel'+(d.reviewed?'':' pending')+(['aas',
 if(d.referenceTable){const t=d.referenceTable;doseCard.append(element('h4','',t.title));const table=makeTable(t.headers);for(const row of t.rows){const tr=document.createElement('tr');for(const v of row)tr.append(element('td','',v));table.body.append(tr)}doseCard.append(table.wrap,element('p','small',t.note))}else doseCard.append(posologyText(d.referenceShort||d.dosingBrief||d.dosing,d.id,true));e.append(doseCard);
 e.append(renderIndications(d));
 const toolsPanel=element('section','v82Prescription');
+if(d.bolusCalc)toolsPanel.append(createBolusCalculator(d));
 if(d.reviewed&&(d.doseRows||[]).some(it=>it.copy)){const copies=element('section','specialInfusion v82DoseCopies');copies.append(element('h3','specialTitle','Pautas de administración'));showDoseRows(d,copies,true);toolsPanel.append(copies)}
 const copyPautas=(d.id==='atropina'||d.id==='furosemida'||d.doseRows?.length)?null:createPautaCopies(d);if(copyPautas)toolsPanel.append(copyPautas);
 if(d.id==='fosfato_iv'){toolsPanel.append(createPhosphateCalculator(),relatedPhosphateLink(id))}else if(d.id==='fosfatos_orales'){toolsPanel.append(relatedPhosphateLink(id))}
