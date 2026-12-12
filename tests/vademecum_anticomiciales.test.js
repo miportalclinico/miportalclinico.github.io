@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=102'],['vademecum_clinico.html','vademecum_app.js?v=97'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=103'],['vademecum_clinico.html','vademecum_app.js?v=97'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
@@ -134,4 +134,11 @@ test('dexmedetomidina: perfusión por hora, concentración, límites por indicac
  assert.equal(c.calc(70,0.7,200,50).rate,12.25);assert.equal(c.calc(70,1.4,1000,250).rate,24.5);assert.equal(c.calc(70,1.4,400,50).rate,12.25);
  const l=c.calc(70,1,200,50,10);assert.equal(l.quantity,70);assert.equal(l.ml,17.5);assert.equal(l.rate,105);
  assert.equal(c.calc(0,0.7,200,50),null);assert.match(js,/if\(d\.hourlyInfusion\)toolsPanel\.append\(createHourlyInfusion\(d\)\)/);
+});
+
+
+test('morfina: única presentación local, titulación y perfusión de referencia sin cálculo automático',()=>{
+ const d=drug('morfina');assert.equal(d.reviewed,false);assert.match(d.presentation,/10 mg\/1 ml/);assert.match(d.referenceShort,/2–3 mg/);assert.match(d.dosing,/1\/6–1\/10 de la dosis SC de 24 h/);assert.match(d.precautions,/FG <30/);assert.match(d.preparationDetail,/9 ml SF/);
+ const p=d.infusionReference.preparations[0];assert.equal(p.amount/p.volumeMl,1);assert.match(p.detail,/10 ampollas/);assert.equal(d.infusionReference.antidote,'naloxona');assert.match(d.sourcesNotes,/Toledo/);assert.match(d.sourcesNotes,/Cáceres/);
+ for(const field of ['bolusCalc','mathInfusion','copyPautas','lightProtection'])assert.equal(d[field],undefined);
 });
