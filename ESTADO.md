@@ -2,7 +2,7 @@
 
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
-> Última actualización: 12/12/2026 (ChatGPT, antipsicóticos orales y clorpromazina; propuesta naloxona).
+> Última actualización: 12/12/2026 (ChatGPT, naloxona, flumazenilo, sugammadex y preparación de rama).
 > Última actualización: 11/12/2026 (ChatGPT, fentanilo y revisión de ketamina).
 > Última actualización: 10/12/2026 (Claude).
 > Última actualización: 09/12/2026 (Claude, revisión de tratamientos).
@@ -14,6 +14,8 @@
 - Última versión fusionada en `main`: **v84 Vademécum** (ChatGPT), 05/12/2026. Sobre v1.0 (v80) cambia solo `vademecum_app.js`, `vademecum_clinico.html` y `vademecum_datos.js`.
 
 ## Criterio común del vademécum IV
+
+- **Naloxona, flumazenilo, sugammadex (12/12/2026, implementado):** Javier confirma ampolla naloxona 0,4 mg/1 ml y las tres preparaciones (2 mg/250 ml, 2 mg/100 ml, 4 mg/40 ml), excluir uso oral. Calculadora por dosis eficaz acumulada de nueva titulación tras recurrencia (60 %/h RCEM 2024), no por kg; volumen final, sin dosis inicial por defecto, sin prescripción automática. FT y cuatro referencias (Toledo p.41, H12 2022/23, Cáceres y EMCrit); validación farmacéutica pendiente. Flumazenilo FT Anexate 0,1 mg/ml (0,5 mg/5 ml o 1 mg/10 ml, stock pendiente): anestesia 0,2 mg IV 15 s, 0,1 mg cada 60 s hasta 1 mg; UCI/intoxicación aislada muy seleccionada 0,3 mg y 0,1 mg cada 60 s hasta 2 mg; evitar dependencia, intoxicación mixta o desconocida y alto riesgo convulsivo. Resedación: 0,1–0,4 mg/h FT, 2,5 mg/250 ml (10 µg/ml), no trasladar 0,5–1 mg/h de Toledo p.26 ni 0,7×bolo/h EMCrit. H12/Cáceres misma concentración (Cáceres errata ampollas); sin calculadora ni orden. Sugammadex FT Bridion 100 mg/ml viales 200 y 500 mg, stock local sin confirmar; mover a Antídotos y reversores. Peso real en obesidad, 2 mg/kg T2, 4 mg/kg PTC 1–2 y TOF 0, 16 mg/kg solo reversión inmediata de rocuronio (3 min tras 1,2 mg/kg estudiados), no extrapolar a vecuronio ni a bloqueo profundo (etiquetas H12 y Cáceres incorrectas). Toledo p.54 enumera 2–4–16; ASA 2023 TOF cuantitativo ≥0,9 antes de extubación; ClCr <30 no recomendado, anafilaxia/bradicardia, interacción anticonceptivos, rebloqueo. Calculadora dosis/volumen exactos por peso real, no recuento de medios viales hasta confirmar disponibilidad. No perfusión ni tratamiento estándar de anafilaxia. Datos v107, app v99, catálogo 93. Preparación técnica de rama para PR a main; no publicación directa.
 
 - **Risperidona, quetiapina, clorpromazina (12/12/2026, implementado):** Javier confirma risperidona comprimidos de 0,5 y 1 mg y solución 1 mg/ml; quetiapina 25 mg IR; clorpromazina 25 mg/5 ml inyectable, no se añade vía oral para esta última. Fichas en Analgesia y sedación, con pautas acordadas, uso delirium VO fuera de FT, dosis bajas, reevaluación; verificar fabricante/divisibilidad y graduación de solución. Clorpromazina IM/IV intermitente, no bolo IV; hipo refractario fuera de FT y paliativos excepcional, sin perfusión continua habitual. Sin calculadoras ni órdenes copiables; pendiente validación local. Datos v106, app v98, catálogo 93.
 
