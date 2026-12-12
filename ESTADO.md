@@ -2,7 +2,7 @@
 
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
-> Última actualización: 12/12/2026 (ChatGPT, rocuronio y calculadora común de bolos).
+> Última actualización: 12/12/2026 (ChatGPT, succinilcolina, rocuronio y calculadora común de bolos).
 > Última actualización: 11/12/2026 (ChatGPT, fentanilo y revisión de ketamina).
 > Última actualización: 10/12/2026 (Claude).
 > Última actualización: 09/12/2026 (Claude, revisión de tratamientos).
@@ -14,6 +14,8 @@
 - Última versión fusionada en `main`: **v84 Vademécum** (ChatGPT), 05/12/2026. Sobre v1.0 (v80) cambia solo `vademecum_app.js`, `vademecum_clinico.html` y `vademecum_datos.js`.
 
 ## Criterio común del vademécum IV
+
+- **Succinilcolina (12/12/2026):** Anectine 100 mg/2 ml confirmado. SIR adultos 1–1,5 mg/kg (FT 1 mg/kg), calculadora de bolo por peso con medios envases dentro de rango. Opción de dosis normal única en insuficiencia renal sin hiperpotasemia ni neuropatía; no calcular redosis ni perfusiones. Contraindicaciones y conservación según FT; no aplicar tabla histórica de volúmenes discrepante de Cáceres.
 
 - **Bolos/cargas por peso (Javier, 12/12/2026):** usar un componente común `bolusCalc` si presentación y pauta son concretas y el cálculo aporta utilidad; peso de dosificación explícito, sin valor inicial, dosis y volumen exactos, y equivalencias únicamente de 0,5 envases en 0,5 dentro del intervalo y sus máximos. Mostrar todas las opciones válidas; si ninguna encaja, indicar dosis/volumen exactos; nunca redondear una dosis fija ni confundir cantidad administrada con envases abiertos. No extrapolar a preparados con concentración no confirmada, pautas tituladas complejas o perfusiones. Aplicar retrospectivamente y a fichas futuras; validar cada indicación, formulación y límites antes de activar. En perfusiones, mantener tablas dinámicas cuando aporten valor y exista concentración validada.
 

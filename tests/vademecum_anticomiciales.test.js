@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=99'],['vademecum_clinico.html','vademecum_app.js?v=96'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=100'],['vademecum_clinico.html','vademecum_app.js?v=96'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
@@ -106,4 +106,15 @@ test('bolos: solo medios envases dentro del rango, respetando máximos y dosis e
   for(const x of b.options){assert.ok(x.dose>=b.min-1e-10&&x.dose<=b.max+1e-10);assert.ok(Number.isInteger(2*x.containers));assert.ok(x.dose<=(row[3]||Infinity));}
  }
  assert.match(js,/if\(d\.bolusCalc\)toolsPanel\.append\(createBolusCalculator\(d\)\)/);
+});
+
+test('succinilcolina: presentación confirmada, bolo SIR, precauciones y equivalencias',()=>{
+ const d=drug('succinilcolina');assert.equal(d.reviewed,true);assert.match(d.presentation,/100 mg\/2 ml \(50 mg\/ml\)/);
+ assert.match(d.dosingBrief,/1–1,5 mg\/kg/);assert.match(d.contraindication,/Hiperpotasemia/);assert.match(d.monitoring,/Sugammadex no revierte/);assert.match(d.stability,/2–8/);
+ for(const field of ['infusionReference','mathInfusion','copyPautas','lightProtection'])assert.equal(d[field],undefined);
+ const js=read('vademecum_app.js'),c={};vm.runInNewContext(js.slice(js.indexOf('function computeBolus('),js.indexOf('function createBolusCalculator('))+'\nthis.calc=computeBolus;',c);
+ const b=d.bolusCalc,calc=(w,i)=>c.calc(w,b.rows[i],b.amount,b.volume);
+ assert.deepEqual(Array.from(calc(70,0).options,x=>[x.containers,x.dose,x.ml]),[[1,100,2]]);
+ assert.deepEqual(Array.from(calc(80,0).options,x=>x.containers),[1]);
+ assert.deepEqual(Array.from(calc(90,1).options),[]);assert.equal(calc(90,1).min,90);
 });
