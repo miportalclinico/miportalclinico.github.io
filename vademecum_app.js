@@ -106,33 +106,29 @@ function createNoradrenalineInfusion(d){
  return createSpecialInfusion(adapted);
 }
 
-// v51: SSH as its own validated-warning workflow, separate from furosemide.
-function createSSHProgram(d){
- const host=element('section','specialInfusion sshProgram');host.append(element('h3','specialTitle','Preparación local de SSH · volumen final 150 ml'));
- const rows=[{id:'low',range:'<125 mEq/l',amp:'3 ampollas',volume:30,percent:'4,72 %'},{id:'mid',range:'125–135 mEq/l',amp:'2 ampollas',volume:20,percent:'3,45 %'},{id:'norm',range:'136–145 mEq/l',amp:'1 ampolla',volume:10,percent:'2,17 %'},{id:'high',range:'>145 mEq/l',amp:'½ ampolla',volume:5,percent:'1,54 %'}];
- let row=rows[1],furo=250,time=60;
- const table=makeTable(['Na plasmático','Concentración de SSH · seleccionar','NaCl 20 %']);
+// SSH para IC resistente: una preparación conjunta, con selección explícita de natremia y dosis.
+function createSSHProgram(){
+ const host=element('section','specialInfusion sshProgram');host.append(element('h3','specialTitle','SSH + furosemida · 100 ml de SSF 0,9 %'));
+ const rows=[{range:'≤125',amp:'2 y 1/2',volume:25,meq:86,ref:'4,6 %',percent:'4,72 %'},{range:'>125–135',amp:'1 y 1/2',volume:15,meq:51,ref:'3,5 %',percent:'3,39 %'},{range:'>135–145',amp:'3/4',volume:7.5,meq:26,ref:'2,4 %',percent:'2,23 %'},{range:'>145',amp:'1/4',volume:2.5,meq:9,ref:'1,4 %',percent:'1,37 %'}];
+ let row=null,furo=null;
+ const table=makeTable(['Na (mEq/l)','SSH · SEMI','NaCl 20 %','SSH preparado']);
  const buttons=[];
- for(const item of rows){const tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';th.textContent=item.range;tr.append(th);const td=document.createElement('td'),b=addTableChoice(td,item.percent,()=>{row=item;render();},'Elegir SSH '+item.percent+' para Na '+item.range);buttons.push([item,b]);tr.append(td);const ex=document.createElement('td');ex.textContent=item.amp+' ('+item.volume+' ml)';tr.append(ex);table.body.append(tr)}
- host.append(table.wrap);
- const controls=element('div','sshControls');const furoBox=element('div','sshSelector'),timeBox=element('div','sshSelector');furoBox.append(element('b','','Furosemida IV por administración'));timeBox.append(element('b','','Duración de la perfusión de SSH'));
- const fuButtons=[],tButtons=[];const fuPanel=element('div','preparationOptions'),tPanel=element('div','preparationOptions');
- for(const amount of [125,250,500]){const b=element('button','preparationButton',amount+' mg');b.type='button';b.onclick=()=>{furo=amount;render()};fuPanel.append(b);fuButtons.push([amount,b])}
- for(const n of [30,60]){const b=element('button','preparationButton',n+' min');b.type='button';b.onclick=()=>{time=n;render()};tPanel.append(b);tButtons.push([n,b])}
- furoBox.append(fuPanel);timeBox.append(tPanel);controls.append(furoBox,timeBox);host.append(controls);
- const chosen=element('div','selectedPreparation'),order=element('div','v51Order'),btn=copyButton('Copiar pauta',()=>order.dataset.copy||'');chosen.append(element('strong','','Preparación seleccionada'),order,btn);host.append(chosen);
- host.append(specialDisclosure('Preparación conjunta en 250 ml · protocolo local','Pendiente de incorporar la formulación validada por Farmacia (concentraciones, volúmenes y tiempo de perfusión). No se genera una pauta conjunta sin estos datos.','clinicalFold'));
- const extra=specialDisclosure('Monitorización y límites del protocolo', 'Valorar natremia de forma seriada según riesgo, K/Cl/Mg, función renal, diuresis y balance, PA y congestión. En insuficiencia renal grave (creatinina >5 mg/dl), no superar 2,5 mg/min de furosemida; prolongar la perfusión. Las concentraciones son las definidas para el protocolo local; verificar con Farmacia la preparación y cualquier posibilidad de administración en Y.','clinicalFold');host.append(extra);
+ for(const item of rows){const tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';th.textContent=item.range;tr.append(th);const td=tr.insertCell(),b=addTableChoice(td,item.ref,()=>{row=item;render()},'Na '+item.range+' mEq/l · SSH '+item.ref);buttons.push([item,b]);tr.insertCell().textContent=item.amp+' amp. ('+es(item.volume)+' ml)';tr.insertCell().textContent=item.percent;table.body.append(tr)}
+ host.append(table.wrap,element('p','small','Concentraciones antes de añadir furosemida. NaCl 20 %: ampollas de 10 ml; los mEq de la pauta son los añadidos, sin contar el SSF. Adaptación de menor carga de sodio que los 150 ml de la SEMI.'));
+ const controls=element('div','sshSelector');controls.append(element('b','','Furosemida IV por administración'));const fuPanel=element('div','preparationOptions'),fuButtons=[];
+ for(const amount of [125,250,500]){const b=element('button','preparationButton',amount+' mg');b.type='button';b.onclick=()=>{furo=amount;render()};fuPanel.append(b);fuButtons.push([amount,b])}controls.append(fuPanel);host.append(controls);
+ const chosen=element('div','selectedPreparation'),order=element('div','v51Order'),btn=copyButton('Copiar pauta',()=>order.dataset.copy||'');chosen.append(element('strong','','Pauta seleccionada'),order,btn);host.append(chosen);
+ const warning=element('p','warn','Precaución: estas velocidades superan 4 mg/min de furosemida IV (ficha técnica). Mayor riesgo de ototoxicidad en insuficiencia renal, hipoalbuminemia o asociación con otros ototóxicos; en insuficiencia renal grave (creatinina >5 mg/dl), el límite indicado es 2,5 mg/min. La seguridad auditiva no se evaluó específicamente en estos ensayos.');host.append(warning);
+ const finalConcentration=element('p','small','');host.append(finalConcentration);
+ const contextual=element('p','small','');host.append(contextual);
  function render(){
   for(const [item,b] of buttons){b.classList.toggle('chosen',item===row);b.setAttribute('aria-pressed',String(item===row))}
   for(const [n,b] of fuButtons){b.classList.toggle('active',n===furo);b.setAttribute('aria-pressed',String(n===furo))}
-  for(const [n,b] of tButtons){b.classList.toggle('active',n===time);b.setAttribute('aria-pressed',String(n===time))}
-  const furoMin=Math.max(60,Math.ceil(furo/4/5)*5); // AEMPS limit: <= 4 mg/min
-  const v=row.volume,remain=150-v;
-  const a=`De 150 ml de SF 0,9 %, retirar ${v} ml y sustituir por ${row.amp} de NaCl al 20 % (${v} ml). Pasar IV en ${time} minutos mediante bomba.`;
-  const b=`Posteriormente, furosemida ${furo} mg IV en SF hasta 150 ml finales, a pasar en ${furoMin} minutos mediante bomba.\nRepetir pauta cada 12 horas.`;
-  order.textContent=a+'\n'+b;order.dataset.copy=a+'\n'+b;btn.disabled=false;
-  // Precauciones disponibles en el desplegable del protocolo.
+  const duration=furo===500?60:30;
+  const text=row&&furo?`100 ml de SSF + ${row.amp} ampollas de NaCl 20 % (${row.meq} mEq) junto con ${furo} mg de furosemida, a pasar en ${duration} minutos cada 12 horas.`:'';
+  order.textContent=text||'Selecciona natremia y dosis de furosemida.';order.dataset.copy=text;btn.disabled=!text;
+  if(row&&furo){const ml=100+row.volume+furo/10,percent=(.9+row.volume*.2)*100/ml;finalConcentration.textContent='NaCl final aproximado: '+es(percent)+' % en '+es(ml)+' ml (furosemida 10 mg/ml; sin contar su contenido en sodio). Referencia SEMI: '+row.ref+'.'}else finalConcentration.textContent='';finalConcentration.hidden=!(row&&furo);
+  contextual.textContent=[row===rows[3]?'Hipernatremia: valorar individualmente si procede administrar SSH.':'',furo===500?'500 mg por administración: pauta excepcional de descongestión intensiva.':''].filter(Boolean).join(' ');contextual.hidden=!contextual.textContent;
  }
  render();return host;
 }
@@ -377,6 +373,22 @@ function infoItems(items){const host=element('div','infoItems');for(const item o
 function addDisclosure(parent,title,content){const h=specialDisclosure(title,content,'clinicalFold v49Fold');parent.append(h);return h}
 const V83_IDS=new Set(['noradrenalina','adrenalina','dopamina','dobutamina','levosimendan','isoprenalina','milrinona','fenilefrina','terlipresina']);
 const ANTIHTA_IDS=new Set(['labetalol','solinitrina_fuerte','clevidipino','esmolol','urapidilo','nitroprusiato','nicardipino']);
+function showDiuresisProtocol(){
+ current='protocolo-diuresis';const e=$('drugDetail'),stored=$('lyticBox');if(stored&&stored.parentNode!==$('lyticHome'))$('lyticHome').append(stored);$('genericAccordion').open=false;e.replaceChildren();
+ e.append(element('h2','','Descongestión y resistencia diurética'),element('p','small','Insuficiencia cardíaca aguda con congestión · adaptar a perfusión, función renal y electrolitos.'));
+ const step=(title,text)=>{const card=element('section','dosePanel diuresisStep');card.append(element('h3','',title),posologyText(text,'furosemida'));e.append(card);return card};
+ step('1. Optimizar el diurético de asa','Confirmar congestión y perfusión; revisar aportes, AINE y otros factores de resistencia. Considerar restricción hídrica según contexto.\nFurosemida IV: 20–40 mg si no tomaba diurético de asa; si lo tomaba, individualizar aproximadamente 1–2,5 veces la dosis oral diaria previa.');
+ const f=element('a','v83CompareLink','Consultar ficha y perfusión de furosemida');f.href='#furosemida';e.append(f);
+ step('2. Reevaluar respuesta','Na urinario a las 2 h: objetivo ≥70 mEq/l (SEMI: 50–70). Diuresis durante las primeras 6 h: ≥100 ml/h (SEMI: 100–150).\nSi no responde y sigue congestionado, duplicar dosis IV de forma escalonada y/o valorar bloqueo secuencial. Si responde, mantener hasta descongestión; después reducir y pasar a VO.');
+ const block=step('3. Bloqueo secuencial de la nefrona','Seleccionar según Na, K, Cl, bicarbonato, función renal y respuesta. No añadir todos de forma sistemática.');
+ block.append(infoItems([{title:'Tiazidas VO',text:'Hidroclorotiazida: opción con evidencia directa (CLOROTIC); ajustar a FGe y electrolitos. Indapamida de liberación modificada 1,5 mg: alternativa local, no equivalente a las dosis de indapamida inmediata de EMCrit. Evitar intensificar ante hiponatremia o hipopotasemia.'},{title:'Acetazolamida VO',text:'Valorar especialmente si alcalosis metabólica o bicarbonato elevado. Solo VO en nuestro entorno; no trasladar automáticamente la pauta IV de ADVOR. Evitar en acidosis metabólica, alteraciones electrolíticas relevantes o insuficiencia renal/hepática grave.'},{title:'Espironolactona VO',text:'Valorar según indicación, K y función renal; no como rescate inmediato. Evitar hiperpotasemia e insuficiencia renal avanzada.'},{title:'Controles',text:'Na, K, Cl, Mg, creatinina, bicarbonato, PA, diuresis, balance y peso. Reponer electrolitos según analítica; valorar agua libre si hipernatremia según estado de volumen.'}]));
+ step('4. SSH + furosemida','Rescate en congestión persistente con resistencia diurética, con o sin hiponatremia. Hipocloremia: posible predictor de respuesta (análisis post-hoc SALT-HF). Reevaluar antes de cada dosis; duración máxima orientativa 4–5 días.');
+ e.append(createSSHProgram());
+ const ssh=D.find(d=>d.id==='ssh_ic');if(ssh){const a=element('a','v83CompareLink','Ficha de SSH · monitorización y fuentes');a.href='#ssh_ic';e.append(a)}
+ step('5. Si persiste congestión refractaria','Valorar con Nefrología/Cardiología ultrafiltración o terapia renal sustitutiva en casos seleccionados; no de rutina.');
+ e.append(specialSources({sources:[['SEMI · Protocolo IC aguda 2022','https://www.fesemi.org/sites/default/files/documentos/grupos/noticias/semi_protocolo-manejo-ic_2022_v2.pdf'],['ESC · IC 2026','https://academic.oup.com/eurheartj/article/47/38/5346/8766302'],['EMCrit · Diuretics & Deresuscitation','https://emcrit.org/ibcc/diurese/'],['CLOROTIC','https://pubmed.ncbi.nlm.nih.gov/36423214/'],['ORION-A · acetazolamida VO','https://pubmed.ncbi.nlm.nih.gov/41010721/'],['Núñez 2025 · cloro y respuesta diurética','https://doi.org/10.1002/ejhf.3597'],['AEMPS · Seguril','https://cima.aemps.es/cima/dochtml/ft/56508/FichaTecnica_56508.html']]}));
+ renderList();if(window.innerWidth<801)e.scrollIntoView({block:'start'});
+}
 function showAntihypertensiveTransition(){
  current='transicion-oral';const e=$('drugDetail'),stored=$('lyticBox');if(stored&&stored.parentNode!==$('lyticHome'))$('lyticHome').append(stored);
  $('genericAccordion').open=false;e.replaceChildren();
@@ -482,14 +494,33 @@ function createV83Infusion(d){
  weight.oninput=render;if(!terli)dose.oninput=render;render();return host;
 }
 
+// Distintivos visuales de los diluyentes documentados en cada ficha. No inferir
+// compatibilidad de una mención textual (puede ser una contraindicación).
+const DILUENT_TAGS={
+ adrenalina:['sg5','sf'],alteplasa:['sf'],amiodarona:['sg5'],ssh_ic:['sf'],
+ gluconato_calcico:['sf','sg5'],dobutamina:['sg5','sf','gs','rl'],dopamina:['sg5','sf','gs','rl'],
+ fenitoina:['sf'],fosfato_iv:['sf','sg5'],furosemida:['sf'],ferinject:['sf'],venofer:['sf'],
+ somatostatina:['sf'],labetalol:['sg5'],levosimendan:['sg5'],naloxona:['sf','sg5'],nicardipino:['sf','sg5'],
+ solinitrina_fuerte:['sg5','sf'],noradrenalina:['sg5'],pantoprazol:['sf','sg5'],
+ magnesio_iv:['sf','sg5'],nitroprusiato:['sg5'],urapidilo:['sg5','sf','sg10'],
+ valproato:['sf','sg5'],zoledronato:['sf','sg5'],albumina:['sf','sg5'],
+ lacosamida:['sf','sg5','rl'],milrinona:['sf','sg5','sf045'],
+ clevidipino:['direct'],esmolol:['direct']
+};
+const DILUENT_LABELS={sf:'SF 0,9 %',sg5:'SG 5 %',sg10:'SG 10 %',gs:'Glucosalino',rl:'Ringer lactato',sf045:'NaCl 0,45 %',direct:'Sin diluir'};
+function diluentTags(d){
+ const tags=element('div','diluentTags');
+ for(const key of DILUENT_TAGS[d.id]||[])tags.append(element('span','diluentTag diluent-'+key,DILUENT_LABELS[key]));
+ return tags;
+}
 function show(id,scroll){const d=D.find(x=>x.id===id);if(!d)return;if(current!==id)$('genericAccordion').open=false;current=id;if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);const e=$('drugDetail');const stored=$('lyticBox');if(stored&&stored.parentNode!==$('lyticHome'))$('lyticHome').append(stored);e.replaceChildren();
 const status=element('span','status'+(d.reviewed?' ready':''),d.reviewed?'Ficha clínica':'Pendiente de validación');const hd=element('div','drugHead'),hwrap=element('div','');hwrap.append(status,element('h2','',d.name),element('div','subdrug',d.brand+' · '+d.routes));
 if(d.access){const access=element('div','v81Access '+d.access.level);access.append(element('span','v81AccessDot'),element('span','',d.access.text));hwrap.append(access)}
-if(d.briefMechanism||(['adrenalina','dopamina','dobutamina','levosimendan','isoprenalina'].includes(d.id)&&d.mechanism))hwrap.append(element('div','mechanismBrief',d.briefMechanism||d.mechanism));const star=makeStar(id);star.id='detailStar';hd.append(hwrap,star);e.append(hd);if(V83_IDS.has(id)){const a=element('a','v83CompareLink','↔ Comparador de vasoactivos e inotrópicos');a.href='#comparador';e.append(a)}if(ANTIHTA_IDS.has(id)){const a=element('a','v83CompareLink','↔ Emergencias hipertensivas y transición oral');a.href='#transicion-oral';e.append(a)}
-const present=element('div','v38PresentationHeader v81Presentation');for(const [title,value] of [['Presentación',d.presentation],['Diluyentes',d.diluent],['Administración',d.administration]])if(value){const cell=element('div','v81PresentCell');cell.append(element('b','',title),element('p','',value));present.append(cell)}if(present.children.length)e.append(present);
+if(d.briefMechanism||(['adrenalina','dopamina','dobutamina','levosimendan','isoprenalina'].includes(d.id)&&d.mechanism))hwrap.append(element('div','mechanismBrief',d.briefMechanism||d.mechanism));const star=makeStar(id);star.id='detailStar';hd.append(hwrap,star);e.append(hd);if(V83_IDS.has(id)){const a=element('a','v83CompareLink','↔ Comparador de vasoactivos e inotrópicos');a.href='#comparador';e.append(a)}if(ANTIHTA_IDS.has(id)){const a=element('a','v83CompareLink','↔ Emergencias hipertensivas y transición oral');a.href='#transicion-oral';e.append(a)}if(id==='furosemida'||id==='ssh_ic'){const a=element('a','v83CompareLink','↔ Protocolo de descongestión y resistencia diurética');a.href='#protocolo-diuresis';e.append(a)}
+const present=element('div','v38PresentationHeader v81Presentation');for(const [title,value] of [['Presentación',d.presentation],['Diluyentes',d.diluent],['Administración',d.administration]])if(value||(title==='Administración'&&d.lightProtection)){const cell=element('div','v81PresentCell');cell.append(element('b','',title));if(title==='Diluyentes'){const tags=diluentTags(d);if(tags.children.length)cell.append(tags)}if(title==='Administración'&&d.lightProtection)cell.append(element('span','lightProtectionTag','☀ '+d.lightProtection));if(value)cell.append(element('p','',value));present.append(cell)}if(present.children.length)e.append(present);
 if(d.notes){e.append(specialDisclosure(d.noteTitle||'Nota importante',d.notes,'v81Note v83Note'))}
 const doseCard=element('section','dosePanel'+(d.reviewed?'':' pending')+(['aas','clopidogrel','prasugrel','ticagrelor','triflusal'].includes(d.id)?' antiagDose':''));doseCard.append(element('h3','','Dosis de referencia'));
-doseCard.append(posologyText(d.referenceShort||d.dosingBrief||d.dosing,d.id,true));e.append(doseCard);
+if(d.referenceTable){const t=d.referenceTable;doseCard.append(element('h4','',t.title));const table=makeTable(t.headers);for(const row of t.rows){const tr=document.createElement('tr');for(const v of row)tr.append(element('td','',v));table.body.append(tr)}doseCard.append(table.wrap,element('p','small',t.note))}else doseCard.append(posologyText(d.referenceShort||d.dosingBrief||d.dosing,d.id,true));e.append(doseCard);
 e.append(renderIndications(d));
 const toolsPanel=element('section','v82Prescription');
 if(d.reviewed&&(d.doseRows||[]).some(it=>it.copy)){const copies=element('section','specialInfusion v82DoseCopies');copies.append(element('h3','specialTitle','Pautas de administración'));showDoseRows(d,copies,true);toolsPanel.append(copies)}
@@ -538,5 +569,5 @@ const conc=amount/vol,ml=rate/conc;if(!Number.isFinite(ml)||ml<=0||ml>1e6){out.c
 function calcLytic(){const kg=val('lyticWeight'),type=$('lyticType').value,out=$('lyticResult');out.replaceChildren();if(!(kg>=20&&kg<=250)){out.textContent='Introduce peso entre 20 y 250 kg.';return}let text='';if(type==='alteplase_stroke'){const tot=Math.min(90,kg*.9),bolus=tot*.1;text=`Alteplasa ICTUS · total ${fmt(tot)} mg; bolo 10% ${fmt(bolus)} mg en 1 min; inmediatamente después perfusión 60 min ${fmt(tot-bolus)} mg (máx. 90 mg). A 1 mg/mL: bolo ${fmt(bolus)} mL, perfusión ${fmt(tot-bolus)} mL/h. Si viales de 50 mg, disponer de ${Math.ceil(tot/50)}; administrar solo dosis calculada.`}else if(type==='alteplase_mi'){const a=kg>=65?50:0.75*kg,b=kg>=65?35:0.5*kg;text=`Alteplasa IAM (90 min): total ${fmt(15+a+b)} mg; bolo 15 mg; ${fmt(a)} mg en 30 min; ${fmt(b)} mg en 60 min. Si reconstituida a 1 mg/mL, respectivamente 15, ${fmt(a)} y ${fmt(b)} mL.`;}else if(type==='alteplase_pe'){const total=kg>=65?100:1.5*kg;text=`Alteplasa TEP de alto riesgo: ${fmt(total)} mg total; bolo 10 mg en 1–2 min y ${fmt(total-10)} mg en 2 h. A 1 mg/mL: 10 mL y ${fmt(total-10)} mL, perfusión ${fmt((total-10)/2)} mL/h.`;}else{let i=kg<60?0:kg<70?1:kg<80?2:kg<90?3:4;const stroke=type==='tenecteplase_stroke',mg=(stroke?[15,17.5,20,22.5,25]:[30,35,40,45,50])[i];text=`Tenecteplasa ${stroke?'ICTUS (vial 25 mg)':'IAM (presentación IAM)'} · ${fmt(mg)} mg = ${fmt(mg*200)} unidades; bolo IV único. Banda ${['<60','60–<70','70–<80','80–<90','≥90'][i]} kg.`;if(stroke&&kg<=50)text+=' Precaución: datos limitados con peso ≤50 kg.'}out.append(element('strong','',text),element('div','small','No verifica elegibilidad, tiempo, anticoagulación ni contraindicaciones.'));const b=element('button','action','Revisar y copiar cálculo');b.type='button';b.onclick=async()=>{if(!confirm('¿Has revisado peso, indicación, contraindicaciones, presentación y dosis?'))return;try{await navigator.clipboard.writeText('Peso: '+fmt(kg)+' kg. '+text);b.textContent='Copiado';}catch{b.textContent='Seleccionar y copiar manualmente';}};out.append(b);}
 for(const id of ['patientWeight','doseKind','orderedDose','drugAmount','drugAmountUnit','finalVolume'])$(id).addEventListener('input',calculate);for(const id of ['lyticWeight','lyticType'])$(id).addEventListener('input',calcLytic);for(const id of ['drugSearch','drugGroup','drugStatus'])$(id).addEventListener(id==='drugSearch'?'input':'change',renderList);
 $('resetCalc').onclick=()=>{for(const id of ['patientWeight','orderedDose','drugAmount','finalVolume'])$(id).value='';$('doseKind').value='mcgkgmin';$('drugAmountUnit').value='mg';calculate()};$('copyCalc').onclick=async()=>{if(!lastCopy)return;try{await navigator.clipboard.writeText(asciiFractions(lastCopy));$('copyCalc').textContent='Copiado'}catch(e){const t=document.createElement('textarea');t.value=asciiFractions(lastCopy);document.body.append(t);t.select();document.execCommand('copy');t.remove();$('copyCalc').textContent='Copiado'}};
-$('onlyFaves').onclick=()=>{onlyFavorites=!onlyFavorites;$('onlyFaves').setAttribute('aria-pressed',String(onlyFavorites));$('onlyFaves').textContent=(onlyFavorites?'★':'☆')+' Solo favoritos';renderList()};window.addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(id==='comparador')showV83Comparator();else if(id==='transicion-oral')showAntihypertensiveTransition();else if(id&&id!==current)show(id,false);else if(!id){current='';emptyDetail();renderList()}});const firstId=decodeURIComponent(location.hash.slice(1));if(firstId==='comparador')showV83Comparator();else if(firstId==='transicion-oral')showAntihypertensiveTransition();else if(firstId==='bicarbonato')show('bicarbonato_1m',false);else if(firstId&&D.some(d=>d.id===firstId))show(firstId,false);else{emptyDetail();renderList()}calculate();
+$('onlyFaves').onclick=()=>{onlyFavorites=!onlyFavorites;$('onlyFaves').setAttribute('aria-pressed',String(onlyFavorites));$('onlyFaves').textContent=(onlyFavorites?'★':'☆')+' Solo favoritos';renderList()};window.addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(id==='comparador')showV83Comparator();else if(id==='transicion-oral')showAntihypertensiveTransition();else if(id==='protocolo-diuresis')showDiuresisProtocol();else if(id&&id!==current)show(id,false);else if(!id){current='';emptyDetail();renderList()}});const firstId=decodeURIComponent(location.hash.slice(1));if(firstId==='comparador')showV83Comparator();else if(firstId==='transicion-oral')showAntihypertensiveTransition();else if(firstId==='protocolo-diuresis')showDiuresisProtocol();else if(firstId==='bicarbonato')show('bicarbonato_1m',false);else if(firstId&&D.some(d=>d.id===firstId))show(firstId,false);else{emptyDetail();renderList()}calculate();
 })();

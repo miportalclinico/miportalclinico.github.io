@@ -11,6 +11,10 @@
 - Rama `main` = web publicada en GitHub Pages (miportalclinico.github.io). No se trabaja directamente en `main`.
 - Última versión fusionada en `main`: **v84 Vademécum** (ChatGPT), 05/12/2026. Sobre v1.0 (v80) cambia solo `vademecum_app.js`, `vademecum_clinico.html` y `vademecum_datos.js`.
 
+## Criterio común del vademécum IV
+
+- Revisar fotoprotección de cada presentación en AEMPS y guías de administración. Si corresponde durante administración, mostrar distintivo en «Administración» (campo `lightProtection`, con condiciones específicas). Si solo se exige almacenamiento, describirlo en «Conservación y estabilidad» y no mostrar distintivo. Mantener también las notas detalladas previas. No extrapolar a otras formulaciones.
+
 ## Reparto de zonas
 
 Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisados aquí.
@@ -46,6 +50,25 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 4. TypeScript: los `.ts` van en `src/` (primera: `src/analiticas/`); los `.js` se generan con `node tests/construir.js` y no se editan a mano.
 
 ## Últimos cambios
+
+### 10/12/2026 · ChatGPT · albúmina humana
+- Presentación local de 10 g/50 ml; calculadora y texto copiable en frascos, sin velocidad automática. En SHR-AKI, dosis de 2–4 frascos a lo largo de 24 h, reevaluación diaria. Sin redondear automáticamente. Fotoprotección de almacenamiento y notas de administración según FT.
+
+### 10/12/2026 · ChatGPT · somatostatina
+- Presentación local de 3 mg; bolo de 250 µg y única preparación de perfusión de 6 mg/100 ml finales de SF, con pautas de 250 y 500 µg/h, ajuste renal ponderal y preparación de bolo separada. Fuentes AEMPS, Rioja Salud, AGA y Baveno VIII.
+
+
+### 10/12/2026 · ChatGPT · consolidación de acuerdos del vademécum
+- Amiodarona: comprimidos de 200 mg y ampollas de 150 mg. Adenosina: diferenciación de ERC y FT en nota; se mantienen dosis rápidas de referencia. Digoxina: tabla estática de carga IV/VO y mantenimiento, sin calculadora. Diltiazem: exclusivamente oral en el centro, retirada de pauta y calculadora IV. Resto de antiarrítmicos pendientes se dejan aparcados.
+
+
+### 10/12/2026 · ChatGPT · distintivos de diluyentes y terlipresina
+- Distintivos visuales de diluyentes documentados: SF azul, glucosado naranja, glucosalino amarillo, Ringer lactato rosa/morado. Mantener las condiciones y excepciones de cada ficha. Terlipresina: referencias de preparación del Hospital 12 de Octubre e INFUSE; reconstitución en preparación, sin habilitar una orden mientras no se identifique la presentación local.
+
+
+### 10/12/2026 · ChatGPT · protocolo de descongestión y SSH
+- Vademécum: nuevo acceso `#protocolo-diuresis` desde el catálogo y fichas de furosemida/SSH, con cinco escalones y preparación conjunta seleccionable compartida. Base 100 ml SSF, cuatro tramos SEMI (fracciones 2 y 1/2, 1 y 1/2, 3/4 y 1/4), furosemida 125/250/500 mg; pauta copiable tras elegir ambas opciones. Advertencia explícita sobre velocidad/ototoxicidad. Hiponatremia sintomática fuera de este protocolo.
+- Scripts de vademécum a v86; lista offline actualizada. No se toca la zona de Claude.
 
 ### 10/12/2026 · Claude · Formación: Tratamientos y pauta de insulina paso a paso (pedido por Javier)
 - `formacion_tratamientos.html`: índice de «Tratamientos» (insulina activo; tratamiento de ingreso y sueroterapia, «Próximamente»). La tarjeta de Tratamientos de `formacion.html` ya enlaza aquí.
