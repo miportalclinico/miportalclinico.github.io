@@ -70,6 +70,11 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - Vademécum: nuevo acceso `#protocolo-diuresis` desde el catálogo y fichas de furosemida/SSH, con cinco escalones y preparación conjunta seleccionable compartida. Base 100 ml SSF, cuatro tramos SEMI (fracciones 2 y 1/2, 1 y 1/2, 3/4 y 1/4), furosemida 125/250/500 mg; pauta copiable tras elegir ambas opciones. Advertencia explícita sobre velocidad/ototoxicidad. Hiponatremia sintomática fuera de este protocolo.
 - Scripts de vademécum a v86; lista offline actualizada. No se toca la zona de Claude.
 
+### 10/12/2026 · Claude · Formación: Tratamientos y pauta de insulina paso a paso (pedido por Javier)
+- `formacion_tratamientos.html`: índice de «Tratamientos» (insulina activo; tratamiento de ingreso y sueroterapia, «Próximamente»). La tarjeta de Tratamientos de `formacion.html` ya enlaza aquí.
+- `formacion_insulina.html` + `formacion_insulina.js`: guía en 5 pasos con la regla 0,1–0,6 UI/kg/día, escala de corrección y ajuste de la basal (las tablas se leen de `pautas_insulina.js`), calculadora explicada paso a paso y 6 casos con ajuste a las 48 h. **Todos los cálculos usan `PautasInsulina.planta()`**: si cambia la calculadora, la ficha cambia con ella (las pruebas lo vigilan).
+- Compartidos: altas en `portal_index_v70.js` y `portal_registry_v70.js`, `sw.js` regenerado. Pruebas en `tests/formacion.test.js`.
+
 ### 10/12/2026 · Claude · valoración geriátrica integral (pedida por Javier)
 - `valoracion_geriatrica.html` + `valoracion_geriatrica.js` (Cronicidad): una página con 4 esferas y resumen único copiable con lista de problemas. Ninguna escala es obligatoria (pedido por Javier): todas se ven plegadas y el resumen recoge solo las completadas. Escalas: síndromes geriátricos, nº de fármacos, MNA-SF, Charlson (rango), Barthel, Lawton-Brody, Clinical Frailty Scale, SPPB, TUG, FRAIL, SARC-F, Pfeiffer, MMSE y MoCA (solo rango; sus ítems tienen derechos de autor), GDS-15, 4AT, Gijón y Zarit (solo rango).
 - Bloque «Riesgos y pronóstico» (pedido por Javier): criterios de paciente pluripatológico y de complejidad (definición andaluza de 2018), PROFUND, Downton (caídas) y Norton (UPP, opcional).
