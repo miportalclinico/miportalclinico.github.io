@@ -459,13 +459,14 @@
       if (vistos.has(clave)) continue;
       vistos.add(clave);
       const g = GRUPOS[elegida.grupo];
-      hallazgos.push({ nombre, nivel: elegida.nivel, puntos: elegida.puntos || (elegida.nivel === "alta" ? 3 : 1), grupo: elegida.grupo, titulo: g.titulo, comentario: g.comentario, alternativa: g.alternativa || "", discrepancia: !!elegida.discrepancia });
+      hallazgos.push({ nombre, nivel: elegida.nivel, puntos: elegida.puntos || (elegida.nivel === "alta" ? 3 : 1), grupo: elegida.grupo, titulo: g.titulo, comentario: g.comentario, alternativa: g.alternativa || "", discrepancia: !!elegida.discrepancia, local: elegida.grupo === "inhalado" });
     }
     hallazgos.sort((a, b) => b.puntos - a.puntos || a.nombre.localeCompare(b.nombre));
-    const total = hallazgos.reduce((s, h) => s + h.puntos, 0);
-    const altos = hallazgos.filter((h) => h.nivel === "alta").length;
+    const sistemicos = hallazgos.filter((h) => !h.local);
+    const total = sistemicos.reduce((s, h) => s + h.puntos, 0);
+    const altos = sistemicos.filter((h) => h.nivel === "alta").length;
     const carga = total >= 3 ? "alta" : total >= 2 ? "moderada" : total >= 1 ? "baja" : "nula";
-    return { hallazgos, total, altos, carga };
+    return { hallazgos, total, altos, carga, locales: hallazgos.length - sistemicos.length };
   }
 
   // ../src/tratamientos/index.ts

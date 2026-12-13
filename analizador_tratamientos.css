@@ -1,67 +1,107 @@
-:root{font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#25434a;background:#f5f8f8}*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(115deg,#44546a,#7b899c);color:#fff;padding:22px 0 38px}.wrap{max-width:1160px;margin:auto;padding-left:19px;padding-right:19px}.eyebrow{font-size:11px;letter-spacing:.1em;font-weight:750;opacity:.85}h1{font-size:clamp(24px,3.9vw,34px);margin:7px 0 5px}header p{margin:0;font-size:13px;opacity:.9;line-height:1.5}main{padding-top:18px;padding-bottom:23px}.layout{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:start}.panel{border:1px solid #dae7e2;border-radius:14px;background:#fff;padding:17px;box-shadow:0 4px 16px rgba(8,65,46,.045);margin-bottom:15px}.sectionTitle{display:flex;align-items:center;gap:9px;margin-bottom:12px}.sectionTitle h2{font-size:17px;line-height:1.2;margin:0;color:#18543d}.step{display:inline-flex;align-items:center;justify-content:center;background:#e8f6ed;color:#126d3a;border-radius:8px;width:28px;height:28px;font-weight:800;font-size:13px}.callout,.warning{background:#f0f7f2;border:1px solid #cce6d5;border-radius:10px;padding:12px 13px;font-size:12px;line-height:1.55;margin-bottom:16px}.warning{background:#fff8eb;border-color:#f3dcbc;color:#694b17}.fieldLabel{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#435e62}.hint,.muted{font-size:12px;line-height:1.5;color:#60767c;margin:6px 0 11px}.info{font-size:12px;color:#246543;margin-top:9px;line-height:1.45}.info:empty{display:none}.bad{color:#993838}button,select,input,textarea{font:inherit}button{border:1px solid #c6d9d2;color:#285748;background:#f1f8f4;padding:8px 11px;border-radius:9px;font-size:12px;font-weight:680;cursor:pointer;white-space:normal}button:hover{background:#e6f3eb}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #89c8a2;outline-offset:1px}.primary{background:#08723b;color:#fff;border-color:#08723b}.primary:hover{background:#065d30}.quiet{background:#fff;border-color:#e2e9e5;color:#66797b}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.buttons.end{justify-content:flex-end}.buttons .primary{flex:1}.buttons button:disabled{opacity:.45;cursor:not-allowed}textarea{display:block;width:100%;resize:vertical;min-height:110px;padding:11px;border:1px solid #c9dcd5;border-radius:10px;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#2b4950;background:#fcfefd}select,input{width:100%;min-width:0;border:1px solid #c7d9d2;border-radius:8px;background:#fff;color:#24474b;padding:8px 9px;font-size:12px}label{font-size:12px;font-weight:670;color:#4b6266}details{border-top:1px solid #edf1ee;margin-top:12px;padding-top:11px}details summary{cursor:pointer;color:#205b40;font-size:12px;font-weight:750;line-height:1.5}details p{font-size:12px;color:#556c70;line-height:1.5}#additionalProducts[hidden]{display:none}.other-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.other-chip{font-size:11px;border:1px solid #d7e2dc;border-radius:6px;background:#f9fbfa;padding:5px 7px;color:#425e64}.summary-counts{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}.summary-counts span{font-size:11px;background:#f1f6f4;border-radius:7px;padding:5px 8px;color:#587276}.medRow{border:1px solid #e1eae6;border-radius:10px;margin-top:6px;overflow:hidden}.medSummary{display:flex;align-items:center;gap:7px;padding:9px 10px;min-width:0}.omit{border-color:transparent;color:#b0574d;background:#fff;min-width:29px;padding:5px;font-size:18px;line-height:1}.omit.inactive{color:#547c71}.medIdentity{flex:1;min-width:0}.medIdentity strong{font-size:12.5px;font-weight:720;display:block;overflow-wrap:anywhere}.medIdentity .detail{font-size:11px;color:#698086;margin-top:2px;overflow-wrap:anywhere}.medRow.excluded .medIdentity{opacity:.48;text-decoration:line-through}.status{white-space:nowrap;font-size:10px;border-radius:5px;padding:4px 6px;background:#edf5ec;color:#286343;font-weight:700}.status.review{background:#fff4d9;color:#815f17}.status.unknown{background:#ffeded;color:#9b4541}.editButton{padding:6px 8px;font-size:11px}.medEdit{padding:11px;border-top:1px solid #e5eeea;background:#f8fbf9}.editorGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.editorGrid label,.scheduleGrid label,.clinicalForm label{display:flex;flex-direction:column;gap:4px}.editorFull{grid-column:1/-1}.editorGrid select,.editorGrid input{padding:7px;font-size:12px}.notes{font-size:11px;color:#795520;border-left:3px solid #e7bb6a;padding:3px 7px;margin:8px 0 0;line-height:1.5}.inlineActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.inlineActions button{padding:6px 8px}.miniLink{font-size:11px;color:#197246}.scheduleBox{border:1px dashed #cfddd6;border-radius:9px;padding:9px;margin-top:9px}.scheduleGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:7px}.scheduleGrid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.scheduleGrid input{padding:7px}.scheduleTip{font-size:11px;color:#5f7476;margin-top:6px}.compact-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}.compact-controls label{display:flex;flex-direction:column;gap:5px}.gripExample{font-size:17px;color:#8c9e9a}.ordered-list{margin:9px 0}.orderRow{display:flex;gap:7px;align-items:center;border:1px solid #e0e9e4;border-radius:9px;background:#fff;margin-bottom:6px;padding:6px 7px;min-height:44px;transition:border-color .12s}.orderRow.drag-target{border:2px dashed #15844d;background:#eef8f1}.dragHandle{touch-action:none;background:#f5f8f7;border:1px solid transparent;font-size:19px;color:#628076;cursor:grab;padding:6px;line-height:1}.dragHandle.dragging{cursor:grabbing}.orderText{flex:1;font-size:11.5px;overflow-wrap:anywhere;line-height:1.4}.orderButtons{display:flex;flex-direction:column;gap:0}.orderButtons button{padding:1px 5px;font-size:14px;background:transparent;border:none;color:#698079}.orderButtons button:disabled{opacity:.24}.textResult textarea{min-height:140px}.clinical-review{margin-top:12px}.alertLine{font-size:12px;line-height:1.5;border-bottom:1px solid #edf1ee;padding:8px 0}.alertLine:last-child{border-bottom:0}.alertLine strong{display:block;color:#4b5a58;margin-bottom:3px}.secondaryDetails{font-size:12px}.clinicalForm{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}.clinicalForm input{margin-top:4px}footer{font-size:11px;color:#677d7a;padding-top:10px;padding-bottom:28px;line-height:1.5}@media(max-width:870px){.layout{grid-template-columns:1fr}}@media(max-width:570px){.panel{padding:12px}.wrap{padding-left:12px;padding-right:12px}.status{display:none}.compact-controls{grid-template-columns:1fr}.medSummary{padding:8px 7px}.editButton{padding:6px}.editorGrid{gap:7px}.scheduleGrid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.buttons button{flex:1}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#25434a;background:#f5f8f8}
+*{box-sizing:border-box}
+body{margin:0}
+header{background:linear-gradient(115deg,#44546a,#7b899c);color:#fff;padding:22px 0 38px}
+.wrap{max-width:1160px;margin:auto;padding-left:19px;padding-right:19px}
+h1{font-size:clamp(24px,3.9vw,34px);margin:7px 0 5px}
+header p{margin:0;font-size:13px;opacity:.9;line-height:1.5}
+main{padding-top:18px;padding-bottom:23px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:start}
+.panel{border:1px solid #dae7e2;border-radius:14px;background:#fff;padding:17px;box-shadow:0 4px 16px rgba(8,65,46,.045);margin-bottom:15px}
+.sectionTitle{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.sectionTitle h2{font-size:17px;line-height:1.2;margin:0;color:#18543d}
+.step{display:inline-flex;align-items:center;justify-content:center;background:#e8f6ed;color:#126d3a;border-radius:8px;width:28px;height:28px;font-weight:800;font-size:13px}
+.callout,.warning{background:#f0f7f2;border:1px solid #cce6d5;border-radius:10px;padding:12px 13px;font-size:12px;line-height:1.55;margin-bottom:16px}
+.warning{background:#fff8eb;border-color:#f3dcbc;color:#694b17}
+.fieldLabel{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#435e62}
+.hint,.muted{font-size:12px;line-height:1.5;color:#60767c;margin:6px 0 11px}
+.info{font-size:12px;color:#246543;margin-top:9px;line-height:1.45}
+.info:empty{display:none}
+.bad{color:#993838}
+button,select,input,textarea{font:inherit}
+button{border:1px solid #c6d9d2;color:#285748;background:#f1f8f4;padding:8px 11px;border-radius:9px;font-size:12px;font-weight:680;cursor:pointer;white-space:normal}
+button:hover{background:#e6f3eb}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #89c8a2;outline-offset:1px}
+.primary{background:#08723b;color:#fff;border-color:#08723b}
+.primary:hover{background:#065d30}
+.quiet{background:#fff;border-color:#e2e9e5;color:#66797b}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.buttons.end{justify-content:flex-end}
+.buttons .primary{flex:1}
+.buttons button:disabled{opacity:.45;cursor:not-allowed}
+textarea{display:block;width:100%;resize:vertical;min-height:110px;padding:11px;border:1px solid #c9dcd5;border-radius:10px;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#2b4950;background:#fcfefd}
+select,input{width:100%;min-width:0;border:1px solid #c7d9d2;border-radius:8px;background:#fff;color:#24474b;padding:8px 9px;font-size:12px}
+label{font-size:12px;font-weight:670;color:#4b6266}
+details{border-top:1px solid #edf1ee;margin-top:12px;padding-top:11px}
+details summary{cursor:pointer;color:#205b40;font-size:12px;font-weight:750;line-height:1.5}
+details p{font-size:12px;color:#556c70;line-height:1.5}
+#additionalProducts[hidden]{display:none}
+.other-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.other-chip{font-size:11px;border:1px solid #d7e2dc;border-radius:6px;background:#f9fbfa;padding:5px 7px;color:#425e64}
+.summary-counts{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
+.summary-counts span{font-size:11px;background:#f1f6f4;border-radius:7px;padding:5px 8px;color:#587276}
+.medRow{border:1px solid #e1eae6;border-radius:10px;margin-top:6px;overflow:hidden}
+.medSummary{display:flex;align-items:center;gap:7px;padding:9px 10px;min-width:0}
+.omit{border-color:transparent;color:#b0574d;background:#fff;min-width:29px;padding:5px;font-size:18px;line-height:1}
+.omit.inactive{color:#547c71}
+.medIdentity{flex:1;min-width:0}
+.medIdentity strong{font-size:12.5px;font-weight:720;display:block;overflow-wrap:anywhere}
+.medIdentity .detail{font-size:11px;color:#698086;margin-top:2px;overflow-wrap:anywhere}
+.medRow.excluded .medIdentity{opacity:.48;text-decoration:line-through}
+.status{white-space:nowrap;font-size:10px;border-radius:5px;padding:4px 6px;background:#edf5ec;color:#286343;font-weight:700}
+.status.review{background:#fff4d9;color:#815f17}
+.status.unknown{background:#ffeded;color:#9b4541}
+.notes{font-size:11px;color:#795520;border-left:3px solid #e7bb6a;padding:3px 7px;margin:8px 0 0;line-height:1.5}
+.miniLink{font-size:11px;color:#197246}
+.clinical-review{margin-top:12px}
+.alertLine{font-size:12px;line-height:1.5;border-bottom:1px solid #edf1ee;padding:8px 0}
+.alertLine:last-child{border-bottom:0}
+.alertLine strong{display:block;color:#4b5a58;margin-bottom:3px}
+footer{font-size:11px;color:#677d7a;padding-top:10px;padding-bottom:28px;line-height:1.5}
+@media(max-width:870px){
+ .layout{grid-template-columns:1fr}
+}
+@media(max-width:570px){
+ .panel{padding:12px}
+ .wrap{padding-left:12px;padding-right:12px}
+ .status{display:none}
+ .medSummary{padding:8px 7px}
+ .buttons button{flex:1}
+}
+@media(prefers-reduced-motion:reduce){
+ *{transition:none!important}
+}
 /* v58: revisión rápida; controles de edición redundantes eliminados */
 .review-tools{display:flex;align-items:end;gap:9px;flex-wrap:wrap;margin-bottom:9px}
 .review-tools label{flex:1;min-width:170px;display:flex;flex-direction:column;gap:4px}
 .review-tools select{min-height:33px}
 .review-tools button{padding:8px 9px}
-.slotLegend{display:flex;align-items:center;gap:2px;justify-content:flex-end;padding-right:29px;margin-bottom:3px;color:#748884;font-size:10px}
-.slotLegend span:not(.legendSpacer):not(.arrowSpacer){width:27px;text-align:center}
-.slotLegend .legendSpacer{flex:1}
-.slotLegend .arrowSpacer{width:0}
-.fourthLegend[hidden]{display:none!important}
 .compactMed{margin-top:5px;overflow:visible}
-.compactSummary{display:grid;grid-template-columns:23px 27px minmax(0,1fr) 116px 22px;column-gap:3px;padding:7px 8px;min-height:48px;align-items:center}
 .reviewGrip{touch-action:none;border:0;background:transparent;padding:3px 1px;color:#6a817b;font-size:18px;cursor:grab;line-height:1;min-width:21px}
 .reviewGrip.dragging{cursor:grabbing;color:#106a3c}
 .compactMed.drag-target{outline:2px dashed #118347;outline-offset:2px;background:#f2fbf5}
 .compactSummary .omit{padding:4px 3px;min-width:25px;font-size:18px}
 .compactSummary .medIdentity strong{font-size:12px;line-height:1.26}
 .compactSummary .detail{font-size:10.5px;line-height:1.3;margin-top:2px}
-.slotCells{display:grid;grid-template-columns:repeat(4,27px);gap:1px;justify-content:center;align-items:center}
-.slotCircle,.addFourth{border:0;border-radius:50%;width:26px;height:27px;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:20px;background:transparent;color:#b0bdb8;cursor:pointer}
-.slotCircle.selected{color:#0c7b48}
-.slotCircle:hover,.addFourth:hover{background:#e9f4ed}
-.slotCircle.locked{opacity:.48}
-.addFourth{font-size:17px;color:#9aaea5}
-.noSlots{font-size:10px;line-height:1.1;grid-column:span 4;text-align:center;color:#64796d}
 .moveButtons{display:flex;flex-direction:column;gap:0}
 .moveButtons button{border:0;background:transparent;padding:0 2px;height:18px;line-height:1;font-size:14px;color:#608476}
 .moveButtons button:disabled{opacity:.24;cursor:default}
-.interval48,.miniLinkButton,.tinyLink{font-size:10px;padding:2px 0;margin-top:3px;color:#7a5d1a;background:transparent;border:0;white-space:normal;text-align:left;font-weight:650}
-.interval48:hover,.miniLinkButton:hover,.tinyLink:hover{background:transparent;text-decoration:underline}
+.interval48,.miniLinkButton{font-size:10px;padding:2px 0;margin-top:3px;color:#7a5d1a;background:transparent;border:0;white-space:normal;text-align:left;font-weight:650}
+.interval48:hover,.miniLinkButton:hover{background:transparent;text-decoration:underline}
 .miniLinkButton{color:#44765c}
 .smallReview{font-size:10px;color:#94683b;display:block;margin-top:3px}
 .confirm48{padding:8px 10px 10px;border-top:1px solid #e4ece7;background:#f7faf7;font-size:11px;color:#4f6c61}
 .choice48{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
 .choice48 button{font-size:10.5px;padding:5px 7px;white-space:normal;text-align:left}
 .choice48 button:disabled{opacity:.42}
-.fourthOptions{font-size:10px;color:#637d71;text-align:right;padding:0 45px 5px 10px}
-.fourthOptions .tinyLink{font-size:10px;margin:0 0 0 5px}
-.previewLine{font-size:11.5px;line-height:1.45;padding:7px 2px;border-bottom:1px solid #e8eee9;overflow-wrap:anywhere}
-.previewDivider{font-size:10px;letter-spacing:.04em;font-weight:760;margin:13px 0 5px;color:#557269}
 #orderedList{border:1px solid #e2ece7;padding:3px 10px;border-radius:8px;background:#fbfdfb;max-height:400px;overflow:auto}
 @media(max-width:570px){
- .compactSummary{grid-template-columns:18px 24px minmax(0,1fr) 98px 18px;gap:1px;padding:7px 4px}
  .compactSummary .medIdentity strong{font-size:11px}
- .slotCells{grid-template-columns:repeat(4,23px);gap:1px}
- .slotCircle,.addFourth{width:23px;height:25px;font-size:18px}
- .slotLegend{padding-right:22px;gap:0}
- .slotLegend span:not(.legendSpacer):not(.arrowSpacer){width:23px;font-size:9px}
  .reviewGrip{font-size:16px;min-width:18px}
  .compactSummary .omit{min-width:22px;font-size:16px}
  .choice48 button{flex:1;min-width:110px}
 }
 /* v59: cinco franjas visibles, dos secundarias más pequeñas; revisión ágil */
-.slotLegend{padding-right:22px;gap:1px}
-.slotLegend span:not(.legendSpacer):not(.arrowSpacer){width:24px}
-.slotLegend .minorLegend{font-size:9px;color:#8a9d96;width:22px!important}
-.compactSummary{grid-template-columns:22px 26px minmax(0,1fr) 126px 22px;gap:2px}
-.slotCells{grid-template-columns:repeat(3,25px) repeat(2,21px);gap:1px}
-.slotCircle{width:25px;height:27px;font-size:20px}
-.slotCircle.secondarySlot{width:21px;height:23px;font-size:15px;color:#a9b9b0}
-.slotCircle.secondarySlot.selected{color:#0d7545}
-.noSlots{grid-column:span 5}
-.slotCircle:focus-visible{outline-offset:0}
 .inlineMinor{display:flex;justify-content:flex-end;margin:3px 0}
 .inlineMinor button{padding:4px 7px;font-size:10.5px}
 .supplementBox{margin-top:10px;padding:10px 11px;border:1px solid #e1eee7;background:#fafdfb;border-radius:9px}
@@ -81,23 +121,11 @@
 .clinicalTool .caution{border-left:3px solid #d1a863;padding-left:9px;background:#fffdf5;font-size:11.5px;line-height:1.5;margin:7px 0}
 .clinicalTool .proposal{font-size:11.5px;padding:9px;background:#f1f7f3;border-radius:7px;margin-top:8px;white-space:pre-line}
 .clinicalTool .proposal[hidden]{display:none}
-@media(max-width:570px){
- .compactSummary{grid-template-columns:17px 22px minmax(0,1fr) 110px 18px;gap:1px;padding:7px 4px}
- .slotCells{grid-template-columns:repeat(3,22px) repeat(2,18px);gap:0}
- .slotCircle{width:22px;height:25px;font-size:18px}
- .slotCircle.secondarySlot{width:18px;height:21px;font-size:14px}
- .slotLegend{padding-right:18px}
- .slotLegend span:not(.legendSpacer):not(.arrowSpacer){width:22px;font-size:8.5px}
- .slotLegend .minorLegend{width:18px!important;font-size:8px!important}
-}
-
 .clinicalTool summary{list-style:none}
 .clinicalTool summary::-webkit-details-marker{display:none}
 .clinicalTool summary::before{content:"▸";display:inline-block;margin-right:6px;font-size:12px}
 .clinicalTool[open] summary::before{content:"▾"}
-
 /* v60: botones de tomas con cantidades y selector semanal opcional */
-.compactSummary{display:grid;grid-template-columns:22px 26px minmax(0,1fr) 22px;gap:3px;min-height:42px}
 .slotPills{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:flex-end;padding:0 8px 7px 54px}
 .slotPill{padding:4px 7px;font-size:10.5px;min-height:26px;border-radius:7px;background:#fff;color:#677c73;border:1px solid #d7e6de;line-height:1.1}
 .slotPill.selected{background:#e5f4e9;color:#075d32;border-color:#4d9b68;font-weight:750}
@@ -127,21 +155,14 @@
 .manualWarning[hidden]{display:none}
 .manualWarning button{font-size:10px;margin:4px 0 0;padding:5px 7px}
 @media(max-width:570px){
- .compactSummary{grid-template-columns:17px 22px minmax(0,1fr) 18px;padding:7px 5px}
  .slotPills{padding-left:43px;padding-right:6px;justify-content:flex-start}
- .slotPill{font-size:9.5px;padding:4px 5px}.slotPill.minor{font-size:8.5px}
+ .slotPill{font-size:9.5px;padding:4px 5px}
+ .slotPill.minor{font-size:8.5px}
  .amountEditor,.irregularPanel{margin-left:43px;margin-right:6px}
  .irregularToggle{margin-left:43px}
 }
-
 /* Integración del analizador en el portal completo (v61) */
-.backLink{color:#e9fff2;text-decoration:none;font-size:12px;font-weight:720;display:inline-block;margin-right:16px}.backLink:hover{text-decoration:underline}.eyebrowContext{display:inline-block}@media(max-width:570px){.eyebrowContext{display:block;margin-top:8px}.backLink{margin-right:0}}
-
 /* v62 · cabeceras de Herramientas de consulta y pauta con selección inmediata */
-.eyebrow{display:flex;align-items:center;gap:12px;opacity:1;letter-spacing:normal;flex-wrap:wrap}
-.backLink{display:inline-flex;align-items:center;text-decoration:none;background:#fff;color:#475569!important;border-radius:9px;padding:10px 14px;font-size:13px;font-weight:800;letter-spacing:0}
-.backLink:hover{background:#eef2f7}
-.eyebrowContext{font-size:11px;letter-spacing:.08em;opacity:.8}
 .amountTools{margin:3px 9px 6px;display:flex;justify-content:flex-end}
 .amountTools button{padding:4px 9px;font-size:11px}
 .amountEditor select{width:auto;max-width:170px;font-size:11px}
@@ -154,20 +175,91 @@
 .optimizationTitle{color:#465a71}
 .slotPill.minor{border-style:dashed;opacity:.87;min-width:39px;font-size:10px;box-shadow:inset 0 0 0 1px #d1d9e1}
 .slotPill.minor.selected{opacity:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.27)}
-
 /* Módulo EXCLUSIVO de coincidencias documentales; NO alertas clínicas. */
-.docNotice{background:#f2f5f8;border:1px solid #b6c4d0;border-left:4px solid #687c8f;border-radius:9px;padding:12px 14px;margin:12px 0;color:#263746}.docNotice p{font-size:.86rem;margin:6px 0 0;line-height:1.45}
-.docStats{display:flex;gap:5px 14px;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid #dce3e8;padding:8px 0 13px}.docStats span{font-size:.78rem;color:#526474}
-.docSectionHeading{font-size:.98rem;margin:14px 0 8px}.docGroup{margin:0 0 14px}.docInteraction{border:1px solid #dce2e7;border-radius:9px;margin:6px 0;background:#fff;overflow:hidden;border-left-width:5px}.docInteraction.doc-contra{border-left-color:#b52f32}.docInteraction.doc-relevant{border-left-color:#d87723}.docInteraction.doc-monitor{border-left-color:#d6a33d}.docInteraction.doc-information{border-left-color:#718096}
-.docInteraction summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}.docInteraction summary::-webkit-details-marker{display:none}.docInteraction summary:before{content:'▸';font-size:.8em;color:#667788}.docInteraction[open] summary:before{content:'▾'}.docLabel{font-weight:600;font-size:.87rem;flex:1}.docStatus{font-size:.71rem;color:#5f6a71}.docBody{padding:3px 14px 12px;font-size:.82rem;line-height:1.45}.docBody p{margin:8px 0}.docRefs{font-size:.78rem;overflow-wrap:anywhere;margin:10px 0}.docRefs a{color:#235e93}.docFoot{font-size:.72rem;color:#687783}.docExternal{font-size:.83rem;margin-top:14px;line-height:1.8}.docExternal a{color:#235e93}.docExpand p{margin:8px 12px;font-size:.82rem}.docComponents{overflow-wrap:anywhere}
-@media(max-width:570px){.docInteraction summary{padding:9px}.docBody{padding:2px 10px 11px}}
-
-.foodNotesControl{margin:12px 0;padding:10px 12px;border:1px solid #dbe2e8;border-radius:8px;background:#f7f9fa}.foodNotesControl .hint{margin:4px 0 0}
-
-/* v77 */ .dragGhost{position:fixed!important;z-index:9999;pointer-events:none;opacity:.78;box-shadow:0 12px 30px #153d3b44;transform:rotate(1deg);max-height:180px;overflow:hidden}.medRow.drag-target{outline:2px solid #218568;outline-offset:1px}.slotPill,.slotPill.selected{box-sizing:border-box;min-width:48px;min-height:28px;font-weight:650;white-space:nowrap}.slotPill.minor,.slotPill.minor.selected{min-width:42px;min-height:28px}.amountTools{min-height:28px}.reviewBlock{border:1px solid #d5e5dc;border-radius:12px;padding:14px;margin:12px 0;min-width:0}.reviewBlock>h3{margin:0 0 10px;color:#21684b;font-size:16px}.reviewBlock .docNotice{padding:8px}.reviewBlock .docExternal{display:flex;flex-wrap:wrap;gap:8px}.reviewBlock .hint{font-size:12px}
-
-/* v78 carga anticolinérgica */ .docInteraction.doc-acbaja{border-left-color:#3b6fb6}.acTotal{font-size:.86rem;margin:6px 0 10px;padding:8px 10px;border-radius:8px;background:#f1f4f8}.acTotal.ac-alta{background:#fbeceb;color:#7c2124}.acTotal.ac-moderada{background:#fdf4e3;color:#6f4a10}
+.docNotice{background:#f2f5f8;border:1px solid #b6c4d0;border-left:4px solid #687c8f;border-radius:9px;padding:12px 14px;margin:12px 0;color:#263746}
+.docNotice p{font-size:.86rem;margin:6px 0 0;line-height:1.45}
+.docStats{display:flex;gap:5px 14px;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid #dce3e8;padding:8px 0 13px}
+.docStats span{font-size:.78rem;color:#526474}
+.docSectionHeading{font-size:.98rem;margin:14px 0 8px}
+.docGroup{margin:0 0 14px}
+.docInteraction{border:1px solid #dce2e7;border-radius:9px;margin:6px 0;background:#fff;overflow:hidden;border-left-width:5px}
+.docInteraction.doc-contra{border-left-color:#b52f32}
+.docInteraction.doc-relevant{border-left-color:#d87723}
+.docInteraction.doc-monitor{border-left-color:#d6a33d}
+.docInteraction.doc-information{border-left-color:#718096}
+.docInteraction summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
+.docInteraction summary::-webkit-details-marker{display:none}
+.docInteraction summary:before{content:'▸';font-size:.8em;color:#667788}
+.docInteraction[open] summary:before{content:'▾'}
+.docLabel{font-weight:600;font-size:.87rem;flex:1}
+.docStatus{font-size:.71rem;color:#5f6a71}
+.docBody{padding:3px 14px 12px;font-size:.82rem;line-height:1.45}
+.docBody p{margin:8px 0}
+.docRefs{font-size:.78rem;overflow-wrap:anywhere;margin:10px 0}
+.docRefs a{color:#235e93}
+.docFoot{font-size:.72rem;color:#687783}
+.docExternal{font-size:.83rem;margin-top:14px;line-height:1.8}
+.docExternal a{color:#235e93}
+.docExpand p{margin:8px 12px;font-size:.82rem}
+.docComponents{overflow-wrap:anywhere}
+@media(max-width:570px){
+ .docInteraction summary{padding:9px}
+ .docBody{padding:2px 10px 11px}
+}
+.foodNotesControl{margin:12px 0;padding:10px 12px;border:1px solid #dbe2e8;border-radius:8px;background:#f7f9fa}
+.foodNotesControl .hint{margin:4px 0 0}
+/* v77 */
+.dragGhost{position:fixed!important;z-index:9999;pointer-events:none;opacity:.78;box-shadow:0 12px 30px #153d3b44;transform:rotate(1deg);max-height:180px;overflow:hidden}
+.medRow.drag-target{outline:2px solid #218568;outline-offset:1px}
+.slotPill,.slotPill.selected{box-sizing:border-box;min-width:48px;min-height:28px;font-weight:650;white-space:nowrap}
+.slotPill.minor,.slotPill.minor.selected{min-width:42px;min-height:28px}
+.amountTools{min-height:28px}
+.reviewBlock{border:1px solid #d5e5dc;border-radius:12px;padding:14px;margin:12px 0;min-width:0}
+.reviewBlock>h3{margin:0 0 10px;color:#21684b;font-size:16px}
+.reviewBlock .docNotice{padding:8px}
+.reviewBlock .docExternal{display:flex;flex-wrap:wrap;gap:8px}
+.reviewBlock .hint{font-size:12px}
+/* v78 carga anticolinérgica */
+.docInteraction.doc-acbaja{border-left-color:#3b6fb6}
+.acTotal{font-size:.86rem;margin:6px 0 10px;padding:8px 10px;border-radius:8px;background:#f1f4f8}
+.acTotal.ac-alta{background:#fbeceb;color:#7c2124}
+.acTotal.ac-moderada{background:#fdf4e3;color:#6f4a10}
 .dragColumn{display:flex;flex-direction:column;align-items:center;gap:0;flex:0 0 auto}
 .dragColumn .moveButtons button{height:16px}
 /* Tratamientos agudos: tarjeta en otro color y siempre al final (pedido por Javier). */
 .medRow.acuteMed{background:#fff7e8;border-color:#ecd3a4;border-left:4px solid #d99a2b}
+/* Avisos juntos antes de copiar; tomas que no cuadran en rojo. */
+.smallReview.mismatch{color:#b42318;font-weight:700}
+.checkBox{border:1px solid #ecd3a4;background:#fff8ec;border-radius:9px;padding:9px 11px;margin:10px 0}
+.checkBox.clean{border-color:#cfe5d8;background:#f2f9f5}
+.checkHead{margin:0;font-size:12.5px;color:#7a4b12}
+.checkBox.clean .checkHead{color:#1d6a45}
+.checkList{margin:6px 0 0;padding-left:16px;font-size:11.5px;line-height:1.5;color:#4e3a1d}
+.checkList li{margin:2px 0}
+.checkLink{border:0;background:none;padding:0;font:inherit;font-weight:700;color:#7a4b12;text-decoration:underline;cursor:pointer}
+.medRow.flash{outline:3px solid #d99a2b;outline-offset:1px}
+/* Tarjeta compacta (13/12/2026): una sola línea cuando cabe. */
+.medRow .compactSummary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:6px 8px;min-height:0}
+.medRow .compactSummary .medIdentity{flex:1 1 130px;min-width:0}
+.medRow .compactSummary .slotPill{min-width:40px;padding:4px}
+.medRow .compactSummary .slotPill.minor{min-width:36px}
+.medRow .compactSummary .slotGroup{display:flex;align-items:center;gap:4px;flex:0 0 auto;margin-left:auto}
+.medRow .compactSummary .slotPills{flex:0 0 auto;padding:0;gap:3px;flex-wrap:nowrap;justify-content:flex-end}
+.moreBtn{border:1px solid #d7e3de;background:#fff;border-radius:7px;min-width:28px;height:28px;padding:0 6px;font-size:16px;line-height:1;color:#557269;cursor:pointer}
+.moreBtn.open{background:#eef5f2;border-color:#9fc3b3}
+.cardMore{padding:2px 8px 8px 54px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.cardMore .amountTools{padding:0}
+@media(max-width:570px){
+ .medRow .compactSummary .slotGroup{margin-left:46px}
+ .cardMore{padding-left:12px}
+}
+/* Columna de copia fija en escritorio: el texto queda a la vista mientras se revisa la lista. */
+@media(min-width:871px){
+ .layout>div{align-self:stretch}
+ .copyPanel{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow-y:auto;overscroll-behavior:contain}
+}
+.inputSummary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#557069;background:#f6faf8;border:1px solid #e1eae6;border-radius:9px;padding:6px 6px 6px 11px}
+.inputSummary[hidden],#inputBody[hidden]{display:none}
+.inputSummary button{padding:6px 10px}
+.listDivider{margin:12px 2px 2px;font-size:11px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:#6a8079;border-bottom:1px solid #e3ebe7;padding-bottom:3px}
+.listDivider:first-child{margin-top:2px}
