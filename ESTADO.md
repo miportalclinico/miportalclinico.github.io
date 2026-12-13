@@ -9,6 +9,144 @@
 > Última actualización: 09/12/2026 (Claude, revisión de tratamientos).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 13/12/2026 · Homogeneización integral del vademécum
+- Aplicar los criterios anteriores a las 93 fichas. Se conserva bibliografía y estado de validación; las órdenes dependientes de una preparación no verificada siguen bloqueadas.
+- Registro de presentaciones/administraciones/diluyentes previos modificados (para recuperar comprobaciones locales sin mostrarlas en la ficha):
+- adenosina · diluent: Bolo IV rápido sin diluir, seguido de lavado inmediato con SF 0,9 %.
+- adrenalina · administration: IM sin diluir en anafilaxia. RCP IV/IO con dilución a 0,1 mg/ml (1 mg/10 ml finales). Perfusión continua exclusivamente con bomba y monitorización.
+- adrenalina · diluent: Perfusión: SG 5 % o SF 0,9 % según preparación. Anafilaxia IM sin diluir; RCP IV/IO: dilución específica.
+- alteplasa · administration: Administración IV según indicación. NO utilizar la pauta de ictus para TEP o IAM.
+- alteplasa · diluent: Reconstituir con disolvente suministrado. Para dilución adicional usar SF 0,9 % hasta concentración ≥0,2 mg/mL; no usar SG ni mezclar heparina en la misma solución.
+- amiodarona · administration: Exclusivamente SG 5 %. Volúmenes de preparación finales. Perfusión preferentemente por acceso central, monitorización ECG/PA. No confundir pauta de perfusión en taquiarritmias con el bolo de RCP.
+- amiodarona · diluent: SG 5 % exclusivamente.
+- atropina · administration: Inyección IV; confirmar concentración de la ampolla. En intoxicaciones graves puede precisarse perfusión posterior conforme a toxicología/protocolo.
+- atropina · diluent: Bolo IV sin dilución obligatoria para la presentación indicada.
+- bicarbonato_1m · diluent: Solución hipertónica: preferir presentación y vía conforme a FT. Venofusin sin diluir por vía central, máximo de perfusión 1,5 mL/kg/h. Ampollas e inyección de emergencia tienen FT propia.
+- bicarbonato_1_6m · diluent: Perfusión IV de solución comercial; vía y velocidad según FT y tolerancia al volumen. No requiere preparar artesanalmente bicarbonato isotónico si está disponible 1/6 M.
+- clevidipino · diluent: No precisa. No diluir la emulsión.
+- clopidogrel · administration: Vía oral. En SCASEST: carga 300 mg o 600 mg según estrategia y circunstancias; mantenimiento 75 mg/24 h. Las restricciones difieren por edad y reperfusión.
+- cloruro_sodico · administration: Guía europea: para síntomas graves recomienda bolos de 150 ml de NaCl 3% durante 20 min, reevaluando sodio y clínica. Se debe emplear solución preparada/validada por Farmacia.
+- ssh_ic · diluent: SSF 0,9 % como base de la preparación.
+- gluconato_calcico · diluent: SF 0,9 % o SG 5 % para perfusión según ficha técnica.
+- digoxina · administration: IV lentamente según ficha técnica; vigilar respuesta y función renal. La necesidad de continuar VO tras un episodio agudo se individualiza.
+- dobutamina · diluent: SF 0,9 %, SG 5 %, glucosalino y Ringer lactato según formulación; preparaciones habituales en SG 5 %.
+- dopamina · diluent: SF 0,9 %, SG 5 %, glucosalino y Ringer lactato, según presentación. Preparaciones habituales en SG 5 %.
+- dronedarona · presentation: Pendiente de comprobar presentación y disponibilidad local.
+- dronedarona · administration: Pendiente de validar vía, dilución, concentración, estabilidad y velocidad.
+- esmolol · diluent: No precisa dilución en la presentación premezclada de 10 mg/mL.
+- fenitoina · presentation: Ampolla de 250 mg/5 ml (50 mg/ml). Presentación local.
+- fenitoina · administration: Perfusión IV en vena de calibre suficiente, ECG y PA continuos; máximo 50 mg/min, menor en pacientes vulnerables. Comprobar permeabilidad y lavar con SF.
+- fenitoina · diluent: Exclusivamente SF 0,9 %; concentración final 1–10 mg/ml.
+- flecainida · presentation: Pendiente de comprobar presentación y disponibilidad local.
+- flecainida · administration: Pendiente de validar vía, dilución, concentración, estabilidad y velocidad.
+- flecainida · diluent: Pendiente de verificar diluyentes, concentración y vía con la ficha técnica de la presentación concreta.
+- flumazenilo · presentation: 0,1 mg/ml: ampollas de 0,5 mg/5 ml o 1 mg/10 ml según ficha técnica; disponibilidad local pendiente.
+- flumazenilo · diluent: SF 0,9 %, SG5 % o Ringer lactato según FT. Perfusión de referencia H12/Cáceres: 2,5 mg/250 ml finales (10 µg/ml).
+- fosfato_iv · diluent: SF 0,9 % o SG 5 %. Volumen FINAL incluyendo concentrado; verificar compatibilidad y vía. No mezclar con calcio.
+- furosemida · diluent: SF 0,9 % en la perfusión seleccionada; el bolo IV puede administrarse sin diluir.
+- glucagon · presentation: Pendiente de comprobar presentación y disponibilidad local.
+- glucagon · administration: Pendiente de validar vía, dilución, concentración, estabilidad y velocidad.
+- glucagon · diluent: Pendiente de verificar diluyentes, concentración y vía con la ficha técnica de la presentación concreta.
+- ferinject · administration: Para perfusión: 100–200 mg en hasta 50 ml SF, sin tiempo mínimo prescrito; >200–500 mg en hasta 100 ml SF, al menos 6 min; >500–1000 mg en hasta 250 ml SF, al menos 15 min. El volumen de SF es volumen de diluyente, NO volumen final. La inyección IV sin diluir tiene límite de 15 mg/kg por administración.
+- ferinject · diluent: Perfusión IV: exclusivamente SF 0,9 % (no diluir por debajo de 2 mg de hierro/ml). Inyección IV: sin diluir.
+- venofer · administration: Perfusión IV solo con NaCl 0,9%. Según FT: 100 mg diluidos como máximo en 100 ml en ≥15 min; 200 mg en máximo 200 ml en ≥30 min. Inyección lenta sin diluir: 1 ml/min, máx. 200 mg.
+- venofer · diluent: Perfusión: exclusivamente SF 0,9 %. Inyección IV lenta: sin diluir.
+- insulina_iv · administration: SEMI: 50 UI en 500 mL finales SF (0,1 UI/mL); alternativa habitual 50 UI/50 mL (1 UI/mL) requiere protocolo local; verificar cebado del sistema.
+- isoprenalina · presentation: 0,2 mg inyectable por unidad según Farmacia. Confirmar volumen de 1 mL, sal y fabricante.
+- labetalol · diluent: SG 5 % preferente. También compatibles Ringer lactato y determinadas soluciones glucosalinas; confirmar formulación y concentración.
+- levetiracetam · diluent: SF 0,9 %, SG 5 % o Ringer lactato.
+- levosimendan · presentation: Vial 12,5 mg/5 ml (2,5 mg/ml). Diluyente: exclusivamente SG 5 %.
+- levosimendan · diluent: SG 5 % exclusivamente.
+- manitol · diluent: Perfusión mediante sistema con filtro; comprobar ausencia de cristales y FT específica.
+- metoprolol · diluent: Bolo IV lento sin dilución obligatoria.
+- naloxona · presentation: Ampolla 0,4 mg/1 ml (400 µg/ml), confirmada localmente.
+- naloxona · administration: IV preferente; IM si no acceso IV según FT. Priorizar ventilación con bolsa-mascarilla y oxígeno, vía aérea y reanimación según necesidad; no retrasar por naloxona.
+- naloxona · diluent: SF 0,9 % o SG5 % según FT. Para bolos titulados: 0,4 mg + 9 ml SF, 10 ml finales (40 µg/ml).
+- neostigmina · presentation: Pendiente de comprobar presentación y disponibilidad local.
+- neostigmina · administration: Pendiente de validar vía, dilución, concentración, estabilidad y velocidad.
+- neostigmina · diluent: Pendiente de verificar diluyentes, concentración y vía con la ficha técnica de la presentación concreta.
+- nicardipino · administration: 50 mg (50 ml de concentrado) en 250 ml finales de SF 0,9 % (0,2 mg/ml). Propuesta a validar con Farmacia. Sin bolos. Bomba de precisión, 5 mg/h =25 ml/h; máximo 15 mg/h=75 ml/h.
+- nicardipino · diluent: SF 0,9 % o SG 5 % para dilución; concentración periférica 0,1–0,2 mg/ml.
+- nimodipino · presentation: Pendiente de comprobar presentación y disponibilidad local.
+- nimodipino · administration: Pendiente de validar vía, dilución, concentración, estabilidad y velocidad.
+- nimodipino · diluent: Pendiente de verificar diluyentes, concentración y vía con la ficha técnica de la presentación concreta.
+- solinitrina_fuerte · diluent: SG 5 % (preparación habitual); SG 5 % o SF 0,9 % para la dilución de referencia de 100 µg/mL.
+- noradrenalina · diluent: SG 5 %. No utilizar SF solo con esta presentación.
+- pantoprazol · diluent: Reconstituir con SF 0,9 %. Si se perfunde, diluir en SF 0,9 % o SG 5 % según ficha del producto.
+- piridostigmina · presentation: Pendiente de comprobar presentación y disponibilidad local.
+- piridostigmina · administration: Pendiente de validar vía, dilución, concentración, estabilidad y velocidad.
+- ketamina · presentation: Vial de 500 mg/10 ml (50 mg/ml). Presentación confirmada; verificar marca.
+- ketamina · diluent: SF 0,9 % o SG 5 % para 1 y 2 mg/ml documentados en FT Ketolar; 8 mg/ml con SF es referencia externa pendiente de validación.
+- propofol · diluent: Emulsión lista para uso según FT; asepsia estricta; no extrapolar dilución entre formulaciones.
+- remifentanilo · presentation: Viales de 1 mg, 2 mg y 5 mg de polvo liofilizado, los tres disponibles localmente. Reconstituir a 1 mg/ml y diluir antes de la perfusión.
+- remifentanilo · diluent: SF 0,9 % preferente según Toledo. FT Ultiva admite agua para preparaciones inyectables en reconstitución/dilución, SG 5 %, glucosalino (5 %/0,9 %) y NaCl 0,45 %. Verificar FT del fabricante dispensado.
+- rocuronio · presentation: Vial 50 mg/5 ml (10 mg/ml). Presentación local confirmada.
+- rocuronio · administration: Bolo IV sin diluir; HU 12 de Octubre 2023 referencia 60 s para inducción convencional y 10 s para SIR. Perfusión solo en entorno especializado según protocolo.
+- rocuronio · diluent: Bolo sin diluir. Perfusión con SF 0,9 % o SG 5 % a concentración validada por Farmacia.
+- somatostatina · presentation: Vial de 3 mg de somatostatina (polvo para perfusión IV). Presentación local de 3 mg; no se dispone de vial de 250 µg.
+- somatostatina · diluent: SF 0,9 % como único diluyente de la preparación seleccionada.
+- succinilcolina · presentation: Ampolla 100 mg/2 ml (50 mg/ml). Presentación local confirmada.
+- succinilcolina · diluent: Sin diluir para bolo IV.
+- sugammadex · presentation: 100 mg/ml: viales de 200 mg/2 ml y 500 mg/5 ml según FT Bridion; disponibilidad local pendiente.
+- sugammadex · diluent: Sin diluir (100 mg/ml) en adultos.
+- magnesio_iv · diluent: SF 0,9 % o SG 5 %, según preparación y velocidad.
+- urapidilo · diluent: SG 5 %, SF 0,9 % o SG 10 %; preferir SG 5 % en las preparaciones descritas.
+- nitroprusiato · diluent: Exclusivamente SG 5 % (reconstitución y dilución).
+- valproato · diluent: SF 0,9 % o SG 5 %; otras soluciones según FT.
+- zoledronato · diluent: Concentrado 4 mg/5 mL diluir en 100 mL SF o SG 5 % según FT; soluciones listas no precisan dilución. Perfusión ≥15 min conforme a FT, individualizar más lenta.
+- albumina · administration: Perfusión IV sin diluir. Pautar el número de frascos y, cuando proceda, el intervalo de administración. Individualizar velocidad según indicación, volemia y tolerancia; no bolo IV.
+- albumina · diluent: Lista para perfundir. Si se precisa dilución: SF 0,9 % o SG 5 %. Nunca agua para inyección.
+- dexmedetomidina · presentation: Concentrado 100 µg/ml: ampolla/vial de 200 µg/2 ml y vial de 1.000 µg/10 ml; disponibilidad local provisional, confirmar con Farmacia.
+- dexmedetomidina · administration: Solo perfusión IV diluida mediante bomba de infusión controlada. Sin bolo directo. No carga en UCI ni VMNI; la carga de sedación procedimental es una perfusión durante 10 minutos.
+- dexmedetomidina · diluent: Preferentes según Toledo: SF 0,9 % o SG 5 %. FT admite también Ringer y manitol; comprobar formulación y protocolo.
+- diazepam · diluent: Sin diluir para inyección IV lenta.
+- diltiazem · presentation: Disponibilidad local únicamente por vía oral; confirmar dosis y tipo de liberación del comprimido/cápsula.
+- diltiazem · administration: Vía oral. No se dispone de diltiazem IV en nuestro centro.
+- etomidato · presentation: Ampolla 20 mg/10 ml (2 mg/ml). Concentración local confirmada; verificar marca.
+- etomidato · administration: Bolo IV lento, sin diluir (aprox. 30 s según FT Lipuro); titular a respuesta clínica. No perfusión continua. No retrasar cardioversión urgente por sedar.
+- etomidato · diluent: Sin diluir; no mezclar con otros productos (FT Hypnomidate).
+- fentanilo · administration: Inyección IV lenta y titulada; valorar respuesta respiratoria y analgésica antes de redosificar. Perfusión continua solo con bomba y protocolo especializado de UCI; no usar como pauta de sedación procedimental.
+- fentanilo · diluent: SF 0,9 % o SG 5 % según preparación hospitalaria documentada; las mezclas requieren validación local para Fentanest.
+- haloperidol · presentation: Ampolla de 5 mg/1 ml (5 mg/ml), confirmada localmente.
+- haloperidol · administration: IM según FT, solución lista para uso; IV excepcional fuera de recomendación, solo con ECG continuo y protocolo. SC intermitente o infusión SC de 24 h exclusivamente en paliativos, fuera de FT con protocolo. No perfusión continua para agitación convencional.
+- lacosamida · diluent: Sin diluir, SF 0,9 %, SG 5 % o Ringer lactato.
+- lidocaina · administration: 2 g en 500 mL finales SG 5 % (4 mg/mL) o solución lista de concentración confirmada.
+- midazolam · diluent: Inyección IV: presentación 1 mg/ml sin diluir para titulación. Preparaciones hospitalarias de perfusión con SF 0,9 % pendientes de validación local; ver abajo.
+- morfina · presentation: Ampolla al 1 %: 10 mg/1 ml (10 mg/ml). Única presentación local confirmada.
+- morfina · diluent: SF 0,9 %. Para bolo, FT B. Braun admite además agua para preparaciones inyectables. Confirmar compatibilidad de cada mezcla con Farmacia.
+- heparina_sodica · administration: Administración según FT y presentación; no intercambiar unidades ni ajustar sin comprobar indicación y función renal.
+- heparina_sodica · diluent: Administración según FT y presentación; no intercambiar unidades ni ajustar sin comprobar indicación y función renal.
+- enoxaparina · administration: Administración según FT y presentación; no intercambiar unidades ni ajustar sin comprobar indicación y función renal.
+- enoxaparina · diluent: Administración según FT y presentación; no intercambiar unidades ni ajustar sin comprobar indicación y función renal.
+- bemiparina · administration: Administración según FT y presentación; no intercambiar unidades ni ajustar sin comprobar indicación y función renal.
+- bemiparina · diluent: Administración según FT y presentación; no intercambiar unidades ni ajustar sin comprobar indicación y función renal.
+- tinzaparina · administration: Administración según FT y presentación; no intercambiar unidades ni ajustar sin comprobar indicación y función renal.
+- tinzaparina · diluent: Administración según FT y presentación; no intercambiar unidades ni ajustar sin comprobar indicación y función renal.
+- fondaparinux · administration: Administración según FT y presentación; no intercambiar unidades ni ajustar sin comprobar indicación y función renal.
+- fondaparinux · diluent: Administración según FT y presentación; no intercambiar unidades ni ajustar sin comprobar indicación y función renal.
+- triflusal · administration: Vía oral según FT.
+- triflusal · diluent: Vía oral según FT.
+- fitomenadiona · diluent: Vía IV lenta según FT, no mezclar; vía oral cuando apropiada. Evitar IM en anticoagulado.
+- protamina · diluent: IV lenta, evitar bolo rápido; comprobar dosis y velocidad de FT.
+- idarucizumab · diluent: Solución lista; vía compatible, no mezclar otros fármacos.
+- desmopresina · diluent: Diluir y administrar según producto, indicación y protocolo.
+- milrinona · presentation: 10 mg/10 mL (1 mg/mL); confirmar presentación local.
+- milrinona · diluent: SF 0,9 %, SG 5 % o NaCl 0,45 % según presentación.
+- fenilefrina · presentation: 100 µg/mL, vial de 20 mL (2 mg nominales); fabricante pendiente.
+- fenilefrina · administration: Si se confirma Aguettant: solución lista para bolo IV o perfusión mediante bomba. No activar órdenes hasta confirmar.
+- fenobarbital · diluent: Exclusivamente agua para preparaciones inyectables, según FT Luminal.
+- octreotida · presentation: Pendiente de confirmar las presentaciones disponibles en el hospital. No confundir con formulaciones depot.
+- olanzapina · presentation: Vial de 10 mg de polvo para solución inyectable IM de acción corta, confirmado localmente. No confundir con formulación depot.
+- olanzapina · administration: Exclusivamente IM, nunca IV ni SC según FT Zyprexa. No perfusión. No administrar olanzapina IM simultáneamente con benzodiacepinas parenterales; si es imprescindible administrar benzodiacepina después, esperar ≥1 h y monitorizar. Si recibió BZD parenteral antes, valorar cuidadosamente y monitorizar.
+- olanzapina · diluent: Reconstituir exclusivamente con 2,1 ml de agua para preparaciones inyectables (FT), concentración recuperable 5 mg/ml.
+- levomepromazina · presentation: Ampolla de 25 mg/1 ml (25 mg/ml), confirmada localmente.
+- risperidona · presentation: Comprimidos de 0,5 y 1 mg; solución oral de 1 mg/ml. Presentaciones confirmadas localmente.
+- quetiapina · presentation: Comprimidos de 25 mg de liberación inmediata, confirmados localmente.
+- clorpromazina · presentation: Ampolla de 25 mg/5 ml (5 mg/ml), confirmada localmente.
+- clorpromazina · administration: IM profunda sin diluir; vía IV exclusivamente perfusión intermitente diluida y lenta. Nunca bolo IV directo. Monitorización hemodinámica y respiratoria.
+- clorpromazina · diluent: SF 0,9 % según Cáceres/H12. Diluir 25 mg en 50–100 ml; administrar durante 25–50 min (no superar 1 mg/min).
+
 ## Versión publicada
 
 - Rama `main` = web publicada en GitHub Pages (miportalclinico.github.io). No se trabaja directamente en `main`.

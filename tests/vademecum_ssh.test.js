@@ -96,12 +96,12 @@ test('Albúmina: frasco local de 10 g, sin velocidad automática y mantenimiento
   const [ind,liters,w,dose]=labels.map(x=>x.children[0]);const r=p.children.find(x=>x.className==='calcresult'),b=p.children.find(x=>x.tag==='button');
   assert.equal(labels.length,4);assert.equal(b.disabled,true);
   ind.value='shr';dose.value='40';p.handlers.change();
-  assert.equal(r.dataset.copy,'Albúmina 20 %: 4 frascos (40 g) IV a pasar a lo largo de las próximas 24 horas.');
+  assert.equal(r.dataset.copy,'Albúmina 20 %: 4 frascos (40 g; 200 ml) en perfusión IV a lo largo de las próximas 24 horas.');
   ind.value='para';liters.value='6';p.handlers.change();
-  assert.equal(r.dataset.copy,'Albúmina 20 %: 4,8 frascos (48 g; 240 ml) IV tras paracentesis.');
-  ind.value='pbe1';w.value='70';p.handlers.change();
-  assert.equal(r.dataset.copy,'Albúmina 20 %: 10,5 frascos (105 g; 525 ml) IV el día 1, al diagnóstico.');
-  ind.value='pbe3';p.handlers.change();assert.match(r.dataset.copy,/7 frascos \(70 g\) IV el día 3/);
+  assert.equal(r.dataset.copy,'Albúmina 20 %: 4 frascos (40 g; 200 ml) en perfusión IV tras paracentesis.');
+  ind.value='pbe';w.value='70';p.handlers.change();
+  assert.match(r.dataset.copy,/11 frascos \(110 g; 550 ml\) en perfusión IV el día 1/);
+  assert.match(r.dataset.copy,/7 frascos \(70 g; 350 ml\) en perfusión IV el día 3/);
   ind.value='para';liters.value='4';p.handlers.change();assert.equal(b.disabled,true);
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','vademecum_datos.js'),'utf8'),ctx);
   const d=ctx.window.VADE_DRUGS.find(x=>x.id==='albumina');assert.equal(d.reviewed,true);assert.match(d.presentation,/10 g\/50 ml/);assert.match(d.stability,/luz/);assert.equal(d.lightProtection,undefined);
