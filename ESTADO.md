@@ -704,6 +704,14 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 13/12/2026 · Claude · Revisión de tratamientos: lista real de Javier (pedido por Javier)
+
+- Nueva opción «Nombres de los medicamentos»: comercial y principio activo (si consta la marca, como hasta ahora) o solo principio activo. Se recuerda en el navegador. `TreatmentAnalyzer.setNameMode('brand'|'generic')`.
+- Suplementos descritos por composición («FÓRMULAS COMPLETAS POLIMÉRICAS HIPERPROTEICAS HIPERCALÓRICAS. SIN FIBRA») se reconocen como producto nutricional y se resumen: «Suplemento hiperproteico e hipercalórico, sin fibra» (`nutritionSummary`). Siguen saliendo en la copia solo con «Incluir suplementos».
+- Esparadrapo, gasas, agujas de pluma, lancetas y tiras como material sanitario. Frecuencias trimestral, semestral y anual. Catálogo: denosumab, zoledrónico, ibandrónico, teriparatida, calcifediol (Hidroferol), silodosina, dutasterida, mirabegrón.
+- Caso de prueba `real_lista_residencia` con la lista de Javier.
+- Franjas automáticas también cuando la línea no trae concentración («(PITAVASTATINA) VO,2 MG,C24H»): la franja cuenta tomas de esa dosis («Pitavastatina 2 mg: 0-0-1»). Antipsicóticos cada 24 h → antes de dormir (no aripiprazol). Antiprostáticos (tamsulosina, silodosina, alfuzosina, finasterida, dutasterida) cada 24 h → cena; alopurinol y AAS cada 24 h → comida. Agudos al final de su bloque (revisión y copia) y tarjeta en color ámbar. Sales de rehidratación oral (glucosa + ClK + NaCl + citrato) como un solo producto. Flechas de subir/bajar debajo del símbolo de arrastrar.
+
 ### 13/12/2026 · Claude · Analíticas: líquidos biológicos y criterios de Light (pedido por Javier)
 
 - El lector ya no mezcla líquidos con sangre: pleural, ascítico, LCR, sinovial y pericárdico van a un apartado propio «Líquidos biológicos» (`section:'liquidos'`, claves `liq_<líquido>_<prueba>`, campo `fluid`). Antes «Glucosa líquido pleural 49» salía como glucosa en sangre y el pH como gasometría. Código en `src/analiticas/liquidos.ts`.

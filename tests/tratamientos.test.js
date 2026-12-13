@@ -164,3 +164,40 @@ test('Carga anticolinérgica: clasificación alta/baja y total ACB', () => {
   assert.equal(r.total, 3);
   assert.ok(r.hallazgos.every((h) => h.discrepancia));
 });
+
+test('Nombres en la copia: comercial y principio activo, o solo principio activo', () => {
+  const A = cargar();
+  const p = A.parse('(ADIRO 100 MG COMPRIMIDOS) VO,100 MG,C24H\n(OMEPRAZOL) VO,20 MG,C24H');
+  const meds = p.items.filter((x) => x.kind === 'drug');
+  A.setNameMode('brand');
+  assert.deepEqual(Array.from(meds, (m) => A.displayName(m)), ['Adiro (ácido acetilsalicílico)', 'Omeprazol']);
+  A.setNameMode('generic');
+  assert.deepEqual(Array.from(meds, (m) => A.displayName(m)), ['Ácido acetilsalicílico', 'Omeprazol']);
+  A.setNameMode('brand');
+});
+
+test('Suplementos descritos por su composición se resumen por tipo', () => {
+  const A = cargar();
+  assert.equal(A.nutritionSummary('FÓRMULAS COMPLETAS POLIMÉRICAS HIPERPROTEICAS HIPERCALÓRICAS. SIN FIBRA. PARA ADULTOS.'), 'Suplemento hiperproteico e hipercalórico, sin fibra');
+  assert.equal(A.nutritionSummary('FÓRMULA COMPLETA POLIMÉRICA NORMOPROTEICA HIPERCALÓRICA CON FIBRA'), 'Suplemento normoproteico e hipercalórico, con fibra');
+  assert.equal(A.nutritionSummary('FÓRMULA OLIGOMÉRICA HIPERPROTEICA'), 'Suplemento hiperproteico, peptídico');
+  assert.equal(A.nutritionSummary('MÓDULO PROTEICO EN POLVO'), 'Módulo proteico');
+});
+
+test('Dosis sin concentración: franja automática y copia con la dosis', () => {
+  const A = cargar();
+  const p = A.parse('(PITAVASTATINA) VO,2 MG,C24H\n(METAMIZOL) VO,575 MG,C12H\n(QUETIAPINA) VO,25 MG,C24H\n(GLUCOSA + POTASIO CLORURO + SODIO CLORURO + SODIO CITRATO) VO,1 C/U,C24H');
+  for (const m of p.items) m.slotAmounts = A.suggestedSchedule(m) || [0, 0, 0, 0, 0];
+  assert.equal(A.exportText(p.items, 'compact').split('\n').slice(0, 2).join('\n'), 'Pitavastatina 2 mg: 0-0-1\nMetamizol 575 mg: 1-0-1');
+  const paciente = A.exportText(p.items, 'patient');
+  assert.match(paciente, /Metamizol 575 mg: en el desayuno y en la cena/);
+  assert.match(paciente, /Quetiapina 25 mg: antes de dormir/);
+  assert.match(paciente, /Sales de rehidratación oral: un sobre cada 24 horas/);
+});
+
+test('Franjas de Javier: antiprostáticos en la cena, alopurinol y AAS en la comida', () => {
+  const A = cargar();
+  const p = A.parse('(TAMSULOSINA) VO,0,4 MG,C24H\n(ALOPURINOL) VO,100 MG,C24H\n(ADIRO 100 MG COMPRIMIDOS) VO,1 C/U,C24H');
+  for (const m of p.items) m.slotAmounts = A.suggestedSchedule(m) || [0, 0, 0, 0, 0];
+  assert.equal(A.exportText(p.items, 'compact'), 'Tamsulosina 0,4 mg: 0-0-1\nAlopurinol 100 mg: 0-1-0\nAdiro (ácido acetilsalicílico) 100 mg: 0-1-0');
+});

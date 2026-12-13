@@ -10,7 +10,7 @@ function button(text,cb,cls='',title=''){const b=el('button',cls,text);b.type='b
 function isPrn(m){return /a demanda|si precisa|\bprn\b|s\s*\/\s*p/i.test(A.getFrequency(m));}
 function medicines(){return items.filter(x=>x.kind==='drug');}
 function getItem(id){return items.find(x=>x.id===id);}
-function orderedReview(){const idx=new Map(order.map((id,i)=>[id,i]));const list=medicines().slice().sort((a,b)=>(idx.get(a.id)??999)-(idx.get(b.id)??999));return [...list.filter(x=>!isPrn(x)),...list.filter(isPrn)];}
+function orderedReview(){const idx=new Map(order.map((id,i)=>[id,i]));const list=medicines().slice().sort((a,b)=>(idx.get(a.id)??999)-(idx.get(b.id)??999));const block=a=>[...a.filter(x=>!x.acute),...a.filter(x=>x.acute)];return [...block(list.filter(x=>!isPrn(x))),...block(list.filter(isPrn))];}
 function orderedCopy(){return orderedReview().filter(x=>!x.excluded);}
 function chooseSort(){const drugs=medicines();const incl=A.sort(drugs.map(x=>({...x,excluded:false})),$('sortSelect').value);order=incl.map(x=>x.id);renderAll();}
 function normalUnitCount(m){const n=A.unitsPerDose(m);return n!==null&&Number.isFinite(n)&&n>0?n:null;}
@@ -77,7 +77,7 @@ function renderReview(){
  $('medCount').replaceChildren(el('span','',meds.length+' medicamentos'),el('span','',meds.filter(x=>!x.excluded).length+' para copiar'),el('span','',meds.filter(x=>!A.isAvk(x)&&x.interval==='48'&&!x.verified48).length+' pautas de 48 h pendientes'));
  if(!meds.length){dest.append(el('p','muted','No se han identificado medicamentos.'));return;}
  for(const m of meds){
-  const row=el('div','medRow compactMed'+(m.excluded?' excluded':''));row.dataset.id=m.id;
+  const row=el('div','medRow compactMed'+(m.acute?' acuteMed':'')+(m.excluded?' excluded':''));row.dataset.id=m.id;
   const top=el('div','medSummary compactSummary');
   const grip=button('☰',()=>{},'reviewGrip','Arrastrar '+A.displayName(m));grip.setAttribute('aria-label','Arrastrar '+A.displayName(m));grip.addEventListener('pointerdown',e=>dragStart(e,m.id,grip));
   const omit=button(m.excluded?'↶':'×',()=>{m.excluded=!m.excluded;renderAll();},'omit'+(m.excluded?' inactive':''),m.excluded?'Incluir en copia':'Excluir solo del texto copiado');
@@ -97,8 +97,10 @@ function renderReview(){
   if(!A.isAvk(m)&&expected&&count&&count!==expected)ident.append(el('small','smallReview','⚠ Tomas seleccionadas distintas de la frecuencia registrada.'));
   const actions=el('div','moveButtons');const i=meds.findIndex(x=>x.id===m.id);
   const up=button('↑',()=>move(m.id,-1),'','Subir');const down=button('↓',()=>move(m.id,1),'','Bajar');
-  up.disabled=i===0||isPrn(m)!==isPrn(meds[i-1]);down.disabled=i===meds.length-1||isPrn(m)!==isPrn(meds[i+1]);actions.append(up,down);
-  top.append(grip,omit,ident,actions);row.append(top);
+  const same=(a,b)=>isPrn(a)===isPrn(b)&&!!a.acute===!!b.acute;up.disabled=i===0||!same(m,meds[i-1]);down.disabled=i===meds.length-1||!same(m,meds[i+1]);actions.append(up,down);
+  // Flechas debajo del símbolo de arrastrar (a la izquierda): más sitio para las franjas.
+  const handleCol=el('div','dragColumn');handleCol.append(grip,actions);
+  top.append(handleCol,omit,ident);row.append(top);
   {
    const slots=el('div','slotPills');const amounts=activeAmounts(m);
    for(let j=0;j<5;j++){
@@ -366,6 +368,10 @@ $('clearButton').addEventListener('click',()=>{$('rawInput').value='';reset();})
 $('sortSelect').addEventListener('change',chooseSort);
 $('resetOrder').addEventListener('click',chooseSort);
 $('suspendOthers').addEventListener('click',()=>{if(!orderedCopy().length)return;const b=$('suspendOthers'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.textContent=(on?'− ':'+ ')+'Resto de su medicación suspendida';const t=$('outputText'),suffix='Resto de su medicación suspendida.';t.value=t.value.replace(/(?:\n\s*)?Resto de su medicación suspendida\.\s*$/,'').trimEnd()+(on?'\n\n'+suffix:'');generatedOutput=exportFinal();$('manualEditWarning').hidden=t.value===generatedOutput;});
+// Nombres en la copia (se recuerda en este navegador).
+try{const v=localStorage.getItem('pc_tratamientos_nombres');if(v){$('nameMode').value=v==='generic'?'generic':'brand';}}catch(e){}
+A.setNameMode($('nameMode').value);
+$('nameMode').addEventListener('change',()=>{A.setNameMode($('nameMode').value);try{localStorage.setItem('pc_tratamientos_nombres',$('nameMode').value);}catch(e){}renderAll();});
 $('copyMode').addEventListener('change',()=>{ $('foodNotesControl').hidden=$('copyMode').value!=='patient';renderOrder();});
 $('includeFoodNotes').addEventListener('change',()=>renderOrder());$('includeInhalerNotes').addEventListener('change',()=>renderOrder());
 $('clearSchedules').addEventListener('click',clearSchedules);

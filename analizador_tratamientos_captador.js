@@ -28,7 +28,7 @@
   var DIA_LARGO = "(?:LUNES|MARTES|MI[EÉ]RCOLES|JUEVES|VIERNES|S[AÁ]BADOS?|DOMINGOS?)";
   var COMIDA_EST = "(?:DE|DES|CO|ME|CE|NO|AC|DO)";
   var PRN_EST = "(?:A\\s*DEMANDA|S\\s*\\/\\s*P|SI\\s+PRECISA|PRN)";
-  var FREC_EST = new RegExp("^(?:C\\s*\\d+\\s*(?:H(?:ORAS?)?|D(?:[IÍ]AS?)?|SEM(?:ANAS?)?)\\b|CADA\\s+\\d+\\s*(?:H(?:ORAS?)?|D[IÍ]AS?)\\b|C\\s*\\d+(?=\\s*$)|" + COMIDA_EST + "(?:\\s*[-\\/]\\s*" + COMIDA_EST + ")*\\b|" + DIA_LARGO + "(?:\\s*(?:,|Y|-)?\\s*" + DIA_LARGO + ")*\\b|" + PRN_EST + "|BISEMANAL\\b|SEMANAL\\b|MENSUAL\\b|DIARI[OA]\\b|D[IÍ]AS\\s+ALTERNOS\\b|(?:[UÚ]NICA\\s+DOSIS|DOSIS\\s+[UÚ]NICA)\\b)(?:\\s*" + PRN_EST + ")?", "i");
+  var FREC_EST = new RegExp("^(?:C\\s*\\d+\\s*(?:H(?:ORAS?)?|D(?:[IÍ]AS?)?|SEM(?:ANAS?)?)\\b|CADA\\s+\\d+\\s*(?:H(?:ORAS?)?|D[IÍ]AS?)\\b|C\\s*\\d+(?=\\s*$)|" + COMIDA_EST + "(?:\\s*[-\\/]\\s*" + COMIDA_EST + ")*\\b|" + DIA_LARGO + "(?:\\s*(?:,|Y|-)?\\s*" + DIA_LARGO + ")*\\b|" + PRN_EST + "|BISEMANAL\\b|SEMANAL\\b|MENSUAL\\b|TRIMESTRAL\\b|SEMESTRAL\\b|ANUAL\\b|DIARI[OA]\\b|D[IÍ]AS\\s+ALTERNOS\\b|(?:[UÚ]NICA\\s+DOSIS|DOSIS\\s+[UÚ]NICA)\\b)(?:\\s*" + PRN_EST + ")?", "i");
   var DIAS = [[/^lunes$/, 0], [/^martes$/, 1], [/^miercoles$/, 2], [/^jueves$/, 3], [/^viernes$/, 4], [/^sabados?$/, 5], [/^domingos?$/, 6]];
   function diasDe(t) {
     const out = [];
@@ -76,6 +76,9 @@
     } else if (/^BISEMANAL/.test(t)) e.freq = { interval: "other", other: "bisemanal" };
     else if (/^SEMANAL/.test(t)) e.freq = { interval: "other", other: "semanal" };
     else if (/^MENSUAL/.test(t)) e.freq = { interval: "other", other: "mensual" };
+    else if (/^TRIMESTRAL/.test(t)) e.freq = { interval: "other", other: "cada 3 meses" };
+    else if (/^SEMESTRAL/.test(t)) e.freq = { interval: "other", other: "cada 6 meses" };
+    else if (/^ANUAL/.test(t)) e.freq = { interval: "other", other: "anual" };
     else if (/^DIARI/.test(t)) e.freq = { interval: "24", other: "" };
     else if (/^D[IÍ]AS\s+ALTERNOS/.test(t)) e.freq = { interval: "48", other: "" };
     else if (/^(?:[UÚ]NICA|DOSIS)/.test(t)) e.freq = { interval: "other", other: "dosis única" };
@@ -157,6 +160,8 @@
       else intervalo = String(h);
     } else if (/\bd[ií]as\s+alternos\b/i.test(t)) intervalo = "48";
     else if (/\b(?:una\s+vez|1\s+vez)\s+(?:a\s+la|por)\s+semana\b|\bsemanal(?:mente)?\b/i.test(t)) otra = "semanal";
+    else if (/\bcada\s+(?:6|seis)\s+meses\b|\bsemestral(?:mente)?\b/i.test(t)) otra = "cada 6 meses";
+    else if (/\bcada\s+(?:3|tres)\s+meses\b|\btrimestral(?:mente)?\b/i.test(t)) otra = "cada 3 meses";
     else if (/\b(?:al|cada|por)\s+mes\b|\bmensual(?:mente)?\b/i.test(t)) otra = "mensual";
     else if (/\b(?:dos|2)\s+veces\s+(?:al|por)\s+d[ií]a\b/i.test(t)) intervalo = "12";
     else if (/\b(?:tres|3)\s+veces\s+(?:al|por)\s+d[ií]a\b/i.test(t)) intervalo = "8";
