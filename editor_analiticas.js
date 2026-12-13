@@ -1591,12 +1591,38 @@
         currentCulture = null;
         continue;
       }
+      if (!respiratoryPanel && /esta prueba puede detectar.*\bpcr\b|detectar por pcr los siguientes/i.test(line)) {
+        const panel = emptyCulture("PCR múltiple respiratoria", line), found = [];
+        let negative = false;
+        for (let k = lineIndex - 1; k >= 0 && k >= lineIndex - 20; k--) {
+          const prev = lines[k];
+          if (isHeader(clean(prev)) || items.some((e) => e.line === prev)) break;
+          const m = prev.match(/^\s*([^:]{2,100}):\s*(positivo|detectado)\s*\.?$/i);
+          if (m) found.unshift(m[1].trim());
+          else if (/^(?:negativo|no detectado|panel negativo|todos negativos)\.?$/i.test(prev.trim())) negative = true;
+        }
+        if (found.length) {
+          panel.organism = found.join(", ");
+          panel.status = "positivo";
+        } else if (negative) panel.status = "negativo";
+        cultures.push(panel);
+        respiratoryPanel = panel;
+        respiratoryBoilerplate = true;
+        currentCulture = null;
+        continue;
+      }
       if (respiratoryPanel) {
         if (/esta prueba puede detectar|microorganismos (?:detectables|incluidos)|los siguientes microorganismos/i.test(line)) {
           respiratoryBoilerplate = true;
           continue;
         }
-        if (/^(?:hemograma|coagulaci[oó]n|bioqu[ií]mica|serolog[ií]a|cultivo|urocultivo|hemocultivo|gasometr[ií]a)\b/i.test(line)) {
+        const nextKnown = (() => {
+          const a = matchEntry(normalizeSESLine(line).line);
+          if (!a) return false;
+          const v = numericOrQualitative(normalizeSESLine(line).line.slice(a.alias.length).replace(/^[\s:=–—]+/, ""));
+          return !!v && !v.qualitative;
+        })();
+        if (/^(?:hemograma|coagulaci[oó]n|bioqu[ií]mica|serolog[ií]a|cultivo|urocultivo|hemocultivo|gasometr[ií]a)\b/i.test(line) || isHeader(clean(line)) || fluidHeader(line) || nextKnown) {
           respiratoryPanel = null;
           respiratoryBoilerplate = false;
         } else {
