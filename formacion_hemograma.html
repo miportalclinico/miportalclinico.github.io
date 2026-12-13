@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Hemograma paso a paso · MI Portal Clínico</title><style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#193550;background:#f4f7fa}*{box-sizing:border-box}body{margin:0}a{color:#8E3551}.wrap{max-width:1180px;margin:auto;padding:0 22px}.hero{color:#fff;padding:23px 0 46px}.hero h1{font-size:clamp(28px,4.4vw,40px);line-height:1.14;margin:26px 0 10px}.hero p{max-width:760px;font-size:14px;line-height:1.55;margin:0}.main{position:relative;margin-top:-20px}body>.pc-favorite-toggle{margin:6px auto 22px}
+.panel{background:#fff;border:1px solid #ecd9df;border-radius:16px;box-shadow:0 9px 28px #17405014;padding:20px 22px;margin-bottom:18px}
+.chuleta{margin:0 0 12px;text-align:right;font-weight:700;font-size:14px}
+details.panel>summary{cursor:pointer;font-weight:800;font-size:17px;list-style-position:outside;margin-left:4px}
+details.panel[open]>summary{margin-bottom:12px}
+.guia{font-size:14.5px;line-height:1.6}.guia h3{font-size:15px;margin:16px 0 6px;color:#8E3551}.guia ul{margin:0;padding-left:20px}.guia li{margin:3px 0}.guia p{margin:6px 0}
+.cabCaso{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.cabCaso h2{margin:0;font-size:20px}
+.casos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.caso,.opcion,.comprobar,.secundario,#azar{font:inherit;cursor:pointer;border-radius:10px;min-height:40px}
+.caso{min-width:40px;font-size:14px;font-weight:700;border:1px solid #dcc3cb;background:#fff;color:#3c4a57;padding:6px 8px}
+.caso.hecho{background:#f8e8ee}
+.caso[aria-pressed="true"]{background:#8E3551;border-color:#8E3551;color:#fff}
+#azar{border:1px solid #8E3551;background:#fff;color:#8E3551;font-weight:700;font-size:14px;padding:8px 14px}
+.vista{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #ecd9df;border-radius:10px}
+
+.nota{font-size:12.5px;color:#56626e;margin:8px 0 0}
+.paso{border:1px solid #e6dde0;border-radius:14px;padding:16px 18px;margin-top:12px;background:#fff}
+.paso.activo{border-color:#8E3551;box-shadow:0 0 0 2px #8E355122}
+.paso h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:9px}
+.num{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:#f8e8ee;color:#8E3551;font-size:13px;font-weight:800}
+.pregunta{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#3c4a57}
+.clinicaPaso{margin:0 0 10px;padding:10px 12px;background:#f6f0f2;border-left:4px solid #8E3551;border-radius:6px;font-size:14.5px;line-height:1.5}
+.subrotulo{margin:10px 0 6px;font-size:13px;font-weight:800;color:#4f5d6b}
+.opciones{display:flex;flex-wrap:wrap;gap:7px}
+.opcion{font-size:14px;font-weight:600;border:1px solid #dcc3cb;background:#fff;color:#2f3c48;padding:8px 13px;text-align:left}
+.opcion[aria-pressed="true"]{background:#8E3551;border-color:#8E3551;color:#fff}
+.opcion:disabled{cursor:default;opacity:1}
+.opcion.bien{background:#e3f3e6;border-color:#3b7d4a;color:#1d4a28}
+.opcion.mal{background:#fbe6e6;border-color:#b53a3a;color:#7a1f1f;text-decoration:line-through}
+.opcion:focus-visible,.caso:focus-visible,.comprobar:focus-visible,.secundario:focus-visible,#azar:focus-visible{outline:3px solid #8E3551;outline-offset:2px}
+.comprobar{margin-top:12px;border:1px solid #8E3551;background:#8E3551;color:#fff;font-weight:700;font-size:14px;padding:9px 18px}
+.comprobar:disabled{opacity:.45;cursor:default}
+.secundario{margin-top:12px;border:1px solid #cfd6de;background:#fff;color:#3c4a57;font-weight:700;font-size:14px;padding:9px 16px}
+.explica{margin-top:12px;padding:11px 13px;border-radius:9px;font-size:14px;line-height:1.55}
+.explica.ok{background:#eef7f0;border:1px solid #bfe0c7}.explica.ko{background:#fdf1ef;border:1px solid #efc6bf}
+.final{margin-top:14px;padding:18px;border-radius:14px;background:#f8e8ee;border:1px solid #e5c3cf}
+.final h3{margin:0 0 8px;font-size:18px}
+.rotuloLectura{margin:0 0 4px;font-size:13px;font-weight:700;color:#4f5d6b}
+.lectura{margin:0;font-size:14.5px;line-height:1.55;background:#fff;border-radius:8px;padding:10px 12px}
+.accionesFinal{display:flex;flex-wrap:wrap;gap:8px}
+.guia ol.metodo{padding-left:22px;margin:8px 0 14px}.guia ol.metodo li{margin:6px 0}
+.tablaScroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tablaRef,.tablaBlanca,.informe{border-collapse:collapse;width:100%;font-size:13.5px}
+.tablaRef caption,.informe caption{text-align:left;font-weight:800;font-size:13px;color:#4f5d6b;padding:4px 0 6px}
+.tablaRef th,.tablaRef td{padding:6px 8px;border-bottom:1px solid #eee3e6;text-align:left;vertical-align:top}.tablaRef th{color:#8E3551;white-space:nowrap}
+.tablaBlanca{min-width:720px}.tablaBlanca th,.tablaBlanca td{padding:8px;border-bottom:1px solid #eee3e6;text-align:left;vertical-align:top;line-height:1.45}.tablaBlanca thead th{background:#f8e8ee;color:#5a2236;font-size:12.5px}.tablaBlanca tbody th{color:#8E3551;white-space:nowrap}
+.arbol{margin:10px 0 4px}.arbol3,.arbol2,.arbol4{display:grid;gap:10px;margin:8px 0}.arbol3{grid-template-columns:repeat(3,1fr)}.arbol2{grid-template-columns:repeat(2,1fr)}.arbol4{grid-template-columns:repeat(4,1fr)}
+.rama{border:1px solid #e6cfd7;border-radius:12px;padding:10px 12px;background:#fdf8fa;font-size:13.5px;line-height:1.5}.rama p{margin:0}.rama ul{padding-left:18px;margin:6px 0 0}
+.nodo{font-weight:800;color:#5a2236;margin:0 0 4px!important}.arbol>.nodo{display:inline-block;background:#8E3551;color:#fff!important;border-radius:9px;padding:6px 12px;margin-bottom:8px!important}
+.rama.urgente{border-color:#d99a9a;background:#fdf1ef}.rama.urgente .nodo{color:#8a2323}
+.flujo{margin:8px 0 4px!important;font-size:14px}
+ul.alerta li::marker{color:#b53a3a}
+.frotis{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:8px 0}
+.frotis figure{margin:0;display:flex;gap:10px;align-items:flex-start;border:1px solid #eee3e6;border-radius:12px;padding:10px;background:#fff}
+.frotis svg{width:62px;height:62px;flex:none}.frotis figcaption{font-size:12.5px;line-height:1.45;color:#3c4a57}.frotis figcaption b{display:block;color:#5a2236;font-size:13px}
+.informe{max-width:640px;font-variant-numeric:tabular-nums}.informe th,.informe td{padding:5px 8px;border-bottom:1px solid #eee;text-align:left}.informe thead th{font-size:12px;color:#56626e;border-bottom:2px solid #ddd}
+.informe tr.grupo th{background:#f6f0f2;color:#5a2236;font-size:12.5px;padding-top:7px}
+.informe td{white-space:nowrap}.informe th.sub{padding-left:22px;font-weight:500}.informe tbody th{font-weight:600}
+.informe tr.alto td:nth-child(2),.informe tr.bajo td:nth-child(2){font-weight:800}
+.flecha{color:#b53a3a;font-size:11px}.informe tr.bajo .flecha{color:#2f5d9a}
+.pct{color:#56626e;font-weight:400;font-size:12.5px}
+.otros{margin:0 0 10px;font-size:14px;line-height:1.5;color:#3c4a57}
+@media(max-width:860px){.arbol3,.arbol4{grid-template-columns:1fr 1fr}}@media(max-width:560px){.arbol3,.arbol2,.arbol4{grid-template-columns:1fr}}
+.refs{font-size:13px;line-height:1.6;color:#4f5d6b}.refs li{margin:4px 0}
+@media(max-width:760px){.wrap{padding:0 15px}.panel{padding:15px}.paso{padding:13px}}
+</style><link href="favicon.ico" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#004c19" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link href="legal.css?v=71" rel="stylesheet"/><style>body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}</style><link rel="stylesheet" href="portal_v70.css?v=72"><style id="v70-specific">body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}body>header p{color:#fff!important;opacity:1}.symbol{color:#8E3551!important;background:#F8E8EE!important}.cta{color:#8E3551!important}#results article strong{color:#000!important;font-weight:750}</style><link rel="stylesheet" href="css/navegacion.css?v=86"><script src="tema_oscuro.js?v=3"></script></head><body><header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="formacion_pruebas.html">← Pruebas complementarias</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><h1>Hemograma paso a paso</h1><p>Cómo leer un hemograma con orden: serie roja, serie blanca, plaquetas y visión de conjunto. Con esquemas de cada serie y casos para practicar.</p></div></header><main class="wrap main">
+<p class="chuleta"><a href="formacion_hemograma_chuleta.html">Imprimir la chuleta de bolsillo →</a></p>
+<details class="panel guia" open><summary>El método en 4 pasos</summary>
+<p>Lee siempre en el mismo orden y <strong>antes de mirar la clínica</strong>: así no se escapa nada aunque el hallazgo llamativo esté en otra serie.</p>
+<ol class="metodo">
+<li><strong>Serie roja.</strong> ¿Hay anemia (o poliglobulia)? ¿De qué tamaño son los hematíes (VCM)? Si hay anemia, ¿la médula responde (reticulocitos)?</li>
+<li><strong>Serie blanca.</strong> No te quedes en el total de leucocitos: mira cada tipo <strong>en valor absoluto</strong> (×10³/µl). Los porcentajes engañan: un 80 % de linfocitos puede ser normal si los leucocitos están bajos.</li>
+<li><strong>Plaquetas.</strong> ¿Bajas, altas o normales? Y, si hay valores previos, ¿cuánto han cambiado?</li>
+<li><strong>Visión de conjunto.</strong> ¿Cuántas series están alteradas? Dos o tres a la vez hacen pensar en la médula ósea, el bazo o una causa común (B12, sepsis, fármacos). Si algo no cuadra, pide un <strong>frotis</strong>.</li>
+</ol>
+<div class="tablaScroll" tabindex="0" role="region" aria-label="Valores de referencia del adulto"><table class="tablaRef"><caption>Valores orientativos del adulto (cada laboratorio da los suyos)</caption>
+<tr><th scope="row">Hemoglobina</th><td>Varones 13–17 · mujeres 12–15,5 g/dl</td><th scope="row">Leucocitos</th><td>4–11 ×10³/µl</td></tr>
+<tr><th scope="row">VCM</th><td>80–100 fl</td><th scope="row">Neutrófilos</th><td>1,8–7,5</td></tr>
+<tr><th scope="row">HCM · CHCM</th><td>27–33 pg · 32–36 g/dl</td><th scope="row">Linfocitos</th><td>1–4</td></tr>
+<tr><th scope="row">ADE</th><td>11,5–14,5 %</td><th scope="row">Monocitos</th><td>0,2–1</td></tr>
+<tr><th scope="row">Reticulocitos</th><td>25–100 ×10³/µl</td><th scope="row">Eosinófilos</th><td>hasta 0,5</td></tr>
+<tr><th scope="row">Plaquetas</th><td>150–450 ×10³/µl</td><th scope="row">Basófilos</th><td>hasta 0,1</td></tr>
+</table></div>
+</details>
+
+<details class="panel guia"><summary>Serie roja: cómo orientar una anemia</summary>
+<p>Anemia: hemoglobina por debajo de 13 g/dl en varones y de 12 en mujeres (11 en el embarazo). El <strong>VCM</strong> separa tres caminos:</p>
+<div class="arbol arbol3">
+<div class="rama"><p class="nodo">VCM &lt;80 · <b>microcítica</b></p><ul><li><b>Ferropenia</b> (la más frecuente): ferritina baja, ADE alto.</li><li><b>Talasemia menor</b>: muchos hematíes, ADE normal, índice de Mentzer (VCM ÷ hematíes) menor de 13.</li><li><b>Inflamación crónica</b> avanzada (rara vez VCM &lt;70).</li></ul></div>
+<div class="rama"><p class="nodo">VCM 80–100 · <b>normocítica</b></p><ul><li>Reticulocitos <b>altos</b>: hemorragia o hemólisis.</li><li>Reticulocitos <b>bajos</b>: inflamación, enfermedad renal crónica (sobre todo con FG &lt;30), ferropenia que empieza, mezcla de causas o fallo de la médula.</li></ul></div>
+<div class="rama"><p class="nodo">VCM &gt;100 · <b>macrocítica</b></p><ul><li>Reticulocitos altos (son células grandes).</li><li>Déficit de <b>B12 o fólico</b> (VCM a menudo &gt;115).</li><li>Alcohol, hepatopatía, hipotiroidismo.</li><li>Fármacos: metotrexato, hidroxiurea, antirretrovirales…</li><li>Síndrome mielodisplásico (mayores, con otras citopenias).</li></ul></div>
+</div>
+<h3>Reticulocitos: ¿la médula responde?</h3>
+<ul><li>Son hematíes recién salidos de la médula. Usa el <b>valor absoluto</b>: por encima de 100 ×10³/µl, la médula está compensando (se pierde sangre o se destruye); si no suben, el problema está en la fabricación.</li><li>Tras una hemorragia tardan 3–5 días en subir: unos reticulocitos normales el primer día no descartan el sangrado.</li><li>Hemólisis: reticulocitos altos + LDH y bilirrubina indirecta altas + haptoglobina baja. Después, Coombs directo y frotis (¿esferocitos?, ¿esquistocitos?).</li></ul>
+<h3>Banderas rojas</h3>
+<ul class="alerta"><li>Hemoglobina por debajo de 7 g/dl, o anemia con dolor torácico, disnea, síncope o sangrado activo.</li><li>Anemia con esquistocitos y plaquetas bajas: posible microangiopatía trombótica (urgencia).</li><li>Anemia junto con otra citopenia sin causa clara.</li></ul>
+</details>
+
+<details class="panel guia"><summary>Serie blanca: cada célula por separado</summary>
+<div class="tablaScroll" tabindex="0" role="region" aria-label="Alteraciones de la serie blanca"><table class="tablaBlanca">
+<thead><tr><th scope="col">Alteración</th><th scope="col">Cifra (×10³/µl)</th><th scope="col">Causas frecuentes</th><th scope="col">Cuándo preocuparse</th></tr></thead>
+<tbody>
+<tr><th scope="row">Neutrofilia</th><td>&gt;7,5</td><td>Infección bacteriana, estrés (cirugía, infarto), corticoides, tabaco, tumores.</td><td>Sin causa y mantenida, sobre todo con basófilos o plaquetas altas: descartar leucemia mieloide crónica.</td></tr>
+<tr><th scope="row">Neutropenia</th><td>&lt;1,5 (leve 1–1,5; moderada 0,5–1; <b>grave &lt;0,5</b>)</td><td>Fármacos (metamizol, antitiroideos, quimioterapia), virus, déficit de B12, sepsis grave.</td><td><b>Fiebre con &lt;0,5: urgencia</b>, antibiótico en la primera hora. Retirar el fármaco sospechoso.</td></tr>
+<tr><th scope="row">Linfocitosis</th><td>&gt;4</td><td>Virus (mononucleosis con linfocitos activados), tos ferina, tabaco.</td><td>&gt;5 mantenida, en mayores: citometría de flujo (leucemia linfática crónica).</td></tr>
+<tr><th scope="row">Linfopenia</th><td>&lt;1</td><td>Cualquier enfermedad aguda, corticoides, VIH, linfoma.</td><td>Solo si es intensa o persiste fuera de la enfermedad aguda.</td></tr>
+<tr><th scope="row">Monocitosis</th><td>&gt;1</td><td>Infecciones crónicas (tuberculosis, endocarditis), recuperación de una neutropenia.</td><td>&gt;1 mantenida sin causa, o con otras citopenias: síndrome mielodisplásico o mieloproliferativo.</td></tr>
+<tr><th scope="row">Eosinofilia</th><td>&gt;0,5 (&gt;1,5 = hipereosinofilia)</td><td>Alergia, asma, fármacos (reacción DRESS), parásitos, insuficiencia suprarrenal.</td><td>&gt;1,5 siempre se estudia. Antes de dar corticoides a alguien de zona endémica, descartar <i>Strongyloides</i>.</td></tr>
+<tr><th scope="row">Basofilia</th><td>&gt;0,1</td><td>Rara.</td><td>Mantenida: pensar en un síndrome mieloproliferativo.</td></tr>
+</tbody></table></div>
+<h3>Trucos útiles</h3>
+<ul><li><b>Cociente neutrófilos/linfocitos</b>: normal 1–3. Por encima de 10 acompaña a infecciones bacterianas graves y sepsis; por debajo de 3 hace dudar de que la infección sea bacteriana grave.</li><li><b>Granulocitos inmaduros</b> (desviación a la izquierda) por encima del 2–3 % y <b>granulación tóxica</b> en el frotis apoyan una infección bacteriana.</li><li><b>Blastos</b> en sangre: llamar a hematología el mismo día.</li></ul>
+</details>
+
+<details class="panel guia"><summary>Plaquetas: trombopenia y trombocitosis</summary>
+<div class="arbol">
+<p class="nodo">Plaquetas &lt;150 ×10³/µl</p>
+<p class="flujo">1. ¿Es real? Sin sangrado y con el resto normal, pide frotis y repite en tubo de <b>citrato</b>: si hay agregados, es una <b>pseudotrombopenia</b> por el EDTA del tubo.</p>
+<p class="flujo">2. ¿Es urgente? Descarta primero las causas que no pueden esperar.</p>
+<div class="arbol2"><div class="rama urgente"><p class="nodo">TIH</p><p>Caída de más del 50 %, entre el día 5 y el 10 de heparina, a veces con trombosis. Calcula la escala 4T, suspende toda heparina y pide anticuerpos.</p></div><div class="rama urgente"><p class="nodo">Microangiopatía (PTT, SHU)</p><p>Trombopenia + anemia hemolítica con <b>esquistocitos</b>, a veces con fiebre, riñón o clínica neurológica. Hematología urgente.</p></div></div>
+<p class="flujo">3. Después, piensa en cuatro grupos:</p>
+<div class="arbol4"><div class="rama"><p class="nodo">Menos producción</p><p>Alcohol, B12/fólico, fármacos, quimioterapia, infiltración de la médula.</p></div><div class="rama"><p class="nodo">Consumo</p><p>Sepsis, CID, sangrado masivo, microangiopatías.</p></div><div class="rama"><p class="nodo">Destrucción inmune</p><p>PTI, fármacos, VIH, hepatitis C, lupus.</p></div><div class="rama"><p class="nodo">Secuestro</p><p>Bazo grande (cirrosis con hipertensión portal).</p></div></div>
+</div>
+<h3>Cifras que orientan</h3>
+<ul><li>Por debajo de 20: sospechar causa inmune, microangiopatía o fallo de la médula.</li><li>Sin sangrado, solo se transfunden por debajo de 10 (más alto si hay sangrado o un procedimiento).</li><li>En la TIH y en la PTT <b>no</b> se transfunden plaquetas salvo sangrado grave.</li></ul>
+<h3>Trombocitosis (&gt;450)</h3>
+<ul><li>Casi siempre <b>reactiva</b>: infección, inflamación, ferropenia, cirugía, cáncer, falta de bazo.</li><li>Fíjate en la tendencia: unas plaquetas que siguen subiendo pueden ser la pista de una infección oculta.</li><li>Mantenida sin causa, o con más de 1.000: valorar síndrome mieloproliferativo (trombocitemia esencial).</li></ul>
+</details>
+
+<details class="panel guia"><summary>Pancitopenia y frotis</summary>
+<p><strong>Pancitopenia</strong>: las tres series bajas a la vez. Causas frecuentes: déficit de B12 o fólico, alcohol y hepatopatía con bazo grande, fármacos y quimioterapia, sepsis grave, infiltración de la médula (leucemia, linfoma, metástasis), aplasia y síndrome mielodisplásico. Casi siempre necesita frotis y, muchas veces, consulta con hematología.</p>
+<p><strong>Leucoeritroblastosis</strong>: células inmaduras de las dos series en sangre (eritroblastos y mielocitos), a menudo con dacriocitos. Indica que la médula está ocupada o fibrosada: suele hacer falta una biopsia de médula.</p>
+<h3>Qué buscar en el frotis</h3>
+<div class="frotis">
+<figure><svg viewBox="0 0 60 60" role="img" aria-label="Hematíe normal"><circle cx="30" cy="30" r="28" fill="#fbf1f2"/><circle cx="30" cy="30" r="17" fill="#e39aa3"/><circle cx="30" cy="30" r="7" fill="#f5cfd4"/></svg><figcaption><b>Hematíe normal</b>Disco con el centro claro, del tamaño del núcleo de un linfocito.</figcaption></figure>
+<figure><svg viewBox="0 0 60 60" role="img" aria-label="Esferocito"><circle cx="30" cy="30" r="28" fill="#fbf1f2"/><circle cx="30" cy="30" r="12" fill="#c45a68"/></svg><figcaption><b>Esferocito</b>Pequeño, redondo y sin centro claro. Hemólisis autoinmune, esferocitosis hereditaria, quemados.</figcaption></figure>
+<figure><svg viewBox="0 0 60 60" role="img" aria-label="Esquistocito"><circle cx="30" cy="30" r="28" fill="#fbf1f2"/><path d="M14 36 Q18 16 34 15 Q46 16 47 26 L36 29 L40 40 Q28 46 14 36Z" fill="#d97a86"/></svg><figcaption><b>Esquistocito</b>Hematíe roto, en casco o triángulo. Más del 1 %: microangiopatía (PTT, SHU, CID, válvulas).</figcaption></figure>
+<figure><svg viewBox="0 0 60 60" role="img" aria-label="Dacriocito"><circle cx="30" cy="30" r="28" fill="#fbf1f2"/><path d="M24 20 C12 22 12 42 26 42 C36 42 40 36 52 30 C40 25 34 18 24 20Z" fill="#e39aa3"/><ellipse cx="25" cy="31" rx="5" ry="4" fill="#f5cfd4"/></svg><figcaption><b>Dacriocito</b>Hematíe en lágrima. Médula infiltrada o fibrosada.</figcaption></figure>
+<figure><svg viewBox="0 0 60 60" role="img" aria-label="Dianocito"><circle cx="30" cy="30" r="28" fill="#fbf1f2"/><circle cx="30" cy="30" r="17" fill="#e39aa3"/><circle cx="30" cy="30" r="11" fill="#f5cfd4"/><circle cx="30" cy="30" r="5" fill="#d97a86"/></svg><figcaption><b>Dianocito</b>Hematíe en diana. Hepatopatía, talasemia, falta de bazo.</figcaption></figure>
+<figure><svg viewBox="0 0 60 60" role="img" aria-label="Cuerpo de Howell-Jolly"><circle cx="30" cy="30" r="28" fill="#fbf1f2"/><circle cx="30" cy="30" r="17" fill="#e39aa3"/><circle cx="30" cy="30" r="7" fill="#f5cfd4"/><circle cx="38" cy="24" r="2.6" fill="#4b2c6f"/></svg><figcaption><b>Cuerpo de Howell-Jolly</b>Resto de núcleo dentro del hematíe. Sin bazo o con un bazo que no funciona.</figcaption></figure>
+<figure><svg viewBox="0 0 60 60" role="img" aria-label="Neutrófilo hipersegmentado"><circle cx="30" cy="30" r="28" fill="#fbf1f2"/><circle cx="30" cy="30" r="22" fill="#efe2ee"/><g fill="#6b4a93"><circle cx="18" cy="26" r="5"/><circle cx="24" cy="38" r="5"/><circle cx="34" cy="40" r="5"/><circle cx="42" cy="31" r="5"/><circle cx="38" cy="20" r="5"/><circle cx="27" cy="18" r="5"/></g><path d="M18 26 L24 38 L34 40 L42 31 L38 20 L27 18" stroke="#6b4a93" stroke-width="1.6" fill="none"/></svg><figcaption><b>Neutrófilo hipersegmentado</b>Seis lóbulos o más. Déficit de B12 o fólico.</figcaption></figure>
+<figure><svg viewBox="0 0 60 60" role="img" aria-label="Blasto"><circle cx="30" cy="30" r="28" fill="#fbf1f2"/><circle cx="30" cy="30" r="22" fill="#c9d5ec"/><circle cx="30" cy="30" r="17" fill="#6f5aa6"/><circle cx="25" cy="26" r="2.6" fill="#a99bd0"/><circle cx="35" cy="33" r="2.2" fill="#a99bd0"/></svg><figcaption><b>Blasto</b>Célula grande, núcleo enorme con nucléolos y poco citoplasma. Leucemia aguda: hematología el mismo día.</figcaption></figure>
+<figure><svg viewBox="0 0 60 60" role="img" aria-label="Agregado de plaquetas"><circle cx="30" cy="30" r="28" fill="#fbf1f2"/><g fill="#8a6bb5"><circle cx="24" cy="26" r="3"/><circle cx="29" cy="23" r="2.6"/><circle cx="34" cy="27" r="3"/><circle cx="27" cy="31" r="2.8"/><circle cx="32" cy="33" r="2.6"/><circle cx="37" cy="31" r="2.4"/><circle cx="22" cy="32" r="2.4"/><circle cx="28" cy="37" r="2.6"/><circle cx="35" cy="37" r="2.2"/></g></svg><figcaption><b>Agregado de plaquetas</b>Plaquetas apelotonadas: el contador no las cuenta (pseudotrombopenia).</figcaption></figure>
+</div>
+<p class="nota">Dibujos esquemáticos hechos para esta web; no son fotografías.</p>
+</details>
+
+<section class="panel" id="casoPanel" aria-labelledby="tituloCaso"><div class="cabCaso"><h2 id="tituloCaso">Caso</h2><button type="button" id="azar">Caso al azar</button></div>
+<div class="casos" id="casos" role="group" aria-label="Elegir caso"></div>
+<div class="tablaScroll" id="informe" tabindex="0" role="region" aria-label="Hemograma del caso"></div>
+<p class="nota">Casos inventados con fines docentes. Primero se describe el hemograma; la clínica aparece al final, como en la práctica real cuando se lee sin prejuicios.</p>
+<div id="pasos" aria-live="polite"></div></section>
+
+<details class="panel refs"><summary>Referencias</summary><ul>
+<li>Farkas J. Complete blood count (CBC). Internet Book of Critical Care (IBCC), EMCrit. emcrit.org/ibcc/cbc</li>
+<li>World Health Organization. Haemoglobin concentrations for the diagnosis of anaemia and assessment of severity. WHO/NMH/NHD/MNM/11.1. Ginebra: OMS; 2011.</li>
+<li>Mentzer WC. Differentiation of iron deficiency from thalassaemia trait. Lancet. 1973;1:882.</li>
+<li>Lo GK, Juhl D, Warkentin TE, et al. Evaluation of pretest clinical score (4 T's) for the diagnosis of heparin-induced thrombocytopenia in two clinical settings. J Thromb Haemost. 2006;4:759-65.</li>
+<li>Hallek M, et al. iwCLL guidelines for diagnosis, indications for treatment, response assessment, and supportive management of CLL. Blood. 2018;131:2745-60.</li>
+<li>Bain BJ. Blood cells: a practical guide. 6.ª ed. Wiley-Blackwell; 2021.</li>
+</ul></details>
+</main><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="formacion_hemograma_datos.js?v=1" defer></script><script src="formacion_hemograma.js?v=1" defer></script><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=75" defer></script></body></html>

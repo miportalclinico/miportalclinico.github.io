@@ -152,3 +152,57 @@ test('Insulina: un caso completo con ajuste a las 48 h', () => con('formacion_in
   await elegir('ajuste', '4');
   assert.match(await c.texto('pasos'), /Resultado: 5 de 5/);
 }));
+
+test('Hemograma: Pruebas enlaza la ficha; las respuestas de cada caso cuadran con su hemograma', () => con('formacion_pruebas.html', async (c) => {
+  assert.equal(await c.page.locator('a.card[href="formacion_hemograma.html"]').count(), 1);
+  await c.page.goto(c.page.url().replace('formacion_pruebas.html', 'formacion_hemograma.html'));
+  assert.equal(await c.page.locator('a[href="formacion_hemograma_chuleta.html"]').count(), 1);
+  const mal = await c.page.evaluate(() => {
+    const H = window.HEMOGRAMA, F = window.FORMACION_HEMOGRAMA, out = [];
+    for (const k of H.CASOS) {
+      const L = H.leer(k);
+      // La alteración principal de la serie blanca que marca el caso debe estar en el hemograma.
+      if (L.blanca !== 'normal' && !L.blancos.includes(L.blanca)) out.push(k.id + ': blanca');
+      if (L.blanca === 'normal' && L.blancos.length) out.push(k.id + ': blanca sin marcar');
+      // Leucocitos = suma de la fórmula.
+      if (Math.abs(k.h.leu - (k.h.neu + k.h.lin + k.h.mon + k.h.eos + k.h.bas)) > 0.05) out.push(k.id + ': fórmula');
+      // Toda respuesta correcta es una de las opciones ofrecidas.
+      for (const p of F.pasos(k).lista) for (const q of p.k) {
+        const ops = (p.opciones || F.OPC[q]).map((o) => o[0]);
+        if (!ops.includes(q === 'dx' ? k.dx[0] : L[q])) out.push(k.id + ':' + q);
+      }
+      if (k.dx.length < 3 || new Set(k.dx).size !== k.dx.length) out.push(k.id + ': dx');
+    }
+    return out;
+  });
+  assert.deepEqual(mal, []);
+  assert.ok(await c.page.locator('#casos button').count() >= 8);
+}));
+
+test('Hemograma: un caso completo (ferropenia) con la lectura para la historia', () => con('formacion_hemograma.html', async (c) => {
+  assert.match(await c.texto('informe'), /Hemoglobina\s*9,1/);
+  const elegir = async (k, v) => c.page.click(`#pasos button.opcion[data-k="${k}"][data-v="${v}"]`);
+  await elegir('anemia', 'si'); await elegir('tamano', 'micro'); await c.pulsar('#comprobar');
+  assert.doesNotMatch(await c.texto('pasos'), /reglas abundantes/); // la clínica no aparece hasta el final
+  await elegir('regeneracion', 'baja'); await c.pulsar('#comprobar');
+  await elegir('blanca', 'normal'); await c.pulsar('#comprobar');
+  await elegir('plaquetas', 'trombopenia'); await c.pulsar('#comprobar'); // error a propósito
+  await elegir('series', '2'); await c.pulsar('#comprobar');
+  assert.match(await c.texto('pasos'), /reglas abundantes/);
+  await elegir('dx', 'Anemia ferropénica por pérdidas ginecológicas'); await c.pulsar('#comprobar');
+  const t = await c.texto('pasos');
+  assert.match(t, /Resultado: 6 de 7/);
+  assert.match(t, /Anemia microcítica arregenerativa \(Hb 9,1 g\/dl, VCM 71 fl\), serie blanca normal, trombocitosis \(520.*Impresión: anemia ferropénica/);
+  await c.pulsar('#siguiente');
+  assert.match(await c.texto('tituloCaso'), /^Caso 2 de/);
+}));
+
+test('Chuleta de hemograma: dos tarjetas de doble cara en una sola página A4, sin desbordarse', () => con('formacion_hemograma_chuleta.html', async (c) => {
+  assert.equal(await c.page.locator('.cara').count(), 4);
+  const desborda = await c.page.evaluate(() => [...document.querySelectorAll('.cara')].some((x) => x.scrollHeight > x.clientHeight + 1));
+  assert.equal(desborda, false);
+  await c.page.emulateMedia({ media: 'print' });
+  assert.ok(await c.page.locator('.noPrint').isHidden());
+  const pdf = await c.page.pdf({ preferCSSPageSize: true });
+  assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, 1);
+}));
