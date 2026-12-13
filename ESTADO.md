@@ -3,7 +3,7 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
-> Última actualización: 13/12/2026 (Claude, vademécum tanda 3: limpieza editorial).
+> Última actualización: 13/12/2026 (Claude, vademécum: carga, buscador, pruebas y ficha en el móvil).
 > Última actualización: 13/12/2026 (ChatGPT, simplificación de diluyentes).
 > Última actualización: 12/12/2026 (ChatGPT, naloxona, flumazenilo, sugammadex y preparación de rama).
 > Última actualización: 11/12/2026 (ChatGPT, fentanilo y revisión de ketamina).
@@ -11,6 +11,12 @@
 > Última actualización: 09/12/2026 (Claude, revisión de tratamientos).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 13/12/2026 · Vademécum: carga, buscador, pruebas de calculadoras y ficha en el móvil (Claude)
+- Carga en dos tiempos: `vademecum_indice.js` (id, nombre, marca, grupo y estado; 12 KB) pinta la lista y `vademecum_datos.js` se pide desde la app (está en `<template id="vadeDatos">` para que no compita con ella). Hasta que llega, abrir una ficha muestra «Cargando ficha…». **El índice se genera con `node tests/construir.js`**: si se cambia el nombre, la marca, el grupo o el estado de una ficha, o se añade una, hay que regenerarlo (la prueba lo avisa). Si se queda viejo solo afecta al primer segundo: la lista se rehace con los datos completos.
+- Buscador (`vademecum_sinonimos.js` v2): ordena por relevancia (nombre > siglas > marca > grupo > indicación), resalta lo escrito, dice por qué sale cada resultado, siglas cortas como palabra entera, equivalencias clínicas (FA, SCA, TEP, IOT, PCR, HTA…) y erratas si no hay nada exacto.
+- `tests/vademecum_calculadoras.test.js`: 17 calculadoras con casos calculados a mano y todas las tablas dosis → ml/h comprobadas celda a celda con la concentración de cada preparación.
+- Ficha: fila de accesos (Dosis, Calculadora, Detalle, Preparación, Monitorización, Fuentes), fija arriba en el móvil con «↑ Lista». App v107.
 
 ## 13/12/2026 · Vademécum tanda 3: limpieza editorial (Claude)
 - Datos v111, app v104, cálculos v94. Sin cambios de dosis: un script compara las cifras de cada campo antes y después (solo desaparecen años de guías, números de página y la alternativa pendiente de adrenalina 1 mg/100 ml en la dosis de referencia).

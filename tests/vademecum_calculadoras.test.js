@@ -1,0 +1,202 @@
+'use strict';
+// Calculadoras del vademécum con casos de referencia calculados a mano.
+// Cada caso abre la ficha, rellena los datos como un usuario y compara el resultado
+// con la cuenta escrita en el comentario (no con lo que la página dio la última vez).
+// Además, todas las tablas «dosis → ml/h» se comprueban celda a celda con la
+// concentración de la preparación elegida.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { con } = require('./ayudas');
+
+/** Abre una ficha por su id y despliega todos los apartados. */
+async function ficha(c, id) {
+  await c.page.evaluate((i) => { location.hash = '#' + i; }, id);
+  await c.page.waitForFunction((i) => document.querySelector('#drugDetail h2') && location.hash === '#' + i, id);
+  await c.page.evaluate(() => document.querySelectorAll('#drugDetail details').forEach((d) => { d.open = true; }));
+}
+
+/** Rellena el campo cuya etiqueta contiene `etiqueta` (input o select). */
+async function poner(c, etiqueta, valor) {
+  const el = c.page.locator('#drugDetail label', { hasText: etiqueta }).locator('input,select').first();
+  if (await el.evaluate((e) => e.tagName) === 'SELECT') await el.selectOption(String(valor));
+  else await el.fill(String(valor));
+  await el.dispatchEvent('input');
+  await el.dispatchEvent('change');
+}
+
+async function pulsar(c, texto) {
+  await c.page.locator('#drugDetail button.preparationButton', { hasText: texto }).first().click();
+}
+
+async function texto(c, selector) {
+  return (await c.page.locator(selector).first().innerText()).replace(/\s+/g, ' ');
+}
+
+const num = (s) => Number(String(s).replace(/\./g, '').replace(',', '.'));
+
+test('Vademécum: casos de referencia de las calculadoras', async () => {
+  await con('vademecum_clinico.html', async (c) => {
+    const p = c.page;
+
+    // Fenitoína, carga 15–20 mg/kg, 70 kg: 1050–1400 mg; a 50 mg/ml, 21–28 ml.
+    await ficha(c, 'fenitoina');
+    await p.fill('#bolusWeight', '70'); await p.locator('#bolusWeight').dispatchEvent('input');
+    let t = await texto(c, '#drugDetail .v82Prescription');
+    assert.match(t, /1050\s*1400/); assert.match(t, /21–28/);
+
+    // Naloxona: dosis eficaz 0,4 mg → 60 % por hora = 0,24 mg/h = 240 µg/h.
+    // 2 mg/250 ml = 8 µg/ml → 30 ml/h; 2 mg/100 ml = 20 µg/ml → 12 ml/h; 4 mg/40 ml = 100 µg/ml → 2,4 ml/h.
+    await ficha(c, 'naloxona');
+    await p.fill('#responseDose_naloxona', '0.4'); await p.locator('#responseDose_naloxona').dispatchEvent('input');
+    t = await texto(c, '#drugDetail .v82Prescription');
+    assert.match(t, /0,24 mg\/h/); assert.match(t, /8 µg\/ml 30 /); assert.match(t, /20 µg\/ml 12 /); assert.match(t, /100 µg\/ml 2,4 /);
+
+    // Dexmedetomidina 200 µg/50 ml = 4 µg/ml; 0,7 µg/kg/h × 70 kg = 49 µg/h → 12,25 ml/h.
+    await ficha(c, 'dexmedetomidina');
+    await p.fill('#hourlyWeight_dexmedetomidina', '70'); await p.locator('#hourlyWeight_dexmedetomidina').dispatchEvent('input');
+    assert.match(await texto(c, '#drugDetail .v82Prescription'), /0,7 Inicio habitual 49 12,25/);
+
+    // Remifentanilo 5 mg/100 ml = 50 µg/ml; 0,025 µg/kg/min × 70 kg × 60 = 105 µg/h → 2,1 ml/h.
+    await ficha(c, 'remifentanilo');
+    await p.fill('#hourlyWeight_remifentanilo', '70'); await p.locator('#hourlyWeight_remifentanilo').dispatchEvent('input');
+    assert.match(await texto(c, '#drugDetail .v82Prescription'), /0,025 105 2,1/);
+
+    // Insulina 50 UI/500 ml = 0,1 UI/ml; 0,1 UI/kg/h × 70 kg = 7 UI/h → 70 ml/h; 500 ml / 70 = 7,14 h.
+    await ficha(c, 'insulina_iv');
+    await poner(c, 'Peso (kg)', 70); await poner(c, 'Dosis prescrita', 0.1);
+    t = await texto(c, '#drugDetail section.specialInfusion:has-text("Conversión")');
+    assert.match(t, /70 ml\/h/); assert.match(t, /7,14 h/);
+
+    // Isoprenalina 1 mg/100 ml = 10 µg/ml; 5 µg/min × 60 = 300 µg/h → 30 ml/h; 7,2 mg/24 h.
+    await ficha(c, 'isoprenalina');
+    await poner(c, 'Dosis prescrita', 5);
+    t = await texto(c, '#drugDetail .specialInfusion:has-text("CALCULADORA")');
+    assert.match(t, /10 µg\/ml/); assert.match(t, /30 ml\/h Mantenimiento: 7,2 mg\/24 h/);
+
+    // Milrinona 10 mg/50 ml = 200 µg/ml; 0,5 µg/kg/min × 70 × 60 = 2100 µg/h → 10,5 ml/h; 50,4 mg/24 h.
+    // Carga 50 µg/kg × 70 = 3,5 mg = 17,5 ml en 10 min → 105 ml/h.
+    await ficha(c, 'milrinona');
+    await poner(c, 'Peso (kg)', 70); await poner(c, 'Dosis de mantenimiento', 0.5); await pulsar(c, '50 µg/kg');
+    t = await texto(c, '#drugDetail .specialInfusion:has-text("CALCULADORA")');
+    assert.match(t, /10,5 ml\/h Mantenimiento: 50,4 mg\/24 h/); assert.match(t, /Carga: 3,5 mg · 17,5 ml .*ritmo 105 ml\/h/);
+
+    // Levosimendán 12,5 mg/250 ml = 50 µg/ml; 0,1 × 70 × 60 = 420 µg/h → 8,4 ml/h; 10,08 mg/24 h.
+    // Carga 12 µg/kg × 70 = 840 µg = 16,8 ml en 10 min → 100,8 ml/h.
+    await ficha(c, 'levosimendan');
+    await poner(c, 'Peso (kg)', 70); await poner(c, 'Dosis de mantenimiento', 0.1); await pulsar(c, '12 µg/kg');
+    t = await texto(c, '#drugDetail .specialInfusion:has-text("CALCULADORA")');
+    assert.match(t, /8,4 ml\/h Mantenimiento: 10,08 mg\/24 h/); assert.match(t, /Carga: 0,84 mg · 16,8 ml .*ritmo 100,8 ml\/h/);
+
+    // Terlipresina, hemorragia variceal: 50–70 kg → 1,5 mg cada 4 h.
+    await ficha(c, 'terlipresina');
+    await poner(c, 'Peso (kg)', 60);
+    assert.match(await texto(c, '#drugDetail .specialInfusion:has-text("CÁLCULO")'), /1,5 mg IV cada 4 h/);
+
+    // Esmolol 10 mg/ml, 70 kg: carga 500 µg/kg = 35 mg = 3,5 ml; 50 µg/kg/min = 210 mg/h → 21 ml/h.
+    await ficha(c, 'esmolol');
+    await poner(c, 'Peso del paciente', 70);
+    t = await texto(c, '#drugDetail .specialInfusion:has-text("VELOCIDADES DE PERFUSIÓN")');
+    assert.match(t, /Dosis: 35 mg · Volumen: 3,5 ml/); assert.match(t, /50 µg\/kg\/min → 21 ml\/h/);
+    assert.match(t, /70 kg 10,5 21 42 63 84 105 126/);
+
+    // Carboximaltosa: ≥70 kg y Hb <10 → 2000 mg; máximo 1000 mg por perfusión.
+    await ficha(c, 'ferinject');
+    await poner(c, 'Peso (kg)', 70); await poner(c, 'Hb (g/dl)', 9);
+    t = await texto(c, '#drugDetail .specialInfusion:has-text("NECESIDAD TOTAL")');
+    assert.match(t, /Necesidad total estimada por tabla: 2000 mg/); assert.match(t, /individual para 70 kg: 1000 mg/);
+
+    // Hierro sacarosa (Ganzoni): 70 × (15 − 9) × 2,4 + 500 = 1508 mg; a 20 mg/ml, 75,4 ml.
+    await ficha(c, 'venofer');
+    await p.fill('#ironWeight', '70'); await p.fill('#ironHb', '9'); await p.locator('#ironHb').dispatchEvent('input');
+    t = await texto(c, '#drugDetail .ironCalc');
+    assert.match(t, /1508 mg de déficit/); assert.match(t, /75,4 ml/);
+
+    // Bicarbonato: déficit 0,5 × 70 × (15 − 10) = 175 mEq; 50 % = 87,5 mEq; 1/6 M (1 mEq/6 ml) = 525 ml; en 4 h, 131,25 ml/h.
+    await ficha(c, 'bicarbonato_1m');
+    await poner(c, 'Modalidad', 'deficit'); await poner(c, 'Peso (kg)', 70); await poner(c, 'HCO₃ actual', 10);
+    await poner(c, 'HCO₃ objetivo', 15); await poner(c, 'Presentación', '1/6M'); await poner(c, 'Duración (horas)', '4');
+    t = await texto(c, '#drugDetail .specialInfusion:has-text("REPOSICIÓN DE BICARBONATO")');
+    assert.match(t, /Déficit teórico: 175 mEq/); assert.match(t, /87,5 mEq \(525 ml\) en 4 h, a 131,25 ml\/h/);
+
+    // Fosfatos IV: 0,16 mmol/kg × 70 = 11,2 mmol; 15 mmol/250 ml = 0,06 mmol/ml → 186,67 ml; en 6 h, 31,11 ml/h.
+    await ficha(c, 'fosfato_iv');
+    await poner(c, 'Peso (kg)', 70); await poner(c, 'Dosis', '0.16'); await poner(c, 'Vía venosa', 'per');
+    await poner(c, 'Preparación', '15'); await poner(c, 'Duración de la perfusión', '6');
+    t = await texto(c, '#drugDetail .specialInfusion:has-text("FOSFATOS IV")');
+    assert.match(t, /Dosis calculada 11,2 mmol/); assert.match(t, /186,67 ml/); assert.match(t, /31,11 ml\/h/);
+
+    // Alteplasa ictus, 80 kg: 0,9 × 80 = 72 mg; bolo 10 % = 7,2 mg; resto 64,8 mg en 60 min.
+    await ficha(c, 'alteplasa');
+    await p.selectOption('#lyticType', 'alteplase_stroke'); await p.fill('#lyticWeight', '80'); await p.locator('#lyticWeight').dispatchEvent('input');
+    t = await texto(c, '#lyticResult');
+    assert.match(t, /total 72 mg; bolo 10% 7,2 mg/); assert.match(t, /64,8 mg/);
+    // Tope de 90 mg: 110 kg × 0,9 = 99 → 90 mg.
+    await p.fill('#lyticWeight', '110'); await p.locator('#lyticWeight').dispatchEvent('input');
+    assert.match(await texto(c, '#lyticResult'), /total 90 mg/);
+
+    // Tenecteplasa ictus por tramos de peso (ficha técnica): 80–<90 kg → 22,5 mg.
+    await ficha(c, 'tenecteplasa');
+    await p.selectOption('#lyticType', 'tenecteplase_stroke'); await p.fill('#lyticWeight', '80'); await p.locator('#lyticWeight').dispatchEvent('input');
+    assert.match(await texto(c, '#lyticResult'), /22,5 mg/);
+
+    assert.deepEqual(c.errores, []);
+  });
+});
+
+// Concentración de la preparación a partir de su rótulo: «10 mg / 100 ml», «1 g en 250 ml»,
+// «200 mg/250 ml · 0,8 mg/ml», «Habitual · 200 µg/ml». Devuelve µg/ml.
+function concentracion(rotulo) {
+  const s = String(rotulo || '');
+  let m = s.match(/([\d.,]+)\s*(µg|mg)\/ml/);
+  if (m) return num(m[1]) * (m[2] === 'mg' ? 1000 : 1);
+  m = s.match(/([\d.,]+)\s*(g|mg|µg)\s*(?:\/|en)\s*([\d.,]+)\s*ml/);
+  if (m) return num(m[1]) * ({ g: 1e6, mg: 1000, µg: 1 })[m[2]] / num(m[3]);
+  return null;
+}
+
+test('Vademécum: cada celda de las tablas dosis → ml/h cuadra con la preparación', async () => {
+  // Fichas sin rótulo de concentración en el botón: concentración de la presentación (µg/ml).
+  const fija = { clevidipino: 500 };
+  await con('vademecum_clinico.html', async (c) => {
+    const p = c.page;
+    const ids = await p.evaluate(() => window.VADE_DRUGS.map((d) => d.id));
+    const revisadas = [];
+    const malas = [];
+    for (const id of ids) {
+      await ficha(c, id);
+      const celdas = p.locator('#drugDetail button.cellChoice[aria-label^="Seleccionar "]');
+      if (!(await celdas.count())) continue;
+      const botones = p.locator('#drugDetail button.preparationButton');
+      const nPrep = await botones.count();
+      const pesoInput = p.locator(`#doseWeight_${id}`);
+      const pesos = (await pesoInput.count()) ? [70, 55] : [null];
+      for (let k = 0; k < Math.max(nPrep, 1); k++) {
+        if (nPrep) { const b = botones.nth(k); if (await b.isDisabled()) continue; await b.click(); }
+        const rotulo = nPrep ? await p.locator('#drugDetail button.preparationButton.active').first().innerText() : '';
+        const conc = concentracion(rotulo) || fija[id];
+        if (!conc) continue;
+        for (const peso of pesos) {
+          if (peso) { await pesoInput.fill(String(peso)); await pesoInput.dispatchEvent('input'); }
+          const etiquetas = await celdas.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+          for (const e of etiquetas) {
+            // «Seleccionar 4,2 ml/h para 70 kg y 0,1 µg/kg/min» o «Seleccionar 10 ml/h para 10 mg/h».
+            let m = e.match(/^Seleccionar ([\d.,]+) ml\/h para ([\d.,]+) kg y ([\d.,]+) µg\/kg\/min$/);
+            let esperado;
+            if (m) esperado = num(m[3]) * num(m[2]) * 60 / conc;
+            else if ((m = e.match(/^Seleccionar ([\d.,]+) ml\/h para ([\d.,]+) (mg|µg)\/(h|min)$/))) esperado = num(m[2]) * (m[3] === 'mg' ? 1000 : 1) * (m[4] === 'min' ? 60 : 1) / conc;
+            else if (/^Seleccionar [\d.,]+$/.test(e)) continue; // tablas sin unidades en la etiqueta (isoprenalina, milrinona): se comprueban arriba
+            else { malas.push(`${id}: etiqueta sin formato conocido «${e}»`); continue; }
+            const mostrado = num(m[1]);
+            revisadas.push(id);
+            if (Math.abs(mostrado - esperado) > 0.006 * Math.max(1, esperado)) malas.push(`${id} · ${rotulo} · ${e} → esperado ${esperado.toFixed(2)}`);
+          }
+        }
+      }
+    }
+    assert.deepEqual(malas, []);
+    for (const id of ['adrenalina', 'noradrenalina', 'dobutamina', 'dopamina', 'nitroprusiato', 'labetalol', 'urapidilo', 'solinitrina_fuerte', 'clevidipino']) {
+      assert.ok(revisadas.includes(id), 'Sin celdas comprobadas en ' + id);
+    }
+    assert.deepEqual(c.errores, []);
+  });
+});
