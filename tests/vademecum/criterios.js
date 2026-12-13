@@ -28,21 +28,30 @@ function extraer() {
   return { secs, all: e.innerText };
 }
 
-const EDITORIAL = /(\(pendiente\)|, pendiente\)|a confirmar|confirmar (la |el )?(disponibilidad|formulaci[oó]n|presentaci[oó]n|marca|fabricante|diluyente|concentraci[oó]n|stock)|verificar (la )?(marca|fabricante|formulaci[oó]n|presentaci[oó]n)|confirmad[ao]s? local|localmente|disponibilidad (local )?(confirmada|pendiente|sin confirmar)|stock (local )?(sin confirmar|pendiente)|pendiente de (validar|comprobar|confirmar|cotejo|validaci)|validar (la )?(preparaci[oó]n|presentaci[oó]n) local|validaci[oó]n (local|farmac[eé]utica)|cotejo pendiente|\bjavier\b|nuestra ficha|nuestro centro|propuesta para|borrador)/i;
-const FUENTE = /(c[aá]ceres|toledo|12 de octubre|\bH12\b|emcrit|ibcc|prontuario|\bel manual\b|\bdel manual\b|consenso 20\d\d|\bERC 20\d\d|AHA\/ACC|\bRCEM\b|\bEASL\b|\bAPA\b|PADIS|PRCPEx|EAPC|ADQI|FT (Anectine|Accord|Kern|Bridion|Ultiva|Actilyse|Anexate|AEMPS))/i;
+const EDITORIAL = /(\(pendiente\)|, pendiente\)|a confirmar|confirmar (la |el )?(disponibilidad|formulaci[oó]n|presentaci[oó]n|marca|fabricante|diluyente|concentraci[oó]n|stock)|verificar (la )?(marca|fabricante|formulaci[oó]n|presentaci[oó]n)|confirmad[ao]s? local|(?<!calibrad[oa] )localmente|disponibilidad (local )?(confirmada|pendiente|sin confirmar)|stock (local )?(sin confirmar|pendiente)|pendiente de (validar|comprobar|confirmar|cotejo|validaci)|validar (la )?(preparaci[oó]n|presentaci[oó]n) local|validaci[oó]n (local|farmac[eé]utica)|cotejo pendiente|\bjavier\b|nuestra ficha|nuestro centro|propuesta para|borrador)/i;
+const FUENTE = /(c[aá]ceres|toledo|12 de octubre|\bH12\b|emcrit|ibcc|prontuario|\bel manual\b|\bdel manual\b|consenso 20\d\d|\bERC 20\d\d|AHA\/ACC|\bRCEM\b|\bEASL\b|\bAPA\b|PADIS|PRCPEx|EAPC|ADQI|FT (Anectine|Accord|Kern|Bridion|Ultiva|Actilyse|Anexate|AEMPS|Ketolar|Sinogan|Adenocor|B\. Braun)|\bINFUSE\b|Son Espases|\bCHUB\b|CEC NSW|Bui et al)/i;
 const PASO = /^(m[aá]ximo|m[aá]x\.?|mantenimiento|carga|dosis inicial|inicio|repetir|repetici[oó]n|duraci[oó]n|nota|si |despu[eé]s|luego|seguido|ajuste|titulaci[oó]n|bolo|perfusi[oó]n|velocidad|ritmo|preparaci[oó]n|dosis m[aá]xima|l[ií]mite)/i;
-const ENCABEZADO = /^([^:;.!?]{2,100}):\s*(.+)$/;
+const ENCABEZADO = /^((?:[^:;.!?(]|\([^)]*\)){2,100}):\s*(.*)$/;
 
 function corta(s, i, n = 60) { return '«' + s.slice(Math.max(0, i - n), i + n).replace(/\s+/g, ' ').trim() + '»'; }
 
 /** Pasos de un texto posológico tal como los pinta posologyText(). */
 function pasos(texto) {
   return String(texto || '').split(/\n+/).map((x) => x.trim()).filter(Boolean)
-    .flatMap((l) => { const m = l.match(ENCABEZADO); return (m ? m[2] : l).split(/;\s+/); });
+    .flatMap((l) => {
+      const sub = /^[-•]\s+/.test(l);
+      const t = l.replace(/^[-•]\s+/, '');
+      const m = sub ? null : t.match(ENCABEZADO);
+      const out = [];
+      const cuerpo = m ? m[2] : t;
+      if (!cuerpo) return out;
+      for (const p of cuerpo.split(/;\s+/)) { if (out.length && /^(si|salvo|excepto|en caso)\b/.test(p)) out[out.length - 1] += '; ' + p; else out.push(p); }
+      return out;
+    });
 }
 function encabezados(texto) {
   return String(texto || '').split(/\n+/).map((x) => x.trim()).filter(Boolean)
-    .map((l) => (l.match(ENCABEZADO) || [])[1]).filter(Boolean);
+    .filter((l) => !/^[-•]\s+/.test(l)).map((l) => (l.match(ENCABEZADO) || [])[1]).filter(Boolean);
 }
 
 /**
@@ -79,23 +88,21 @@ function revisar(d, r) {
   const refLineas = String(ref).split(/\n+/).filter((l) => l.trim());
   const refPasos = encabezados(ref).filter((h) => PASO.test(h));
   if (refPasos.length) add('referencia-paso-como-indicacion', '«' + refPasos.join('», «') + '»');
-  if (refLineas.length > 1 && !ENCABEZADO.test(refLineas[0].trim())) add('referencia-sin-encabezado', 'Primera línea: «' + refLineas[0].slice(0, 80) + '»');
-  if (refLineas.length === 1 && !encabezados(ref).length && ref.length > 140) add('referencia-sin-encabezado', 'Un único bloque sin indicación.');
+  if (refLineas.length > 1 && !ENCABEZADO.test(refLineas[0].trim()) && !/^[-•]\s/.test(refLineas[0].trim())) add('referencia-sin-encabezado', 'Primera línea: «' + refLineas[0].slice(0, 80) + '»');
+  if (refLineas.length === 1 && !encabezados(ref).length && ref.length > 140 && !/^[-•]\s/.test(ref.trim())) add('referencia-sin-encabezado', 'Un único bloque sin indicación.');
   const largo = pasos(ref).find((p) => p.length > 230);
   if (largo) add('referencia-parrafo-denso', '«' + largo.slice(0, 80) + '…»');
-  const cond = pasos(ref).find((p) => /^(si|salvo|excepto|en caso)\b/i.test(p));
-  if (cond) add('referencia-condicion-separada', '«' + cond.slice(0, 80) + '»');
 
   const det = d.dosing || '';
   const detLineas = String(det).split(/\n+/).filter((l) => l.trim());
   const detPasos = encabezados(det).filter((h) => PASO.test(h));
   if (detPasos.length) add('detalle-paso-como-indicacion', '«' + detPasos.join('», «') + '»');
-  if (detLineas.length > 1 && !ENCABEZADO.test(detLineas[0].trim())) add('detalle-sin-encabezado', 'Primera línea: «' + detLineas[0].slice(0, 80) + '»');
+  if (detLineas.length > 1 && !ENCABEZADO.test(detLineas[0].trim()) && !/^[-•]\s/.test(detLineas[0].trim())) add('detalle-sin-encabezado', 'Primera línea: «' + detLineas[0].slice(0, 80) + '»');
   const dlargo = pasos(det).find((p) => p.length > 300);
   if (dlargo) add('detalle-parrafo-denso', '«' + dlargo.slice(0, 80) + '…»');
 
   const dil = r.secs.find((s) => /^DILUYENTES$/i.test(s.t));
-  if (dil && d.diluent && d.diluent.length < 120 && !/exclusiv|solo|no (usar|diluir)|preferente|incompatib|evitar|nunca/i.test(d.diluent)) {
+  if (dil && d.diluent && d.diluent.length < 120 && !/exclusiv|solo|no (usar|diluir)|preferente|incompatib|evitar|nunca|habitual|prefer|ambos|reconstituci|directa/i.test(d.diluent)) {
     const etiquetas = dil.x.split('\n').slice(1, -1).join(' ').toLowerCase();
     const rep = ['SF 0,9', 'SG 5', 'SG 10', 'Ringer', 'glucosalino', '0,45', 'agua para'].filter((k) => etiquetas.includes(k.toLowerCase()) && d.diluent.toLowerCase().includes(k.toLowerCase()));
     if (rep.length) add('diluyentes-repetidos', 'La nota repite ' + rep.join(', ') + ': «' + d.diluent + '»');

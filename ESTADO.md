@@ -3,7 +3,7 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
-> Última actualización: 13/12/2026 (Claude, arreglo de fichas cortadas del vademécum).
+> Última actualización: 13/12/2026 (Claude, vademécum tanda 3: limpieza editorial).
 > Última actualización: 13/12/2026 (ChatGPT, simplificación de diluyentes).
 > Última actualización: 12/12/2026 (ChatGPT, naloxona, flumazenilo, sugammadex y preparación de rama).
 > Última actualización: 11/12/2026 (ChatGPT, fentanilo y revisión de ketamina).
@@ -11,6 +11,19 @@
 > Última actualización: 09/12/2026 (Claude, revisión de tratamientos).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 13/12/2026 · Vademécum tanda 3: limpieza editorial (Claude)
+- Datos v111, app v104, cálculos v94. Sin cambios de dosis: un script compara las cifras de cada campo antes y después (solo desaparecen años de guías, números de página y la alternativa pendiente de adrenalina 1 mg/100 ml en la dosis de referencia).
+- Fuera del texto clínico: notas de revisión («confirmar formulación», «verificar con Farmacia», «el manual describe», «fabricante pendiente») y nombres de guías, hospitales o fichas concretas (ERC, RCEM, AHA/ACC, PRCPEx, EAPC, ADQI, Son Espases, INFUSE, FT Ketolar/Sinogan/Anexate…). Siguen en Fuentes.
+- Administración solo con técnica: la vigilancia pasa a Monitorización (cloruro cálcico, metoprolol, magnesio, verapamilo; somatostatina ya la tenía). Reconstitución fuera de Presentación (alteplasa, nitroprusiato, valproato, tenecteplasa).
+- «mL» → «ml» en datos, app y cálculos; «1½» → «1,5»; «0.2 mg» → «0,2 mg» (isoprenalina).
+- Tabla antes/después de cada frase en el PR. Pendientes de criterios: de 115 a 48 marcas.
+- Quedan para preguntar a Javier (tanda 4): fosfato IV con copia «BORRADOR» y «pendientes de validación», bicarbonato «propuesta local PENDIENTE DE VALIDACIÓN», pantoprazol 80 + 8 mg/h, alternativa de nitroprusiato 200 µg/ml, concentraciones de noradrenalina 40–200 µg/ml, dilución alternativa de succinilcolina, 7 fichas esqueleto («Pendiente de cotejo», «prontuario histórico») y el aviso «Borrador clínico» de las calculadoras de isoprenalina, milrinona y terlipresina.
+
+## 13/12/2026 · Vademécum tanda 2: formato de la posología (Claude)
+- `posologyText()` (app v103): `- ` marca un paso dentro de la indicación en curso (sin línea separadora); `Indicación:` sola abre una indicación; las condiciones («si…», «salvo…») ya no se separan de su dosis al partir por «; ». Explicado en CRITERIOS_VADEMECUM.md §4.
+- 45 fichas reformateadas (datos v110): pasos marcados con `- `, párrafos densos partidos por frases, encabezados en tinzaparina, protamina y amiodarona (FV/TV sin pulso separada de taquiarritmia con pulso). Texto clínico idéntico salvo saltos de línea, viñetas, dos puntos de encabezado y orden de dos frases (amiodarona, protamina); comprobado con script.
+- Pendientes de criterios: de 182 a 115 marcas.
 
 ## 13/12/2026 · Vademécum tanda 1: prueba de criterios y buscador (Claude)
 - `tests/vademecum_criterios.test.js` + `tests/vademecum/criterios.js`: reglas de CRITERIOS_VADEMECUM.md sobre el texto visible de cada ficha (notas editoriales, fuentes citadas en el texto clínico, formato posológico, «½», Administración con monitorización, diluyentes repetidos, presentación vacía, fuentes, fichas cerradas con texto pendiente, copias no asistenciales, ml/mL). Los fallos existentes están en `tests/vademecum/pendientes.json` (73 fichas, 182 marcas): la prueba solo falla con fallos nuevos. Informe completo: `cd tests && node vademecum/revisar.js`; tras corregir fichas, `node vademecum/revisar.js --actualizar`. **ChatGPT: las fichas nuevas deben pasar esta prueba sin añadirse a pendientes.**
