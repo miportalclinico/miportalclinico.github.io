@@ -643,11 +643,12 @@ IM profunda sin diluir; vía IV exclusivamente perfusión intermitente diluida y
 Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisados aquí.
 
 **ChatGPT** (farmacología y analizadores):
-- `vademecum*`, `equivalencias*`, `eucast*`, `terapia_inhalada.html`
+- `vademecum*` (fichas nuevas), `equivalencias*`, `eucast*`, `terapia_inhalada.html`
 - `editor_ui.js`, `evolucionador*`, `bicarbonato_core.js`, `editor_ia_local*`, `motor_clinico_experimental.js`, `interpretacion_clinica*`
 - Paso a TypeScript de los analizadores (en curso).
 
 **Claude** (estructura y herramientas nuevas):
+- **Vademécum: corrección y mejoras** (desde el 13/12/2026, por decisión de Javier): ChatGPT crea las fichas nuevas; Claude corrige las existentes según CRITERIOS_VADEMECUM.md, mantiene el código común (`vademecum_app.js`, `vademecum_calculos_v75.js`) y las pruebas, y propone mejoras. Mientras un PR de Claude cambie fichas existentes, ChatGPT no las toca (y al revés); anotarlo en «En curso».
 - Calculadoras y escalas (`*.html` de calculadoras), estilos comunes, pruebas automáticas, PWA (`sw.js`, iconos, manifest), limpieza, herramientas nuevas.
 - **Revisión de tratamientos e interacciones** (desde el 09/12/2026, por encargo de Javier): `analizador_tratamientos*` (captador en `src/tratamientos/`), `interacciones_motor_*`, `portal_interacciones_data.js`, `datos_interacciones_v05/`.
 - **Lector de texto de analíticas** (desde el 09/12/2026, por encargo de Javier): `editor_analiticas.js`, `editor_analiticas.html`, `laboratorio_catalogo*`, `pdf_local_reader.js` y su paso a TypeScript. Las pantallas que lo usan (`editor_ui.js`, evolucionador, motor clínico) siguen con ChatGPT.
@@ -661,7 +662,8 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 | Quién | Qué | Archivos |
 |---|---|---|
-| ChatGPT | Farmacología clínica (vademécum) | `vademecum*` |
+| ChatGPT | Vademécum: fichas nuevas | `vademecum*` |
+| Claude | Vademécum: corrección de fichas existentes y mejoras de la página | `vademecum*`, `tests/vademecum_*` |
 | Claude | Revisión de tratamientos: captador (pruebas, arreglos, TypeScript) y ampliación de interacciones | `analizador_tratamientos*`, `src/tratamientos/`, interacciones |
 | Claude | Lector de texto de analíticas: pruebas, arreglos y paso a TypeScript | `editor_analiticas.js`, `pdf_local_reader.js` |
 
