@@ -559,6 +559,11 @@ IM profunda sin diluir; vía IV exclusivamente perfusión intermitente diluida y
 
 - Pruebas automatizadas locales: 28/28. Pendiente inspección visual completa de las fichas y validación clínica de las preparaciones no cerradas. Para las tablas de referencia sin preparación validada se permite selección y conversión, no copia como tratamiento.
 
+## 13/12/2026 · Corrección de la separación posológica
+- Restaurados los saltos de línea de 110 campos posológicos en todo el catálogo, perdidos al limpiar comentarios editoriales. Verificada la equivalencia del texto clínico salvo espacios.
+- Albúmina: tres indicaciones diferenciadas (paracentesis, PBE con días 1 y 3, SHR-AKI), en dosis de referencia y detalle. Calculadora sin cambios.
+- Añadidas pruebas de regresión de separación de indicaciones.
+
 ## Versión publicada
 
 - Rama `main` = web publicada en GitHub Pages (miportalclinico.github.io). No se trabaja directamente en `main`.
