@@ -366,6 +366,10 @@ $('clearButton').addEventListener('click',()=>{$('rawInput').value='';reset();})
 $('sortSelect').addEventListener('change',chooseSort);
 $('resetOrder').addEventListener('click',chooseSort);
 $('suspendOthers').addEventListener('click',()=>{if(!orderedCopy().length)return;const b=$('suspendOthers'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.textContent=(on?'− ':'+ ')+'Resto de su medicación suspendida';const t=$('outputText'),suffix='Resto de su medicación suspendida.';t.value=t.value.replace(/(?:\n\s*)?Resto de su medicación suspendida\.\s*$/,'').trimEnd()+(on?'\n\n'+suffix:'');generatedOutput=exportFinal();$('manualEditWarning').hidden=t.value===generatedOutput;});
+// Nombres en la copia (se recuerda en este navegador).
+try{const v=localStorage.getItem('pc_tratamientos_nombres');if(v){$('nameMode').value=v==='generic'?'generic':'brand';}}catch(e){}
+A.setNameMode($('nameMode').value);
+$('nameMode').addEventListener('change',()=>{A.setNameMode($('nameMode').value);try{localStorage.setItem('pc_tratamientos_nombres',$('nameMode').value);}catch(e){}renderAll();});
 $('copyMode').addEventListener('change',()=>{ $('foodNotesControl').hidden=$('copyMode').value!=='patient';renderOrder();});
 $('includeFoodNotes').addEventListener('change',()=>renderOrder());$('includeInhalerNotes').addEventListener('change',()=>renderOrder());
 $('clearSchedules').addEventListener('click',clearSchedules);

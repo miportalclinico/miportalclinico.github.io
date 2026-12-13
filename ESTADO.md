@@ -704,6 +704,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 13/12/2026 · Claude · Revisión de tratamientos: lista real de Javier (pedido por Javier)
+
+- Nueva opción «Nombres de los medicamentos»: comercial y principio activo (si consta la marca, como hasta ahora) o solo principio activo. Se recuerda en el navegador. `TreatmentAnalyzer.setNameMode('brand'|'generic')`.
+- Suplementos descritos por composición («FÓRMULAS COMPLETAS POLIMÉRICAS HIPERPROTEICAS HIPERCALÓRICAS. SIN FIBRA») se reconocen como producto nutricional y se resumen: «Suplemento hiperproteico e hipercalórico, sin fibra» (`nutritionSummary`). Siguen saliendo en la copia solo con «Incluir suplementos».
+- Esparadrapo, gasas, agujas de pluma, lancetas y tiras como material sanitario. Frecuencias trimestral, semestral y anual. Catálogo: denosumab, zoledrónico, ibandrónico, teriparatida, calcifediol (Hidroferol), silodosina, dutasterida, mirabegrón.
+- Caso de prueba `real_lista_residencia` con la lista de Javier.
+
 ### 13/12/2026 · Claude · Formación: hemograma paso a paso (pedido por Javier)
 - `formacion_hemograma.html` + `formacion_hemograma.js` (Formación › Pruebas complementarias): versión docente y sencilla del capítulo de hemograma del IBCC (citado solo en Referencias; texto y dibujos propios). Método en 4 pasos (serie roja, serie blanca en absolutos, plaquetas, visión de conjunto), fichas plegadas por serie (anemia según VCM y reticulocitos, tabla de la serie blanca, trombopenia/trombocitosis, pancitopenia y frotis con dibujos SVG) y 10 casos guiados con informe de laboratorio, como el lector de ECG.
 - `formacion_hemograma_datos.js`: valores de referencia, lectura automática (`HEMOGRAMA.leer`) y casos, sin DOM. Las respuestas de los pasos salen de los valores del caso; las pruebas comprueban que cuadran.

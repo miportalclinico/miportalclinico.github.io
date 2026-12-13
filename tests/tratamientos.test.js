@@ -164,3 +164,22 @@ test('Carga anticolinérgica: clasificación alta/baja y total ACB', () => {
   assert.equal(r.total, 3);
   assert.ok(r.hallazgos.every((h) => h.discrepancia));
 });
+
+test('Nombres en la copia: comercial y principio activo, o solo principio activo', () => {
+  const A = cargar();
+  const p = A.parse('(ADIRO 100 MG COMPRIMIDOS) VO,100 MG,C24H\n(OMEPRAZOL) VO,20 MG,C24H');
+  const meds = p.items.filter((x) => x.kind === 'drug');
+  A.setNameMode('brand');
+  assert.deepEqual(Array.from(meds, (m) => A.displayName(m)), ['Adiro (ácido acetilsalicílico)', 'Omeprazol']);
+  A.setNameMode('generic');
+  assert.deepEqual(Array.from(meds, (m) => A.displayName(m)), ['Ácido acetilsalicílico', 'Omeprazol']);
+  A.setNameMode('brand');
+});
+
+test('Suplementos descritos por su composición se resumen por tipo', () => {
+  const A = cargar();
+  assert.equal(A.nutritionSummary('FÓRMULAS COMPLETAS POLIMÉRICAS HIPERPROTEICAS HIPERCALÓRICAS. SIN FIBRA. PARA ADULTOS.'), 'Suplemento hiperproteico e hipercalórico, sin fibra');
+  assert.equal(A.nutritionSummary('FÓRMULA COMPLETA POLIMÉRICA NORMOPROTEICA HIPERCALÓRICA CON FIBRA'), 'Suplemento normoproteico e hipercalórico, con fibra');
+  assert.equal(A.nutritionSummary('FÓRMULA OLIGOMÉRICA HIPERPROTEICA'), 'Suplemento hiperproteico, peptídico');
+  assert.equal(A.nutritionSummary('MÓDULO PROTEICO EN POLVO'), 'Módulo proteico');
+});
