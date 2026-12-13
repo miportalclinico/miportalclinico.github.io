@@ -5,16 +5,12 @@
  ],
  "adrenalina": [
   "nota-editorial",
-  "referencia-paso-como-indicacion",
   "unidades-ml-mL"
  ],
  "alteplasa": [
   "presentacion-otro-apartado"
  ],
  "amiodarona": [
-  "referencia-parrafo-denso",
-  "detalle-paso-como-indicacion",
-  "detalle-parrafo-denso",
   "unidades-ml-mL"
  ],
  "atropina": [
@@ -33,10 +29,7 @@
   "unidades-ml-mL"
  ],
  "clevidipino": [
-  "fuente-en-texto",
-  "referencia-paso-como-indicacion",
-  "detalle-paso-como-indicacion",
-  "detalle-sin-encabezado"
+  "fuente-en-texto"
  ],
  "cloruro_sodico": [
   "sin-ficha-tecnica"
@@ -48,21 +41,14 @@
  ],
  "gluconato_calcico": [
   "nota-editorial",
-  "detalle-sin-encabezado",
   "unidades-ml-mL"
- ],
- "digoxina": [
-  "referencia-paso-como-indicacion",
-  "detalle-paso-como-indicacion"
  ],
  "dobutamina": [
   "nota-editorial",
-  "referencia-paso-como-indicacion",
   "diluyentes-repetidos",
   "unidades-ml-mL"
  ],
  "dopamina": [
-  "referencia-paso-como-indicacion",
   "diluyentes-repetidos",
   "unidades-ml-mL"
  ],
@@ -74,11 +60,7 @@
  ],
  "esmolol": [
   "administracion-otro-apartado",
-  "referencia-paso-como-indicacion",
   "unidades-ml-mL"
- ],
- "fenitoina": [
-  "referencia-paso-como-indicacion"
  ],
  "flecainida": [
   "nota-editorial",
@@ -87,22 +69,13 @@
   "sin-fuentes"
  ],
  "flumazenilo": [
-  "fuente-en-texto",
-  "detalle-parrafo-denso"
+  "fuente-en-texto"
  ],
  "fosfato_iv": [
   "nota-editorial",
   "fraccion-media",
-  "referencia-paso-como-indicacion",
   "cerrada-con-pendiente",
   "copia-no-asistencial"
- ],
- "fosfatos_orales": [
-  "referencia-parrafo-denso"
- ],
- "furosemida": [
-  "referencia-paso-como-indicacion",
-  "detalle-paso-como-indicacion"
  ],
  "glucagon": [
   "nota-editorial",
@@ -111,10 +84,7 @@
   "sin-fuentes"
  ],
  "ferinject": [
-  "fuente-en-texto",
-  "referencia-paso-como-indicacion",
-  "referencia-sin-encabezado",
-  "detalle-sin-encabezado"
+  "fuente-en-texto"
  ],
  "insulina_iv": [
   "fuente-en-texto",
@@ -123,36 +93,25 @@
  "isoprenalina": [
   "nota-editorial",
   "fuente-en-texto",
-  "administracion-otro-apartado",
-  "detalle-parrafo-denso"
+  "administracion-otro-apartado"
  ],
  "labetalol": [
-  "nota-editorial",
-  "referencia-paso-como-indicacion",
-  "referencia-condicion-separada",
-  "detalle-paso-como-indicacion"
+  "nota-editorial"
  ],
  "levetiracetam": [
-  "administracion-otro-apartado",
-  "referencia-paso-como-indicacion",
-  "detalle-paso-como-indicacion"
+  "administracion-otro-apartado"
  ],
  "levosimendan": [
-  "referencia-paso-como-indicacion",
-  "referencia-sin-encabezado",
   "unidades-ml-mL"
  ],
  "manitol": [
-  "fuente-en-texto",
-  "referencia-sin-encabezado"
+  "fuente-en-texto"
  ],
  "metoprolol": [
-  "administracion-otro-apartado",
-  "referencia-sin-encabezado"
+  "administracion-otro-apartado"
  ],
  "naloxona": [
-  "fuente-en-texto",
-  "detalle-parrafo-denso"
+  "fuente-en-texto"
  ],
  "neostigmina": [
   "nota-editorial",
@@ -161,7 +120,6 @@
   "sin-fuentes"
  ],
  "nicardipino": [
-  "referencia-paso-como-indicacion",
   "unidades-ml-mL"
  ],
  "nimodipino": [
@@ -172,13 +130,11 @@
  ],
  "solinitrina_fuerte": [
   "nota-editorial",
-  "referencia-paso-como-indicacion",
   "diluyentes-repetidos",
   "unidades-ml-mL"
  ],
  "noradrenalina": [
-  "nota-editorial",
-  "referencia-paso-como-indicacion"
+  "nota-editorial"
  ],
  "pantoprazol": [
   "nota-editorial",
@@ -191,24 +147,11 @@
   "presentacion-vacia",
   "sin-fuentes"
  ],
- "prasugrel": [
-  "detalle-sin-encabezado"
- ],
  "ketamina": [
-  "nota-editorial",
-  "referencia-paso-como-indicacion",
-  "detalle-paso-como-indicacion"
+  "nota-editorial"
  ],
  "propofol": [
-  "fuente-en-texto",
-  "referencia-sin-encabezado"
- ],
- "remifentanilo": [
-  "referencia-condicion-separada"
- ],
- "rocuronio": [
-  "referencia-paso-como-indicacion",
-  "detalle-paso-como-indicacion"
+  "fuente-en-texto"
  ],
  "somatostatina": [
   "administracion-otro-apartado"
@@ -232,99 +175,63 @@
   "fuente-en-texto"
  ],
  "urapidilo": [
-  "referencia-paso-como-indicacion",
-  "detalle-paso-como-indicacion",
   "diluyentes-repetidos"
  ],
  "nitroprusiato": [
   "nota-editorial",
   "presentacion-otro-apartado",
-  "referencia-paso-como-indicacion",
-  "detalle-sin-encabezado",
   "cerrada-con-pendiente"
  ],
  "verapamilo": [
-  "administracion-otro-apartado",
-  "referencia-sin-encabezado"
+  "administracion-otro-apartado"
  ],
  "valproato": [
   "presentacion-otro-apartado",
-  "referencia-paso-como-indicacion",
   "unidades-ml-mL"
  ],
  "albumina": [
   "fuente-en-texto"
  ],
- "dexmedetomidina": [
-  "referencia-condicion-separada"
- ],
  "diazepam": [
-  "referencia-condicion-separada",
   "unidades-ml-mL"
  ],
  "diltiazem": [
   "nota-editorial",
-  "presentacion-vacia",
-  "referencia-sin-encabezado"
+  "presentacion-vacia"
  ],
  "etomidato": [
-  "nota-editorial",
-  "referencia-condicion-separada"
+  "nota-editorial"
  ],
  "haloperidol": [
   "nota-editorial",
   "diluyentes-repetidos"
  ],
  "lacosamida": [
-  "referencia-paso-como-indicacion",
-  "referencia-condicion-separada",
   "unidades-ml-mL"
  ],
  "midazolam": [
   "nota-editorial",
-  "fuente-en-texto",
-  "referencia-sin-encabezado",
-  "detalle-parrafo-denso"
+  "fuente-en-texto"
  ],
  "morfina": [
   "nota-editorial",
   "fuente-en-texto",
   "administracion-otro-apartado",
-  "referencia-paso-como-indicacion",
-  "detalle-paso-como-indicacion",
   "detalle-parrafo-denso"
  ],
  "heparina_sodica": [
   "nota-editorial"
  ],
- "tinzaparina": [
-  "referencia-sin-encabezado"
- ],
- "protamina": [
-  "referencia-sin-encabezado"
- ],
  "milrinona": [
-  "nota-editorial",
-  "referencia-paso-como-indicacion",
-  "detalle-paso-como-indicacion"
+  "nota-editorial"
  ],
  "fenilefrina": [
-  "nota-editorial",
-  "referencia-paso-como-indicacion"
- ],
- "fenobarbital": [
-  "referencia-paso-como-indicacion"
+  "nota-editorial"
  ],
  "octreotida": [
   "presentacion-vacia"
  ],
- "olanzapina": [
-  "referencia-condicion-separada"
- ],
  "levomepromazina": [
   "fuente-en-texto"
- ],
- "risperidona": [
-  "detalle-parrafo-denso"
  ]
 }
