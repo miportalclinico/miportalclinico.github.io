@@ -100,8 +100,10 @@ test('PDF.js no se carga al abrir el editor, solo al leer el primer PDF', async 
   const html = read('editor_analiticas.html');
   const sw = read('sw.js');
   assert.doesNotMatch(html, /src="pdf(?:\.worker)?\.compat\.js/);
-  for (const file of ['pdf_local_reader.js?v=86', 'editor_ui.js?v=85', 'evolucionador_v76.js?v=85']) {
-    assert.ok(html.includes(file) && sw.includes(file), file);
+  // Misma versión en la página y en la lista sin conexión (sin fijar el número aquí).
+  for (const name of ['pdf_local_reader.js', 'editor_ui.js', 'evolucionador_v76.js']) {
+    const file = (html.match(new RegExp(name.replace(/\./g, '\\.') + '\\?v=\\d+')) || [])[0];
+    assert.ok(file && sw.includes(file), name);
   }
   // Documento simulado: cada <script> añadido se ejecuta en el mismo contexto.
   const ctx = browser();
