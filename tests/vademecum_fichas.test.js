@@ -114,3 +114,19 @@ test('Vademécum: la lista sale con el índice antes de que lleguen las fichas, 
     await navegador.close();
   }
 });
+
+test('Vademécum: índice de apartados de la ficha, fijo arriba en el móvil', async () => {
+  await con('vademecum_clinico.html#noradrenalina', async (c) => {
+    const p = c.page;
+    await p.setViewportSize({ width: 390, height: 800 });
+    await p.waitForSelector('.fichaIndice');
+    const chips = await p.$$eval('.fichaIndice button', (bs) => bs.map((b) => b.textContent));
+    assert.deepEqual(chips, ['↑ Lista', 'Dosis', 'Calculadora', 'Detalle', 'Preparación', 'Monitorización', 'Fuentes']);
+    await p.locator('.fichaIndice button', { hasText: 'Calculadora' }).click();
+    await p.waitForFunction(() => Math.abs(document.querySelector('#drugDetail > section.v82Prescription').getBoundingClientRect().top - 64) < 30);
+    assert.equal(await p.evaluate(() => Math.round(document.querySelector('.fichaIndice').getBoundingClientRect().top)), 0);
+    await p.locator('.fichaIndice button', { hasText: 'Fuentes' }).click();
+    assert.equal(await p.evaluate(() => [...document.querySelectorAll('#drugDetail > details')].find((d) => /Fuentes/.test(d.textContent)).open), true);
+    assert.deepEqual(c.errores, []);
+  });
+});
