@@ -12,6 +12,10 @@
 > Última actualización: 08/12/2026 (Claude).
 
 
+## 13/12/2026 · Vademécum tanda 1: prueba de criterios y buscador (Claude)
+- `tests/vademecum_criterios.test.js` + `tests/vademecum/criterios.js`: reglas de CRITERIOS_VADEMECUM.md sobre el texto visible de cada ficha (notas editoriales, fuentes citadas en el texto clínico, formato posológico, «½», Administración con monitorización, diluyentes repetidos, presentación vacía, fuentes, fichas cerradas con texto pendiente, copias no asistenciales, ml/mL). Los fallos existentes están en `tests/vademecum/pendientes.json` (73 fichas, 182 marcas): la prueba solo falla con fallos nuevos. Informe completo: `cd tests && node vademecum/revisar.js`; tras corregir fichas, `node vademecum/revisar.js --actualizar`. **ChatGPT: las fichas nuevas deben pasar esta prueba sin añadirse a pendientes.**
+- Buscador por siglas y sinónimos: `vademecum_sinonimos.js` (zona Claude), usado por `renderList()` en `vademecum_app.js` (app v102). Siglas de 3 letras o menos deben coincidir enteras. Al crear una ficha, añadir sus siglas allí (p. ej. la futura de ClK: «ClK», «KCl», «potasio»).
+
 ## 13/12/2026 · Fichas cortadas: insulina IV, lidocaína y heparina sódica (Claude, autorizado por Javier)
 - `VadeCalc75.manualInfusion` leía la preparación de referencia como número y `num()` fallaba al hacer `trim()`: la ficha se cortaba antes de preparación, monitorización y fuentes. Arreglado en `num()`; calculos v93.
 - Nueva prueba `tests/vademecum_fichas.test.js`: abre las 93 fichas y falla si alguna da error de JavaScript o no llega a «Fuentes bibliográficas».

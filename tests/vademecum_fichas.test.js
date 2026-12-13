@@ -34,3 +34,23 @@ test('Vademécum: la conversión de dosis a velocidad calcula con la preparació
     assert.match(await panel.innerText(), /25,2 mL\/h/);
   });
 });
+
+test('Vademécum: el buscador entiende siglas y sinónimos', async () => {
+  await con('vademecum_clinico.html', async (c) => {
+    const buscar = async (t) => {
+      await c.page.fill('#drugSearch', t);
+      return c.page.$$eval('#drugList .drugBtn strong', (els) => els.map((e) => e.firstChild.textContent.trim()));
+    };
+    const hbpm = await buscar('HBPM');
+    for (const n of ['Bemiparina', 'Enoxaparina', 'Tinzaparina']) assert.ok(hbpm.includes(n), n);
+    assert.deepEqual(await buscar('NTG'), ['Nitroglicerina']);
+    assert.deepEqual(await buscar('rt-PA'), ['Alteplasa']);
+    assert.deepEqual(await buscar('TNK'), ['Tenecteplasa']);
+    assert.ok((await buscar('aspirina')).includes('Ácido acetilsalicílico (AAS)'));
+    assert.ok((await buscar('Mg')).includes('Sulfato de magnesio'));
+    assert.ok((await buscar('isoproterenol')).includes('Isoprenalina'));
+    // Lo de siempre sigue funcionando: nombre, marca, grupo e indicación.
+    assert.deepEqual(await buscar('Metalyse'), ['Tenecteplasa']);
+    assert.ok((await buscar('antiagregante')).length >= 4);
+  });
+});

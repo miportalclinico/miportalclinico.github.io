@@ -1,0 +1,330 @@
+{
+ "adenosina": [
+  "fuente-en-texto",
+  "unidades-ml-mL"
+ ],
+ "adrenalina": [
+  "nota-editorial",
+  "referencia-paso-como-indicacion",
+  "unidades-ml-mL"
+ ],
+ "alteplasa": [
+  "presentacion-otro-apartado"
+ ],
+ "amiodarona": [
+  "referencia-parrafo-denso",
+  "detalle-paso-como-indicacion",
+  "detalle-parrafo-denso",
+  "unidades-ml-mL"
+ ],
+ "atropina": [
+  "nota-editorial"
+ ],
+ "bicarbonato_1m": [
+  "nota-editorial",
+  "fuente-en-texto",
+  "cerrada-con-pendiente",
+  "unidades-ml-mL"
+ ],
+ "bicarbonato_1_6m": [
+  "nota-editorial",
+  "fuente-en-texto",
+  "cerrada-con-pendiente",
+  "unidades-ml-mL"
+ ],
+ "clevidipino": [
+  "fuente-en-texto",
+  "referencia-paso-como-indicacion",
+  "detalle-paso-como-indicacion",
+  "detalle-sin-encabezado"
+ ],
+ "cloruro_sodico": [
+  "sin-ficha-tecnica"
+ ],
+ "cloruro_calcico": [
+  "nota-editorial",
+  "administracion-otro-apartado",
+  "unidades-ml-mL"
+ ],
+ "gluconato_calcico": [
+  "nota-editorial",
+  "detalle-sin-encabezado",
+  "unidades-ml-mL"
+ ],
+ "digoxina": [
+  "referencia-paso-como-indicacion",
+  "detalle-paso-como-indicacion"
+ ],
+ "dobutamina": [
+  "nota-editorial",
+  "referencia-paso-como-indicacion",
+  "diluyentes-repetidos",
+  "unidades-ml-mL"
+ ],
+ "dopamina": [
+  "referencia-paso-como-indicacion",
+  "diluyentes-repetidos",
+  "unidades-ml-mL"
+ ],
+ "dronedarona": [
+  "nota-editorial",
+  "fuente-en-texto",
+  "presentacion-vacia",
+  "sin-fuentes"
+ ],
+ "esmolol": [
+  "administracion-otro-apartado",
+  "referencia-paso-como-indicacion",
+  "unidades-ml-mL"
+ ],
+ "fenitoina": [
+  "referencia-paso-como-indicacion"
+ ],
+ "flecainida": [
+  "nota-editorial",
+  "fuente-en-texto",
+  "presentacion-vacia",
+  "sin-fuentes"
+ ],
+ "flumazenilo": [
+  "fuente-en-texto",
+  "detalle-parrafo-denso"
+ ],
+ "fosfato_iv": [
+  "nota-editorial",
+  "fraccion-media",
+  "referencia-paso-como-indicacion",
+  "cerrada-con-pendiente",
+  "copia-no-asistencial"
+ ],
+ "fosfatos_orales": [
+  "referencia-parrafo-denso"
+ ],
+ "furosemida": [
+  "referencia-paso-como-indicacion",
+  "detalle-paso-como-indicacion"
+ ],
+ "glucagon": [
+  "nota-editorial",
+  "fuente-en-texto",
+  "presentacion-vacia",
+  "sin-fuentes"
+ ],
+ "ferinject": [
+  "fuente-en-texto",
+  "referencia-paso-como-indicacion",
+  "referencia-sin-encabezado",
+  "detalle-sin-encabezado"
+ ],
+ "insulina_iv": [
+  "fuente-en-texto",
+  "sin-ficha-tecnica"
+ ],
+ "isoprenalina": [
+  "nota-editorial",
+  "fuente-en-texto",
+  "administracion-otro-apartado",
+  "detalle-parrafo-denso"
+ ],
+ "labetalol": [
+  "nota-editorial",
+  "referencia-paso-como-indicacion",
+  "referencia-condicion-separada",
+  "detalle-paso-como-indicacion"
+ ],
+ "levetiracetam": [
+  "administracion-otro-apartado",
+  "referencia-paso-como-indicacion",
+  "detalle-paso-como-indicacion"
+ ],
+ "levosimendan": [
+  "referencia-paso-como-indicacion",
+  "referencia-sin-encabezado",
+  "unidades-ml-mL"
+ ],
+ "manitol": [
+  "fuente-en-texto",
+  "referencia-sin-encabezado"
+ ],
+ "metoprolol": [
+  "administracion-otro-apartado",
+  "referencia-sin-encabezado"
+ ],
+ "naloxona": [
+  "fuente-en-texto",
+  "detalle-parrafo-denso"
+ ],
+ "neostigmina": [
+  "nota-editorial",
+  "fuente-en-texto",
+  "presentacion-vacia",
+  "sin-fuentes"
+ ],
+ "nicardipino": [
+  "referencia-paso-como-indicacion",
+  "unidades-ml-mL"
+ ],
+ "nimodipino": [
+  "nota-editorial",
+  "fuente-en-texto",
+  "presentacion-vacia",
+  "sin-fuentes"
+ ],
+ "solinitrina_fuerte": [
+  "nota-editorial",
+  "referencia-paso-como-indicacion",
+  "diluyentes-repetidos",
+  "unidades-ml-mL"
+ ],
+ "noradrenalina": [
+  "nota-editorial",
+  "referencia-paso-como-indicacion"
+ ],
+ "pantoprazol": [
+  "nota-editorial",
+  "diluyentes-repetidos",
+  "cerrada-con-pendiente"
+ ],
+ "piridostigmina": [
+  "nota-editorial",
+  "fuente-en-texto",
+  "presentacion-vacia",
+  "sin-fuentes"
+ ],
+ "prasugrel": [
+  "detalle-sin-encabezado"
+ ],
+ "ketamina": [
+  "nota-editorial",
+  "referencia-paso-como-indicacion",
+  "detalle-paso-como-indicacion"
+ ],
+ "propofol": [
+  "fuente-en-texto",
+  "referencia-sin-encabezado"
+ ],
+ "remifentanilo": [
+  "referencia-condicion-separada"
+ ],
+ "rocuronio": [
+  "referencia-paso-como-indicacion",
+  "detalle-paso-como-indicacion"
+ ],
+ "somatostatina": [
+  "administracion-otro-apartado"
+ ],
+ "succinilcolina": [
+  "nota-editorial",
+  "fuente-en-texto"
+ ],
+ "sugammadex": [
+  "nota-editorial",
+  "fuente-en-texto"
+ ],
+ "magnesio_iv": [
+  "administracion-otro-apartado"
+ ],
+ "tenecteplasa": [
+  "presentacion-otro-apartado"
+ ],
+ "terlipresina": [
+  "nota-editorial",
+  "fuente-en-texto"
+ ],
+ "urapidilo": [
+  "referencia-paso-como-indicacion",
+  "detalle-paso-como-indicacion",
+  "diluyentes-repetidos"
+ ],
+ "nitroprusiato": [
+  "nota-editorial",
+  "presentacion-otro-apartado",
+  "referencia-paso-como-indicacion",
+  "detalle-sin-encabezado",
+  "cerrada-con-pendiente"
+ ],
+ "verapamilo": [
+  "administracion-otro-apartado",
+  "referencia-sin-encabezado"
+ ],
+ "valproato": [
+  "presentacion-otro-apartado",
+  "referencia-paso-como-indicacion",
+  "unidades-ml-mL"
+ ],
+ "albumina": [
+  "fuente-en-texto"
+ ],
+ "dexmedetomidina": [
+  "referencia-condicion-separada"
+ ],
+ "diazepam": [
+  "referencia-condicion-separada",
+  "unidades-ml-mL"
+ ],
+ "diltiazem": [
+  "nota-editorial",
+  "presentacion-vacia",
+  "referencia-sin-encabezado"
+ ],
+ "etomidato": [
+  "nota-editorial",
+  "referencia-condicion-separada"
+ ],
+ "haloperidol": [
+  "nota-editorial",
+  "diluyentes-repetidos"
+ ],
+ "lacosamida": [
+  "referencia-paso-como-indicacion",
+  "referencia-condicion-separada",
+  "unidades-ml-mL"
+ ],
+ "midazolam": [
+  "nota-editorial",
+  "fuente-en-texto",
+  "referencia-sin-encabezado",
+  "detalle-parrafo-denso"
+ ],
+ "morfina": [
+  "nota-editorial",
+  "fuente-en-texto",
+  "administracion-otro-apartado",
+  "referencia-paso-como-indicacion",
+  "detalle-paso-como-indicacion",
+  "detalle-parrafo-denso"
+ ],
+ "heparina_sodica": [
+  "nota-editorial"
+ ],
+ "tinzaparina": [
+  "referencia-sin-encabezado"
+ ],
+ "protamina": [
+  "referencia-sin-encabezado"
+ ],
+ "milrinona": [
+  "nota-editorial",
+  "referencia-paso-como-indicacion",
+  "detalle-paso-como-indicacion"
+ ],
+ "fenilefrina": [
+  "nota-editorial",
+  "referencia-paso-como-indicacion"
+ ],
+ "fenobarbital": [
+  "referencia-paso-como-indicacion"
+ ],
+ "octreotida": [
+  "presentacion-vacia"
+ ],
+ "olanzapina": [
+  "referencia-condicion-separada"
+ ],
+ "levomepromazina": [
+  "fuente-en-texto"
+ ],
+ "risperidona": [
+  "detalle-parrafo-denso"
+ ]
+}
