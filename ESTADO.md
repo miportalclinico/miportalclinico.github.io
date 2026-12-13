@@ -3,6 +3,7 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
+> Última actualización: 13/12/2026 (Claude, arreglo de fichas cortadas del vademécum).
 > Última actualización: 13/12/2026 (ChatGPT, simplificación de diluyentes).
 > Última actualización: 12/12/2026 (ChatGPT, naloxona, flumazenilo, sugammadex y preparación de rama).
 > Última actualización: 11/12/2026 (ChatGPT, fentanilo y revisión de ketamina).
@@ -10,6 +11,11 @@
 > Última actualización: 09/12/2026 (Claude, revisión de tratamientos).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 13/12/2026 · Fichas cortadas: insulina IV, lidocaína y heparina sódica (Claude, autorizado por Javier)
+- `VadeCalc75.manualInfusion` leía la preparación de referencia como número y `num()` fallaba al hacer `trim()`: la ficha se cortaba antes de preparación, monitorización y fuentes. Arreglado en `num()`; calculos v93.
+- Nueva prueba `tests/vademecum_fichas.test.js`: abre las 93 fichas y falla si alguna da error de JavaScript o no llega a «Fuentes bibliográficas».
+- Revisión completa de las fichas contra CRITERIOS_VADEMECUM.md entregada a Javier (informe aparte); no se ha cambiado ningún contenido clínico.
 
 ## 13/12/2026 · Homogeneización integral del vademécum
 - Aplicar los criterios anteriores a las 93 fichas. Se conserva bibliografía y estado de validación; las órdenes dependientes de una preparación no verificada siguen bloqueadas.
