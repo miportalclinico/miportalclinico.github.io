@@ -5,6 +5,7 @@ import {clean} from './texto';
 export const ORDER=['hemograma','vsg','frotis','coagulacion','bioquimica','tumorales','pcr','pct','cardiacos','gasometria','orina','liquidos','diabetico','lipidico','ferrico','vitaminas','hormonas','proteinograma','autoinmunidad','cultivos','microbiologia','serologias','otros'];
 export const TITLES={hemograma:'Hemograma',vsg:'VSG',frotis:'Frotis de sangre periférica',coagulacion:'Coagulación',bioquimica:'Bioquímica',tumorales:'CEA, CA 19-9 y otros',pcr:'PCR',pct:'Procalcitonina',cardiacos:'Marcadores cardíacos',gasometria:'Gasometría',orina:'Orina',liquidos:'Líquidos biológicos',orina_bioq:'Orina',orina_sistema:'Orina',indices_renales:'Orina',diabetico:'Perfil diabético',lipidico:'Perfil lipídico',ferrico:'Perfil férrico',vitaminas:'Vitaminas',hormonas:'Hormonas',proteinograma:'Proteinograma',autoinmunidad:'Autoinmunidad',cultivos:'Cultivos',microbiologia:'Microbiología',serologias:'Serología',otros:'Otros resultados'};
 export const DEF: string[][]=[
+['soh','Sangre oculta en heces','SOH','otros','sangre oculta en heces|sangre oculta heces|test de sangre oculta en heces|sangre oculta'],
 ['hb','Hemoglobina','Hb','hemograma','hemoglobina|hgb|hb'],
 ['hematocrito','Hematocrito','Hto','hemograma','hematocrito|hct|hto'],
 ['vcm','VCM','VCM','hemograma','volumen corpuscular medio|vcm|mcv'],

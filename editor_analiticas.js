@@ -42,6 +42,7 @@
   var ORDER = ["hemograma", "vsg", "frotis", "coagulacion", "bioquimica", "tumorales", "pcr", "pct", "cardiacos", "gasometria", "orina", "liquidos", "diabetico", "lipidico", "ferrico", "vitaminas", "hormonas", "proteinograma", "autoinmunidad", "cultivos", "microbiologia", "serologias", "otros"];
   var TITLES = { hemograma: "Hemograma", vsg: "VSG", frotis: "Frotis de sangre periférica", coagulacion: "Coagulación", bioquimica: "Bioquímica", tumorales: "CEA, CA 19-9 y otros", pcr: "PCR", pct: "Procalcitonina", cardiacos: "Marcadores cardíacos", gasometria: "Gasometría", orina: "Orina", liquidos: "Líquidos biológicos", orina_bioq: "Orina", orina_sistema: "Orina", indices_renales: "Orina", diabetico: "Perfil diabético", lipidico: "Perfil lipídico", ferrico: "Perfil férrico", vitaminas: "Vitaminas", hormonas: "Hormonas", proteinograma: "Proteinograma", autoinmunidad: "Autoinmunidad", cultivos: "Cultivos", microbiologia: "Microbiología", serologias: "Serología", otros: "Otros resultados" };
   var DEF = [
+    ["soh", "Sangre oculta en heces", "SOH", "otros", "sangre oculta en heces|sangre oculta heces|test de sangre oculta en heces|sangre oculta"],
     ["hb", "Hemoglobina", "Hb", "hemograma", "hemoglobina|hgb|hb"],
     ["hematocrito", "Hematocrito", "Hto", "hemograma", "hematocrito|hct|hto"],
     ["vcm", "VCM", "VCM", "hemograma", "volumen corpuscular medio|vcm|mcv"],
@@ -509,6 +510,7 @@
     if (copiedViewer) t = t.replace(/\bNT-proBNP\s*\n\s*([<>]?\s*\d[\d.,]*\s*pg\/mL)\b/gi, "NT-proBNP $1");
     t = t.replace(/(concentraci[oó]n de hemoglobina corpuscular)\s*\n\s*(media eritrocitaria)/gi, "$1 $2").replace(/(tiempo parcial de tromboplastina activado)\s*\n\s*(\(aPTT\))/gi, "$1 $2").replace(/(tiempo de tromboplastina parcial activada)\s*\n\s*(\(aPTT\))/gi, "$1 $2");
     t = joinFluidRows(t);
+    t = joinViewerBlocks(t);
     t = t.replace(/(\(\s*[<>]?\s*[-\d.,]+\s*[-–])\s*\n\s*([-\d.,]+\s*\))/g, "$1 $2");
     const vertical = t.split("\n").map((x) => x.trim()).filter(Boolean), merged = [];
     const VALUE_CELL = /^[* ]*[<>≤≥]?\s*-?\d[\d.,]*(?:\s+(?:[a-zµμ%°][^;]{0,40}))?\s*\*?$/i, QUAL_CELL = /^(positivo|negativo|reactivo|no reactivo|detectado|no detectado)\b/i;
@@ -574,6 +576,59 @@
       out.push(L[i]);
     }
     return out.join("\n");
+  }
+  var VB_FLAG = /^(?:\*{1,2}|[HL]{1,2})$/;
+  var VB_VALUE = /^[<>≤≥]?\s*-?\d[\d.,]*(?:\s+[^\s(].{0,30})?$/;
+  var VB_QUAL = /^(?:negativo|positivo|reactivo|no reactivo|detectado|no detectado|normal|trazas|indetectable)\b.{0,30}$/i;
+  var VB_RANGE = /^\(?\s*(?:[<>≤≥]\s*-?[\d.,]+|-?[\d.,]+\s*[-–]\s*-?[\d.,]+)\s*\)?$/;
+  function vbName(x) {
+    return x.length <= 80 && /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(x) && !VB_VALUE.test(x) && !VB_QUAL.test(x) && !/[:.]$/.test(x);
+  }
+  function joinViewerBlocks(t) {
+    const L = t.split("\n");
+    const nb = [];
+    for (let i = 0; i < L.length; i++) if (L[i].trim()) nb.push(i);
+    const cell = (k) => k < nb.length ? L[nb[k]].trim() : "";
+    const plan = [];
+    for (let k = 0; k < nb.length - 1; k++) {
+      const name = cell(k);
+      if (!vbName(name)) continue;
+      let j = k + 1, flag = -1;
+      if (VB_FLAG.test(cell(j))) {
+        flag = j;
+        j++;
+      }
+      const v = cell(j);
+      if (!(VB_VALUE.test(v) || VB_QUAL.test(v))) continue;
+      if (nb[j] - nb[k] < 2) continue;
+      const range = VB_RANGE.test(cell(j + 1)) && !vbName(cell(j + 1)) ? j + 1 : -1;
+      plan.push({ k, flag, value: j, range });
+      k = range > 0 ? range : j;
+    }
+    if (plan.length < 3) return t;
+    const textPlan = [];
+    for (let k = 0; k < nb.length - 1; k++) {
+      if (!/^(?:tinci[oó]n de .{2,40}|interpretaci[oó]n del proteinograma)$/i.test(cell(k))) continue;
+      const parts = [k + 1];
+      let j = k + 1;
+      while (j + 1 < nb.length && nb[j + 1] === nb[j] + 1) {
+        j++;
+        parts.push(j);
+      }
+      textPlan.push({ k, parts });
+      k = j;
+    }
+    const drop = /* @__PURE__ */ new Set(), repl = /* @__PURE__ */ new Map();
+    for (const p of plan) {
+      const r = p.range > 0 ? cell(p.range) : "";
+      repl.set(nb[p.k], cell(p.k) + " " + cell(p.value) + (r ? " (" + r.replace(/^\(|\)$/g, "").trim() + ")" : ""));
+      for (const x of [p.flag, p.value, p.range]) if (x >= 0) drop.add(nb[x]);
+    }
+    for (const p of textPlan) {
+      repl.set(nb[p.k], cell(p.k) + ": " + p.parts.map(cell).join(" "));
+      for (const x of p.parts) drop.add(nb[x]);
+    }
+    return L.map((l, i) => repl.has(i) ? repl.get(i) : drop.has(i) ? "" : l).join("\n");
   }
   var LAB_CANCELLED = /\b(?:prueba\s+anulad[ao]|anulad[ao]\s+por\s+regla|no\s+procede|muestra\s+(?:no\s+recibida|no\s+disponible|no\s+procesada|insuficiente|coagulada|hemolizada|hemol[ií]tica|contaminada|rechazada)|(?:tubo|muestra)\s+con\s+(?:hem[oó]lisis|co[aá]gulo)|error\s+(?:de\s+)?laboratorio|determinaci[oó]n\s+no\s+realizada|prueba\s+rechazada|no\s+se\s+realiza|no\s+se\s+ha\s+realizado|incidencias?|hem[oó]lisis|muestra\s+lip[eé]mica|interferencia\s+anal[ií]tica|sin\s+muestra)\b/i;
   var LAB_NOTES = /^(?:servicio\s+extreme[nñ]o\s+de\s+salud|informe\s+(?:parcial|de\s+laboratorio)|(?:determinaci[oó]n|descripci[oó]n)\s+(?:resultado|valor)|(?:v\.?\s*referencia|rango|unidades)\s*$|hem[aá]timetri[aá]|hematolog[ií]a|bioqu[ií]mica|marcadores(?:\s+bioqu[ií]micos)?\s+de\s+anemia|marcadores\s+tumorales|metabolismo\s+lip[ií]dico|serolog[ií]a|microbiolog[ií]a|hormonas|sistem[aá]tico\s+orina|validado\s+por|validadores?\s+cl[ií]nicos?|validadores?\s+t[eé]cnicos?|f\.?\s*firma|n[º°]\s*(?:de\s*)?petici[oó]n|p[aá]gina\s+\d+|resultado\s+rescatado\s+de\s+hist[oó]rico|el\s+resultado\s+mostrado|valores\s+recomendados|riesgo\s+aterog[eé]nico|normal\s+o\s+indicador|cociente\s+no\s+calculable|prueba\s+trepon[eé]mica|determinaci[oó]n\s+cualitativa|no\s+procede\s+la\s+repetici[oó]n|seg[uú]n\s+las\s+recomendaciones)/i;
@@ -1416,6 +1471,21 @@
         skipped.push({ line: "Incidencia o prueba no realizada", reason: "Excluido por estado del laboratorio" });
         continue;
       }
+      if (/^imagen\b/i.test(line) || /\.(?:jpe?g|png|bmp|gif|tiff?)\s*$/i.test(line)) {
+        skipped.push({ line: "Imagen o archivo adjunto", reason: "Ruta de archivo excluida" });
+        continue;
+      }
+      {
+        const st = line.match(/^tinci[oó]n de\s+(gram|auramina|ziehl[- ]?neelsen|giemsa|tinta china)\b[^:]*:\s*(.+)$/i);
+        if (st) {
+          const kind = st[1].toLowerCase().startsWith("gram") ? "Gram" : st[1].charAt(0).toUpperCase() + st[1].slice(1).toLowerCase();
+          let txt = st[2].replace(/^(?:gram|tinci[oó]n de [a-z ]+(?:\([^)]*\))?)\s*:\s*/i, "").replace(/\s+/g, " ").trim();
+          if (txt && txt === txt.toUpperCase()) txt = txt.toLowerCase();
+          txt = txt.replace(/\bmas de\b/g, "más de").replace(/\bacidoalcohol resistentes\b/g, "ácido-alcohol resistentes");
+          items.push({ key: "tincion_" + items.length, name: "Tinción de " + kind, short: "Tinción de " + kind, section: "microbiologia", num: NaN, raw: txt, unit: "", range: null, abnormal: null, line, qualitative: true });
+          continue;
+        }
+      }
       {
         const fh = fluidHeader(line);
         if (fh) {
@@ -1648,11 +1718,14 @@
         microGroup = "";
         microTable = false;
         microPending = "";
+        const rest = clean(line.replace(/^\s*cultivo bacteriol[oó]gico\b[\s:]*/i, ""));
+        if (/^(?:negativo|sin crecimiento|no se aisla|esteril)/.test(rest)) currentCulture.status = "negativo";
+        else if (/^(?:pendiente|en estudio|preliminar)/.test(rest)) currentCulture.status = "pendiente";
         continue;
       }
       if (currentCulture && /cultivo bacteriol[oó]gico|urocultivo/i.test(currentCulture.name) && !/^\s*(?:cultivo bacteriol[oó]gico|urocultivo|hemocultivo)\b/i.test(line)) {
         const norm = clean(line).replace(/^[\s*•-]+/, "").trim();
-        if (isHeader(norm) || /^(?:bioquimica|hemograma|coagulacion|gasometria|hematologia)\b/.test(norm)) {
+        if (isHeader(norm) || /^(?:bioquimica|hemograma|coagulacion|gasometria|hematologia|micobacterias|analisis de heces|heces|parasitos|virologia|serologia|tincion\b|sangre oculta|calprotectina|antigeno)\b/.test(norm)) {
           currentCulture = null;
           microGroup = "";
           microTable = false;

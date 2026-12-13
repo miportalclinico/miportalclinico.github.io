@@ -74,6 +74,7 @@ export function normalizeSource(source: unknown): string{
  .replace(/(tiempo parcial de tromboplastina activado)\s*\n\s*(\(aPTT\))/gi,'$1 $2')
  .replace(/(tiempo de tromboplastina parcial activada)\s*\n\s*(\(aPTT\))/gi,'$1 $2');
  t=joinFluidRows(t);
+ t=joinViewerBlocks(t);
  // Join split reference ranges, and vertical table rows only when the label is exact.
  t=t.replace(/(\(\s*[<>]?\s*[-\d.,]+\s*[-–])\s*\n\s*([-\d.,]+\s*\))/g,'$1 $2');
  // Tablas copiadas con una celda por línea: nombre / valor / unidad / intervalo.
@@ -126,6 +127,49 @@ export function joinFluidRows(t: string): string{
   out.push(L[i]);
  }
  return out.join('\n');
+}
+
+// Copia del visor del laboratorio con una celda por línea y líneas en blanco entre
+// ellas: nombre / bandera («*») / valor y unidad / intervalo. Se reconstruye la fila
+// «nombre valor (intervalo)». Solo si el texto tiene esa forma al menos 3 veces, para
+// no tocar otros formatos. La bandera se descarta: lo alterado sale del intervalo.
+const VB_FLAG=/^(?:\*{1,2}|[HL]{1,2})$/;
+const VB_VALUE=/^[<>≤≥]?\s*-?\d[\d.,]*(?:\s+[^\s(].{0,30})?$/;
+const VB_QUAL=/^(?:negativo|positivo|reactivo|no reactivo|detectado|no detectado|normal|trazas|indetectable)\b.{0,30}$/i;
+const VB_RANGE=/^\(?\s*(?:[<>≤≥]\s*-?[\d.,]+|-?[\d.,]+\s*[-–]\s*-?[\d.,]+)\s*\)?$/;
+function vbName(x: string): boolean{return x.length<=80&&/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(x)&&!VB_VALUE.test(x)&&!VB_QUAL.test(x)&&!/[:.]$/.test(x);}
+export function joinViewerBlocks(t: string): string{
+ const L=t.split('\n');
+ const nb: number[]=[];for(let i=0;i<L.length;i++)if(L[i].trim())nb.push(i);
+ const cell=(k: number)=>k<nb.length?L[nb[k]].trim():'';
+ const plan: {k: number; flag: number; value: number; range: number}[]=[];
+ for(let k=0;k<nb.length-1;k++){
+  const name=cell(k);if(!vbName(name))continue;
+  let j=k+1,flag=-1;if(VB_FLAG.test(cell(j))){flag=j;j++;}
+  const v=cell(j);if(!(VB_VALUE.test(v)||VB_QUAL.test(v)))continue;
+  // Debe haber una línea en blanco entre el nombre y el valor (si no, es otra forma).
+  if(nb[j]-nb[k]<2)continue;
+  const range=VB_RANGE.test(cell(j+1))&&!vbName(cell(j+1))?j+1:-1;
+  plan.push({k,flag,value:j,range});k=range>0?range:j;
+ }
+ if(plan.length<3)return t;
+ // Resultados de texto («Tinción de GRAM» / «GRAM: MÁS DE 25 LEUCOCITOS/CAMPO»):
+ // se une el párrafo siguiente, hasta la próxima línea en blanco.
+ const textPlan: {k: number; parts: number[]}[]=[];
+ for(let k=0;k<nb.length-1;k++){
+  if(!/^(?:tinci[oó]n de .{2,40}|interpretaci[oó]n del proteinograma)$/i.test(cell(k)))continue;
+  const parts=[k+1];let j=k+1;
+  while(j+1<nb.length&&nb[j+1]===nb[j]+1){j++;parts.push(j);}
+  textPlan.push({k,parts});k=j;
+ }
+ const drop=new Set<number>(),repl=new Map<number,string>();
+ for(const p of plan){
+  const r=p.range>0?cell(p.range):'';
+  repl.set(nb[p.k],cell(p.k)+' '+cell(p.value)+(r?' ('+r.replace(/^\(|\)$/g,'').trim()+')':''));
+  for(const x of [p.flag,p.value,p.range])if(x>=0)drop.add(nb[x]);
+ }
+ for(const p of textPlan){repl.set(nb[p.k],cell(p.k)+': '+p.parts.map(cell).join(' '));for(const x of p.parts)drop.add(nb[x]);}
+ return L.map((l,i)=>repl.has(i)?repl.get(i):drop.has(i)?'':l).join('\n');
 }
 
 // Solo estados expresos del laboratorio; «PENDIENTE» nunca se infiere de un valor ausente.

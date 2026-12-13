@@ -43,6 +43,20 @@ export function parse(source: string): Parsed{
    continue;
   }
   if(LAB_CANCELLED.test(line)){if(sectionHint==='coagulacion'&&/prueba\s+anulada|anulada\s+por\s+regla/i.test(line))coagAnnulledCount++;skipped.push({line:'Incidencia o prueba no realizada',reason:'Excluido por estado del laboratorio'});continue;}
+  // Imagen del proteinograma u otras rutas de archivo: nunca al informe (pueden llevar fechas).
+  if(/^imagen\b/i.test(line)||/\.(?:jpe?g|png|bmp|gif|tiff?)\s*$/i.test(line)){skipped.push({line:'Imagen o archivo adjunto',reason:'Ruta de archivo excluida'});continue;}
+  // Tinciones (Gram, auramina, Ziehl): resultado en texto.
+  {
+   const st=line.match(/^tinci[oó]n de\s+(gram|auramina|ziehl[- ]?neelsen|giemsa|tinta china)\b[^:]*:\s*(.+)$/i);
+   if(st){
+    const kind=st[1].toLowerCase().startsWith('gram')?'Gram':st[1].charAt(0).toUpperCase()+st[1].slice(1).toLowerCase();
+    let txt=st[2].replace(/^(?:gram|tinci[oó]n de [a-z ]+(?:\([^)]*\))?)\s*:\s*/i,'').replace(/\s+/g,' ').trim();
+    if(txt&&txt===txt.toUpperCase())txt=txt.toLowerCase();
+    txt=txt.replace(/\bmas de\b/g,'más de').replace(/\bacidoalcohol resistentes\b/g,'ácido-alcohol resistentes');
+    items.push({key:'tincion_'+items.length,name:'Tinción de '+kind,short:'Tinción de '+kind,section:'microbiologia',num:NaN,raw:txt,unit:'',range:null,abnormal:null,line,qualitative:true});
+    continue;
+   }
+  }
   // Líquidos biológicos: apartado propio, nunca mezclados con sangre.
   {
    const fh=fluidHeader(line);
@@ -159,11 +173,15 @@ export function parse(source: string): Parsed{
    }
   }
   if(/^\s*cultivo bacteriol[oó]gico\b/i.test(line)){
-   currentCulture=emptyCulture('Cultivo bacteriológico',line);cultures.push(currentCulture);microGroup='';microTable=false;microPending='';continue;
+   currentCulture=emptyCulture('Cultivo bacteriológico',line);cultures.push(currentCulture);microGroup='';microTable=false;microPending='';
+   // Resultado en la misma fila («Cultivo Bacteriológico Negativo»).
+   const rest=clean(line.replace(/^\s*cultivo bacteriol[oó]gico\b[\s:]*/i,''));
+   if(/^(?:negativo|sin crecimiento|no se aisla|esteril)/.test(rest))currentCulture.status='negativo';else if(/^(?:pendiente|en estudio|preliminar)/.test(rest))currentCulture.status='pendiente';
+   continue;
   }
   if(currentCulture&&/cultivo bacteriol[oó]gico|urocultivo/i.test(currentCulture.name)&&!/^\s*(?:cultivo bacteriol[oó]gico|urocultivo|hemocultivo)\b/i.test(line)){
    const norm=clean(line).replace(/^[\s*•-]+/,'').trim();
-   if(isHeader(norm)||/^(?:bioquimica|hemograma|coagulacion|gasometria|hematologia)\b/.test(norm)){currentCulture=null;microGroup='';microTable=false;microPending='';}
+   if(isHeader(norm)||/^(?:bioquimica|hemograma|coagulacion|gasometria|hematologia|micobacterias|analisis de heces|heces|parasitos|virologia|serologia|tincion\b|sangre oculta|calprotectina|antigeno)\b/.test(norm)){currentCulture=null;microGroup='';microTable=false;microPending='';}
    else{
     const org=microOrganism(line);
     if(org){if(currentCulture.organism&&clean(currentCulture.organism)!==clean(org))currentCulture.ambiguous=true;
