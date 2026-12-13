@@ -29,6 +29,7 @@ export interface Item extends Value {
   line: string;
   historical?: boolean;
   historicalDate?: string;
+  fluid?: string;         // líquido biológico (pleural, ascitico, lcr…): apartado «liquidos»
 }
 
 export interface Alias {key: string; name: string; short: string; section: string; alias: string}

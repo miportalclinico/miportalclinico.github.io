@@ -1,0 +1,1042 @@
+HEMATIMETRÍA 
+
+   HEMOGRAMA 
+
+      
+
+Hematíes                                      
+
+  
+
+3,91 x10^12/L        
+
+(3,9 - 5,5) 
+
+ 
+
+      
+
+Hemoglobina                                   
+
+* 
+
+10,40 g/dL           
+
+(12,00 - 16,00) 
+
+ 
+
+      
+
+Hematocrito                                   
+
+* 
+
+32,10 %              
+
+(36,00 - 48,00) 
+
+ 
+
+      
+
+Volumen corpuscular medio                     
+
+  
+
+82,10 fL             
+
+(80 - 96) 
+
+ 
+
+      
+
+Hemoglobina corpuscular media eritrocitaria   
+
+  
+
+26,60 pg             
+
+(26 - 33) 
+
+ 
+
+      
+
+Concentración de hemoglobina corpuscular 
+media eritrocitaria 
+
+  
+
+32,40 g/dL           
+
+(31 - 36) 
+
+ 
+
+      
+
+Amplitud de distribución eritrocitaria        
+
+  
+
+15,20 %              
+
+(11 - 15,5) 
+
+ 
+
+      
+
+Leucocitos                                    
+
+* 
+
+15,73 x10^9/L        
+
+(4 - 12) 
+
+ 
+
+      
+
+Neutrófilos %                                 
+
+* 
+
+79,10 %              
+
+(45 - 75) 
+
+ 
+
+      
+
+Neutrófilos absolutos                         
+
+* 
+
+12,45 x10^9/L        
+
+(1,8 - 7,5) 
+
+ 
+
+      
+
+Linfocitos %                                  
+
+* 
+
+14,10 %              
+
+(22 - 50) 
+
+ 
+
+      
+
+Linfocitos absolutos                          
+
+  
+
+2,22 x10^9/L         
+
+(1 - 4,5) 
+
+ 
+
+      
+
+Monocitos %                                   
+
+  
+
+5,40 %               
+
+(3,40 - 10,00) 
+
+ 
+
+      
+
+Monocitos absolutos                           
+
+  
+
+0,85 x10^9/L         
+
+(0,20 - 1,00) 
+
+ 
+
+      
+
+Eosinófilos %                                 
+
+  
+
+1,10 %               
+
+(0 - 7) 
+
+ 
+
+      
+
+Eosinófilos absolutos                         
+
+  
+
+0,17 x10^9/L         
+
+(0 - 0,60) 
+
+ 
+
+      
+
+Basófilos %                                   
+
+  
+
+0,30 %               
+
+(0 - 1,5) 
+
+ 
+
+      
+
+Basófilos absolutos                           
+
+  
+
+0,04 x10^9/L         
+
+(0 - 0,2) 
+
+ 
+
+      
+
+Plaquetas                                     
+
+  
+
+402 x10^9/L          
+
+(150 - 450) 
+
+ 
+
+      
+
+Volumen plaquetar medio                       
+
+  
+
+9,1 fL               
+
+(8 - 13) 
+
+ 
+
+      
+
+Velocidad de sedimentación globular           
+
+* 
+
+35 mm/h              
+
+(1 - 32) 
+
+ 
+
+  COAGULACIÓN 
+
+      
+
+Actividad de protrombina                      
+
+  
+
+107,0 %              
+
+(70 - 120) 
+
+ 
+
+      
+
+Tiempo de Protrombina                         
+
+  
+
+11 seg               
+
+(10 - 15) 
+
+ 
+
+      
+
+Ratio del tiempo de protrombina               
+
+  
+
+0,94                 
+
+ 
+
+ 
+
+      
+
+INR                                           
+
+  
+
+0,94                 
+
+(0,70 - 1,2) 
+
+ 
+
+      
+
+Tiempo parcial de tromboplastina activado 
+(aPTT) 
+
+* 
+
+25 seg               
+
+(26 - 42) 
+
+ 
+
+      
+
+Ratio del aPTT                                
+
+  
+
+0,79                 
+
+(0,75 - 1,2) 
+
+ 
+
+      
+
+Fibrinógeno derivado                          
+
+  
+
+490 mg/dL            
+
+(150 - 600) 
+
+ 
+
+BIOQUÍMICA 
+
+  BIOQUÍMICA EN SANGRE 
+
+      
+
+Albúmina                                      
+
+  
+
+3,6 g/dL             
+
+(3.2 - 4.8) 
+
+ 
+
+      
+
+Sodio                                         
+
+  
+
+139 mmol/L           
+
+(135 - 145) 
+
+ 
+
+      
+
+Potasio                                       
+
+* 
+
+3,4 mmol/L           
+
+(3,5 - 5,1) 
+
+ 
+
+      
+
+Glucosa                                       
+
+  
+
+95 mg/dL             
+
+(65 - 110) 
+
+ 
+
+  PROTEÍNAS ESPECIALES 
+
+      
+
+Proteína C reactiva                           
+
+* 
+
+12,9 mg/L            
+
+(0,3 - 5,0) 
+
+ 
+
+  BIOQUÍMICA EN SANGRE 
+
+      
+
+Urea                                          
+
+  
+
+41 mg/dL             
+
+(12 - 50) 
+
+ 
+
+      
+
+Creatinina                                    
+
+  
+
+0,80 mg/dL           
+
+(0,50 - 1,10) 
+
+ 
+
+      
+
+Proteínas totales                             
+
+* 
+
+6,2 g/dL             
+
+(6,6 - 8,7) 
+
+ 
+
+      
+
+Filtrado glomerular estimado (CKD-EPI)        
+
+  
+
+88 mL/min/1,73 m²    
+
+ 
+
+ 
+
+Indicador ERC estadio 2 si persiste mas de 3 meses y algún otro dato de lesión renal 
+
+      
+
+Bilirrubina total                             
+
+* 
+
+0,2 mg/dL            
+
+(0,2 - 1,2) 
+
+ 
+
+      
+
+Calcio                                        
+
+  
+
+8,8 mg/dL            
+
+(8.6 - 10) 
+
+ 
+
+      
+
+GOT                                           
+
+  
+
+18 UI/L              
+
+(5 - 32) 
+
+ 
+
+      
+
+GPT                                           
+
+  
+
+22 UI/L              
+
+(5 - 31) 
+
+ 
+
+      
+
+GGT                                           
+
+  
+
+34 UI/L              
+
+(7 - 32) 
+
+ 
+
+      
+
+LDH                                           
+
+  
+
+186 UI/L             
+
+(135 - 214) 
+
+ 
+
+      
+
+Creatinquinasa (CK)                           
+
+  
+
+35 UI/L              
+
+(26 - 170) 
+
+ 
+
+      
+
+Fosfatasa alcalina (ALP)                      
+
+  
+
+48 UI/L              
+
+(35 - 105) 
+
+ 
+
+      
+
+Amilasa                                       
+
+* 
+
+177 UI/L             
+
+(30 - 118) 
+
+ 
+
+  METABOLISMO LIPÍDICO 
+
+      
+
+Colesterol                                    
+
+  
+
+196 mg/dL            
+
+<200 
+
+ 
+
+      
+
+Colesterol HDL                                
+
+  
+
+57 mg/dL             
+
+>50 
+
+ 
+
+      
+
+Colesterol LDL                                
+
+* 
+
+118 mg/dL            
+
+<116 
+
+ 
+
+Valores recomendados según RCV: 
+• Prevención secundaria y RCV muy alto < 55 mg/dL y reducción de cLDL >50% con respecto al valor basal. 
+• RCV alto <70 mg/dL y reducción de cLDL >50% con respecto al valor basal. 
+• RCV moderado < 100 mg/dL y reducción de cLDL >50% con respecto al valor basal. 
+• RCV bajo < 116 mg/dL. 
+
+      
+
+Triglicéridos                                 
+
+  
+
+107 mg/dL            
+
+<150 
+
+ 
+
+      
+
+Indice colesterol total/colesterol HDL        
+
+  
+
+3,4                  
+
+(<4,5) 
+
+ 
+
+      
+
+Colesterol LDL/colesterol HDL                 
+
+  
+
+2,1                  
+
+(<3) 
+
+ 
+
+  MARCADORES BIOQUÍMICOS DE ANEMIA 
+
+      
+
+Hierro                                        
+
+* 
+
+33 µg/dL             
+
+(37 - 145) 
+
+ 
+
+      
+
+Ferritina                                     
+
+  
+
+27 ng/mL             
+
+(15 - 150) 
+
+ 
+
+      
+
+Indice de saturación de transferrina          
+
+* 
+
+11 %                 
+
+(20 - 50) 
+
+ 
+
+      
+
+Transferrina                                  
+
+  
+
+240 mg/dL            
+
+(200 - 360) 
+
+ 
+
+  GASOMETRÍA 
+
+   Gasometría arterial 
+
+      
+
+pH sangre arterial                            
+
+  
+
+7,417                
+
+(7,350 - 7,450) 
+
+ 
+
+      
+
+pCO2 sangre arterial                          
+
+  
+
+43,6 mmHg            
+
+(32 - 45) 
+
+ 
+
+      
+
+pO2 sangre arterial                           
+
+* 
+
+81,7 mmHg            
+
+(83 - 108) 
+
+ 
+
+      
+
+Bicarbonato estándar sangre arterial          
+
+* 
+
+26,7 mmol/L          
+
+(21.8 - 26.2) 
+
+ 
+
+      
+
+Bicarbonato sangre arterial                   
+
+  
+
+27,5 mmol/L          
+
+(21 - 28) 
+
+ 
+
+      
+
+Dioxido de carbono total sangre arterial      
+
+  
+
+28,8 mmol/L          
+
+(23 - 29) 
+
+ 
+
+      
+
+Exceso de bases estándar sangre arterial      
+
+  
+
+2,9 mmol/L           
+
+(-3 - 3) 
+
+ 
+
+      
+
+Exceso de bases sangre arterial               
+
+  
+
+2,6 mmol/L           
+
+(-2 - 3) 
+
+ 
+
+      
+
+Saturación de oxígeno sangre arterial         
+
+  
+
+95,7 %               
+
+(95 - 99) 
+
+ 
+
+      
+
+Lactato sangre arterial                       
+
+  
+
+1,7 mmol/L           
+
+(0,55 - 2,220) 
+
+ 
+
+  HORMONAS 
+
+      
+
+TSH                                           
+
+* 
+
+5,12 uUI/mL          
+
+(0.27 - 4.2) 
+
+ 
+
+      
+
+T4 libre                                      
+
+  
+
+0,97 ng/dL           
+
+(0,93 - 1,70) 
+
+ 
+
+  MARCADORES BIOQUÍMICOS DE ANEMIA 
+
+      
+
+Vitamina B12                                  
+
+  
+
+559 pg/mL            
+
+(197 - 771) 
+
+ 
+
+               RESULTADO RESCATADO DE HISTÓRICO. No procede la repetición de la determinación antes de 3 meses, según las recomendaciones de guías clínicas. 
+
+      
+
+Ácido Fólico                                  
+
+* 
+
+< 2,0 ng/mL       
+
+(3 - 20) 
+
+ 
+
+  PROTEINOGRAMA 
+
+   Proteinograma 
+
+      
+
+Albúmina %                                    
+
+* 
+
+53,8 %               
+
+(55,8 - 66,1) 
+
+ 
+
+      
+
+Alfa 1 globulina %                            
+
+  
+
+4,6 %                
+
+(2,9 - 4,9) 
+
+ 
+
+      
+
+Alfa 2 globulina %                            
+
+* 
+
+12,7 %               
+
+(7,1 - 11,8) 
+
+ 
+
+      
+
+Beta 1 globulina %                            
+
+  
+
+6,6 %                
+
+(4,7 - 7,2) 
+
+ 
+
+      
+
+Beta 2 globulina %                            
+
+  
+
+6 %                  
+
+(3,2 - 6,5) 
+
+ 
+
+      
+
+Gamma globulina %                             
+
+  
+
+16,1 %               
+
+(11,1 - 18,8) 
+
+ 
+
+      
+
+Interpretación del proteinograma              
+
+  
+
+Sin alteraciones evidentes 
+
+ 
+
+      
+
+Imagen proteinograma                          
+
+  
+
+AREA2\IMAGEN.jpg 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ICROBIOLOGÍA 
+
+  BACTERIOLOGÍA 
+
+      
+
+Tinción de GRAM                               
+
+  
+
+GRAM: MAS DE 25 LEUCOCITOS/CAMPO 
+
+ 
+
+ 
+
+      
+
+Cultivo Bacteriológico                        
+
+  
+
+Negativo             
+
+ 
+
+ 
+
+  MICOBACTERIAS 
+
+      
+
+Tinción de Auramina                           
+
+  
+
+TINCION DE AURAMINA (FLUORESCENCIA):  
+NO SE OBSERVAN BACILOS  
+ACIDOALCOHOL RESISTENTES 
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ANÁLISIS DE HECES 
+
+      
+
+Sangre oculta en heces                        
+
+  
+
+Negativo 0,7 ng/mL  
+
+(0 - 10)

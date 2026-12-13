@@ -1,0 +1,10 @@
+# Informe
+- Bioquímica: creatinina 1,2 mg/dL.
+- PCR: 45 mg/L.
+- Microbiología:
+    • PCR múltiple respiratoria: Influenza A, Virus respiratorio sincitial
+
+# Valores leídos
+pcr = 45 mg/L [0-5] (alto)
+creatinina = 1,2 mg/dL [0.7-1.2] (normal)
+cultivo PCR múltiple respiratoria = positivo Influenza A, Virus respiratorio sincitial

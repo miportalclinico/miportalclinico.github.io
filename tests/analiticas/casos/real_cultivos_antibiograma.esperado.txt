@@ -1,0 +1,12 @@
+# Informe
+- Microbiología:
+    • Cultivo bacteriológico: Escherichia coli (BLEE)
+        Sensible: amoxicilina/clavulánico, piperacilina/tazobactam, ertapenem, meropenem, tobramicina, amikacina, gentamicina, cotrimoxazol
+        Resistente: ampicilina, cefuroxima axetil, cefotaxima, ceftazidima, cefepima, ciprofloxacino, levofloxacino
+    • Urocultivo: Corynebacterium urealyticum (>100.000 UFC/ml)
+        Sensible: gentamicina, tobramicina, teicoplanina, vancomicina, rifampicina
+        Resistente: penicilina, cotrimoxazol, clindamicina, nitrofurantoína, fosfomicina, ciprofloxacino
+
+# Valores leídos
+cultivo Cultivo bacteriológico = positivo Escherichia coli
+cultivo Urocultivo = positivo Corynebacterium urealyticum

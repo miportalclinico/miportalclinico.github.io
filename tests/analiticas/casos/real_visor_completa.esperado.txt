@@ -1,0 +1,90 @@
+# Informe
+- Hemograma: Hb 10,40 g/dL, Hto 32,10 %, VCM 82,10 fL, HCM 26,60 pg, CHCM 32,40 g/dL, ADE 15,20 %, Leucocitos 15.730/mm3 (neutrófilos 12.450/mm3, linfocitos 2.220/mm3, monocitos 850/mm3, eosinófilos 170/mm3, basófilos 40/mm3), Plaquetas 402.000/mm3, VPM 9,1 fL.
+- VSG: 35 mm/h.
+- Coagulación: TP 11 seg, actividad de protrombina 107,0 %, INR 0,94, TTPA 25 seg, ratio TTPA 0,79, Fibrinógeno derivado 490 mg/dL.
+- Bioquímica: glucosa 95 mg/dL, urea 41 mg/dL, creatinina 0,80 mg/dL, FGe 88 mL/min/1,73 m², proteínas 6,2 g/dL, albúmina 3,6 g/dL, Na 139 mmol/L, K 3,4 mmol/L, calcio 8,8 mg/dL, CPK 35 UI/L, LDH 186 UI/L, GOT 18 UI/L, GPT 22 UI/L, bilirrubina total 0,2 mg/dL, GGT 34 UI/L, FA 48 UI/L, amilasa 177 UI/L.
+- PCR: 12,9 mg/L.
+- Gasometría: 7,42/43,6/81,7/27,5, lactato 1,7 mmol/L.
+- Perfil lipídico: colesterol total 196 mg/dL, HDL 57 mg/dL, LDL 118 mg/dL, triglicéridos 107 mg/dL.
+- Perfil férrico: hierro 33 µg/dL, ferritina 27 ng/mL, transferrina 240 mg/dL, IST 11 %.
+- Vitaminas: vitamina B12 559 pg/mL (resultado de analíticas anteriores), folato < 2,0 ng/mL.
+- Hormonas: TSH 5,12 uUI/mL, T4L 0,97 ng/dL.
+- Proteinograma: Sin alteraciones evidentes.
+- Microbiología:
+    • Cultivo bacteriológico: negativo
+    • Tinción de Gram: más de 25 leucocitos/campo
+    • Tinción de Auramina: no se observan bacilos ácido-alcohol resistentes
+- Otros resultados: SOH: Negativo.
+
+# Valores leídos
+hematíes = 3,91 x10^12/L [3.9-5.5] (normal)
+hb = 10,40 g/dL [12-16] (bajo)
+hematocrito = 32,10 % [36-48] (bajo)
+vcm = 82,10 fL [80-96] (normal)
+hcm = 26,60 pg [26-33] (normal)
+chcm = 32,40 g/dL [31-36] (normal)
+ade = 15,20 % [11-15.5] (normal)
+leucocitos = 15,73 x10^9/L [4-12] (alto)
+neutro = 79,10 % [45-75] (alto)
+neutro = 12,45 x10^9/L [1.8-7.5] (alto)
+linfo = 14,10 % [22-50] (bajo)
+linfo = 2,22 x10^9/L [1-4.5] (normal)
+mono = 5,40 % [3.4-10] (normal)
+mono = 0,85 x10^9/L [0.2-1] (normal)
+eos = 1,10 % [0-7] (normal)
+eos = 0,17 x10^9/L [0-0.6] (normal)
+baso = 0,30 % [0-1.5] (normal)
+baso = 0,04 x10^9/L [0-0.2] (normal)
+plaquetas = 402 x10^9/L [150-450] (normal)
+vpm = 9,1 fL [8-13] (normal)
+vsg = 35 mm/h [1-32] (alto)
+tp_act = 107,0 % [70-120] (normal)
+tp = 11 seg [10-15] (normal)
+inr = 0,94 [0.7-1.2] (normal)
+tpta = 25 seg [26-42] (bajo)
+tpta_ratio = 0,79 [0.75-1.2] (normal)
+catalogo_badajoz2016-0091 = 490 mg/dL [150-600] (normal)
+albumina = 3,6 g/dL [3.2-4.8] (normal)
+sodio = 139 mmol/L [135-145] (normal)
+potasio = 3,4 mmol/L [3.5-5.1] (bajo)
+glucosa = 95 mg/dL [65-110] (normal)
+pcr = 12,9 mg/L [0.3-5] (alto)
+urea = 41 mg/dL [12-50] (normal)
+creatinina = 0,80 mg/dL [0.5-1.1] (normal)
+proteinas = 6,2 g/dL [6.6-8.7] (bajo)
+fg = 88 mL/min/1,73 m²
+bili_total = 0,2 mg/dL [0.2-1.2] (normal)
+calcio = 8,8 mg/dL [8.6-10] (normal)
+ast = 18 UI/L [5-32] (normal)
+alt = 22 UI/L [5-31] (normal)
+ggt = 34 UI/L [7-32] (alto)
+ldh = 186 UI/L [135-214] (normal)
+cpk = 35 UI/L [26-170] (normal)
+alp = 48 UI/L [35-105] (normal)
+amilasa = 177 UI/L [30-118] (alto)
+col_total = 196 mg/dL [0-200] (normal)
+col_hdl = 57 mg/dL [> 50] (normal)
+col_ldl = 118 mg/dL [0-116] (alto)
+tg = 107 mg/dL [0-150] (normal)
+hierro = 33 µg/dL [37-145] (bajo)
+ferritina = 27 ng/mL [15-150] (normal)
+sat_trans = 11 % [20-50] (bajo)
+transferrina = 240 mg/dL [200-360] (normal)
+ph = 7,417 [7.35-7.45] (normal)
+pco2 = 43,6 mmHg [32-45] (normal)
+po2 = 81,7 mmHg [83-108] (bajo)
+hco3_std = 26,7 mmol/L [21.8-26.2] (alto)
+hco3 = 27,5 mmol/L [21-28] (normal)
+co2_total = 28,8 mmol/L [23-29] (normal)
+be_std = 2,9 mmol/L [-3-3] (normal)
+be = 2,6 mmol/L [-2-3] (normal)
+so2 = 95,7 % [95-99] (normal)
+lactato = 1,7 mmol/L [0.55-2.22] (normal)
+tsh = 5,12 uUI/mL [0.27-4.2] (alto)
+ft4 = 0,97 ng/dL [0.93-1.7] (normal)
+b12 = 559 pg/mL [197-771] (normal)
+folato = < 2,0 ng/mL [3-20] (bajo)
+tincion_67 = más de 25 leucocitos/campo
+tincion_68 = no se observan bacilos ácido-alcohol resistentes
+soh = Negativo
+cultivo Cultivo bacteriológico = negativo
