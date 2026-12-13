@@ -3,6 +3,7 @@ import {ADMIN_LINE, LAB_CANCELLED, LAB_NOTES, PERSONAL_LINE, isHeader, matchEntr
 import {addSusceptibility, emptyCulture, microAdd, microDrugName, microOrganism, serologyResult} from './micro';
 import {CULTURE_RE, DATE_RE, clean} from './texto';
 import {explicitPending, extractValue, implausible, numericOrQualitative, resolveThousands} from './valor';
+import {FLUID_TEXT_KEYS, fluidAnalytePrefix, fluidAspect, fluidCellUnit, fluidHeader, splitFluidLine} from './liquidos';
 
 export function parse(source: string): Parsed{
  const text=normalizeSource(source)
@@ -15,6 +16,8 @@ export function parse(source: string): Parsed{
  const segments=text.split(/(\n|;(?=\s*[A-Za-zÁÉÍÓÚáéíóú]))/),lines=[],lineSeparators=[];for(let i=0;i<segments.length;i+=2){const l=segments[i].trim();if(l&&PERSONAL_LINE.test(l)){personalLines++;continue;}if(l){for(const part of splitAnalytes(l)){lines.push(part);lineSeparators.push(i?segments[i-1]:'');}}}
  const items: Item[]=[],unrecognized: Note[]=[],skipped: Note[]=[],dates=new Set<string>(),cultures: Culture[]=[],texts: Record<string, string>={};
  const gas={sourceType:'',suppliedType:false,comment:''};let respiratoryPanel=null,respiratoryBoilerplate=false,currentCulture=null,seenGas=false,sectionHint='',pendingAdministrative=false,microGroup='',microTable=false,microPending='',coagAnnulledCount=0,narrative='',captureNarrative=false;
+ // Apartado de un líquido biológico abierto («LÍQUIDO PLEURAL»): sus filas no son de sangre.
+ let fluidCtx: {id: string; title: string}|null=null,fluidItems=0;
  // Ya no se detiene la lectura por datos personales: se han quitado arriba.
  const personal=false;
  if(personalLines)unrecognized.push({line:'[Datos del paciente]',reason:'Se '+(personalLines===1?'ha ignorado 1 línea':'han ignorado '+personalLines+' líneas')+' con datos del paciente: no se usan ni aparecen en el informe'});
@@ -40,6 +43,42 @@ export function parse(source: string): Parsed{
    continue;
   }
   if(LAB_CANCELLED.test(line)){if(sectionHint==='coagulacion'&&/prueba\s+anulada|anulada\s+por\s+regla/i.test(line))coagAnnulledCount++;skipped.push({line:'Incidencia o prueba no realizada',reason:'Excluido por estado del laboratorio'});continue;}
+  // Líquidos biológicos: apartado propio, nunca mezclados con sangre.
+  {
+   const fh=fluidHeader(line);
+   if(fh){fluidCtx=fh;fluidItems=0;currentCulture=null;sectionHint='liquidos';narrative='';continue;}
+   const fn=clean(line);
+   const microLine=/\b(?:cultivo|gram|tincion|aislamiento|baciloscopia|micobacteri|auramina|crecimiento|antibiograma|ufc)\b/.test(fn);
+   const bloodLine=/\b(?:sangre|suero|serico|serica|plasma|plasmatico|plasmatica)\b/.test(fn);
+   if(fluidCtx&&(bloodLine&&!/\d/.test(line)||isHeader(fn)&&fluidItems>0)){fluidCtx=null;}
+   let fl=microLine||bloodLine?null:splitFluidLine(line);
+   // «Diagnóstico: derrame pleural» no es una determinación: sin prueba conocida ni valor, se deja pasar.
+   if(fl&&!fl.analyte&&!(fl.label&&matchEntry(fl.label))&&!(fl.label&&numericOrQualitative(fl.tail)))fl=null;
+   const inCtx=!fl&&fluidCtx&&!microLine&&!bloodLine?fluidAnalytePrefix(line):null;
+   if(fl||inCtx){
+    const fluid=fl?fl.fluid:fluidCtx,label=fl?fl.label:inCtx.label,tail=(fl?fl.tail:inCtx.tail).trim();
+    let analyte=fl?fl.analyte:inCtx.analyte;
+    if(!analyte){const known=matchEntry(label);if(known)analyte={key:known.key,name:known.short||known.name};}
+    const base={section:'liquidos',fluid:fluid.id,line};
+    const named=(a: {key: string; name: string})=>({key:'liq_'+fluid.id+'_'+a.key,name:a.name.charAt(0).toUpperCase()+a.name.slice(1)+' ('+fluid.title.charAt(0).toLowerCase()+fluid.title.slice(1)+')',short:a.name});
+    if(!analyte){unrecognized.push({line:'[Determinación de líquido no catalogada]',reason:fluid.title+': comprobar en el informe de origen'});fluidItems++;continue;}
+    if(FLUID_TEXT_KEYS.has(analyte.key)){
+     const txt=analyte.key==='aspecto'?fluidAspect(tail):tail.replace(/\s+/g,' ').trim();
+     if(txt)items.push({...named(analyte),...base,num:NaN,raw:txt,unit:'',range:null,abnormal:null,qualitative:true});
+     else unrecognized.push({line:named(analyte).name,reason:'Determinación reconocida, valor no identificado'});
+     fluidItems++;continue;
+    }
+    const val=explicitPending(tail)?{num:NaN,raw:'PENDIENTE',unit:'',range:null,abnormal:null,qualitative:true}:numericOrQualitative(tail);
+    if(!val){unrecognized.push({line:named(analyte).name,reason:'Determinación reconocida, valor no identificado'});fluidItems++;continue;}
+    if(val.columns){unrecognized.push({line:named(analyte).name,reason:'Varios resultados en la misma fila (¿columnas de varias fechas?): copia solo la columna que quieras'});fluidItems++;continue;}
+    delete val.previous;
+    val.unit=fluidCellUnit(val.unit||'');
+    if(['hematies','leucocitos'].includes(analyte.key)){if(/^\d{1,3}(?:\.\d{3})+$/.test(val.raw))val.num=Number(val.raw.replace(/\./g,''));}
+    else if(resolveThousands(analyte.key,val)==='ambiguous'){unrecognized.push({line:named(analyte).name,reason:'Cifra ambigua ('+val.raw+'): puede ser decimal o miles; comprueba el informe original'});fluidItems++;continue;}
+    if(analyte.key==='ph'){const odd=implausible('ph',val);if(odd){unrecognized.push({line:named(analyte).name,reason:odd});fluidItems++;continue;}}
+    items.push({...named(analyte),...base,...val});fluidItems++;continue;
+   }
+  }
   if(/^\s*[•·.\-]\s*(?:prevenci[oó]n secundaria|rcv|riesgo cardiovascular|muy alto|moderado)/i.test(line)||/^\d+\s*mg\/dL(?:\s+y\s+reducci[oó]n.*)?$/i.test(line)||/^\d+\s*mg\/dL\s+y\s+reducci[oó]n/i.test(line)){continue;}
   // Text-only reports: maintain a bounded context and never interpret numeric fractions.
   const narrativeNorm=clean(line);

@@ -1,7 +1,8 @@
 import type {Alias} from './tipos';
 import {ALIASES} from './catalogo';
 import {clean} from './texto';
-import {numericOrQualitative} from './valor';
+import {explicitPending, numericOrQualitative} from './valor';
+import {FLUID_TEXT_KEYS, fluidHeader, splitFluidLine} from './liquidos';
 
 export function matchEntry(line: string): Alias|null{const norm=clean(line).replace(/^[\-•\s]+/,'');for(const a of ALIASES){if(norm.startsWith(a.alias)){const next=norm[a.alias.length]||'';if(next&&!/[^\p{L}\p{N}]/u.test(next))continue;return a;}}return null;}
 export function stripReferencePrefix(line){
@@ -72,6 +73,7 @@ export function normalizeSource(source: unknown): string{
  t=t.replace(/(concentraci[oó]n de hemoglobina corpuscular)\s*\n\s*(media eritrocitaria)/gi,'$1 $2')
  .replace(/(tiempo parcial de tromboplastina activado)\s*\n\s*(\(aPTT\))/gi,'$1 $2')
  .replace(/(tiempo de tromboplastina parcial activada)\s*\n\s*(\(aPTT\))/gi,'$1 $2');
+ t=joinFluidRows(t);
  // Join split reference ranges, and vertical table rows only when the label is exact.
  t=t.replace(/(\(\s*[<>]?\s*[-\d.,]+\s*[-–])\s*\n\s*([-\d.,]+\s*\))/g,'$1 $2');
  // Tablas copiadas con una celda por línea: nombre / valor / unidad / intervalo.
@@ -90,6 +92,40 @@ export function normalizeSource(source: unknown): string{
  }
  t=merged.join('\n');
  return t;
+}
+
+// Líquidos biológicos copiados del visor con el nombre en una línea y el valor en
+// la siguiente («Glucosa líquido pleural» / «49 mg/dL»). El aspecto es texto libre
+// y puede ocupar varias líneas: se juntan hasta la siguiente línea en blanco o la
+// siguiente determinación. Solo se une si la etiqueta es de un líquido y no lleva valor.
+function fluidLabel(line: string): {text: boolean}|null{
+ const x=line.trim();
+ if(!x||x.length>90||fluidHeader(x))return null;
+ const s=splitFluidLine(x);
+ if(!s||!s.label||s.tail.trim())return null;
+ if(!s.analyte&&!matchEntry(s.label))return null;
+ return {text:!!s.analyte&&FLUID_TEXT_KEYS.has(s.analyte.key)};
+}
+export function joinFluidRows(t: string): string{
+ if(!/pleural|asc[ií]tico|peritoneal|cefalorraqu|\bLCR\b|sinovial|peric[aá]rdico/i.test(t))return t;
+ const L=t.split('\n'),out=[];
+ const VALUE=/^[* ]*[<>≤≥]?\s*-?\d[\d.,]*(?:\s+[^\s].{0,40})?$/,QUAL=/^(?:positivo|negativo|reactivo|no reactivo|detectado|no detectado|normal|trazas)\b/i;
+ const stop=(s: string)=>!s.trim()||!!fluidLabel(s)||!!fluidHeader(s)||!!isHeader(clean(s));
+ for(let i=0;i<L.length;i++){
+  const label=fluidLabel(L[i]);
+  if(!label){out.push(L[i]);continue;}
+  let j=i+1;while(j<L.length&&!L[j].trim())j++;
+  if(j>=L.length||stop(L[j])){out.push(L[i]);continue;}
+  if(label.text){
+   const parts=[];let k=j;
+   while(k<L.length&&L[k].trim()&&!fluidLabel(L[k])&&!isHeader(clean(L[k]))){parts.push(L[k].trim());k++;}
+   out.push(L[i].trim()+': '+parts.join(' '));i=k-1;continue;
+  }
+  const v=L[j].trim();
+  if(VALUE.test(v)||QUAL.test(v)||explicitPending(v)){out.push(L[i].trim()+' '+v);i=j;continue;}
+  out.push(L[i]);
+ }
+ return out.join('\n');
 }
 
 // Solo estados expresos del laboratorio; «PENDIENTE» nunca se infiere de un valor ausente.

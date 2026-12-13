@@ -2,6 +2,7 @@ import type {Item, Parsed, FormatOptions, FormatResult} from './tipos';
 import {AUTO_ASSOC, ENZYMES, NEVER, ORDER, TITLES, sorted} from './catalogo';
 import {serologyParts} from './micro';
 import {asCells, clean, displayNum} from './texto';
+import {FLUID_ORDER, FLUID_TITLES} from './liquidos';
 
 export function first(items,key){return items.find(x=>x.key===key)}
 export function historicalLabel(e: Item): string{return e.historical?' ('+(e.historicalDate||'resultado de analíticas anteriores')+')':'';}
@@ -231,6 +232,82 @@ export function derivedTibc(items,opts){if(!opts.tibc)return'';
 }
 
 // Unificamos resultados y cálculos de orina bajo un solo encabezado de informe.
+// Líquidos biológicos: una línea por líquido, aparte de la sangre.
+// «- Líquido pleural (aspecto …): pH 7,180, hematíes 2.000/µL, leucocitos 273/µL (PMN 88 %, MN 12 %), …»
+export function fluidValue(e: Item,opts): string{
+ const v=e.qualitative?e.raw:textValue(e,opts.units).replace(/ (\/(?:µL|uL|μL|mm3|mm³))/,'$1');
+ return e.short+' '+v;
+}
+export function makeFluids(items: Item[],allItems: Item[],opts): string[]{
+ const byFluid: Record<string, Item[]>={};
+ for(const e of items)(byFluid[e.fluid||'otro']??=[]).push(e);
+ const out=[];
+ for(const id of Object.keys(byFluid)){
+  const key=(e: Item)=>e.key.replace('liq_'+id+'_','');
+  const list=[...byFluid[id]].sort((a,b)=>{const ai=FLUID_ORDER.indexOf(key(a)),bi=FLUID_ORDER.indexOf(key(b));return (ai<0?999:ai)-(bi<0?999:bi);});
+  const get=(k: string)=>list.find(e=>key(e)===k);
+  const aspect=get('aspecto'),pmn=get('pmn'),mn=get('mn');
+  const parts=[];
+  for(const e of list){
+   const k=key(e);
+   if(k==='aspecto')continue;
+   if((k==='pmn'||k==='mn')&&get('leucocitos'))continue;
+   if(k==='leucocitos'&&(pmn||mn)){parts.push(fluidValue(e,opts)+' ('+[pmn,mn].filter(Boolean).map(x=>fluidValue(x,opts)).join(', ')+')');continue;}
+   parts.push(fluidValue(e,opts));
+  }
+  const notes=[];
+  if(id==='pleural'){
+   const light=opts.light!==false?lightCriteria(list,allItems):'';if(light)notes.push(light);
+   const mod=opts.lightMod!==false?lightModified(list,allItems):'';if(mod)notes.push(mod);
+  }
+  if(!parts.length&&!aspect)continue;
+  out.push('- '+(FLUID_TITLES[id]||'Líquido biológico')+(aspect?' (aspecto '+aspect.raw+')':'')+(parts.length?': '+parts.join(', '):'')+'.'+notes.map(x=>' '+x.charAt(0).toUpperCase()+x.slice(1)+'.').join(''));
+ }
+ return out;
+}
+// Ayudas para los criterios de Light: solo cifras exactas y actuales, en unidades conocidas.
+function exactItem(e: Item|undefined|null): Item|null{return e&&Number.isFinite(e.num)&&!/[<>≤≥]/.test(e.raw)&&!e.historical?e:null;}
+function gdl(e: Item|null): number|null{if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');return u==='g/dl'?e.num:u==='g/l'?e.num/10:null;}
+function uL(e: Item|null): number|null{if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');return /^(?:u|ui|iu)\/l$/.test(u)?e.num:null;}
+function mgdl(e: Item|null): number|null{if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');return u==='mg/dl'?e.num:u==='mmol/l'?e.num*38.67:null;}
+function pleuralItem(fluid: Item[],k: string): Item|null{return exactItem(fluid.find(e=>e.key==='liq_pleural_'+k));}
+// Valor en sangre: solo si hay uno, del apartado de bioquímica y de esta analítica.
+function serumItem(all: Item[],k: string): Item|null{const a=all.filter(e=>e.section==='bioquimica'&&e.key===k&&!e.historical);return a.length===1?exactItem(a[0]):null;}
+const n2=(n: number)=>displayNum(n,2);
+// Criterios de Light: con proteínas y LDH medidas en sangre en el mismo texto.
+// Exudado si se cumple cualquiera: proteínas L/S > 0,5; LDH L/S > 0,6; LDH del
+// líquido > 2/3 del límite alto de la LDH sérica (si el laboratorio lo da).
+// Si sale exudado y hay albúmina en sangre, gradiente de albúmina S−L > 1,2 g/dL:
+// trasudado mal clasificado (típico con diuréticos).
+export function lightCriteria(fluid: Item[],allItems: Item[]): string{
+ const fp=gdl(pleuralItem(fluid,'proteinas')),fl=uL(pleuralItem(fluid,'ldh'));
+ const sl0=serumItem(allItems,'ldh'),sp=gdl(serumItem(allItems,'proteinas')),sl=uL(sl0);
+ if(fp===null||fl===null||sp===null||sl===null||sp<=0||sl<=0)return '';
+ const rp=fp/sp,rl=fl/sl,met=['proteínas L/S '+n2(rp)+(rp>0.5?' (>0,5)':''),'LDH L/S '+n2(rl)+(rl>0.6?' (>0,6)':'')];
+ const uln=sl0.range&&Number.isFinite(sl0.range.high)&&sl0.range.high>0?sl0.range.high:null;
+ const third=uln!==null&&fl>uln*2/3;
+ if(uln!==null)met.push('LDH del líquido '+(third?'>':'≤')+' 2/3 del límite alto sérico');
+ const exud=rp>0.5||rl>0.6||third;
+ let out='criterios de Light: '+(exud?'exudado':'trasudado')+' ('+met.join('; ')+')';
+ const fa=gdl(pleuralItem(fluid,'albumina')),sa=gdl(serumItem(allItems,'albumina'));
+ if(exud&&fa!==null&&sa!==null){const grad=sa-fa;out+=', gradiente de albúmina S−L '+n2(grad)+' g/dL'+(grad>1.2?' (>1,2: sugiere trasudado, p. ej. con diuréticos)':'');}
+ return out;
+}
+// Light modificados (abreviados, sin sangre): exudado si proteínas del líquido
+// > 2,9 g/dL, colesterol del líquido > 45 mg/dL o LDH del líquido > 0,45 × límite
+// alto de la LDH sérica. Se valora con los que haya; si ninguno se cumple y falta
+// alguno, no se concluye trasudado.
+export function lightModified(fluid: Item[],allItems: Item[]): string{
+ const fp=gdl(pleuralItem(fluid,'proteinas')),fc=mgdl(pleuralItem(fluid,'colesterol')),fl=uL(pleuralItem(fluid,'ldh'));
+ const sl0=serumItem(allItems,'ldh');const uln=sl0&&uL(sl0)!==null&&sl0.range&&Number.isFinite(sl0.range.high)&&sl0.range.high>0?sl0.range.high:null;
+ const met=[],miss=[];let exud=false;
+ if(fp!==null){const x=fp>2.9;exud||=x;met.push('proteínas '+(x?'>':'≤')+' 2,9 g/dL');}else miss.push('proteínas');
+ if(fc!==null){const x=fc>45;exud||=x;met.push('colesterol '+(x?'>':'≤')+' 45 mg/dL');}else miss.push('colesterol');
+ if(fl!==null&&uln!==null){const x=fl>0.45*uln;exud||=x;met.push('LDH '+(x?'>':'≤')+' 0,45 × límite alto sérico');}else miss.push('LDH frente al límite alto sérico');
+ if(!met.length)return '';
+ if(exud)return 'criterios de Light modificados: exudado ('+met.filter(x=>x.includes('>')&&!x.includes('≤')).join('; ')+')';
+ return 'criterios de Light modificados: '+(miss.length?'ningún criterio de exudado con los datos disponibles ('+met.join('; ')+'; falta '+miss.join(', ')+')':'trasudado ('+met.join('; ')+')');
+}
 export const URINE_SECTIONS=new Set(['orina','orina_bioq','orina_sistema','indices_renales']);
 export function reportSection(section){return URINE_SECTIONS.has(section)?'orina':section;}
 export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<string, boolean>,extras: {calculationItems?: Item[]; sodiumCorrection?: any; bySection?: any}={}): FormatResult{
@@ -268,6 +345,7 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
   else if(sec==='serologias')parts=serologyParts(elems);
   else if(sec==='frotis')parts=parsed.texts.frotis?[parsed.texts.frotis]:[];
   else if(sec==='proteinograma')parts=parsed.texts.proteinograma?[parsed.texts.proteinograma]:[];
+  else if(sec==='liquidos'){const lines=makeFluids(elems,currentForCalculations,opts);if(lines.length)sections[sec]=lines.join('\n');continue;}
   else parts=elems.filter(e=>!NEVER.has(e.key)).map(e=>fullValue(e,opts));
   // Modo alterados: resumir exclusivamente los resultados con intervalo de referencia.
   // No se recortan gasometrías, cultivos, microbiología, serologías ni textos descriptivos.
@@ -321,5 +399,5 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
  for(const sec of ORDER){if(!sections[sec]||selected?.[sec]===false)continue;if(sec==='microbiologia'&&sections.cultivos&&selected?.cultivos!==false){out[out.length-1]+='\n'+sections[sec].split('\n').slice(1).join('\n');}else out.push(sections[sec]);}
  return{output:out.join('\n'),sections,pending,ignored,inferred,processedItems,blocked:''};
 }
-export const defaults={profile:'completo',normal:false,inferUnits:true,units:true,omitPending:false,rnl:false,nonhdl:false,retic:false,sodiumCorr:false,fena:false,feurea:false,ureaRatio:false,crRatio:false,rfi:false,anionGap:false,deltaRatio:false,tibc:false,cmi:false,microDetail:false,vpm:true,differentialPct:false,gasFormat:'barras',includeStandard:false,hemogramShort:false,gasType:''};
+export const defaults={profile:'completo',normal:false,inferUnits:true,units:true,omitPending:false,rnl:false,nonhdl:false,retic:false,sodiumCorr:false,fena:false,feurea:false,ureaRatio:false,crRatio:false,rfi:false,anionGap:false,deltaRatio:false,tibc:false,cmi:false,microDetail:false,vpm:true,differentialPct:false,gasFormat:'barras',includeStandard:false,hemogramShort:false,gasType:'',light:true,lightMod:true};
 
