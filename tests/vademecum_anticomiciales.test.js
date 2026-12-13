@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=108'],['vademecum_clinico.html','vademecum_app.js?v=101'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=109'],['vademecum_clinico.html','vademecum_app.js?v=101'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
@@ -210,4 +210,20 @@ test('Diluyentes: distintivos sin repetir texto; conservar restricciones y fallb
  const changed={...drug('amiodarona'),diluent:'Nueva restricción clínica'};assert.equal(ctx.cell(changed).children.find(x=>x.tag==='p').text,changed.diluent);
  assert.equal(ctx.cell(drug('diltiazem')),null);
  assert.match(js,/if\(title==='Diluyentes'\)\{const cell=renderDiluentCell\(d\)/);
+});
+
+test('Albúmina: tres indicaciones diferenciadas y ambas dosis de PBE',()=>{
+ const d=drug('albumina');
+ for(const k of ['referenceShort','dosingBrief','dosing']){
+  const lines=d[k].split('\n');
+  assert.equal(lines.length,3,k);
+  assert.match(lines[0],/^Paracentesis/);
+  assert.match(lines[1],/^Peritonitis bacteriana espontánea.*Día 1: 1,5 g\/kg; día 3: 1 g\/kg/);
+  assert.match(lines[2],/^Síndrome hepatorrenal/);
+ }
+});
+test('Las indicaciones posológicas conservan saltos de línea',()=>{
+ for(const id of ['adrenalina','amiodarona','dexmedetomidina','haloperidol','fentanilo']){
+  const d=drug(id);assert.ok(d.dosing.includes('\n'),id);
+ }
 });
