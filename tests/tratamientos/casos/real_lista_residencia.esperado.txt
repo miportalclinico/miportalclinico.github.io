@@ -1,10 +1,10 @@
-Hierro | - | 80 mg | VO | cada 24 h
+Hierro | - | 80 mg | VO | cada 24 h | franjas: de 1
 Cianocobalamina | - | 1 mg | IM | mensual
 Quetiapina | - | 25 mg | VO | cada 8 h
 Carbonato calcico/colecalciferol (Carbonato calcico + Colecalciferol) | - | 1 unidad | VO | cada 24 h
 Colecalciferol | - | 625 µg | VO | mensual
 Gabapentina | - | 300 mg | VO | cada 12 h | franjas: de 1, ce 1
-Trazodona | - | 150 mg | VO | cada 24 h
+Trazodona | - | 150 mg | VO | cada 24 h | franjas: ce 1
 Rivastigmina | - | 4,6 mg | TD | cada 24 h
 [device] Absorbentes de incontinencia | - | 1 unidad | OV | cada 8 h
 [device] Absorbentes de incontinencia | - | 1 unidad | OV | cada 24 h

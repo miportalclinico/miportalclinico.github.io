@@ -263,3 +263,39 @@ footer{font-size:11px;color:#677d7a;padding-top:10px;padding-bottom:28px;line-he
 .inputSummary button{padding:6px 10px}
 .listDivider{margin:12px 2px 2px;font-size:11px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:#6a8079;border-bottom:1px solid #e3ebe7;padding-bottom:3px}
 .listDivider:first-child{margin-top:2px}
+/* Apartado 3: opciones a la vista con botones (13/12/2026, pedido por Javier). */
+.optRow{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 8px}
+.optRow[hidden],.foodNotesControl[hidden]{display:none}
+.optRow>.fieldLabel{margin:0;min-width:68px}
+.segGroup{display:inline-flex;flex-wrap:wrap;border:1px solid #c6d9d2;border-radius:9px;overflow:hidden}
+.segBtn{border:0;border-radius:0;background:#fff;color:#4b6266;padding:6px 10px;font-size:12px;font-weight:650}
+.segBtn+.segBtn{border-left:1px solid #c6d9d2}
+.segBtn[aria-pressed="true"]{background:#08723b;color:#fff}
+.chipRow{display:flex;flex-wrap:wrap;gap:6px}
+.chipToggle{position:relative;display:inline-flex;align-items:center;border:1px solid #c6d9d2;border-radius:999px;padding:5px 11px;background:#fff;color:#4b6266;font-weight:650;cursor:pointer}
+.chipToggle input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.chipToggle:has(input:checked){background:#e5f4e9;border-color:#4d9b68;color:#075d32}
+.chipToggle:has(input:checked)::before{content:"✓ "}
+.chipToggle:has(input:focus-visible){outline:3px solid #89c8a2}
+.review-tools #clearSchedules{padding:8px 9px}
+/* Flechas de subir/bajar más visibles. */
+.dragColumn .moveButtons button{font-size:11px;color:#3f6b5c;height:17px;padding:0 3px}
+.dragColumn .moveButtons button:disabled{opacity:.2}
+.dayPick{display:flex;align-items:center;gap:2px;flex-wrap:wrap;margin-top:4px;font-size:11px;font-weight:600;color:#557069}
+.dayPickLabel{margin-right:3px}
+.dayChip{padding:1px 4px;min-width:19px;font-size:10.5px;border-radius:6px;background:#fff;border:1px solid #d7e3de;color:#557069}
+.dayChip.active{background:#08723b;border-color:#08723b;color:#fff}
+.daySelect{width:auto;padding:2px 6px;font-size:11px}
+/* Apartado 4: bloques plegados con aviso (13/12/2026). */
+.clinical-review,.optimization-review{margin-top:4px}
+.reviewFold{border:1px solid #dde8e3;border-radius:10px;margin:6px 0;padding:0;background:#fff}
+.reviewFold>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;cursor:pointer;list-style:none;font-size:13px;font-weight:750;color:#21684b}
+.reviewFold>summary::-webkit-details-marker{display:none}
+.reviewFold>summary::before{content:"▸";color:#6a8079;margin-right:2px}
+.reviewFold[open]>summary::before{content:"▾"}
+.foldTitle{flex:1}
+.foldBadge{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#eef5f1;color:#3d6b57;white-space:nowrap}
+.foldBadge.ok{background:transparent;color:#7b8f88;font-weight:600}
+.foldBadge.alarm{background:#fdecea;color:#a1271c}
+.foldBody{padding:0 12px 10px}
+.foldBody>.hint:first-child{margin-top:0}

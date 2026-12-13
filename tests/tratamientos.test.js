@@ -225,3 +225,24 @@ test('Franjas de Javier: antiprostáticos en la cena, alopurinol y AAS en la com
   for (const m of p.items) m.slotAmounts = A.suggestedSchedule(m) || [0, 0, 0, 0, 0];
   assert.equal(A.exportText(p.items, 'compact'), 'Tamsulosina 0,4 mg: 0-0-1\nAlopurinol 100 mg: 0-1-0\nAdiro (ácido acetilsalicílico) 100 mg: 0-1-0');
 });
+
+test('Franjas de Javier: hierro en el desayuno, trazodona en la cena, nitroglicerina en parche de 9 a 23 h', () => {
+  const A = cargar();
+  const meds = A.parse('Hierro gluconato 80 mg cada 24 horas\nSulfato ferroso 80 mg cada 24 horas\nTrazodona 100 mg cada 24 horas\nNitroglicerina parche 10 mg cada 24 horas\n(NITROGLICERINA) TD,1 PARCHE,C24H').items.filter((x) => x.kind === 'drug');
+  assert.deepEqual(Array.from(meds[0].slotAmounts), [1, 0, 0, 0, 0]);
+  assert.deepEqual(Array.from(meds[1].slotAmounts), [1, 0, 0, 0, 0]);
+  assert.deepEqual(Array.from(meds[2].slotAmounts), [0, 0, 0, 1, 0]);
+  assert.equal(A.getFrequency(meds[3]), 'de 9 a 23 h');
+  assert.equal(A.getFrequency(meds[4]), 'de 9 a 23 h');
+});
+
+test('Día de la semana en pautas semanales y día del mes en mensuales o más largas', () => {
+  const A = cargar();
+  const meds = A.parse('Alendronato 70 mg semanal\nDenosumab 60 mg cada 6 meses\n(ZOLEDRONICO) IV,5 MG,ANUAL\nOmeprazol 20 mg cada 24 horas').items.filter((x) => x.kind === 'drug');
+  assert.deepEqual(Array.from(meds, (m) => A.periodKind(m)), ['week', 'month', 'month', '']);
+  meds[0].weekDay = 5; meds[1].monthDay = 15; meds[2].monthDay = 1;
+  assert.equal(A.getFrequency(meds[0]), 'semanal, los sábados');
+  assert.equal(A.getFrequency(meds[1]), 'cada 6 meses, el día 15');
+  assert.match(A.exportText(meds, 'compact'), /Alendronato 70 mg: semanal, los sábados/);
+  assert.equal(meds[2].drugKey ? 'ok' : 'no', 'ok');
+});
