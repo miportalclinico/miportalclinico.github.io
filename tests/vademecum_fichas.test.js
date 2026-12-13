@@ -54,3 +54,46 @@ test('Vademécum: el buscador entiende siglas y sinónimos', async () => {
     assert.ok((await buscar('antiagregante')).length >= 4);
   });
 });
+
+test('Vademécum: la lista sale con el índice antes de que lleguen las fichas, y la ficha pedida se abre al llegar', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { chromium } = require('playwright');
+  const raiz = path.resolve(__dirname, '..');
+  // El índice ligero tiene que estar al día con los datos (lo genera node tests/construir.js).
+  const ctx = { window: {} };
+  require('node:vm').runInNewContext(fs.readFileSync(path.join(raiz, 'vademecum_datos.js'), 'utf8'), ctx);
+  require('node:vm').runInNewContext(fs.readFileSync(path.join(raiz, 'vademecum_indice.js'), 'utf8'), ctx);
+  assert.deepEqual(ctx.window.VADE_INDICE.map((d) => d.id), ctx.window.VADE_DRUGS.map((d) => d.id),
+    'vademecum_indice.js no coincide con vademecum_datos.js: ejecuta node tests/construir.js');
+
+  const navegador = await chromium.launch();
+  try {
+    const page = await navegador.newPage();
+    const errores = [];
+    page.on('pageerror', (e) => errores.push(e.message));
+    let soltar;
+    const retenido = new Promise((ok) => { soltar = ok; });
+    await page.route('**/*', async (route) => {
+      const url = new URL(route.request().url());
+      if (url.hostname !== 'vade.test') return route.abort();
+      if (url.pathname.endsWith('vademecum_datos.js')) await retenido;
+      const archivo = path.join(raiz, decodeURIComponent(url.pathname));
+      if (!fs.existsSync(archivo)) return route.fulfill({ status: 404, body: '' });
+      const tipo = /\.html$/.test(archivo) ? 'text/html; charset=utf-8' : /\.js$/.test(archivo) ? 'text/javascript' : /\.css$/.test(archivo) ? 'text/css' : 'application/octet-stream';
+      return route.fulfill({ status: 200, contentType: tipo, body: fs.readFileSync(archivo) });
+    });
+    await page.goto('http://vade.test/vademecum_clinico.html', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.drugBtn');
+    assert.equal(await page.evaluate(() => !!window.VADE_DRUGS), false);
+    assert.ok(await page.locator('.drugBtn').count() > 50);
+    await page.locator('.drugBtn', { hasText: 'Adenosina' }).click();
+    assert.match(await page.locator('#drugDetail').innerText(), /Cargando ficha/);
+    soltar();
+    await page.waitForSelector('#drugDetail h2');
+    assert.equal(await page.locator('#drugDetail h2').innerText(), 'Adenosina');
+    assert.deepEqual(errores, []);
+  } finally {
+    await navegador.close();
+  }
+});

@@ -50,6 +50,19 @@ function catalogoLigero() {
 }
 OBJETIVOS.push({salida: 'analizador_tratamientos_datos.js', generar: catalogoLigero});
 
+// Índice ligero del vademécum: la lista se pinta con él al abrir la página mientras
+// vademecum_datos.js (365 KB) se descarga en paralelo. Solo nombre, marca, grupo y estado.
+function indiceVademecum() {
+  const vm = require('node:vm');
+  const ctx = vm.createContext({});
+  ctx.window = ctx;
+  vm.runInContext(fs.readFileSync(path.join(RAIZ, 'vademecum_datos.js'), 'utf8'), ctx);
+  const filas = ctx.VADE_DRUGS.map((d) => ({id: d.id, name: d.name, brand: d.brand, group: d.group, reviewed: !!d.reviewed}));
+  return '/* Índice del vademécum · GENERADO desde vademecum_datos.js con node tests/construir.js: no editar a mano. */\n'
+    + 'window.VADE_INDICE=' + JSON.stringify(filas) + ';\n';
+}
+OBJETIVOS.push({salida: 'vademecum_indice.js', generar: indiceVademecum});
+
 let distintos = 0;
 for (const o of OBJETIVOS) {
   const texto = o.generar ? o.generar() : generar(o);
