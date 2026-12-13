@@ -123,8 +123,8 @@ function parse(text){const input=String(text||'').trim();if(!input)return{blocke
 function warnings(item){if(item.kind!=='drug')return [];const notes=[];if(item.acute)notes.push('Tratamiento agudo: revisar si pertenece al tratamiento habitual.');if(item.prnSuggested)notes.push('Sugerencia a demanda: confirmar antes de copiar.');if(item.strengthUncertain)notes.push('Concentraciones de la combinación pendientes de comprobar.');if(!item.drugKey||item.identificationComplete===false)notes.push('Medicamento no reconocido: confirmar nombre/principio activo.');for(const n of item.captureNotes||[])if(!notes.includes(n))notes.push(n);if(!item.slotPauta&&(!item.dose||!getFrequency(item))&&!/frecuencia incompleta/.test(getFrequency(item)))notes.push('No se ha recuperado una dosis o pauta completa; no inferirla del envase.');if(item.interval==='48'&&!item.verified48&&!/alternos/i.test(item.rawPauta))notes.push('Frecuencia cada 48 h: confirmar si corresponde a media unidad diaria o a días alternos.');if(['Acenocumarol','Warfarina'].includes(item.drugKey)&&!item.avkText.trim())notes.push('AVK: la concentración del comprimido no equivale a una pauta diaria; confirmar pauta individual.');if(['Empagliflozina','Dapagliflozina'].includes(item.drugKey)&&item.interval&&item.interval!=='24')notes.push('Frecuencia de iSGLT2 no habitual: comprobar prescripción.');if(item.group==='antimicro'&&!/(?:\d+\s*d[ií]as|hasta|fecha fin|fin tratamiento)/i.test(item.rawPauta+' '+item.avkText))notes.push('Antiinfeccioso: duración o fecha de finalización no disponible.');return notes;}
 function status(item){if(item.kind!=='drug')return 'ok';if(!item.drugKey)return 'unknown';return warnings(item).length?'review':'ok';}
 // Nombre en la copia: «brand» = comercial (principio activo) si se reconoce la marca; «generic» = solo principio activo.
-let nameMode='brand';function setNameMode(v){nameMode=v==='generic'?'generic':'brand';}
-function displayName(item){if(!item.brand||nameMode==='generic')return sentenceName(item.brand&&item.drugKey?item.drugKey:item.name);const gen=item.drugKey||item.name;return `${item.brand} (${gen.charAt(0).toLowerCase()+gen.slice(1)})`;}
+let nameMode='brand';function setNameMode(v){nameMode=v==='generic'||v==='brandOnly'?v:'brand';}
+function displayName(item){if(item.brand&&nameMode==='brandOnly')return item.brand;if(!item.brand||nameMode==='generic')return sentenceName(item.brand&&item.drugKey?item.drugKey:item.name);const gen=item.drugKey||item.name;return `${item.brand} (${gen.charAt(0).toLowerCase()+gen.slice(1)})`;}
 function isAvk(item){return ['Acenocumarol','Warfarina'].includes(item.drugKey);}
 function isInhaler(item){return !/nebuliz|ampoll|c[aá]psul.*inhal/i.test(item.rawName)&&item.family!=='nebulizacion'&&(item.group==='inhaladores'||item.route==='IN');}
 function labelDose(item){if(isInhaler(item)&&/^(?:1|1[.,]0)\s*(?:unidad|C\s*\/\s*U)$/i.test(item.dose))return '1 inhalación';if(isInhaler(item)&&/\bunidad\b/i.test(item.dose))return item.dose.replace(/unidad(?:es)?/i,parseFloat(item.dose)===1?'inhalación':'inhalaciones');return item.dose;}
@@ -171,16 +171,19 @@ function chosenAmounts(item){
 function selectedNames(item){return TIME_SLOTS.filter((_,i)=>chosenAmounts(item)[i]>0);}
 function numberString(n){return String(Number(n.toFixed(3)));}
 function unitName(item,n){
+ const pres=String(item.rawName||'')+' '+String(item.rawPauta||'');
  if(isInhaler(item))return /envase a presi[oó]n|presuriz/i.test(item.rawName)?(n===1?'pulsación':'pulsaciones'):(n===1?'inhalación':'inhalaciones');
- if(/nebuliz|ampoll/i.test(item.rawName)&&item.route==='IN')return n===1?'ampolla para nebulización':'ampollas para nebulización';if(/supositorio/i.test(item.rawName))return n===1?'supositorio':'supositorios';if(/c[aá]psul/i.test(item.rawName))return n===1?'cápsula':'cápsulas';
- if(/comprimi|\bcomp\.?\b|tableta|\btab\b/i.test(item.rawName))return n===1?'comprimido':'comprimidos';
- if(/\bsobre(s)?\b/i.test(item.rawName)||item.family==='rehidratacion')return n===1?'sobre':'sobres';
- if(/\bparche(s)?\b/i.test(item.rawName))return n===1?'parche':'parches';
+ if(/nebuliz|ampoll/i.test(item.rawName)&&item.route==='IN')return n===1?'ampolla para nebulización':'ampollas para nebulización';if(/supositorio/i.test(pres))return n===1?'supositorio':'supositorios';if(/c[aá]psul|\bcaps?\b/i.test(pres))return n===1?'cápsula':'cápsulas';
+ if(/comprimi|\bcomp\.?\b|\bcpr\b|tableta|\btab\b|gragea/i.test(pres))return n===1?'comprimido':'comprimidos';
+ if(/\bsobre(s)?\b|granulado|polvo para/i.test(pres)||item.family==='rehidratacion')return n===1?'sobre':'sobres';
+ if(/\bparche(s)?\b|transd[eé]rmic/i.test(pres))return n===1?'parche':'parches';
  return n===1?'unidad':'unidades';
 }
 function patientQuantity(item,n){
  if(doseOnly(item))return n===1?String(item.dose).trim():numberString(n)+' tomas de '+String(item.dose).trim();
  const unit=unitName(item,n),tablet=/comprimido/.test(unit);
+ // Presentación desconocida (pedido por Javier): «uno», «medio», «dos»… en vez de «una unidad».
+ if(/^unidad(?:es)?$/.test(unit)){const g={0.25:'un cuarto',0.5:'medio',0.75:'tres cuartos',1:'uno',1.5:'uno y medio',2:'dos',2.5:'dos y medio',3:'tres',4:'cuatro',5:'cinco',6:'seis'}[n];return g||numberString(n);}
  const exact={0.25:tablet?'un cuarto de comprimido':'un cuarto de unidad',0.5:tablet?'medio comprimido':'media unidad',0.75:tablet?'tres cuartos de comprimido':'tres cuartos de unidad',1.5:tablet?'un comprimido y medio':'una unidad y media',2.5:tablet?'dos comprimidos y medio':'dos unidades y media'};
  if(exact[n] && (tablet||!/c[aá]psul/i.test(unit)))return exact[n];
  const number={1:'un',2:'dos',3:'tres',4:'cuatro',5:'cinco',6:'seis'}[n];

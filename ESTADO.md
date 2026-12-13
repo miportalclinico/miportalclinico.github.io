@@ -708,6 +708,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 13/12/2026 · Claude · Revisión de tratamientos: solo nombre comercial y cantidades por presentación (pedido por Javier)
+
+- Nombres: nueva opción «Solo comercial» (`setNameMode('brandOnly')`): la marca sin el principio activo entre paréntesis; si no hay marca, el principio activo.
+- «Para el paciente»: comprimidos, cápsulas, sobres, supositorios o parches si la presentación aparece en el nombre o en la pauta original; si no se conoce, «uno», «medio», «dos»… en vez de «una unidad».
+- Franjas de merienda y antes de dormir más discretas.
+
 ### 13/12/2026 · Claude · Revisión de tratamientos: página más limpia (pedido por Javier)
 
 - Fuera las instrucciones evidentes de los apartados 2 y 3. Opciones del 3 a la vista con botones (formato, nombres, añadir suplementos / inhaladores / alimentos); los `<select>` siguen ocultos y guardan el valor. «Desmarcar todas las franjas» pasa arriba de la lista (apartado 2). Flechas ▲▼ más visibles.
