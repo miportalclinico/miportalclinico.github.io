@@ -39,7 +39,7 @@ test('Vademécum: el buscador entiende siglas y sinónimos', async () => {
   await con('vademecum_clinico.html', async (c) => {
     const buscar = async (t) => {
       await c.page.fill('#drugSearch', t);
-      return c.page.$$eval('#drugList .drugBtn strong', (els) => els.map((e) => e.firstChild.textContent.trim()));
+      return c.page.$$eval('#drugList .drugBtn strong', (els) => els.map((e) => e.textContent.replace('●', '').trim()));
     };
     const hbpm = await buscar('HBPM');
     for (const n of ['Bemiparina', 'Enoxaparina', 'Tinzaparina']) assert.ok(hbpm.includes(n), n);
@@ -52,6 +52,23 @@ test('Vademécum: el buscador entiende siglas y sinónimos', async () => {
     // Lo de siempre sigue funcionando: nombre, marca, grupo e indicación.
     assert.deepEqual(await buscar('Metalyse'), ['Tenecteplasa']);
     assert.ok((await buscar('antiagregante')).length >= 4);
+    // Relevancia: primero lo que empieza por lo escrito, y se resalta.
+    assert.equal((await buscar('nora'))[0], 'Noradrenalina');
+    assert.equal(await c.page.locator('#drugList mark').first().innerText(), 'Nora');
+    // Siglas cortas como palabra entera (no «fa» dentro de «fase») y su equivalente.
+    const fa = await buscar('FA');
+    for (const n of ['Digoxina', 'Esmolol', 'Verapamilo']) assert.ok(fa.includes(n), n);
+    assert.ok(!fa.includes('Somatostatina') && !fa.includes('Protamina'));
+    assert.equal((await buscar('Mg'))[0], 'Sulfato de magnesio');
+    assert.ok(!(await buscar('Mg')).includes('Dobutamina'), '«mg» de la marca no cuenta como magnesio');
+    // Situación clínica: dice por qué sale cada ficha.
+    const hk = await buscar('hiperpotasemia');
+    for (const n of ['Cálcico, gluconato', 'Insulina regular (perfusión)']) assert.ok(hk.includes(n), n);
+    assert.match(await c.page.locator('#drugList .searchReason').first().innerText(), /Coincide: indicación/);
+    // Erratas: si no hay nada exacto, propone lo parecido.
+    assert.deepEqual(await buscar('noradernalina'), ['Noradrenalina']);
+    assert.deepEqual(await buscar('amiodarone'), ['Amiodarona']);
+    assert.match(await c.page.locator('#drugCount').innerText(), /Querías decir/);
   });
 });
 
