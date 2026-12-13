@@ -1,0 +1,19 @@
+Omeprazol | 20 mg | 20 mg | VO | cada 12 h | franjas: de 1, ce 1
+Hierro gluconato | 80 mg | 80 mg | VO | cada 24 h
+Atorvastatina | 20 mg | 20 mg | VO | cada 24 h | franjas: ce 1
+Fluticasona/umeclidinio/vilanterol (Fluticasona + umeclidinio + vilanterol) | 92/55/22 µg | 1 unidad | IN | cada 24 h
+Ipratropio | 20 µg | 40 µg | IN | cada 6 h
+Salbutamol | 100 µg | 0,2 mg | IN | cada 6 h
+Furosemida | 40 mg | 40 mg | VO | cada 24 h | franjas: de 1
+Empagliflozina | 10 mg | 10 mg | VO | cada 12 h | franjas: de 1, ce 1
+    {revisar: Frecuencia de iSGLT2 no habitual: comprobar prescripción.}
+Mesalazina | 1000 mg | 1000 mg | RE | cada 24 h
+Acetilcisteína | 600 mg | 600 mg | VO | cada 24 h
+Ipratropio/salbutamol (Ipratropio + salbutamol) | 0,5/2,5 mg | 2 unidad | IN | cada 8 h
+Apixabán | 5 mg | 5 mg | VO | cada 12 h | franjas: de 1, ce 1
+Eplerenona | 50 mg | 50 mg | VO | cada 24 h | franjas: de 1
+Bisoprolol | 1,25 mg | 1,25 mg | VO | cada 24 h | franjas: de 1
+Deflazacort | 6 mg | 6 mg | VO | cada 24 h | franjas: de 1 | agudo
+    {revisar: Tratamiento agudo: revisar si pertenece al tratamiento habitual.}
+Cefditoreno | 400 mg | 400 mg | VO | cada 12 h | franjas: de 1, ce 1 | agudo
+    {revisar: Tratamiento agudo: revisar si pertenece al tratamiento habitual. / Antiinfeccioso: duración o fecha de finalización no disponible.}
