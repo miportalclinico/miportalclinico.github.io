@@ -9,7 +9,7 @@
 > Última actualización: 12/12/2026 (ChatGPT, naloxona, flumazenilo, sugammadex y preparación de rama).
 > Última actualización: 11/12/2026 (ChatGPT, fentanilo y revisión de ketamina).
 > Última actualización: 10/12/2026 (Claude).
-> Última actualización: 09/12/2026 (Claude, revisión de tratamientos).
+> Última actualización: 13/12/2026 (Claude, revisión de tratamientos).
 > Última actualización: 08/12/2026 (Claude).
 
 
@@ -703,6 +703,15 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 4. TypeScript: los `.ts` van en `src/` (primera: `src/analiticas/`); los `.js` se generan con `node tests/construir.js` y no se editan a mano.
 
 ## Últimos cambios
+
+### 13/12/2026 · Claude · Revisión de tratamientos: página más ágil y paso a TypeScript (pedido por Javier)
+
+- **Núcleo e interfaz en TypeScript:** `src/tratamientos/nucleo/` → `analizador_tratamientos_core.js` y `src/tratamientos/interfaz/` → `analizador_tratamientos_ui.js` (generados con `node tests/construir.js`, sin espacios; no se editan a mano). La forma de `window.TreatmentAnalyzer` no cambia.
+- Tarjetas compactas: franjas en la línea del nombre; «Ajustar cantidades» y «Pauta irregular» detrás de «⋯». Separadores «Pauta fija · crónicos / agudos» y «Si precisa» cuando hay más de un bloque.
+- Bloque «Revisar antes de copiar» encima del texto final, con enlace a cada tarjeta. Tomas marcadas que no cuadran con la frecuencia, en rojo.
+- Inhaladores anticolinérgicos (ipratropio, tiotropio…) se muestran en la carga anticolinérgica pero no suman al total (efecto local).
+- Escritorio: «Ordenar y copiar» queda fija al bajar; «Revisión farmacoterapéutica» pasa a ancho completo debajo. Tras reconocer, el cuadro del texto pegado se pliega («Editar texto pegado»).
+- CSS limpio (24 → 18 KB): quitadas reglas de versiones anteriores que ya no usaba nada; aspecto comprobado igual elemento a elemento.
 
 ### 13/12/2026 · Claude · Revisión de tratamientos: lista real de Javier (pedido por Javier)
 

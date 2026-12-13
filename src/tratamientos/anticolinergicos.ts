@@ -81,8 +81,8 @@ export function fichaDe(nombre: string): Ficha | null {
 }
 
 export interface Medicamento { drugKey?: string; rawName?: string; name?: string; components?: string[]; kind?: string; excluded?: boolean }
-export interface Hallazgo { nombre: string; nivel: Nivel; puntos: number; grupo: string; titulo: string; comentario: string[]; alternativa: string; discrepancia: boolean }
-export interface Carga { hallazgos: Hallazgo[]; total: number; altos: number; carga: 'alta' | 'moderada' | 'baja' | 'nula' }
+export interface Hallazgo { nombre: string; nivel: Nivel; puntos: number; grupo: string; titulo: string; comentario: string[]; alternativa: string; discrepancia: boolean; local: boolean }
+export interface Carga { hallazgos: Hallazgo[]; total: number; altos: number; carga: 'alta' | 'moderada' | 'baja' | 'nula'; locales: number }
 
 export function evaluar(items: Medicamento[]): Carga {
   const hallazgos: Hallazgo[] = [];
@@ -103,11 +103,15 @@ export function evaluar(items: Medicamento[]): Carga {
     if (vistos.has(clave)) continue;
     vistos.add(clave);
     const g = GRUPOS[elegida.grupo];
-    hallazgos.push({nombre, nivel: elegida.nivel, puntos: elegida.puntos || (elegida.nivel === 'alta' ? 3 : 1), grupo: elegida.grupo, titulo: g.titulo, comentario: g.comentario, alternativa: g.alternativa || '', discrepancia: !!elegida.discrepancia});
+    hallazgos.push({nombre, nivel: elegida.nivel, puntos: elegida.puntos || (elegida.nivel === 'alta' ? 3 : 1), grupo: elegida.grupo, titulo: g.titulo, comentario: g.comentario, alternativa: g.alternativa || '', discrepancia: !!elegida.discrepancia, local: elegida.grupo === 'inhalado'});
   }
   hallazgos.sort((a, b) => b.puntos - a.puntos || a.nombre.localeCompare(b.nombre));
-  const total = hallazgos.reduce((s, h) => s + h.puntos, 0);
-  const altos = hallazgos.filter((h) => h.nivel === 'alta').length;
+  // Inhalados (ipratropio, tiotropio, umeclidinio…): efecto sobre todo local. Se muestran,
+  // pero no suman al total ni cuentan como «alta» (Javier, 13/12/2026): si no, tres
+  // inhaladores daban «ACB 9, carga alta» sin ningún fármaco sistémico.
+  const sistemicos = hallazgos.filter((h) => !h.local);
+  const total = sistemicos.reduce((s, h) => s + h.puntos, 0);
+  const altos = sistemicos.filter((h) => h.nivel === 'alta').length;
   const carga = total >= 3 ? 'alta' : total >= 2 ? 'moderada' : total >= 1 ? 'baja' : 'nula';
-  return {hallazgos, total, altos, carga};
+  return {hallazgos, total, altos, carga, locales: hallazgos.length - sistemicos.length};
 }
