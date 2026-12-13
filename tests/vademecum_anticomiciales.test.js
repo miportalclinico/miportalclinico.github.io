@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=107'],['vademecum_clinico.html','vademecum_app.js?v=99'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=107'],['vademecum_clinico.html','vademecum_app.js?v=100'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
@@ -187,4 +187,29 @@ test('sugammadex: peso real, niveles de bloqueo y dosis exacta sin envases sin c
  const js=read('vademecum_app.js'),ctx={};vm.runInNewContext(js.slice(js.indexOf('function computeBolus('),js.indexOf('function createBolusCalculator('))+'\nthis.calc=computeBolus;',ctx);
  for(const [i,dose,vol] of [[0,140,1.4],[1,280,2.8],[2,1120,11.2]]){const r=ctx.calc(70,c.rows[i],c.amount,c.volume);assert.equal(r.min,dose);assert.equal(r.max,dose);assert.equal(r.minMl,vol)}
  assert.match(js,/if\(!conf\.exactOnly\)tr\.append\(practical\)/);
+});
+
+test('Diluyentes: distintivos sin repetir texto; conservar restricciones y fallback seguro',()=>{
+ const js=read('vademecum_app.js'),start=js.indexOf('const DILUENT_TAGS='),end=js.indexOf('// Calculadora de bolos:',start);
+ const ctx={element:(tag,cls='',text='')=>({tag,cls,text,children:[],append(...items){this.children.push(...items)}})};
+ vm.runInNewContext(js.slice(start,end)+'\nthis.cell=renderDiluentCell;this.notes=DILUENT_DISPLAY_NOTES;this.tags=DILUENT_TAGS;',ctx);
+ assert.equal(Object.keys(ctx.notes).length,Object.keys(ctx.tags).length);
+ for(const id of Object.keys(ctx.tags)){
+   const d=drug(id),cell=ctx.cell(d);assert.ok(cell,id);
+   assert.equal(ctx.notes[id][0],d.diluent,id+' source snapshot must stay current');
+   const tags=cell.children.find(x=>x.cls==='diluentTags');assert.equal(tags.children.length,ctx.tags[id].length);
+   const p=cell.children.find(x=>x.tag==='p');assert.equal(p?.text??'',ctx.notes[id][1]);assert.notEqual(p?.text,d.diluent,id+' repeats original');
+ }
+ for(const id of ['levetiracetam','lacosamida','clevidipino'])assert.equal(ctx.cell(drug(id)).children.some(x=>x.tag==='p'),false);
+ const p=id=>ctx.cell(drug(id)).children.find(x=>x.tag==='p')?.text;
+ assert.match(p('amiodarona'),/Único diluyente/);
+ assert.match(p('fenitoina'),/1–10 mg\/ml/);
+ assert.match(p('noradrenalina'),/No utilizar SF/);
+ assert.match(p('albumina'),/Nunca agua/);
+ assert.match(p('labetalol'),/Ringer lactato/);
+ assert.match(p('fosfato_iv'),/No mezclar con calcio/);
+ const plain=drug('flumazenilo');assert.equal(ctx.cell(plain).children.find(x=>x.tag==='p').text,plain.diluent);
+ const changed={...drug('amiodarona'),diluent:'Nueva restricción clínica'};assert.equal(ctx.cell(changed).children.find(x=>x.tag==='p').text,changed.diluent);
+ assert.equal(ctx.cell(drug('diltiazem')),null);
+ assert.match(js,/if\(title==='Diluyentes'\)\{const cell=renderDiluentCell\(d\)/);
 });

@@ -537,6 +537,150 @@ function diluentTags(d){
  for(const key of DILUENT_TAGS[d.id]||[])tags.append(element('span','diluentTag diluent-'+key,DILUENT_LABELS[key]));
  return tags;
 }
+// Texto de presentación: solo matices que no representan los distintivos.
+// La frase original se conserva en los datos. Si cambia, mostrarla íntegra hasta revisar el resumen.
+const DILUENT_DISPLAY_NOTES={
+ "adrenalina": [
+  "Perfusión: SG 5 % o SF 0,9 % según preparación. Anafilaxia IM sin diluir; RCP IV/IO: dilución específica.",
+  "Distintivos de perfusión. Anafilaxia IM sin diluir; RCP IV/IO: dilución específica."
+ ],
+ "alteplasa": [
+  "Reconstituir con disolvente suministrado. Para dilución adicional usar SF 0,9 % hasta concentración ≥0,2 mg/mL; no usar SG ni mezclar heparina en la misma solución.",
+  "Reconstituir con el disolvente suministrado. Dilución adicional hasta concentración ≥0,2 mg/mL; no usar SG ni mezclar heparina en la misma solución."
+ ],
+ "amiodarona": [
+  "SG 5 % exclusivamente.",
+  "Único diluyente."
+ ],
+ "ssh_ic": [
+  "SSF 0,9 % como base de la preparación.",
+  "Base de la preparación."
+ ],
+ "gluconato_calcico": [
+  "SF 0,9 % o SG 5 % para perfusión según ficha técnica.",
+  "Para perfusión según ficha técnica."
+ ],
+ "dobutamina": [
+  "SF 0,9 %, SG 5 %, glucosalino y Ringer lactato según formulación; preparaciones habituales en SG 5 %.",
+  "Según formulación; preparación habitual en SG 5 %."
+ ],
+ "dopamina": [
+  "SF 0,9 %, SG 5 %, glucosalino y Ringer lactato, según presentación. Preparaciones habituales en SG 5 %.",
+  "Según presentación; preparación habitual en SG 5 %."
+ ],
+ "fenitoina": [
+  "Exclusivamente SF 0,9 %; concentración final 1–10 mg/ml.",
+  "Único diluyente; concentración final 1–10 mg/ml."
+ ],
+ "fosfato_iv": [
+  "SF 0,9 % o SG 5 %. Volumen FINAL incluyendo concentrado; verificar compatibilidad y vía. No mezclar con calcio.",
+  "Volumen FINAL incluyendo concentrado; verificar compatibilidad y vía. No mezclar con calcio."
+ ],
+ "furosemida": [
+  "SF 0,9 % en la perfusión seleccionada; el bolo IV puede administrarse sin diluir.",
+  "Para la perfusión seleccionada; el bolo IV puede administrarse sin diluir."
+ ],
+ "ferinject": [
+  "Perfusión IV: exclusivamente SF 0,9 % (no diluir por debajo de 2 mg de hierro/ml). Inyección IV: sin diluir.",
+  "Único diluyente para perfusión; no diluir por debajo de 2 mg de hierro/ml. Inyección IV: sin diluir."
+ ],
+ "venofer": [
+  "Perfusión: exclusivamente SF 0,9 %. Inyección IV lenta: sin diluir.",
+  "Único diluyente para perfusión. Inyección IV lenta: sin diluir."
+ ],
+ "somatostatina": [
+  "SF 0,9 % como único diluyente de la preparación seleccionada.",
+  "Único diluyente de la preparación seleccionada."
+ ],
+ "labetalol": [
+  "SG 5 % preferente. También compatibles Ringer lactato y determinadas soluciones glucosalinas; confirmar formulación y concentración.",
+  "Preferente. También compatibles Ringer lactato y determinadas soluciones glucosalinas; confirmar formulación y concentración."
+ ],
+ "levosimendan": [
+  "SG 5 % exclusivamente.",
+  "Único diluyente."
+ ],
+ "naloxona": [
+  "SF 0,9 % o SG5 % según FT. Para bolos titulados: 0,4 mg + 9 ml SF, 10 ml finales (40 µg/ml).",
+  "Según FT. Para bolos titulados: 0,4 mg + 9 ml SF, 10 ml finales (40 µg/ml)."
+ ],
+ "nicardipino": [
+  "SF 0,9 % o SG 5 % para dilución; concentración periférica 0,1–0,2 mg/ml.",
+  "Concentración periférica 0,1–0,2 mg/ml."
+ ],
+ "solinitrina_fuerte": [
+  "SG 5 % (preparación habitual); SG 5 % o SF 0,9 % para la dilución de referencia de 100 µg/mL.",
+  "Preparación habitual en SG 5 %; ambos para la dilución de referencia de 100 µg/mL."
+ ],
+ "noradrenalina": [
+  "SG 5 %. No utilizar SF solo con esta presentación.",
+  "No utilizar SF solo con esta presentación."
+ ],
+ "pantoprazol": [
+  "Reconstituir con SF 0,9 %. Si se perfunde, diluir en SF 0,9 % o SG 5 % según ficha del producto.",
+  "Reconstitución con SF 0,9 %. Para perfusión, ambos según ficha del producto."
+ ],
+ "magnesio_iv": [
+  "SF 0,9 % o SG 5 %, según preparación y velocidad.",
+  "Según preparación y velocidad."
+ ],
+ "nitroprusiato": [
+  "Exclusivamente SG 5 % (reconstitución y dilución).",
+  "Único diluyente para reconstitución y dilución."
+ ],
+ "urapidilo": [
+  "SG 5 %, SF 0,9 % o SG 10 %; preferir SG 5 % en las preparaciones descritas.",
+  "Preferir SG 5 % en las preparaciones descritas."
+ ],
+ "valproato": [
+  "SF 0,9 % o SG 5 %; otras soluciones según FT.",
+  "Otras soluciones según FT."
+ ],
+ "zoledronato": [
+  "Concentrado 4 mg/5 mL diluir en 100 mL SF o SG 5 % según FT; soluciones listas no precisan dilución. Perfusión ≥15 min conforme a FT, individualizar más lenta.",
+  "Concentrado 4 mg/5 mL: diluir en 100 mL según FT. Soluciones listas: no precisan dilución. Perfusión ≥15 min conforme a FT, individualizar más lenta."
+ ],
+ "albumina": [
+  "Lista para perfundir. Si se precisa dilución: SF 0,9 % o SG 5 %. Nunca agua para inyección.",
+  "Lista para perfundir; distintivos solo si se precisa dilución. Nunca agua para inyección."
+ ],
+ "levetiracetam": [
+  "SF 0,9 %, SG 5 % o Ringer lactato.",
+  ""
+ ],
+ "diazepam": [
+  "Sin diluir para inyección IV lenta.",
+  "Para inyección IV lenta."
+ ],
+ "lacosamida": [
+  "Sin diluir, SF 0,9 %, SG 5 % o Ringer lactato.",
+  ""
+ ],
+ "milrinona": [
+  "SF 0,9 %, SG 5 % o NaCl 0,45 % según presentación.",
+  "Según presentación."
+ ],
+ "clevidipino": [
+  "No precisa. No diluir la emulsión.",
+  ""
+ ],
+ "esmolol": [
+  "No precisa dilución en la presentación premezclada de 10 mg/mL.",
+  "Solo presentación premezclada de 10 mg/mL."
+ ]
+};
+function diluentDisplayText(d){
+ const entry=DILUENT_DISPLAY_NOTES[d.id];
+ return (DILUENT_TAGS[d.id]?.length&&entry&&entry[0]===d.diluent)?entry[1]:d.diluent;
+}
+function renderDiluentCell(d){
+ const tags=diluentTags(d),note=diluentDisplayText(d);
+ if(!tags.children.length&&!note)return null;
+ const cell=element('div','v81PresentCell');cell.append(element('b','','Diluyentes'));
+ if(tags.children.length)cell.append(tags);
+ if(note)cell.append(element('p','',note));
+ return cell;
+}
 // Calculadora de bolos: extremos prescritos, sin redondear fuera del intervalo.
 function computeBolus(weight,row,amount,volume){
  const [title,low,high,cap=Infinity]=row;
@@ -639,7 +783,7 @@ const status=element('span','status'+(d.reviewed?' ready':''),d.reviewed?'Ficha 
 if(d.access){const access=element('div','v81Access '+d.access.level);access.append(element('span','v81AccessDot'),element('span','',d.access.text));hwrap.append(access)}
 if(d.briefMechanism||(['adrenalina','dopamina','dobutamina','levosimendan','isoprenalina'].includes(d.id)&&d.mechanism))hwrap.append(element('div','mechanismBrief',d.briefMechanism||d.mechanism));const star=makeStar(id);star.id='detailStar';hd.append(hwrap,star);e.append(hd);if(V83_IDS.has(id)){const a=element('a','v83CompareLink','↔ Comparador de vasoactivos e inotrópicos');a.href='#comparador';e.append(a)}if(ANTIHTA_IDS.has(id)){const a=element('a','v83CompareLink','↔ Emergencias hipertensivas y transición oral');a.href='#transicion-oral';e.append(a)}if(id==='furosemida'||id==='ssh_ic'){const a=element('a','v83CompareLink','↔ Protocolo de descongestión y resistencia diurética');a.href='#protocolo-diuresis';e.append(a)}
 if(STATUS_IDS.has(id)){const a=element('a','v83CompareLink','↔ Algoritmo de estatus epiléptico');a.href='#estatus-epileptico';e.append(a)}
-const present=element('div','v38PresentationHeader v81Presentation');for(const [title,value] of [['Presentación',d.presentation],['Diluyentes',d.diluent],['Administración',d.administration]])if(value||(title==='Administración'&&d.lightProtection)){const cell=element('div','v81PresentCell');cell.append(element('b','',title));if(title==='Diluyentes'){const tags=diluentTags(d);if(tags.children.length)cell.append(tags)}if(title==='Administración'&&d.lightProtection)cell.append(element('span','lightProtectionTag','☀ '+d.lightProtection));if(value)cell.append(element('p','',value));present.append(cell)}if(present.children.length)e.append(present);
+const present=element('div','v38PresentationHeader v81Presentation');for(const [title,value] of [['Presentación',d.presentation],['Diluyentes',d.diluent],['Administración',d.administration]]){if(title==='Diluyentes'){const cell=renderDiluentCell(d);if(cell)present.append(cell);continue}if(value||(title==='Administración'&&d.lightProtection)){const cell=element('div','v81PresentCell');cell.append(element('b','',title));if(title==='Administración'&&d.lightProtection)cell.append(element('span','lightProtectionTag','☀ '+d.lightProtection));if(value)cell.append(element('p','',value));present.append(cell)}}if(present.children.length)e.append(present);
 if(d.notes){e.append(specialDisclosure(d.noteTitle||'Nota importante',d.notes,'v81Note v83Note'))}
 const doseCard=element('section','dosePanel'+(d.reviewed?'':' pending')+(['aas','clopidogrel','prasugrel','ticagrelor','triflusal'].includes(d.id)?' antiagDose':''));doseCard.append(element('h3','','Dosis de referencia'));
 if(d.referenceTable){const t=d.referenceTable;doseCard.append(element('h4','',t.title));const table=makeTable(t.headers);for(const row of t.rows){const tr=document.createElement('tr');for(const v of row)tr.append(element('td','',v));table.body.append(tr)}doseCard.append(table.wrap,element('p','small',t.note))}else doseCard.append(posologyText(d.referenceShort||d.dosingBrief||d.dosing,d.id,true));e.append(doseCard);
