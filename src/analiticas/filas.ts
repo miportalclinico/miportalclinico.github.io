@@ -44,7 +44,7 @@ export function isHeader(gn: string): string{
 export function normalizeSource(source: unknown): string{
  let t=String(source||'').replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16)))
  .replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(+n))
- .replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&')
+ .replace(/&nbsp;/gi,' ').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&amp;/gi,'&')
  .replace(/\\\*/g,'*').replace(/\*\*/g,'').replace(/\\\|/g,'|')
  .replace(/\r/g,'').replace(/[\u00a0\u200b\u200c\u200d]/g,' ')
  // Puntos de relleno entre el nombre y el valor («Hemoglobina......10,2»).

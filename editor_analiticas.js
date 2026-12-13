@@ -487,7 +487,7 @@
     return "";
   }
   function normalizeSource(source) {
-    let t = String(source || "").replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/\\\*/g, "*").replace(/\*\*/g, "").replace(/\\\|/g, "|").replace(/\r/g, "").replace(/[\u00a0\u200b\u200c\u200d]/g, " ").replace(/([\p{L})\]])\s*\.{3,}\s*(?=[<>≤≥]?\s*-?\d)/gu, "$1 ");
+    let t = String(source || "").replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&nbsp;/gi, " ").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&amp;/gi, "&").replace(/\\\*/g, "*").replace(/\*\*/g, "").replace(/\\\|/g, "|").replace(/\r/g, "").replace(/[\u00a0\u200b\u200c\u200d]/g, " ").replace(/([\p{L})\]])\s*\.{3,}\s*(?=[<>≤≥]?\s*-?\d)/gu, "$1 ");
     const copiedViewer = /(?:\|[^\n]*\bTEL\s*:|\|\s*[-:]+\s*\|)/i.test(t);
     t = t.split("\n").map((l) => {
       if (/^\s*\|.*\|\s*$/.test(l)) {
@@ -850,7 +850,15 @@
     return detail;
   }
   function normalizeMicroComment(t) {
+    if (/productora de betalactamasa de espectro extendido|productora de blee/i.test(String(t))) return "BLEE";
     return String(t).trim().toLocaleLowerCase("es").replace(/\b(?:blee|sarm|kpc|ampc|ndm|vim|imp|oxa|eucast|mrsa|vre|esbl)\b/gi, (m) => m.toUpperCase()).replace(/\s+/g, " ");
+  }
+  var DRUG_ACCENTS = { "amoxicilina/clavulanico": "amoxicilina/clavulánico", "nitrofurantoina": "nitrofurantoína", "acido fusidico": "ácido fusídico", "acido nalidixico": "ácido nalidíxico", "ampicilina/sulbactam": "ampicilina/sulbactam" };
+  function accentDrug(x) {
+    const m = x.match(/^([^(]+?)(\s*\(.*)?$/);
+    if (!m) return x;
+    const base = DRUG_ACCENTS[m[1].trim()];
+    return base ? base + (m[2] || "") : x;
   }
   function makeMicro(cultures, others, opts) {
     const arr = [];
@@ -867,7 +875,7 @@
       if (c.comments.length) line += " (" + c.comments.map(normalizeMicroComment).join("; ") + ")";
       const antibiogram = [];
       for (const k of opts.microSummary ? [] : ["S", "I", "R"]) {
-        const vals = c.sens[k].map((x) => opts.cmi ? x : x.replace(/\s*\((?:CMI|MIC)\s*[^)]*\)/gi, ""));
+        const vals = c.sens[k].map((x) => accentDrug(opts.cmi ? x : x.replace(/\s*\((?:CMI|MIC)\s*[^)]*\)/gi, "")));
         if (vals.length) antibiogram.push(opts.microDetail ? vals.map((x) => x + " (" + k + ")").join(", ") : { S: "Sensible", I: "Sensible con exposición incrementada (I)", R: "Resistente" }[k] + ": " + vals.join(", "));
       }
       if (antibiogram.length) line += "\n        " + antibiogram.join("\n        ");

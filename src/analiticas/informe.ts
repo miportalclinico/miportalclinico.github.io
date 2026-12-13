@@ -124,12 +124,15 @@ export function makeGas(items,opts,gasType){
  if(lact)detail+=(detail?', ':'')+'lactato '+textValue(lact,opts.units);
  return detail;
 }
-export function normalizeMicroComment(t){return String(t).trim().toLocaleLowerCase('es').replace(/\b(?:blee|sarm|kpc|ampc|ndm|vim|imp|oxa|eucast|mrsa|vre|esbl)\b/gi,m=>m.toUpperCase()).replace(/\s+/g,' ');}
+export function normalizeMicroComment(t){if(/productora de betalactamasa de espectro extendido|productora de blee/i.test(String(t)))return 'BLEE';return String(t).trim().toLocaleLowerCase('es').replace(/\b(?:blee|sarm|kpc|ampc|ndm|vim|imp|oxa|eucast|mrsa|vre|esbl)\b/gi,m=>m.toUpperCase()).replace(/\s+/g,' ');}
+// Tildes en los antibióticos del antibiograma (el lector los guarda sin tildes).
+const DRUG_ACCENTS: Record<string, string>={'amoxicilina/clavulanico':'amoxicilina/clavulánico','nitrofurantoina':'nitrofurantoína','acido fusidico':'ácido fusídico','acido nalidixico':'ácido nalidíxico','ampicilina/sulbactam':'ampicilina/sulbactam'};
+export function accentDrug(x: string): string{const m=x.match(/^([^(]+?)(\s*\(.*)?$/);if(!m)return x;const base=DRUG_ACCENTS[m[1].trim()];return base?base+(m[2]||''):x;}
 export function makeMicro(cultures,others,opts){const arr=[];for(const c of cultures){let line=c.name+(c.date?' ('+c.date+')':'')+': ';let status=c.status;
  if(!status&&c.organism)status='positivo';
  if(status==='negativo')line+=/s$/i.test(c.name)?'negativos':'negativo';else if(status==='positivo')line+=c.organism?c.organism:'positivo';else if(status==='pendiente')line+='PENDIENTE';else if(c.organism)line+=c.organism;else continue;
  if(c.count)line+=' ('+c.count+')';if(c.comments.length)line+=' ('+c.comments.map(normalizeMicroComment).join('; ')+')';const antibiogram=[];for(const k of (opts.microSummary?[]:['S','I','R'])){
-  const vals=c.sens[k].map(x=>opts.cmi?x:x.replace(/\s*\((?:CMI|MIC)\s*[^)]*\)/gi,''));if(vals.length)antibiogram.push(opts.microDetail?vals.map(x=>x+' ('+k+')').join(', '):({S:'Sensible',I:'Sensible con exposición incrementada (I)',R:'Resistente'})[k]+': '+vals.join(', '));
+  const vals=c.sens[k].map(x=>accentDrug(opts.cmi?x:x.replace(/\s*\((?:CMI|MIC)\s*[^)]*\)/gi,'')));if(vals.length)antibiogram.push(opts.microDetail?vals.map(x=>x+' ('+k+')').join(', '):({S:'Sensible',I:'Sensible con exposición incrementada (I)',R:'Resistente'})[k]+': '+vals.join(', '));
  }
  if(antibiogram.length)line+='\n        '+antibiogram.join('\n        ');
  arr.push(line);
