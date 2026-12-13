@@ -17,11 +17,11 @@ test('estatus: cargas y mantenimiento separados, fuentes ESETT',()=>{
  }
 });
 test('diluyentes y velocidades de seguridad',()=>{
- assert.match(drug('fenitoina').diluent,/Exclusivamente SF/);
+ assert.match(drug('fenitoina').diluent,/Único diluyente/);
  assert.match(drug('fenitoina').administration,/50 mg\/min/);
- assert.match(drug('fenobarbital').diluent,/Exclusivamente agua/);
+ assert.match(drug('fenobarbital').diluent,/Dilución exclusiva/);
  assert.match(drug('fenobarbital').administration,/60 mg\/min/);
- assert.match(drug('diazepam').diluent,/Sin diluir/);
+ assert.match(drug('diazepam').diluent,/Para inyección IV lenta/);
  assert.match(drug('diazepam').administration,/2–4 min/);
  assert.match(drug('lacosamida').referenceShort,/30–60 min/);
 });
@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=107'],['vademecum_clinico.html','vademecum_app.js?v=100'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=108'],['vademecum_clinico.html','vademecum_app.js?v=101'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
@@ -127,7 +127,7 @@ test('cotejo rocuronio y succinilcolina: EMCrit, 12 de Octubre, límite de SIR y
 });
 
 test('dexmedetomidina: perfusión por hora, concentración, límites por indicación y carga de 10 min',()=>{
- const d=drug('dexmedetomidina'),cfg=d.hourlyInfusion;assert.equal(d.reviewed,true);assert.match(d.presentation,/disponibilidad local provisional/);assert.match(d.administration,/Sin bolo directo/);
+ const d=drug('dexmedetomidina'),cfg=d.hourlyInfusion;assert.equal(d.reviewed,true);assert.doesNotMatch(d.presentation,/disponibilidad local provisional/);assert.match(d.administration,/Sin bolo directo/);
  assert.equal(d.mathInfusion,undefined);assert.equal(d.bolusCalc,undefined);assert.equal(d.lightProtection,undefined);assert.deepEqual(Array.from(cfg.preparations,p=>p.amount/p.volume),[4,4,8,8]);
  assert.deepEqual(Array.from(cfg.indications,i=>Math.max(...i.doses)),[1.4,0.7,1]);assert.equal(cfg.indications[0].load,undefined);assert.equal(cfg.indications[1].load,undefined);assert.equal(cfg.indications[2].load.minutes,10);
  const js=read('vademecum_app.js'),c={};vm.runInNewContext(js.slice(js.indexOf('function computeHourlyInfusion('),js.indexOf('function createHourlyInfusion('))+'\nthis.calc=computeHourlyInfusion;',c);
@@ -159,7 +159,7 @@ test('antipsicóticos: presentaciones confirmadas, vías y límites; perfusión 
  const h=drug('haloperidol'),o=drug('olanzapina'),l=drug('levomepromazina');assert.equal(drug('droperidol'),undefined);
  for(const d of [h,o,l]){assert.equal(d.reviewed,false);assert.equal(d.group,'Analgesia y sedación');for(const k of ['bolusCalc','mathInfusion','hourlyInfusion','minuteInfusion','infusionReference','copyPautas'])assert.equal(d[k],undefined)}
  assert.match(h.presentation,/5 mg\/1 ml/);assert.match(h.dosing,/1,5–3 mg\/24 h/);assert.match(h.administration,/No perfusión continua para agitación convencional/);assert.match(h.monitoring,/ECG continuo/);assert.match(h.precautions,/QTc >500 ms/);
- assert.match(o.presentation,/10 mg/);assert.match(o.diluent,/2,1 ml/);assert.match(o.administration,/nunca IV ni SC/);assert.match(o.administration,/≥1 h/);assert.match(o.referenceShort,/20 mg\/día/);assert.match(o.monitoring,/4 h/);
+ assert.match(o.presentation,/10 mg/);assert.match(o.diluent,/2,1 ml/);assert.match(o.administration,/nunca IV ni SC/);assert.match(o.precautions,/≥1 h/);assert.match(o.referenceShort,/20 mg\/día/);assert.match(o.monitoring,/4 h/);
  assert.match(l.presentation,/25 mg\/1 ml/);assert.match(l.dosing,/50–75 mg\/24 h/);assert.match(l.compatibility,/no ofrecer mezcla/);assert.match(l.administration,/exclusivamente paliativos/);
 });
 
@@ -186,19 +186,17 @@ test('sugammadex: peso real, niveles de bloqueo y dosis exacta sin envases sin c
  const d=drug('sugammadex'),c=d.bolusCalc;assert.equal(d.group,'Antídotos y reversores');assert.equal(c.exactOnly,true);assert.match(d.dosing,/peso real/);assert.match(d.dosing,/No extrapolar a vecuronio/);assert.match(d.monitoring,/≥0,9/);assert.match(d.contraindication,/ClCr <30/);assert.equal(d.reviewed,false);
  const js=read('vademecum_app.js'),ctx={};vm.runInNewContext(js.slice(js.indexOf('function computeBolus('),js.indexOf('function createBolusCalculator('))+'\nthis.calc=computeBolus;',ctx);
  for(const [i,dose,vol] of [[0,140,1.4],[1,280,2.8],[2,1120,11.2]]){const r=ctx.calc(70,c.rows[i],c.amount,c.volume);assert.equal(r.min,dose);assert.equal(r.max,dose);assert.equal(r.minMl,vol)}
- assert.match(js,/if\(!conf\.exactOnly\)tr\.append\(practical\)/);
+ assert.match(js,/if\(!hide\)tr\.append\(practical\)/);
 });
 
 test('Diluyentes: distintivos sin repetir texto; conservar restricciones y fallback seguro',()=>{
  const js=read('vademecum_app.js'),start=js.indexOf('const DILUENT_TAGS='),end=js.indexOf('// Calculadora de bolos:',start);
  const ctx={element:(tag,cls='',text='')=>({tag,cls,text,children:[],append(...items){this.children.push(...items)}})};
- vm.runInNewContext(js.slice(start,end)+'\nthis.cell=renderDiluentCell;this.notes=DILUENT_DISPLAY_NOTES;this.tags=DILUENT_TAGS;',ctx);
- assert.equal(Object.keys(ctx.notes).length,Object.keys(ctx.tags).length);
+ vm.runInNewContext(js.slice(start,end)+'\nthis.cell=renderDiluentCell;this.tags=DILUENT_TAGS;',ctx);
  for(const id of Object.keys(ctx.tags)){
    const d=drug(id),cell=ctx.cell(d);assert.ok(cell,id);
-   assert.equal(ctx.notes[id][0],d.diluent,id+' source snapshot must stay current');
    const tags=cell.children.find(x=>x.cls==='diluentTags');assert.equal(tags.children.length,ctx.tags[id].length);
-   const p=cell.children.find(x=>x.tag==='p');assert.equal(p?.text??'',ctx.notes[id][1]);assert.notEqual(p?.text,d.diluent,id+' repeats original');
+   const p=cell.children.find(x=>x.tag==='p');assert.equal(p?.text??'',d.diluent||'');
  }
  for(const id of ['levetiracetam','lacosamida','clevidipino'])assert.equal(ctx.cell(drug(id)).children.some(x=>x.tag==='p'),false);
  const p=id=>ctx.cell(drug(id)).children.find(x=>x.tag==='p')?.text;
