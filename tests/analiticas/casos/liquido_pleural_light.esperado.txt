@@ -1,0 +1,15 @@
+# Informe
+- Bioquímica: glucosa 110 mg/dL, proteínas 6,8 g/dL, albúmina 3,6 g/dL, LDH 250 UI/L.
+- Líquido pleural: pH 7,18, proteínas 4,9 g/dL, albúmina 3,0 g/dL, LDH 448 UI/L, glucosa 49 mg/dL, colesterol 60 mg/dL. Criterios de Light: exudado (proteínas L/S 0,72 (>0,5); LDH L/S 1,79 (>0,6); LDH del líquido > 2/3 del límite alto sérico), gradiente de albúmina S−L 0,6 g/dL. Criterios de Light modificados: exudado (proteínas > 2,9 g/dL; colesterol > 45 mg/dL; LDH > 0,45 × límite alto sérico).
+
+# Valores leídos
+proteinas = 6,8 g/dL [6.4-8.3] (normal)
+albumina = 3,6 g/dL [3.5-5.2] (normal)
+ldh = 250 UI/L [135-225] (alto)
+glucosa = 110 mg/dL [70-110] (normal)
+liq_pleural_proteinas = 4,9 g/dL
+liq_pleural_ldh = 448 UI/L
+liq_pleural_glucosa = 49 mg/dL
+liq_pleural_albumina = 3,0 g/dL
+liq_pleural_colesterol = 60 mg/dL
+liq_pleural_ph = 7,18

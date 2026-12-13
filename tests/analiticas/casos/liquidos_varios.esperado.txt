@@ -1,0 +1,18 @@
+# Informe
+- Hemograma: Hb 12,1 g/dL, Leucocitos 8.500/mm3.
+- Líquido ascítico: leucocitos 350/µL (PMN 60 %), albúmina 1,1 g/dL.
+- LCR: proteínas 45 mg/dL, glucosa 60 mg/dL.
+- Líquido pleural: ADA 52 UI/L.
+- Microbiología:
+    • Cultivo de líquido pleural: negativo
+
+# Valores leídos
+liq_ascitico_leucocitos = 350 /µL
+liq_ascitico_pmn = 60 %
+liq_ascitico_albumina = 1,1 g/dL
+leucocitos = 8,5 x10^3/µL
+hb = 12,1 g/dL
+liq_lcr_glucosa = 60 mg/dL
+liq_lcr_proteinas = 45 mg/dL
+liq_pleural_ada = 52 UI/L
+cultivo Cultivo de líquido pleural = negativo

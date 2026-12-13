@@ -721,6 +721,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - Caso de prueba `real_lista_residencia` con la lista de Javier.
 - Franjas automáticas también cuando la línea no trae concentración («(PITAVASTATINA) VO,2 MG,C24H»): la franja cuenta tomas de esa dosis («Pitavastatina 2 mg: 0-0-1»). Antipsicóticos cada 24 h → antes de dormir (no aripiprazol). Antiprostáticos (tamsulosina, silodosina, alfuzosina, finasterida, dutasterida) cada 24 h → cena; alopurinol y AAS cada 24 h → comida. Agudos al final de su bloque (revisión y copia) y tarjeta en color ámbar. Sales de rehidratación oral (glucosa + ClK + NaCl + citrato) como un solo producto. Flechas de subir/bajar debajo del símbolo de arrastrar.
 
+### 13/12/2026 · Claude · Analíticas: líquidos biológicos y criterios de Light (pedido por Javier)
+
+- El lector ya no mezcla líquidos con sangre: pleural, ascítico, LCR, sinovial y pericárdico van a un apartado propio «Líquidos biológicos» (`section:'liquidos'`, claves `liq_<líquido>_<prueba>`, campo `fluid`). Antes «Glucosa líquido pleural 49» salía como glucosa en sangre y el pH como gasometría. Código en `src/analiticas/liquidos.ts`.
+- Lee el formato del visor con el nombre en una línea y el valor en otra, y el «Aspecto» en varias líneas. Un encabezado «LÍQUIDO PLEURAL» ya no se toma como cultivo.
+- Criterios de Light (si hay proteínas y LDH en sangre en el mismo texto, con gradiente de albúmina) y Light modificados (solo líquido). Nuevo grupo «Líquidos biológicos» en Mis preferencias, debajo de Cultivos.
+- **Toca `editor_ui.js` (zona ChatGPT), a petición de Javier:** solo añade `light:'optLight',lightMod:'optLightMod'` al mapa `KEYS`. Motor clínico/evolucionador: los ítems de líquidos tienen `section:'liquidos'`; no tratarlos como sangre.
+
 ### 13/12/2026 · Claude · Formación: hemograma paso a paso (pedido por Javier)
 - `formacion_hemograma.html` + `formacion_hemograma.js` (Formación › Pruebas complementarias): versión docente y sencilla del capítulo de hemograma del IBCC (citado solo en Referencias; texto y dibujos propios). Método en 4 pasos (serie roja, serie blanca en absolutos, plaquetas, visión de conjunto), fichas plegadas por serie (anemia según VCM y reticulocitos, tabla de la serie blanca, trombopenia/trombocitosis, pancitopenia y frotis con dibujos SVG) y 10 casos guiados con informe de laboratorio, como el lector de ECG.
 - `formacion_hemograma_datos.js`: valores de referencia, lectura automática (`HEMOGRAMA.leer`) y casos, sin DOM. Las respuestas de los pasos salen de los valores del caso; las pruebas comprueban que cuadran.

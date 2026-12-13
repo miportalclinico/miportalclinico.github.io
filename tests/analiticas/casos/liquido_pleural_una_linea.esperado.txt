@@ -1,0 +1,15 @@
+# Informe
+- Líquido pleural (aspecto amarillo ligeramente turbio, amarillo tranparente): pH 7,180, hematíes 2.000/µL, leucocitos 273/µL (PMN 88 %, MN 12 %), proteínas 4,9 g/dL, albúmina 3,0 g/dL, LDH 448 UI/L, glucosa 49 mg/dL, amilasa 23 UI/L. Criterios de Light modificados: exudado (proteínas > 2,9 g/dL).
+
+# Valores leídos
+liq_pleural_ph = 7,180
+liq_pleural_aspecto = amarillo ligeramente turbio, amarillo tranparente
+liq_pleural_hematies = 2.000 /µL
+liq_pleural_leucocitos = 273 /µL
+liq_pleural_mn = 12 %
+liq_pleural_pmn = 88 %
+liq_pleural_proteinas = 4,9 g/dL
+liq_pleural_ldh = 448 UI/L
+liq_pleural_glucosa = 49 mg/dL
+liq_pleural_albumina = 3,0 g/dL
+liq_pleural_amilasa = 23 UI/L
