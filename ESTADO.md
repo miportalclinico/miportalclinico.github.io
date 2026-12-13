@@ -3,6 +3,7 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
+> Última actualización: 13/12/2026 (Claude, arreglo de fichas cortadas del vademécum).
 > Última actualización: 13/12/2026 (ChatGPT, simplificación de diluyentes).
 > Última actualización: 12/12/2026 (ChatGPT, naloxona, flumazenilo, sugammadex y preparación de rama).
 > Última actualización: 11/12/2026 (ChatGPT, fentanilo y revisión de ketamina).
@@ -10,6 +11,11 @@
 > Última actualización: 09/12/2026 (Claude, revisión de tratamientos).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 13/12/2026 · Fichas cortadas: insulina IV, lidocaína y heparina sódica (Claude, autorizado por Javier)
+- `VadeCalc75.manualInfusion` leía la preparación de referencia como número y `num()` fallaba al hacer `trim()`: la ficha se cortaba antes de preparación, monitorización y fuentes. Arreglado en `num()`; calculos v93.
+- Nueva prueba `tests/vademecum_fichas.test.js`: abre las 93 fichas y falla si alguna da error de JavaScript o no llega a «Fuentes bibliográficas».
+- Revisión completa de las fichas contra CRITERIOS_VADEMECUM.md entregada a Javier (informe aparte); no se ha cambiado ningún contenido clínico.
 
 ## 13/12/2026 · Homogeneización integral del vademécum
 - Aplicar los criterios anteriores a las 93 fichas. Se conserva bibliografía y estado de validación; las órdenes dependientes de una preparación no verificada siguen bloqueadas.
@@ -637,11 +643,12 @@ IM profunda sin diluir; vía IV exclusivamente perfusión intermitente diluida y
 Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisados aquí.
 
 **ChatGPT** (farmacología y analizadores):
-- `vademecum*`, `equivalencias*`, `eucast*`, `terapia_inhalada.html`
+- `vademecum*` (fichas nuevas), `equivalencias*`, `eucast*`, `terapia_inhalada.html`
 - `editor_ui.js`, `evolucionador*`, `bicarbonato_core.js`, `editor_ia_local*`, `motor_clinico_experimental.js`, `interpretacion_clinica*`
 - Paso a TypeScript de los analizadores (en curso).
 
 **Claude** (estructura y herramientas nuevas):
+- **Vademécum: corrección y mejoras** (desde el 13/12/2026, por decisión de Javier): ChatGPT crea las fichas nuevas; Claude corrige las existentes según CRITERIOS_VADEMECUM.md, mantiene el código común (`vademecum_app.js`, `vademecum_calculos_v75.js`) y las pruebas, y propone mejoras. Mientras un PR de Claude cambie fichas existentes, ChatGPT no las toca (y al revés); anotarlo en «En curso».
 - Calculadoras y escalas (`*.html` de calculadoras), estilos comunes, pruebas automáticas, PWA (`sw.js`, iconos, manifest), limpieza, herramientas nuevas.
 - **Revisión de tratamientos e interacciones** (desde el 09/12/2026, por encargo de Javier): `analizador_tratamientos*` (captador en `src/tratamientos/`), `interacciones_motor_*`, `portal_interacciones_data.js`, `datos_interacciones_v05/`.
 - **Lector de texto de analíticas** (desde el 09/12/2026, por encargo de Javier): `editor_analiticas.js`, `editor_analiticas.html`, `laboratorio_catalogo*`, `pdf_local_reader.js` y su paso a TypeScript. Las pantallas que lo usan (`editor_ui.js`, evolucionador, motor clínico) siguen con ChatGPT.
@@ -655,7 +662,8 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 | Quién | Qué | Archivos |
 |---|---|---|
-| ChatGPT | Farmacología clínica (vademécum) | `vademecum*` |
+| ChatGPT | Vademécum: fichas nuevas | `vademecum*` |
+| Claude | Vademécum: corrección de fichas existentes y mejoras de la página | `vademecum*`, `tests/vademecum_*` |
 | Claude | Revisión de tratamientos: captador (pruebas, arreglos, TypeScript) y ampliación de interacciones | `analizador_tratamientos*`, `src/tratamientos/`, interacciones |
 | Claude | Lector de texto de analíticas: pruebas, arreglos y paso a TypeScript | `editor_analiticas.js`, `pdf_local_reader.js` |
 
