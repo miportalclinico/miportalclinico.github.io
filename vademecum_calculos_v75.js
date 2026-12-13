@@ -2,7 +2,7 @@
 (function(root){'use strict';
  const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x};
  const fmt=v=>Number(v).toLocaleString('es-ES',{maximumFractionDigits:2});
- const num=x=>x.value.trim()===''?NaN:Number(x.value);
+ const num=x=>String(x.value??'').trim()===''?NaN:Number(x.value);
  function panel(title){const p=el('section','specialInfusion');p.append(el('h3','specialTitle',title));return p}
  function field(host,label,options,placeholder){const l=el('label','inputgroup',label),x=el(options?'select':'input','control');if(options){x.append(new Option('Seleccionar',''));for(const [v,t] of options)x.append(new Option(t,v))}else{x.type='number';x.step='any';x.inputMode='decimal';x.min='0';x.placeholder=placeholder||''}l.append(x);host.append(l);return x}
  function result(host){const r=el('div','calcresult','Completa los datos.');r.setAttribute('aria-live','polite');host.append(r);return r}
