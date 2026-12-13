@@ -1,56 +1,14 @@
 {
- "adenosina": [
-  "fuente-en-texto",
-  "unidades-ml-mL"
- ],
- "adrenalina": [
-  "nota-editorial",
-  "unidades-ml-mL"
- ],
- "alteplasa": [
-  "presentacion-otro-apartado"
- ],
- "amiodarona": [
-  "unidades-ml-mL"
- ],
- "atropina": [
-  "nota-editorial"
- ],
  "bicarbonato_1m": [
   "nota-editorial",
-  "fuente-en-texto",
-  "cerrada-con-pendiente",
-  "unidades-ml-mL"
+  "cerrada-con-pendiente"
  ],
  "bicarbonato_1_6m": [
   "nota-editorial",
-  "fuente-en-texto",
-  "cerrada-con-pendiente",
-  "unidades-ml-mL"
- ],
- "clevidipino": [
-  "fuente-en-texto"
+  "cerrada-con-pendiente"
  ],
  "cloruro_sodico": [
   "sin-ficha-tecnica"
- ],
- "cloruro_calcico": [
-  "nota-editorial",
-  "administracion-otro-apartado",
-  "unidades-ml-mL"
- ],
- "gluconato_calcico": [
-  "nota-editorial",
-  "unidades-ml-mL"
- ],
- "dobutamina": [
-  "nota-editorial",
-  "diluyentes-repetidos",
-  "unidades-ml-mL"
- ],
- "dopamina": [
-  "diluyentes-repetidos",
-  "unidades-ml-mL"
  ],
  "dronedarona": [
   "nota-editorial",
@@ -59,8 +17,7 @@
   "sin-fuentes"
  ],
  "esmolol": [
-  "administracion-otro-apartado",
-  "unidades-ml-mL"
+  "administracion-otro-apartado"
  ],
  "flecainida": [
   "nota-editorial",
@@ -68,12 +25,8 @@
   "presentacion-vacia",
   "sin-fuentes"
  ],
- "flumazenilo": [
-  "fuente-en-texto"
- ],
  "fosfato_iv": [
   "nota-editorial",
-  "fraccion-media",
   "cerrada-con-pendiente",
   "copia-no-asistencial"
  ],
@@ -83,35 +36,12 @@
   "presentacion-vacia",
   "sin-fuentes"
  ],
- "ferinject": [
-  "fuente-en-texto"
- ],
  "insulina_iv": [
-  "fuente-en-texto",
   "sin-ficha-tecnica"
  ],
  "isoprenalina": [
   "nota-editorial",
-  "fuente-en-texto",
   "administracion-otro-apartado"
- ],
- "labetalol": [
-  "nota-editorial"
- ],
- "levetiracetam": [
-  "administracion-otro-apartado"
- ],
- "levosimendan": [
-  "unidades-ml-mL"
- ],
- "manitol": [
-  "fuente-en-texto"
- ],
- "metoprolol": [
-  "administracion-otro-apartado"
- ],
- "naloxona": [
-  "fuente-en-texto"
  ],
  "neostigmina": [
   "nota-editorial",
@@ -119,26 +49,17 @@
   "presentacion-vacia",
   "sin-fuentes"
  ],
- "nicardipino": [
-  "unidades-ml-mL"
- ],
  "nimodipino": [
   "nota-editorial",
   "fuente-en-texto",
   "presentacion-vacia",
   "sin-fuentes"
  ],
- "solinitrina_fuerte": [
-  "nota-editorial",
-  "diluyentes-repetidos",
-  "unidades-ml-mL"
- ],
  "noradrenalina": [
   "nota-editorial"
  ],
  "pantoprazol": [
   "nota-editorial",
-  "diluyentes-repetidos",
   "cerrada-con-pendiente"
  ],
  "piridostigmina": [
@@ -147,91 +68,27 @@
   "presentacion-vacia",
   "sin-fuentes"
  ],
- "ketamina": [
+ "succinilcolina": [
   "nota-editorial"
  ],
- "propofol": [
-  "fuente-en-texto"
- ],
- "somatostatina": [
-  "administracion-otro-apartado"
- ],
- "succinilcolina": [
-  "nota-editorial",
-  "fuente-en-texto"
- ],
- "sugammadex": [
-  "nota-editorial",
-  "fuente-en-texto"
- ],
- "magnesio_iv": [
-  "administracion-otro-apartado"
- ],
- "tenecteplasa": [
-  "presentacion-otro-apartado"
- ],
  "terlipresina": [
-  "nota-editorial",
-  "fuente-en-texto"
- ],
- "urapidilo": [
-  "diluyentes-repetidos"
+  "nota-editorial"
  ],
  "nitroprusiato": [
   "nota-editorial",
-  "presentacion-otro-apartado",
   "cerrada-con-pendiente"
  ],
- "verapamilo": [
-  "administracion-otro-apartado"
- ],
- "valproato": [
-  "presentacion-otro-apartado",
-  "unidades-ml-mL"
- ],
- "albumina": [
-  "fuente-en-texto"
- ],
- "diazepam": [
-  "unidades-ml-mL"
- ],
  "diltiazem": [
-  "nota-editorial",
   "presentacion-vacia"
  ],
- "etomidato": [
-  "nota-editorial"
- ],
- "haloperidol": [
-  "nota-editorial",
-  "diluyentes-repetidos"
- ],
- "lacosamida": [
-  "unidades-ml-mL"
- ],
- "midazolam": [
-  "nota-editorial",
-  "fuente-en-texto"
- ],
  "morfina": [
-  "nota-editorial",
-  "fuente-en-texto",
   "administracion-otro-apartado",
   "detalle-parrafo-denso"
- ],
- "heparina_sodica": [
-  "nota-editorial"
  ],
  "milrinona": [
   "nota-editorial"
  ],
- "fenilefrina": [
-  "nota-editorial"
- ],
  "octreotida": [
   "presentacion-vacia"
- ],
- "levomepromazina": [
-  "fuente-en-texto"
  ]
 }

@@ -31,7 +31,7 @@ test('Vademécum: la conversión de dosis a velocidad calcula con la preparació
     await campos.nth(0).fill('70');   // peso
     await campos.nth(1).fill('18');   // UI/kg/h
     // 25.000 UI/500 ml = 50 UI/ml → 18 × 70 / 50 = 25,2 ml/h
-    assert.match(await panel.innerText(), /25,2 mL\/h/);
+    assert.match(await panel.innerText(), /25,2 ml\/h/);
   });
 });
 

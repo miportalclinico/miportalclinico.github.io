@@ -7,7 +7,7 @@ const ctx={window:{}};vm.runInNewContext(read('vademecum_datos.js'),ctx);
 const ds=ctx.window.VADE_DRUGS,drug=id=>ds.find(x=>x.id===id);
 test('catálogo: IDs únicos y presentaciones locales',()=>{
  assert.equal(new Set(ds.map(d=>d.id)).size,ds.length);
- for(const [id,p] of [['levetiracetam',/500 mg/],['lacosamida',/200 mg\/20 mL/],['fenitoina',/250 mg\/5 ml/],['fenobarbital',/200 mg\/1 ml/],['diazepam',/10 mg\/2 mL/]]){
+ for(const [id,p] of [['levetiracetam',/500 mg/],['lacosamida',/200 mg\/20 ml/],['fenitoina',/250 mg\/5 ml/],['fenobarbital',/200 mg\/1 ml/],['diazepam',/10 mg\/2 ml/]]){
   assert.match(drug(id).presentation,p);assert.equal(drug(id).reviewed,true);assert.ok(drug(id).preparationDetail);
  }
 });
@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=110'],['vademecum_clinico.html','vademecum_app.js?v=103'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=111'],['vademecum_clinico.html','vademecum_app.js?v=104'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y sin orden automática',()=>{
