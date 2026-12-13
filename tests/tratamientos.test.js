@@ -194,3 +194,10 @@ test('Dosis sin concentración: franja automática y copia con la dosis', () => 
   assert.match(paciente, /Quetiapina 25 mg: antes de dormir/);
   assert.match(paciente, /Sales de rehidratación oral: un sobre cada 24 horas/);
 });
+
+test('Franjas de Javier: antiprostáticos en la cena, alopurinol y AAS en la comida', () => {
+  const A = cargar();
+  const p = A.parse('(TAMSULOSINA) VO,0,4 MG,C24H\n(ALOPURINOL) VO,100 MG,C24H\n(ADIRO 100 MG COMPRIMIDOS) VO,1 C/U,C24H');
+  for (const m of p.items) m.slotAmounts = A.suggestedSchedule(m) || [0, 0, 0, 0, 0];
+  assert.equal(A.exportText(p.items, 'compact'), 'Tamsulosina 0,4 mg: 0-0-1\nAlopurinol 100 mg: 0-1-0\nAdiro (ácido acetilsalicílico) 100 mg: 0-1-0');
+});

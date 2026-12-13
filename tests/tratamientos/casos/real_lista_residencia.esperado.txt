@@ -11,7 +11,7 @@ Rivastigmina | - | 4,6 mg | TD | cada 24 h
 Denosumab | - | 60 mg | SC | cada 6 meses
 [device] Esparadrapo | - | 1 unidad | OV | mensual
 [device] Bolsas de recogida de orina | - | 1 unidad | OV | cada 4 h
-Silodosina | - | 8 mg | VO | cada 24 h
+Silodosina | - | 8 mg | VO | cada 24 h | franjas: ce 1
 Omeprazol | - | 20 mg | VO | cada 24 h
 [nutrition] Suplemento hiperproteico e hipercalórico, sin fibra | - | - | - | -
 Enalapril | - | 20 mg | VO | cada 24 h | franjas: de 1

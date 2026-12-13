@@ -129,11 +129,15 @@ function suggestedSchedule(item){if(isAvk(item)||isPrn(item))return null;if(Arra
  if((fams.includes('noche')||fams.includes('dormir'))&&fams.some(f=>f==='mañana'))return null;
  if(fams.length&&fams.every(f=>f==='noche'))return [0,0,0,n,0];
  if(fams.length&&fams.every(f=>f==='dormir'))return [0,0,0,0,n];
+ if(fams.length&&fams.every(f=>f==='comida'))return [0,n,0,0,0];
  if(fams.includes('mañana')&&!fams.includes('noche'))return [n,0,0,0,0];
  return null;}
 const MORNING_FAMILIES=['corticoide','ieca','ara2','diuretico_asa','tiazida','antialdosteronico','hormona_tiroidea','isglt2','calcioantagonista','beta_bloqueante','alfa_bloqueante','antihipertensivo','diuretico'];
 function momentFamily(key){const d=lookup(key)?.drug;const f=d?.family||'';const n=normal(key);
  if(f==='estatina'||/statina$/.test(n))return 'noche';
+ // Pedido por Javier: antiprostáticos por la noche (cena); alopurinol y AAS en la comida.
+ if(/^(?:tamsulosina|silodosina|alfuzosina|finasterida|dutasterida|dutasterida\/tamsulosina)$/.test(n))return 'noche';
+ if(/^(?:alopurinol|acido acetilsalicilico)$/.test(n))return 'comida';
  // Pedido por Javier: antipsicóticos cada 24 h antes de dormir (aripiprazol no: suele ir por la mañana).
  if(f==='antipsicotico'&&n!=='aripiprazol'||/^(?:quetiapina|olanzapina|risperidona|haloperidol|clozapina|levomepromazina|tiaprida)$/.test(n))return 'dormir';
  if(MORNING_FAMILIES.includes(f)||d?.group==='hta'||/(?:pril|sartan|tiazida|gliflozina|olol|dipino)$/.test(n)||/^(?:levotiroxina|prednisona|prednisolona|metilprednisolona|deflazacort|dexametasona|hidrocortisona|furosemida|torasemida|espironolactona|eplerenona|clortalidona|indapamida|amilorida)$/.test(n))return 'mañana';
