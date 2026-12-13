@@ -183,3 +183,14 @@ test('Suplementos descritos por su composición se resumen por tipo', () => {
   assert.equal(A.nutritionSummary('FÓRMULA OLIGOMÉRICA HIPERPROTEICA'), 'Suplemento hiperproteico, peptídico');
   assert.equal(A.nutritionSummary('MÓDULO PROTEICO EN POLVO'), 'Módulo proteico');
 });
+
+test('Dosis sin concentración: franja automática y copia con la dosis', () => {
+  const A = cargar();
+  const p = A.parse('(PITAVASTATINA) VO,2 MG,C24H\n(METAMIZOL) VO,575 MG,C12H\n(QUETIAPINA) VO,25 MG,C24H\n(GLUCOSA + POTASIO CLORURO + SODIO CLORURO + SODIO CITRATO) VO,1 C/U,C24H');
+  for (const m of p.items) m.slotAmounts = A.suggestedSchedule(m) || [0, 0, 0, 0, 0];
+  assert.equal(A.exportText(p.items, 'compact').split('\n').slice(0, 2).join('\n'), 'Pitavastatina 2 mg: 0-0-1\nMetamizol 575 mg: 1-0-1');
+  const paciente = A.exportText(p.items, 'patient');
+  assert.match(paciente, /Metamizol 575 mg: en el desayuno y en la cena/);
+  assert.match(paciente, /Quetiapina 25 mg: antes de dormir/);
+  assert.match(paciente, /Sales de rehidratación oral: un sobre cada 24 horas/);
+});

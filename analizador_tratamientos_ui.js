@@ -98,7 +98,9 @@ function renderReview(){
   const actions=el('div','moveButtons');const i=meds.findIndex(x=>x.id===m.id);
   const up=button('↑',()=>move(m.id,-1),'','Subir');const down=button('↓',()=>move(m.id,1),'','Bajar');
   up.disabled=i===0||isPrn(m)!==isPrn(meds[i-1]);down.disabled=i===meds.length-1||isPrn(m)!==isPrn(meds[i+1]);actions.append(up,down);
-  top.append(grip,omit,ident,actions);row.append(top);
+  // Flechas debajo del símbolo de arrastrar (a la izquierda): más sitio para las franjas.
+  const handleCol=el('div','dragColumn');handleCol.append(grip,actions);
+  top.append(handleCol,omit,ident);row.append(top);
   {
    const slots=el('div','slotPills');const amounts=activeAmounts(m);
    for(let j=0;j<5;j++){
