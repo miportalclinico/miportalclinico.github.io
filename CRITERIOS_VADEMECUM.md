@@ -88,6 +88,7 @@ Aplicar **la misma norma a ambos apartados**, de forma retrospectiva y en todas 
 - No fusionar todas las indicaciones bajo el encabezado de la primera, ni convertirlas en un párrafo denso.
 - Conservar saltos de línea y estructura en los datos: una limpieza de texto no puede aplanar los bloques.
 - No partir una condición clínica inseparable de su dosis ni descontextualizar excepciones.
+- **Cómo se escribe en los datos** (`referenceShort`, `dosingBrief`, `dosing`): una línea `Indicación: texto` abre una indicación (encabezado y línea fina encima); una línea `Indicación:` sola abre la indicación y sus pasos van debajo; una línea que empieza por `- ` es un paso más de la indicación en curso, sin línea separadora (si empieza por `- Carga: …`, «Carga» va en negrita dentro de la viñeta). Pasos como Carga, Inicio, Mantenimiento, Bolo, Perfusión o Máximo van siempre con `- `. Un `; ` separa viñetas, salvo si lo siguiente empieza por «si», «salvo», «excepto» o «en caso», que se queda con su dosis. La prueba `tests/vademecum_criterios.test.js` lo comprueba.
 
 Ejemplo puramente estructural (sin dosis clínicas):
 

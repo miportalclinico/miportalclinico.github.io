@@ -362,14 +362,27 @@ function createAmiodarone(d){
 }
 // v49 · Pautas por pasos/indicaciones mediante viñetas; aclaraciones de la misma pauta, como adenosina, en párrafo separado.
 function posologyText(value,id,quick=false){
+ // Formato del texto posológico (CRITERIOS_VADEMECUM.md §4):
+ //  · «Indicación: texto» abre una indicación nueva (encabezado y línea fina encima).
+ //  · «- texto» (o «• texto») es un paso más de la indicación en curso, sin línea;
+ //    si empieza por «Etiqueta: …», la etiqueta va en negrita dentro de la viñeta.
+ //  · Cada «; » separa pasos, salvo si lo siguiente es una condición (si, salvo…),
+ //    que se queda con su dosis.
+ //  · Una línea «Indicación:» sola abre la indicación y los pasos van debajo con «- ».
+ const HEAD_RE=/^((?:[^:;.!?(]|\([^)]*\)){2,100}):\s*(.*)$/;
  const host=element('div','posologyText');
  const lines=String(value||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
  let group=null;
- for(const line of lines){
-  const m=line.match(/^([^:;.!?]{2,100}):\s*(.+)$/);
-  if(!group||m){group=element('div','posologyGroup');if(m)group.append(element('b','posologyHeading',m[1]+':'));group.append(element('ul','posologyList'));host.append(group);}
-  const content=m?m[2]:line;
-  for(const step of content.split(/;\s+/)){group.lastElementChild.append(element('li','',step));}
+ const newGroup=heading=>{group=element('div','posologyGroup');if(heading)group.append(element('b','posologyHeading',heading+':'));group.append(element('ul','posologyList'));host.append(group)};
+ const steps=text=>{const out=[];for(const part of text.split(/;\s+/)){if(out.length&&/^(si|salvo|excepto|en caso)\b/.test(part))out[out.length-1]+='; '+part;else out.push(part)}return out};
+ for(const raw of lines){
+  const sub=raw.match(/^[-•]\s+(.*)$/);
+  const line=sub?sub[1]:raw;
+  const m=line.match(HEAD_RE);
+  if(!group||(m&&!sub))newGroup(m&&!sub?m[1]:'');
+  const content=m&&!sub?m[2]:line;
+  const list=group.lastElementChild;
+  if(content)steps(content).forEach((step,k)=>{const li=element('li','');const lm=sub&&k===0&&step.match(HEAD_RE);if(lm)li.append(element('b','',lm[1]+': '),lm[2]);else li.textContent=step;list.append(li)});
  }
  return host;
 }
