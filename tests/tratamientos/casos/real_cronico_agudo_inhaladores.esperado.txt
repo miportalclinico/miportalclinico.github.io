@@ -1,5 +1,5 @@
 Omeprazol | 20 mg | 20 mg | VO | cada 12 h | franjas: de 1, ce 1
-Hierro gluconato | 80 mg | 80 mg | VO | cada 24 h
+Hierro gluconato | 80 mg | 80 mg | VO | cada 24 h | franjas: de 1
 Atorvastatina | 20 mg | 20 mg | VO | cada 24 h | franjas: ce 1
 Fluticasona/umeclidinio/vilanterol (Fluticasona + umeclidinio + vilanterol) | 92/55/22 µg | 1 unidad | IN | cada 24 h
 Ipratropio | 20 µg | 40 µg | IN | cada 6 h

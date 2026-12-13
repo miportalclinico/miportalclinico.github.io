@@ -704,6 +704,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 13/12/2026 · Claude · Revisión de tratamientos: página más limpia (pedido por Javier)
+
+- Fuera las instrucciones evidentes de los apartados 2 y 3. Opciones del 3 a la vista con botones (formato, nombres, añadir suplementos / inhaladores / alimentos); los `<select>` siguen ocultos y guardan el valor. «Desmarcar todas las franjas» pasa arriba de la lista (apartado 2). Flechas ▲▼ más visibles.
+- Pautas semanales: elegir día de la semana («semanal, los sábados»); mensuales, trimestrales, semestrales y anuales: día del mes («cada 6 meses, el día 15»). `TreatmentAnalyzer.periodKind`, campos `weekDay`/`monthDay`.
+- Franjas automáticas nuevas: hierro cada 24 h → desayuno; trazodona → cena. Parches de nitroglicerina → «de 9 a 23 h».
+- Apartado 4: cada bloque plegado, con 🔔 y número si hay avisos. Sin el mensaje de IBP cuando no hay IBP; fuera «Carga anticolinérgica · Próximamente» (ya existe).
+
 ### 13/12/2026 · Claude · Revisión de tratamientos: página más ágil y paso a TypeScript (pedido por Javier)
 
 - **Núcleo e interfaz en TypeScript:** `src/tratamientos/nucleo/` → `analizador_tratamientos_core.js` y `src/tratamientos/interfaz/` → `analizador_tratamientos_ui.js` (generados con `node tests/construir.js`, sin espacios; no se editan a mano). La forma de `window.TreatmentAnalyzer` no cambia.
