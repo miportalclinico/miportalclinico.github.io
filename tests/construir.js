@@ -15,12 +15,18 @@ const OBJETIVOS = [
    cabecera: '/* Interacciones por grupos de riesgo · GENERADO desde src/interacciones/ con node tests/construir.js: no editar a mano. */'},
   {entrada: 'src/tratamientos/index.ts', salida: 'analizador_tratamientos_captador.js',
    cabecera: '/* Captador de tratamientos · GENERADO desde src/tratamientos/ con node tests/construir.js: no editar a mano. */'},
+  {entrada: 'src/tratamientos/nucleo/index.ts', salida: 'analizador_tratamientos_core.js', compacto: true,
+   cabecera: '/* Analizador de tratamientos (núcleo, window.TreatmentAnalyzer) · GENERADO desde src/tratamientos/nucleo/ con node tests/construir.js: no editar a mano. */'},
+  {entrada: 'src/tratamientos/interfaz/index.ts', salida: 'analizador_tratamientos_ui.js', compacto: true,
+   cabecera: '/* Analizador de tratamientos (interfaz) · GENERADO desde src/tratamientos/interfaz/ con node tests/construir.js: no editar a mano. */'},
 ];
 
 function generar(o) {
   const r = esbuild.buildSync({
     entryPoints: [path.join(RAIZ, o.entrada)], bundle: true, write: false,
     format: 'iife', target: 'es2020', charset: 'utf8', legalComments: 'none',
+    // compacto: sin espacios (se cargan al abrir la página); nombres y estructura intactos.
+    minifyWhitespace: !!o.compacto,
     banner: {js: o.cabecera + "\n'use strict';"}, logLevel: 'silent',
   });
   return r.outputFiles[0].text;

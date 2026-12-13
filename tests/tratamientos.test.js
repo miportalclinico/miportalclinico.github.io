@@ -165,6 +165,30 @@ test('Carga anticolinérgica: clasificación alta/baja y total ACB', () => {
   assert.ok(r.hallazgos.every((h) => h.discrepancia));
 });
 
+test('Carga anticolinérgica: inhaladores de efecto local se muestran pero no suman', () => {
+  const T = require('./tratamientos/lector.js').cargar.contexto();
+  const evaluar = (t) => T.TreatmentAnticholinergic.evaluar(T.TreatmentAnalyzer.parse(t).items);
+  let r = evaluar('Atrovent 20 mcg 2 inhalaciones cada 6 horas\nSpiriva 2,5 mcg 2 inhalaciones cada 24 horas');
+  assert.equal(r.total, 0);
+  assert.equal(r.carga, 'nula');
+  assert.equal(r.locales, 2);
+  assert.ok(r.hallazgos.length >= 2 && r.hallazgos.every((h) => h.local));
+  // Un oral sí suma aunque haya un inhalado.
+  r = evaluar('Atrovent 20 mcg 2 inhalaciones cada 6 horas\nOxibutinina 5 mg 1-0-1');
+  assert.equal(r.total, 3);
+  assert.equal(r.locales, 1);
+});
+
+test('Página: carga los scripts generados desde src/ y el bloque de avisos', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'analizador_tratamientos.html'), 'utf8');
+  for (const f of ['analizador_tratamientos_core.js', 'analizador_tratamientos_ui.js', 'analizador_tratamientos_captador.js']) {
+    assert.match(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), /GENERADO desde src\//, f);
+  }
+  assert.match(html, /id="checkBeforeCopy"/);
+  assert.match(html, /id="inputSummary"/);
+  assert.match(html, /class="panel copyPanel"/);
+});
+
 test('Nombres en la copia: comercial y principio activo, o solo principio activo', () => {
   const A = cargar();
   const p = A.parse('(ADIRO 100 MG COMPRIMIDOS) VO,100 MG,C24H\n(OMEPRAZOL) VO,20 MG,C24H');
