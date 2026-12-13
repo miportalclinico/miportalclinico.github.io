@@ -147,6 +147,418 @@
 - clorpromazina · administration: IM profunda sin diluir; vía IV exclusivamente perfusión intermitente diluida y lenta. Nunca bolo IV directo. Monitorización hemodinámica y respiratoria.
 - clorpromazina · diluent: SF 0,9 % según Cáceres/H12. Diluir 25 mg en 50–100 ml; administrar durante 25–50 min (no superar 1 mg/min).
 
+### Comentarios internos retirados de la interfaz
+- adenosina · dosingBrief: Taquicardia supraventricular regular: 6 mg IV rápido y, si persiste tras 1–2 min, 12 mg IV rápido.
+Lavado inmediato con SF 0,9 %
+- adrenalina · referenceShort: Anafilaxia: 0,5 mg IM (0,5 ml) en muslo; repetir a los 5 min si persisten síntomas graves.
+RCP: 1 mg IV/IO cada 3–5 min (dilución 0,1 mg/ml).
+Shock anafiláctico refractario: perfusión IV titulada desde 0,1 µg/kg/min en entorno monitorizado.
+Preparaciones de perfusión: 3 mg/250 ml (12 µg/ml) o 2 mg/100 ml (20 µg/ml); alternativa 1 mg/100 mL (10 µg/mL, pendiente)
+- adrenalina · dosingBrief: Anafilaxia: 0,5 mg IM (0,5 ml) en muslo; repetir a los 5 min si persisten síntomas graves.
+RCP: 1 mg IV/IO cada 3–5 min (dilución 0,1 mg/ml).
+Shock anafiláctico refractario: perfusión IV titulada desde 0,1 µg/kg/min en entorno monitorizado
+- adrenalina · dosing: Anafilaxia en adultos: adrenalina 0,5 mg IM en cara anterolateral del muslo y repetir si persisten síntomas respiratorios o circulatorios a los 5 minutos.
+Parada cardíaca en adultos: 1 mg IV/IO cada 3–5 minutos; tras tercera descarga en ritmo desfibrilable o tan pronto como sea posible en no desfibrilable. Preparación 1 mg en 10 ml finales (0,1 mg/ml).
+Si la anafilaxia es refractaria, considerar perfusión IV por personal experimentado; inicio orientativo 0,1 µg/kg/min, con titulación individualizada.
+Bradicardia grave: 2–10 µg/min según algoritmo de soporte vital avanzado. Shock: titular según hemodinámica y perfusión. No confundir las pautas
+- alteplasa · dosing: Ictus: 0,9 mg/kg (máximo 90 mg); 10 % en bolo y resto en 60 min.
+IAM pauta acelerada: ≥65 kg, 15 mg bolo + 50 mg en 30 min + 35 mg en 60 min; <65 kg, 15 mg + 0,75 mg/kg en 30 min + 0,5 mg/kg en 60 min.
+TEP de alto riesgo: ≥65 kg, total 100 mg; 10 mg en 1–2 min y 90 mg en 2 h. <65 kg, máximo total 1,5 mg/kg (10 mg en bolo y resto en 2 h)
+- alteplasa · precautions: Uso en circuito de trombólisis con criterios de elegibilidad, imagen/monitorización y control de hemorragias.
+Administración IV según indicación. NO utilizar la pauta de ictus para TEP o IAM
+- amiodarona · dosing: Carga IV seleccionada: 300 mg/250 ml finales de SG 5 % en 30–60 min; alternativa ajustada al peso 5 mg/kg/250 ml SG 5 % en 20–120 min.
+Pauta secuencial IV seleccionada para esta herramienta: 600 mg/250 ml SG 5 % en 12 h, seguida de 600 mg/250 ml SG 5 % en 24 h.
+FV/TV sin pulso: 300 mg IV/IO tras tercera descarga y 150 mg más tras quinta descarga.
+Transición a vía oral: no es estrictamente necesaria después de la perfusión IV. Valorar según arritmia tratada, evolución, recurrencia y necesidad de mantenimiento; individualizar dosis si está indicada.
+Si se decide continuar por vía oral: iniciar una pauta de carga oral cuando tolere VO (por ejemplo, 200 mg cada 8 h durante 8–10 días, individualizando según la carga IV recibida), con reducción progresiva o retirada de la perfusión IV según estabilidad. Posteriormente valorar mantenimiento con la dosis mínima eficaz, habitualmente 200 mg/día. No hay solapamiento horario universal; vigilar ECG/FC/PA y función tiroidea y hepática si se continúa
+- atropina · dosingBrief: Bradicardia sintomática: 0,5 mg IV; repetir cada 3–5 min (máximo acumulado 3 mg).
+Organofosforados: inicio 1–2 mg IV y repetir/duplicar cada ~5 min según respuesta; sin máximo fijo en esta indicación
+- atropina · dosing: Bradicardia con signos adversos: 0,5 mg IV cada 3–5 min hasta 3 mg acumulados. Evitar en trasplante cardíaco y bloqueo AV de alto grado con QRS ancho; no retrasar estimulación eléctrica si está indicada.
+Intoxicación grave por organofosforados: 1–2 mg IV de inicio; reevaluar cada 5 min y considerar duplicación sucesiva hasta controlar broncorrea, broncoespasmo y compromiso hemodinámico. El límite de 3 mg de bradicardia NO se aplica a intoxicación grave.
+Inyección IV; confirmar concentración de la ampolla. En intoxicaciones graves puede precisarse perfusión posterior conforme a toxicología/protocolo
+- bicarbonato_1m · notes: No es una dosis automática. Pauta de hiperpotasemia sin parada pendiente de validación local. No usar bicarbonato sistemáticamente en hiperpotasemia ni parada no seleccionada
+- bicarbonato_1m · referenceShort: Corrección del déficit: factor 0,5, individualizar cantidad y tiempo. Preferir 1/6 M si se tolera el volumen.
+Parada por hiperpotasemia: 50 mEq IV (50 ml de 1 M) según protocolo ERC 2025; no generalizar a toda parada
+- bicarbonato_1m · dosing: Corrección del déficit: factor 0,5; objetivo editable, cantidad y duración independientes. Preferir 1/6 M para reposición habitual cuando se tolere el volumen.
+Reposición gradual: 50 % en 4 h; hasta 50 % en primeras 24 h, con gasometría cada 3–4 h y nuevo cálculo a las 24 h. No normalizar pH de forma rápida. Primera perfusión de 250 mL de 1/6 M en 2–3 h y después reevaluación; seleccionar ritmo según situación. No aplicar el esquema rápido de 30 min como opción automática
+- bicarbonato_1_6m · notes: No es una dosis automática. Pauta de hiperpotasemia sin parada pendiente de validación local. No usar bicarbonato sistemáticamente en hiperpotasemia ni parada no seleccionada
+- bicarbonato_1_6m · referenceShort: Corrección gradual del déficit: factor 0,5; 250 ml de 1/6 M en 2–3 h y reevaluación, según situación.
+Hiperpotasemia e intoxicaciones: pautas específicas en Detalle posológico
+- bicarbonato_1_6m · dosing: Corrección del déficit: factor 0,5; objetivo editable, cantidad y duración independientes. Preferir 1/6 M para reposición habitual cuando se tolere el volumen.
+Reposición gradual: 50 % en 4 h; hasta 50 % en primeras 24 h, con gasometría cada 3–4 h y nuevo cálculo a las 24 h. No normalizar pH de forma rápida. Primera perfusión de 250 mL de 1/6 M en 2–3 h y después reevaluación; seleccionar ritmo según situación. No aplicar el esquema rápido de 30 min como opción automática
+- clevidipino · referenceShort: Inicio: 2 mg/h (4 mL/h).
+Mantenimiento habitual: 4–6 mg/h (8–12 mL/h); titular a PA objetivo.
+Emulsión de 0,5 mg/mL lista para uso
+- clevidipino · dosing: Iniciar 2 mg/h (4 mL/h); en emergencias hipertensivas seleccionadas se contempla 1–2 mg/h según respuesta y protocolo. Duplicar cada 90–120 s inicialmente si precisa; al acercarse al objetivo, usar incrementos menores y reevaluar cada 5–10 min. Reducir o suspender ante hipotensión o taquicardia refleja relevante.
+En el entorno perioperatorio, la mayoría responde con ≤16 mg/h; máximo autorizado 32 mg/h. Para otras emergencias hipertensivas, AHA/ACC 2025 limita la dosis a 21 mg/h (uso fuera de ficha técnica española).
+Límite independiente de la dosis instantánea: no superar 1.000 mL/24 h (500 mg/24 h, media de 20,8 mg/h si se mantiene todo el día) por la carga lipídica. Experiencia limitada más allá de 72 h.
+Transición a VO: reducir o suspender el IV según el comienzo de efecto del antihipertensivo oral y vigilar la PA
+- clopidogrel · dosing: Carga 300–600 mg en SCA según indicación; mantenimiento 75 mg/24 h. Confirmar selección con protocolo de cardiología.
+Vía oral. En SCASEST: carga 300 mg o 600 mg según estrategia y circunstancias; mantenimiento 75 mg/24 h. Las restricciones difieren por edad y reperfusión
+- cloruro_sodico · dosing: 150 ml de NaCl 3% contienen aproximadamente 77 mmol de sodio y en 20 minutos equivalen aritméticamente a 450 ml/h; esto NO es una predicción de cuánto aumentará la natremia.
+Guía europea: para síntomas graves recomienda bolos de 150 ml de NaCl 3% durante 20 min, reevaluando sodio y clínica. Se debe emplear solución preparada/validada por Farmacia
+- ssh_ic · dosingBrief: SSH + furosemida en IC refractaria: 100 ml de SSF con NaCl 20 % según natremia; furosemida 125, 250 o 500 mg en la misma perfusión.
+125 y 250 mg: 30 minutos; 500 mg: 60 minutos. Reevaluar antes de repetir cada 12 h
+- ssh_ic · dosing: Congestión persistente con resistencia diurética: seleccionar dosis individualizada y concentración del protocolo. Preparación adaptada de 100 ml de SSF más NaCl al 20 % (2 y 1/2, 1 y 1/2, 3/4 o 1/4 de ampolla) y furosemida en la misma mezcla. Duración máxima orientativa 4–5 días, con reevaluación antes de cada dosis.
+Considerar restricción hídrica de 1 litro/día según contexto y reposición de K según kaliemia, preferentemente oral cuando sea posible
+- gluconato_calcico · dosing: Velocidades y dilución según ficha técnica del preparado y contexto. No sustituir mililitro a mililitro por cloruro cálcico.
+Hipocalcemia sintomática: dosis inicial habitual de FT 10 mL (2,25 mmol de calcio), ajustar según gravedad, ECG y Ca ionizado. No confundir dosis de hipocalcemia con hiperpotasemia o toxicidad por calcioantagonistas
+- digoxina · referenceShort: Carga IV: individualizar dosis total y fraccionar con reevaluación; IV en 10–20 min.
+Carga oral (si indicada): 0,75–1,5 mg total fraccionada.
+Mantenimiento oral: 0,0625–0,25 mg/24 h; ajustar a función renal
+- digoxina · dosingBrief: Carga IV total: 0,5–1 mg, individualizada.
+Administración: inicialmente 0,25–0,5 mg IV; valorar 0,25 mg adicionales cada 4–8 horas según evolución, sin superar la carga prevista.
+Mantenimiento oral: habitualmente 0,0625–0,25 mg cada 24 horas, según edad, función renal y respuesta
+- digoxina · dosing: Carga IV: administrar lentamente (10–20 min), con monitorización ECG y reevaluación antes de cada fracción. No superar la carga individual prescrita.
+Carga oral (si indicada): 0,75–1,5 mg total fraccionada, no equivalente a un máximo diario IV.
+Mantenimiento oral: individualizar 0,0625–0,25 mg cada 24 horas; considerar niveles plasmáticos, K y función renal
+- dobutamina · referenceShort: Objetivo inicial: 2–2,5 µg/kg/min.
+Mantenimiento: 2,5–10 µg/kg/min, titulando según respuesta clínica.
+Preparaciones: 1 g/250 ml (4 mg/ml) o 500 mg/250 ml (2 mg/ml)
+- dobutamina · dosingBrief: Objetivo inicial: 2–2,5 µg/kg/min.
+Mantenimiento: 2,5–10 µg/kg/min, titulando según respuesta clínica
+- dopamina · referenceShort: Objetivo inicial: 2–5 µg/kg/min.
+Dosis de mantenimiento: 5–20 µg/kg/min, titulando según respuesta clínica.
+Preparaciones: 1 g/250 ml (4 mg/ml; verificar protocolo local) o 400 mg/250 ml (1,6 mg/ml)
+- dopamina · dosingBrief: Objetivo inicial: 2–5 µg/kg/min.
+Dosis de mantenimiento: 5–20 µg/kg/min, titulando según respuesta clínica
+- dronedarona · precautions: Pendiente de cotejo con ficha técnica y protocolo del centro
+- esmolol · notes: No confundir la bolsa de 10 mg/mL con el concentrado de 250 mg/mL. La disponibilidad local de otras presentaciones no está confirmada
+- esmolol · referenceShort: Carga: 500 µg/kg IV en 1 min, si está indicada.
+Mantenimiento: comenzar con 50 µg/kg/min; titular a 50–200 µg/kg/min según respuesta (25 µg/kg/min en pacientes seleccionados). Bolsa de 10 mg/mL lista para uso
+- esmolol · dosing: Control de FC: carga de 500 µg/kg durante 1 min seguida por 50 µg/kg/min durante 4 min. Reevaluar; si precisa, aumentar escalonadamente a 100, 150 y 200 µg/kg/min, considerando una nueva carga antes de cada escalón solo si es hemodinámicamente tolerable. Omitir o reducir la carga si hay riesgo de hipotensión; usar incrementos menores si se aproxima al objetivo. Por encima de 200 µg/kg/min se obtiene escaso beneficio adicional sobre FC.
+Hipertensión perioperatoria: pueden necesitarse 250–300 µg/kg/min, bajo protocolo específico (no son dosis habituales para control de FC). En síndrome aórtico agudo, ajustar a las metas de PA y FC y controlar la FC antes de añadir vasodilatadores, cuando sea apropiado.
+Si aparece hipotensión o bradicardia relevante, reducir o suspender. Al pasar a otro fármaco, ajustar o retirar según su inicio de efecto y vigilar el solapamiento
+- fenitoina · referenceShort: Estatus: carga de 15–20 mg/kg IV, con ECG y PA continuos.
+Mantenimiento orientativo: 100 mg cada 8 h; ajustar según clínica y niveles.
+Máximo de administración en adultos 50 mg/min; en ancianos o pacientes vulnerables, 25 mg/min o menos
+- fenitoina · dosingBrief: Estatus: carga de 15–20 mg/kg IV, con ECG y PA continuos.
+Mantenimiento orientativo: 100 mg cada 8 h; ajustar según clínica y niveles.
+Máximo de administración en adultos 50 mg/min; en ancianos o pacientes vulnerables, 25 mg/min o menos
+- fenitoina · preparationDetail: Ampolla de 5 ml = 250 mg. Diluir solo con SF 0,9 % hasta 1–10 mg/ml finales; comprobar ausencia de precipitado y usar filtro conforme a protocolo/FT. No utilizar SG.
+Perfusión IV en vena de calibre suficiente, ECG y PA continuos; máximo 50 mg/min, menor en pacientes vulnerables. Comprobar permeabilidad y lavar con SF
+- flecainida · precautions: Pendiente de cotejo con ficha técnica y protocolo del centro
+- flumazenilo · referenceShort: Sedación procedimental: 0,2 mg IV en 15 s; repetir 0,1 mg cada 60 s si precisa, máximo acumulado 1 mg.
+Sobredosis aislada seleccionada/UCI: 0,3 mg IV, repetir 0,1 mg cada 60 s hasta 2 mg según FT Anexate. No uso empírico en coma o intoxicación mixta.
+Resedación seleccionada: valorar perfusión 0,1–0,4 mg/h según FT, titular. Priorizar soporte ventilatorio
+- flumazenilo · dosingBrief: Sedación procedimental: 0,2 mg IV en 15 s; repetir 0,1 mg cada 60 s si precisa, máximo acumulado 1 mg.
+Sobredosis aislada seleccionada/UCI: 0,3 mg IV, repetir 0,1 mg cada 60 s hasta 2 mg según FT Anexate. No uso empírico en coma o intoxicación mixta.
+Resedación seleccionada: valorar perfusión 0,1–0,4 mg/h según FT, titular. Priorizar soporte ventilatorio
+- fosfato_iv · notes: Avisos de referencia: fósforo >7,5 mmol/h; con dipotásico comprobar también K concomitante (2 mEq K por mmol P) y su concentración, sobre todo en vía periférica. En cetoacidosis diabética, la ficha del dipotásico establece 5 mEq/h. Diluciones propuestas pendientes de comprobación con Farmacia del centro
+- fosfato_iv · referenceShort: Si está indicada reposición IV: P <1,5 mg/dl, 30 mmol/500 ml en 6–8 h; P ≥1,5 mg/dl, 15 mmol/250 ml en 4–6 h.
+Pauta inicial por peso (FT): 0,08 mmol/kg en 6 h en hipofosfatemia reciente no complicada. Validar tipo de fosfato, aporte de K, vía y volumen a infundir
+- fosfato_iv · dosing: Dosis fija de referencia si se ha indicado reposición IV: 15 mmol (P ≥1,5 mg/dl) o 30 mmol (P <1,5 mg/dl); los tiempos propuestos de 4–6 h y 6–8 h respectivamente son más conservadores que los.
+Alternativas concentradas por vía CENTRAL, exclusivamente bajo protocolo monitorizado validado: 15 mmol en 100 ml finales en 2–3 h (50–33,3 ml/h) o 30 mmol en 100 ml finales en ≥4 h (25 ml/h si 4 h). Con fosfato dipotásico español supondrían concentraciones de K de 300 y 600 mEq/l, respectivamente: NO extrapolar como preparaciones centrales rutinarias.
+Pauta por peso de ficha técnica: inicio 0,08 mmol/kg durante 6 h en hipofosfatemia reciente no complicada; si prolongada, puede requerir 0,16 mmol/kg; otras pautas de 0,25–0,50 mmol/kg se individualizan. Reevaluar electrolitos, calcio y función renal antes de repetir durante las primeras 48 h.
+La preparación de 15 mmol/250 ml o 30 mmol/500 ml aporta 0,06 mmol de fósforo/ml. Para dosis por peso, infundir SOLO el volumen calculado, NO toda la bolsa. Las mezclas dipotásicas contienen 120 mEq/l de K; validar vía, concentración y límites de K con Farmacia
+- furosemida · referenceShort: Bolo IV inicial: 20–40 mg si no recibía diuréticos de asa. Con tratamiento previo, considerar 1–2,5 veces la dosis oral diaria previa.
+Perfusión: 250 mg/250 ml de SF (1 mg/ml); 5–40 mg/h según respuesta. No superar 4 mg/min (2,5 mg/min en insuficiencia renal grave según FT)
+- furosemida · dosingBrief: Bolo IV inicial: 20–40 mg si no recibía diuréticos de asa previamente.
+Tratamiento previo con diurético de asa: considerar dosis IV inicial equivalente a 1–2,5 veces la dosis oral diaria previa, individualizando según biodisponibilidad y respuesta.
+Perfusión continua: 5–40 mg/h, ajustando a diuresis, natriuresis y evolución
+- furosemida · dosing: Bolo IV inicial en pacientes sin diurético de asa previo: 20–40 mg IV lento (límite general 4 mg/min).
+Con tratamiento previo: ajustar dosis IV inicial considerando 1–2,5 veces la dosis diaria oral de furosemida o equivalente, según biodisponibilidad y situación clínica.
+Reevaluar a las 2–6 h mediante congestión, diuresis y Na urinario a las 2 h (orientativamente ≥50–70 mmol/l) o diuresis ≥100–150 ml/h, según contexto.
+Perfusión continua: 250 mg en 250 ml finales de SF 0,9 % (1 mg/ml), seleccionar 5–40 mg/h según respuesta.
+En insuficiencia renal grave según ficha técnica, velocidad máxima de inyección IV 2,5 mg/min cuando proceda
+- glucagon · precautions: Pendiente de cotejo con ficha técnica y protocolo del centro
+- ferinject · referenceShort: Necesidad total según peso y Hb.
+Perfusión: máximo 20 mg/kg y 1.000 mg por administración; inyección: 15 mg/kg y 1.000 mg. Máximo 1.000 mg/semana; intervalo ≥7 días. Hemodiálisis: límite 200 mg/día en ≥14 años
+- ferinject · dosingBrief: Calcular necesidad total según peso y Hb con la tabla simplificada (35–<70 kg y ≥70 kg; Hb <10, 10–<14 o ≥14 g/dl).
+Perfusión IV: máximo 20 mg/kg y 1.000 mg por administración. Inyección IV: máximo 15 mg/kg y 1.000 mg. Máximo acumulado de 1.000 mg/semana; entre dosis semanales, al menos 7 días
+- ferinject · dosing: La dosificación simplificada de la ficha técnica es el método principal. Pacientes <35 kg: necesidad estimada de 30 mg/kg si Hb <10 g/dl o 15 mg/kg si Hb ≥10 g/dl. El déficit Ganzoni es una estimación alternativa, no una orden de dosis.
+Para perfusión IV diluir exclusivamente en SF 0,9 %; a concentración de hierro ≥2 mg/ml. Observar al paciente al menos 30 minutos después.
+En pacientes en hemodiálisis de 14 años o más, no superar 200 mg de hierro al día. No superar 1000 mg acumulados a la semana.
+Para perfusión: 100–200 mg en hasta 50 ml SF, sin tiempo mínimo prescrito; >200–500 mg en hasta 100 ml SF, al menos 6 min; >500–1000 mg en hasta 250 ml SF, al menos 15 min. El volumen de SF es volumen de diluyente, NO volumen final. La inyección IV sin diluir tiene límite de 15 mg/kg por administración
+- venofer · dosing: Calcular la necesidad acumulada por la fórmula de Ganzoni: peso(kg) × (Hb objetivo − Hb real)(g/dl) × 2,4 + depósitos de hierro. Si peso <35 kg, objetivo 13 g/dl y depósitos 15 mg/kg; si ≥35 kg, objetivo 15 g/dl y depósitos 500 mg. Dosis habitual adulta: 100–200 mg IV de 1 a 3 veces por semana.
+Perfusión IV solo con NaCl 0,9%. Según FT: 100 mg diluidos como máximo en 100 ml en ≥15 min; 200 mg en máximo 200 ml en ≥30 min. Inyección lenta sin diluir: 1 ml/min, máx. 200 mg
+- insulina_iv · preparationDetail: 
+SEMI: 50 UI en 500 mL finales SF (0,1 UI/mL); alternativa habitual 50 UI/50 mL (1 UI/mL) requiere protocolo local; verificar cebado del sistema
+- isoprenalina · referenceShort: Bradicardia: 2–10 µg/min según referencias clínicas; ERC: 5 µg/min inicial. Nueva Aleudrina: 0,01–0,15 µg/kg/min.
+Preparaciones de 2, 4, 10 y 20 µg/mL; confirmar formulación antes de utilizar
+- isoprenalina · special.preparations.detail: 5 ampollas de 0.2 mg/1 mL + 245 mL de SG 5 %. SEMI y Doncel
+- labetalol · referenceShort: Bolo IV: 20 mg (4 mL) en 2 min; repetir según PA y FC cada 10 min (20–40 mg; máximo acumulado 200 mg).
+Perfusión IV: 200 mg/200 mL (1 mg/mL) o 200 mg/250 mL (0,8 mg/mL) de SG 5 %. Pauta orientativa 0,5–2 mg/min (30–120 mg/h), según indicación y respuesta.
+VO tras estabilización: si se elige labetalol, 100 mg/12 h, individualizando según el efecto IV residual
+- labetalol · dosing: Bolos: comenzar con 20 mg IV lentamente en 2 min y reevaluar PA y FC antes de repetir 20–40 mg cada 10 min si precisa. La pauta autorizada de reducción rápida contempla 50 mg en ≥1 min, repetibles cada 5 min; en ambos casos no superar 200 mg acumulados en bolos. Si la respuesta es insuficiente, reconsiderar el agente, no seguir acumulando bolos.
+Perfusión: titular a la respuesta, detener cuando se alcance el objetivo y tener en cuenta toda la dosis previa; en hipertensión de otras causas la pauta autorizada es aproximadamente 2 mg/min hasta respuesta (dosis total habitualmente 50–200 mg). Los bolos intermitentes pueden ser preferibles si no se necesita una perfusión sostenida.
+Embarazo: protocolo obstétrico específico; perfusión inicial 20 mg/h, duplicable cada 30 min hasta 160 mg/h según respuesta. Tras IAM sin hipoperfusión: inicio 15 mg/h, aumento gradual hasta 120 mg/h.
+VO: tras control y estabilidad, iniciar 100 mg cada 12 h si clínicamente apropiado (50 mg cada 12 h en ancianos); titular según tolerancia. Mantenimiento habitual 200 mg/12 h; máximo autorizado en España 800 mg/día. No retirar bruscamente el tratamiento crónico
+- levetiracetam · referenceShort: Estatus establecido: carga de 60 mg/kg IV (máx. 4.500 mg) en 10 min según ESETT (fuera de FT).
+Mantenimiento: 500–1.500 mg cada 12 h, ajustar a función renal y tratamiento previo.
+Conversión IV–VO 1:1, misma frecuencia
+- levetiracetam · dosingBrief: Estatus establecido: carga de 60 mg/kg IV (máx. 4.500 mg) en 10 min según ESETT (fuera de FT).
+Mantenimiento: 500–1.500 mg cada 12 h, ajustar a función renal y tratamiento previo.
+Conversión IV–VO 1:1, misma frecuencia
+- levosimendan · referenceShort: Inicio habitual individualizado sin carga si riesgo de hipotensión; carga autorizada 6–12 µg/kg en 10 min.
+Mantenimiento: 0,1 µg/kg/min; ajustar 0,05–0,2 durante 24 h.
+12,5 mg/250 mL o 12,5 mg/500 mL de SG 5 %
+- naloxona · notes: tres preparaciones acordadas, validación farmacéutica local pendiente. Sin uso oral ni antiprurito ni órdenes copiables
+- naloxona · referenceShort: Depresión respiratoria sin apnea inminente: 0,05–0,1 mg IV inicial; repetir cada 2 min y titular a ventilación adecuada, especialmente si dependencia. En reversión terapéutica FT 0,1–0,2 mg inicial, repetir 0,1 mg cada 2 min.
+Intoxicación grave: 0,4–2 mg IV cada 2–3 min según respuesta, con soporte ventilatorio inmediato. Si no IV, IM según FT; reconsiderar diagnóstico tras 10 mg sin respuesta.
+Recurrencia tras respuesta: retitular y valorar perfusión inicial del 60 % de la dosis acumulada eficaz de la nueva titulación por hora (RCEM)
+- naloxona · dosingBrief: Depresión respiratoria sin apnea inminente: 0,05–0,1 mg IV inicial; repetir cada 2 min y titular a ventilación adecuada, especialmente si dependencia. En reversión terapéutica FT 0,1–0,2 mg inicial, repetir 0,1 mg cada 2 min.
+Intoxicación grave: 0,4–2 mg IV cada 2–3 min según respuesta, con soporte ventilatorio inmediato. Si no IV, IM según FT; reconsiderar diagnóstico tras 10 mg sin respuesta.
+Recurrencia tras respuesta: retitular y valorar perfusión inicial del 60 % de la dosis acumulada eficaz de la nueva titulación por hora (RCEM)
+- naloxona · precautions: Dependencia: titular mínima cantidad efectiva si situación permite; riesgo de abstinencia, dolor, vómito/aspiración, hipertensión, arritmia y edema pulmonar. Puede reaparecer toxicidad al cesar el efecto, especialmente opioides de acción larga/metadona. No interpretar respuesta parcial como exclusión de otras etiologías.
+IV preferente; IM si no acceso IV según FT. Priorizar ventilación con bolsa-mascarilla y oxígeno, vía aérea y reanimación según necesidad; no retrasar por naloxona
+- neostigmina · precautions: Pendiente de cotejo con ficha técnica y protocolo del centro
+- nicardipino · preparationDetail: 
+50 mg (50 ml de concentrado) en 250 ml finales de SF 0,9 % (0,2 mg/ml). Propuesta a validar con Farmacia. Sin bolos. Bomba de precisión, 5 mg/h =25 ml/h; máximo 15 mg/h=75 ml/h
+- nimodipino · precautions: Pendiente de cotejo con ficha técnica y protocolo del centro
+- noradrenalina · referenceShort: Inicial: 0,05–0,1 µg/kg/min.
+Objetivo: titular según respuesta; PAM inicial 65 mmHg en shock séptico.
+Preparaciones en SG 5 %: 10 o 20 mg/100 ml; alternativas 10 o 20 mg/250 ml y 40 mg/500 ml (pendientes de validación local)
+- pantoprazol · notes: La perfusión de HDA se señala como pendiente de validación protocolaria, no como orden lista para prescribir
+- pantoprazol · dosingBrief: HDA no varicosa de alto riesgo: 80 mg IV + 8 mg/h durante 72 h (régimen de guía, pendiente de validación local)
+- piridostigmina · precautions: Pendiente de cotejo con ficha técnica y protocolo del centro
+- prasugrel · dosing: VO; dosis de carga única 60 mg y después 10 mg/24 h. En peso <60 kg: mantenimiento 5 mg/24 h.
+No administrar carga indiscriminada antes de conocer anatomía coronaria en determinados SCASEST
+- ketamina · referenceShort: Analgesia aguda: 0,1–0,3 mg/kg IV en 15 min.
+Sedación disociativa procedimental: inicio 1 mg/kg IV en al menos 60 s; valorar incrementos de 0,25–0,5 mg/kg cada 5–10 min según respuesta.
+Inducción para intubación: 1–2 mg/kg IV, individualizar según fisiología.
+Perfusión analgésica subdisociativa: 0,1–0,3 mg/kg/h.
+Sedación disociativa de rescate en UCI: 1–5 mg/kg/h.
+Estatus refractario/superrefractario: carga y mantenimiento específicos por UCI/Neurología; mantenimiento 1–7,5 mg/kg/h según EEG
+- ketamina · dosingBrief: Analgesia aguda: 0,1–0,3 mg/kg IV en 15 min.
+Sedación disociativa procedimental: inicio 1 mg/kg IV en al menos 60 s; valorar incrementos de 0,25–0,5 mg/kg cada 5–10 min según respuesta.
+Inducción para intubación: 1–2 mg/kg IV, individualizar según fisiología.
+Perfusión analgésica subdisociativa: 0,1–0,3 mg/kg/h.
+Sedación disociativa de rescate en UCI: 1–5 mg/kg/h.
+Estatus refractario/superrefractario: carga y mantenimiento específicos por UCI/Neurología; mantenimiento 1–7,5 mg/kg/h según EEG
+- ketamina · dosing: Analgesia aguda: 0,1–0,3 mg/kg IV en 15 min.
+Sedación disociativa procedimental: inicio 1 mg/kg IV en al menos 60 s; valorar incrementos de 0,25–0,5 mg/kg cada 5–10 min según respuesta.
+Inducción para intubación: 1–2 mg/kg IV, individualizar según fisiología.
+Perfusión analgésica subdisociativa: 0,1–0,3 mg/kg/h.
+Sedación disociativa de rescate en UCI: 1–5 mg/kg/h.
+Estatus refractario/superrefractario: carga y mantenimiento específicos por UCI/Neurología; mantenimiento 1–7,5 mg/kg/h según EEG.
+Ajustar dosis al objetivo y respuesta; reducir en fragilidad/disfunción hepática. Analgesia no requiere necesariamente UCI, pero sí protocolo, supervisión experta y vigilancia. No utilizar como pauta de sedación de VMNI mantenida
+- remifentanilo · notes: Tres presentaciones confirmadas por Javier. Tabla matemática en µg/kg/min solo para adulto ventilado UCI, no orden ni pauta de VMNI, anestesia o bolo. Confirmar fabricante y preparaciones con Farmacia. No usar remifentanilo en planta no monitorizada. Planificar analgesia alternativa antes de retirarlo
+- remifentanilo · referenceShort: Analgesia UCI (adulto ventilado): iniciar 0,1–0,15 µg/kg/min IV; ajustar en incrementos de 0,025 µg/kg/min con intervalos ≥5 min según efecto. Sin bolo.
+Si a 0,2 µg/kg/min precisa sedación, añadir sedante apropiado según objetivo; no aumentar opioide solo para sedación.
+No se recomienda tratamiento >72 h (FT). VMNI: uso seleccionado fuera de FT, ver detalle posológico; no aplicar pauta de UCI ventilado
+- remifentanilo · dosingBrief: Analgesia UCI (adulto ventilado): iniciar 0,1–0,15 µg/kg/min IV; ajustar en incrementos de 0,025 µg/kg/min con intervalos ≥5 min según efecto. Sin bolo.
+Si a 0,2 µg/kg/min precisa sedación, añadir sedante apropiado según objetivo; no aumentar opioide solo para sedación.
+No se recomienda tratamiento >72 h (FT). VMNI: uso seleccionado fuera de FT, ver detalle posológico; no aplicar pauta de UCI ventilado
+- remifentanilo · dosing: UCI (adulto ventilado): inicio 0,1–0,15 µg/kg/min, ajustar en incrementos de 0,025 µg/kg/min separados ≥5 min. FT describe intervalo de 0,006–0,74 µg/kg/min, no constituye objetivo ni escalada automática; 0,2 µg/kg/min es punto de reevaluación si necesita sedación, no máximo analgésico absoluto. Si requiere más analgesia, titulación especializada; si precisa sedación, añadir sedante según objetivo. No administrar bolos en UCI. No se recomienda >3 días, reevaluar con frecuencia. Antes de suspender, establecer analgesia alternativa con tiempo suficiente; planificar descenso durante extubación conforme FT/protocolo.
+VMNI: uso excepcional fuera de FT, después de optimizar interfaz/ajustes y descartar fracaso; no demorar intubación. En ensayo 2024 poscirugía cardíaca se inició 0,05 µg/kg/min con pasos de 0,01; no es pauta validada para todos los pacientes VMNI, no extrapolar a EPOC/asma, no automatizar. Preferir una sola estrategia de analgosedación titulada, consciencia preservada y monitorización intensiva. Dexmedetomidina suele ser opción preferente según consenso SIAARTI.
+Anestesia general: uso por anestesiólogo según FT y protocolo específico, no usar como único agente de inducción. No extrapolar bolos o dosis de anestesia a UCI o VMNI
+- remifentanilo · stability: Ultiva FT: vial ≤25 °C; solución reconstituida fisicoquímicamente estable 24 h a 25 °C, uso inmediato desde el punto de vista microbiológico; solución diluida uso inmediato, desechar sobrante. Toledo indica 24 h a temperatura ambiente, no generalizar a productos o preparaciones diferentes
+- rocuronio · dosingBrief: Intubación convencional en paciente estable: 0,6 mg/kg IV.
+Intubación de secuencia rápida: 1–1,2 mg/kg IV (FT española: 1 mg/kg; en críticos se favorece 1,2 mg/kg; referencia de máximo habitual 150 mg según ).
+Mantenimiento: 0,15 mg/kg IV según recuperación neuromuscular.
+Perfusión especializada: 0,3–0,6 mg/kg/h inicial, titular según TOF
+- rocuronio · dosing: Intubación convencional en paciente estable: 0,6 mg/kg IV.
+Intubación de secuencia rápida: 1–1,2 mg/kg IV (FT española: 1 mg/kg; en críticos se favorece 1,2 mg/kg; referencia de máximo habitual 150 mg según ).
+Mantenimiento: 0,15 mg/kg IV según recuperación neuromuscular.
+Perfusión especializada: 0,3–0,6 mg/kg/h inicial, titular según TOF.
+Mantenimiento: según recuperación de bloqueo; TOF y protocolo especializado. Reversión con sugammadex según profundidad: 2 mg/kg con reaparición de T2; 4 mg/kg con 1–2 PTC; 16 mg/kg para reversión inmediata por indicación especializada. No sustituye a la estrategia de rescate de vía aérea
+- somatostatina · referenceShort: Hemorragia variceal: bolo 250 µg IV en 3 min, seguido de 250 µg/h (6 mg/24 h). En hemorragia persistente valorar 500 µg/h según guías y criterio especializado. Duración habitual 2–5 días.
+ClCr ≤30 ml/min: carga 1,75 µg/kg y mantenimiento 1,75 µg/kg/h. Las pautas fijas siguientes son para función renal sin ese grado de deterioro.
+Fístula pancreática de alto débito: perfusión habitual 250 µg/h, sin carga inicial
+- somatostatina · dosing: Hemorragia variceal: iniciar precozmente ante sospecha y continuar durante 2–5 días, o hasta TIPS si está indicado según Baveno VIII. Dosis habitual 3,5 µg/kg/h, aproximadamente 250 µg/h en adulto de 75 kg. AGA/AASLD contemplan 250–500 µg/h.
+Fístula pancreática: sin bolo; tratamiento habitualmente 7–14 días, según evolución. Tras curación de la fístula, la FT contempla la mitad de la dosis durante 48 h. No sustituye a las medidas habituales.
+ClCr ≤30 ml/min: 1,75 µg/kg para la carga y 1,75 µg/kg/h de mantenimiento. No requiere ajuste por insuficiencia hepática aislada. Monitorizar tras retirar el tratamiento
+- succinilcolina · referenceShort: Intubación de secuencia rápida (adultos): 1–1,5 mg/kg IV en bolo único (FT Anectine: 1 mg/kg; 1,5 mg/kg habitual y protocolos SIR).
+No pautar bolos de mantenimiento ni perfusión de rutina en este vademécum
+- succinilcolina · dosingBrief: Intubación de secuencia rápida (adultos): 1–1,5 mg/kg IV en bolo único (FT Anectine: 1 mg/kg; 1,5 mg/kg habitual y protocolos SIR).
+No pautar bolos de mantenimiento ni perfusión de rutina en este vademécum
+- succinilcolina · dosing: Intubación de secuencia rápida (adultos): 1–1,5 mg/kg IV en bolo único (FT Anectine: 1 mg/kg; 1,5 mg/kg habitual y protocolos SIR).
+No pautar bolos de mantenimiento ni perfusión de rutina en este vademécum.
+Individualizar según situación y protocolo. En obesidad mórbida, peso real para succinilcolina, a diferencia del rocuronio. En insuficiencia renal sin hiperpotasemia ni neuropatía, la FT permite una única dosis normal de 1 mg/kg; no usar dosis mayores ni repetidas. La FT contempla mantenimiento anestésico con bolos o perfusión, que no se automatizan aquí
+- succinilcolina · preparationDetail: Extraer exclusivamente la dosis prescrita en ml de solución original de 50 mg/ml. No requiere dilución del bolo; desechar sobrante conforme a FT. Como alternativa documental, HU 12 de Octubre 2023 diluye 100 mg (2 ml) con 8 ml de suero hasta 10 ml finales (10 mg/ml), en 10–30 s; validar preparación local. El cálculo muestra volumen de la ampolla original a 50 mg/ml, no de esta dilución
+- sugammadex · notes: Concentración de referencia FT; disponibilidad de viales local pendiente. Calculadora de peso real solo dosis y volumen exacto; sin redondeo ni recuento de viales hasta confirmar stock
+- sugammadex · referenceShort: Reversión de rutina: 2 mg/kg IV cuando reaparece T2 del TOF.
+Bloqueo profundo: 4 mg/kg IV con 1–2 respuestas PTC y TOF 0.
+Reversión inmediata de rocuronio: 16 mg/kg IV (FT estudiada 3 min tras 1,2 mg/kg de rocuronio); no indicada como reversión inmediata de vecuronio.
+Usar peso corporal real, incluida obesidad. No recomendado con ClCr <30 ml/min
+- sugammadex · dosingBrief: Reversión de rutina: 2 mg/kg IV cuando reaparece T2 del TOF.
+Bloqueo profundo: 4 mg/kg IV con 1–2 respuestas PTC y TOF 0.
+Reversión inmediata de rocuronio: 16 mg/kg IV (FT estudiada 3 min tras 1,2 mg/kg de rocuronio); no indicada como reversión inmediata de vecuronio.
+Usar peso corporal real, incluida obesidad. No recomendado con ClCr <30 ml/min
+- terlipresina · referenceShort: Hemorragia variceal: 1–2 mg IV cada 4 h según peso.
+SHR: 1 mg IV cada 4–6 h o perfusión inicial 2 mg/24 h; máximo 12 mg/24 h. Preparación de perfusión pendiente de validar
+- terlipresina · dosing: Hemorragia variceal: <50 kg: 1 mg; 50–70 kg: 1,5 mg; >70 kg: 2 mg IV cada 4 h. Reducir a 1 mg cada 4 h si precisa. Duración autorizada Glypressin: 2–3 días; guías clínicas 2–5 días.
+SHR: 1 mg cada 4–6 h; si creatinina no baja ≥25 % tras 2 días, aumentar hasta 2 mg cada 4–6 h (máx. 12 mg/día). Alternativa en perfusión: 2 mg/24 h inicial, titular hasta 12 mg/24 h. Hasta 14 días. Asociar albúmina, individualizar según volemia y suspenderla si sobrecarga. No extrapolar al shock séptico
+- ticagrelor · dosing: SCA: carga 180 mg y mantenimiento 90 mg cada 12 h; prolongación seleccionada >1 año: 60 mg cada 12 h, con condiciones.
+Acompañar AAS dosis baja salvo circunstancias específicas del tratamiento antiagregante
+- urapidilo · referenceShort: Bolo IV: 25 mg (5 mL) lento; reevaluar a los 5 min y repetir según respuesta.
+Perfusión IV: 100 mg/50 mL (2 mg/mL). Mantenimiento orientativo: 9 mg/h; titular según PA (rango habitual en protocolos: 9–30 mg/h)
+- urapidilo · dosing: Bolo IV: 10–50 mg lentamente, con vigilancia estrecha de PA. Pauta práctica: 25 mg, reevaluar a los 5 min; si respuesta insuficiente, repetir 25 mg y valorar 50 mg adicionales según PA y respuesta acumulada. En ancianos o pacientes vulnerables, considerar inicio con 10–12,5 mg.
+Perfusión: mantener el control tensional conseguido con los bolos; mantenimiento medio 9 mg/h, con titulación individual (9–30 mg/h en protocolos de urgencias). Algunos protocolos hospitalarios comienzan en 5 mg/h. La ficha técnica contempla una velocidad inicial de 2 mg/min en la fase de reducción tensional rápida; no confundir con las dosis de mantenimiento.
+Perioperatorio: la secuencia autorizada de 25, 25 y 50 mg IV reevalúa la respuesta a los 2 min; si hay descenso adecuado, continuar perfusión (fase inicial hasta 6 mg en 1–2 min y reducir).
+Duración máxima IV: 7 días. Pasar a tratamiento oral tras estabilización; considerar el efecto residual y las interacciones
+- urapidilo · preparationDetail: Jeringa de 50 mL: 2 ampollas (20 mL = 100 mg) + 30 mL de SG 5 % = 2 mg/mL. La preparación de bolsa descrita en ficha técnica añade 250 mg (50 mL) a 500 mL de suero compatible (aprox. 550 mL finales). Concentración máxima compatible: 4 mg/mL. Alternativas de volumen final fijo: 250 mg en 500 mL o 250 mL, pendientes de validación local
+- urapidilo · special.preparations.label: 250 mg/500 mL · 0,5 mg/mL (pendiente)
+- urapidilo · special.preparations.detail: 5 ampollas (50 mL) y 450 mL de SG 5 %. Alternativa pendiente de validación local
+- urapidilo · special.preparations.label: 250 mg/250 mL · 1 mg/mL (pendiente)
+- urapidilo · special.preparations.detail: 5 ampollas (50 mL) y 200 mL de SF 0,9 %. Alternativa pendiente de validación local
+- nitroprusiato · referenceShort: Perfusión IV: 50 mg/500 mL de SG 5 % (100 µg/mL).
+Inicio prudente: 0,25–0,5 µg/kg/min. Titular a respuesta; rango práctico habitual 0,5–2 µg/kg/min. Utilizar la menor dosis eficaz y durante el menor tiempo posible
+- nitroprusiato · dosing: Inicio prudente de 0,25–0,5 µg/kg/min; incrementar 0,25–0,5 µg/kg/min cada 5–10 min según PA y monitorización. En IC, suelen bastar 0,5–2 µg/kg/min. Esta estrategia conservadora no equivale al rango autorizado (0,5–8 µg/kg/min, promedio 3).
+Evitar superar 2 µg/kg/min si es posible: valorar alternativas si la respuesta es insuficiente. Dosis superiores solo de forma excepcional en críticos, bajo supervisión especializada, con vigilancia de toxicidad. No superar 8 µg/kg/min; si no se controla la PA tras 10 min a ese ritmo, suspender. En hipotensión anestésica, máximo autorizado 1,5 µg/kg/min.
+Mantener el menor tiempo posible, idealmente evitar superar 24–48 h; reevaluar precozmente la necesidad de continuar. Puede aparecer taquifilaxia a las 24–48 h; no compensarla de forma automática aumentando dosis (considerar toxicidad). Introducir alternativa oral o IV y reducir gradualmente en 15–30 min para evitar rebote; si se sospecha intoxicación, interrumpir inmediatamente
+- nitroprusiato · special.preparations.label: 50 mg/250 mL · 200 µg/mL (pendiente)
+- aas · referenceShort: SCA: carga oral 150–300 mg; mantenimiento 75–100 mg/24 h.
+Ictus isquémico: 160–325 mg VO en primeras 24–48 h tras excluir hemorragia. Tras fibrinólisis, esperar ≥24 h y neuroimagen de control
+- acido_tranexamico · dosing: Dosis de referencia en fibrinólisis sistémica: 1 g cada 6–8 h; individualizar por indicación y función renal.
+No extrapolar pautas de hemorragia traumática o posparto a otras indicaciones. La calculadora universal solo convierte una pauta prescrita
+- valproato · referenceShort: Estatus convulsivo establecido: carga de 40 mg/kg IV (máx. 3.000 mg) en 10 min (ESETT; uso fuera de FT).
+Mantenimiento orientativo: 20–30 mg/kg/día, repartidos cada 6–8 h; individualizar según dosis previa, carga, niveles y respuesta.
+Paso IV–VO: misma dosis total diaria, según formulación
+- valproato · dosingBrief: Estatus convulsivo establecido: carga de 40 mg/kg IV (máx. 3.000 mg) en 10 min (ESETT; uso fuera de FT).
+Mantenimiento orientativo: 20–30 mg/kg/día, repartidos cada 6–8 h; individualizar según dosis previa, carga, niveles y respuesta.
+Paso IV–VO: misma dosis total diaria, según formulación
+- valproato · dosing: Estatus: 40 mg/kg IV (máx. 3.000 mg) en 10 min.
+Para inicio IV de epilepsia según FT: 15 mg/kg en 3–5 min, después 1 mg/kg/h; dosis habitual total de 20–30 mg/kg/día. Para el mantenimiento tras carga de estatus, individualizar el inicio y repartir en 3–4 administraciones; la perfusión continua es otra opción. No sumar carga y mantenimiento automáticamente.
+Insuficiencia renal: no reducir sistemáticamente; ajustar por clínica y concentración libre. Evitar en hepatopatía significativa y trastornos metabólicos contraindicados
+- zoledronato · referenceShort: Hipercalcemia tumoral: 4 mg IV dosis única según FT; revisar función renal y pauta detallada.
+Osteoporosis/Paget: 5 mg según indicación; no intercambiar las pautas
+- albumina · referenceShort: Paracentesis >5 L: 1 frasco por 1,5 L extraídos, redondear al alza a frascos enteros.
+PBE: 1,5 g/kg el día 1 y 1 g/kg el día 3.
+SHR-AKI: 20–40 g/24 h junto a vasoconstrictor
+- albumina · dosing: Paracentesis >5 L: 6–8 g/L de ascitis total; pauta práctica 1 frasco por 1,5 L, redondeando al alza. Si extracción ≤5 L, individualizar en alto riesgo.
+PBE: 1,5 g/kg día 1 y 1 g/kg día 3.
+SHR-AKI: 20–40 g/24 h, ajustar diariamente
+- albumina · preparationDetail: No necesita reconstitución ni dilución habitual. Utilizar solo solución transparente o ligeramente opalescente, sin depósitos. Registrar nombre y lote.
+Perfusión IV sin diluir. Pautar el número de frascos y, cuando proceda, el intervalo de administración. Individualizar velocidad según indicación, volemia y tolerancia; no bolo IV
+- dexmedetomidina · referenceShort: Sedación ligera en UCI: 0,2–1,4 µg/kg/h IV; si paciente ya intubado y sedado, inicio habitual 0,7 µg/kg/h, inferior si vulnerable. Sin carga rutinaria.
+VMNI en críticos seleccionados: 0,2–0,7 µg/kg/h IV, sin carga; titular a tolerancia, evitando sobresedación y retraso de intubación.
+Sedación procedimental (adultos no intubados): perfusión de carga 1 µg/kg en 10 min (0,5 µg/kg en procedimientos menos invasivos), luego 0,2–1 µg/kg/h; inicio habitual 0,6–0,7 µg/kg/h.
+Nunca en bolo directo. Todas las velocidades en µg/kg/h
+- dexmedetomidina · dosingBrief: Sedación ligera en UCI: 0,2–1,4 µg/kg/h IV; si paciente ya intubado y sedado, inicio habitual 0,7 µg/kg/h, inferior si vulnerable. Sin carga rutinaria.
+VMNI en críticos seleccionados: 0,2–0,7 µg/kg/h IV, sin carga; titular a tolerancia, evitando sobresedación y retraso de intubación.
+Sedación procedimental (adultos no intubados): perfusión de carga 1 µg/kg en 10 min (0,5 µg/kg en procedimientos menos invasivos), luego 0,2–1 µg/kg/h; inicio habitual 0,6–0,7 µg/kg/h.
+Nunca en bolo directo. Todas las velocidades en µg/kg/h
+- dexmedetomidina · dosing: Sedación ligera en UCI: 0,2–1,4 µg/kg/h IV; si paciente ya intubado y sedado, inicio habitual 0,7 µg/kg/h, inferior si vulnerable. Sin carga rutinaria.
+VMNI en críticos seleccionados: 0,2–0,7 µg/kg/h IV, sin carga; titular a tolerancia, evitando sobresedación y retraso de intubación.
+Sedación procedimental (adultos no intubados): perfusión de carga 1 µg/kg en 10 min (0,5 µg/kg en procedimientos menos invasivos), luego 0,2–1 µg/kg/h; inicio habitual 0,6–0,7 µg/kg/h.
+Nunca en bolo directo. Todas las velocidades en µg/kg/h.
+Ajustar lentamente al objetivo; el efecto de un ajuste tarda aproximadamente una hora en estabilizarse. Si máximo de UCI insuficiente, elegir otro sedante. No aplicar el máximo UCI a VMNI/procedimientos. No sustituir analgesia en procedimientos dolorosos. Reevaluar a diario, evitar retirada brusca tras administración prolongada; uso >14 días requiere reevaluación regular según FT.
+Solo perfusión IV diluida mediante bomba de infusión controlada. Sin bolo directo. No carga en UCI ni VMNI; la carga de sedación procedimental es una perfusión durante 10 minutos
+- dexmedetomidina · preparationDetail: 4 µg/ml : 200 µg (2 ml) + 48 ml SF/SG5% = 50 ml finales en jeringa; 1.000 µg (10 ml) + 240 ml SF/SG5% = 250 ml finales en volumétrica. Alternativas de FT a 8 µg/ml: 400 µg (4 ml) + 46 ml = 50 ml finales; 2.000 µg (20 ml) + 230 ml = 250 ml finales. Confirmar disponibilidad, concentración y estándar local antes de preparar
+- diazepam · referenceShort: Estatus convulsivo: 0,15–0,2 mg/kg IV (máx. 10 mg); si persiste, repetir una vez según protocolo. No retrasar el anticomicial de segunda línea.
+Administrar IV lentamente, 10 mg en 2–4 min
+- diazepam · dosingBrief: Estatus convulsivo: 0,15–0,2 mg/kg IV (máx. 10 mg); si persiste, repetir una vez según protocolo. No retrasar el anticomicial de segunda línea.
+Administrar IV lentamente, 10 mg en 2–4 min
+- etomidato · referenceShort: Inducción para intubación (SIR): 0,3 mg/kg IV; en ancianos 0,15–0,2 mg/kg.
+Sedación breve para cardioversión eléctrica: 0,1 mg/kg IV; si precisa, 0,05 mg/kg tras reevaluar a los 3–5 min. Otros procedimientos breves: 0,1–0,15 mg/kg IV inicial según respuesta. No es primera opción para procedimientos prolongados.
+No perfusión continua
+- etomidato · dosingBrief: Inducción para intubación (SIR): 0,3 mg/kg IV; en ancianos 0,15–0,2 mg/kg.
+Sedación breve para cardioversión eléctrica: 0,1 mg/kg IV; si precisa, 0,05 mg/kg tras reevaluar a los 3–5 min. Otros procedimientos breves: 0,1–0,15 mg/kg IV inicial según respuesta. No es primera opción para procedimientos prolongados.
+No perfusión continua
+- etomidato · dosing: Inducción para intubación (SIR): 0,3 mg/kg IV; en ancianos 0,15–0,2 mg/kg.
+Sedación breve para cardioversión eléctrica: 0,1 mg/kg IV; si precisa, 0,05 mg/kg tras reevaluar a los 3–5 min. Otros procedimientos breves: 0,1–0,15 mg/kg IV inicial según respuesta. No es primera opción para procedimientos prolongados.
+No perfusión continua.
+Individualizar en ancianos, cirrosis, fragilidad o premedicación con depresores del SNC. Sedación procedimental fuera de la indicación estricta de inducción anestésica de la FT
+- etomidato · precautions: Puede causar apnea pese a menor repercusión hemodinámica relativa. Supresión suprarrenal incluso tras una dosis; precaución en sepsis/shock séptico, estrés grave o insuficiencia suprarrenal. No administrar corticoides sistemáticamente solo por recibir etomidato; según indicación clínica. Reducir dosis en ancianos, cirrosis y premedicación con sedantes/opioides.
+Bolo IV lento, sin diluir (aprox. 30 s según FT Lipuro); titular a respuesta clínica. No perfusión continua. No retrasar cardioversión urgente por sedar
+- fentanilo · referenceShort: Analgesia aguda intensa: 0,5–1 µg/kg IV lenta en 2 min; reevaluar y valorar repetir a los 15–20 min según respuesta.
+Analgesia para procedimientos (complemento a anestesia local): 0,35–1,4 µg/kg IV en 1–2 min, titular desde dosis bajas; reducir si se combina con midazolam. No produce hipnosis fiable.
+Analgesia continua en UCI (paciente ventilado): carga titulada si precisa 25–100 µg IV; inicio 25–50 µg/h; mantenimiento 50–200 µg/h según respuesta
+- fentanilo · dosingBrief: Analgesia aguda intensa: 0,5–1 µg/kg IV lenta en 2 min; reevaluar y valorar repetir a los 15–20 min según respuesta.
+Analgesia para procedimientos (complemento a anestesia local): 0,35–1,4 µg/kg IV en 1–2 min, titular desde dosis bajas; reducir si se combina con midazolam. No produce hipnosis fiable.
+Analgesia continua en UCI (paciente ventilado): carga titulada si precisa 25–100 µg IV; inicio 25–50 µg/h; mantenimiento 50–200 µg/h según respuesta
+- fentanilo · dosing: Analgesia aguda intensa: 0,5–1 µg/kg IV lenta en 2 min; reevaluar y valorar repetir a los 15–20 min según respuesta.
+Analgesia para procedimientos (complemento a anestesia local): 0,35–1,4 µg/kg IV en 1–2 min, titular desde dosis bajas; reducir si se combina con midazolam. No produce hipnosis fiable.
+Analgesia continua en UCI (paciente ventilado): carga titulada si precisa 25–100 µg IV; inicio 25–50 µg/h; mantenimiento 50–200 µg/h según respuesta.
+Individualizar por edad, fragilidad, exposición previa a opioides y disfunción orgánica. Evitar perfusiones prolongadas si es posible por acumulación; no utilizar estas perfusiones para procedimientos breves ni en planta no monitorizada. La analgesia aguda y la perfusión en UCI proceden de protocolos hospitalarios complementarios a la FT.
+VMNI: pequeños bolos titulados solo en casos muy seleccionados de taquipnea obstructiva marcada en entorno intensivamente monitorizado; riesgo de hipoventilación/hipercapnia. Optimizar soporte y no demorar IOT. No automatizar ni añadir pauta VMNI. No emplear opioide para tratar exclusivamente ansiedad o delirium
+- fentanilo · preparationDetail: Para titular pequeñas dosis IV,: 50 µg (1 ml) + 9 ml de SF = 10 ml finales (5 µg/ml). No es una perfusión continua. Confirmar esta dilución y su estabilidad con Farmacia
+- fentanilo · precautions: Depresión respiratoria, bradicardia y rigidez torácica, especialmente con dosis altas o administración rápida. Potenciación con benzodiacepinas y otros depresores del SNC. Reducir e individualizar en ancianos, frágiles y disfunción renal/hepática. Disponibilidad de soporte ventilatorio y naloxona. Preferir bolos titulados si suficientes. En perfusión, reevaluar necesidad con frecuencia; riesgo de tolerancia, dependencia, abstinencia e hiperalgesia. Alternativa renal a morfina, no exenta de acumulación ni ajuste individual.
+Inyección IV lenta y titulada; valorar respuesta respiratoria y analgésica antes de redosificar. Perfusión continua solo con bomba y protocolo especializado de UCI; no usar como pauta de sedación procedimental
+- fentanilo · infusionReference.preparations.detail: 6 ampollas de 150 µg/3 ml + 32 ml de SF (Hospital San Pedro)
+- haloperidol · referenceShort: Delirium con agitación: 1 mg IM inicial; en ancianos 0,5 mg. Incrementar si precisa cada 2–4 h, máximo 10 mg/día en adultos y 5 mg/día en ancianos según FT.
+Agitación grave psicótica/maníaca: 5 mg IM, repetir si precisa no antes de 1 h; máximo 20 mg/día adulto. En ancianos iniciar con la mitad de la dosis mínima indicada y titular con cautela; límite habitual 5 mg/día.
+Náuseas/vómitos postoperatorios: 1–2 mg IM en indicaciones FT.
+Paliativos: posibilidad de infusión SC durante 24 h, individualizada y exclusivamente en contexto paliativo; consultar detalle. No perfusión habitual IV para agitación
+- haloperidol · dosingBrief: Delirium con agitación: 1 mg IM inicial; en ancianos 0,5 mg. Incrementar si precisa cada 2–4 h, máximo 10 mg/día en adultos y 5 mg/día en ancianos según FT.
+Agitación grave psicótica/maníaca: 5 mg IM, repetir si precisa no antes de 1 h; máximo 20 mg/día adulto. En ancianos iniciar con la mitad de la dosis mínima indicada y titular con cautela; límite habitual 5 mg/día.
+Náuseas/vómitos postoperatorios: 1–2 mg IM en indicaciones FT.
+Paliativos: posibilidad de infusión SC durante 24 h, individualizada y exclusivamente en contexto paliativo; consultar detalle. No perfusión habitual IV para agitación
+- haloperidol · dosing: Delirium: tratar causas, medidas no farmacológicas y desescalada; considerar antipsicótico breve solo si sufrimiento importante o riesgo. IM: 1 mg inicial (0,5 mg ancianos); FT 1–10 mg, ajustar c/2–4 h según respuesta hasta 10 mg/d adulto; habitual máximo 5 mg/d ancianos salvo excepción especializada con beneficio-riesgo revisado. No aplicar dosis de psicosis a delirium frágil.
+Agitación psicótica/maníaca grave: 5 mg IM, repetir si precisa a intervalos ≥1 h; la mayoría ≤15 mg/d, máximo 20 mg/d adulto. En ancianos mitad de dosis mínima y titulación gradual, límite habitual 5 mg/día. No emplear como monoterapia de abstinencia alcohólica.
+Antiemético PONV: 1–2 mg IM en indicaciones FT; considerar alternativa si QT/interacciones.
+IV: vía no recomendada por FT; solo decisión excepcional con protocolo y ECG continuo. administración intermitente en 50 ml en 5 min; no extrapolar sus dosis altas al delirium ni usar perfusión continua habitual.
+Paliativos: controlar precipitantes y valorar beneficio-riesgo en delirium severo; no usar rutinariamente en delirium leve-moderado. Si requiere rescates SC repetidos y pérdida vía oral, valorar infusión SC de 24 h (fuera de FT); referencia NHS 1,5–3 mg/24 h tras 2–3 rescates previos, individualizar según dosis toleradas, fragilidad, respuesta y equipo paliativo. Para náusea seleccionada, manual regional incluye 1,5–5 mg/día por VO/SC/ICSC; no extrapolar a agitación ni usar para inducir sedación. No trasladar perfusión IV histórica de 1–5 mg/h a paliativos. Si precisa sedación paliativa por síntomas refractarios, seguir protocolo específico y valorar otros agentes
+- haloperidol · precautions: ECG basal, corregir hipopotasemia/hipomagnesemia; reducir o suspender según QT, suspender si QTc >500 ms. Fragilidad, demencia, hipotensión, epilepsia, hepatopatía; considerar menor dosis en disfunción orgánica grave. Riesgo de mortalidad y ACV en mayores con demencia; no tratamiento crónico automático. Acatisia puede simular agitación, no escalar sin valorar. Evitar sedación excesiva y no retrasar manejo de fracaso de VMNI.
+IM según FT, solución lista para uso; IV excepcional fuera de recomendación, solo con ECG continuo y protocolo. SC intermitente o infusión SC de 24 h exclusivamente en paliativos, fuera de FT con protocolo. No perfusión continua para agitación convencional
+- lacosamida · referenceShort: Estatus: alternativa seleccionada por especialista, carga de 200–400 mg IV (fuera de FT); si 400 mg, administrar en 30–60 min.
+Mantenimiento: individualizar, habitualmente 100–200 mg cada 12 h según indicación y tratamiento previo. Conversión IV–VO 1:1
+- lacosamida · dosingBrief: Estatus: alternativa seleccionada por especialista, carga de 200–400 mg IV (fuera de FT); si 400 mg, administrar en 30–60 min.
+Mantenimiento: individualizar, habitualmente 100–200 mg cada 12 h según indicación y tratamiento previo. Conversión IV–VO 1:1
+- midazolam · referenceShort: Sedación consciente para procedimientos (p. ej., endoscopia): inicio 2–2,5 mg IV lenta y fracciones de 1 mg si precisa; ≥60 años, frágiles o enfermedad crónica: 0,5–1 mg inicial y fracciones de 0,5–1 mg.
+Cardioversión eléctrica (protocolo ): inicio 3–5 mg IV; incrementos de 2 mg cada 2 min según respuesta, individualizar y evitar acumulación.
+Sedación continua en UCI: carga titulada 0,03–0,3 mg/kg IV; mantenimiento 0,03–0,2 mg/kg/h.
+Estatus convulsivo inicial sin acceso IV: 10 mg IM en adulto >40 kg según protocolo.
+Estatus epiléptico refractario · UCI: carga 0,2 mg/kg IV en 2–5 min; perfusión inicial 0,1 mg/kg/h; mantenimiento 0,05–2 mg/kg/h según EEG y protocolo especializado
+- midazolam · dosingBrief: Sedación consciente para procedimientos (p. ej., endoscopia): inicio 2–2,5 mg IV lenta y fracciones de 1 mg si precisa; ≥60 años, frágiles o enfermedad crónica: 0,5–1 mg inicial y fracciones de 0,5–1 mg.
+Cardioversión eléctrica (protocolo ): inicio 3–5 mg IV; incrementos de 2 mg cada 2 min según respuesta, individualizar y evitar acumulación.
+Sedación continua en UCI: carga titulada 0,03–0,3 mg/kg IV; mantenimiento 0,03–0,2 mg/kg/h.
+Estatus convulsivo inicial sin acceso IV: 10 mg IM en adulto >40 kg según protocolo.
+Estatus epiléptico refractario · UCI: carga 0,2 mg/kg IV en 2–5 min; perfusión inicial 0,1 mg/kg/h; mantenimiento 0,05–2 mg/kg/h según EEG y protocolo especializado
+- midazolam · dosing: Sedación consciente: iniciar 5–10 min antes del procedimiento; IV lenta (aprox. 1 mg cada 30 s). Valorar respuesta antes de cada incremento, especialmente en frágiles; habitualmente no precisa superar 5 mg (3,5 mg en ≥60 años/frágiles). No son límites absolutos. En endoscopia diagnóstica no compleja, titular a sedación moderada (respuesta intencionada a voz o tacto), con valoración de confort y analgesia según procedimiento. Si se prevé sedación profunda o procedimiento complejo/prolongado, seguir protocolo especializado; no escalar automáticamente a perfusión de UCI.
+Cardioversión: protocolo de hipnosis breve, no equivalente a sedación consciente. El efecto máximo puede tardar 5–10 min; no redosificar automáticamente, reducir e individualizar en ancianos/frágiles y con otros depresores. No demorar cardioversión vital.
+Sedación en UCI: carga total titulada 0,03–0,3 mg/kg en fracciones de 1–2,5 mg durante 20–30 s separadas al menos 2 min; reducir u omitir en hipovolemia, hipotermia o vasoconstricción. Mantenimiento 0,03–0,2 mg/kg/h, titular a objetivo de sedación.
+Estatus convulsivo: seguir algoritmo, contabilizar benzodiacepinas ya administradas.
+Estatus refractario: solo en UCI con intubación, ventilación y EEG continuo. ENLS: carga 0,2 mg/kg IV en 2–5 min, repetición de 0,2 mg/kg cada 5 min si persiste hasta 2 mg/kg acumulados de carga, bajo protocolo especializado; inicio 0,1 mg/kg/h, titular a control electrográfico (0,05–2 mg/kg/h). No extrapolar a sedación habitual
+- midazolam · infusionReference.preparations.detail: 3 ampollas de 15 mg/3 ml + 1 de 5 mg/5 ml + 236 ml de SF (12 de Octubre, Urgencias; volumen final)
+- morfina · notes: Presentación 1 % de 1 ml confirmada; no incluir ampollas al 2 %. La FT consultada es B. Braun; otras marcas pueden expresar la cantidad de sal de forma distinta. Confirmar fabricante. Concentraciones hospitalarias de referencia, pendientes de validación local; no son órdenes automáticas. Morfina trata dolor/disnea, no induce sedación paliativa como objetivo primario
+- morfina · referenceShort: Analgesia aguda IV: 2–3 mg lentamente en 4–5 min; reevaluar a los 5–10 min antes de repetir según respuesta. En pacientes frágiles o de alto riesgo, 1–2 mg iniciales.
+Perfusión IV: intervalo inicial de referencia FT 0,8–10 mg/h, individualizar según tolerancia previa y respuesta; extremo inferior si no tolerante. Solo entorno monitorizado y protocolo clínico.
+Cuidados paliativos: dolor y disnea refractaria. Individualizar según vía, función renal y dosis de opioides de las 24 h previas. Rescates y perfusión SC en detalle posológico
+- morfina · dosingBrief: Analgesia aguda IV: 2–3 mg lentamente en 4–5 min; reevaluar a los 5–10 min antes de repetir según respuesta. En pacientes frágiles o de alto riesgo, 1–2 mg iniciales.
+Perfusión IV: intervalo inicial de referencia FT 0,8–10 mg/h, individualizar según tolerancia previa y respuesta; extremo inferior si no tolerante. Solo entorno monitorizado y protocolo clínico.
+Cuidados paliativos: dolor y disnea refractaria. Individualizar según vía, función renal y dosis de opioides de las 24 h previas. Rescates y perfusión SC en detalle posológico
+- morfina · dosing: Analgesia aguda IV: titular pequeños bolos de 2–3 mg en 4–5 min; reevaluar a los 5–10 min y antes de cada redosis. Considerar efecto máximo a los 20–30 min para evitar acumulación. En ancianos, frágiles, disfunción orgánica o asociación con depresores del SNC, iniciar con dosis menores (1–2 mg) y espaciar según respuesta. No extrapolar bolos de 4–8 mg de protocolos de críticos PRN a pacientes sin tolerancia.
+Perfusión IV: FT B. Braun indica intervalo inicial de 0,8–10 mg/h; NO es una dosis de inicio universal. Reservar a indicación concreta en entorno monitorizado; valorar alternativas y exposición previa, ajustar según analgesia, ventilación y consciencia.
+Paliativos (vía SC si se pierde la vía oral y perfusión tisular adecuada): en paciente que ya recibe morfina, convertir la dosis de las últimas 24 h a la vía elegida; relación oral:SC o IV orientativa 2:1 a 3:1, individualizar. Rescate SC orientativo de 1/6–1/10 de la dosis SC de 24 h (no de la dosis oral sin convertir), reevaluar efecto y toxicidad; si necesita ≥3 rescates en 24 h, revisar analgesia basal y causas. En paciente sin opioides previos y FG >30, guía RCEM 2025 ofrece como ejemplo de rescate paliativo 2 mg SC a demanda hasta cada hora, reevaluando antes de repetir; reducir/individualizar en frágiles. No aplicar esta pauta a analgesia IV aguda. Perfusión SC de 24 h: individualizar dosis y volumen según exposición y respuesta; no aplicar concentración o ritmos IV automáticamente ni mezcla fija. Si ya hay tratamiento basal, mantener analgesia y revisar rescates; evitar usar morfina como fármaco de inducción de sedación paliativa
+- morfina · preparationDetail: Bolo IV: 1 ampolla (1 ml, 10 mg) + 9 ml SF = 10 ml finales (1 mg/ml),; 1, 2, 3 y 5 mg equivalen a 1, 2, 3 y 5 ml respectivamente. Administrar solo el volumen prescrito; desechar sobrante según procedimiento de estupefacientes. Perfusión IV: 10 ampollas (100 mg, 10 ml) + 90 ml SF = 100 ml finales (1 mg/ml), referencia Toledo. No usar como preparación SC por defecto. Confirmar fabricante y validación de la preparación con Farmacia
+- enoxaparina · referenceShort: Profilaxis médica: 40 mg SC/24 h.
+ETEV: 1 mg/kg/12 h; 1,5 mg/kg/24 h solo en casos seleccionados de bajo riesgo de recurrencia. Revisar ajuste renal y pauta específica según indicación
+- bemiparina · referenceShort: Profilaxis: 2.500 o 3.500 UI/24 h según riesgo.
+TVP: 115 UI anti-Xa/kg/24 h; verificar bandas de peso en Detalle posológico
+- fondaparinux · referenceShort: Profilaxis: 2,5 mg/24 h.
+ETEV: 5 mg/24 h (<50 kg), 7,5 mg/24 h (50–100 kg), 10 mg/24 h (>100 kg). Comprobar umbrales y ajuste renal antes de prescribir
+- milrinona · referenceShort: Inicio clínico a dosis bajas: 0,125–0,25 µg/kg/min, sin carga si riesgo de hipotensión.
+Carga autorizada: 50 µg/kg en 10 min.
+Mantenimiento autorizado: 0,375–0,75 µg/kg/min. Requiere ajuste renal.
+10 mg/50 mL o 20 mg/100 mL (200 µg/mL)
+- milrinona · preparationDetail: 10 mg + 40 mL de diluyente (50 mL finales); 20 mg + 80 mL (100 mL finales). Alternativa concentrada de Doncel: 50 mg + 50 mL SF (100 mL finales, 500 µg/mL), pendiente de validación local
+- fenilefrina · preparationDetail: 
+Si se confirma Aguettant: solución lista para bolo IV o perfusión mediante bomba. No activar órdenes hasta confirmar
+- fenobarbital · referenceShort: Estatus: carga de 15–20 mg/kg IV según protocolo especializado. Máximo 60 mg/min en adultos según FT española.
+Mantenimiento orientativo: 50–100 mg cada 12 h, individualizar
+- octreotida · notes: Borrador pendiente de presentación hospitalaria. Los usos adicionales enumerados no son recomendaciones de tratamiento ni necesariamente indicaciones autorizadas
+- octreotida · administration: No emitir preparación local ni pauta copiable hasta confirmar presentación y protocolo
+- olanzapina · notes: Vial IM de acción corta confirmado, comprobar fabricante. Sin bolos IV, perfusión, cálculo por peso ni órdenes automáticas. Dosis de referencia exclusivamente para indicación de FT
+- olanzapina · referenceShort: Agitación psicótica/maníaca: 10 mg IM; considerar 5–7,5 mg según estado y medicación previa.
+Ancianos (>60 años según FT): inicio 2,5–5 mg IM. Insuficiencia renal/hepática: considerar 5 mg inicial y titular con precaución.
+Si precisa segunda dosis, reevaluar y esperar al menos 2 h. Máximo 3 inyecciones/24 h y 20 mg/día sumando todas las formulaciones. Máximo 3 días consecutivos IM
+- olanzapina · dosingBrief: Agitación psicótica/maníaca: 10 mg IM; considerar 5–7,5 mg según estado y medicación previa.
+Ancianos (>60 años según FT): inicio 2,5–5 mg IM. Insuficiencia renal/hepática: considerar 5 mg inicial y titular con precaución.
+Si precisa segunda dosis, reevaluar y esperar al menos 2 h. Máximo 3 inyecciones/24 h y 20 mg/día sumando todas las formulaciones. Máximo 3 días consecutivos IM
+- olanzapina · dosing: Adultos: 10 mg IM inicial habitual según FT; 5 o 7,5 mg si situación clínica aconseja reducción. Segunda dosis de 5–10 mg solo tras ≥2 h y reevaluación; en ancianos (>60 años según FT), inicio 2,5–5 mg y segunda 2,5–5 mg si precisa tras ≥2 h. No más de 3 inyecciones/24 h ni 20 mg en 24 h sumando vía oral e IM. Tratamiento IM máximo 3 días; cambiar a VO cuando sea posible. Considerar 5 mg inicial en insuficiencia renal o hepática (Child-Pugh A/B); individualizar.
+Delirium: no emplear rutinariamente; valorar causas y alternativas, indicación no autorizada para delirium. No trasladar pautas IV. Antiemesis oral en oncología requiere protocolo propio, no usar pauta de agitación para náuseas
+- olanzapina · precautions: Sedación, hipotensión ortostática, bradicardia, depresión cardiorrespiratoria especialmente combinada con BZD; evitar en paciente con situación clínica inestable. Riesgo de QT no nulo; precaución con QT prolongado, K/Mg bajos y otras medicaciones. Evitar en Parkinson/cuerpos de Lewy salvo valoración especializada. Precaución en demencia (aumento mortalidad/ACV), anticolinérgicos, glaucoma de ángulo cerrado, estreñimiento/retención, epilepsia, hepatopatía y trastornos metabólicos.
+Exclusivamente IM, nunca IV ni SC según FT Zyprexa. No perfusión. No administrar olanzapina IM simultáneamente con benzodiacepinas parenterales; si es imprescindible administrar benzodiacepina después, esperar ≥1 h y monitorizar. Si recibió BZD parenteral antes, valorar cuidadosamente y monitorizar
+- levomepromazina · referenceShort: Psicosis/agitación indicadas en FT (IM): individualizar, FT 25 mg IM por dosis habitual, 75–100 mg/d repartidos en 3–4 inyecciones; no extrapolar a ancianos frágiles ni delirium inespecífico.
+Sedación paliativa: segundo escalón junto con midazolam, cuando indicado y según protocolo específico. Referencia PRCPEx/EAPC: 12,5–25 mg SC o IV de inicio, valorar mantenimiento individualizado; exclusivamente contexto paliativo, fuera de vías de FT. Ver detalle
+- levomepromazina · dosingBrief: Psicosis/agitación indicadas en FT (IM): individualizar, FT 25 mg IM por dosis habitual, 75–100 mg/d repartidos en 3–4 inyecciones; no extrapolar a ancianos frágiles ni delirium inespecífico.
+Sedación paliativa: segundo escalón junto con midazolam, cuando indicado y según protocolo específico. Referencia PRCPEx/EAPC: 12,5–25 mg SC o IV de inicio, valorar mantenimiento individualizado; exclusivamente contexto paliativo, fuera de vías de FT. Ver detalle
+- levomepromazina · dosing: IM según FT: individualizar; referencia habitual 25 mg por inyección, 75–100 mg/día repartidos, máximo FT 200 mg/d. No aplicar automáticamente a delirium, frágiles o hipotensos.
+Sedación paliativa por sufrimiento refractario: decisión proporcional según protocolo, valoración clínica y consentimiento; no usar para agitación habitual ni sustituir tratamiento reversible. En segundo escalón junto con midazolam, EAPC 2024: inicio 12,5–25 mg SC/IV; mantenimiento intermitente 12,5–25 mg cada 6–8 h o infusión continua individualizada. Guía PRCPEx: referencia de inicio 50–75 mg/24 h (protocolo regional 50–100 mg/24 h); ajustar a respuesta y fragilidad, sin trasladar máximos históricos como objetivo. EAPC recomienda reducir dosis a la mitad tras 3 días para evitar acumulación; reevaluar. Vías SC/IV fuera de FT Sinogan; solo con protocolo paliativo y validación de preparación/compatibilidad. No activar dosis ni mezcla automáticas. En hipotensión/frágiles valorar dosis menor y elección alternativa
+- risperidona · notes: Disponibilidad confirmada; fabricante y dispositivo graduado pendientes de verificar. No calculadora ni pauta copiable
+- quetiapina · notes: Presentación 25 mg confirmada; falta fabricante y verificar divisibilidad para 12,5 mg. Sin calculadora ni pauta copiable
+- clorpromazina · referenceShort: Agitación psicótica seleccionada: 25–50 mg IM profunda o perfusión IV lenta; en ≥65 años iniciar aproximadamente con la mitad (12,5–25 mg). Máximo habitual 150 mg/día. Individualizar repeticiones; no bolo IV directo.
+Hipo refractario: uso fuera de FT, valorar alternativa y protocolo específico
+- clorpromazina · dosingBrief: Agitación psicótica seleccionada: 25–50 mg IM profunda o perfusión IV lenta; en ≥65 años iniciar aproximadamente con la mitad (12,5–25 mg). Máximo habitual 150 mg/día. Individualizar repeticiones; no bolo IV directo.
+Hipo refractario: uso fuera de FT, valorar alternativa y protocolo específico
+- clorpromazina · precautions: Riesgo de hipotensión intensa y sedación, especialmente IV; valorar TA, fragilidad, interacciones QT, riesgo de aspiración y efectos anticolinérgicos. Cautela en insuficiencia renal/hepática y epilepsia.
+IM profunda sin diluir; vía IV exclusivamente perfusión intermitente diluida y lenta. Nunca bolo IV directo. Monitorización hemodinámica y respiratoria
+
+- Pruebas automatizadas locales: 28/28. Pendiente inspección visual completa de las fichas y validación clínica de las preparaciones no cerradas. Para las tablas de referencia sin preparación validada se permite selección y conversión, no copia como tratamiento.
+
 ## Versión publicada
 
 - Rama `main` = web publicada en GitHub Pages (miportalclinico.github.io). No se trabaja directamente en `main`.
