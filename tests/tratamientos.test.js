@@ -246,3 +246,17 @@ test('Día de la semana en pautas semanales y día del mes en mensuales o más l
   assert.match(A.exportText(meds, 'compact'), /Alendronato 70 mg: semanal, los sábados/);
   assert.equal(meds[2].drugKey ? 'ok' : 'no', 'ok');
 });
+
+test('Solo nombre comercial y cantidades para el paciente según la presentación', () => {
+  const A = cargar();
+  const meds = A.parse('Adiro 100 mg comprimidos gastrorresistentes 1-0-0\n(OMEPRAZOL) VO,20 MG,C24H\nOmeprazol 20 mg cápsulas 1-0-0\nParacetamol 1 g 1-1-1\nFurosemida 40 mg 1/2-0-0').items.filter((x) => x.kind === 'drug');
+  A.setNameMode('brandOnly');
+  assert.deepEqual(Array.from(meds.slice(0, 2), (m) => A.displayName(m)), ['Adiro', 'Omeprazol']);
+  A.setNameMode('brand');
+  const txt = A.exportText(meds, 'patient');
+  assert.match(txt, /un comprimido en el desayuno/);
+  assert.match(txt, /una cápsula en el desayuno/);
+  assert.match(txt, /Paracetamol 1 g: uno en el desayuno, uno en la comida y uno en la cena/);
+  assert.match(txt, /Furosemida 40 mg: medio en el desayuno/);
+  assert.doesNotMatch(txt, /unidad/);
+});
