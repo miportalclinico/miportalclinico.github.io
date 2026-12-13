@@ -1,0 +1,8 @@
+# Informe
+- Microbiología:
+    • Urocultivo: Corynebacterium urealyticum (>100.000 UFC/ml)
+        Sensible: tobramicina, gentamicina, rifampicina, vancomicina, teicoplanina
+        Resistente: penicilina, fosfomicina, clindamicina, nitrofurantoína, ciprofloxacino, cotrimoxazol
+
+# Valores leídos
+cultivo Urocultivo = positivo Corynebacterium urealyticum
