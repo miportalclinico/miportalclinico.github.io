@@ -3,6 +3,7 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
+> Última actualización: 13/12/2026 (ChatGPT, pendiente de reorganizar accesos del menú del vademécum).
 > Última actualización: 13/12/2026 (Claude, vademécum: carga, buscador, pruebas y ficha en el móvil).
 > Última actualización: 13/12/2026 (ChatGPT, simplificación de diluyentes).
 > Última actualización: 12/12/2026 (ChatGPT, naloxona, flumazenilo, sugammadex y preparación de rama).
@@ -600,6 +601,10 @@ IM profunda sin diluir; vía IV exclusivamente perfusión intermitente diluida y
 - Última versión fusionada en `main`: **v84 Vademécum** (ChatGPT), 05/12/2026. Sobre v1.0 (v80) cambia solo `vademecum_app.js`, `vademecum_clinico.html` y `vademecum_datos.js`.
 
 ## Criterio común del vademécum IV
+
+- **Accesos a comparadores y protocolos en el menú (13/12/2026, Javier, PENDIENTE):** los enlaces directos a comparador de vasoactivos, emergencias hipertensivas y transición oral, descongestión/resistencia diurética y estatus epiléptico ocupan demasiado espacio en el menú de medicamentos. Revisar su organización para recuperar espacio para buscador, filtros y listado, particularmente en móvil. Propuesta a valorar con Javier: agruparlos en un único acceso compacto «Protocolos y comparadores» desplegable, cerrado inicialmente, o una zona secundaria compacta, preservando todos los accesos y enlaces contextuales desde las fichas. No cambiar tablas, contenido clínico, cálculos, rutas ni interfaz hasta autorización expresa. Solo anotación en ESTADO.md; no crear rama ni PR.
+
+
 
 - **Estado de fichas no cerradas (13/12/2026, Javier, PENDIENTE; ejemplo fenilefrina):** sustituir los comentarios internos de revisión dispersos por un único distintivo discreto en la cabecera de la ficha (triángulo ámbar/«Ficha en revisión», texto accesible y explicación breve si procede), reutilizando el estado existente de validación. No repetir notas editoriales en presentación, administración, posología ni preparaciones. Registrar marca, disponibilidad, concentración y tareas concretas pendientes exclusivamente en ESTADO.md, de modo que Javier pueda solicitar su listado. Si un dato no resuelto afecta a la seguridad (pauta, concentración, presentación o preparación no verificada), no ofrecer una orden copiable ni un cálculo que dependa de él; mostrar una advertencia clínica específica de limitación cuando sea indispensable, sin notas internas. Aplicar a todas las fichas actuales y futuras, sin modificar código todavía.
 
