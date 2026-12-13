@@ -236,7 +236,8 @@ function formatted(item,mode='literal'){
  return fallback();
 }
 const groupRank=Object.fromEntries(GROUPS.map(([k],i)=>[k,i]));
-function sort(items,mode='group'){const list=items.filter(e=>e.kind==='drug'&&!e.excluded).slice();const cmp=mode==='original'?(a,b)=>a.sourceIndex-b.sourceIndex:mode==='alphabetical'?(a,b)=>displayName(a).localeCompare(displayName(b),'es'):mode==='frequency'?(a,b)=>getFrequency(a).localeCompare(getFrequency(b),'es')||displayName(a).localeCompare(displayName(b),'es'):(a,b)=>(groupRank[a.group]??100)-(groupRank[b.group]??100)||displayName(a).localeCompare(displayName(b),'es');const regular=list.filter(e=>!isPrn(e)).sort(cmp),demand=list.filter(isPrn).sort(cmp);return [...regular,...demand];}
+function sort(items,mode='group'){const list=items.filter(e=>e.kind==='drug'&&!e.excluded).slice();const cmp=mode==='original'?(a,b)=>a.sourceIndex-b.sourceIndex:mode==='alphabetical'?(a,b)=>displayName(a).localeCompare(displayName(b),'es'):mode==='frequency'?(a,b)=>getFrequency(a).localeCompare(getFrequency(b),'es')||displayName(a).localeCompare(displayName(b),'es'):(a,b)=>(groupRank[a.group]??100)-(groupRank[b.group]??100)||displayName(a).localeCompare(displayName(b),'es');// Pedido por Javier: los agudos siempre al final de su bloque, sea cual sea su grupo.
+const chronicFirst=arr=>[...arr.filter(e=>!e.acute),...arr.filter(e=>e.acute)];const regular=chronicFirst(list.filter(e=>!isPrn(e)).sort(cmp)),demand=chronicFirst(list.filter(isPrn).sort(cmp));return [...regular,...demand];}
 function exportText(ordered,mode='literal'){const normalList=ordered.filter(x=>!isPrn(x));const prn=ordered.filter(isPrn);return [normalList.map(x=>formatted(x,mode)).join('\n'),prn.length?'A DEMANDA\n'+prn.map(x=>formatted(x,mode)).join('\n'):''].filter(Boolean).join('\n\n');}
 const interactions=[
  {a:'Acenocumarol',b:'Sertralina',level:'Vigilancia',desc:'Posible aumento del riesgo hemorrágico; revisar sangrado, INR y contexto clínico.'},
