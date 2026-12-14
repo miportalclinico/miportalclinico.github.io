@@ -2,7 +2,7 @@
 ## MI Portal Clínico
 
 Documento común para Javier y todas las líneas de trabajo (ChatGPT, Claude y otras IA).
-**Fecha de consolidación: 13/12/2026.**
+**Fecha de consolidación: 13/12/2026. Criterio de disponibilidad actualizado: 14/12/2026.**
 
 Este archivo define las reglas estables de contenido, interfaz, seguridad y trabajo del vademécum. Debe leerse antes de crear, revisar o modificar cualquier ficha. Se complementa con [ESTADO.md](ESTADO.md), que contiene el historial, decisiones específicas por fármaco, presentaciones locales, discrepancias bibliográficas y asuntos pendientes. Las instrucciones expresas posteriores de Javier prevalecen; si un criterio cambia, actualizar ambos documentos en lo que corresponda. No confundir un criterio editorial con una autorización para cambiar una pauta, activar una orden o publicar una modificación.
 
@@ -10,7 +10,7 @@ Este archivo define las reglas estables de contenido, interfaz, seguridad y trab
 
 - Vademécum práctico, útil en el entorno hospitalario, especialmente Medicina Interna y Urgencias.
 - Facilitar consulta, preparación, administración y prescripción sin convertir cada ficha en una monografía exhaustiva.
-- Priorizar las presentaciones realmente disponibles y las preparaciones verificadas del hospital.
+- Priorizar las presentaciones realmente disponibles y las preparaciones verificadas del hospital cuando se trate de fármacos IV, ampollas/viales y otras formulaciones de preparación o uso hospitalario. En HBPM, medicamentos orales y otros tratamientos susceptibles de receta ambulatoria, no excluir dosis o presentaciones comercializadas y clínicamente pertinentes por no figurar en el catálogo hospitalario.
 - Mantener una estructura visual, terminología y funcionamiento homogéneos en todas las fichas, existentes y futuras.
 - Reutilizar componentes comunes; no crear una interfaz diferente para cada fármaco.
 
@@ -55,10 +55,10 @@ Respetar los apartados, orden, nombres y componentes del renderizador existente.
 
 ### 3.1 Presentación
 
-- Incluir solo presentaciones pertinentes, dando prioridad a las disponibles en el centro.
+- Incluir solo presentaciones pertinentes. Medicación IV, ampollas/viales y similares de uso hospitalario: priorizar las presentaciones disponibles en el centro. HBPM, medicamentos orales y otros tratamientos prescribibles mediante receta ambulatoria: incluir las presentaciones comercializadas que aporten utilidad clínica, aunque no figuren en el catálogo del hospital; verificar formulación, concentración y técnica en fuentes vigentes.
 - Especificar unidades, cantidad total, volumen y concentración; distinguir formas de liberación, sales y formulaciones cuando no sean intercambiables.
 - No agregar dosis, administración, referencias bibliográficas ni comentarios de revisión en este apartado.
-- No mostrar como disponible una presentación que no se ha confirmado. Registrar la incertidumbre interna en ESTADO.md; si afecta a la seguridad, explicitar una limitación clínica y no activar órdenes dependientes de ella.
+- No afirmar disponibilidad o stock local si no se ha confirmado. La ausencia del catálogo hospitalario no bloquea por sí sola una pauta ambulatoria válida de HBPM/oral. Registrar incertidumbres en ESTADO.md; si afectan a la seguridad, formulación, preparación o administrabilidad, explicitar la limitación clínica y no activar órdenes dependientes de ella.
 
 Ejemplo de formato: «Ampolla de 50 mg/5 ml (10 mg/ml)». No usar: «presentación confirmada localmente, pendiente de verificar fabricante».
 
@@ -223,7 +223,7 @@ La bibliografía pertenece a Fuentes bibliográficas. Las discrepancias, confirm
 
 1. Leer este archivo y ESTADO.md; comprobar la ficha actual y acuerdos específicos previos. No rehacer fármacos acordados sin motivo.
 2. Consultar las fuentes obligatorias y complementarias pertinentes.
-3. Identificar las presentaciones locales y las formulaciones realmente aplicables.
+3. Identificar las presentaciones locales y las formulaciones realmente aplicables. Distinguir las que dependen del stock/preparación del hospital de las HBPM, orales y otras prescribibles de forma ambulatoria; para estas últimas, el catálogo local no es un filtro excluyente.
 4. Contrastar discrepancias y seguridad; proponer pautas y preparaciones útiles.
 5. Consultar a Javier las decisiones pendientes, novedades de dosis, presentaciones o alcance. No inventar datos.
 6. Elegir pauta copiable, tabla estática, tabla dinámica o calculadora solo si aporta valor.
