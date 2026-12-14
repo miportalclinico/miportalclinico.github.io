@@ -780,6 +780,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 - `calculadoras.html`: solo a partir de 791 px de ancho, cabecera más baja, menú lateral más estrecho, áreas y herramientas en rejilla de 3-4 columnas con tarjetas más pequeñas (descripción hasta 3 líneas). Móvil sin cambios (captura idéntica). Modo oscuro sin cambios de color.
 
+### 14/12/2026 · Claude · Analíticas: orina del visor con sedimento en texto (pedido por Javier)
+
+- Sedimento urinario en texto libre (frases separadas por líneas en blanco y partidas en varias líneas) → «sedimento: de 11 a 20 leucocitos/campo, moderada bacteriuria, …», con las palabras del laboratorio. Antes solo se leía la primera frase o nada.
+- Orina: «Proteínas totales» → `prot_orina` y «Proteínas/Creatinina» → `upcr` (cociente proteínas/creatinina), en bioquímica de orina; ya no se mezclan con las proteínas de la tira.
+- Caso `real_orina_sedimento`. Corpus de 4.034 textos sin diferencias frente a la versión anterior.
+
 ### 14/12/2026 · Claude · Revisión de tratamientos: lista con «@0L@» entre nombre y pauta (pedido por Javier)
 
 - `src/tratamientos/captador.ts`: «@0L@» seguido de la pauta («NOMBRE<tab>@0L@<tab>VO,1 C/U,C24H») separa columnas, no líneas; antes cada medicamento salía partido en dos. Sigue separando líneas en los demás casos.
