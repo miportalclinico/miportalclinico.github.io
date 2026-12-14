@@ -858,6 +858,11 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 14/12/2026 · Claude · Evolucionador: informes con «Identificador» y «Fecha orden» (pedido por Javier)
+
+- `pdf_local_reader.js` (`metadata`) ahora lee el formato «Informe de Laboratorio» que solo trae `Identificador:`, `Fecha orden:` (con segundos), `Solicitado por:` y `Número de Petición:`. Antes el evolucionador decía que tres analíticas de la misma paciente no se podían agrupar: no encontraba CIP/DNI/NHC ni fecha. Pruebas en `tests/pdf_metadatos.test.js` (datos inventados).
+- Nueva clave de identidad `Identificador` en `meta.identities`. **Para ChatGPT:** `identityDetails()` del evolucionador solo recorre CIP/DNI/NHC; si se quiere que el detalle de discordancias muestre también el Identificador, añadirlo a esa lista.
+
 ### 14/12/2026 · Claude · Revisión de tratamientos: cada 8 h y cada 6 h (pedido por Javier)
 
 - Franjas automáticas: cada 8 h → desayuno, comida y cena; cada 6 h → desayuno, comida, merienda y cena. No se aplica a pautas «si precisa», liberación modificada ni vías distintas de la oral.
