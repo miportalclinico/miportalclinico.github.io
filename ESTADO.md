@@ -14,6 +14,9 @@
 > Última actualización: 08/12/2026 (Claude).
 
 
+## 14/12/2026 · AAS: confirmación de uso habitual en Mérida (Javier)
+- Javier confirma que en Mérida usan **1/2 vial de Inyesprin como carga IV en SCA** cuando está indicada la vía IV. Registrar como pauta habitual confirmada por el usuario: 250 mg de AAS equivalentes a 450 mg de acetilsalicilato de lisina, 2,5 ml tras reconstitución del vial de 900 mg con 5 ml de agua para inyectables conforme FT. Mantener el rango ESC de 75–250 mg de AAS IV como referencia, evitar confundir unidades, no calcular ni copiar bolos. Confirmación de práctica local por Javier, no equivale a protocolo institucional formal ni valida otras indicaciones/preparaciones. Sin implementar ficha. Siguiente propuesta: triflusal.
+
 ## 14/12/2026 · Ácido acetilsalicílico (AAS): siguiente revisión (propuesta)
 - Tras revisar anticoagulantes y excluir acenocumarol, pasar a AAS, ficha existente sin revisar; clopidogrel/prasugrel/ticagrelor ya figuran revisados. Triflusal sigue sin revisar. No implementar.
 - Catálogo hospitalario aportado: acetilsalicilato de lisina 900 mg Inyesprin, AAS 100 mg gastrorresistente, 300 mg cápsula liberación modificada y 500 mg comprimido (no asumir que la cápsula de 300 mg es liberación inmediata; verificar formulación para carga y presentación de 500 mg). VO: carga SCA 150–300 mg de AAS de liberación inmediata, preferible masticar cuando corresponde; si solo se dispone de comprimido Adiro gastrorresistente, FT indica masticar/triturar la dosis inicial en urgencia; no extrapolar a cápsulas modificadas. Mantenimiento 75–100 mg/24 h (habitualmente 100 mg) según estrategia antiagregante.
