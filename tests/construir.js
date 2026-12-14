@@ -63,7 +63,7 @@ function indiceVademecum() {
   const ctx = vm.createContext({});
   ctx.window = ctx;
   vm.runInContext(fs.readFileSync(path.join(RAIZ, 'vademecum_datos.js'), 'utf8'), ctx);
-  const filas = ctx.VADE_DRUGS.map((d) => ({id: d.id, name: d.name, brand: d.brand, group: d.group, reviewed: !!d.reviewed}));
+  const filas = ctx.VADE_DRUGS.map((d) => ({id: d.id, name: d.name, brand: d.brand, group: d.group, reviewed: !!d.reviewed, ...(d.sigla ? {sigla: d.sigla} : {})}));
   return '/* Índice del vademécum · GENERADO desde vademecum_datos.js con node tests/construir.js: no editar a mano. */\n'
     + 'window.VADE_INDICE=' + JSON.stringify(filas) + ';\n';
 }
