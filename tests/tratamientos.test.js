@@ -260,3 +260,9 @@ test('Solo nombre comercial y cantidades para el paciente según la presentació
   assert.match(txt, /Furosemida 40 mg: medio en el desayuno/);
   assert.doesNotMatch(txt, /unidad/);
 });
+
+test('Franjas de Javier: benzodiacepinas cada 24 h antes de dormir; corticoides orales en el desayuno', () => {
+  const A = cargar();
+  const meds = A.parse('Lorazepam 1 mg cada 24 horas\nLormetazepam 1 mg cada 24 horas\nDexametasona 4 mg cada 24 horas\nPrednisona 30 mg cada 24 horas').items.filter((x) => x.kind === 'drug');
+  assert.deepEqual(Array.from(meds, (m) => Array.from(m.slotAmounts || []).join('')), ['00001', '00001', '10000', '10000']);
+});

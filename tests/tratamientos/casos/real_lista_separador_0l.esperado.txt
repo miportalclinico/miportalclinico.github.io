@@ -7,7 +7,7 @@ Dutasterida/tamsulosina (Dutasterida + tamsulosina) | 0,5/0,4 mg | 1 unidad | VO
 Furosemida | 40 mg | 40 mg | VO | cada 24 h | franjas: de 1
 [device] Gasas estériles | - | 1 unidad | OV | cada 24 h
 Hierro | 40 mg | 40 mg | VO | cada 12 h | franjas: de 1, ce 1
-Lorazepam | 1 mg | 1 mg | VO | cada 24 h
+Lorazepam | 1 mg | 1 mg | VO | cada 24 h | franjas: no 1
 Morfina | 10 mg | 20 mg | VO | cada 12 h
 Morfina | 30 mg | 30 mg | VO | cada 12 h
 Omeprazol | 20 mg | 20 mg | VO | cada 12 h | franjas: de 1, ce 1
