@@ -6,7 +6,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { con } = require('./ayudas');
 
-const ELEGIBLES = '#drugDetail .v82Prescription .cellChoice:not([data-calc]), #drugDetail .pautaElegir, #drugDetail .v38DoseChoices button, #drugDetail .sshSelector button';
+const ELEGIBLES = '#drugDetail .v82Prescription .cellChoice:not([data-calc]), #drugDetail .pautaElegir, #drugDetail .v38DoseChoices button, #drugDetail .sshSelector button, #drugDetail .pautaBotones button';
 const PROHIBIDAS = /BORRADOR|verific|según|confirm|protocolo/i;
 
 function revisar(id, t, malas) {
@@ -52,10 +52,14 @@ test('Vademécum: todo lo que se marca rellena «Pauta para copiar» con una lí
 test('Vademécum: bolos y orales se leen, no se eligen para copiar', async () => {
   await con('vademecum_clinico.html#verapamilo', async (c) => {
     const p = c.page;
-    await p.waitForSelector('#drugDetail .doseCards');
+    await p.waitForSelector('#drugDetail .dosePanel');
     assert.equal(await p.locator(ELEGIBLES).count(), 0);
     assert.equal(await p.locator('#drugDetail .pautaCopiar').isVisible(), false);
-    assert.match(await p.locator('#drugDetail .doseCards').innerText(), /2,5 mg/);
+    // Las dosis están en «Dosis» y en el detalle por pasos, sin bloque de pautas que las repita.
+    assert.match(await p.locator('#drugDetail .dosePanel').innerText(), /2,5 o 5 mg/);
+    assert.equal(await p.locator('#drugDetail .doseCards, #drugDetail .v82DoseCopies').count(), 0);
+    await p.evaluate(() => { document.querySelector('#drugDetail .detailDose').open = true; });
+    assert.match(await p.locator('#drugDetail .detailDose').innerText(), /Verapamilo 10 mg IV lento tras al menos 30 min/);
     for (const id of ['diazepam', 'adenosina', 'tenecteplasa']) {
       await p.evaluate((i) => { location.hash = '#' + i; }, id);
       await p.waitForFunction((i) => location.hash === '#' + i && document.querySelector('#drugDetail h2'), id);
@@ -132,6 +136,27 @@ test('Vademécum: pautas habilitadas por Javier (perfusiones de UCI, naloxona, c
     // Las siglas de neurología también buscan.
     await p.fill('#drugSearch', 'PHT');
     await p.waitForFunction(() => document.querySelector('#drugList .drugBtn')?.textContent.includes('Fenitoína – PHT'));
+    assert.deepEqual(c.errores, []);
+  });
+});
+
+test('Vademécum: las dosis no se repiten (amiodarona: botones cortos, sin bloque de pautas ni filas en el detalle)', async () => {
+  await con('vademecum_clinico.html#amiodarona', async (c) => {
+    const p = c.page;
+    await p.waitForSelector('#drugDetail .pautaBotones');
+    const botones = await p.locator('#drugDetail .pautaBotones button').allInnerTexts();
+    assert.deepEqual(botones, ['Taquiarritmia con pulso · carga', 'Mantenimiento · primeras 12 h', 'Mantenimiento · siguientes 24 h']);
+    assert.equal(await p.locator('#drugDetail .v82DoseCopies, #drugDetail .detailDose .doseRows').count(), 0);
+    await p.locator('#drugDetail .pautaBotones button').nth(1).click();
+    assert.match(await p.$eval('#drugDetail .pautaCopiar', (b) => b.dataset.copy), /^Amiodarona 600 mg IV en 250 ml SG 5 %, durante 12 h \(20,8 ml\/h\)\.$/);
+    // Somatostatina: el bolo ya está en «Dosis»; las perfusiones, cuyas cifras no están arriba, siguen en el detalle.
+    await p.evaluate(() => { location.hash = '#somatostatina'; });
+    await p.waitForFunction(() => document.querySelector('#drugDetail h2')?.textContent === 'Somatostatina');
+    await p.evaluate(() => document.querySelectorAll('#drugDetail details').forEach((d) => { d.open = true; }));
+    assert.match(await p.locator('#drugDetail .dosePanel').innerText(), /250 µg IV en 3 min/);
+    const detalle = await p.locator('#drugDetail .detailDose').innerText();
+    assert.match(detalle, /4,17 ml\/h/);
+    assert.doesNotMatch(detalle, /250 µg IV en 3 minutos/);
     assert.deepEqual(c.errores, []);
   });
 });

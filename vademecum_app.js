@@ -39,14 +39,14 @@ function specialSources(d){
 // No hay dilución hospitalaria predeterminada: requiere consignar un volumen final explícito.
 // V38 · componentes clínicos específicos y tablas seleccionables.
 function createDoseCards(d){
- const host=element('section','specialInfusion doseCards');host.append(element('h3','specialTitle','Pautas de administración'));
- for(const item of d.special.cards||[]){
-  const card=element('div','amioStage clinicalStage'),line=element('div','v38DoseLine'),heading=element('div','');heading.append(element('b','',item.title));if(item.subtitle)heading.append(element('strong','v38DoseText',item.subtitle));line.append(heading);
-  // Solo se eligen para copiar las administraciones complejas; los bolos y orales se leen.
-  const b=item.copy&&esPautaCompleja(item.copy)?elegirPauta(()=>item.copy):null;
-  if(item.choices){const options=element('div','v38DoseChoices');for(const choice of item.choices){if(esPautaCompleja(choice.copy)){const c=element('button','preparationButton',choice.label);c.type='button';c.setAttribute('aria-pressed','false');pautaPosible();c.onclick=()=>{desmarcarPautas();for(const x of options.children){x.classList.toggle('active',x===c);x.setAttribute('aria-pressed',String(x===c))}ponerPauta(choice.copy)};options.append(c)}else options.append(element('span','doseChip',choice.label))}line.append(options)}
-  card.append(line);if(b)card.append(b);host.append(card)
- }
+ const items=[];for(const item of d.special.cards||[]){if(item.choices){for(const c of item.choices)if(esPautaCompleja(c.copy))items.push({label:item.title+' · '+c.label,copy:c.copy})}else if(item.copy&&esPautaCompleja(item.copy))items.push({label:item.title,copy:item.copy})}
+ return botonesPauta(items);
+}
+// Botones cortos que eligen la pauta del recuadro, sin repetir el texto de «Dosis».
+function botonesPauta(items){
+ if(!items.length)return null;pautaPosible();
+ const host=element('div','pautaBotones');host.append(element('span','pautaBotonesTitulo','Elegir pauta'));
+ for(const it of items){const b=element('button','preparationButton',it.label);b.type='button';b.setAttribute('aria-pressed','false');b.onclick=()=>{desmarcarPautas();for(const x of host.querySelectorAll('button')){x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))}ponerPauta(it.copy)};host.append(b)}
  return host;
 }
 function makeTable(headings){const wrap=element('div','specialTableScroll'),table=element('table','specialTable');const thead=document.createElement('thead'),tr=document.createElement('tr');for(const h of headings){const th=document.createElement('th');th.scope='col';th.textContent=h;tr.append(th)}thead.append(tr);table.append(thead);const body=document.createElement('tbody');table.append(body);wrap.append(table);return {wrap,table,body}}
@@ -755,14 +755,14 @@ if(STATUS_IDS.has(id)){const a=element('a','v83CompareLink','↔ Algoritmo de es
 const present=element('div','v38PresentationHeader v81Presentation');for(const [title,value] of [['Presentación',d.presentation],['Diluyentes',d.diluent],['Administración',d.administration]]){if(title==='Diluyentes'){const cell=renderDiluentCell(d);if(cell)present.append(cell);continue}if(value||(title==='Administración'&&d.lightProtection)){const cell=element('div','v81PresentCell');cell.append(element('b','',title));if(title==='Administración'&&d.lightProtection)cell.append(element('span','lightProtectionTag','☀ '+d.lightProtection));if(value)cell.append(element('p','',value));present.append(cell)}}if(present.children.length)e.append(present);
 if(d.notes){e.append(specialDisclosure(d.noteTitle||'Nota importante',d.notes,'v81Note v83Note'))}
 const doseCard=element('section','dosePanel'+(d.reviewed?'':' pending')+(['aas','clopidogrel','prasugrel','ticagrelor','triflusal'].includes(d.id)?' antiagDose':''));doseCard.append(element('h3','','Dosis'));
-doseCard.append(posologyText(d.referenceShort||d.dosingBrief||d.dosing,d.id,true));e.append(doseCard);
+const resumen=d.referenceShort||d.dosingBrief||d.dosing,remite=d.doseRows?.length&&(!resumen||/consultar|según el escenario/i.test(resumen));if(resumen&&!remite)doseCard.append(posologyText(resumen,d.id,true));if(remite)showDoseRows(d,doseCard);e.append(doseCard);
 const indic=renderIndications(d);e.append(indic);
 const toolsPanel=element('section','v82Prescription');
 if(d.bolusCalc)toolsPanel.append(createBolusCalculator(d));
 if(d.responseInfusion)toolsPanel.append(createResponseInfusion(d));
 if(d.hourlyInfusion)toolsPanel.append(createHourlyInfusion(d));
 if(d.minuteInfusion)toolsPanel.append(createHourlyInfusion(d));
-if(d.reviewed&&(d.doseRows||[]).some(it=>it.copy&&esPautaCompleja(it.copy))){const copies=element('section','specialInfusion v82DoseCopies');copies.append(element('h3','specialTitle','Pautas de administración'));showDoseRows(d,copies,true);toolsPanel.append(copies)}
+if(d.reviewed){const bp=botonesPauta((d.doseRows||[]).filter(it=>it.copy&&esPautaCompleja(it.copy)).map(it=>({label:it.title,copy:it.copy})));if(bp)toolsPanel.append(bp)}
 const copyPautas=(d.id==='atropina'||d.id==='furosemida'||d.doseRows?.length)?null:createPautaCopies(d);if(copyPautas)toolsPanel.append(copyPautas);
 if(d.id==='fosfato_iv'){toolsPanel.append(createPhosphateCalculator(),relatedPhosphateLink(id))}else if(d.id==='fosfatos_orales'){toolsPanel.append(relatedPhosphateLink(id))}
 if(d.special?.kind&&d.special.kind!=='none'&&d.special.kind!=='amiodarone'&&d.id!=='adenosina'){const inf=createSpecialInfusion(d);if(inf)toolsPanel.append(inf)}
@@ -802,8 +802,14 @@ $('lyticWeight').value='';$('lyticAccordion').open=true;toolsPanel.append(lyticB
 
 const adjustments=sectionGroup(d,t=>/^ajustes?/.test(t));
 const details=sectionGroup(d,t=>!/^ajustes?|^monitorizaci[oó]n|^interacciones|farmacocin[eé]tica|^precauciones|contraindicaciones y precauciones|^vía|^condiciones de administración|^indicaciones y seguridad/.test(t));
-const detailNeeded=(d.referenceShort&&d.referenceShort!==d.dosing)||(d.dosingBrief&&d.dosingBrief!==d.dosing)||details.length||adjustments.length||d.doseRows?.length||toolsPanel.children.length;
-if(detailNeeded||d.referenceTable){const det=element('details','detailDose');det.append(element('summary','','Detalle posológico'));const body=element('div','doseBody');if(d.dosing)body.append(posologyText(d.dosing,d.id,false));if(d.referenceTable){const t=d.referenceTable;body.append(element('h4','',t.title));const table=makeTable(t.headers);for(const row of t.rows){const tr=document.createElement('tr');for(const v of row)tr.append(element('td','',v));table.body.append(tr)}body.append(table.wrap,element('p','small',t.note))}if(d.doseRows?.length)showDoseRows(d,body);if(details.length)body.append(infoItems(details));if(adjustments.length)body.append(infoItems(adjustments));det.append(body);e.append(det)}
+// «Detalle posológico» siempre que la ficha lo tenga; no repite las filas cuyas cifras ya se ven arriba,
+// y en las fichas con tarjetas de dosis muestra cada paso con su pauta completa.
+const cifras=t=>(String(t||'').match(/\d+(?:[.,]\d+)?(?:\s?[a-zµ%]+(?:\/[a-z]+)*)?/gi)||[]).map(x=>x.replace(/\s+/g,' ').replace(/(minutos?|min)$/i,'min').replace(/horas?$/i,'h').toLowerCase()),arriba=new Set(cifras(resumen));
+const detTexto=d.dosing&&!(d.special?.kind==='dose_cards'&&!/\d/.test(d.dosing))?d.dosing:'',enDetalle=new Set(cifras(detTexto));
+const filasDetalle=remite?[]:(d.doseRows||[]).filter(it=>cifras(it.text).some(x=>!arriba.has(x)&&!enDetalle.has(x))),detFilas=filasDetalle.length>0;
+const pasos=d.special?.kind==='dose_cards'?d.special.cards.map(c=>({title:c.title.replace(/\s*·\s*seleccionar$/i,''),text:(c.choices?c.choices.map(x=>x.copy):[c.copy]).filter(Boolean).map(x=>x.replace(/[;,]\s*(monitorizar|con) (ECG|PA)[^;]*$/i,'').replace(/\s*\.?$/,'.')).join('\n')})):[];
+const detailNeeded=(d.referenceShort&&d.referenceShort!==d.dosing)||(d.dosingBrief&&d.dosingBrief!==d.dosing)||details.length||adjustments.length||d.doseRows?.length||toolsPanel.children.length||pasos.length;
+if(detailNeeded||d.referenceTable){const det=element('details','detailDose');det.append(element('summary','','Detalle posológico'));const body=element('div','doseBody');if(detTexto)body.append(posologyText(detTexto,d.id,false));if(d.referenceTable){const t=d.referenceTable;body.append(element('h4','',t.title));const table=makeTable(t.headers);for(const row of t.rows){const tr=document.createElement('tr');for(const v of row)tr.append(element('td','',v));table.body.append(tr)}body.append(table.wrap,element('p','small',t.note))}if(pasos.length){const ul=element('div','doseRows');for(const p of pasos){const line=element('div','doseRow'),t=element('div','doseRowText'),l=element('ul','posologyList');for(const x of p.text.split('\n'))l.append(element('li','',x));t.append(element('b','',p.title),l);line.append(t);ul.append(line)}body.prepend(ul)}if(detFilas)showDoseRows({...d,doseRows:filasDetalle},body);if(details.length)body.append(infoItems(details));if(adjustments.length)body.append(infoItems(adjustments));det.append(body);e.append(det)}
 if(toolsPanel.children.length){toolsPanel.append(pauta.el);pauta.el.hidden=!(pauta.flag||pauta.el.classList.contains('lleno')||toolsPanel.querySelector('.cellChoice:not([data-calc])'));e.append(toolsPanel);toolsPanel.querySelectorAll('details.calcAccordion').forEach(x=>x.open=true);if(id==='alteplasa'||id==='tenecteplasa')calcLytic()}
 const prep=sectionGroup(d,t=>/^vía(?!, vigilancia)|^condiciones de administración/.test(t));
 if(d.preparationDetail||prep.length||d.compatibility||d.stability){const body=element('div','infoItems');if(d.preparationDetail)body.append(infoItems([{title:'Preparación',text:d.preparationDetail}]));if(prep.length)body.append(infoItems(prep));if(d.compatibility)body.append(infoItems([{title:'Incompatibilidades fisicoquímicas',text:d.compatibility}]));if(d.stability)body.append(infoItems([{title:'Conservación y estabilidad',text:d.stability}]));addDisclosure(e,'Preparación de la perfusión',body)}
