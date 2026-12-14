@@ -1,0 +1,16 @@
+[device] Absorbentes de incontinencia (día) | - | 1 unidad | OV | cada 8 h
+[device] Absorbentes de incontinencia (supernoche) | - | 1 unidad | OV | cada 24 h
+Ácido acetilsalicílico | 100 mg | 1 unidad | VO | cada 24 h | franjas: co 1
+Dexametasona | 4 mg | 4 mg | VO | cada 24 h | franjas: de 1
+Dutasterida/tamsulosina (Dutasterida + tamsulosina) | 0,5/0,4 mg | 1 unidad | VO | cada 24 h | franjas: ce 1
+[nutrition] Espesante Nutrisens | - | 400 g | VO | cada 96 h
+Furosemida | 40 mg | 40 mg | VO | cada 24 h | franjas: de 1
+[device] Gasas estériles | - | 1 unidad | OV | cada 24 h
+Hierro | 40 mg | 40 mg | VO | cada 12 h | franjas: de 1, ce 1
+Lorazepam | 1 mg | 1 mg | VO | cada 24 h
+Morfina | 10 mg | 20 mg | VO | cada 12 h
+Morfina | 30 mg | 30 mg | VO | cada 12 h
+Omeprazol | 20 mg | 20 mg | VO | cada 12 h | franjas: de 1, ce 1
+Paracetamol | 1000 mg | 1000 mg | VO | cada 8 h
+Pregabalina | 165 mg | 165 mg | VO | cada 24 h
+Pregabalina | 82,5 mg | 82,5 mg | VO | cada 24 h
