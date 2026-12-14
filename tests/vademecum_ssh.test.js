@@ -17,24 +17,26 @@ function selector(){
   const helpers={element,document:{createElement:tag=>element(tag)},es:n=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:2}),
     makeTable:()=>{const wrap=element('table'),body=element('tbody');wrap.append(body);return {wrap,body}},
     addTableChoice:(td,label,fn,aria)=>{const b=element('button','cellChoice',label);b.onclick=fn;b.setAttribute('aria-label',aria);td.append(b);return b},
-    copyButton:(label,getText)=>{const b=element('button','copy',label);b.getText=getText;return b}};
+    pautaPosible(){},ponerPauta(t){helpers.pauta=t},pautaActual:{limpiar(){helpers.pauta=''}},pauta:''};
   const src=fs.readFileSync(path.join(__dirname,'..','vademecum_app.js'),'utf8');
   const begin=src.indexOf('function createSSHProgram(){'),end=src.indexOf('// v51:',begin);
   assert.ok(begin>=0&&end>begin);
   const host=vm.runInNewContext(src.slice(begin,end)+'\ncreateSSHProgram()',helpers);
   function all(node){return [node,...node.children.flatMap(all)]}
-  return all(host);
+  const els=all(host);els.pauta=()=>helpers.pauta;return els;
 }
 test('SSH: 4 tramos × 3 dosis, tiempos, texto copiable y concentración final',()=>{
-  const els=selector(),rows=els.filter(x=>x.cls==='cellChoice'),doses=els.filter(x=>x.cls==='preparationButton'),order=els.find(x=>x.cls==='v51Order'),copy=els.find(x=>x.cls==='copy');
+  const els=selector(),rows=els.filter(x=>x.cls==='cellChoice'),doses=els.filter(x=>x.cls==='preparationButton'),order=els.find(x=>x.cls==='v51Order');
   const amps=['2 y 1/2','1 y 1/2','3/4','1/4'],meq=[86,51,26,9],vol=[25,15,7.5,2.5];
-  assert.equal(rows.length,4);assert.equal(doses.length,3);assert.equal(copy.disabled,true);
+  assert.equal(rows.length,4);assert.equal(doses.length,3);assert.equal(els.pauta(),'');
   rows.forEach((row,i)=>{
-    row.onclick();if(i===0)assert.equal(copy.disabled,true);
+    row.onclick();if(i===0)assert.equal(els.pauta(),'');
     doses.forEach((dose,j)=>{
       dose.onclick();const mg=[125,250,500][j],min=mg===500?60:30;
-      const expected='100 ml de SSF + '+amps[i]+' ampollas de NaCl 20 % ('+meq[i]+' mEq) junto con '+mg+' mg de furosemida, a pasar en '+min+' minutos cada 12 horas.';
-      assert.equal(order.textContent,expected);assert.equal(copy.disabled,false);assert.equal(copy.getText(),expected);
+      const expected='100 ml de SSF + '+amps[i]+' ampollas de NaCl 20 % ('+meq[i]+' mEq) + '+mg+' mg de furosemida, en '+min+' minutos cada 12 horas.';
+      assert.equal(order.textContent,expected);
+      // Texto que va al recuadro «Pauta para copiar»: una línea corta.
+      assert.equal(els.pauta(),'100 ml SSF + NaCl 20 % '+amps[i]+' amp ('+meq[i]+' mEq) + furosemida '+mg+' mg IV en '+min+' min cada 12 h.');
       const c=((.9+vol[i]*.2)*100/(100+vol[i]+mg/10)).toLocaleString('es-ES',{maximumFractionDigits:2});
       assert.ok(els.some(x=>x.textContent.startsWith('NaCl final aproximado: '+c+' %')));
       assert.equal(row.attrs['aria-pressed'],'true');assert.equal(dose.attrs['aria-pressed'],'true');
@@ -93,8 +95,9 @@ test('Albúmina: frasco local de 10 g, sin velocidad automática y mantenimiento
   const ctx={window:{},document:{createElement:tag=>new El(tag)},Option:class extends El{constructor(label,value){super('option');this.textContent=label;this.value=value}}};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','vademecum_calculos_v75.js'),'utf8'),ctx);
   const p=ctx.window.VadeCalc75.albumin(),labels=p.children.filter(x=>x.tag==='label');
-  const [ind,liters,w,dose]=labels.map(x=>x.children[0]);const r=p.children.find(x=>x.className==='calcresult'),b=p.children.find(x=>x.tag==='button');
-  assert.equal(labels.length,4);assert.equal(b.disabled,true);
+  const [ind,liters,w,dose]=labels.map(x=>x.children[0]);const r=p.children.find(x=>x.className==='calcresult');
+  // La copia va al recuadro único de la ficha: la calculadora ya no tiene botón propio.
+  assert.equal(labels.length,4);assert.equal(p.children.some(x=>x.tag==='button'),false);
   ind.value='shr';dose.value='40';p.handlers.change();
   assert.equal(r.dataset.copy,'Albúmina 20 %: 4 frascos (40 g; 200 ml) en perfusión IV a lo largo de las próximas 24 horas.');
   ind.value='para';liters.value='6';p.handlers.change();
@@ -102,7 +105,7 @@ test('Albúmina: frasco local de 10 g, sin velocidad automática y mantenimiento
   ind.value='pbe';w.value='70';p.handlers.change();
   assert.match(r.dataset.copy,/11 frascos \(110 g; 550 ml\) en perfusión IV el día 1/);
   assert.match(r.dataset.copy,/7 frascos \(70 g; 350 ml\) en perfusión IV el día 3/);
-  ind.value='para';liters.value='4';p.handlers.change();assert.equal(b.disabled,true);
+  ind.value='para';liters.value='4';p.handlers.change();assert.equal(r.dataset.copy,'');
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','vademecum_datos.js'),'utf8'),ctx);
   const d=ctx.window.VADE_DRUGS.find(x=>x.id==='albumina');assert.equal(d.reviewed,true);assert.match(d.presentation,/10 g\/50 ml/);assert.match(d.stability,/luz/);assert.equal(d.lightProtection,undefined);
 });

@@ -66,7 +66,7 @@ function revisar(d, r) {
   if (!/Fuentes bibliográficas/i.test(r.all)) add('ficha-cortada', 'No llega a «Fuentes bibliográficas».');
 
   for (const s of visibles) {
-    const x = s.t === 'Cabecera' ? s.x.replace(/^⚠ Ficha en revisión\s*/, '') : s.x;
+    const x = s.t === 'Cabecera' ? s.x.replace(/^⚠ Ficha en revisión\s*/, '').replace(/(✓ Revisada|⚠ En revisión)\s*/, '') : s.x;
     const m = x.match(EDITORIAL);
     if (m) add('nota-editorial', s.t + ': ' + corta(x, m.index));
   }
