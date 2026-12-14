@@ -13,7 +13,7 @@ function renderList(){const raw=$('drugSearch').value.trim(),term=norm(raw),gr=$
 const res=term&&B&&B.buscar?B.buscar(base,raw):base.filter(d=>!term||norm([d.name,d.brand,d.group,d.indication].join(' ')).includes(term)).map(d=>({d,motivo:'',aproximado:false})).sort((a,b)=>a.d.name.localeCompare(b.d.name,'es',{sensitivity:'base'}));
 const aprox=res.length&&res[0].aproximado;$('drugCount').textContent=aprox?'Sin coincidencias exactas. ¿Querías decir…? ('+res.length+')':res.length+' de '+D.length+' medicamentos';const host=$('drugList');host.replaceChildren();
 const marcar=(texto)=>{const t=norm(raw);const k=t&&!aprox?norm(texto).indexOf(t):-1;const strong=element('strong','');if(k<0||t.length<2){strong.textContent=texto;return strong}strong.append(texto.slice(0,k),element('mark','',texto.slice(k,k+t.length)),texto.slice(k+t.length));return strong};
-for(const {d,motivo} of res){const row=element('div','drugRow');const btn=element('button','drugBtn'+(d.id===current?' active':''));btn.type='button';const name=marcar(d.name);if(d.reviewed)name.append(element('span','dot','●'));btn.append(name,element('small','',d.brand+(d.reviewed?'':' · ⚠ Ficha en revisión')));if(motivo&&norm(motivo)!==term)btn.append(element('small','searchReason','Coincide: '+motivo));btn.onclick=()=>{if(!document.body.classList.contains('vadeFicha'))scrollLista=scrollY;show(d.id,true)};row.append(btn,makeStar(d.id));host.append(row)}if(!res.length)host.append(element('p','blank','Sin coincidencias.'))}
+for(const {d,motivo} of res){const row=element('div','drugRow');const btn=element('button','drugBtn'+(d.id===current?' active':''));btn.type='button';const name=marcar(d.name);if(d.sigla)name.append(element('span','sigla',' – '+d.sigla));if(d.reviewed)name.append(element('span','dot','●'));btn.append(name,element('small','',d.brand+(d.reviewed?'':' · ⚠ Ficha en revisión')));if(motivo&&norm(motivo)!==term)btn.append(element('small','searchReason','Coincide: '+motivo));btn.onclick=()=>{if(!document.body.classList.contains('vadeFicha'))scrollLista=scrollY;show(d.id,true)};row.append(btn,makeStar(d.id));host.append(row)}if(!res.length)host.append(element('p','blank','Sin coincidencias.'))}
 function emptyDetail(){const e=$('drugDetail');e.replaceChildren();const b=element('div','emptyDetail');b.append(element('div','', '💊'),element('h2','','Selecciona un medicamento'),element('p','','Elige una ficha en la lista de la izquierda o utiliza el buscador. No se carga ningún fármaco de inicio.'));e.append(b)}
 // v35 · Fichas de perfusión de consulta rápida.
 function specialDisclosure(title,content,cls=''){
@@ -33,7 +33,6 @@ function specialSources(d){
   if(d.sourcesNotes)content.append(element('p','sourceNote',d.sourcesNotes));
   if(d.reviewSupplement)content.append(element('p','sourceNote',d.reviewSupplement));
   if(d.id==='solinitrina_fuerte')content.append(element('p','sourceNote','La dilución predeterminada de 200 µg/ml corresponde a la preparación local indicada como validada. La ficha técnica propone la alternativa de 100 µg/ml.'));
-  if(d.id==='dopamina')content.append(element('p','sourceNote','La preparación seleccionada de 4 mg/ml es más concentrada que las diluciones de referencia descritas en la ficha técnica; requiere comprobación conforme al procedimiento local.'));
   return specialDisclosure('Fuentes bibliográficas',content,'sourcesDisclosure');
 }
 // Noradrenalina B. Braun · base/bitartrato · volumen final libre según preparación real.
@@ -114,7 +113,7 @@ function createFurosemide(d){
  return host;
 }
 function createNoradrenalineInfusion(d){
- const adapted={...d,special:{kind:'weight',decimals:2,doses:[.02,.05,.1,.2,.3,.5,.75,1],preparations:[[10,100],[20,100],[10,250],[20,250],[40,500]].map(([mg,ml],i)=>({amountMg:mg,volumeMl:ml,label:`${mg} mg / ${ml} ml`,name:`${mg} mg en ${ml} ml finales de SG 5 %`,detail:`${mg/5} ampollas de 5 mg/10 ml + ${ml-mg*2} ml de SG 5 %. ${i>=2?'Alternativa de cálculo pendiente de validación local.':''}`,pending:i>=2}))}};
+ const adapted={...d,special:{kind:'weight',decimals:2,doses:[.02,.05,.1,.2,.3,.5,.75,1],preparations:[[10,100],[20,100],[10,250],[20,250],[40,500]].map(([mg,ml])=>({amountMg:mg,volumeMl:ml,label:`${mg} mg / ${ml} ml`,name:`${mg} mg en ${ml} ml finales de SG 5 %`,detail:`${mg/5} ampollas de 5 mg/10 ml + ${ml-mg*2} ml de SG 5 %.`}))}};
  return createSpecialInfusion(adapted);
 }
 
@@ -283,6 +282,8 @@ function crearPautaFicha(){
   poner(texto,avisos=[]){const c=pautaCorta(texto||'');if(!c.texto){api.limpiar();return}box.hidden=false;box.classList.add('lleno');txt.textContent=c.texto;box.dataset.copy=c.texto;b.disabled=false;const a=[...c.avisos,...avisos].filter(Boolean);av.textContent=a.length?'⚠ '+a.join(' '):'';av.hidden=!a.length},
   limpiar(){box.classList.remove('lleno');txt.textContent='Sin pauta seleccionada.';box.dataset.copy='';b.disabled=true;av.textContent='';av.hidden=true}};
  pautaActual=api;return api}
+// Ritmo en ml/h para el texto copiado: como mucho dos decimales.
+function mlh(x){return fmt(Math.round(x*100)/100)}
 function ponerPauta(t,avisos){if(pautaActual)pautaActual.poner(t,avisos)}
 function pautaPosible(){if(pautaActual)pautaActual.posible()}
 window.vadePauta=t=>{pautaPosible();if(t)ponerPauta(t);else if(pautaActual)pautaActual.limpiar()};
@@ -561,7 +562,7 @@ function showV83Comparator(){
 function createV83Infusion(d){
  const host=element('section','specialInfusion v83Infusion');const k=d.special.kind,iso=k==='iso83',mil=k==='mil83',levo=k==='levo83',terli=k==='terli83';
  host.append(element('h3','specialTitle',terli?'Cálculo de dosis de referencia':'Calculadora de perfusión'));
- const pending=!d.reviewed; if(pending)host.append(notaInfo('Borrador clínico: confirmar presentación y preparación con Farmacia.','Cálculo matemático de consulta; copia de pauta deshabilitada.'));
+ const pending=!d.reviewed; if(pending)host.append(notaInfo('Borrador clínico: confirmar presentación y preparación con Farmacia.'));
  const field=(title,type='number')=>{const box=element('label','v83Field',title),i=element('input','control');i.type=type;if(type==='number'){i.min='0';i.step='any'}box.append(i);host.append(box);return i};
  const selector=(title,opts,cb)=>{const box=element('div','v83Selector');box.append(element('b','',title));const row=element('div','preparationOptions');let val=opts[0][0];for(const [v,t] of opts){const b=element('button','preparationButton',t);b.type='button';b.onclick=()=>{val=v;paint();cb()};b.dataset.value=String(v);row.append(b)}function paint(){for(const b of row.children){const on=b.dataset.value===String(val);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}}paint();box.append(row);host.append(box);return {get value(){return val},set(v){val=v;paint()}}};
  let prepSel,mode,weight,dose,load,ind;const f=n=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:3});
@@ -571,9 +572,9 @@ function createV83Infusion(d){
  weight=field('Peso (kg)');dose=field(iso?'Dosis prescrita (unidad seleccionada)':'Dosis de mantenimiento (µg/kg/min)');
  if(mil||levo)load=selector('Carga en 10 minutos', (mil?[0,25,50]:[0,6,12]).map(x=>[x,x===0?'Sin carga':x+' µg/kg']),render);
  }
- const result=element('div','selectedPreparation'),area=element('div','infusionTableArea');host.append(result,area);let order='';if(levo)pautaPosible();
+ const result=element('div','selectedPreparation'),area=element('div','infusionTableArea');host.append(result,area);let order='';const copia=levo||iso||mil;if(copia)pautaPosible();
  function render(){
-  if(!result)return;order='';if(levo&&pautaActual)pautaActual.limpiar();result.replaceChildren();area.replaceChildren();const w=Number(weight.value),wok=weight.value.trim()!==''&&w>=20&&w<=250;
+  if(!result)return;order='';if(copia&&pautaActual)pautaActual.limpiar();result.replaceChildren();area.replaceChildren();const w=Number(weight.value),wok=weight.value.trim()!==''&&w>=20&&w<=250;
   if(terli){const variceal=ind.value==='var';weight.parentElement.hidden=!variceal;// dose selector remains visible for reference in SHR only
    const dosebox=host.querySelectorAll('.v83Selector')[1];if(dosebox)dosebox.hidden=variceal;
    if(variceal){if(!wok){result.textContent='Introduce peso válido (20–250 kg).';return}const mg=w<50?1:w<=70?1.5:2;result.append(element('strong','',f(mg)+' mg IV cada 4 h'),element('p','small','Dosis inicial ponderal de acetato, condicionada a la presentación.'))}else{const mg=Number(dose.value);result.append(element('strong','',f(mg)+' mg/24 h · '+f(mg/24)+' mg/h'),element('p','small',mg+' unidades de 1 mg al día. No se calcula ritmo en ml/h: preparación no validada.'))}return;
@@ -587,9 +588,10 @@ function createV83Infusion(d){
    if(load?.value){const lv=loading*1000/c;result.append(element('p','small','Carga: '+f(loading)+' mg · '+f(lv)+' ml de solución diluida en 10 min (ritmo '+f(lv*6)+' ml/h; programar volumen exacto). Valorar riesgo de hipotensión.'))}
    if(levo){const vials=Math.ceil(total/12.5);result.append(element('p','small','Carga + mantenimiento: '+f(total)+' mg; disponer de '+vials+' vial(es) como mínimo teórico. Preparar bolsas sucesivas según estabilidad; no administrar el sobrante. Si se supera el tiempo de uso, puede requerirse otro vial.'));order=`Levosimendán ${p.name.replace(/ finales de /,' ')} IV ${load.value?'carga '+f(loading*6000/c)+' ml/h 10 min, luego ':'a '}${f(rate)} ml/h (${f(n)} µg/kg/min, ${f(w)} kg) 24 h.`;ponerPauta(order,['Total '+f(total)+' mg ('+vials+' vial'+(vials>1?'es':'')+'); bolsas sucesivas según estabilidad.'])}
    if(mil)result.append(element('p','small','Comprobar ajuste renal y máximo diario de ficha técnica; la herramienta no decide la dosis.'));
+   if(iso||mil){const prep=p.name.replace(/ finales de /,' '),carga=load?.value?'carga '+mlh(loading*6000/c)+' ml/h 10 min, luego ':'a ';order=`${iso?'Isoprenalina':'Milrinona'} ${prep} IV ${carga}${mlh(rate)} ml/h (${f(n)} ${absolute?'µg/min':'µg/kg/min, '+f(w)+' kg'}).`;ponerPauta(order)}
   }
   const doses=iso?(absolute?[1,2,3,4,5,6,7,8,9,10]:[.01,.02,.03,.05,.075,.1,.125,.15]):mil?[.125,.2,.23,.25,.28,.33,.375,.38,.43,.5,.75]:[.05,.1,.2];
-  const t=makeTable(['Dosis '+(absolute?'(µg/min)':'(µg/kg/min)'),'Ritmo (ml/h)']);for(const x of doses){const tr=t.body.insertRow();tr.insertCell().textContent=f(x);const td=tr.insertCell();if(absolute||wok){const cb=addTableChoice(td,f(x*(absolute?1:w)*60/c),()=>{dose.value=String(x);render()},'Seleccionar '+f(x));if(!levo)cb.dataset.calc='1'}else td.textContent='—'}area.append(t.wrap);
+  const t=makeTable(['Dosis '+(absolute?'(µg/min)':'(µg/kg/min)'),'Ritmo (ml/h)']);for(const x of doses){const tr=t.body.insertRow();tr.insertCell().textContent=f(x);const td=tr.insertCell();if(absolute||wok){addTableChoice(td,f(x*(absolute?1:w)*60/c),()=>{dose.value=String(x);render()},'Seleccionar '+f(x))}else td.textContent='—'}area.append(t.wrap);
  }
  weight.oninput=render;if(!terli)dose.oninput=render;render();return host;
 }
@@ -637,7 +639,7 @@ function computeBolus(weight,row,amount,volume){
  return {min,max,minMl:min*volume/amount,maxMl:max*volume/amount,options};
 }
 function createBolusCalculator(d){
- const conf=d.bolusCalc,unit=conf.unit||'mg',host=element('section','specialInfusion');if(d.id==='fenitoina'&&d.reviewed)pautaPosible();
+ const conf=d.bolusCalc,unit=conf.unit||'mg',host=element('section','specialInfusion');const CARGA_EE={levetiracetam:15,valproato:10},cargaEE=row=>CARGA_EE[d.id]&&/estatus/i.test(row[0]);if((d.id==='fenitoina'||CARGA_EE[d.id])&&d.reviewed)pautaPosible();
  host.append(element('h3','specialTitle','Calculadora de dosis por peso'));
  host.append(element('p','small',fmt(conf.amount)+' '+unit+'/'+fmt(conf.volume)+' ml'+(conf.exactOnly?' · presentación de referencia':(' · '+conf.container))+'.'),notaInfo('Volumen del medicamento, no volumen final de dilución.'));
  const label=element('label','small',conf.exactOnly?'Peso corporal real (kg)':'Peso de dosificación (kg)'),weight=element('input','control');weight.type='number';weight.min='20';weight.max='250';weight.step='0.1';weight.inputMode='decimal';weight.placeholder='Introducir peso';weight.id='bolusWeight';label.htmlFor=weight.id;
@@ -646,7 +648,7 @@ function createBolusCalculator(d){
  const range=(x,y)=>Math.abs(x-y)<1e-10?fmt(x):fmt(x)+'–'+fmt(y);
  function render(){
   result.replaceChildren();if(weight.value.trim()===''||!Number.isFinite(Number(weight.value))||Number(weight.value)<20||Number(weight.value)>250){result.append(element('p','small','Introduce el peso de dosificación de un adulto (20–250 kg).'));return;}
-  const elegible=d.id==='fenitoina'&&d.reviewed,choice=elegible?selectedOrderBox():null,hide=conf.exactOnly||conf.hideEquivalence;const t=makeTable(hide?['Indicación','Dosis ('+unit+')','Volumen (ml)']:['Indicación','Dosis ('+unit+')','Volumen (ml)','Equivalencia práctica']);
+  const conElegir=(d.id==='fenitoina'||CARGA_EE[d.id])&&d.reviewed,choice=conElegir?selectedOrderBox():null,hide=conf.exactOnly||conf.hideEquivalence;const t=makeTable(hide?['Indicación','Dosis ('+unit+')','Volumen (ml)']:['Indicación','Dosis ('+unit+')','Volumen (ml)','Equivalencia práctica']);
   for(const row of conf.rows){const b=computeBolus(Number(weight.value),row,conf.amount,conf.volume);if(!b)continue;const tr=element('tr','');
    const name=element('td','');name.append(element('strong','',row[0]),element('div','small',range(row[1],row[2])+' '+unit+'/kg'+(row[3]?' · máx. '+fmt(row[3])+' '+unit:'')));
    const practical=element('td',''),doseCell=element('td','');
@@ -657,9 +659,10 @@ function createBolusCalculator(d){
     const timings={etomidato:' IV lento, sin diluir, en aproximadamente 30 s.',rocuronio:row[0].includes('secuencia')?' IV sin diluir en 10 s.':row[0].includes('convencional')?' IV sin diluir en 60 s.':null,succinilcolina:' IV sin diluir.',diazepam:' IV lento sin diluir, a 0,5–1 ml/min.',fentanilo:' IV lento en 2 min.',sugammadex:' IV sin diluir en 10 s.'};
     if(timings[d.id]){order=base+timings[d.id];allowed=d.reviewed;}
     if(d.id==='fenitoina'){const final=dose/5,minutes=Math.ceil(dose/25);order=d.name+' '+fmt(dose)+' '+unit+' ('+fmt(ml)+' ml) en SF 0,9 % hasta '+fmt(final)+' ml (5 mg/ml) IV en '+minutes+' min ('+fmt(final*60/minutes)+' ml/h).';allowed=d.reviewed;}
-    if(d.id==='levetiracetam'||d.id==='valproato')order=base+' IV; volumen de concentrado antes de diluir.';
+    if(cargaEE(row)){order=base.replace(/^Ácido valproico \(valproato sódico\)/,'Valproato')+' en 100 ml SF 0,9 % IV en '+CARGA_EE[d.id]+' min.';allowed=d.reviewed;}
     choice.setOrder(order,allowed&&ml>=0.001);
    };
+   const elegible=conElegir&&(d.id==='fenitoina'||cargaEE(row));
    if(!elegible){doseCell.textContent=range(b.min,b.max);practical.textContent=b.options.map(x=>fmt(x.containers)+' '+(x.containers>1?(conf.container==='vial'?'viales':conf.container+'s'):conf.container)+' ('+fmt(x.dose)+' '+unit+' · '+fmt(x.ml)+' ml)').join(' · ');tr.append(name,doseCell,element('td','',range(b.minMl,b.maxMl)));if(!hide)tr.append(practical);t.body.append(tr);continue}
    for(const dose of [...new Set([b.min,b.max])])addTableChoice(doseCell,fmt(dose),btn=>choose(dose,btn),'Seleccionar '+fmt(dose)+' '+unit);
    if(b.max>b.min){const input=element('input','control');input.type='number';input.min=String(b.min);input.max=String(b.max);input.step='any';input.placeholder='Otra dosis';input.setAttribute('aria-label','Dosis exacta '+row[0]);input.oninput=()=>{const q=Number(input.value);if(!input.value||q<b.min||q>b.max){choice.setOrder('');return}choose(q,input)};doseCell.append(input);}
@@ -682,7 +685,7 @@ function computeResponseInfusion(dose,factor,amount,volume){
  return {hourly,rate:hourly/concentration,concentration};
 }
 function createResponseInfusion(d){
- const conf=d.responseInfusion,host=element('section','specialInfusion');
+ const conf=d.responseInfusion,host=element('section','specialInfusion');pautaPosible();
  host.append(element('h3','specialTitle','Perfusión según dosis eficaz de reversión'));
  host.append(element('p','small','Introducir la dosis acumulada eficaz de la nueva titulación tras recurrencia de depresión respiratoria. No la dosis total administrada durante toda la estancia.'));
  const label=element('label','small','Dosis eficaz acumulada (mg)'),input=element('input','control');input.type='number';input.inputMode='decimal';input.step='any';input.min='0.001';input.max='10';input.placeholder='Introducir dosis';input.id='responseDose_'+d.id;label.htmlFor=input.id;
@@ -692,14 +695,15 @@ function createResponseInfusion(d){
  function render(){
   result.replaceChildren();
   const dose=Number(input.value),p0=conf.preparations[0],x=computeResponseInfusion(dose,conf.factor,p0.amount,p0.volume);
+  if(pautaActual)pautaActual.limpiar();
   if(!input.value.trim()||!x){result.append(element('p','small','Introduce una dosis válida mayor de 0 y hasta 10 mg; dosis mayores requieren valoración especializada.'));return;}
   result.append(element('h4','', 'Ritmo inicial orientativo: '+form(x.hourly)+' mg/h (60 % de la dosis eficaz por hora).'));
   const t=makeTable(['Preparación (volumen final)','Concentración','Ritmo (ml/h)']);
-  for(const p of conf.preparations){const r=computeResponseInfusion(dose,conf.factor,p.amount,p.volume);const tr=element('tr',''),prep=element('td','');prep.append(element('strong','',p.label),element('div','small',p.detail));const td=element('td','',form(r.rate));tr.append(prep,element('td','',form(r.concentration*1000)+' µg/ml'),td);t.body.append(tr);}
+  for(const p of conf.preparations){const r=computeResponseInfusion(dose,conf.factor,p.amount,p.volume);const tr=element('tr',''),prep=element('td','');prep.append(element('strong','',p.label),element('div','small',p.detail));const td=element('td','');addTableChoice(td,form(r.rate),btn=>{selectCell(t.table,btn);ponerPauta(`${d.name} ${form(p.amount)} mg en ${form(p.volume)} ml SF 0,9 % IV a ${mlh(r.rate)} ml/h (${form(r.hourly)} mg/h).`)},'Seleccionar '+form(r.rate)+' ml/h');tr.append(prep,element('td','',form(r.concentration*1000)+' µg/ml'),td);t.body.append(tr);}
   result.append(t.wrap);
  }
  input.addEventListener('input',render);render();
- host.append(element('p','warn','Ajustar por ventilación, recurrencia y abstinencia. Solo referencia matemática inicial; sin redosis ni órdenes automáticas. Confirmar preparación, dispositivo y ritmo con Farmacia/protocolo local.'));
+ host.append(element('p','warn','Ajustar por ventilación, recurrencia y abstinencia. Solo referencia matemática inicial; sin redosis automáticas. Confirmar preparación, dispositivo y ritmo con Farmacia/protocolo local.'));
  return host;
 }
 
@@ -713,7 +717,7 @@ function computeMinuteInfusion(weight,dose,amount,volume){
  return computeHourlyInfusion(weight,dose*60,amount,volume);
 }
 function createHourlyInfusion(d){
- const minute=Boolean(d.minuteInfusion),conf=minute?d.minuteInfusion:d.hourlyInfusion,unit=conf.unit,period=minute?'min':'h',host=element('section','specialInfusion');if(d.reviewed)pautaPosible();
+ const minute=Boolean(d.minuteInfusion),conf=minute?d.minuteInfusion:d.hourlyInfusion,unit=conf.unit,period=minute?'min':'h',host=element('section','specialInfusion');pautaPosible();
  host.append(element('h3','specialTitle','Perfusión por peso · '+unit+'/kg/'+period));
  const prepLabel=element('b','','Seleccionar preparación'),prepOptions=element('div','preparationOptions'),chosen=element('div','selectedPreparation');
  const indicationLabel=element('b','','Indicación'),indicationOptions=element('div','preparationOptions'),indicationNote=element('p','small');
@@ -727,10 +731,11 @@ function createHourlyInfusion(d){
  function render(){const p=conf.preparations[pi],ind=conf.indications[ii],kg=Number(weight.value);
   selected(prepOptions,pi);selected(indicationOptions,ii);chosen.replaceChildren();chosen.append(element('strong','',p.label),element('span','selectedConcentration',fmt(p.amount/p.volume)+' '+unit+'/ml'),element('p','small',p.detail));
   indicationNote.textContent=ind.note;area.replaceChildren();if(weight.value.trim()===''||!Number.isFinite(kg)||kg<20||kg>250){area.append(element('p','small','Introduce peso de dosificación de un adulto (20–250 kg).'));return;}
-  const elegible=d.reviewed&&!(d.id==='dexmedetomidina'&&p.volume===250),choice=elegible?selectedOrderBox():{setOrder(){}},solvent=element('select','control');
+  const elegible=true,choice=selectedOrderBox(),solvent=element('select','control');
   const solvents=d.id==='dexmedetomidina'?['SF 0,9 %','SG 5 %']:['SF 0,9 %'];
   for(const name of solvents)solvent.append(new Option(name,name));area.append(element('label','small','Diluyente'),solvent);solvent.onchange=()=>choice.setOrder('');
-  const order=(dose,r,loading=false)=>d.name+' '+fmt(p.amount)+' '+unit+' en '+fmt(p.volume)+' ml '+solvent.value+' IV a '+fmt(r.rate)+' ml/h ('+fmt(dose)+' '+unit+'/kg'+(loading?' en '+fmt(ind.load.minutes)+' min, '+fmt(r.ml)+' ml':'/'+period)+', '+fmt(kg)+' kg).';
+  const cantidad=unit==='µg'&&p.amount>=1000&&d.id!=='dexmedetomidina'?fmt(p.amount/1000)+' mg':fmt(p.amount)+' '+unit;
+  const order=(dose,r,loading=false)=>d.name+' '+cantidad+' en '+fmt(p.volume)+' ml '+solvent.value+' IV a '+mlh(r.rate)+' ml/h ('+fmt(dose)+' '+unit+'/kg'+(loading?' en '+fmt(ind.load.minutes)+' min, '+fmt(r.ml)+' ml':'/'+period)+', '+fmt(kg)+' kg).';
   if(ind.load){const l=ind.load,lt=makeTable(['Carga ('+unit+'/kg)','Dosis ('+unit+')','Volumen (ml)','ml/h durante '+fmt(l.minutes)+' min']);
    for(const dose of l.doses){const r=computeHourlyInfusion(kg,dose,p.amount,p.volume,l.minutes);if(!r)continue;const tr=lt.body.insertRow();tr.insertCell().textContent=fmt(dose);tr.insertCell().textContent=fmt(r.quantity);tr.insertCell().textContent=fmt(r.ml);if(elegible)addTableChoice(tr.insertCell(),fmt(r.rate),btn=>{selectCell(lt.table,btn);choice.setOrder(order(dose,r,true))});else tr.insertCell().textContent=fmt(r.rate);}
    area.append(element('h4','','Dosis de carga para sedación procedimental'),element('p','small','Dosis inicial total en perfusión IV durante '+fmt(l.minutes)+' minutos. No bolo directo. '+l.note),lt.wrap);
@@ -744,7 +749,7 @@ function createHourlyInfusion(d){
 }
 
 function show(id,scroll){if(!completo){pendiente=[id,scroll];const e=$('drugDetail');e.replaceChildren(element('p','blank','Cargando ficha…'));return}const d=D.find(x=>x.id===id);if(!d)return;if(current!==id)$('genericAccordion').open=false;current=id;if(location.hash!=='#'+id){if(movil()&&!document.body.classList.contains('vadeFicha'))history.pushState({vadeFicha:1},'','#'+id);else history.replaceState(history.state,'','#'+id)}const e=$('drugDetail');const stored=$('lyticBox');if(stored&&stored.parentNode!==$('lyticHome'))$('lyticHome').append(stored);document.querySelectorAll('#lyticBox .pesoOculto').forEach(x=>x.classList.remove('pesoOculto'));e.replaceChildren();const pauta=crearPautaFicha();
-const hd=element('div','drugHead'),hwrap=element('div','');hwrap.append(element('h2','',d.name),element('div','subdrug',d.brand+' · '+d.routes),distintivos(d));
+const hd=element('div','drugHead'),hwrap=element('div','');const h2=element('h2','',d.name);if(d.sigla)h2.append(element('span','sigla',' – '+d.sigla));hwrap.append(h2,element('div','subdrug',d.brand+' · '+d.routes),distintivos(d));
 if(d.briefMechanism||(['adrenalina','dopamina','dobutamina','levosimendan','isoprenalina'].includes(d.id)&&d.mechanism))hwrap.append(element('div','mechanismBrief',d.briefMechanism||d.mechanism));const star=makeStar(id);star.id='detailStar';hd.append(hwrap,star);e.append(hd);if(V83_IDS.has(id)){const a=element('a','v83CompareLink','↔ Comparador de vasoactivos e inotrópicos');a.href='#comparador';e.append(a)}if(ANTIHTA_IDS.has(id)){const a=element('a','v83CompareLink','↔ Emergencias hipertensivas y transición oral');a.href='#transicion-oral';e.append(a)}if(id==='furosemida'||id==='ssh_ic'){const a=element('a','v83CompareLink','↔ Protocolo de descongestión y resistencia diurética');a.href='#protocolo-diuresis';e.append(a)}
 if(STATUS_IDS.has(id)){const a=element('a','v83CompareLink','↔ Algoritmo de estatus epiléptico');a.href='#estatus-epileptico';e.append(a)}
 const present=element('div','v38PresentationHeader v81Presentation');for(const [title,value] of [['Presentación',d.presentation],['Diluyentes',d.diluent],['Administración',d.administration]]){if(title==='Diluyentes'){const cell=renderDiluentCell(d);if(cell)present.append(cell);continue}if(value||(title==='Administración'&&d.lightProtection)){const cell=element('div','v81PresentCell');cell.append(element('b','',title));if(title==='Administración'&&d.lightProtection)cell.append(element('span','lightProtectionTag','☀ '+d.lightProtection));if(value)cell.append(element('p','',value));present.append(cell)}}if(present.children.length)e.append(present);
@@ -773,13 +778,14 @@ if(d.infusionReference){
   const table=makeTable(['Preparación (volumen final)','Concentración',ref.preparationHeading||'Preparación con SF 0,9 %']);
   for(const p of ref.preparations){const tr=document.createElement('tr');tr.append(element('td','',p.label),element('td','',fmt((p.amount??p.amountMg)/p.volumeMl)+' '+amountUnit+'/ml'),element('td','',p.detail));table.body.append(tr)}
   host.append(table.wrap);
-  if(d.id==='fentanilo'){for(const p of ref.preparations){const t=makeTable(['Dosis (µg/h)','Velocidad (ml/h)']);host.append(element('h4','',p.label));for(const q of [25,50,75,100,150,200]){const tr=t.body.insertRow();tr.insertCell().textContent=fmt(q)+(q<=50?' · Inicio':' · Mantenimiento');const rate=q*p.volumeMl/(p.amount??p.amountMg);tr.insertCell().textContent=fmt(rate);}host.append(t.wrap);}}
+  pautaPosible();const cant=p=>p.amount??p.amountMg,pauta=(p,rate,dosis)=>`${d.name} ${fmt(cant(p))} ${amountUnit} en ${fmt(p.volumeMl)} ml SF 0,9 % IV a ${mlh(rate)} ml/h (${dosis}).`,celda=(tr,zona,p,rate,dosis)=>addTableChoice(tr.insertCell(),fmt(rate),btn=>{selectCell(zona,btn);ponerPauta(pauta(p,rate,dosis))},'Seleccionar '+fmt(rate)+' ml/h');
+  if(d.id==='fentanilo'){for(const p of ref.preparations){const t=makeTable(['Dosis (µg/h)','Velocidad (ml/h)']);host.append(element('h4','',p.label));for(const q of [25,50,75,100,150,200]){const tr=t.body.insertRow();tr.insertCell().textContent=fmt(q)+(q<=50?' · Inicio':' · Mantenimiento');const rate=q*p.volumeMl/cant(p);celda(tr,host,p,rate,fmt(q)+' µg/h');}host.append(t.wrap);}}
   if(d.id!=='fentanilo'){
    const choices={ketamina:[[0.1,0.2,0.3],[1,2,3,4,5],[1,2,3,4,5,7.5]],rocuronio:[[0.3,0.4,0.5,0.6]],midazolam:[[0.03,0.05,0.1,0.15,0.2],[0.05,0.1,0.2,0.5,1,1.5,2]],morfina:[[0.8,1,2,3,5,10]]};
    const doses=choices[d.id]?.[ref.indications.indexOf(indication)]||[],byWeight=d.id!=='morfina',w=element('input','control'),area=element('div','');w.type='number';w.min='20';w.max='250';w.step='0.1';w.placeholder='Peso de dosificación (kg)';if(byWeight)host.append(w);host.append(area);
-   const render=()=>{area.replaceChildren();const kg=byWeight?Number(w.value):1;if(byWeight&&(!w.value||kg<20||kg>250))return;for(const p of ref.preparations){const t=makeTable(['Dosis (mg/'+(byWeight?'kg/':'')+'h)','Velocidad (ml/h)']);area.append(element('h4','',p.label));for(const q of doses){const tr=t.body.insertRow();tr.insertCell().textContent=fmt(q);const rate=q*kg*p.volumeMl/(p.amount??p.amountMg);tr.insertCell().textContent=fmt(rate);}area.append(t.wrap);}};w.oninput=render;render();
+   const render=()=>{area.replaceChildren();const kg=byWeight?Number(w.value):1;if(byWeight&&(!w.value||kg<20||kg>250))return;for(const p of ref.preparations){const t=makeTable(['Dosis (mg/'+(byWeight?'kg/':'')+'h)','Velocidad (ml/h)']);area.append(element('h4','',p.label));for(const q of doses){const tr=t.body.insertRow();tr.insertCell().textContent=fmt(q);const rate=q*kg*p.volumeMl/cant(p);celda(tr,area,p,rate,byWeight?fmt(q)+' mg/kg/h, '+fmt(kg)+' kg':fmt(q)+' mg/h');}area.append(t.wrap);}};w.oninput=()=>{if(pautaActual)pautaActual.limpiar();render()};render();
   }
-  host.append(notaInfo('No usar como orden de administración sin compatibilidad y estabilidad establecidas.'));
+  host.append(notaInfo('Comprobar compatibilidad y estabilidad de la preparación.'));
   toolsPanel.append(host);
  }
  const antidote=ref.antidote===null?null:(ref.antidote||'flumazenilo');if(antidote){const a=element('a','v83CompareLink','Consultar '+antidote+' (reversión; valorar contraindicaciones)');a.href='#'+antidote;toolsPanel.append(a);}

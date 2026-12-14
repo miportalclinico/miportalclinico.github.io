@@ -43,7 +43,7 @@
     levetiracetam:['LEV','anticomicial','antiepileptico','crisis epileptica','estatus'],
     valproato:['VPA','valproico','anticomicial','antiepileptico','crisis epileptica','estatus'],
     lacosamida:['LCM','anticomicial','antiepileptico','crisis epileptica','estatus'],
-    fenitoina:['DFH','difenilhidantoina','anticomicial','antiepileptico','crisis epileptica','estatus'],
+    fenitoina:['PHT','DFH','difenilhidantoina','anticomicial','antiepileptico','crisis epileptica','estatus'],
     fenobarbital:['PB','anticomicial','antiepileptico','crisis epileptica','estatus'],
     diazepam:['benzodiacepina','BZD'],
     midazolam:['benzodiacepina','BZD','Dormicum'],

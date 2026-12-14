@@ -163,7 +163,7 @@ function concentracion(rotulo) {
 
 test('Vademécum: cada celda de las tablas dosis → ml/h cuadra con la preparación', async () => {
   // Fichas sin rótulo de concentración en el botón: concentración de la presentación (µg/ml).
-  const fija = { clevidipino: 500 };
+  const fija = { clevidipino: 500, dopamina: 1600 }; // µg/ml de la única preparación (sin botones)
   await con('vademecum_clinico.html', async (c) => {
     const p = c.page;
     const ids = await p.evaluate(() => window.VADE_DRUGS.map((d) => d.id));
