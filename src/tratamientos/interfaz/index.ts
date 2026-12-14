@@ -182,6 +182,14 @@ function supplementalLines(){
  return items.filter(x=>x.kind==='nutrition'&&!/espesante|modulos espesantes/i.test(A.normal(x.rawName)))
    .map(x=>(x.name&&x.name!=='Espesante / producto nutricional'?x.name:'Suplemento nutricional oral')+': '+timing);
 }
+// Espesantes: un comentario de líquidos con espesante, detrás de los suplementos (pedido por Javier).
+function thickenerLines(){
+ if(!$('includeSupplements').checked)return [];
+ const th=items.filter(x=>x.kind==='nutrition'&&/espesante|modulos espesantes/i.test(A.normal(x.rawName)));
+ if(!th.length)return [];
+ const marcas=[...new Set(th.map(x=>String(x.name||'').replace(/^Espesante\s*(?:\/.*)?/i,'').trim()).filter(Boolean))];
+ return ['Líquidos con espesante'+(marcas.length?' ('+marcas.join(', ')+')':'')+'.'];
+}
 // Reglas de instrucciones con respaldo en fichas técnicas. No inferir horarios
 // ni aplicarlas a formulaciones, concentraciones o vías no comprobadas.
 // Recomendaciones de toma para la pauta del paciente (pedido por Javier).
@@ -211,7 +219,7 @@ function exportFinal(){
   if(d.reflux)rescues.push(ppiReflux(m));
  }
  const foodNotes=foodInstructionLines().filter(t=>!/^Levotiroxina|^Eutirox/i.test(t));const inhaledNotes=$('copyMode').value==='patient'?orderedCopy().filter(m=>m.route==='IN'&&/budesonida|beclometasona|fluticasona|mometasona|ciclesonida/.test(A.normal(m.components.join(' ')))).map(m=>A.displayName(m)+': después de cada administración, enjuagar la boca con agua, hacer gárgaras y escupir el agua.'):[];
- const technique=inhalerInstructions();return [pharmacology, ...inhaledNotes,technique.length?'TÉCNICA INHALATORIA\n'+technique.join('\n'):'',extra.length?'SUPLEMENTOS NUTRICIONALES\n'+extra.join('\n'):'',
+ const technique=inhalerInstructions();const head=[...extra,...thickenerLines()];return [head.length?head.join('\n'):'',pharmacology, ...inhaledNotes,technique.length?'TÉCNICA INHALATORIA\n'+technique.join('\n'):'',
   foodNotes.length?'RECOMENDACIONES DE TOMA\n'+foodNotes.join('\n'):'',
   plans.length?'PAUTA DE RETIRADA DE IBP\n'+plans.join('\n\n'):'',
   rescues.length?'ALTERNATIVAS PARA EL REFLUJO\n'+rescues.join('\n\n'):'', $('suspendOthers').getAttribute('aria-pressed')==='true'?'Resto de su medicación suspendida.':''].filter(Boolean).join('\n\n');

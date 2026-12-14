@@ -760,6 +760,7 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - Absorbentes «ABS INC ORINA … PANTS» como material (día / noche / supernoche) y gasas como «Gasas estériles».
 - Caso `real_lista_separador_0l` con la lista de Javier.
 - Benzodiacepinas cada 24 h → antes de dormir. «Para el paciente» con «Recomendaciones de toma» (activado por defecto): levotiroxina en ayunas; alendronato/risedronato/ibandronato en ayunas con agua y sin tumbarse; hierro en ayunas con zumo de naranja.
+- «Suplementos y espesantes»: al marcarlo, la copia empieza por los suplementos, después «Líquidos con espesante (marca).» y una línea en blanco antes de la medicación.
 
 ### 13/12/2026 · Claude · Revisión de tratamientos: solo nombre comercial y cantidades por presentación (pedido por Javier)
 
