@@ -418,7 +418,9 @@ function leerEstructurado(linea: string, conocido: Conocido | undefined, out: En
 }
 
 export function leer(texto: string, conocido?: Conocido): Lectura {
-  const base = String(texto || '').replace(/ /g, ' ').replace(/@0L@/gi, '\n').replace(/\r/g, '').replace(/\t+/g, ' ');
+  // «@0L@» separa columnas si lo sigue la pauta («NOMBRE<tab>@0L@<tab>VO,1 C/U,C24H», copia real de Javier);
+  // en el resto de casos separa líneas.
+  const base = String(texto || '').replace(/ /g, ' ').replace(new RegExp('[ \\t]*@0L@[ \\t]*(?=' + VIAS + '\\s*,)', 'gi'), ' ').replace(/@0L@/gi, '\n').replace(/\r/g, '').replace(/\t+/g, ' ');
   const lineas = base.split('\n').map((l) => l.trim()).filter(Boolean);
   let ignoradas = 0;
   const utiles: string[] = [];

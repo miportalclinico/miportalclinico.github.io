@@ -65,6 +65,22 @@
 - **Heparina sódica:** pp. 14 y 51 del PDF enumeran HEPARINA (1 %) 5.000 UI inyectable y HEPARINA (5 %) 25.000 UI inyectable; el volumen no figura explícitamente. También figuran Fibrilin 60 UI para mantenimiento de catéteres y Menaven gel, que no deben confundirse con HNF sistémica. Pendiente confirmar presentación comercial/volumen si necesario, preparación habitual y monitorización local; mantener la revisión previa y no activar cambios de ficha. 
 - Ejemplo de discrepancia: el catálogo también incluye morfina 40 mg inyectable, pero Javier confirmó como presentación de uso local 10 mg/1 ml; mantener esta última salvo nueva confirmación. Revisar el resto de presentaciones progresivamente sin modificar el vademécum automáticamente.
 
+## 14/12/2026 · Vademécum: pautas para copiar homogéneas (Claude, aprobado por Javier)
+- Un único recuadro «💊 Pauta para copiar» por ficha (`crearPautaFicha`, al final de las herramientas y fijo abajo mientras se usan). Lo rellenan las celdas de las tablas, las pautas de lista («Seleccionar») y las calculadoras (`ponerPauta(texto, avisos)`; desde vademecum_calculos_v75.js, `window.vadePauta`). `selectedOrderBox()` ya solo reenvía al recuadro.
+- Solo perfusiones y administraciones complejas (`esPautaCompleja`: ml/h, o dilución con tiempo). Bolos y orales (verapamilo, metoprolol, adenosina, rocuronio, succinilcolina, etomidato, diazepam, tenecteplasa, bolo de somatostatina, carga de esmolol) se leen y no se seleccionan. Javier habilitó después (14/12) noradrenalina y urapidilo alternativos, fentanilo, midazolam, morfina, ketamina, rocuronio en perfusión, remifentanilo, dexmedetomidina 1.000/250, naloxona, isoprenalina, milrinona y las cargas de LEV (100 ml SF en 15 min) y VPA (100 ml SF en 10 min), contrastadas con las tablas de estatus de la SEN. Quitó la dopamina 1 g/250 ml (queda 400 mg/250 ml). Lo que sigue sin habilitar (adrenalina 1 mg/100 ml, nitroprusiato 50 mg/250 ml) es tabla de consulta sin botones.
+- Texto de una línea (`pautaCorta`): fármaco, dosis, preparación, vía y ritmo o tiempo, ≤150 caracteres; las frases de aviso (vidrio, fotoproteger, vía exclusiva, monitorizar, confirmar…) pasan debajo del recuadro y no se copian (un aviso de 1–2 palabras como «Fotoproteger.» sí se copia).
+- Peso único: campo «⚖ kg» en la fila fija de la ficha; rellena y oculta todos los campos de peso de sus calculadoras y se conserva al cambiar de ficha.
+- Orden de la ficha: cabecera, nota importante, «💊 Dosis», calculadoras y pauta, presentación, indicaciones, detalle…
+- Datos v112: textos copiables de fosfato IV y magnesio IV abreviados (sin cambios de dosis). Prueba: `tests/vademecum_pautas.test.js`.
+- Siglas de neurología tras el nombre de los antiepilépticos (campo `sigla` en los datos: LEV, VPA, PHT, LCM, PB; también en el índice y el buscador). Datos v113, app v110.
+
+## 14/12/2026 · Vademécum: estilo más sencillo (Claude, aprobado por Javier)
+- Buscador compacto: sin texto de ayuda, filtros en botones (Favoritos · Todas · Revisadas · En revisión · Grupo), protocolos en una fila de botones y buscador fijo al bajar en el móvil. `#drugStatus` sigue como select oculto.
+- Móvil: al abrir una ficha o un protocolo se oculta la lista (`body.vadeFicha`); «↑ Lista» o el botón atrás del móvil vuelven a la lista en el mismo punto.
+- Cabecera con distintivos (`distintivos(d)`: Revisada/En revisión, vía, fotoproteger); presentación, diluyentes y administración en tabla compacta.
+- Indicaciones, precauciones y contraindicaciones plegadas (`plegableClinico`), con el comienzo del texto a la vista.
+- Avisos genéricos de las calculadoras («Velocidades calculadas…», «Volumen final incluido…», «Borrador clínico…», etc.) plegados en «ⓘ Notas de cálculo» (`notaInfo`). No cambia ninguna dosis. App v108, cálculos v95.
+
 ## 13/12/2026 · Vademécum: carga, buscador, pruebas de calculadoras y ficha en el móvil (Claude)
 - Carga en dos tiempos: `vademecum_indice.js` (id, nombre, marca, grupo y estado; 12 KB) pinta la lista y `vademecum_datos.js` se pide desde la app (está en `<template id="vadeDatos">` para que no compita con ella). Hasta que llega, abrir una ficha muestra «Cargando ficha…». **El índice se genera con `node tests/construir.js`**: si se cambia el nombre, la marca, el grupo o el estado de una ficha, o se añade una, hay que regenerarlo (la prueba lo avisa). Si se queda viejo solo afecta al primer segundo: la lista se rehace con los datos completos.
 - Buscador (`vademecum_sinonimos.js` v2): ordena por relevancia (nombre > siglas > marca > grupo > indicación), resalta lo escrito, dice por qué sale cada resultado, siglas cortas como palabra entera, equivalencias clínicas (FA, SCA, TEP, IOT, PCR, HTA…) y erratas si no hay nada exacto.
@@ -765,6 +781,14 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - Sedimento urinario en texto libre (frases separadas por líneas en blanco y partidas en varias líneas) → «sedimento: de 11 a 20 leucocitos/campo, moderada bacteriuria, …», con las palabras del laboratorio. Antes solo se leía la primera frase o nada.
 - Orina: «Proteínas totales» → `prot_orina` y «Proteínas/Creatinina» → `upcr` (cociente proteínas/creatinina), en bioquímica de orina; ya no se mezclan con las proteínas de la tira.
 - Caso `real_orina_sedimento`. Corpus de 4.034 textos sin diferencias frente a la versión anterior.
+
+### 14/12/2026 · Claude · Revisión de tratamientos: lista con «@0L@» entre nombre y pauta (pedido por Javier)
+
+- `src/tratamientos/captador.ts`: «@0L@» seguido de la pauta («NOMBRE<tab>@0L@<tab>VO,1 C/U,C24H») separa columnas, no líneas; antes cada medicamento salía partido en dos. Sigue separando líneas en los demás casos.
+- Absorbentes «ABS INC ORINA … PANTS» como material (día / noche / supernoche) y gasas como «Gasas estériles».
+- Caso `real_lista_separador_0l` con la lista de Javier.
+- Benzodiacepinas cada 24 h → antes de dormir. «Para el paciente» con «Recomendaciones de toma» (activado por defecto): levotiroxina en ayunas; alendronato/risedronato/ibandronato en ayunas con agua y sin tumbarse; hierro en ayunas con zumo de naranja.
+- «Suplementos y espesantes»: al marcarlo, la copia empieza por los suplementos, después «Líquidos con espesante (marca).» y una línea en blanco antes de la medicación.
 
 ### 13/12/2026 · Claude · Revisión de tratamientos: solo nombre comercial y cantidades por presentación (pedido por Javier)
 

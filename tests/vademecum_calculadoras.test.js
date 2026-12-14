@@ -15,8 +15,15 @@ async function ficha(c, id) {
   await c.page.evaluate(() => document.querySelectorAll('#drugDetail details').forEach((d) => { d.open = true; }));
 }
 
+/** El peso va en un único campo de la fila fija de la ficha (#pesoFicha). */
+async function peso(c, valor) {
+  await c.page.fill('#pesoFicha', String(valor));
+  await c.page.locator('#pesoFicha').dispatchEvent('input');
+}
+
 /** Rellena el campo cuya etiqueta contiene `etiqueta` (input o select). */
 async function poner(c, etiqueta, valor) {
+  if (/^Peso/.test(etiqueta)) return peso(c, valor);
   const el = c.page.locator('#drugDetail label', { hasText: etiqueta }).locator('input,select').first();
   if (await el.evaluate((e) => e.tagName) === 'SELECT') await el.selectOption(String(valor));
   else await el.fill(String(valor));
@@ -40,7 +47,7 @@ test('Vademécum: casos de referencia de las calculadoras', async () => {
 
     // Fenitoína, carga 15–20 mg/kg, 70 kg: 1050–1400 mg; a 50 mg/ml, 21–28 ml.
     await ficha(c, 'fenitoina');
-    await p.fill('#bolusWeight', '70'); await p.locator('#bolusWeight').dispatchEvent('input');
+    await peso(c, 70);
     let t = await texto(c, '#drugDetail .v82Prescription');
     assert.match(t, /1050\s*1400/); assert.match(t, /21–28/);
 
@@ -53,12 +60,12 @@ test('Vademécum: casos de referencia de las calculadoras', async () => {
 
     // Dexmedetomidina 200 µg/50 ml = 4 µg/ml; 0,7 µg/kg/h × 70 kg = 49 µg/h → 12,25 ml/h.
     await ficha(c, 'dexmedetomidina');
-    await p.fill('#hourlyWeight_dexmedetomidina', '70'); await p.locator('#hourlyWeight_dexmedetomidina').dispatchEvent('input');
+    await peso(c, 70);
     assert.match(await texto(c, '#drugDetail .v82Prescription'), /0,7 Inicio habitual 49 12,25/);
 
     // Remifentanilo 5 mg/100 ml = 50 µg/ml; 0,025 µg/kg/min × 70 kg × 60 = 105 µg/h → 2,1 ml/h.
     await ficha(c, 'remifentanilo');
-    await p.fill('#hourlyWeight_remifentanilo', '70'); await p.locator('#hourlyWeight_remifentanilo').dispatchEvent('input');
+    await peso(c, 70);
     assert.match(await texto(c, '#drugDetail .v82Prescription'), /0,025 105 2,1/);
 
     // Insulina 50 UI/500 ml = 0,1 UI/ml; 0,1 UI/kg/h × 70 kg = 7 UI/h → 70 ml/h; 500 ml / 70 = 7,14 h.
@@ -107,7 +114,7 @@ test('Vademécum: casos de referencia de las calculadoras', async () => {
 
     // Hierro sacarosa (Ganzoni): 70 × (15 − 9) × 2,4 + 500 = 1508 mg; a 20 mg/ml, 75,4 ml.
     await ficha(c, 'venofer');
-    await p.fill('#ironWeight', '70'); await p.fill('#ironHb', '9'); await p.locator('#ironHb').dispatchEvent('input');
+    await peso(c, 70); await p.fill('#ironHb', '9'); await p.locator('#ironHb').dispatchEvent('input');
     t = await texto(c, '#drugDetail .ironCalc');
     assert.match(t, /1508 mg de déficit/); assert.match(t, /75,4 ml/);
 
@@ -127,16 +134,16 @@ test('Vademécum: casos de referencia de las calculadoras', async () => {
 
     // Alteplasa ictus, 80 kg: 0,9 × 80 = 72 mg; bolo 10 % = 7,2 mg; resto 64,8 mg en 60 min.
     await ficha(c, 'alteplasa');
-    await p.selectOption('#lyticType', 'alteplase_stroke'); await p.fill('#lyticWeight', '80'); await p.locator('#lyticWeight').dispatchEvent('input');
+    await p.selectOption('#lyticType', 'alteplase_stroke'); await peso(c, 80);
     t = await texto(c, '#lyticResult');
     assert.match(t, /total 72 mg; bolo 10% 7,2 mg/); assert.match(t, /64,8 mg/);
     // Tope de 90 mg: 110 kg × 0,9 = 99 → 90 mg.
-    await p.fill('#lyticWeight', '110'); await p.locator('#lyticWeight').dispatchEvent('input');
+    await peso(c, 110);
     assert.match(await texto(c, '#lyticResult'), /total 90 mg/);
 
     // Tenecteplasa ictus por tramos de peso (ficha técnica): 80–<90 kg → 22,5 mg.
     await ficha(c, 'tenecteplasa');
-    await p.selectOption('#lyticType', 'tenecteplase_stroke'); await p.fill('#lyticWeight', '80'); await p.locator('#lyticWeight').dispatchEvent('input');
+    await p.selectOption('#lyticType', 'tenecteplase_stroke'); await peso(c, 80);
     assert.match(await texto(c, '#lyticResult'), /22,5 mg/);
 
     assert.deepEqual(c.errores, []);
@@ -156,7 +163,7 @@ function concentracion(rotulo) {
 
 test('Vademécum: cada celda de las tablas dosis → ml/h cuadra con la preparación', async () => {
   // Fichas sin rótulo de concentración en el botón: concentración de la presentación (µg/ml).
-  const fija = { clevidipino: 500 };
+  const fija = { clevidipino: 500, dopamina: 1600 }; // µg/ml de la única preparación (sin botones)
   await con('vademecum_clinico.html', async (c) => {
     const p = c.page;
     const ids = await p.evaluate(() => window.VADE_DRUGS.map((d) => d.id));
@@ -164,7 +171,8 @@ test('Vademécum: cada celda de las tablas dosis → ml/h cuadra con la preparac
     const malas = [];
     for (const id of ids) {
       await ficha(c, id);
-      const celdas = p.locator('#drugDetail button.cellChoice[aria-label^="Seleccionar "]');
+      // Celdas elegibles (botón) y celdas de consulta de preparaciones pendientes (data-velocidad).
+      const celdas = p.locator('#drugDetail button.cellChoice[aria-label^="Seleccionar "], #drugDetail td[data-velocidad]');
       if (!(await celdas.count())) continue;
       const botones = p.locator('#drugDetail button.preparationButton');
       const nPrep = await botones.count();
@@ -175,9 +183,9 @@ test('Vademécum: cada celda de las tablas dosis → ml/h cuadra con la preparac
         const rotulo = nPrep ? await p.locator('#drugDetail button.preparationButton.active').first().innerText() : '';
         const conc = concentracion(rotulo) || fija[id];
         if (!conc) continue;
-        for (const peso of pesos) {
-          if (peso) { await pesoInput.fill(String(peso)); await pesoInput.dispatchEvent('input'); }
-          const etiquetas = await celdas.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+        for (const kg of pesos) {
+          if (kg) await peso(c, kg);
+          const etiquetas = await celdas.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || 'Seleccionar ' + e.dataset.velocidad));
           for (const e of etiquetas) {
             // «Seleccionar 4,2 ml/h para 70 kg y 0,1 µg/kg/min» o «Seleccionar 10 ml/h para 10 mg/h».
             let m = e.match(/^Seleccionar ([\d.,]+) ml\/h para ([\d.,]+) kg y ([\d.,]+) µg\/kg\/min$/);

@@ -6,8 +6,8 @@ Colecalciferol | - | 625 µg | VO | mensual
 Gabapentina | - | 300 mg | VO | cada 12 h | franjas: de 1, ce 1
 Trazodona | - | 150 mg | VO | cada 24 h | franjas: ce 1
 Rivastigmina | - | 4,6 mg | TD | cada 24 h
-[device] Absorbentes de incontinencia | - | 1 unidad | OV | cada 8 h
-[device] Absorbentes de incontinencia | - | 1 unidad | OV | cada 24 h
+[device] Absorbentes de incontinencia (noche) | - | 1 unidad | OV | cada 8 h
+[device] Absorbentes de incontinencia (supernoche) | - | 1 unidad | OV | cada 24 h
 Denosumab | - | 60 mg | SC | cada 6 meses
 [device] Esparadrapo | - | 1 unidad | OV | mensual
 [device] Bolsas de recogida de orina | - | 1 unidad | OV | cada 4 h
