@@ -208,20 +208,20 @@
     const s=String(text||'').replace(/[\u00a0\u2007\u202f]/g,' ').replace(/\s+/g,' ');
     // The PDF text stream is not necessarily in reading order. Caller supplies
     // coordinate-reconstructed rows; allow gaps and colon placement in labels.
-    const identities={}; for(const label of ['CIP','DNI','NHC']){const re=new RegExp('(?:^|\\s)'+label+'\\s*:\\s*([A-Z0-9]{6,24})(?=\\s|$)','gi');const matches=[...s.matchAll(re)].map(m=>m[1].toUpperCase()).filter(v=>/\d/.test(v));if(matches.length)identities[label]=[...new Set(matches)];}
+    const identities={}; for(const label of ['CIP','DNI','NHC','Identificador']){const re=new RegExp('(?:^|\\s)'+label+'\\s*:\\s*([A-Z0-9]{6,24})(?=\\s|$)','gi');const matches=[...s.matchAll(re)].map(m=>m[1].toUpperCase()).filter(v=>/\d/.test(v));if(matches.length)identities[label]=[...new Set(matches)];}
     const sexes=[...new Set([...s.matchAll(/\bSexo\s*:\s*(Hombre|Mujer|Masculino|Femenino|H|M)(?=\s|$)/gi)].map(m=>/^(h|hombre|masculino)$/i.test(m[1])?'male':'female'))];const sex=sexes.length===1?sexes[0]:'';
     const dateRe='(\\d{4}-\\d{2}-\\d{2}|\\d{1,2}\\s*(?:[/.\\-]\\s*(?:\\d{1,2}|[a-záéíóú]+\\.?)\\s*[/.\\-]\\s*|de\\s+[a-záéíóú]+\\s+de\\s+)\\d{2,4})(?!\\d)';
-    const kinds=[['extraccion','(?:Fecha\\s*(?:de\\s*)?extracci[oó]n|Toma\\s+de\\s+muestra)'],['realizacion','Fecha\\s*(?:de\\s*)?realizaci[oó]n'],['solicitud','Fecha\\s*(?:de\\s*)?solicitud'],['firma','(?:F\\.?\\s*Firma|Fecha\\s*(?:de\\s*)?firma)']];
-    const byKind={};for(const [kind,label] of kinds){const re=new RegExp(label+'\\s*:?\\s*'+dateRe+'(?:[ T]+(\\d{1,2}:\\d{2})(?=\\s|$))?','gi');byKind[kind]=[...s.matchAll(re)].map(m=>({date:toISO(m[1]),time:m[2]||''})).filter(m=>m.date);}
+    const kinds=[['extraccion','(?:Fecha\\s*(?:de\\s*)?extracci[oó]n|Toma\\s+de\\s+muestra)'],['realizacion','Fecha\\s*(?:de\\s*)?realizaci[oó]n'],['orden','Fecha\\s*(?:de\\s*)?orden'],['solicitud','Fecha\\s*(?:de\\s*)?solicitud'],['firma','(?:F\\.?\\s*Firma|Fecha\\s*(?:de\\s*)?firma)']];
+    const byKind={};for(const [kind,label] of kinds){const re=new RegExp(label+'\\s*:?\\s*'+dateRe+'(?:[ T]+(\\d{1,2}:\\d{2})(?::\\d{2})?(?=\\s|$))?','gi');byKind[kind]=[...s.matchAll(re)].map(m=>({date:toISO(m[1]),time:m[2]||''})).filter(m=>m.date);}
     const dateSource=kinds.find(([k])=>byKind[k].length)?.[0]||'';const chosen=byKind[dateSource]||[];
     const dates=[...new Set(chosen.map(m=>m.date))];
     // Signatures may occur on several pages/days. They are not sample times.
     const date=dates.length===1?dates[0]:'';
-    const times=[...new Set(chosen.map(m=>m.time).filter(Boolean).map(x=>x.padStart(5,'0')))];const time=['extraccion','realizacion'].includes(dateSource)&&times.length===1&&/^([01]\d|2[0-3]):[0-5]\d$/.test(times[0])?times[0]:'';
+    const times=[...new Set(chosen.map(m=>m.time).filter(Boolean).map(x=>x.padStart(5,'0')))];const time=['extraccion','realizacion','orden'].includes(dateSource)&&times.length===1&&/^([01]\d|2[0-3]):[0-5]\d$/.test(times[0])?times[0]:'';
     const births=[...new Set([...s.matchAll(new RegExp('(?:Fecha\\s*(?:de\\s*)?nacimiento|\\bFN)\\s*:\\s*'+dateRe,'gi'))].map(m=>toISO(m[1],true)).filter(Boolean))];const dob=births.length===1?births[0]:'';
     let age=null;if(dob&&date){let d=new Date(date+'T00:00:00Z'),b=new Date(dob+'T00:00:00Z');let years=d.getUTCFullYear()-b.getUTCFullYear();if(d.getUTCMonth()<b.getUTCMonth()||(d.getUTCMonth()===b.getUTCMonth()&&d.getUTCDate()<b.getUTCDate()))years--;if(years>=0&&years<=120)age=years;}
-    const service=s.match(/\bServicio\s*:\s*(.*?)(?=Categ\.?\s*prof|Centro solicitante|Diagn[oó]stico:|Observaciones:|Determinaci[oó]n|$)/i)?.[1]?.trim()||'';
-    const petitions=[...new Set([...s.matchAll(/(?:N[º°o]\.?\s*(?:de\s*)?petici[oó]n)\s*:\s*(\d+)/gi)].map(m=>m[1]))];const petition=petitions.length===1?petitions[0]:'';
+    const service=(s.match(/\bServicio\s*:\s*(.*?)(?=Categ\.?\s*prof|Centro solicitante|Diagn[oó]stico:|Observaciones:|Determinaci[oó]n|$)/i)||s.match(/\bSolicitado\s+por\s*:\s*(.*?)(?=Laboratorio\s*:|Fecha\s*orden|Datos de la orden|Descripci[oó]n|$)/i))?.[1]?.trim()||'';
+    const petitions=[...new Set([...s.matchAll(/(?:N[º°o]\.?\s*(?:de\s*)?|N[úu]mero\s+de\s+)petici[oó]n\s*:\s*(\d[\d_]*)/gi)].map(m=>m[1]))];const petition=petitions.length===1?petitions[0]:'';
     return {identities,date,dates,dateSource,service,petition,time,dob,sex,demographicConflict:sexes.length>1||births.length>1,petitionConflict:petitions.length>1,age};
   }
   function toISO(x,birth=false){if(!x)return '';let d,m,y;const v=x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();if(/^\d{4}-/.test(v)){[y,m,d]=v.split('-').map(Number);}else{let a=v.replace(/\s+de\s+/g,'-').replace(/\s/g,'').replace(/\.(?=-)/g,'').split(/[-/.]/);if(a.length!==3)return '';d=Number(a[0]);m=Number(a[1])||['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'].indexOf(a[1].slice(0,3))+1;y=Number(a[2]);if(y<100){const current=new Date().getFullYear()%100;y+=(y>current+(birth?0:20)?1900:2000);}}const t=new Date(Date.UTC(y,m-1,d));if(t.getUTCFullYear()!==y||t.getUTCMonth()!==m-1||t.getUTCDate()!==d)return '';return t.toISOString().slice(0,10);}
