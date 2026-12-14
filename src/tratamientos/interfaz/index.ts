@@ -199,16 +199,13 @@ function foodInstruction(m){
  if(name==='levotiroxina')return 'en ayunas, al menos 30 minutos antes del desayuno.';
  if(/^(?:alendronato|acido alendronico|risedronato|acido risedronico)$/.test(name))return 'en ayunas, con un vaso lleno de agua del grifo, al menos 30 minutos antes del desayuno, de otra bebida o de otro medicamento. No tumbarse en los 30 minutos siguientes.';
  if(/^(?:ibandronato|acido ibandronico)$/.test(name))return 'en ayunas, con un vaso lleno de agua del grifo, al menos 60 minutos antes del desayuno, de otra bebida o de otro medicamento. No tumbarse en los 60 minutos siguientes.';
- if(m.family==='suplemento_hierro'||/^hierro/.test(name))return 'mejor en ayunas, un rato antes del desayuno, con un vaso de zumo de naranja. No tomarlo a la vez que leche, café, té o antiácidos.';
+ if(m.family==='suplemento_hierro'||/^hierro/.test(name))return 'mejor en ayunas, con un vaso de zumo de naranja. No tomarlo a la vez que leche, café, té o antiácidos.';
  if(name==='rivaroxaban'&&/^\s*(15|20)\s*mg\s*$/i.test(m.strength||''))return 'con alimentos.';
  return '';
 }
-function foodInstructionLines(){
- if($('copyMode').value!=='patient'||!$('includeFoodNotes').checked)return [];
- return orderedCopy().map(m=>{const note=foodInstruction(m);return note?A.displayName(m)+(m.strength?' '+m.strength:'')+': '+note:null;}).filter(Boolean);
-}
 function exportFinal(){
- const pharmacology=A.exportText(orderedCopy(),$('copyMode').value);
+ const withNotes=$('copyMode').value==='patient'&&$('includeFoodNotes').checked;
+ const pharmacology=A.exportText(orderedCopy(),$('copyMode').value,withNotes?(m=>A.normal(m.drugKey||'')==='levotiroxina'?'':foodInstruction(m)):undefined);
  const extra=supplementalLines();
  const plans=[];const rescues=[];
  for(const m of medicines()){
@@ -218,9 +215,8 @@ function exportFinal(){
   if(d.taper)plans.push(ppiTaper(m));
   if(d.reflux)rescues.push(ppiReflux(m));
  }
- const foodNotes=foodInstructionLines().filter(t=>!/^Levotiroxina|^Eutirox/i.test(t));const inhaledNotes=$('copyMode').value==='patient'?orderedCopy().filter(m=>m.route==='IN'&&/budesonida|beclometasona|fluticasona|mometasona|ciclesonida/.test(A.normal(m.components.join(' ')))).map(m=>A.displayName(m)+': después de cada administración, enjuagar la boca con agua, hacer gárgaras y escupir el agua.'):[];
+const inhaledNotes=$('copyMode').value==='patient'?orderedCopy().filter(m=>m.route==='IN'&&/budesonida|beclometasona|fluticasona|mometasona|ciclesonida/.test(A.normal(m.components.join(' ')))).map(m=>A.displayName(m)+': después de cada administración, enjuagar la boca con agua, hacer gárgaras y escupir el agua.'):[];
  const technique=inhalerInstructions();const head=[...extra,...thickenerLines()];return [head.length?head.join('\n'):'',pharmacology, ...inhaledNotes,technique.length?'TÉCNICA INHALATORIA\n'+technique.join('\n'):'',
-  foodNotes.length?'RECOMENDACIONES DE TOMA\n'+foodNotes.join('\n'):'',
   plans.length?'PAUTA DE RETIRADA DE IBP\n'+plans.join('\n\n'):'',
   rescues.length?'ALTERNATIVAS PARA EL REFLUJO\n'+rescues.join('\n\n'):'', $('suspendOthers').getAttribute('aria-pressed')==='true'?'Resto de su medicación suspendida.':''].filter(Boolean).join('\n\n');
 }

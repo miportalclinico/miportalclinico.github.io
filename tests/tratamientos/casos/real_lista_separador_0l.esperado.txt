@@ -11,6 +11,6 @@ Lorazepam | 1 mg | 1 mg | VO | cada 24 h | franjas: no 1
 Morfina | 10 mg | 20 mg | VO | cada 12 h
 Morfina | 30 mg | 30 mg | VO | cada 12 h
 Omeprazol | 20 mg | 20 mg | VO | cada 12 h | franjas: de 1, ce 1
-Paracetamol | 1000 mg | 1000 mg | VO | cada 8 h
+Paracetamol | 1000 mg | 1000 mg | VO | cada 8 h | franjas: de 1, co 1, ce 1
 Pregabalina | 165 mg | 165 mg | VO | cada 24 h
 Pregabalina | 82,5 mg | 82,5 mg | VO | cada 24 h

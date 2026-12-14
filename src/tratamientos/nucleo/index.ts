@@ -136,7 +136,8 @@ function doseOnly(item){return !item.strength&&item.route==='VO'&&!(item.compone
 function suggestedSchedule(item){if(isAvk(item)||isPrn(item))return null;if(Array.isArray(item.captureSlots)&&item.captureSlots.some(x=>x>0))return item.captureSlots.slice(0,5);let n=unitsPerDose(item);if(n===null&&doseOnly(item))n=1;if(n===null)return null;const q=item.interval;if(item.route&&item.route!=='VO'||/retard|liberaci[oó]n modificada|ayunas|antes de|despu[eé]s de|desayuno|cena/i.test(item.rawName))return null;
  // Pedido por Javier: cada 12 h → desayuno y cena; cada 24 h → desayuno en antihipertensivos, levotiroxina,
  // corticoides, diuréticos e iSGLT2; estatinas siempre en la cena.
- if(q==='12')return [n,0,0,n,0];if(q!=='24')return null;
+ // Pedido por Javier (14/12): cada 8 h → de-co-ce; cada 6 h → de-co-me-ce.
+ if(q==='12')return [n,0,0,n,0];if(q==='8')return [n,n,0,n,0];if(q==='6')return [n,n,n,n,0];if(q!=='24')return null;
  const keys=(item.components?.length?item.components:[item.drugKey]).filter(Boolean);
  const fams=keys.map(k=>momentFamily(k));
  if((fams.includes('noche')||fams.includes('dormir'))&&fams.some(f=>f==='mañana'))return null;
@@ -240,26 +241,30 @@ function formatted(item,mode='literal'){
  const data=scheduleInfo(item);
  if(weekly?.mode==='days'){
   if(!data)return output('pauta semanal '+weeklySuffix(weekly)+'; dosis/momento pendiente de confirmar');
-  const text=mode==='compact'?(data.compact?data.compact+(data.legend?' ('+data.legend+')':''):data.patient):data.patient;
+  const text=mode==='compact'?(data.compact?data.compact:data.patient):data.patient;
   return output(text+' ('+weeklySuffix(weekly)+')');
  }
  if(mode==='literal'){
   // Los horarios de comida nunca se añaden entre paréntesis a «cada X horas».
   // Si se cambia explícitamente el número de comprimidos, no ocultar un 2-0-1 bajo un «cada 12 h».
   if(item.amountEdited&&data){
-   return output(data.compact?(data.compact+(data.legend?' ('+data.legend+')':'')):data.patient);
+   return output(data.compact?(data.compact):data.patient);
   }
   return fallback();
  }
  if(!data){if(!/retard|liberaci[oó]n modificada|ayunas|antes de|despu[eé]s de|desayuno|cena/i.test(item.rawName)&&item.route==='VO'&&item.interval==='24'&&['estatina','benzodiazepina','corticoide','ieca','ara2','diuretico_asa','tiazida','hormona_tiroidea'].includes(item.family)&&item.dose&&(mode==='patient'||mode==='compact')){const when=['estatina','benzodiazepina'].includes(item.family)?'en la cena':'en el desayuno';return output(item.dose+' cada 24 h, '+when);}if(mode==='patient'){const n=unitsPerDose(item);if(n!==null&&getFrequency(item))return output(patientQuantity(item,n)+' '+getFrequency(item).replace(/ h\b/,' horas'));}return fallback();}
- if(mode==='compact')return output(data.compact?(data.compact+(data.legend?' ('+data.legend+')':'')):data.patient);
- if(mode==='patient')return output(data.patient+(item.interval==='12'&&!item.amountEdited?' (cada 12 horas)':''));
+ if(mode==='compact')return output(data.compact?(data.compact):data.patient);
+ if(mode==='patient')return output(data.patient);
  return fallback();
 }
 const groupRank=Object.fromEntries(GROUPS.map(([k],i)=>[k,i]));
 function sort(items,mode='group'){const list=items.filter(e=>e.kind==='drug'&&!e.excluded).slice();const cmp=mode==='original'?(a,b)=>a.sourceIndex-b.sourceIndex:mode==='alphabetical'?(a,b)=>displayName(a).localeCompare(displayName(b),'es'):mode==='frequency'?(a,b)=>getFrequency(a).localeCompare(getFrequency(b),'es')||displayName(a).localeCompare(displayName(b),'es'):(a,b)=>(groupRank[a.group]??100)-(groupRank[b.group]??100)||displayName(a).localeCompare(displayName(b),'es');// Pedido por Javier: los agudos siempre al final de su bloque, sea cual sea su grupo.
 const chronicFirst=arr=>[...arr.filter(e=>!e.acute),...arr.filter(e=>e.acute)];const regular=chronicFirst(list.filter(e=>!isPrn(e)).sort(cmp)),demand=chronicFirst(list.filter(isPrn).sort(cmp));return [...regular,...demand];}
-function exportText(ordered,mode='literal'){const normalList=ordered.filter(x=>!isPrn(x));const prn=ordered.filter(isPrn);return [normalList.map(x=>formatted(x,mode)).join('\n'),prn.length?'A DEMANDA\n'+prn.map(x=>formatted(x,mode)).join('\n'):''].filter(Boolean).join('\n\n');}
+// Cada medicamento con guion delante; «note» añade la recomendación de toma en su misma línea (pedido por Javier).
+function exportText(ordered,mode='literal',note?:(item:any)=>string){
+ const line=x=>{let t=formatted(x,mode);const n=note?note(x):'';if(n)t=t.replace(/\.\s*$/,'')+'. '+n.charAt(0).toUpperCase()+n.slice(1);return '- '+t;};
+ const normalList=ordered.filter(x=>!isPrn(x));const prn=ordered.filter(isPrn);
+ return [normalList.map(line).join('\n'),prn.length?'A DEMANDA\n'+prn.map(line).join('\n'):''].filter(Boolean).join('\n\n');}
 const interactions=[
  {a:'Acenocumarol',b:'Sertralina',level:'Vigilancia',desc:'Posible aumento del riesgo hemorrágico; revisar sangrado, INR y contexto clínico.'},
  {a:'Sertralina',b:'Trazodona',level:'Vigilancia',desc:'Asociación serotoninérgica; valorar indicación y signos de toxicidad serotoninérgica.'},
