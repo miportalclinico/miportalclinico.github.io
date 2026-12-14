@@ -130,3 +130,46 @@ test('Vademécum: índice de apartados de la ficha, fijo arriba en el móvil', a
     assert.deepEqual(c.errores, []);
   });
 });
+
+test('Vademécum en el móvil: la ficha ocupa la pantalla y «↑ Lista» vuelve a la lista', async () => {
+  await con('vademecum_clinico.html', async (c) => {
+    const p = c.page;
+    await p.setViewportSize({ width: 390, height: 800 });
+    await p.waitForSelector('.drugBtn');
+    // Filtros con botones: «En revisión» deja solo fichas pendientes.
+    await p.locator('.filtroChips button', { hasText: 'En revisión' }).click();
+    assert.equal(await p.$eval('.filtroChips [data-estado="pending"]', (b) => b.getAttribute('aria-pressed')), 'true');
+    const pendientes = await p.evaluate(() => window.VADE_DRUGS.filter((d) => !d.reviewed).length);
+    assert.match(await p.$eval('#drugCount', (e) => e.textContent), new RegExp('^' + pendientes + ' '));
+    await p.locator('.filtroChips button', { hasText: 'Todas' }).click();
+    // Buscador fijo al bajar la lista.
+    await p.evaluate(() => scrollTo(0, 1500));
+    assert.ok(Math.abs(await p.$eval('.buscaFija', (e) => e.getBoundingClientRect().top)) < 2);
+    await p.locator('.drugBtn', { hasText: 'Amiodarona' }).first().click();
+    await p.waitForSelector('.fichaIndice');
+    assert.equal(await p.$eval('.catalog', (e) => getComputedStyle(e).display), 'none');
+    // Cabecera con distintivos y apartados clínicos plegados.
+    assert.match(await p.$eval('.distintivos', (e) => e.textContent), /Revisada/);
+    assert.deepEqual(await p.$$eval('.clinPlegable', (ds) => ds.map((d) => d.open)), [false, false, false]);
+    await p.locator('.fichaIndice button', { hasText: 'Lista' }).click();
+    await p.waitForFunction(() => getComputedStyle(document.querySelector('.catalog')).display !== 'none');
+    assert.equal(await p.evaluate(() => location.hash), '');
+    // Un protocolo también ocupa la pantalla y tiene su «↑ Lista».
+    await p.locator('.protoChips a', { hasText: 'Vasoactivos' }).click();
+    await p.waitForSelector('.volverLista');
+    await p.click('.volverLista');
+    await p.waitForFunction(() => getComputedStyle(document.querySelector('.catalog')).display !== 'none');
+    assert.deepEqual(c.errores, []);
+  });
+});
+
+test('Vademécum: los avisos genéricos de las calculadoras van plegados en «ⓘ Notas de cálculo»', async () => {
+  await con('vademecum_clinico.html#noradrenalina', async (c) => {
+    const p = c.page;
+    await p.waitForSelector('.v82Prescription');
+    const visible = await p.$eval('.v82Prescription', (e) => e.innerText);
+    assert.doesNotMatch(visible, /Velocidades calculadas|Volumen final incluido|Cambiar el peso/);
+    assert.equal(await p.$$eval('.v82Prescription .notaInfo', (n) => n.length), 1);
+    assert.deepEqual(c.errores, []);
+  });
+});
