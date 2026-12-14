@@ -169,7 +169,33 @@ export function joinViewerBlocks(t: string): string{
   for(const x of [p.flag,p.value,p.range])if(x>=0)drop.add(nb[x]);
  }
  for(const p of textPlan){repl.set(nb[p.k],cell(p.k)+': '+p.parts.map(cell).join(' '));for(const x of p.parts)drop.add(nb[x]);}
+ sedimentBlock(L,nb,cell,repl,drop);
  return L.map((l,i)=>repl.has(i)?repl.get(i):drop.has(i)?'':l).join('\n');
+}
+
+// Sedimento urinario en texto (copia del visor): «Sedimento urinario» y, debajo, frases separadas
+// por líneas en blanco y partidas en varias líneas. Se une en «Sedimento urinario: frase, frase, …»
+// (sin «;», que el lector usa para partir líneas).
+const SED_TEXT=/leucocit|hemat[ií]|bacter|c[eé]lul|cilindr|cristal|levadur|hongo|moco|mucos|filament|tricomon|esperm|oxalat|urato|[aá]cido [uú]rico|fosfat|campo|escas|moderad|abundant|aislad|v[ií]as|epitel|no se observ|sin alteraci|negativo|normal/i;
+function sedimentBlock(L: string[],nb: number[],cell: (k: number)=>string,repl: Map<number,string>,drop: Set<number>){
+ for(let k=0;k<nb.length-1;k++){
+  if(!/^sedimento(?:\s+urinario)?$/i.test(cell(k)))continue;
+  let j=k+1;if(VB_FLAG.test(cell(j)))j++;
+  const phrases: string[]=[];let cur='';const used: number[]=[];
+  for(;j<nb.length;j++){
+   const c=cell(j);
+   const cont=cur&&nb[j]===nb[j-1]+1&&!/\.$/.test(cur);
+   if(!cont&&!SED_TEXT.test(c))break;
+   if(cont)cur+=' '+c;else{if(cur)phrases.push(cur);cur=c;}
+   used.push(j);
+  }
+  if(cur)phrases.push(cur);
+  if(!phrases.length)continue;
+  repl.set(nb[k],cell(k)+': '+phrases.map(x=>x.replace(/\s+/g,' ').replace(/\.$/,'').trim()).join(', '));
+  if(nb[k+1]!==undefined&&VB_FLAG.test(cell(k+1)))drop.add(nb[k+1]);
+  for(const x of used)drop.add(nb[x]);
+  k=used[used.length-1];
+ }
 }
 
 // Solo estados expresos del laboratorio; «PENDIENTE» nunca se infiere de un valor ausente.

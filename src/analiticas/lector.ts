@@ -225,6 +225,8 @@ export function parse(source: string): Parsed{
   const gn=clean(line),hdr=isHeader(gn);
   // Cocientes y mensajes del sedimento: no confundir con colesterol LDL medido.
   if(/^(?:[ií]ndice\s+colesterol\s+total\s*\/|colesterol\s+ldl\s*\/|[ií]ndice\s+colesterol\s+ldl\s*\/)/i.test(gn)){continue;}
+  // «Sedimento urinario: De 11 a 20 leucocitos/campo, Moderada bacteriuria, …» (texto del laboratorio, sin interpretar).
+  {const sm=line.match(/^\s*sedimento(?:\s+urinario)?\s*:\s*(.+)$/i);if(sm&&!/^\s*$/.test(sm[1])){const txt=sm[1].split(/\s*,\s*/).map(x=>/^[A-ZÁÉÍÓÚ][a-záéíóúñ]/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x).join(', ');items.push({key:'sedimento_'+items.length,name:'Sedimento urinario',short:'sedimento',section:'orina_sistema',num:NaN,raw:txt,unit:'',range:null,abnormal:null,line,qualitative:true});sectionHint='orina';continue;}}
   if(sectionHint==='orina'&&/^(?:leucocitos|hemat[ií]es)\s+aislados?$/i.test(gn)){items.push({key:'sedimento_'+items.length,name:'Sedimento urinario',short:'Sedimento',section:'orina_sistema',num:NaN,raw:line.toLowerCase(),unit:'',range:null,abnormal:null,line,qualitative:true});continue;}
   // Reconocer el tipo de muestra antes de consumir la línea como encabezado.
   // Nunca deducir arterial/venosa por los valores analíticos.
@@ -279,7 +281,11 @@ export function parse(source: string): Parsed{
     if((key==='neutro'||key==='linfo')&&!val.unit&&line.includes('%'))val.unit='%';
    }
    if(sectionHint==='orina'||/\b(?:en orina|orina|urinari[ao]s?)\b/i.test(line)){
-     if(key==='uacr'){section='orina_bioq';}
+     // Proteínas en orina: cociente con creatinina y proteínas totales (bioquímica) aparte de la tira.
+     if(key==='proteinas'&&/\/\s*creatinina|creatinina/i.test(gn.split(/\s{2,}|\d/)[0])){key='upcr';mapped={...mapped,name:'Cociente proteínas/creatinina en orina',short:'proteínas/creatinina'};}
+     else if(key==='proteinas'&&/totales/i.test(gn.split(/\s{2,}|\d/)[0])){key='prot_orina';mapped={...mapped,name:'Proteínas totales en orina',short:'proteínas totales'};}
+     if(key==='upcr'||key==='prot_orina'){section='orina_bioq';}
+     else if(key==='uacr'){section='orina_bioq';}
      else if(['sodio_creat_orina','potasio_creat_orina','bun_creat_orina'].includes(key)){section='orina_bioq';}
      else if(['creatinina','urea','albumina','sodio','potasio','cloro','glucosa','osmol'].includes(key)){
        section='orina_bioq';key=key+'_orina';

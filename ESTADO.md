@@ -760,6 +760,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 14/12/2026 · Claude · Analíticas: orina del visor con sedimento en texto (pedido por Javier)
+
+- Sedimento urinario en texto libre (frases separadas por líneas en blanco y partidas en varias líneas) → «sedimento: de 11 a 20 leucocitos/campo, moderada bacteriuria, …», con las palabras del laboratorio. Antes solo se leía la primera frase o nada.
+- Orina: «Proteínas totales» → `prot_orina` y «Proteínas/Creatinina» → `upcr` (cociente proteínas/creatinina), en bioquímica de orina; ya no se mezclan con las proteínas de la tira.
+- Caso `real_orina_sedimento`. Corpus de 4.034 textos sin diferencias frente a la versión anterior.
+
 ### 13/12/2026 · Claude · Revisión de tratamientos: solo nombre comercial y cantidades por presentación (pedido por Javier)
 
 - Nombres: nueva opción «Solo comercial» (`setNameMode('brandOnly')`): la marca sin el principio activo entre paréntesis; si no hay marca, el principio activo.

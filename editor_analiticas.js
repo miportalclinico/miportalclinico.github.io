@@ -123,6 +123,8 @@
     ["apob", "Apolipoproteína B", "Apo-B", "lipidico", "apolipoproteina b|apo-b"],
     ["hba1c", "HbA1c", "HbA1c", "diabetico", "hemoglobina glicosilada|hemoglobina glicada|hba1c"],
     ["cpeptido", "Péptido C", "péptido C", "diabetico", "peptido c"],
+    ["upcr", "Cociente proteínas/creatinina en orina", "proteínas/creatinina", "orina_bioq", "cociente proteinas/creatinina|relacion proteinas creatinina|proteinas/creatinina|upcr|rpc"],
+    ["prot_orina", "Proteínas totales en orina", "proteínas totales", "orina_bioq", "proteinas totales en orina|proteinas totales orina"],
     ["uacr", "Cociente albúmina/creatinina en orina", "cociente albúmina/creatinina", "orina_bioq", "cociente albumina/creatinina|relacion albumina creatinina|albumina/creatinina|uacr|rac"],
     ["tsh", "TSH", "TSH", "hormonas", "tirotropina|tsh"],
     ["ft4", "T4 libre", "T4L", "hormonas", "tiroxina libre|t4 libre|t4l|ft4"],
@@ -187,7 +189,7 @@
   }
   var NEVER = /* @__PURE__ */ new Set(["hematíes"]);
   var ENZYMES = /* @__PURE__ */ new Set(["cpk", "ldh", "ast", "alt", "ggt", "alp", "amilasa", "lipasa"]);
-  var FIELD_ORDER = { bioquimica: ["glucosa", "urea", "creatinina", "fg", "urato", "proteinas", "albumina", "sodio", "potasio", "cloro", "calcio", "calcio_corr", "magnesio", "fosforo", "osmol", "osmol_calc", "cpk", "ldh", "ast", "alt", "bili_total", "bili_directa", "bili_indirecta", "ggt", "alp", "amilasa", "lipasa"], ferrico: ["hierro", "ferritina", "transferrina", "sat_trans"], lipidico: ["col_total", "col_hdl", "col_ldl", "col_non_hdl", "tg", "lpa", "apoa", "apob"], diabetico: ["hba1c", "cpeptido"], orina: ["densidad", "ph_orina", "leucocitos_orina", "hematíes_orina", "nitrito_orina", "glucosa", "glucosa_orina", "proteinas", "cetonas_orina", "urobilinogeno_orina", "bili_orina", "creatinina_orina", "urea_orina", "albumina_orina", "uacr", "sodio_orina", "sodio_creat_orina", "potasio_orina", "potasio_creat_orina", "cloro_orina", "bun_creat_orina"], coagulacion: ["tp", "tp_ratio", "tp_act", "inr", "tpta", "tpta_ratio", "fibrinogeno", "dimero_d"], hormonas: ["tsh", "ft4", "ft3", "cortisol"], vitaminas: ["b12", "folato", "vitd"], cardiacos: ["troponina", "ntprobnp", "bnp"], tumorales: ["cea", "ca199", "ca125", "ca153", "afp", "psa_total", "psa_libre", "bhcg", "nse", "cyfra211", "cromogranina_a", "calcitonina", "scc"] };
+  var FIELD_ORDER = { bioquimica: ["glucosa", "urea", "creatinina", "fg", "urato", "proteinas", "albumina", "sodio", "potasio", "cloro", "calcio", "calcio_corr", "magnesio", "fosforo", "osmol", "osmol_calc", "cpk", "ldh", "ast", "alt", "bili_total", "bili_directa", "bili_indirecta", "ggt", "alp", "amilasa", "lipasa"], ferrico: ["hierro", "ferritina", "transferrina", "sat_trans"], lipidico: ["col_total", "col_hdl", "col_ldl", "col_non_hdl", "tg", "lpa", "apoa", "apob"], diabetico: ["hba1c", "cpeptido"], orina: ["densidad", "ph_orina", "leucocitos_orina", "hematíes_orina", "nitrito_orina", "glucosa", "glucosa_orina", "proteinas", "cetonas_orina", "urobilinogeno_orina", "bili_orina", "creatinina_orina", "prot_orina", "upcr", "urea_orina", "albumina_orina", "uacr", "sodio_orina", "sodio_creat_orina", "potasio_orina", "potasio_creat_orina", "cloro_orina", "bun_creat_orina"], coagulacion: ["tp", "tp_ratio", "tp_act", "inr", "tpta", "tpta_ratio", "fibrinogeno", "dimero_d"], hormonas: ["tsh", "ft4", "ft3", "cortisol"], vitaminas: ["b12", "folato", "vitd"], cardiacos: ["troponina", "ntprobnp", "bnp"], tumorales: ["cea", "ca199", "ca125", "ca153", "afp", "psa_total", "psa_libre", "bhcg", "nse", "cyfra211", "cromogranina_a", "calcitonina", "scc"] };
   function sorted(items, section) {
     const order = FIELD_ORDER[section];
     if (!order) return items;
@@ -628,7 +630,36 @@
       repl.set(nb[p.k], cell(p.k) + ": " + p.parts.map(cell).join(" "));
       for (const x of p.parts) drop.add(nb[x]);
     }
+    sedimentBlock(L, nb, cell, repl, drop);
     return L.map((l, i) => repl.has(i) ? repl.get(i) : drop.has(i) ? "" : l).join("\n");
+  }
+  var SED_TEXT = /leucocit|hemat[ií]|bacter|c[eé]lul|cilindr|cristal|levadur|hongo|moco|mucos|filament|tricomon|esperm|oxalat|urato|[aá]cido [uú]rico|fosfat|campo|escas|moderad|abundant|aislad|v[ií]as|epitel|no se observ|sin alteraci|negativo|normal/i;
+  function sedimentBlock(L, nb, cell, repl, drop) {
+    for (let k = 0; k < nb.length - 1; k++) {
+      if (!/^sedimento(?:\s+urinario)?$/i.test(cell(k))) continue;
+      let j = k + 1;
+      if (VB_FLAG.test(cell(j))) j++;
+      const phrases = [];
+      let cur = "";
+      const used = [];
+      for (; j < nb.length; j++) {
+        const c = cell(j);
+        const cont = cur && nb[j] === nb[j - 1] + 1 && !/\.$/.test(cur);
+        if (!cont && !SED_TEXT.test(c)) break;
+        if (cont) cur += " " + c;
+        else {
+          if (cur) phrases.push(cur);
+          cur = c;
+        }
+        used.push(j);
+      }
+      if (cur) phrases.push(cur);
+      if (!phrases.length) continue;
+      repl.set(nb[k], cell(k) + ": " + phrases.map((x) => x.replace(/\s+/g, " ").replace(/\.$/, "").trim()).join(", "));
+      if (nb[k + 1] !== void 0 && VB_FLAG.test(cell(k + 1))) drop.add(nb[k + 1]);
+      for (const x of used) drop.add(nb[x]);
+      k = used[used.length - 1];
+    }
   }
   var LAB_CANCELLED = /\b(?:prueba\s+anulad[ao]|anulad[ao]\s+por\s+regla|no\s+procede|muestra\s+(?:no\s+recibida|no\s+disponible|no\s+procesada|insuficiente|coagulada|hemolizada|hemol[ií]tica|contaminada|rechazada)|(?:tubo|muestra)\s+con\s+(?:hem[oó]lisis|co[aá]gulo)|error\s+(?:de\s+)?laboratorio|determinaci[oó]n\s+no\s+realizada|prueba\s+rechazada|no\s+se\s+realiza|no\s+se\s+ha\s+realizado|incidencias?|hem[oó]lisis|muestra\s+lip[eé]mica|interferencia\s+anal[ií]tica|sin\s+muestra)\b/i;
   var LAB_NOTES = /^(?:servicio\s+extreme[nñ]o\s+de\s+salud|informe\s+(?:parcial|de\s+laboratorio)|(?:determinaci[oó]n|descripci[oó]n)\s+(?:resultado|valor)|(?:v\.?\s*referencia|rango|unidades)\s*$|hem[aá]timetri[aá]|hematolog[ií]a|bioqu[ií]mica|marcadores(?:\s+bioqu[ií]micos)?\s+de\s+anemia|marcadores\s+tumorales|metabolismo\s+lip[ií]dico|serolog[ií]a|microbiolog[ií]a|hormonas|sistem[aá]tico\s+orina|validado\s+por|validadores?\s+cl[ií]nicos?|validadores?\s+t[eé]cnicos?|f\.?\s*firma|n[º°]\s*(?:de\s*)?petici[oó]n|p[aá]gina\s+\d+|resultado\s+rescatado\s+de\s+hist[oó]rico|el\s+resultado\s+mostrado|valores\s+recomendados|riesgo\s+aterog[eé]nico|normal\s+o\s+indicador|cociente\s+no\s+calculable|prueba\s+trepon[eé]mica|determinaci[oó]n\s+cualitativa|no\s+procede\s+la\s+repetici[oó]n|seg[uú]n\s+las\s+recomendaciones)/i;
@@ -1837,6 +1868,15 @@
       if (/^(?:[ií]ndice\s+colesterol\s+total\s*\/|colesterol\s+ldl\s*\/|[ií]ndice\s+colesterol\s+ldl\s*\/)/i.test(gn)) {
         continue;
       }
+      {
+        const sm = line.match(/^\s*sedimento(?:\s+urinario)?\s*:\s*(.+)$/i);
+        if (sm && !/^\s*$/.test(sm[1])) {
+          const txt = sm[1].split(/\s*,\s*/).map((x) => /^[A-ZÁÉÍÓÚ][a-záéíóúñ]/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x).join(", ");
+          items.push({ key: "sedimento_" + items.length, name: "Sedimento urinario", short: "sedimento", section: "orina_sistema", num: NaN, raw: txt, unit: "", range: null, abnormal: null, line, qualitative: true });
+          sectionHint = "orina";
+          continue;
+        }
+      }
       if (sectionHint === "orina" && /^(?:leucocitos|hemat[ií]es)\s+aislados?$/i.test(gn)) {
         items.push({ key: "sedimento_" + items.length, name: "Sedimento urinario", short: "Sedimento", section: "orina_sistema", num: NaN, raw: line.toLowerCase(), unit: "", range: null, abnormal: null, line, qualitative: true });
         continue;
@@ -1920,7 +1960,16 @@
           if ((key === "neutro" || key === "linfo") && !val.unit && line.includes("%")) val.unit = "%";
         }
         if (sectionHint === "orina" || /\b(?:en orina|orina|urinari[ao]s?)\b/i.test(line)) {
-          if (key === "uacr") {
+          if (key === "proteinas" && /\/\s*creatinina|creatinina/i.test(gn.split(/\s{2,}|\d/)[0])) {
+            key = "upcr";
+            mapped = { ...mapped, name: "Cociente proteínas/creatinina en orina", short: "proteínas/creatinina" };
+          } else if (key === "proteinas" && /totales/i.test(gn.split(/\s{2,}|\d/)[0])) {
+            key = "prot_orina";
+            mapped = { ...mapped, name: "Proteínas totales en orina", short: "proteínas totales" };
+          }
+          if (key === "upcr" || key === "prot_orina") {
+            section = "orina_bioq";
+          } else if (key === "uacr") {
             section = "orina_bioq";
           } else if (["sodio_creat_orina", "potasio_creat_orina", "bun_creat_orina"].includes(key)) {
             section = "orina_bioq";
