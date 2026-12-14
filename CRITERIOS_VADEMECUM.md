@@ -295,6 +295,8 @@ El aspecto de la ficha lo genera `vademecum_app.js` a partir de los datos. **Par
 
 **Un único recuadro «💊 Pauta para copiar» por ficha.** Lo rellenan las tarjetas, las celdas de las tablas y las calculadoras; no crear recuadros ni botones de copiar propios.
 
+**Anticoagulantes no IV (criterio específico de Javier, 14/12/2026).** Para HBPM, fondaparinux y ACOD/AVK por vía oral o SC, priorizar una ficha de consulta posológica de lectura directa: dosis según indicación y fase (inicio, mantenimiento, prevención extendida y duración cuando relevante); tablas de peso y ajuste renal visibles, compactas, con unidades y límites explícitos, diferenciando ajuste obligatorio, precaución/no recomendado y contraindicación. Utilizar ClCr cuando así lo establezca la FT y no mezclar criterios de diferentes indicaciones. No incorporar por defecto calculadoras de dosis ni botones de copia para pautas simples; conservar fórmulas si son útiles como referencia y tablas de bandas ya acordadas. La futura calculadora integral de anticoagulantes queda aparcada como idea separada. Este criterio no elimina las herramientas de perfusión IV (por ejemplo, heparina sódica) ni las instrucciones de seguridad de las preparaciones IV.
+
 **Qué se copia.** Solo perfusiones y administraciones complejas (dilución con ritmo en ml/h o con tiempo). **No** bolos directos ni orales simples (por ejemplo, verapamilo IV en bolo, adenosina o un comprimido cada 24 h): se leen, no se seleccionan. La app lo decide sola: un texto copiable sin «ml/h» ni «en N ml … min/h» no se puede seleccionar.
 
 **Formato: una sola línea**, como máximo unos 150 caracteres, en este orden: fármaco, dosis, preparación, vía y ritmo o tiempo, con el peso al final si la dosis es por kg. Ejemplos:
