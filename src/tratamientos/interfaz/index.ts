@@ -182,14 +182,25 @@ function supplementalLines(){
  return items.filter(x=>x.kind==='nutrition'&&!/espesante|modulos espesantes/i.test(A.normal(x.rawName)))
    .map(x=>(x.name&&x.name!=='Espesante / producto nutricional'?x.name:'Suplemento nutricional oral')+': '+timing);
 }
+// Espesantes: un comentario de líquidos con espesante, detrás de los suplementos (pedido por Javier).
+function thickenerLines(){
+ if(!$('includeSupplements').checked)return [];
+ const th=items.filter(x=>x.kind==='nutrition'&&/espesante|modulos espesantes/i.test(A.normal(x.rawName)));
+ if(!th.length)return [];
+ const marcas=[...new Set(th.map(x=>String(x.name||'').replace(/^Espesante\s*(?:\/.*)?/i,'').trim()).filter(Boolean))];
+ return ['Líquidos con espesante'+(marcas.length?' ('+marcas.join(', ')+')':'')+'.'];
+}
 // Reglas de instrucciones con respaldo en fichas técnicas. No inferir horarios
 // ni aplicarlas a formulaciones, concentraciones o vías no comprobadas.
+// Recomendaciones de toma para la pauta del paciente (pedido por Javier).
 function foodInstruction(m){
- if(m.route&&/intravenosa|intramuscular|subcut[aá]nea|transd[eé]rmica|inhalatoria/i.test(m.route))return '';
+ if(m.route&&!/^VO$/i.test(m.route))return '';
  const name=A.normal(m.drugKey||'');
- if(name==='levotiroxina')return 'Tomar por la mañana en ayunas, al menos 30 minutos antes del desayuno. (CIMA, Eutirox, FT 64014)';
- if(name==='alendronato'||name==='acido alendronico')return 'Tomar con agua del grifo, al menos 30 minutos antes de la primera comida, bebida u otro medicamento; permanecer incorporado al menos 30 minutos. (CIMA, FT 67028)';
- if(name==='rivaroxaban'&&/^\s*(15|20)\s*mg\s*$/i.test(m.strength||''))return 'Los comprimidos de 15 y 20 mg deben tomarse con alimentos. (CIMA, FT 89322)';
+ if(name==='levotiroxina')return 'en ayunas, al menos 30 minutos antes del desayuno.';
+ if(/^(?:alendronato|acido alendronico|risedronato|acido risedronico)$/.test(name))return 'en ayunas, con un vaso lleno de agua del grifo, al menos 30 minutos antes del desayuno, de otra bebida o de otro medicamento. No tumbarse en los 30 minutos siguientes.';
+ if(/^(?:ibandronato|acido ibandronico)$/.test(name))return 'en ayunas, con un vaso lleno de agua del grifo, al menos 60 minutos antes del desayuno, de otra bebida o de otro medicamento. No tumbarse en los 60 minutos siguientes.';
+ if(m.family==='suplemento_hierro'||/^hierro/.test(name))return 'mejor en ayunas, un rato antes del desayuno, con un vaso de zumo de naranja. No tomarlo a la vez que leche, café, té o antiácidos.';
+ if(name==='rivaroxaban'&&/^\s*(15|20)\s*mg\s*$/i.test(m.strength||''))return 'con alimentos.';
  return '';
 }
 function foodInstructionLines(){
@@ -208,8 +219,8 @@ function exportFinal(){
   if(d.reflux)rescues.push(ppiReflux(m));
  }
  const foodNotes=foodInstructionLines().filter(t=>!/^Levotiroxina|^Eutirox/i.test(t));const inhaledNotes=$('copyMode').value==='patient'?orderedCopy().filter(m=>m.route==='IN'&&/budesonida|beclometasona|fluticasona|mometasona|ciclesonida/.test(A.normal(m.components.join(' ')))).map(m=>A.displayName(m)+': después de cada administración, enjuagar la boca con agua, hacer gárgaras y escupir el agua.'):[];
- const technique=inhalerInstructions();return [pharmacology, ...inhaledNotes,technique.length?'TÉCNICA INHALATORIA\n'+technique.join('\n'):'',extra.length?'SUPLEMENTOS NUTRICIONALES\n'+extra.join('\n'):'',
-  foodNotes.length?'INDICACIONES DE ADMINISTRACIÓN CON ALIMENTOS\n'+foodNotes.join('\n'):'',
+ const technique=inhalerInstructions();const head=[...extra,...thickenerLines()];return [head.length?head.join('\n'):'',pharmacology, ...inhaledNotes,technique.length?'TÉCNICA INHALATORIA\n'+technique.join('\n'):'',
+  foodNotes.length?'RECOMENDACIONES DE TOMA\n'+foodNotes.join('\n'):'',
   plans.length?'PAUTA DE RETIRADA DE IBP\n'+plans.join('\n\n'):'',
   rescues.length?'ALTERNATIVAS PARA EL REFLUJO\n'+rescues.join('\n\n'):'', $('suspendOthers').getAttribute('aria-pressed')==='true'?'Resto de su medicación suspendida.':''].filter(Boolean).join('\n\n');
 }

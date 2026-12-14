@@ -339,7 +339,7 @@
     }
   }
   function leer(texto, conocido) {
-    const base = String(texto || "").replace(/ /g, " ").replace(/@0L@/gi, "\n").replace(/\r/g, "").replace(/\t+/g, " ");
+    const base = String(texto || "").replace(/ /g, " ").replace(new RegExp("[ \\t]*@0L@[ \\t]*(?=" + VIAS + "\\s*,)", "gi"), " ").replace(/@0L@/gi, "\n").replace(/\r/g, "").replace(/\t+/g, " ");
     const lineas = base.split("\n").map((l) => l.trim()).filter(Boolean);
     let ignoradas = 0;
     const utiles = [];
