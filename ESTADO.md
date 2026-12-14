@@ -18,6 +18,13 @@
 - **Heparina sódica:** pp. 14 y 51 del PDF enumeran HEPARINA (1 %) 5.000 UI inyectable y HEPARINA (5 %) 25.000 UI inyectable; el volumen no figura explícitamente. También figuran Fibrilin 60 UI para mantenimiento de catéteres y Menaven gel, que no deben confundirse con HNF sistémica. Pendiente confirmar presentación comercial/volumen si necesario, preparación habitual y monitorización local; mantener la revisión previa y no activar cambios de ficha. 
 - Ejemplo de discrepancia: el catálogo también incluye morfina 40 mg inyectable, pero Javier confirmó como presentación de uso local 10 mg/1 ml; mantener esta última salvo nueva confirmación. Revisar el resto de presentaciones progresivamente sin modificar el vademécum automáticamente.
 
+## 14/12/2026 · Vademécum: estilo más sencillo (Claude, aprobado por Javier)
+- Buscador compacto: sin texto de ayuda, filtros en botones (Favoritos · Todas · Revisadas · En revisión · Grupo), protocolos en una fila de botones y buscador fijo al bajar en el móvil. `#drugStatus` sigue como select oculto.
+- Móvil: al abrir una ficha o un protocolo se oculta la lista (`body.vadeFicha`); «↑ Lista» o el botón atrás del móvil vuelven a la lista en el mismo punto.
+- Cabecera con distintivos (`distintivos(d)`: Revisada/En revisión, vía, fotoproteger); presentación, diluyentes y administración en tabla compacta.
+- Indicaciones, precauciones y contraindicaciones plegadas (`plegableClinico`), con el comienzo del texto a la vista.
+- Avisos genéricos de las calculadoras («Velocidades calculadas…», «Volumen final incluido…», «Borrador clínico…», etc.) plegados en «ⓘ Notas de cálculo» (`notaInfo`). No cambia ninguna dosis. App v108, cálculos v95.
+
 ## 13/12/2026 · Vademécum: carga, buscador, pruebas de calculadoras y ficha en el móvil (Claude)
 - Carga en dos tiempos: `vademecum_indice.js` (id, nombre, marca, grupo y estado; 12 KB) pinta la lista y `vademecum_datos.js` se pide desde la app (está en `<template id="vadeDatos">` para que no compita con ella). Hasta que llega, abrir una ficha muestra «Cargando ficha…». **El índice se genera con `node tests/construir.js`**: si se cambia el nombre, la marca, el grupo o el estado de una ficha, o se añade una, hay que regenerarlo (la prueba lo avisa). Si se queda viejo solo afecta al primer segundo: la lista se rehace con los datos completos.
 - Buscador (`vademecum_sinonimos.js` v2): ordena por relevancia (nombre > siglas > marca > grupo > indicación), resalta lo escrito, dice por qué sale cada resultado, siglas cortas como palabra entera, equivalencias clínicas (FA, SCA, TEP, IOT, PCR, HTA…) y erratas si no hay nada exacto.
