@@ -776,6 +776,10 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 14/12/2026 · Claude · Calculadoras y escalas: tarjetas compactas en portátil (pedido por Javier)
+
+- `calculadoras.html`: solo a partir de 791 px de ancho, cabecera más baja, menú lateral más estrecho, áreas y herramientas en rejilla de 3-4 columnas con tarjetas más pequeñas (descripción hasta 3 líneas). Móvil sin cambios (captura idéntica). Modo oscuro sin cambios de color.
+
 ### 14/12/2026 · Claude · Revisión de tratamientos: lista con «@0L@» entre nombre y pauta (pedido por Javier)
 
 - `src/tratamientos/captador.ts`: «@0L@» seguido de la pauta («NOMBRE<tab>@0L@<tab>VO,1 C/U,C24H») separa columnas, no líneas; antes cada medicamento salía partido en dos. Sigue separando líneas en los demás casos.
