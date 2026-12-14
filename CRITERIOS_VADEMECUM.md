@@ -23,7 +23,7 @@ Consultar sistemáticamente para cada fármaco:
 3. Protocolo de Administración de Medicamentos de Alto Riesgo del Complejo Hospitalario Universitario de Toledo (3.ª edición, junio 2022).
 4. Perfusiones Intravenosas Estandarizadas del Hospital Universitario 12 de Octubre (preferir v2.0, 2023, frente a la edición 2022 cuando esté disponible).
 
-Complementar con EMCrit/IBCC (Javier suele aportar extractos), guías de sociedades científicas, publicaciones originales, revisiones y protocolos hospitalarios o del SES.
+Complementar con EMCrit/IBCC (Javier suele aportar extractos), guías de sociedades científicas, publicaciones originales, revisiones y protocolos hospitalarios o del SES. **Prioridad explícita de Javier (14/12/2026):** preferir las fichas técnicas españolas/europeas (AEMPS-CIMA/EMA) y guías europeas o españolas para posologías, indicaciones, ajustes, contraindicaciones e interacciones. Las fuentes estadounidenses (incluido EMCrit) complementan y ayudan a detectar discrepancias; no importar automáticamente pautas, reducciones, umbrales o indicaciones autorizadas en EE. UU. que difieran del marco europeo. Identificar y justificar cualquier excepción clínica con fuentes y revisión expresa.
 
 - Priorizar la ficha técnica para identidad, concentración, compatibilidad, vía, contraindicación y seguridad de la formulación; contrastar el uso clínico con guías y protocolo aplicable. La disponibilidad local por sí sola no valida una pauta.
 - Cotejar dosis, unidades, límites, vías, reconstitución, preparación, estabilidad, conservación, fotoprotección y contextos clínicos. No reproducir automáticamente dosis antiguas, erratas o cálculos de un prontuario.
