@@ -3,6 +3,7 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
+> Última actualización: 14/12/2026 (ChatGPT, disponibilidad hospitalaria frente a prescripción ambulatoria y revisión de HBPM).
 > Última actualización: 13/12/2026 (ChatGPT, pendiente de reorganizar accesos del menú del vademécum).
 > Última actualización: 13/12/2026 (Claude, vademécum: carga, buscador, pruebas y ficha en el móvil).
 > Última actualización: 13/12/2026 (ChatGPT, simplificación de diluyentes).
@@ -12,6 +13,13 @@
 > Última actualización: 13/12/2026 (Claude, revisión de tratamientos).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 14/12/2026 · Criterio general de disponibilidad y tinzaparina (ChatGPT)
+- Javier aclara: la disponibilidad efectiva en el hospital importa especialmente para medicación IV, ampollas/viales y similares de uso/preparación hospitalaria. Para HBPM, orales y otros tratamientos que pueden recetarse ambulatoriamente, **no excluir dosis ni presentaciones comercializadas clínicamente pertinentes por no aparecer en el catálogo hospitalario**. Verificar identidad, concentración, comercialización y técnica según CIMA; catálogo no equivale a stock ni a validación clínica. Actualizado CRITERIOS_VADEMECUM.md. Este acuerdo prevalece sobre restricciones anteriores basadas exclusivamente en ausencia del listado hospitalario: revisar bemiparina (no localizada en el catálogo), enoxaparina (120/150 mg cuando comercializadas y pertinentes) y otras fichas de HBPM/orales, sin cambiar dosis ni presentar como existencia local.
+- Tinzaparina: el catálogo enumera 4.500, 12.000 y 14.000 UI; no limitar ficha a estas tres presentaciones. Conservar 3.500 UI/0,35 ml para profilaxis cuando indicada; 4.500 UI/0,45 ml para riesgo alto, según FT. CIMA profilaxis https://cima.aemps.es/cima/pdfs/es/ft/77340/77340_ft.pdf y tratamiento https://cima.aemps.es/cima/pdfs/es/ft/79413/79413_ft.pdf. Profilácticas 10.000 UI/ml, terapéuticas 20.000 UI/ml (8.000/0,4; 10.000/0,5; 12.000/0,6; 14.000/0,7; 16.000/0,8; 18.000/0,9 ml); verificar comercialización y pertinencia, sin asumir stock. No confundir concentraciones.
+- Javier comenta que en insuficiencia renal muchos clínicos prefieren tinzaparina, pero no es de elección obligatoria; no recomendar automáticamente por insuficiencia renal. FT no recomienda uso ordinario con ClCr <30 por falta de pauta establecida; datos de ausencia de acumulación hasta ClCr 20 ml/min, uso individualizado si beneficio supera riesgo con monitorización anti-Xa; no extrapolar <20 ni confundir FG con ClCr. SEMI coincide en menor acumulación hasta umbral de 20 (usa FG); priorizar redacción FT.
+- Javier explica que habitualmente se administran jeringas completas. No imponer redondeo a jeringa completa fuera de dosis adecuada; mostrar presentaciones completas pertinentes y, si no encaja, posibilidad de ajuste en jeringas graduadas verificadas (FT: tratamiento 175 UI/kg/24 h; graduación 1.000 UI/0,05 ml, redondeo al alza o baja según corresponda). La FT contiene una tabla de rangos de peso que puede conservarse visible en detalle como la de bemiparina; propuesta pendiente de revisión/confirmación. No forzar fraccionamientos ni asumir que todas las jeringas permiten graduación. 
+- Acuerdos registrados; sin cambios de fichas, código, versión ni rama.
 
 ## 14/12/2026 · Bemiparina y enlaces a escalas de ETV (ChatGPT; acuerdos para próxima implementación)
 - Javier confirma que la tabla de bandas de peso terapéuticas debe quedar **siempre visible** en Detalle posológico, aunque haya calculadora. Incorporar enlaces internos a [Padua](padua.html) (paciente médico) y [Caprini](caprini.html) (quirúrgico), rutas comprobadas en main. No añadir IMPROVE-VTE ni IMPROVE-BLEED de momento. Las escalas orientan la valoración del riesgo trombótico y la indicación de profilaxis; no están validadas específicamente para elegir 2.500 frente a 3.500 UI de bemiparina. No automatizar la dosis con su puntuación; considerar riesgo hemorrágico.
