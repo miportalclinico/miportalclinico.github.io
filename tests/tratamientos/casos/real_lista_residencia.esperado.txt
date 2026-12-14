@@ -1,6 +1,6 @@
 Hierro | - | 80 mg | VO | cada 24 h | franjas: de 1
 Cianocobalamina | - | 1 mg | IM | mensual
-Quetiapina | - | 25 mg | VO | cada 8 h
+Quetiapina | - | 25 mg | VO | cada 8 h | franjas: de 1, co 1, ce 1
 Carbonato calcico/colecalciferol (Carbonato calcico + Colecalciferol) | - | 1 unidad | VO | cada 24 h
 Colecalciferol | - | 625 µg | VO | mensual
 Gabapentina | - | 300 mg | VO | cada 12 h | franjas: de 1, ce 1

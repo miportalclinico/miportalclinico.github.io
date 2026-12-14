@@ -858,6 +858,11 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 14/12/2026 · Claude · Revisión de tratamientos: cada 8 h y cada 6 h (pedido por Javier)
+
+- Franjas automáticas: cada 8 h → desayuno, comida y cena; cada 6 h → desayuno, comida, merienda y cena. No se aplica a pautas «si precisa», liberación modificada ni vías distintas de la oral.
+- Texto copiado: cada medicamento con «- » delante (todos los formatos); sin la leyenda «(desayuno-comida-cena-antes de dormir)» en el compacto ni «(cada 12 horas)» en el del paciente; la recomendación de toma va en la línea de su medicamento (`exportText(lista, modo, nota)`), ya no en un bloque al final.
+
 ### 14/12/2026 · Claude · Calculadoras y escalas: tarjetas compactas en portátil (pedido por Javier)
 
 - `calculadoras.html`: solo a partir de 791 px de ancho, cabecera más baja, menú lateral más estrecho, áreas y herramientas en rejilla de 3-4 columnas con tarjetas más pequeñas (descripción hasta 3 líneas). Móvil sin cambios (captura idéntica). Modo oscuro sin cambios de color.

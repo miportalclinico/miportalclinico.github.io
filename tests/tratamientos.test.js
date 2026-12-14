@@ -212,7 +212,7 @@ test('Dosis sin concentración: franja automática y copia con la dosis', () => 
   const A = cargar();
   const p = A.parse('(PITAVASTATINA) VO,2 MG,C24H\n(METAMIZOL) VO,575 MG,C12H\n(QUETIAPINA) VO,25 MG,C24H\n(GLUCOSA + POTASIO CLORURO + SODIO CLORURO + SODIO CITRATO) VO,1 C/U,C24H');
   for (const m of p.items) m.slotAmounts = A.suggestedSchedule(m) || [0, 0, 0, 0, 0];
-  assert.equal(A.exportText(p.items, 'compact').split('\n').slice(0, 2).join('\n'), 'Pitavastatina 2 mg: 0-0-1\nMetamizol 575 mg: 1-0-1');
+  assert.equal(A.exportText(p.items, 'compact').split('\n').slice(0, 2).join('\n'), '- Pitavastatina 2 mg: 0-0-1\n- Metamizol 575 mg: 1-0-1');
   const paciente = A.exportText(p.items, 'patient');
   assert.match(paciente, /Metamizol 575 mg: en el desayuno y en la cena/);
   assert.match(paciente, /Quetiapina 25 mg: antes de dormir/);
@@ -223,7 +223,7 @@ test('Franjas de Javier: antiprostáticos en la cena, alopurinol y AAS en la com
   const A = cargar();
   const p = A.parse('(TAMSULOSINA) VO,0,4 MG,C24H\n(ALOPURINOL) VO,100 MG,C24H\n(ADIRO 100 MG COMPRIMIDOS) VO,1 C/U,C24H');
   for (const m of p.items) m.slotAmounts = A.suggestedSchedule(m) || [0, 0, 0, 0, 0];
-  assert.equal(A.exportText(p.items, 'compact'), 'Tamsulosina 0,4 mg: 0-0-1\nAlopurinol 100 mg: 0-1-0\nAdiro (ácido acetilsalicílico) 100 mg: 0-1-0');
+  assert.equal(A.exportText(p.items, 'compact'), '- Tamsulosina 0,4 mg: 0-0-1\n- Alopurinol 100 mg: 0-1-0\n- Adiro (ácido acetilsalicílico) 100 mg: 0-1-0');
 });
 
 test('Franjas de Javier: hierro en el desayuno, trazodona en la cena, nitroglicerina en parche de 9 a 23 h', () => {
@@ -265,4 +265,23 @@ test('Franjas de Javier: benzodiacepinas cada 24 h antes de dormir; corticoides 
   const A = cargar();
   const meds = A.parse('Lorazepam 1 mg cada 24 horas\nLormetazepam 1 mg cada 24 horas\nDexametasona 4 mg cada 24 horas\nPrednisona 30 mg cada 24 horas').items.filter((x) => x.kind === 'drug');
   assert.deepEqual(Array.from(meds, (m) => Array.from(m.slotAmounts || []).join('')), ['00001', '00001', '10000', '10000']);
+});
+
+test('Franjas de Javier: cada 8 h desayuno-comida-cena; cada 6 h desayuno-comida-merienda-cena', () => {
+  const A = cargar();
+  const meds = A.parse('Paracetamol 1 g cada 8 horas\nIbuprofeno 600 mg cada 6 horas\nParacetamol 1 g cada 8 horas si dolor').items.filter((x) => x.kind === 'drug');
+  assert.deepEqual(Array.from(meds[0].slotAmounts), [1, 1, 0, 1, 0]);
+  assert.deepEqual(Array.from(meds[1].slotAmounts), [1, 1, 1, 1, 0]);
+  assert.ok(!Array.from(meds[2].slotAmounts || []).some((x) => x > 0));
+});
+
+test('Copia: guion delante de cada medicamento, sin leyendas entre paréntesis y recomendación en la misma línea', () => {
+  const A = cargar();
+  const meds = A.parse('Lorazepam 1 mg cada 24 horas\nOmeprazol 20 mg cápsulas cada 12 horas\nHierro 80 mg cada 24 horas').items.filter((x) => x.kind === 'drug');
+  const compact = A.exportText(meds, 'compact');
+  assert.ok(compact.split('\n').every((l) => l.startsWith('- ')));
+  assert.doesNotMatch(compact, /\(desayuno/);
+  const pac = A.exportText(meds, 'patient', (m) => /hierro/i.test(m.drugKey) ? 'mejor en ayunas.' : '');
+  assert.doesNotMatch(pac, /cada 12 horas\)/);
+  assert.match(pac, /- Hierro 80 mg: uno en el desayuno\. Mejor en ayunas\./);
 });

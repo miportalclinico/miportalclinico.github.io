@@ -1,7 +1,7 @@
 Omeprazol | 20 mg | 1 unidad | VO | cada 24 h
 Enalapril | 10 mg | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
-Paracetamol | 1 g | 1 unidad | VO | cada 8 h
-Amoxicilina/ácido clavulánico (Amoxicilina + ácido clavulánico) | 875/125 mg | 1 unidad | VO | cada 8 h | agudo
+Paracetamol | 1 g | 1 unidad | VO | cada 8 h | franjas: de 1, co 1, ce 1
+Amoxicilina/ácido clavulánico (Amoxicilina + ácido clavulánico) | 875/125 mg | 1 unidad | VO | cada 8 h | franjas: de 1, co 1, ce 1 | agudo
     {revisar: Tratamiento agudo: revisar si pertenece al tratamiento habitual. / Antiinfeccioso: duración o fecha de finalización no disponible.}
 Acenocumarol | 4 mg | 1 unidad | VO | cada 24 h
     {revisar: AVK: la concentración del comprimido no equivale a una pauta diaria; confirmar pauta individual.}
