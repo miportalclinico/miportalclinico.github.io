@@ -147,7 +147,7 @@ No todos los medicamentos necesitan calculadora.
 ## 8. Bolos/cargas por peso y equivalencias prácticas
 
 - Utilizar el componente común cuando presentación y pauta son concretas y el cálculo aporta utilidad.
-- Solicitar peso de dosificación explícito, sin valor inicial por defecto.
+- Solicitar peso de dosificación explícito. Desde el 14/12/2026 el peso se introduce una sola vez en el campo «⚖ kg» de la ficha (apartado 18); no añadir campos de peso propios.
 - Especificar peso real, ideal, ajustado o masa magra conforme a la pauta concreta y la situación clínica; no extrapolar.
 - Calcular dosis o rango exacto, volumen correspondiente y respetar los máximos.
 - Cuando sea útil, mostrar equivalencias de envases en incrementos de **0,5** (utilizar `1/2` en la escritura de fracciones, no el carácter `½`).
@@ -172,6 +172,8 @@ El botón **Copiar pauta** copia exclusivamente la pauta de tratamiento lista pa
 No copiar cálculos intermedios, explicación matemática, fuentes, narración de revisión o recomendaciones generales. Mantener advertencias clínicas necesarias visibles fuera del texto copiable; no eliminar condiciones imprescindibles de la orden.
 
 Si faltan datos, la selección no es válida o la preparación/pauta no está verificada, bloquear el copiado como tratamiento. No convertir una referencia aritmética en una orden.
+
+Formato y funcionamiento concretos del texto copiable desde el 14/12/2026: ver apartado 18.
 
 ## 10. Fotoprotección y estabilidad
 
@@ -275,7 +277,8 @@ Estos ejemplos ilustran las reglas generales; consultar ESTADO.md para pautas cl
 - [ ] Carga, inicio y mantenimiento identificados cuando proceda.
 - [ ] Calculadora sencilla y justificada; peso y demás datos clínicos explícitos.
 - [ ] Equivalencias y redondeo dentro de límites, sin confundir envases abiertos y dosis administrada.
-- [ ] Texto copiable únicamente asistencial; copia bloqueada ante falta de validación o datos.
+- [ ] Texto copiable únicamente asistencial y en el formato de una línea del apartado 18; solo perfusiones y administraciones complejas; copia bloqueada ante falta de validación o datos.
+- [ ] Antiepilépticos con su `sigla` (apartado 18).
 - [ ] Fotoprotección correctamente clasificada; conservación y estabilidad revisadas.
 - [ ] Indicaciones, ajustes, contraindicaciones, precauciones, interacciones y monitorización revisados.
 - [ ] Fuentes bibliográficas verificadas y conservadas; discrepancias documentadas.
@@ -285,3 +288,26 @@ Estos ejemplos ilustran las reglas generales; consultar ESTADO.md para pautas cl
 - [ ] ESTADO.md actualizado y validación de Javier solicitada cuando corresponda.
 
 **No cerrar una ficha ni habilitar una orden solo porque el formato esté completo.** La revisión clínica, la validación de la preparación cuando proceda y la comprobación técnica son tareas distintas.
+
+## 18. Pautas para copiar, peso único y siglas (acordado con Javier el 14/12/2026)
+
+El aspecto de la ficha lo genera `vademecum_app.js` a partir de los datos. **Para crear o corregir fichas basta con editar `vademecum_datos.js`**: no copiar ni subir versiones propias de `vademecum_app.js`, `vademecum_clinico.html` o `vademecum_calculos_v75.js` (borrarían el estilo y las funciones comunes). Partir siempre de main actualizado.
+
+**Un único recuadro «💊 Pauta para copiar» por ficha.** Lo rellenan las tarjetas, las celdas de las tablas y las calculadoras; no crear recuadros ni botones de copiar propios.
+
+**Qué se copia.** Solo perfusiones y administraciones complejas (dilución con ritmo en ml/h o con tiempo). **No** bolos directos ni orales simples (por ejemplo, verapamilo IV en bolo, adenosina o un comprimido cada 24 h): se leen, no se seleccionan. La app lo decide sola: un texto copiable sin «ml/h» ni «en N ml … min/h» no se puede seleccionar.
+
+**Formato: una sola línea**, como máximo unos 150 caracteres, en este orden: fármaco, dosis, preparación, vía y ritmo o tiempo, con el peso al final si la dosis es por kg. Ejemplos:
+- `Noradrenalina 10 mg en 100 ml SG 5 % IV a 2,1 ml/h (0,05 µg/kg/min, 70 kg).`
+- `Fosfato 1 M 30 mmol (30 ml) en 500 ml SF 0,9 % IV en 6–8 h.`
+- `Levetiracetam 4200 mg (42 ml) en 100 ml SF 0,9 % IV en 15 min.`
+
+Sin «BORRADOR», «verificar», «según», «confirmar» ni «protocolo» dentro del texto, y sin «finales de» ni «Perfusión IV continua a». Las advertencias (vidrio, fotoproteger, vía exclusiva, monitorizar…) van en frase aparte: la app las muestra debajo del recuadro y no las copia. Un añadido de 1–2 palabras («Fotoproteger.») sí se copia. Ritmos con dos decimales como máximo.
+
+**Peso único.** El peso se escribe una vez en el botón «⚖ kg» de la fila fija de la ficha (70 kg por defecto) y lo usan todas sus tablas y calculadoras. No añadir campos de peso propios: si una calculadora nueva pide peso, su campo debe tener «Peso» en la etiqueta o en el placeholder para que la app lo enlace y lo oculte.
+
+**Siglas de neurología.** En los antiepilépticos, rellenar el campo `sigla` (LEV, VPA, PHT, LCM, PB; BRV para brivaracetam, etc.). La app la muestra tras el nombre («Levetiracetam – LEV») y en la lista; añadir también la sigla en `vademecum_sinonimos.js` para que el buscador la encuentre.
+
+**Orden de la ficha** (lo pone la app): cabecera con distintivos, nota importante, «💊 Dosis», calculadoras y pauta, presentación, indicaciones/precauciones/contraindicaciones plegadas, detalle posológico. Los avisos genéricos de cálculo van plegados en «ⓘ Notas de cálculo».
+
+**Comprobación automática.** `tests/vademecum_pautas.test.js` marca cada elemento seleccionable de todas las fichas y falla si no rellena el recuadro, si el texto pasa de 150 caracteres, si le falta la vía o el ritmo/tiempo, o si lleva palabras prohibidas. Ejecutar `cd tests && npm test` antes de abrir el PR.
