@@ -32,8 +32,16 @@ test('Anticoagulantes: fichas e índice coherentes; consulta sin órdenes autom�
     }
   }
   assert.equal(drug('acenocumarol'), undefined);
-  assert.equal(drug('heparina_sodica').reviewed, false);
-  assert.equal(drug('heparina_sodica').mathInfusion.amount / drug('heparina_sodica').mathInfusion.volume, 50);
+  const hnf = drug('heparina_sodica');
+  assert.equal(hnf.reviewed, false);
+  assert.match(hnf.preparationDetail, /250 ml de volumen final de SG 5 % \(100 UI\/ml\)/);
+  assert.match(hnf.preparationDetail, /retirar 25 ml.*5 viales/);
+  assert.match(hnf.preparationDetail, /retirar 5 ml.*1 vial/);
+  assert.doesNotMatch(hnf.preparationDetail, /500 ml/);
+  assert.match(hnf.notes, /Sala admite[n]? SG 5 %/);
+  assert.match(hnf.notes, /Rovi.*desaconseja/);
+  assert.match(hnf.referenceTable.note, /65–85 s/);
+  assert.equal(drug('heparina_sodica').mathInfusion.amount / drug('heparina_sodica').mathInfusion.volume, 100);
 });
 
 test('Anticoagulantes: bandas terapéuticas, concentración y límites por indicación', () => {
@@ -96,7 +104,7 @@ test('Anticoagulantes: fichas y tablas visibles en móvil y escritorio sin boton
     await p.locator('#pesoFicha').dispatchEvent('input');
     const panel = p.locator('section.specialInfusion', {hasText:'Conversión de dosis prescrita a velocidad'});
     await panel.locator('label',{hasText:'Dosis prescrita'}).locator('input').fill('18');
-    assert.match(await panel.innerText(), /25,2 ml\/h/);
+    assert.match(await panel.innerText(), /12,6 ml\/h/);
     await ir('bemiparina');
     await p.locator('#drugDetail .sourcesDisclosure').evaluate((d) => { d.open = true; });
     assert.equal(await p.locator('#drugDetail a[href="padua.html"]').count(), 1);
