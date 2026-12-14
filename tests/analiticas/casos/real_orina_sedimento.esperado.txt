@@ -1,0 +1,22 @@
+# Informe
+- Orina: densidad 1.020, pH 5,0, Leucocitos 500, Hematíes 10, nitritos: Negativo, Glucosa urinaria: Normal, proteínas 25 mg/dL, cetonas: Negativo, urobilinógeno: Normal, bilirrubina 1, creatinina 100,00 mg/dL, proteínas totales 20,6 mg/dL, proteínas/creatinina 206,0 mg/g creatinina, Sodio urinario 46 mmol/L, Na/creatinina 46,00 mmol/g creatinina, Potasio urinario 64,9 mmol/L, K/creatinina 64,9 mmol/g creatinina, sedimento: de 11 a 20 leucocitos/campo, moderada bacteriuria, moderadas células de vías intermedias, escasas células de vías bajas, escasos cristales de oxalato cálcico monohidratados.
+
+# Valores leídos
+creatinina_orina = 100,00 mg/dL [80-150] (normal)
+prot_orina = 20,6 mg/dL [0-20] (alto)
+upcr = 206,0 mg/g creatinina [0-150] (alto)
+sodio_orina = 46 mmol/L
+sodio_creat_orina = 46,00 mmol/g creatinina [26-297] (normal)
+potasio_orina = 64,9 mmol/L
+potasio_creat_orina = 64,9 mmol/g creatinina [8-129] (normal)
+densidad = 1.020 [1005-1030] (normal)
+ph_orina = 5,0 [5-7] (normal)
+hematíes_orina = 10 [0-49] (normal)
+leucocitos_orina = 500 [0-49] (alto)
+nitrito_orina = Negativo
+glucosa_orina = Normal
+proteinas = 25 mg/dL
+cetonas_orina = Negativo
+urobilinogeno_orina = Normal
+bili_orina = 1
+sedimento_17 = de 11 a 20 leucocitos/campo, moderada bacteriuria, moderadas células de vías intermedias, escasas células de vías bajas, escasos cristales de oxalato cálcico monohidratados
