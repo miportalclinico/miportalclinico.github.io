@@ -8,4 +8,4 @@ import * as polipildoras from './polipildoras';
 
 (globalThis as any).TreatmentCapture = {leer, limpiarNombre, version: '1.0.0'};
 (globalThis as any).TreatmentAnticholinergic = {evaluar, fichaDe, GRUPOS};
-(globalThis as any).TreatmentPolypills = {evaluar: polipildoras.evaluar, clavesDe: polipildoras.clavesDe, fecha: polipildoras.FECHA_NOMENCLATOR};
+(globalThis as any).TreatmentPolypills = {evaluar: polipildoras.evaluar, clavesDe: polipildoras.clavesDe, marcas: polipildoras.marcas, fecha: polipildoras.FECHA_NOMENCLATOR};
