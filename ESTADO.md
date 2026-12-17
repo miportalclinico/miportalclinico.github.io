@@ -10,7 +10,7 @@
 > Última actualización: 12/12/2026 (ChatGPT, naloxona, flumazenilo, sugammadex y preparación de rama).
 > Última actualización: 11/12/2026 (ChatGPT, fentanilo y revisión de ketamina).
 > Última actualización: 10/12/2026 (Claude).
-> Última actualización: 13/12/2026 (Claude, revisión de tratamientos).
+> Última actualización: 15/12/2026 (Claude, revisión de tratamientos: polipíldoras).
 > Última actualización: 08/12/2026 (Claude).
 
 
@@ -857,6 +857,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 4. TypeScript: los `.ts` van en `src/` (primera: `src/analiticas/`); los `.js` se generan con `node tests/construir.js` y no se editan a mano.
 
 ## Últimos cambios
+
+### 15/12/2026 · Claude · Revisión de tratamientos: polipíldoras en el apartado 4 (pedido por Javier)
+
+- Nuevo bloque plegado «⊕ Polipíldoras» en Revisión farmacoterapéutica: si el paciente toma por separado fármacos que existen juntos en una presentación **financiada en España**, lo propone. Orales: compara la dosis diaria actual con cada presentación (tomas al día de la ficha: metformina c12h, alendronato semanal; Stalevo por toma) y marca «Misma dosis» con marcas y si hay EFG; si no coincide, lista las dosis disponibles. Avisa si ahora se toman en momentos distintos. Inhalados: por clases (corticoide, LABA, LAMA), una tarjeta con los dispositivos que las juntan. Solo informa: no cambia el texto copiado.
+- Datos: `src/tratamientos/polipildoras_datos.ts`, **generado** con `node tests/polipildoras_nomenclator.js nomenclator.csv AAAA-MM-DD` desde el CSV del Nomenclátor de facturación (sanidad.gob.es/farmacia/nomenclator.do), solo estado ALTA. Lista de asociaciones incluidas (crónicos: HTA, lípidos/prevención CV, diabetes, urología, Parkinson, demencia, hueso, inhalados) en `FAMILIAS` del generador. Orden de dosis según la agrupación homogénea; Rabidux y Tarlodix Plus sin dosis (ambiguas). Actualizar el CSV de vez en cuando.
+- Motor `src/tratamientos/polipildoras.ts` (window.TreatmentPolypills, en el bundle del captador). Pruebas: `tests/polipildoras.test.js`.
 
 ### 14/12/2026 · Claude · Evolucionador: informes con «Identificador» y «Fecha orden» (pedido por Javier)
 

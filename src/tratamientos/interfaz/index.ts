@@ -371,6 +371,7 @@ function renderClinical(){
  const fa=fold(dest,'acb','◐','Carga anticolinérgica');const ac=renderAnticholinergic(fa.body);fa.set(ac.n,ac.alarm,ac.text);
  const fd=fold(dest,'dup','▣','Duplicidades');const old=A.review(items);if(!old.duplicates.length)fd.body.append(el('p','hint','No se han detectado duplicidades con las reglas disponibles.'));
  for(const duplicate of old.duplicates)addAlert(fd.body,'Posible duplicidad · comprobar',duplicate);fd.set(old.duplicates.length,old.duplicates.length>0);
+ const fp=fold(dest,'poli','⊕','Polipíldoras');const pp=renderPolypills(fp.body);fp.set(pp.n,false,pp.text);
  const fractionContainer=el('div','fractionWarnings');fractionContainer.id='fractionWarnings';dest.append(fractionContainer);
  renderFractionWarnings();renderOptimization();
 }
@@ -399,6 +400,66 @@ function renderAnticholinergic(dest){
  dest.append(refs);
  const alarm=r.carga==='alta'||r.altos>=2;
  return {n:r.hallazgos.length,alarm,text:r.hallazgos.length?(alarm?'🔔 ':'')+'ACB '+r.total:'Sin avisos'};
+}
+// Polipíldoras (pedido por Javier): fármacos que se toman por separado y existen juntos en una
+// presentación financiada en España (Nomenclátor del SNS). Solo informa: no cambia la copia.
+const fmtNum=(v:number)=>String(Math.round(v*1000)/1000).replace('.',',');
+function dosisTexto(pa:string[],d:(number|null)[]){
+ const ui=pa.map(k=>k==='colecalciferol');
+ if(ui.some(Boolean))return d.map((v,i)=>(v==null?'?':fmtNum(v))+(ui[i]?' UI':' mg')).join(' / ');
+ return d.map(v=>v==null?'?':fmtNum(v)).join('/')+' mg';
+}
+function marcasTexto(p){const m=p.m.slice();if(p.efg)m.push('genérico (EFG)');return m.join(', ');}
+function renderPolypills(dest){
+ const P=(window as any).TreatmentPolypills;if(!P){dest.append(el('p','hint','No disponible.'));return {n:0,text:'—'};}
+ const props=P.evaluar(items,{unitsPerDose:A.unitsPerDose,isInhaler:A.isInhaler,displayName:A.displayName});
+ if(!props.length)dest.append(el('p','hint','No hay fármacos tomados por separado que existan juntos en una presentación financiada.'));
+ const TOMAS=(t:number)=>t===1?'1 al día':t===2?'1 cada 12 h':Math.abs(t-1/7)<1e-9?'1 a la semana':fmtNum(t)+' al día';
+ // Inhalados: una sola tarjeta con todos los dispositivos que juntan esas clases.
+ const inh=props.filter((p:any)=>p.tipo==='inhalado');let inhNode=null;
+ if(inh.length){
+  const node=el('details','docInteraction doc-poliotra');const summary=el('summary');
+  const nombre={CI:'corticoide',LABA:'LABA',LAMA:'LAMA'};
+  summary.append(el('span','docLabel',(inh[0].clases.length===3?'Triple terapia':'Doble terapia')+' en un solo inhalador'),el('span','docStatus',inh[0].clases.map((c:string)=>nombre[c]||c).join(' + ')));node.append(summary);
+  const inner=el('div','docBody');const ahora=el('p');ahora.append(el('strong','','Ahora: '),document.createTextNode(inh[0].medicamentos.join(' + ')+' ('+inh[0].medicamentos.length+' inhaladores).'));inner.append(ahora);
+  const lista=el('ul','poliList');
+  for(const p of inh){const li=el('li');const t=p.nombres.join('/');li.append(el('strong','',t.charAt(0).toUpperCase()+t.slice(1)),document.createTextNode(': '+p.presentaciones.map((pr:any)=>(pr.disp?pr.disp+' (':'')+marcasTexto(pr)+(pr.disp?')':'')).join('; ')));lista.append(li);}
+  inner.append(lista,el('p','docFoot','Comprobar la indicación (asma o EPOC), la dosis equivalente del corticoide y que el paciente maneje el dispositivo.'));
+  node.append(inner);inhNode=node;
+ }
+ for(const p of props.filter((x:any)=>x.tipo!=='inhalado')){
+  const node=el('details','docInteraction '+(p.coincide?'doc-poli':'doc-poliotra'));
+  const summary=el('summary');
+  const t0=p.tipo==='inhalado'?p.nombres.join(' + ')+' en un solo inhalador':p.nombres.join(' + ');const titulo=t0.charAt(0).toUpperCase()+t0.slice(1);
+  const estado=p.tipo==='inhalado'?'Inhalador combinado ('+p.clases.join(' + ')+')':p.coincide?'Misma dosis · '+dosisTexto(p.pa,p.coincide.d):p.sinDosis?'Comprobar dosis en ficha técnica':'Existe en otras dosis';
+  summary.append(el('span','docLabel',titulo),el('span','docStatus',estado));node.append(summary);
+  const inner=el('div','docBody');
+  const ahora=el('p');ahora.append(el('strong','','Ahora: '),document.createTextNode(p.medicamentos.join(' + ')+' ('+p.medicamentos.length+' '+(p.tipo==='inhalado'?'inhaladores':'medicamentos')+').'));inner.append(ahora);
+  if(p.tipo==='oral'&&p.dosisActual&&p.dosisActual.some((v:any)=>v!=null)){
+   inner.append(el('p','',(p.porToma?'Dosis por toma: ':'Dosis al día: ')+dosisTexto(p.pa,p.dosisActual)+' ('+p.nombres.join(' / ')+').'));
+  }
+  if(p.coincide){
+   const c=el('p');c.append(el('strong','','Con la misma dosis: '),document.createTextNode(dosisTexto(p.pa,p.coincide.d)+', '+(p.porToma?'en las mismas tomas':TOMAS(p.coincide.tomas))+' · '+marcasTexto(p.coincide)+'.'));inner.append(c);
+  }
+  if(p.tipo==='inhalado'){
+   const lista=el('ul','poliList');for(const pr of p.presentaciones){const li=el('li');li.append(el('strong','',pr.disp||'Inhalador'),document.createTextNode(': '+marcasTexto(pr)));lista.append(li);}inner.append(lista);
+   inner.append(el('p','docFoot','Comprobar la indicación (asma o EPOC), la dosis equivalente del corticoide y que el paciente maneje el dispositivo.'));
+  }else{
+   const otras=p.presentaciones.filter((x:any)=>!p.coincide||x!==p.presentaciones.find((y:any)=>y.d&&p.coincide.d&&y.d.join()===p.coincide.d.join()));
+   if(otras.length){
+    inner.append(el('p','',p.coincide?'Otras presentaciones ('+p.nombres.join(' / ')+'):':'Presentaciones ('+p.nombres.join(' / ')+'):'));
+    const lista=el('ul','poliList');for(const pr of otras){const li=el('li');li.append(el('strong','',pr.d?dosisTexto(p.pa,pr.d):'Varias dosis'),document.createTextNode(': '+marcasTexto(pr)));lista.append(li);}inner.append(lista);
+   }
+   if(p.franjasDistintas)inner.append(el('p','docFoot','Ahora se toman en momentos distintos: con la polipíldora, todo en la misma toma.'));
+  }
+  node.append(inner);dest.append(node);
+ }
+ if(inhNode)dest.append(inhNode);
+ const refs=el('div','docExternal');refs.append(el('strong','','Fuente: '),document.createTextNode('Nomenclátor de facturación del SNS ('+String(P.fecha).split('-').reverse().join('/')+'), solo presentaciones financiadas. Comprobar en '),makeLink('CIMA','https://cima.aemps.es/'),document.createTextNode(' antes de cambiar.'));
+ dest.append(refs);
+ const exactas=props.filter((p:any)=>p.coincide).length;
+ const total=props.length-inh.length+(inh.length?1:0);
+ return {n:total,text:total?(exactas?exactas+' con la misma dosis':String(total)):'Sin propuestas'};
 }
 // Apartado 4 compacto: cada bloque plegado; 🔔 y número si hay algo que mirar (pedido por Javier).
 const openFolds=new Set<string>();

@@ -302,3 +302,8 @@ footer{font-size:11px;color:#677d7a;padding-top:10px;padding-bottom:28px;line-he
 /* Merienda y antes de dormir más discretos que desayuno, comida y cena (pedido por Javier). */
 .medRow .compactSummary .slotPill.minor{min-width:32px;min-height:22px;padding:2px 3px;font-size:9px;font-weight:600;border:1px dashed #e3e9e6;box-shadow:none;background:transparent;color:#a3b1ab;opacity:1}
 .medRow .compactSummary .slotPill.minor.selected{background:#edf6ef;border:1px solid #91c2a1;color:#12663a;font-weight:700}
+/* Polipíldoras */
+.docInteraction.doc-poli{border-left-color:#218568}
+.docInteraction.doc-poliotra{border-left-color:#8aa89a}
+.poliList{margin:4px 0 8px;padding-left:20px}
+.poliList li{margin:3px 0}

@@ -57,16 +57,16 @@
       e.freq = { interval: "other", other: "frecuencia incompleta (" + t + ")" };
       e.doubts.push("Frecuencia incompleta: confirmar en la prescripción.");
     } else if (new RegExp("^" + COMIDA_EST + "(?:\\s*[-\\/]\\s*" + COMIDA_EST + ")*\\b", "i").test(t) && !/^D[IÍ]AS/.test(t)) {
-      const franjas = t.split(/\s*[-\/]\s*/).map((x) => SLOT_EST[x.toLowerCase().replace(/[^a-z]/g, "")]).filter((x) => x !== void 0);
+      const franjas2 = t.split(/\s*[-\/]\s*/).map((x) => SLOT_EST[x.toLowerCase().replace(/[^a-z]/g, "")]).filter((x) => x !== void 0);
       const n = unidades(dosis);
-      const tomas = new Set(franjas).size;
+      const tomas = new Set(franjas2).size;
       e.freq = { interval: { 1: "24", 2: "12", 3: "8", 4: "6" }[tomas] || "other", other: "" };
       if (n !== null) {
         e.slots = [0, 0, 0, 0, 0];
-        for (const s of franjas) e.slots[s] = n;
+        for (const s of franjas2) e.slots[s] = n;
       } else {
         const nombres = ["desayuno", "comida", "merienda", "cena", "antes de dormir"];
-        e.freq = { interval: "other", other: "en " + Array.from(new Set(franjas)).map((s) => nombres[s]).join(", ").replace(/, ([^,]*)$/, " y $1") };
+        e.freq = { interval: "other", other: "en " + Array.from(new Set(franjas2)).map((s) => nombres[s]).join(", ").replace(/, ([^,]*)$/, " y $1") };
       }
     } else if (new RegExp("^" + DIA_LARGO, "i").test(t)) {
       const d = diasDe(t);
@@ -469,7 +469,253 @@
     return { hallazgos, total, altos, carga, locales: hallazgos.length - sistemicos.length };
   }
 
+  // ../src/tratamientos/polipildoras_datos.ts
+  var FECHA_NOMENCLATOR = "2026-12-15";
+  var NOMBRES = { "aas": "ácido acetilsalicílico", "alendronico": "ácido alendrónico", "alogliptina": "alogliptina", "amilorida": "amilorida", "amlodipino": "amlodipino", "atenolol": "atenolol", "atorvastatina": "atorvastatina", "bempedoico": "ácido bempedoico", "bisoprolol": "bisoprolol", "calcio": "calcio (carbonato)", "canagliflozina": "canagliflozina", "candesartan": "candesartán", "captopril": "captopril", "carbidopa": "carbidopa", "cilazapril": "cilazapril", "clopidogrel": "clopidogrel", "colecalciferol": "colecalciferol", "clortalidona": "clortalidona", "dapagliflozina": "dapagliflozina", "delapril": "delapril", "donepezilo": "donepezilo", "dutasterida": "dutasterida", "empagliflozina": "empagliflozina", "enalapril": "enalapril", "entacapona": "entacapona", "eprosartan": "eprosartán", "ertugliflozina": "ertugliflozina", "esomeprazol": "esomeprazol", "ezetimiba": "ezetimiba", "felodipino": "felodipino", "fenofibrato": "fenofibrato", "fosinopril": "fosinopril", "glimepirida": "glimepirida", "hctz": "hidroclorotiazida", "indapamida": "indapamida", "irbesartan": "irbesartán", "lercanidipino": "lercanidipino", "levodopa": "levodopa", "linagliptina": "linagliptina", "lisinopril": "lisinopril", "losartan": "losartán", "manidipino": "manidipino", "memantina": "memantina", "metformina": "metformina", "metoprolol": "metoprolol", "naproxeno": "naproxeno", "nebivolol": "nebivolol", "nitrendipino": "nitrendipino", "olmesartan": "olmesartán", "perindopril": "perindopril", "pioglitazona": "pioglitazona", "pitavastatina": "pitavastatina", "pravastatina": "pravastatina", "quinapril": "quinapril", "ramipril": "ramipril", "rosuvastatina": "rosuvastatina", "simvastatina": "simvastatina", "sitagliptina": "sitagliptina", "solifenacina": "solifenacina", "tamsulosina": "tamsulosina", "telmisartan": "telmisartán", "trandolapril": "trandolapril", "valsartan": "valsartán", "verapamilo": "verapamilo", "vildagliptina": "vildagliptina", "aclidinio": "aclidinio", "beclometasona": "beclometasona", "budesonida": "budesonida", "fluticasona": "fluticasona", "formoterol": "formoterol", "glicopirronio": "glicopirronio", "indacaterol": "indacaterol", "mometasona": "mometasona", "olodaterol": "olodaterol", "salmeterol": "salmeterol", "tiotropio": "tiotropio", "umeclidinio": "umeclidinio", "vilanterol": "vilanterol" };
+  var CLASE_INH = { "beclometasona": "CI", "budesonida": "CI", "fluticasona": "CI", "mometasona": "CI", "formoterol": "LABA", "indacaterol": "LABA", "olodaterol": "LABA", "salmeterol": "LABA", "vilanterol": "LABA", "aclidinio": "LAMA", "glicopirronio": "LAMA", "tiotropio": "LAMA", "umeclidinio": "LAMA" };
+  var ASOCIACIONES = [
+    { "pa": ["aas", "atorvastatina", "ramipril"], "grupo": "cv", "pres": [{ "d": [100, 20, 2.5], "m": ["Trinomia"] }, { "d": [100, 20, 5], "m": ["Trinomia"] }, { "d": [100, 20, 10], "m": ["Trinomia"] }, { "d": [100, 40, 2.5], "m": ["Trinomia"] }, { "d": [100, 40, 5], "m": ["Trinomia"] }, { "d": [100, 40, 10], "m": ["Trinomia"] }] },
+    { "pa": ["atorvastatina", "amlodipino"], "grupo": "cv", "pres": [{ "d": [10, 5], "m": ["Astucor", "Caduet"], "efg": true }, { "d": [10, 10], "m": ["Astucor", "Caduet"], "efg": true }] },
+    { "pa": ["atorvastatina", "ezetimiba"], "grupo": "cv", "pres": [{ "d": [10, 10], "m": ["Atorduo"], "efg": true }, { "d": [20, 10], "m": ["Atorduo", "Atozet", "Orvatez", "Plaxos"], "efg": true }, { "d": [40, 10], "m": ["Atorduo", "Atozet", "Orvatez", "Plaxos"], "efg": true }, { "d": [80, 10], "m": ["Atozet", "Orvatez", "Plaxos"], "efg": true }] },
+    { "pa": ["bempedoico", "ezetimiba"], "grupo": "cv", "pres": [{ "d": [180, 10], "m": ["Nustendi"] }] },
+    { "pa": ["clopidogrel", "aas"], "grupo": "cv", "pres": [{ "d": [75, 100], "m": ["Duoplavin"], "efg": true }] },
+    { "pa": ["pitavastatina", "ezetimiba"], "grupo": "cv", "pres": [{ "d": [2, 10], "m": ["Ezelpix"] }, { "d": [4, 10], "m": ["Ezelpix"] }] },
+    { "pa": ["pravastatina", "fenofibrato"], "grupo": "cv", "pres": [{ "d": [40, 160], "m": ["Pravafenix"] }] },
+    { "pa": ["rosuvastatina", "aas"], "grupo": "cv", "pres": [{ "d": [5, 100], "m": ["Aspifox", "Roasax", "Rocilik"] }, { "d": [10, 100], "m": ["Aspifox", "Roasax", "Rocilik"] }, { "d": [20, 100], "m": ["Aspifox", "Roasax", "Rocilik"] }] },
+    { "pa": ["rosuvastatina", "ezetimiba"], "grupo": "cv", "pres": [{ "d": [5, 10], "m": ["Alzil Plus", "Rovalenze"], "efg": true }, { "d": [10, 10], "m": ["Alzil Plus", "Arrox Plus", "Ateroger", "Lipocomb"], "efg": true }, { "d": [20, 10], "m": ["Alzil Plus", "Arrox Plus", "Ateroger", "Lipocomb"], "efg": true }, { "d": [30, 10], "m": ["Vaxar Plus"] }, { "d": [40, 10], "m": ["Alzil Plus", "Arrox Plus", "Twicor", "Vaxar Plus"] }] },
+    { "pa": ["rosuvastatina", "fenofibrato"], "grupo": "cv", "pres": [{ "d": [5, 160], "m": ["Fenzil", "Rofemax"] }, { "d": [10, 160], "m": ["Fenzil", "Rofemax"] }, { "d": [20, 160], "m": ["Fenzil", "Rofemax", "Statifenix"] }] },
+    { "pa": ["simvastatina", "ezetimiba"], "grupo": "cv", "pres": [{ "d": [20, 10], "m": ["Inegy", "Vytorin"], "efg": true }, { "d": [40, 10], "m": ["Inegy", "Vytorin"], "efg": true }] },
+    { "pa": ["alogliptina", "metformina"], "grupo": "dm", "tomas": [2], "pres": [{ "d": [12.5, 850], "m": ["Vipdomet"] }, { "d": [12.5, 1e3], "m": ["Vipdomet"] }] },
+    { "pa": ["alogliptina", "pioglitazona"], "grupo": "dm", "pres": [{ "d": [12.5, 30], "m": ["Incresync"] }, { "d": [25, 30], "m": ["Incresync"] }] },
+    { "pa": ["canagliflozina", "metformina"], "grupo": "dm", "tomas": [2], "pres": [{ "d": [50, 850], "m": ["Vokanamet"] }, { "d": [50, 1e3], "m": ["Vokanamet"] }, { "d": [150, 850], "m": ["Vokanamet"] }, { "d": [150, 1e3], "m": ["Vokanamet"] }] },
+    { "pa": ["dapagliflozina", "metformina"], "grupo": "dm", "tomas": [2], "pres": [{ "d": [5, 850], "m": ["Ebymect", "Xigduo"] }, { "d": [5, 1e3], "m": ["Ebymect", "Xigduo"] }] },
+    { "pa": ["empagliflozina", "linagliptina"], "grupo": "dm", "pres": [{ "d": [10, 5], "m": ["Glyxambi"] }, { "d": [25, 5], "m": ["Glyxambi"] }] },
+    { "pa": ["empagliflozina", "metformina"], "grupo": "dm", "tomas": [2], "pres": [{ "d": [5, 1e3], "m": ["Synjardy"] }, { "d": [12.5, 1e3], "m": ["Synjardy"] }] },
+    { "pa": ["ertugliflozina", "metformina"], "grupo": "dm", "tomas": [2], "pres": [{ "d": [2.5, 1e3], "m": ["Segluromet"] }] },
+    { "pa": ["linagliptina", "metformina"], "grupo": "dm", "tomas": [2], "pres": [{ "d": [2.5, 850], "m": ["Jentadueto"] }, { "d": [2.5, 1e3], "m": ["Jentadueto"] }] },
+    { "pa": ["pioglitazona", "glimepirida"], "grupo": "dm", "pres": [{ "d": [30, 2], "m": ["Tandemact"] }, { "d": [30, 4], "m": ["Tandemact"] }] },
+    { "pa": ["pioglitazona", "metformina"], "grupo": "dm", "tomas": [2], "pres": [{ "d": [15, 850], "m": ["Competact"], "efg": true }] },
+    { "pa": ["sitagliptina", "metformina"], "grupo": "dm", "tomas": [2], "pres": [{ "d": [50, 500], "m": ["Metsunix"] }, { "d": [50, 850], "m": [], "efg": true }, { "d": [50, 1e3], "m": ["Efficib", "Estequen", "Janumet", "Metsunix"], "efg": true }, { "d": [100, 1e3], "m": ["Estequen", "Metsunix"] }] },
+    { "pa": ["vildagliptina", "metformina"], "grupo": "dm", "tomas": [2], "pres": [{ "d": [50, 850], "m": ["Eucreas", "Icandra", "Zomarist"], "efg": true }, { "d": [50, 1e3], "m": ["Eucreas", "Icandra", "Zomarist"], "efg": true }] },
+    { "pa": ["amilorida", "hctz"], "grupo": "hta", "pres": [{ "d": [5, 50], "m": ["Ameride", "Diuzine"], "efg": true }] },
+    { "pa": ["atenolol", "clortalidona"], "grupo": "hta", "pres": [{ "d": [100, 25], "m": ["Blokium-Diu", "Tenoretic"] }] },
+    { "pa": ["bisoprolol", "hctz"], "grupo": "hta", "pres": [{ "d": [10, 25], "m": ["Emcoretic"], "efg": true }] },
+    { "pa": ["bisoprolol", "ramipril"], "grupo": "hta", "pres": [{ "m": ["Rabidux"] }] },
+    { "pa": ["candesartan", "amlodipino", "hctz"], "grupo": "hta", "pres": [{ "d": [16, 5, 12.5], "m": ["Camlad"] }, { "d": [16, 10, 12.5], "m": ["Camlad"] }] },
+    { "pa": ["candesartan", "hctz"], "grupo": "hta", "pres": [{ "d": [8, 12.5], "m": [], "efg": true }, { "d": [16, 12.5], "m": ["Atacand Plus", "Blopress Plus", "Karbicombi", "Parapres Plus"], "efg": true }, { "d": [32, 12.5], "m": ["Atacand Plus", "Blopress Plus", "Karbicombi", "Parapres Plus"], "efg": true }, { "d": [32, 25], "m": ["Atacand Plus Forte", "Blopress Forte", "Karbicombi", "Parapres Plus Forte"], "efg": true }] },
+    { "pa": ["captopril", "hctz"], "grupo": "hta", "pres": [{ "d": [50, 25], "m": [], "efg": true }] },
+    { "pa": ["cilazapril", "hctz"], "grupo": "hta", "pres": [{ "d": [5, 12.5], "m": ["Inhibace Plus"] }] },
+    { "pa": ["delapril", "manidipino"], "grupo": "hta", "pres": [{ "d": [30, 10], "m": ["Bimade", "Vivace"] }] },
+    { "pa": ["enalapril", "hctz"], "grupo": "hta", "pres": [{ "d": [20, 6], "m": ["Renitecmax"] }, { "d": [20, 12.5], "m": ["Acediur", "Baripril Diu", "Co-Renitec", "Dabonal Plus"], "efg": true }] },
+    { "pa": ["enalapril", "lercanidipino"], "grupo": "hta", "pres": [{ "d": [10, 10], "m": ["Coripren", "Lercapress", "Zanipress"], "efg": true }, { "d": [20, 10], "m": ["Coripren", "Lercapress", "Zanipress"], "efg": true }, { "d": [20, 20], "m": ["Lercapress", "Zanipress"], "efg": true }] },
+    { "pa": ["enalapril", "nitrendipino"], "grupo": "hta", "pres": [{ "d": [10, 20], "m": ["Eneas", "Enit"] }] },
+    { "pa": ["eprosartan", "hctz"], "grupo": "hta", "pres": [{ "d": [600, 12.5], "m": ["Futuran Plus", "Navixen Plus", "Regulaten Plus", "Tevetens Plus"] }] },
+    { "pa": ["fosinopril", "hctz"], "grupo": "hta", "pres": [{ "d": [20, 12.5], "m": ["Fositens Plus"] }] },
+    { "pa": ["irbesartan", "amlodipino"], "grupo": "hta", "pres": [{ "d": [150, 5], "m": ["Aproxxamlo"] }, { "d": [150, 10], "m": ["Aproxxamlo"] }, { "d": [300, 5], "m": ["Aproxxamlo"] }, { "d": [300, 10], "m": ["Aproxxamlo"] }] },
+    { "pa": ["irbesartan", "hctz"], "grupo": "hta", "pres": [{ "d": [150, 12.5], "m": ["Coaprovel"], "efg": true }, { "d": [300, 12.5], "m": ["Coaprovel", "Karvezide"], "efg": true }, { "d": [300, 25], "m": ["Coaprovel", "Karvezide"], "efg": true }] },
+    { "pa": ["lisinopril", "hctz"], "grupo": "hta", "pres": [{ "d": [20, 12.5], "m": ["Doneka Plus", "Prinivil Plus", "Tensikey Complex", "Zestoretic"], "efg": true }] },
+    { "pa": ["losartan", "hctz"], "grupo": "hta", "pres": [{ "d": [50, 12.5], "m": ["Lavestra HCT"], "efg": true }, { "d": [100, 12.5], "m": ["Lavestra HCT"], "efg": true }, { "d": [100, 25], "m": ["Lavestra HCT"], "efg": true }] },
+    { "pa": ["metoprolol", "felodipino"], "grupo": "hta", "pres": [{ "d": [50, 5], "m": ["Logimax"] }] },
+    { "pa": ["nebivolol", "hctz"], "grupo": "hta", "pres": [{ "d": [5, 12.5], "m": ["Lobivon Plus", "Silostar Plus"] }, { "d": [5, 25], "m": ["Lobivon Plus", "Silostar Plus"] }] },
+    { "pa": ["olmesartan", "amlodipino"], "grupo": "hta", "pres": [{ "d": [20, 5], "m": ["Balzak", "Capenon", "Sevikar"], "efg": true }, { "d": [40, 5], "m": ["Balzak", "Capenon", "Sevikar"], "efg": true }, { "d": [40, 10], "m": ["Balzak", "Capenon", "Sevikar"], "efg": true }] },
+    { "pa": ["olmesartan", "amlodipino", "hctz"], "grupo": "hta", "pres": [{ "d": [20, 5, 12.5], "m": ["Balzak Plus", "Capenon HCT", "Sevikar HCT"], "efg": true }, { "d": [40, 5, 12.5], "m": ["Balzak Plus", "Capenon HCT", "Sevikar HCT"], "efg": true }, { "d": [40, 5, 25], "m": ["Balzak Plus", "Capenon HCT", "Sevikar HCT"], "efg": true }, { "d": [40, 10, 12.5], "m": ["Balzak Plus", "Capenon HCT", "Sevikar HCT"], "efg": true }, { "d": [40, 10, 25], "m": ["Balzak Plus", "Capenon HCT", "Sevikar HCT"], "efg": true }] },
+    { "pa": ["olmesartan", "hctz"], "grupo": "hta", "pres": [{ "d": [20, 12.5], "m": ["Ixia Plus", "Olmetec Plus", "Openvas Plus"], "efg": true }, { "d": [20, 25], "m": ["Ixia Plus", "Olmetec Plus", "Openvas Plus"], "efg": true }, { "d": [40, 12.5], "m": ["Ixia Plus", "Olmetec Plus", "Openvas Plus"], "efg": true }, { "d": [40, 25], "m": ["Ixia Plus", "Olmetec Plus", "Openvas Plus"], "efg": true }] },
+    { "pa": ["perindopril", "amlodipino"], "grupo": "hta", "pres": [{ "d": [3.5, 2.5], "m": ["Viacoram"] }, { "d": [7, 5], "m": ["Viacoram"] }] },
+    { "pa": ["perindopril", "amlodipino", "indapamida"], "grupo": "hta", "pres": [{ "d": [7, 5, 2.5], "m": ["Viacorlix"], "efg": true }] },
+    { "pa": ["perindopril", "indapamida"], "grupo": "hta", "pres": [{ "d": [2, 0.625], "m": ["Preterax"], "efg": true }, { "d": [4, 1.25], "m": ["Bipreterax"], "efg": true }, { "d": [8, 2.5], "m": ["Bipreterax"], "efg": true }] },
+    { "pa": ["quinapril", "hctz"], "grupo": "hta", "pres": [{ "d": [20, 12.5], "m": ["Lidaltrin Diu"] }] },
+    { "pa": ["ramipril", "amlodipino"], "grupo": "hta", "pres": [{ "d": [5, 5], "m": ["Tarlodix"], "efg": true }, { "d": [5, 10], "m": ["Tarlodix"], "efg": true }, { "d": [10, 5], "m": ["Tarlodix"], "efg": true }, { "d": [10, 10], "m": ["Tarlodix"], "efg": true }] },
+    { "pa": ["ramipril", "amlodipino", "hctz"], "grupo": "hta", "pres": [{ "m": ["Tarlodix Plus"] }] },
+    { "pa": ["ramipril", "felodipino"], "grupo": "hta", "pres": [{ "d": [5, 5], "m": ["Triapin"] }] },
+    { "pa": ["ramipril", "hctz"], "grupo": "hta", "pres": [{ "d": [2.5, 12.5], "m": [], "efg": true }, { "d": [5, 25], "m": [], "efg": true }] },
+    { "pa": ["ramipril", "indapamida"], "grupo": "hta", "pres": [{ "d": [5, 1.5], "m": ["Imbarix"] }, { "d": [10, 1.5], "m": ["Imbarix"] }] },
+    { "pa": ["telmisartan", "amlodipino"], "grupo": "hta", "pres": [{ "d": [80, 5], "m": ["Twynsta"], "efg": true }, { "d": [80, 10], "m": ["Twynsta"], "efg": true }] },
+    { "pa": ["telmisartan", "hctz"], "grupo": "hta", "pres": [{ "d": [40, 12.5], "m": ["Micardis Plus", "Tolucombi"], "efg": true }, { "d": [80, 12.5], "m": ["Micardis Plus", "Micardisplus", "Pritorplus"], "efg": true }, { "d": [80, 25], "m": ["Micardis Plus", "Micardisplus", "Pritorplus"], "efg": true }] },
+    { "pa": ["trandolapril", "verapamilo"], "grupo": "hta", "pres": [{ "d": [2, 180], "m": ["Tarka"] }] },
+    { "pa": ["valsartan", "amlodipino"], "grupo": "hta", "pres": [{ "d": [160, 5], "m": ["Copalia", "Dafiro", "Exforge"], "efg": true }, { "d": [160, 10], "m": ["Copalia", "Dafiro", "Exforge"], "efg": true }] },
+    { "pa": ["valsartan", "amlodipino", "hctz"], "grupo": "hta", "pres": [{ "d": [160, 5, 12.5], "m": ["Dafiro HCT", "Exforge HCT"], "efg": true }, { "d": [160, 5, 25], "m": ["Dafiro HCT", "Exforge HCT"], "efg": true }, { "d": [160, 10, 12.5], "m": ["Dafiro HCT", "Exforge HCT"], "efg": true }, { "d": [160, 10, 25], "m": ["Dafiro HCT", "Exforge HCT"], "efg": true }, { "d": [320, 10, 25], "m": ["Dafiro HCT", "Exforge HCT"], "efg": true }] },
+    { "pa": ["valsartan", "hctz"], "grupo": "hta", "pres": [{ "d": [80, 12.5], "m": ["Co-Diovan"], "efg": true }, { "d": [160, 12.5], "m": ["Co-Diovan", "Co-Vals", "Kalpress Plus"], "efg": true }, { "d": [160, 25], "m": ["Co-Diovan Forte", "Co-Vals Forte"], "efg": true }, { "d": [320, 12.5], "m": ["Co-Diovan", "Co-Vals", "Kalpress Plus"], "efg": true }, { "d": [320, 25], "m": ["Co-Diovan Forte", "Co-Vals Forte", "Kalpress Plus Forte"], "efg": true }] },
+    { "pa": ["aclidinio", "formoterol"], "grupo": "inh", "pres": [{ "disp": "Genuair", "m": ["Brimica Genuair", "Duaklir Genuair"] }] },
+    { "pa": ["beclometasona", "formoterol", "glicopirronio"], "grupo": "inh", "pres": [{ "disp": "Cartucho presurizado", "m": ["Trimbow", "Trydonis"] }, { "disp": "Polvo seco", "m": ["Trimbow", "Trydonis"] }] },
+    { "pa": ["budesonida", "formoterol", "glicopirronio"], "grupo": "inh", "pres": [{ "disp": "Aerosphere", "m": ["Trixeo Aerosphere"] }] },
+    { "pa": ["fluticasona", "umeclidinio", "vilanterol"], "grupo": "inh", "pres": [{ "disp": "Ellipta", "m": ["Elebrato Ellipta", "Trelegy Ellipta"] }] },
+    { "pa": ["formoterol", "beclometasona"], "grupo": "inh", "pres": [{ "disp": "Cartucho presurizado", "m": ["Bibecfo", "Blocetta", "Formodual", "Foster"] }, { "disp": "NEXThaler", "m": ["Formodual Nexthaler", "Foster Nexthaler"] }] },
+    { "pa": ["formoterol", "budesonida"], "grupo": "inh", "pres": [{ "disp": "Spiromax", "m": ["Biresp Spiromax", "Duoresp Spiromax"] }, { "disp": "Easyhaler", "m": ["Bufomix Easyhaler", "Gibiter Easyhaler"] }, { "disp": "Turbuhaler", "m": ["Rilast Forte Turbuhaler", "Rilast Turbuhaler", "Symbicort Forte Turbuhaler", "Symbicort Turbuhaler"] }, { "disp": "Cartucho presurizado", "m": ["Rilast", "Symbicort"] }, { "disp": "Polvo seco", "m": [], "efg": true }] },
+    { "pa": ["formoterol", "fluticasona"], "grupo": "inh", "pres": [{ "disp": "Cartucho presurizado", "m": ["Flutiform"] }] },
+    { "pa": ["glicopirronio", "indacaterol"], "grupo": "inh", "pres": [{ "disp": "Breezhaler", "m": ["Ultibro Breezhaler", "Ulunar Breezhaler", "Xoterna Breezhaler"] }] },
+    { "pa": ["indacaterol", "mometasona"], "grupo": "inh", "pres": [{ "disp": "Breezhaler", "m": ["Atectura Breezhaler", "Bemrist Breezhaler"] }] },
+    { "pa": ["mometasona", "indacaterol", "glicopirronio"], "grupo": "inh", "pres": [{ "disp": "Breezhaler", "m": ["Enerzair Breezhaler", "Zimbus Breezhaler"] }] },
+    { "pa": ["salmeterol", "fluticasona"], "grupo": "inh", "pres": [{ "disp": "Accuhaler", "m": ["Anasma", "Anasma Accuhaler", "Inaladuo", "Inaladuo Accuhaler"] }, { "disp": "Forspiro", "m": ["Airflusal Forspiro"] }, { "disp": "Cartucho presurizado", "m": ["Inaladuo", "Seretide"], "efg": true }, { "disp": "Polvo seco", "m": ["Amaira", "Inhalok Airmaster"], "efg": true }, { "disp": "Easyhaler", "m": ["Flusamix Easyhaler"] }, { "disp": "Spiromax", "m": ["Seffalair Spiromax"] }, { "m": ["Anasma", "Inaladuo", "Plusvent", "Seretide"] }] },
+    { "pa": ["tiotropio", "olodaterol"], "grupo": "inh", "pres": [{ "disp": "Respimat", "m": ["Spiolto Respimat", "Yanimo Respimat"] }] },
+    { "pa": ["umeclidinio", "vilanterol"], "grupo": "inh", "pres": [{ "disp": "Ellipta", "m": ["Anoro Ellipta", "Laventair Ellipta"] }] },
+    { "pa": ["vilanterol", "fluticasona"], "grupo": "inh", "pres": [{ "disp": "Ellipta", "m": ["Relvar Ellipta", "Revinty Ellipta"] }] },
+    { "pa": ["alendronico", "colecalciferol"], "grupo": "otros", "tomas": [0.14285714285714285], "pres": [{ "d": [70, 2800], "m": ["Adrovance", "Fosavance"], "efg": true }, { "d": [70, 5600], "m": ["Adrovance", "Fosavance"], "efg": true }] },
+    { "pa": ["calcio", "colecalciferol"], "grupo": "otros", "tomas": [1, 2], "pres": [{ "d": [500, 400], "m": ["Ideos", "Mastical D", "Ostine"] }, { "d": [500, 800], "m": ["Mastical D"] }, { "d": [500, 1e3], "m": ["Calcio/Vitamina D3 Rovi", "Ideos Forte", "Mastical D", "Micaldeos"] }, { "d": [500, 2e3], "m": ["Ideos"] }, { "d": [600, 400], "m": ["Bonesil D Flas", "Calcial D", "Calcio D Isdin", "Carbocal D"], "efg": true }, { "d": [600, 1e3], "m": ["Cadelius D", "Demilos", "Osmille D"] }, { "d": [600, 2e3], "m": ["Cadelius D", "Demilos"] }, { "d": [1e3, 800], "m": ["Mastical D Unidia"] }, { "d": [1e3, 880], "m": ["Calcio/Vitamina D3 Rovi", "Calcio/Vitamina D3 Sandoz"], "efg": true }] },
+    { "pa": ["donepezilo", "memantina"], "grupo": "otros", "pres": [{ "d": [10, 10], "m": ["Dezipar", "Domex"] }, { "d": [10, 20], "m": ["Dezipar", "Domex"] }] },
+    { "pa": ["dutasterida", "tamsulosina"], "grupo": "otros", "pres": [{ "d": [0.5, 0.4], "m": ["Duodart", "Dutamsin", "Ilmago", "Neomyx"], "efg": true }] },
+    { "pa": ["levodopa", "carbidopa", "entacapona"], "grupo": "otros", "porToma": true, "pres": [{ "d": [50, 12.5, 200], "m": [], "efg": true }, { "d": [75, 18.75, 200], "m": ["Stalevo"], "efg": true }, { "d": [100, 25, 200], "m": ["Stalevo"], "efg": true }, { "d": [125, 31.25, 200], "m": ["Stalevo"], "efg": true }, { "d": [150, 37.5, 200], "m": ["Stalevo"], "efg": true }, { "d": [175, 43.75, 200], "m": ["Stalevo"] }, { "d": [200, 50, 200], "m": ["Stalevo"], "efg": true }] },
+    { "pa": ["naproxeno", "esomeprazol"], "grupo": "otros", "tomas": [2], "pres": [{ "d": [500, 20], "m": ["Vimovo"], "efg": true }] },
+    { "pa": ["solifenacina", "tamsulosina"], "grupo": "otros", "pres": [{ "d": [6, 0.4], "m": ["Vesomni", "Volutsa"], "efg": true }] }
+  ];
+
+  // ../src/tratamientos/polipildoras.ts
+  var normal2 = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  var EXTRA = {
+    aas: ["acetilsalicilico", "aas", "adiro"],
+    hctz: ["hidroclorotiazida", "hctz"],
+    calcio: ["calcio", "calcico"],
+    colecalciferol: ["colecalciferol", "vitamina d3"],
+    alendronico: ["alendronico", "alendronato"],
+    bempedoico: ["bempedoico"]
+  };
+  var ALIAS = Object.keys(NOMBRES).map((k) => {
+    const palabras = EXTRA[k] || [normal2(NOMBRES[k]).replace(/^acido\s+/, "").replace(/\s*\(.*\)$/, "")];
+    return [k, new RegExp("(?:^|[^a-z])(?:" + palabras.join("|") + ")(?![a-z])")];
+  });
+  var MARCAS = [];
+  for (const a of ASOCIACIONES) for (const p of a.pres) for (const m of p.m) {
+    const n = normal2(m).replace(/[^a-z0-9 ]/g, " ").trim();
+    if (n.length >= 4) MARCAS.push([new RegExp("(?:^|[^a-z])" + n.replace(/\s+/g, "\\s+") + "(?![a-z])"), a.pa]);
+  }
+  MARCAS.sort((a, b) => b[0].source.length - a[0].source.length);
+  function clavesDe(m) {
+    const texto = normal2([m.rawName, m.drugKey, m.name, ...m.components || []].filter(Boolean).join(" / "));
+    const ks = /* @__PURE__ */ new Set();
+    for (const [k, re] of ALIAS) if (re.test(texto)) ks.add(k);
+    for (const [re, pa] of MARCAS) if (re.test(texto)) {
+      pa.forEach((k) => ks.add(k));
+      break;
+    }
+    return [...ks];
+  }
+  var numero2 = (s) => Number(String(s).replace(",", "."));
+  function numerosDosis(m) {
+    const t = String(m.strength || "") || String(m.rawName || "");
+    const g = t.match(/\d+(?:[.,]\d+)?(?:\s*(?:mg|µg|mcg|ui|g)?\s*\/\s*\d+(?:[.,]\d+)?)*/i);
+    return g ? g[0].split("/").map((x) => numero2(x.replace(/[^\d.,]/g, ""))).filter((x) => x > 0) : [];
+  }
+  function tomasAlDia(m) {
+    const h = Number(m.interval);
+    return Number.isFinite(h) && h > 0 ? 24 / h : null;
+  }
+  function franjas(m) {
+    return (m.slotAmounts || []).map((x) => x ? 1 : 0).join("");
+  }
+  function dosisPorToma(m, ks, ayudas) {
+    const r = new Map(ks.map((k) => [k, null]));
+    const nums = numerosDosis(m);
+    const u = ayudas.unitsPerDose ? ayudas.unitsPerDose(m) : 1;
+    if (!u || !nums.length) return r;
+    if (ks.length === 1) {
+      if (nums.length === 1) r.set(ks[0], nums[0] * u);
+      return r;
+    }
+    if (nums.length !== ks.length) return r;
+    const clave = [...nums].sort((a, b) => a - b).join();
+    for (const a of [...ASOCIACIONES].sort((x, y) => x.pa.length - y.pa.length)) {
+      if (!ks.every((k) => a.pa.includes(k))) continue;
+      const idx = ks.map((k) => a.pa.indexOf(k));
+      const p = a.pres.find((x) => x.d && idx.map((i) => x.d[i]).sort((a2, b2) => a2 - b2).join() === clave);
+      if (p && p.d) {
+        ks.forEach((k, j) => r.set(k, p.d[idx[j]] * u));
+        return r;
+      }
+    }
+    return r;
+  }
+  function elegibles(items) {
+    return items.filter((m) => (!m.kind || m.kind === "drug") && !m.excluded && !m.acute && m.interval !== "other");
+  }
+  function evaluar2(items, ayudas = {}) {
+    const meds = elegibles(items).map((m) => ({ m, ks: clavesDe(m) })).filter((x) => x.ks.length);
+    const inh = (x) => ayudas.isInhaler ? ayudas.isInhaler(x.m) : x.ks.every((k) => CLASE_INH[k]);
+    const nombre = (m) => (ayudas.displayName ? ayudas.displayName(m) : "") || m.name || m.drugKey || m.rawName || "";
+    const out = [];
+    const orales = meds.filter((x) => !inh(x));
+    for (const a of ASOCIACIONES) {
+      if (a.grupo === "inh") continue;
+      const cubren = orales.filter((x) => x.ks.every((k) => a.pa.includes(k)));
+      if (cubren.length < 2) continue;
+      const vistos = /* @__PURE__ */ new Set();
+      let repetido = false;
+      for (const x of cubren) for (const k of x.ks) {
+        if (vistos.has(k)) repetido = true;
+        vistos.add(k);
+      }
+      if (repetido || vistos.size !== a.pa.length) continue;
+      const tomas = cubren.map((x) => tomasAlDia(x.m));
+      const mismasTomas = tomas.every((t) => t !== null && t === tomas[0]);
+      const actual = a.pa.map((k) => {
+        const x = cubren.find((y) => y.ks.includes(k));
+        const d = dosisPorToma(x.m, x.ks, ayudas).get(k);
+        const t = tomasAlDia(x.m);
+        if (d == null || t == null) return null;
+        return a.porToma ? mismasTomas ? d : null : d * t;
+      });
+      let coincide = null;
+      if (actual.every((v) => v != null)) {
+        for (const p of a.pres) {
+          if (!p.d) continue;
+          const opciones = a.porToma ? [tomas[0]] : a.tomas || [1];
+          const t = opciones.find((t2) => p.d.every((v, i) => Math.abs(v * (a.porToma ? 1 : t2) - actual[i]) < 1e-6));
+          if (t !== void 0) {
+            coincide = { ...p, tomas: t };
+            break;
+          }
+        }
+      }
+      out.push({
+        tipo: "oral",
+        pa: a.pa,
+        nombres: a.pa.map((k) => NOMBRES[k]),
+        medicamentos: cubren.map((x) => nombre(x.m)),
+        ids: cubren.map((x) => x.m.id || ""),
+        grupo: a.grupo,
+        coincide,
+        dosisActual: actual,
+        porToma: !!a.porToma,
+        presentaciones: a.pres,
+        franjasDistintas: new Set(cubren.map((x) => franjas(x.m))).size > 1,
+        sinDosis: a.pres.every((p) => !p.d)
+      });
+    }
+    const inhalados = meds.filter((x) => inh(x) && x.ks.every((k) => CLASE_INH[k]));
+    if (inhalados.length >= 2) {
+      const clases = /* @__PURE__ */ new Set();
+      let repetida = false;
+      for (const x of inhalados) for (const c of new Set(x.ks.map((k) => CLASE_INH[k]))) {
+        if (clases.has(c)) repetida = true;
+        clases.add(c);
+      }
+      const objetivo = [...clases].sort().join("+");
+      if (!repetida && clases.size >= 2) {
+        const actuales = new Set(inhalados.flatMap((x) => x.ks));
+        const candidatas = ASOCIACIONES.filter((a) => a.grupo === "inh" && [...new Set(a.pa.map((k) => CLASE_INH[k]))].sort().join("+") === objetivo).map((a) => ({ a, comunes: a.pa.filter((k) => actuales.has(k)).length })).sort((x, y) => y.comunes - x.comunes || x.a.pa.join().localeCompare(y.a.pa.join()));
+        for (const { a } of candidatas) {
+          out.push({
+            tipo: "inhalado",
+            pa: a.pa,
+            nombres: a.pa.map((k) => NOMBRES[k]),
+            medicamentos: inhalados.map((x) => nombre(x.m)),
+            ids: inhalados.map((x) => x.m.id || ""),
+            grupo: "inh",
+            coincide: null,
+            dosisActual: null,
+            porToma: false,
+            presentaciones: a.pres,
+            clases: [...clases].sort(),
+            franjasDistintas: false,
+            sinDosis: true
+          });
+        }
+      }
+    }
+    const conDosis = out.filter((p) => p.coincide);
+    return out.filter((p) => !conDosis.some((q) => q !== p && q.pa.length > p.pa.length && p.pa.every((k) => q.pa.includes(k)))).sort((x, y) => Number(!!y.coincide) - Number(!!x.coincide) || y.pa.length - x.pa.length);
+  }
+
   // ../src/tratamientos/index.ts
   globalThis.TreatmentCapture = { leer, limpiarNombre, version: "1.0.0" };
   globalThis.TreatmentAnticholinergic = { evaluar, fichaDe, GRUPOS };
+  globalThis.TreatmentPolypills = { evaluar: evaluar2, clavesDe, fecha: FECHA_NOMENCLATOR };
 })();
