@@ -3,6 +3,7 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
+> Última actualización: 17/12/2026 (ChatGPT, actualización de PR #76).
 > Última actualización: 16/12/2026 (ChatGPT, cierre de ficha de sugammadex y cálculo de viales).
 > Última actualización: 14/12/2026 (ChatGPT, disponibilidad hospitalaria frente a prescripción ambulatoria y revisión de HBPM).
 > Última actualización: 13/12/2026 (ChatGPT, pendiente de reorganizar accesos del menú del vademécum).
@@ -11,10 +12,15 @@
 > Última actualización: 12/12/2026 (ChatGPT, naloxona, flumazenilo, sugammadex y preparación de rama).
 > Última actualización: 11/12/2026 (ChatGPT, fentanilo y revisión de ketamina).
 > Última actualización: 10/12/2026 (Claude).
-> Última actualización: 13/12/2026 (Claude, revisión de tratamientos).
+> Última actualización: 15/12/2026 (Claude, revisión de tratamientos: polipíldoras).
 > Última actualización: 08/12/2026 (Claude).
 
 
+
+## 17/12/2026 · ChatGPT · Actualización de PR #76 para fusión
+- Javier autoriza actualizar y fusionar la PR #76. Se integra main 22fbca133b8fa7f4ae454303b9e5697c803ee23d, conservando íntegros los cambios de polipíldoras de la PR #75 y las anotaciones de ambas ramas. Se resuelven ESTADO.md y sw.js; este último se regenera con el script de lista offline (174 archivos).
+- Se verifica la correspondencia de los 620 archivos con ambas ramas, salvo los dos archivos reconciliados. Suite completa: 333/333 pruebas superadas, sin fallos ni omisiones. La comprobación de compilados conserva las tres discrepancias previas del entorno local (editor_analiticas.js, interacciones_grupos.js y analizador_tratamientos_captador.js); no se regeneran esos archivos.
+- Se mantiene el alcance de PR #76; los acuerdos posteriores del vademécum y la ordenación/color de diluciones quedan para otra rama.
 
 ## 16/12/2026 · ChatGPT · Sugammadex: recuento de viales (rama desarrollo/chatgpt-sugammadex)
 - Javier da el visto bueno al recuento de viales de 200 mg/2 ml y 500 mg/5 ml sin redondear la dosis. Presentaciones de 100 mg/ml de acuerdo con disponibilidad aportada para Mérida y referencia Badajoz; FT Bridion (AEMPS, §2, §4.2, §6.4 y etiquetado de uso único). Ficha marcada revisada; se conservan indicaciones, dosis de 2/4/16 mg/kg, peso corporal real, límites, precauciones y fuentes acordados. 16 mg/kg exclusivamente para reversión inmediata de rocuronio, no vecuronio ni bloqueo profundo habitual. Se explicita la supervisión de anestesiólogo de la FT.
@@ -865,6 +871,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 4. TypeScript: los `.ts` van en `src/` (primera: `src/analiticas/`); los `.js` se generan con `node tests/construir.js` y no se editan a mano.
 
 ## Últimos cambios
+
+### 15/12/2026 · Claude · Revisión de tratamientos: polipíldoras en el apartado 4 (pedido por Javier)
+
+- Nuevo bloque plegado «⊕ Polipíldoras» en Revisión farmacoterapéutica: si el paciente toma por separado fármacos que existen juntos en una presentación **financiada en España**, lo propone. Orales: compara la dosis diaria actual con cada presentación (tomas al día de la ficha: metformina c12h, alendronato semanal; Stalevo por toma) y marca «Misma dosis» con marcas y si hay EFG; si no coincide, lista las dosis disponibles. Avisa si ahora se toman en momentos distintos. Inhalados: por clases (corticoide, LABA, LAMA), una tarjeta con los dispositivos que las juntan. Solo informa: no cambia el texto copiado.
+- Datos: `src/tratamientos/polipildoras_datos.ts`, **generado** con `node tests/polipildoras_nomenclator.js nomenclator.csv AAAA-MM-DD` desde el CSV del Nomenclátor de facturación (sanidad.gob.es/farmacia/nomenclator.do), solo estado ALTA. Lista de asociaciones incluidas (crónicos: HTA, lípidos/prevención CV, diabetes, urología, Parkinson, demencia, hueso, inhalados) en `FAMILIAS` del generador. Orden de dosis según la agrupación homogénea; Rabidux y Tarlodix Plus sin dosis (ambiguas). Actualizar el CSV de vez en cuando.
+- Motor `src/tratamientos/polipildoras.ts` (window.TreatmentPolypills, en el bundle del captador). Pruebas: `tests/polipildoras.test.js`.
 
 ### 14/12/2026 · Claude · Evolucionador: informes con «Identificador» y «Fecha orden» (pedido por Javier)
 
