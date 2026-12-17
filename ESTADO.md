@@ -3,6 +3,8 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
+> Última actualización: 17/12/2026 (ChatGPT, actualización de PR #76).
+> Última actualización: 16/12/2026 (ChatGPT, cierre de ficha de sugammadex y cálculo de viales).
 > Última actualización: 14/12/2026 (ChatGPT, disponibilidad hospitalaria frente a prescripción ambulatoria y revisión de HBPM).
 > Última actualización: 13/12/2026 (ChatGPT, pendiente de reorganizar accesos del menú del vademécum).
 > Última actualización: 13/12/2026 (Claude, vademécum: carga, buscador, pruebas y ficha en el móvil).
@@ -21,7 +23,19 @@
 - «Dosis» ya no repite las preparaciones que muestra la calculadora (adrenalina, dobutamina, dopamina, furosemida, isoprenalina, labetalol, levosimendán, noradrenalina, urapidilo, nitroprusiato, milrinona). Dosis sin cambios.
 - `posologyText`: un «; » dentro de paréntesis ya no parte la viñeta (labetalol «(20–40 mg; máximo acumulado 200 mg)»).
 - **ChatGPT:** en `referenceShort` no escribir la preparación si la ficha tiene selector o calculadora de preparación; solo dosis (inicio, rango, objetivo).
-- App v112, datos v116. Prueba: tests/vademecum_pautas.test.js.
+- App v113, datos v117. Prueba: tests/vademecum_pautas.test.js.
+
+
+## 17/12/2026 · ChatGPT · Actualización de PR #76 para fusión
+- Javier autoriza actualizar y fusionar la PR #76. Se integra main 22fbca133b8fa7f4ae454303b9e5697c803ee23d, conservando íntegros los cambios de polipíldoras de la PR #75 y las anotaciones de ambas ramas. Se resuelven ESTADO.md y sw.js; este último se regenera con el script de lista offline (174 archivos).
+- Se verifica la correspondencia de los 620 archivos con ambas ramas, salvo los dos archivos reconciliados. Suite completa: 333/333 pruebas superadas, sin fallos ni omisiones. La comprobación de compilados conserva las tres discrepancias previas del entorno local (editor_analiticas.js, interacciones_grupos.js y analizador_tratamientos_captador.js); no se regeneran esos archivos.
+- Se mantiene el alcance de PR #76; los acuerdos posteriores del vademécum y la ordenación/color de diluciones quedan para otra rama.
+
+## 16/12/2026 · ChatGPT · Sugammadex: recuento de viales (rama desarrollo/chatgpt-sugammadex)
+- Javier da el visto bueno al recuento de viales de 200 mg/2 ml y 500 mg/5 ml sin redondear la dosis. Presentaciones de 100 mg/ml de acuerdo con disponibilidad aportada para Mérida y referencia Badajoz; FT Bridion (AEMPS, §2, §4.2, §6.4 y etiquetado de uso único). Ficha marcada revisada; se conservan indicaciones, dosis de 2/4/16 mg/kg, peso corporal real, límites, precauciones y fuentes acordados. 16 mg/kg exclusivamente para reversión inmediata de rocuronio, no vecuronio ni bloqueo profundo habitual. Se explicita la supervisión de anestesiólogo de la FT.
+- La calculadora muestra dosis y volumen exactos y, separadamente, viales enteros a abrir. Minimiza cantidad de medicamento sobrante y, ante igualdad, número de envases; no calcula coste, ni modifica dosis, ni reutiliza sobrantes. Ejemplo 70 kg: 140 mg/1,4 ml (1 × 200 mg); 280 mg/2,8 ml (2 × 200 mg); 1120 mg/11,2 ml (1 × 200 + 2 × 500 mg). Sin pauta copiable: bolo directo. Se recuerda desechar sobrante.
+- Partida de main 8d85e47f8a8811df932a3d7d565503e0a81500d1 (árbol verificado idéntico). Leído §18 de CRITERIOS_VADEMECUM.md. El recuento requiere extensión mínima optativa de la calculadora de bolos existente (solo fichas exactOnly con `vialSizes` y dosis fija); no se reemplaza el renderizador, no se modifica estilo ni reglas de copia y se conserva el peso único. Se regeneran índice y listado offline, y se actualizan referencias de caché en HTML.
+- Pruebas específicas superadas: cálculo 2/4/16 mg/kg, peso decimal, límites y combinaciones óptimas contrastadas por enumeración independiente; prueba de navegador con peso único, ausencia de botones, rocuronio sin la nueva columna; comprobación visual escritorio 1280 px y móvil 390 px (desplazamiento horizontal propio de las tablas existentes). Criterios de vademécum sin incumplimientos nuevos. Suite completa `cd tests && npm test`: 324/324 pruebas superadas, sin fallos. La comprobación de compilados detecta las mismas tres discrepancias previas del entorno local (editor_analiticas.js, interacciones_grupos.js y analizador_tratamientos_captador.js); no modificar esos archivos ajenos a la ficha. Índice del vademécum y lista offline regenerados.
 
 ## 14/12/2026 · ChatGPT · HNF: preparación de Toledo (actualización de la misma rama)
 - Javier confirma que no hay preparación habitual en Mérida; solicita la de Toledo si las presentaciones la permiten. Protocolo MAR Toledo (3.ª ed., junio 2022, p. 28): 25.000 UI en 250 ml finales de SG 5 %, 100 UI/ml. Catálogo Mérida: 5.000 UI al 1 % y 25.000 UI al 5 %, sin fabricante. Para cinco viales de 5 ml se retiran 25 ml de la bolsa; para un vial de 25.000 UI/5 ml se retiran 5 ml (equivalencia de volumen, no una segunda concentración). Se elimina la alternativa de 500 ml.

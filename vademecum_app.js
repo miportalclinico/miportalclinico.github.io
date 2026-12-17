@@ -680,6 +680,18 @@ function computeBolus(weight,row,amount,volume){
  for(let i=first;i<=last;i++){const dose=i*step;if(dose>=min-tol&&dose<=max+tol&&dose<=cap+tol)options.push({containers:i/2,dose,ml:dose*volume/amount});}
  return {min,max,minMl:min*volume/amount,maxMl:max*volume/amount,options};
 }
+// Envases de dos tamaños: cubrir la dosis exacta minimizando sobrante; a igualdad, abrir menos viales.
+function computeVialPlan(dose,sizes){
+ if(!Number.isFinite(dose)||dose<=0||!Array.isArray(sizes)||sizes.length!==2||!sizes.every(x=>Number.isSafeInteger(x)&&x>0)||sizes[0]===sizes[1])return null;
+ const [small,large]=[...sizes].sort((a,b)=>a-b),tol=Number.EPSILON*Math.max(dose,large)*4;
+ let best=null;
+ for(let big=0;big<=Math.ceil(dose/large);big++){
+  const little=Math.max(0,Math.ceil((dose-big*large-tol)/small)),capacity=little*small+big*large,count=little+big;
+  if(capacity<dose-tol)continue;
+  if(!best||capacity<best.capacity||(capacity===best.capacity&&count<best.count))best={capacity,count,unused:Math.max(0,capacity-dose),vials:[{amount:small,count:little},{amount:large,count:big}].filter(v=>v.count>0)};
+ }
+ return best;
+}
 function createBolusCalculator(d){
  const conf=d.bolusCalc,unit=conf.unit||'mg',host=element('section','specialInfusion');const CARGA_EE={levetiracetam:15,valproato:10},cargaEE=row=>CARGA_EE[d.id]&&/estatus/i.test(row[0]);if((d.id==='fenitoina'||CARGA_EE[d.id])&&d.reviewed)pautaPosible();
  host.append(element('h3','specialTitle','Calculadora de dosis por peso'));
@@ -687,10 +699,12 @@ function createBolusCalculator(d){
  const label=element('label','small',conf.exactOnly?'Peso corporal real (kg)':'Peso de dosificación (kg)'),weight=element('input','control');weight.type='number';weight.min='20';weight.max='250';weight.step='0.1';weight.inputMode='decimal';weight.placeholder='Introducir peso';weight.id='bolusWeight';label.htmlFor=weight.id;
  host.append(label,weight);
  const result=element('div','');result.setAttribute('aria-live','polite');host.append(result);
- const range=(x,y)=>Math.abs(x-y)<1e-10?fmt(x):fmt(x)+'–'+fmt(y);
+ const vialPlan=conf.exactOnly&&Array.isArray(conf.vialSizes)&&conf.rows.every(row=>row[1]===row[2]);
+ const number=vialPlan?x=>Number(x).toLocaleString('es-ES',{maximumFractionDigits:6}):fmt;
+ const range=(x,y)=>Math.abs(x-y)<1e-10?number(x):number(x)+'–'+number(y);
  function render(){
   result.replaceChildren();if(weight.value.trim()===''||!Number.isFinite(Number(weight.value))||Number(weight.value)<20||Number(weight.value)>250){result.append(element('p','small','Introduce el peso de dosificación de un adulto (20–250 kg).'));return;}
-  const conElegir=(d.id==='fenitoina'||CARGA_EE[d.id])&&d.reviewed,choice=conElegir?selectedOrderBox():null,hide=conf.exactOnly||conf.hideEquivalence;const t=makeTable(hide?['Indicación','Dosis ('+unit+')','Volumen (ml)']:['Indicación','Dosis ('+unit+')','Volumen (ml)','Equivalencia práctica']);
+  const conElegir=(d.id==='fenitoina'||CARGA_EE[d.id])&&d.reviewed,choice=conElegir?selectedOrderBox():null,hide=conf.exactOnly||conf.hideEquivalence;const headings=['Indicación','Dosis ('+unit+')','Volumen (ml)'];if(vialPlan)headings.push('Viales a abrir');else if(!hide)headings.push('Equivalencia práctica');const t=makeTable(headings);
   for(const row of conf.rows){const b=computeBolus(Number(weight.value),row,conf.amount,conf.volume);if(!b)continue;const tr=element('tr','');
    const name=element('td','');name.append(element('strong','',row[0]),element('div','small',range(row[1],row[2])+' '+unit+'/kg'+(row[3]?' · máx. '+fmt(row[3])+' '+unit:'')));
    const practical=element('td',''),doseCell=element('td','');
@@ -705,7 +719,7 @@ function createBolusCalculator(d){
     choice.setOrder(order,allowed&&ml>=0.001);
    };
    const elegible=conElegir&&(d.id==='fenitoina'||cargaEE(row));
-   if(!elegible){doseCell.textContent=range(b.min,b.max);practical.textContent=b.options.map(x=>fmt(x.containers)+' '+(x.containers>1?(conf.container==='vial'?'viales':conf.container+'s'):conf.container)+' ('+fmt(x.dose)+' '+unit+' · '+fmt(x.ml)+' ml)').join(' · ');tr.append(name,doseCell,element('td','',range(b.minMl,b.maxMl)));if(!hide)tr.append(practical);t.body.append(tr);continue}
+   if(!elegible){doseCell.textContent=range(b.min,b.max);practical.textContent=b.options.map(x=>fmt(x.containers)+' '+(x.containers>1?(conf.container==='vial'?'viales':conf.container+'s'):conf.container)+' ('+fmt(x.dose)+' '+unit+' · '+fmt(x.ml)+' ml)').join(' · ');tr.append(name,doseCell,element('td','',range(b.minMl,b.maxMl)));if(vialPlan){const plan=computeVialPlan(b.min,conf.vialSizes);const cell=element('td','');if(plan){cell.append(element('strong','',plan.vials.map(v=>v.count+' × '+fmt(v.amount)+' '+unit).join(' + ')),element('div','small','Sobrante: '+number(plan.unused)+' '+unit));}else cell.textContent='—';tr.append(cell);}else if(!hide)tr.append(practical);t.body.append(tr);continue}
    for(const dose of [...new Set([b.min,b.max])])addTableChoice(doseCell,fmt(dose),btn=>choose(dose,btn),'Seleccionar '+fmt(dose)+' '+unit);
    if(b.max>b.min){const input=element('input','control');input.type='number';input.min=String(b.min);input.max=String(b.max);input.step='any';input.placeholder='Otra dosis';input.setAttribute('aria-label','Dosis exacta '+row[0]);input.oninput=()=>{const q=Number(input.value);if(!input.value||q<b.min||q>b.max){choice.setOrder('');return}choose(q,input)};doseCell.append(input);}
    for(const x of b.options)addTableChoice(practical,fmt(x.containers)+' '+(x.containers>1?(conf.container==='vial'?'viales':conf.container+'s'):conf.container)+' ('+fmt(x.dose)+' '+unit+' · '+fmt(x.ml)+' ml)',btn=>choose(x.dose,btn));
@@ -713,7 +727,7 @@ function createBolusCalculator(d){
   }result.append(t.wrap);if(choice)result.append(choice);
  }
  weight.addEventListener('input',render);render();
- host.append(conf.exactOnly?notaInfo('Dosis exacta sin redondeo ni equivalencia de envases.'):notaInfo('Las fracciones de 1/2 envase son opciones matemáticas dentro del intervalo; no se redondea una dosis exacta.','No equivalen al número de envases a abrir. Desechar sobrante según FT.'));
+ host.append(vialPlan?notaInfo('Abrir los viales indicados y administrar solo la dosis y el volumen calculados. Desechar sobrante (uso único).','Se minimiza el sobrante y, a igualdad, el número de viales abiertos; no se estima el coste.'):conf.exactOnly?notaInfo('Dosis exacta sin redondeo ni equivalencia de envases.'):notaInfo('Las fracciones de 1/2 envase son opciones matemáticas dentro del intervalo; no se redondea una dosis exacta.','No equivalen al número de envases a abrir. Desechar sobrante según FT.'));
  if(d.id==='fenitoina')host.append(element('p','warn','La pauta seleccionable usa 5 mg/ml en SF y velocidad ≤25 mg/min. Reducir a 5–10 mg/min si procede por riesgo; monitorización ECG/PA y lavado con SF antes y después.'));
  if(conf.note)host.append(element('p','warn',conf.note));
  return host;
