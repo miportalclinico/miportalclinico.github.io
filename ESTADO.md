@@ -14,6 +14,15 @@
 > Última actualización: 08/12/2026 (Claude).
 
 
+## 17/12/2026 · Claude · Vademécum: dosis sin repeticiones y copia solo de perfusiones (pedido por Javier)
+- Javier: la copia es solo para perfusiones, continuas (ml/h) e intermitentes (cargas en 100 ml, Mg, fosfato, Ferinject…); nunca bolos ni orales.
+- Desaparece el recuadro fijo «💊 Pauta para copiar» con «Sin pauta seleccionada»: la línea para copiar solo aparece al elegir algo y se coloca junto a lo elegido (debajo de la tabla o calculadora; dentro de «Dosis» en las pautas fijas). `colocarPauta`/`situarPauta` en vademecum_app.js.
+- Pautas fijas (amiodarona, Mg, fosfato, somatostatina): un ⧉ detrás de la propia perfusión en «Dosis» (`botonesPauta`, que busca cantidad + tiempo o ritmo en el texto); sin botones «Elegir pauta». Si no la localiza, el botón va al final de «Dosis» con su nombre.
+- «Dosis» ya no repite las preparaciones que muestra la calculadora (adrenalina, dobutamina, dopamina, furosemida, isoprenalina, labetalol, levosimendán, noradrenalina, urapidilo, nitroprusiato, milrinona). Dosis sin cambios.
+- `posologyText`: un «; » dentro de paréntesis ya no parte la viñeta (labetalol «(20–40 mg; máximo acumulado 200 mg)»).
+- **ChatGPT:** en `referenceShort` no escribir la preparación si la ficha tiene selector o calculadora de preparación; solo dosis (inicio, rango, objetivo).
+- App v112, datos v116. Prueba: tests/vademecum_pautas.test.js.
+
 ## 14/12/2026 · ChatGPT · HNF: preparación de Toledo (actualización de la misma rama)
 - Javier confirma que no hay preparación habitual en Mérida; solicita la de Toledo si las presentaciones la permiten. Protocolo MAR Toledo (3.ª ed., junio 2022, p. 28): 25.000 UI en 250 ml finales de SG 5 %, 100 UI/ml. Catálogo Mérida: 5.000 UI al 1 % y 25.000 UI al 5 %, sin fabricante. Para cinco viales de 5 ml se retiran 25 ml de la bolsa; para un vial de 25.000 UI/5 ml se retiran 5 ml (equivalencia de volumen, no una segunda concentración). Se elimina la alternativa de 500 ml.
 - Compatibilidad condicionada a la presentación: FT Sala (CIMA 56465/56029, §6.6) recoge SG 5 % y SF 0,9 % a 47,6 y 455 UI/ml; no acredita estabilidad concreta de 100 UI/ml. FT Rovi (58691/58693, §6.2) indica no mezclar con otras soluciones para inyección/perfusión. Se mantiene «en revisión» hasta confirmar fabricante/compatibilidad con Farmacia, y objetivo del laboratorio. No se afirma que la referencia sea protocolo local ni se extrapola estabilidad.
