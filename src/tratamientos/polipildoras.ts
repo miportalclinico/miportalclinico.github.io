@@ -5,7 +5,7 @@
  *   («misma dosis» si alguna coincide con las tomas al día de su ficha técnica).
  * - Inhalados: por clases (CI, LABA, LAMA): si dos o más inhaladores de mantenimiento suman
  *   clases que existen en un solo dispositivo, lista esos dispositivos. */
-import {ASOCIACIONES, NOMBRES, CLASE_INH, FECHA_NOMENCLATOR, type Presentacion} from './polipildoras_datos';
+import {ASOCIACIONES, NOMBRES, CLASE_INH, FECHA_NOMENCLATOR, ETIQUETAS, type Presentacion} from './polipildoras_datos';
 
 export interface Medicamento {
   id?: string; kind?: string; excluded?: boolean; acute?: boolean; drugKey?: string; name?: string; rawName?: string;
@@ -154,6 +154,13 @@ export function evaluar(items: Medicamento[], ayudas: Ayudas = {}): Propuesta[] 
   const conDosis = out.filter((p) => p.coincide);
   return out.filter((p) => !conDosis.some((q) => q !== p && q.pa.length > p.pa.length && p.pa.every((k) => q.pa.includes(k))))
     .sort((x, y) => Number(!!y.coincide) - Number(!!x.coincide) || y.pa.length - x.pa.length);
+}
+
+/** Marcas de asociaciones con sus principios en el orden de la etiqueta, para que el
+ * analizador reconozca «Olmetec Plus 20/12,5» como olmesartán + hidroclorotiazida. */
+export function marcas(): {marca: string; componentes: string[]}[] {
+  const visible = (k: string) => (k === 'calcio' ? 'carbonato cálcico' : NOMBRES[k]);
+  return Object.entries(ETIQUETAS).map(([marca, pa]) => ({marca, componentes: pa.map(visible)}));
 }
 
 export {FECHA_NOMENCLATOR, NOMBRES};

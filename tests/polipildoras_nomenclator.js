@@ -214,7 +214,7 @@ function principal(archivoCsv, fecha) {
   }
   sueltas.hctz = new Set([...(sueltas.hctz || []), 12.5, 25]);
   const clavesFamilia = new Map(FAMILIAS.map((f) => [[...f.pa].sort().join('+'), f]));
-  const salida = new Map(); const dudas = [];
+  const salida = new Map(); const dudas = []; const etiquetas = {};
   for (const f of altas) {
     const nombre = f['Nombre del producto farmacéutico'];
     if (!FORMA.test(nombre) || NO_FORMA.test(norm(nombre))) continue;
@@ -254,6 +254,18 @@ function principal(archivoCsv, fecha) {
         }
       }
     }
+    // Orden en que la marca escribe las dosis (Exforge 5/160 = amlodipino/valsartán), para
+    // que el analizador muestre «20/12,5 mg» junto a los principios en ese mismo orden.
+    if (orden && nums) {
+      const enEtiqueta = dosisDelNombre(nombre, ks.length);
+      const porClave = Object.fromEntries(orden.map((k, i) => [k, nums[i]]));
+      const lecturas = enEtiqueta ? permutaciones([...fam.pa]).filter((p) => p.every((k, i) => porClave[k] === enEtiqueta[i])) : [];
+      const generico0 = /\befg\b/i.test(nombre) || fam.pa.some((k) => PA[k][1].test(norm(nombre).split(/\d/)[0]));
+      if (lecturas.length === 1 && !generico0) {
+        const m = tituloMarca(nombre.split(/\s+\d/)[0].replace(/\s+(comprimidos?|capsulas?|polvo|solucion|suspension)\b.*$/i, '').replace(/\s+sabor\b.*$/i, '').replace(/[\s,.;]+$/, '').trim());
+        (etiquetas[m] = etiquetas[m] || new Set()).add(lecturas[0].join('+'));
+      }
+    }
     const inhalado = fam.grupo === 'inh';
     if (!inhalado && !fam.sinDosis && !orden) dudas.push(nombre);
     // Inhalados: se sugieren por clases y dispositivo; la dosis se elige en la ficha técnica.
@@ -282,7 +294,10 @@ function principal(archivoCsv, fecha) {
     + 'export const CLASE_INH: Record<string, string> = ' + JSON.stringify(CLASE_INH) + ';\n'
     + 'export interface Presentacion { d?: number[]; disp?: string; m: string[]; efg?: boolean }\n'
     + 'export interface Asociacion { pa: string[]; grupo: string; tomas?: number[]; porToma?: boolean; pres: Presentacion[] }\n'
-    + 'export const ASOCIACIONES: Asociacion[] = [\n' + datos.map((d) => ' ' + JSON.stringify(d)).join(',\n') + '\n];\n';
+    + 'export const ASOCIACIONES: Asociacion[] = [\n' + datos.map((d) => ' ' + JSON.stringify(d)).join(',\n') + '\n];\n'
+    + '// Marca → principios en el orden en que la marca escribe las dosis (solo marcas con un único orden).\n'
+    + 'export const ETIQUETAS: Record<string, string[]> = ' + JSON.stringify(Object.fromEntries(Object.entries(etiquetas)
+      .filter(([m, o]) => o.size === 1 && m.length >= 4).sort(([a], [b]) => a.localeCompare(b)).map(([m, o]) => [m, [...o][0].split('+')]))) + ';\n';
   fs.writeFileSync(path.join(__dirname, '..', 'src', 'tratamientos', 'polipildoras_datos.ts'), ts);
   console.log(datos.length + ' asociaciones, ' + datos.reduce((s, d) => s + d.pres.length, 0) + ' presentaciones.');
   const sinDatos = FAMILIAS.filter((f) => !salida.has([...f.pa].sort().join('+'))).map((f) => f.pa.join('+'));
