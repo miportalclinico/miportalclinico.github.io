@@ -42,11 +42,40 @@ function createDoseCards(d){
  const items=[];for(const item of d.special.cards||[]){if(item.choices){for(const c of item.choices)if(esPautaCompleja(c.copy))items.push({label:item.title+' · '+c.label,copy:c.copy})}else if(item.copy&&esPautaCompleja(item.copy))items.push({label:item.title,copy:item.copy})}
  return botonesPauta(items);
 }
-// Botones cortos que eligen la pauta del recuadro, sin repetir el texto de «Dosis».
+// Pautas fijas (perfusiones continuas o intermitentes): un ⧉ junto a la propia línea del recuadro
+// «Dosis», sin repetir su texto en botones aparte. Si una pauta no se localiza en el texto, su botón
+// va al final del recuadro con su nombre. Al pulsar se copia y la línea copiada aparece debajo.
+function tokensPauta(copy){
+ const t=String(copy||''),rate=t.match(/\((\d[\d.,]*\s*(?:µg|mg|g|mmol|UI)\/h)\)/),amount=t.match(/(\d[\d.,]*)\s*(mg|g|mmol|µg|mEq|UI)\b/),time=t.match(/\b(?:en|durante)\s+(\d[\d.,]*(?:[–-]\d[\d.,]*)?\s*(?:min|h))\b/);
+ return {rate:rate&&rate[1],amount:amount&&amount[1]+' '+amount[2],time:time&&time[1]};
+}
+function insertarTrasTexto(li,desde,token,nodo){
+ const texto=li.textContent,ini=texto.indexOf(token,desde);if(ini<0)return false;let fin=ini+token.length,pos=0;
+ const w=document.createTreeWalker(li,NodeFilter.SHOW_TEXT);let n;
+ while((n=w.nextNode())){const len=n.nodeValue.length;if(fin<=pos+len){const resto=n.splitText(fin-pos);resto.parentNode.insertBefore(nodo,resto);return true}pos+=len}
+ return false;
+}
+function botonCopiaDosis(it,texto){
+ const b=element('button','copiaDosis',texto||'⧉');b.type='button';b.title='Copiar: '+it.label;b.setAttribute('aria-label','Copiar pauta: '+it.label);
+ b.onclick=()=>{ponerPauta(it.copy);const c=pautaCorta(it.copy).texto;if(c)copyClinical(c,b)};return b;
+}
 function botonesPauta(items){
- if(!items.length)return null;pautaPosible();
- const host=element('div','pautaBotones');host.append(element('span','pautaBotonesTitulo','Elegir pauta'));
- for(const it of items){const b=element('button','preparationButton',it.label);b.type='button';b.setAttribute('aria-pressed','false');b.onclick=()=>{desmarcarPautas();for(const x of host.querySelectorAll('button')){x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))}ponerPauta(it.copy)};host.append(b)}
+ if(!items.length)return null;
+ const panel=document.querySelector('#drugDetail .dosePanel');const usados=new Set(),resto=[];
+ for(const it of items){
+  const k=tokensPauta(it.copy);let hecho=false;
+  if(panel)for(const li of panel.querySelectorAll('li')){
+   const tx=li.textContent;
+   if(k.rate&&tx.includes(k.rate)&&!usados.has(li.textContent+'|'+k.rate)){hecho=insertarTrasTexto(li,0,k.rate,botonCopiaDosis(it));if(hecho){usados.add(tx+'|'+k.rate);break}}
+   if(k.amount&&k.time){const a=tx.indexOf(k.amount);if(a>=0&&tx.indexOf(k.time,a)>=0&&!usados.has(tx+'|'+k.time)){hecho=insertarTrasTexto(li,a,k.time,botonCopiaDosis(it));if(hecho){usados.add(li.textContent+'|'+k.time);break}}}
+  }
+  if(!hecho)resto.push(it);
+ }
+ if(panel&&items.length>resto.length&&!panel.querySelector('.copiaDosisNota'))panel.append(element('p','copiaDosisNota','⧉ copia esa perfusión en una línea, con su ritmo.'));
+ if(!resto.length)return null;
+ const host=element('div','pautaBotones');
+ for(const it of resto)host.append(botonCopiaDosis(it,'⧉ '+it.label));
+ if(panel){panel.append(host);return null}
  return host;
 }
 function makeTable(headings){const wrap=element('div','specialTableScroll'),table=element('table','specialTable');const thead=document.createElement('thead'),tr=document.createElement('tr');for(const h of headings){const th=document.createElement('th');th.scope='col';th.textContent=h;tr.append(th)}thead.append(tr);table.append(thead);const body=document.createElement('tbody');table.append(body);wrap.append(table);return {wrap,table,body}}
@@ -270,17 +299,30 @@ async function copyClinical(text,button){
   if(button){const old=button.textContent;button.textContent=copied?'✓ Copiado':'No se pudo copiar';setTimeout(()=>{if(button.isConnected)button.textContent=old},1800)}
 }
 function copyButton(label,getText){const b=element('button','action v37CopyButton','⧉ '+label);b.type='button';b.addEventListener('click',()=>copyClinical(getText(),b));return b}
-// Pauta para copiar: un único recuadro por ficha, siempre en el mismo sitio, que rellenan
-// las celdas, las pautas de la lista y las calculadoras. Solo perfusiones y administraciones
-// complejas (no bolos ni orales). El texto copiado es una línea; los avisos quedan en pantalla.
-let pautaActual=null;
+// Pauta para copiar: una sola línea por ficha que solo aparece al elegir una pauta y se coloca
+// junto a lo que se ha tocado (debajo de la tabla, de la calculadora o dentro de «Dosis»).
+// Solo perfusiones continuas e intermitentes (no bolos ni orales). Los avisos quedan en pantalla.
+let pautaActual=null,ultimoControl=null;
+['click','input','change'].forEach(ev=>document.addEventListener(ev,x=>{const t=x.target;if(t&&t.closest&&t.closest('#drugDetail')&&!t.closest('.pautaCopiar'))ultimoControl=t},true));
+function colocarPauta(box){
+ situarPauta(box,ultimoControl);
+ // Algunas tablas se vuelven a dibujar al elegir: entonces se busca la celda marcada nueva.
+ queueMicrotask(()=>{const e=document.getElementById('drugDetail');if(!e||(box.isConnected&&e.contains(box)))return;const marcada=e.querySelector('.cellChoice.chosen');if(marcada)situarPauta(box,marcada);if(!box.isConnected){const t=e.querySelector('.v82Prescription')||e.querySelector('.dosePanel');if(t)t.append(box)}});
+}
+function situarPauta(box,a){
+ if(!a||!a.isConnected)return;
+ const dosis=a.closest('.dosePanel');if(dosis){dosis.append(box);return}
+ const tabla=a.closest('.specialTableScroll');if(tabla){tabla.after(box);return}
+ const fila=a.closest('.copyPautaRow,.doseRow');if(fila){fila.after(box);return}
+ const sec=a.closest('.specialInfusion,section');if(sec&&sec.id!=='drugDetail')sec.append(box);
+}
 function crearPautaFicha(){
- const box=element('div','pautaCopiar'),tit=element('div','pautaTitulo'),txt=element('p','pautaTexto','Sin pauta seleccionada.'),b=element('button','action pautaBoton','⧉ Copiar'),av=element('p','pautaAvisos');
- b.type='button';b.disabled=true;av.hidden=true;box.hidden=true;box.setAttribute('aria-live','polite');tit.append(element('b','','💊 Pauta para copiar'),b);box.append(tit,txt,av);
+ const box=element('div','pautaCopiar'),fila=element('div','pautaTitulo'),txt=element('p','pautaTexto',''),b=element('button','action pautaBoton','⧉ Copiar'),av=element('p','pautaAvisos');
+ b.type='button';av.hidden=true;box.hidden=true;box.setAttribute('aria-live','polite');box.setAttribute('aria-label','Pauta para copiar');fila.append(txt,b);box.append(fila,av);
  b.onclick=()=>copyClinical(box.dataset.copy||'',b);
- const api={el:box,flag:false,posible(){api.flag=true;box.hidden=false},
-  poner(texto,avisos=[]){const c=pautaCorta(texto||'');if(!c.texto){api.limpiar();return}box.hidden=false;box.classList.add('lleno');txt.textContent=c.texto;box.dataset.copy=c.texto;b.disabled=false;const a=[...c.avisos,...avisos].filter(Boolean);av.textContent=a.length?'⚠ '+a.join(' '):'';av.hidden=!a.length},
-  limpiar(){box.classList.remove('lleno');txt.textContent='Sin pauta seleccionada.';box.dataset.copy='';b.disabled=true;av.textContent='';av.hidden=true}};
+ const api={el:box,flag:false,posible(){api.flag=true},
+  poner(texto,avisos=[]){const c=pautaCorta(texto||'');if(!c.texto){api.limpiar();return}colocarPauta(box);box.hidden=false;box.classList.add('lleno');txt.textContent='💊 '+c.texto;box.dataset.copy=c.texto;const a=[...c.avisos,...avisos].filter(Boolean);av.textContent=a.length?'⚠ '+a.join(' '):'';av.hidden=!a.length},
+  limpiar(){box.classList.remove('lleno');box.hidden=true;txt.textContent='';box.dataset.copy='';av.textContent='';av.hidden=true}};
  pautaActual=api;return api}
 // Ritmo en ml/h para el texto copiado: como mucho dos decimales.
 function mlh(x){return fmt(Math.round(x*100)/100)}
@@ -306,9 +348,7 @@ function elegirPauta(getText){const b=element('button','pautaElegir','Selecciona
 function desmarcarPautas(){document.querySelectorAll('#drugDetail .pautaElegir.active').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')})}
 function createPautaCopies(d){
  if(!d.reviewed||!d.copyPautas?.length)return null;
- const host=element('div','copyPautas v38IntegratedCopies');
- for(const item of d.copyPautas.filter(x=>esPautaCompleja(x.text))){const row=element('div','copyPautaRow');row.append(element('span','',item.title),elegirPauta(()=>item.text));host.append(row)}if(!host.children.length)return null;
- return host;
+ return botonesPauta(d.copyPautas.filter(x=>esPautaCompleja(x.text)).map(x=>({label:x.title,copy:x.text})));
 }
 function clinicalField(title,value,extra='',fold=false){
   if(fold)return specialDisclosure(title,value,'clinicalFold');
@@ -433,7 +473,9 @@ function posologyText(value,id,quick=false){
  const lines=String(value||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
  let group=null;
  const newGroup=heading=>{group=element('div','posologyGroup');if(heading)group.append(element('b','posologyHeading',heading+':'));group.append(element('ul','posologyList'));host.append(group)};
- const steps=text=>{const out=[];for(const part of text.split(/;\s+/)){if(out.length&&/^(si|salvo|excepto|en caso)\b/.test(part))out[out.length-1]+='; '+part;else out.push(part)}return out};
+ // «; » dentro de un paréntesis no separa pasos: «(20–40 mg; máximo 200 mg)» es una sola viñeta.
+ const partir=text=>{const out=[];let depth=0,last=0;for(let i=0;i<text.length;i++){const c=text[i];if(c==='(')depth++;else if(c===')')depth=Math.max(0,depth-1);else if(c===';'&&!depth&&/\s/.test(text[i+1]||'')){out.push(text.slice(last,i));last=i+1;while(/\s/.test(text[last]||''))last++;i=last-1}}out.push(text.slice(last));return out};
+ const steps=text=>{const out=[];for(const part of partir(text)){if(out.length&&/^(si|salvo|excepto|en caso)\b/.test(part))out[out.length-1]+='; '+part;else out.push(part)}return out};
  for(const raw of lines){
   const sub=raw.match(/^[-•]\s+(.*)$/);
   const line=sub?sub[1]:raw;
@@ -824,7 +866,7 @@ const filasDetalle=remite?[]:(d.doseRows||[]).filter(it=>cifras(it.text).some(x=
 const pasos=d.special?.kind==='dose_cards'?d.special.cards.map(c=>({title:c.title.replace(/\s*·\s*seleccionar$/i,''),text:(c.choices?c.choices.map(x=>x.copy):[c.copy]).filter(Boolean).map(x=>x.replace(/[;,]\s*(monitorizar|con) (ECG|PA)[^;]*$/i,'').replace(/\s*\.?$/,'.')).join('\n')})):[];
 const detailNeeded=(d.referenceShort&&d.referenceShort!==d.dosing)||(d.dosingBrief&&d.dosingBrief!==d.dosing)||details.length||adjustments.length||d.doseRows?.length||toolsPanel.children.length||pasos.length;
 if(detailNeeded||d.referenceTable){const det=element('details','detailDose');det.append(element('summary','','Detalle posológico'));const body=element('div','doseBody');if(detTexto)body.append(posologyText(detTexto,d.id,false));if(d.referenceTable){const t=d.referenceTable;body.append(element('h4','',t.title));const table=makeTable(t.headers);for(const row of t.rows){const tr=document.createElement('tr');for(const v of row)tr.append(element('td','',v));table.body.append(tr)}body.append(table.wrap,element('p','small',t.note))}if(pasos.length){const ul=element('div','doseRows');for(const p of pasos){const line=element('div','doseRow'),t=element('div','doseRowText'),l=element('ul','posologyList');for(const x of p.text.split('\n'))l.append(element('li','',x));t.append(element('b','',p.title),l);line.append(t);ul.append(line)}body.prepend(ul)}if(detFilas)showDoseRows({...d,doseRows:filasDetalle},body);if(details.length)body.append(infoItems(details));if(adjustments.length)body.append(infoItems(adjustments));det.append(body);e.append(det)}
-if(toolsPanel.children.length){toolsPanel.append(pauta.el);pauta.el.hidden=!(pauta.flag||pauta.el.classList.contains('lleno')||toolsPanel.querySelector('.cellChoice:not([data-calc])'));e.append(toolsPanel);toolsPanel.querySelectorAll('details.calcAccordion').forEach(x=>x.open=true);if(id==='alteplasa'||id==='tenecteplasa')calcLytic()}
+if(toolsPanel.children.length){toolsPanel.append(pauta.el);pauta.el.hidden=!pauta.el.classList.contains('lleno');e.append(toolsPanel);toolsPanel.querySelectorAll('details.calcAccordion').forEach(x=>x.open=true);if(id==='alteplasa'||id==='tenecteplasa')calcLytic()}
 const prep=sectionGroup(d,t=>/^vía(?!, vigilancia)|^condiciones de administración/.test(t));
 if(d.preparationDetail||prep.length||d.compatibility||d.stability){const body=element('div','infoItems');if(d.preparationDetail)body.append(infoItems([{title:'Preparación',text:d.preparationDetail}]));if(prep.length)body.append(infoItems(prep));if(d.compatibility)body.append(infoItems([{title:'Incompatibilidades fisicoquímicas',text:d.compatibility}]));if(d.stability)body.append(infoItems([{title:'Conservación y estabilidad',text:d.stability}]));addDisclosure(e,'Preparación de la perfusión',body)}
 const monitoring=sectionGroup(d,t=>/^monitorizaci[oó]n|^vía, vigilancia/.test(t));

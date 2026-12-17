@@ -293,11 +293,13 @@ Estos ejemplos ilustran las reglas generales; consultar ESTADO.md para pautas cl
 
 El aspecto de la ficha lo genera `vademecum_app.js` a partir de los datos. **Para crear o corregir fichas basta con editar `vademecum_datos.js`**: no copiar ni subir versiones propias de `vademecum_app.js`, `vademecum_clinico.html` o `vademecum_calculos_v75.js` (borrarían el estilo y las funciones comunes). Partir siempre de main actualizado.
 
-**Un único recuadro «💊 Pauta para copiar» por ficha.** Lo rellenan las tarjetas, las celdas de las tablas y las calculadoras; no crear recuadros ni botones de copiar propios.
+**Una sola línea «💊 … ⧉ Copiar» por ficha (cambio del 17/12/2026).** Solo aparece al elegir algo y la app la coloca junto a lo elegido: debajo de la tabla o calculadora, o dentro de «Dosis». La rellenan las celdas, las calculadoras y las pautas fijas (`copy` de `doseRows`, `copyPautas`, tarjetas); en estas la app pone un ⧉ detrás de la propia perfusión en «Dosis», así que el texto de «Dosis» debe contener la cantidad y el tiempo (o el ritmo) igual que la pauta copiable (por ejemplo «600 mg/250 ml en 12 h»). No crear recuadros ni botones de copiar propios.
+
+**«Dosis» sin preparaciones repetidas (17/12/2026).** Si la ficha tiene selector o calculadora de preparación, `referenceShort` lleva solo la dosis (inicio, rango, objetivo, límites); las diluciones se ven en la calculadora.
 
 **Anticoagulantes no IV (criterio específico de Javier, 14/12/2026).** Para HBPM, fondaparinux y ACOD/AVK por vía oral o SC, priorizar una ficha de consulta posológica de lectura directa: dosis según indicación y fase (inicio, mantenimiento, prevención extendida y duración cuando relevante); tablas de peso y ajuste renal visibles, compactas, con unidades y límites explícitos, diferenciando ajuste obligatorio, precaución/no recomendado y contraindicación. Utilizar ClCr cuando así lo establezca la FT y no mezclar criterios de diferentes indicaciones. No incorporar por defecto calculadoras de dosis ni botones de copia para pautas simples; conservar fórmulas si son útiles como referencia y tablas de bandas ya acordadas. La futura calculadora integral de anticoagulantes queda aparcada como idea separada. Este criterio no elimina las herramientas de perfusión IV (por ejemplo, heparina sódica) ni las instrucciones de seguridad de las preparaciones IV.
 
-**Qué se copia.** Solo perfusiones y administraciones complejas (dilución con ritmo en ml/h o con tiempo). **No** bolos directos ni orales simples (por ejemplo, verapamilo IV en bolo, adenosina o un comprimido cada 24 h): se leen, no se seleccionan. La app lo decide sola: un texto copiable sin «ml/h» ni «en N ml … min/h» no se puede seleccionar.
+**Qué se copia.** Solo perfusiones, continuas (ml/h) o intermitentes (dilución con tiempo: cargas en 100 ml, Mg, fosfato, hierro IV…). **No** bolos directos ni orales simples (por ejemplo, verapamilo IV en bolo, adenosina o un comprimido cada 24 h): se leen, no se seleccionan. La app lo decide sola: un texto copiable sin «ml/h» ni «en N ml … min/h» no se puede seleccionar.
 
 **Formato: una sola línea**, como máximo unos 150 caracteres, en este orden: fármaco, dosis, preparación, vía y ritmo o tiempo, con el peso al final si la dosis es por kg. Ejemplos:
 - `Noradrenalina 10 mg en 100 ml SG 5 % IV a 2,1 ml/h (0,05 µg/kg/min, 70 kg).`
@@ -312,4 +314,4 @@ Sin «BORRADOR», «verificar», «según», «confirmar» ni «protocolo» dent
 
 **Orden de la ficha** (lo pone la app): cabecera con distintivos, nota importante, «💊 Dosis», calculadoras y pauta, presentación, indicaciones/precauciones/contraindicaciones plegadas, detalle posológico. Los avisos genéricos de cálculo van plegados en «ⓘ Notas de cálculo».
 
-**Comprobación automática.** `tests/vademecum_pautas.test.js` marca cada elemento seleccionable de todas las fichas y falla si no rellena el recuadro, si el texto pasa de 150 caracteres, si le falta la vía o el ritmo/tiempo, o si lleva palabras prohibidas. Ejecutar `cd tests && npm test` antes de abrir el PR.
+**Comprobación automática.** `tests/vademecum_pautas.test.js` marca cada elemento seleccionable de todas las fichas y falla si no rellena la línea para copiar o no se ve, si el texto pasa de 150 caracteres, si le falta la vía o el ritmo/tiempo, o si lleva palabras prohibidas. Ejecutar `cd tests && npm test` antes de abrir el PR.
