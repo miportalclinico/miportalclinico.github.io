@@ -150,6 +150,29 @@ test('Vademécum: casos de referencia de las calculadoras', async () => {
   });
 });
 
+test('Sugammadex: tabla de dosis exacta, viales a abrir, peso único y sin copia', async () => {
+  await con('vademecum_clinico.html#sugammadex', async (c) => {
+    const p = c.page;
+    await p.locator('#drugDetail h2').filter({hasText:'Sugammadex'}).waitFor();
+    await p.evaluate(() => document.querySelectorAll('#drugDetail details').forEach(d => { d.open = true; }));
+    const table = p.locator('#drugDetail .specialInfusion .specialTable').filter({hasText:'Viales a abrir'});
+    await peso(c, 70);
+    assert.deepEqual(await table.locator('thead th').allTextContents(), ['Indicación','Dosis (mg)','Volumen (ml)','Viales a abrir']);
+    let rows = await table.locator('tbody tr').evaluateAll(rs => rs.map(r => [...r.cells].map(c=>c.textContent)));
+    assert.deepEqual(rows.map(r=>r.slice(1,3)),[['140','1,4'],['280','2,8'],['1120','11,2']]);
+    assert.match(rows[0][3],/1 × 200 mg.*Sobrante: 60 mg/);assert.match(rows[1][3],/2 × 200 mg.*Sobrante: 120 mg/);assert.match(rows[2][3],/1 × 200 mg \+ 2 × 500 mg.*Sobrante: 80 mg/);
+    await peso(c, 70.1);
+    rows = await table.locator('tbody tr').evaluateAll(rs => rs.map(r => [...r.cells].map(c=>c.textContent)));
+    assert.deepEqual(rows.map(r=>r.slice(1,3)),[['140,2','1,402'],['280,4','2,804'],['1121,6','11,216']]);
+    assert.equal(await p.locator('#pesoFicha').count(),1);
+    assert.equal(await p.locator('#bolusWeight').isVisible(),false);
+    assert.equal(await table.locator('button').count(),0);
+    await ficha(c,'rocuronio');
+    assert.equal(await p.getByRole('columnheader',{name:'Viales a abrir'}).count(),0);
+    assert.deepEqual(c.errores,[]);
+  });
+});
+
 // Concentración de la preparación a partir de su rótulo: «10 mg / 100 ml», «1 g en 250 ml»,
 // «200 mg/250 ml · 0,8 mg/ml», «Habitual · 200 µg/ml». Devuelve µg/ml.
 function concentracion(rotulo) {

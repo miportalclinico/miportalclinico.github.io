@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=115'],['vademecum_clinico.html','vademecum_app.js?v=111'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=116'],['vademecum_clinico.html','vademecum_app.js?v=112'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y pauta copiable por celda',()=>{
@@ -182,12 +182,26 @@ test('naloxona: presentacion local, preparaciones, cálculo por respuesta y sin 
 test('flumazenilo: dosis diferenciadas, riesgo de convulsión y perfusión excepcional',()=>{
  const d=drug('flumazenilo');assert.match(d.dosing,/0,2 mg IV en 15 s/);assert.match(d.dosing,/2 mg acumulados/);assert.match(d.dosing,/0,1–0,4 mg\/h/);assert.match(d.contraindication,/dependencia/);assert.match(d.preparationDetail,/225 ml SF/);assert.equal(d.mathInfusion,undefined);assert.equal(d.reviewed,false);
 });
-test('sugammadex: peso real, niveles de bloqueo y dosis exacta sin envases sin confirmar',()=>{
- const d=drug('sugammadex'),c=d.bolusCalc;assert.equal(d.group,'Antídotos y reversores');assert.equal(c.exactOnly,true);assert.match(d.dosing,/peso real/);assert.match(d.dosing,/No extrapolar a vecuronio/);assert.match(d.monitoring,/≥0,9/);assert.match(d.contraindication,/ClCr <30/);assert.equal(d.reviewed,false);
- const js=read('vademecum_app.js'),ctx={};vm.runInNewContext(js.slice(js.indexOf('function computeBolus('),js.indexOf('function createBolusCalculator('))+'\nthis.calc=computeBolus;',ctx);
- for(const [i,dose,vol] of [[0,140,1.4],[1,280,2.8],[2,1120,11.2]]){const r=ctx.calc(70,c.rows[i],c.amount,c.volume);assert.equal(r.min,dose);assert.equal(r.max,dose);assert.equal(r.minMl,vol)}
+test('sugammadex: peso real, dosis exacta y viales confirmados de uso único',()=>{
+ const d=drug('sugammadex'),c=d.bolusCalc;assert.equal(d.group,'Antídotos y reversores');assert.equal(c.exactOnly,true);assert.match(d.dosing,/peso real/);assert.match(d.dosing,/No extrapolar a vecuronio/);assert.match(d.monitoring,/≥0,9/);assert.match(d.contraindication,/ClCr <30/);assert.equal(d.reviewed,true);assert.deepEqual(Array.from(c.vialSizes),[200,500]);assert.match(d.preparationDetail,/extraer solo el volumen calculado/);
+ const js=read('vademecum_app.js'),ctx={};vm.runInNewContext(js.slice(js.indexOf('function computeBolus('),js.indexOf('function createBolusCalculator('))+'\nthis.calc=computeBolus;this.plan=computeVialPlan;',ctx);
+ for(const [i,dose,vol,vials,unused] of [[0,140,1.4,[[200,1]],60],[1,280,2.8,[[200,2]],120],[2,1120,11.2,[[200,1],[500,2]],80]]){
+  const r=ctx.calc(70,c.rows[i],c.amount,c.volume);assert.equal(r.min,dose);assert.equal(r.max,dose);assert.equal(r.minMl,vol);const p=ctx.plan(r.min,c.vialSizes);assert.deepEqual(Array.from(p.vials,v=>[v.amount,v.count]),vials);assert.equal(p.unused,unused);
+ }
+ for(const kg of [20,20.1,50,62.5,70.1,99.9,100,100.1,125,249.9,250]){
+  for(const row of c.rows){
+   const b=ctx.calc(kg,row,c.amount,c.volume),p=ctx.plan(b.min,c.vialSizes);assert.ok(p.capacity>=b.min-1e-9);assert.equal(p.capacity,Array.from(p.vials,v=>v.amount*v.count).reduce((a,b)=>a+b,0));
+   // Comprobar independientemente todas las combinaciones posibles para dosis hasta 4.000 mg.
+   const alternatives=[];for(let i=0;i<=20;i++)for(let j=0;j<=8;j++)if(200*i+500*j>=b.min-1e-9)alternatives.push([200*i+500*j,i+j]);
+   alternatives.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);assert.deepEqual([p.capacity,p.count],alternatives[0]);
+   assert.ok(Math.abs(b.minMl-kg*row[1]/100)<1e-10);
+  }
+ }
+ for(const [dose,capacity,count] of [[200,200,1],[200.0001,400,2],[400,400,2],[500,500,1],[500.0001,600,3],[1000,1000,2],[1121.6,1200,3],[4000,4000,8]]){const p=ctx.plan(dose,[200,500]);assert.deepEqual([p.capacity,p.count],[capacity,count]);}
+ assert.equal(ctx.plan(0,[200,500]),null);assert.equal(ctx.plan(140,[0,500]),null);
  assert.match(js,/if\(!hide\)tr\.append\(practical\)/);
 });
+
 
 test('Diluyentes: distintivos sin repetir texto; conservar restricciones y fallback seguro',()=>{
  const js=read('vademecum_app.js'),start=js.indexOf('const DILUENT_TAGS='),end=js.indexOf('// Calculadora de bolos:',start);
