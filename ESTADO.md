@@ -881,6 +881,16 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 20/12/2026 · Claude · Revisión de tratamientos: listas reales nuevas de Javier (pedido por Javier)
+
+- Reconoce: Yanimo/Spiolto Respimat y el resto de marcas de asociaciones sin orden de dosis (Trimbow, Trelegy, Relvar, Duaklir…; `marcas()` añade las de `ASOCIACIONES`), Artedil (manidipino), Borea (megestrol), Aranesp (darbepoetina), Ferplex, ácido micofenólico, ácido alendrónico, bicarbonato sódico, Azarga (brinzolamida/timolol).
+- Insulina en mL con «100 U/ML» o «300 UNIDADES/ML» → unidades («SC,0,22 ML» = 22 UI). Antes el nombre se rompía en «Insulina aspart/ml…».
+- Lista en una línea separada por guiones («- MASTICAL … -ARANESP … -seguril 40: 1-0-0 …»): se corta en cada medicamento; también «NOVORAPID y TOUJEO : según pauta» y un nombre pegado tras «0-0-1». Vía escrita antes de la frecuencia («1 vial subcutáneo cada 15 días») y viales como cantidad.
+- Listas sin pauta (solo nombre y envase): sin el aviso «Pauta no reconocida: «28 COMPRIMIDOS»».
+- Asociaciones con estatina (rosuvastatina/ezetimiba) → cena, como las estatinas.
+- `analizador_tratamientos_captador.js` también compacto (sin espacios): el límite de 200 KB al abrir la página estaba al justo.
+- Casos: real_lista_guiones, real_lista_insulinas_ml, real_lista_sin_pauta, real_lista_combinaciones.
+
 ### 16/12/2026 · Claude · Revisión de tratamientos: marcas de asociaciones (pedido por Javier)
 
 - El núcleo reconoce las marcas de asociaciones a dosis fijas del Nomenclátor (Olmetec Plus, Exforge HCT, Co-Diovan Forte, Duodart, Mastical D…; lista `ETIQUETAS` de `polipildoras_datos.ts`, con los principios en el orden en que la marca escribe las dosis). Antes «Olmetec plus 20/12,5» salía solo como olmesartán y las duplicidades no veían la hidroclorotiazida. La familia de la asociación es la que vigila duplicidades (IECA, ARA-II…) si algún componente la tiene.

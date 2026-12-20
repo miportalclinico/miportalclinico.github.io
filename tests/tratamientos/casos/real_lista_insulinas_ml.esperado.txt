@@ -1,0 +1,15 @@
+Ácido acetilsalicílico | 100 mg | 1 unidad | VO | cada 24 h | franjas: co 1
+Manidipino | 10 mg | 10 mg | VO | cada 24 h | franjas: de 1
+Atorvastatina | 20 mg | 20 mg | VO | cada 24 h | franjas: ce 1
+Brinzolamida/timolol (Brinzolamida + timolol) | 10 mg | 5 mL | OF | mensual
+Carbonato calcico | 1250 mg | 1250 mg | VO | cada 24 h
+Candesartán/hidroclorotiazida (Candesartán + hidroclorotiazida) | 16/12,5 mg | 1 unidad | VO | cada 24 h | franjas: de 1
+Bisoprolol | 2,5 mg | 2,5 mg | VO | cada 24 h | franjas: de 1
+Calcifediol | 0,266 mg | 0,266 mg | VO | mensual
+Hierro | 40 mg | 40 mg | VO | cada 24 h | franjas: de 1
+Linagliptina | 5 mg | 5 mg | VO | cada 24 h
+Megestrol | 160 mg | 160 mg | VO | cada 24 h
+Insulina aspart | - | 22 UI | SC | cada 24 h
+Omeprazol | 20 mg | 20 mg | VO | cada 24 h
+Furosemida | 40 mg | 40 mg | VO | cada 24 h | franjas: de 1
+Insulina glargina | - | 34 UI | SC | cada 24 h

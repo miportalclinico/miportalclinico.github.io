@@ -140,12 +140,12 @@ function frecuenciaEstructurada(f: string, dosis: string, e: Entrada) {
 // ---------- texto libre: «Enalapril 10 mg 1-0-1», «cada 8 horas si dolor» ----------
 const FRACCION = '(?:\\d+(?:[.,]\\d+)?(?:\\/\\d)?|½|¼|¾)';
 const FRANJAS_LIBRE = new RegExp('(?:^|[\\s:(])(' + FRACCION + '(?:\\s*-\\s*' + FRACCION + '){2,3})(?=$|[\\s,.;)])');
-const CANTIDAD = new RegExp('(?:^|[\\s:(])(' + NUM + '|medio|media|una?|dos|tres|cuatro)\\s*(comprimidos?|comp\\.?|cps?\\.?|c[aá]psulas?|caps?\\.?|pastillas?|sobres?|inhalaciones?|inh\\.?|pulsaciones?|puffs?|gotas?|ui|unidades?|ampollas?|parches?|aplicaciones?|viales?|plumas?|mg|mcg|µg|g|ml)(?=$|[\\s,.;)])', 'i');
+const CANTIDAD = new RegExp('(?:^|[\\s:(])(' + NUM + '|medio|media|una?|dos|tres|cuatro)\\s*(comprimidos?|comp\\.?|cps?\\.?|c[aá]psulas?|caps?\\.?|pastillas?|sobres?|inhalaciones?|inh\\.?|pulsaciones?|puffs?|gotas?|ui|unidades?|ampollas?|vial(?:es)?|parches?|aplicaciones?|plumas?|mg|mcg|µg|g|ml)(?=$|[\\s,.;)])', 'i');
 const PISTA_PAUTA = new RegExp('(?:'
   + ':'
   + '|(?:^|\\s)' + FRACCION + '\\s*-\\s*' + FRACCION + '\\s*-'
   + '|\\bcada\\b|\\bc\\/\\s*\\d|(?:^|\\s)\\/\\s*\\d+\\s*h'
-  + '|(?:^|\\s)(?:' + NUM + '|medio|media|una?|dos|tres)\\s*(?:comprimidos?|comp\\b|cps?\\b|c[aá]psulas?|caps?\\b|pastillas?|sobres?|inhalaciones?|inh\\b|pulsaciones?|puffs?|gotas?|unidades?|ampollas?|parches?|aplicaciones?)'
+  + '|(?:^|\\s)(?:' + NUM + '|medio|media|una?|dos|tres)\\s*(?:comprimidos?|comp\\b|cps?\\b|c[aá]psulas?|caps?\\b|pastillas?|sobres?|inhalaciones?|inh\\b|pulsaciones?|puffs?|gotas?|unidades?|ampollas?|vial(?:es)?|parches?|aplicaciones?)'
   + '|\\ben\\s+(?:el\\s+|la\\s+)?(?:desayuno|comida|almuerzo|merienda|cena|ayunas)'
   + '|\\b(?:con|tras|despu[eé]s\\s+de|antes\\s+de)\\s+(?:el\\s+|la\\s+)?(?:desayuno|comida|almuerzo|merienda|cena|acostarse|dormir)'
   + '|\\b(?:por|de)\\s+la\\s+(?:mañana|manana|noche|tarde)|\\bal\\s+(?:acostarse|d[ií]a|levantarse)|\\bnoche\\b'
@@ -175,6 +175,7 @@ function dosisLibre(cant: string, unidad: string): string {
   else if (/^sobre/.test(u)) texto = n === 1 ? 'sobre' : 'sobres';
   else if (/^ui$|^unidad/.test(u)) texto = 'UI';
   else if (/^ampolla/.test(u)) texto = n === 1 ? 'ampolla' : 'ampollas';
+  else if (/^vial/.test(u)) texto = n === 1 ? 'vial' : 'viales';
   else if (/^parche/.test(u)) texto = n === 1 ? 'parche' : 'parches';
   else if (/^aplicaci/.test(u)) texto = n === 1 ? 'aplicación' : 'aplicaciones';
   else if (u === 'mcg' || u === 'µg') texto = 'µg';
@@ -185,15 +186,17 @@ function dosisLibre(cant: string, unidad: string): string {
 
 // Vía: la escrita; si no, se deduce solo en casos claros. Si no está clara, se deja vacía.
 function via(t: string, nombre: string): string {
-  if (/\b(?:sc|subcut[aá]ne[ao])\b/i.test(t)) return 'SC';
-  if (/\b(?:iv|intravenos[ao])\b/i.test(t)) return 'IV';
-  if (/\b(?:im|intramuscular)\b/i.test(t)) return 'IM';
+  // La vía escrita puede quedar antes de la frecuencia («ARANESP 30 mcg 1 vial subcutáneo cada 15 días»).
+  const escrita = t + ' ' + nombre.replace(/^\S+/, '');
+  if (/\b(?:sc|subcut[aá]ne[ao])\b/i.test(escrita)) return 'SC';
+  if (/\b(?:iv|intravenos[ao])\b/i.test(escrita)) return 'IV';
+  if (/\b(?:im|intramuscular)\b/i.test(escrita)) return 'IM';
   if (/\b(?:inh|inhalaci|puff|pulsaci)/i.test(t)) return 'IN';
   if (/\b(?:vo|v[ií]a\s+oral|oral)\b/i.test(t)) return 'VO';
   const todo = nombre + ' ' + t;
   // «UI» sola sugiere insulina o heparina, pero no en «500 mg/400 UI» (calcio + vitamina D) ni en comprimidos.
   const uiOral = /\b(?:mg|comprimidos?|c[aá]psulas?|sobres?|ampollas? bebibles?|gotas)\b|colecalciferol|vitamina\s*d/i.test(todo);
-  if (/\binsulina\b|\b(?:enoxaparina|bemiparina|tinzaparina|heparina)\b|\bpluma\b|\bjeringa\b/i.test(todo) || (!uiOral && /\b(?:ui|u)\b/i.test(todo))) return 'SC';
+  if (/\binsulina\b|\b(?:novorapid|humalog|lantus|toujeo|abasaglar|tresiba|fiasp|levemir|apidra|humulina|mixtard|actrapid|lyumjev|xultophy|suliqua)\b|\b(?:enoxaparina|bemiparina|tinzaparina|heparina)\b|\bpluma\b|\bjeringa\b/i.test(todo) || (!uiOral && /\b(?:ui|u)\b/i.test(todo))) return 'SC';
   if (/\binhalador|\bbreezhaler|\bellipta|\bturbuhaler|\baccuhaler|\bgenuair|\brespimat|\bspiromax|\bnexthaler/i.test(todo)) return 'IN';
   if (/\bparche\b|\b(?:mcg|µg)\s*\/\s*h\b/i.test(todo)) return 'TD';
   if (/\bcolirio\b|\bgel\b|\bcrema\b|\bpomada\b|\bsupositorio|\benema\b|\bnebuliz/i.test(todo)) return '';
@@ -289,7 +292,8 @@ function leerPautaLibre(p: string, concentracion: string, e: Entrada, nombre = '
   }
   if (intervalo || otra) e.freq = {interval: intervalo || 'other', other: intervalo && intervalo !== 'other' ? '' : otra};
   if (!e.freq && !e.slots) {
-    if (p.trim()) e.doubts.push('Pauta no reconocida: «' + p.trim().slice(0, 60) + '».');
+    const envase = /^(?:[A-ZÁÉÍÓÚÑ.\s]*\d+\s*(?:comprimidos?|c[aá]psulas?|sobres?|viales?|ampollas?|plumas?|frascos?|parches?|unidades)\b[^:]*)$/i.test(p.trim()) && !/\b(?:cada|al\s+d[ií]a|desayuno|comida|cena|noche|semanal|\d+\s*-\s*\d+\s*-\s*\d+)\b/i.test(p);
+    if (p.trim() && !envase) e.doubts.push('Pauta no reconocida: «' + p.trim().slice(0, 60) + '».');
   }
   e.pauta = e.freq || e.slots ? {route: via(t, nombre), dose: dosis, frequency: e.freq ? (e.freq.other || 'cada ' + e.freq.interval + ' h') : ''} : null;
   if (e.pauta && !dosis && !e.slotPauta) e.doubts.push('Cantidad por toma no indicada: confirmar.');
@@ -404,7 +408,10 @@ function leerEstructurado(linea: string, conocido: Conocido | undefined, out: En
         e.doubts.push('Frecuencia no reconocida: «' + frecuencia.slice(0, 40) + '».');
       }
     }
-    const dosis = m[3].trim().replace(/(\d+)\s*\/\s*(\d+)/, (_, a, b) => textoNumero(Number(a) / Number(b)));
+    let dosis = m[3].trim().replace(/(\d+)\s*\/\s*(\d+)/, (_, a, b) => textoNumero(Number(a) / Number(b)));
+    // Insulina en mL («SC,0,22 ML» con «100 U/ML»): se pasa a unidades (22 UI).
+    const ml = dosis.match(/^(\d+(?:[.,]\d+)?)\s*ML$/i), uml = nombreBruto.match(/(\d+)\s*(?:U|UI|UNIDADES)\s*\/\s*ML\b/i);
+    if (ml && uml) { const ui = Math.round(numero(ml[1]) * Number(uml[1])); if (ui > 0 && ui < 300) dosis = ui + ' UI'; }
     e.pauta = {route: m[2].toUpperCase().replace(/^INH$/, 'IN'), dose: dosis, frequency: frecuencia.trim()};
     e.rawPauta = linea.slice(m.index + m[1].length, fin).trim();
     if (frecuencia) frecuenciaEstructurada(frecuencia, dosis, e);
@@ -433,7 +440,31 @@ export function leer(texto: string, conocido?: Conocido): Lectura {
   const out: Entrada[] = [];
   let estructurado = false;
   let libres = 0;
+  // Lista en una sola línea separada por guiones («- MASTICAL … -ARANESP … -seguril 40: 1-0-0»):
+  // se corta en « -» cuando detrás viene un medicamento conocido o una marca en mayúsculas.
+  const trozos: string[] = [];
   for (const l of utiles) {
+    INICIO_EST.lastIndex = 0;
+    const cortes = [...l.matchAll(/(?:^|\s)-\s*(?=[A-Za-zÁÉÍÓÚÑáéíóúñ])/g)].map((m) => m.index)
+      .filter((i) => { const d = l.slice(i).replace(/^\s*-\s*/, ''); return /^[A-ZÁÉÍÓÚÑ]{4,}\b/.test(d) || !!(conocido && conocido(d)); });
+    if (cortes.length < 2 || INICIO_EST.test(l)) { trozos.push(l); continue; }
+    let desde = 0;
+    for (const c of cortes) { if (c > desde) trozos.push(l.slice(desde, c)); desde = c; }
+    trozos.push(l.slice(desde));
+  }
+  // «NOVORAPID y TOUJEO : según pauta» y «adiro 100: 0-0-1 NOVORAPID…»: dos medicamentos.
+  for (let i = 0; i < trozos.length; i++) {
+    const t = trozos[i];
+    const tras = [...t.matchAll(/\b\d+(?:[.,]\d+)?\s*-\s*\d+(?:[.,]\d+)?\s*-\s*\d+(?:[.,]\d+)?\.?\s+(?=\S)/g)]
+      .map((m) => m.index + m[0].length).find((k) => conocido && conocido(t.slice(k)));
+    if (tras) { trozos.splice(i, 1, t.slice(0, tras), t.slice(tras)); continue; }
+    const yy = t.match(/^\s*-?\s*([^:\d]+?)\s+y\s+([^:\d]+?)\s*:\s*(.+)$/i);
+    if (yy && conocido && conocido(yy[1].trim()) && conocido(yy[2].trim())) trozos.splice(i, 1, yy[1] + ': ' + yy[3], yy[2] + ': ' + yy[3]);
+  }
+  for (const l0 of trozos) {
+    // Coletillas de la lista («RESTO IGUAL:», «, IGUAL.»).
+    const l = l0.replace(/[.,;]?\s*(?:RESTO\s+)?IGUAL\s*[:.]?\s*$/i, '').trim();
+    if (!l) continue;
     INICIO_EST.lastIndex = 0;
     if (INICIO_EST.test(l)) {
       INICIO_EST.lastIndex = 0;

@@ -1,0 +1,26 @@
+Tacrolimus | 3 mg | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Lercanidipino | 10 mg | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Ácido acetilsalicílico | 100 mg | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Omeprazol | 20 mg | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Micofenolato | 360 mg | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Paracetamol | 1 g | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Calcifediol | 0,266 mg | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Alopurinol | 100 mg | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Ácido fólico | 5 mg | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Ferroglicina sulfato | 100 mg | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Acenocumarol | 1 mg | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase. / AVK: la concentración del comprimido no equivale a una pauta diaria; confirmar pauta individual.}
+Ciprofloxacino | 250 mg | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase. / Antiinfeccioso: duración o fecha de finalización no disponible.}
+Paracetamol | 650 mg | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
