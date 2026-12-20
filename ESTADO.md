@@ -856,7 +856,8 @@ IM profunda sin diluir; vía IV exclusivamente perfusión intermitente diluida y
 Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisados aquí.
 
 **ChatGPT** (farmacología y analizadores):
-- `vademecum*` (fichas nuevas), `equivalencias*`, `eucast*`, `terapia_inhalada.html`
+- `vademecum*` (fichas nuevas), `equivalencias*`, `eucast_datos.js` (datos), `terapia_inhalada.html`
+- `eucast.html` (la página) pasó a Claude el 20/12/2026 por encargo de Javier; los datos siguen en `eucast_datos.js`.
 - `editor_ui.js`, `evolucionador*`, `bicarbonato_core.js`, `editor_ia_local*`, `motor_clinico_experimental.js`, `interpretacion_clinica*`
 - Paso a TypeScript de los analizadores (en curso).
 
@@ -888,6 +889,14 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 4. TypeScript: los `.ts` van en `src/` (primera: `src/analiticas/`); los `.js` se generan con `node tests/construir.js` y no se editan a mano.
 
 ## Últimos cambios
+
+### 20/12/2026 · Claude · Dosificación EUCAST: nuevo estilo (pedido por Javier)
+
+- `eucast.html` con la plantilla común, igual que «Shorter is better» y HBPM: cabecera de farmacología, buscador + familia en una fila, aviso en una línea, lista por familias con columnas «Estándar · S» y «Alta · I», y debajo «ITU no complicada» y «Especial». Todo abierto, sin desplegar cada antibiótico. En móvil, dos columnas con su etiqueta.
+- Interpretación S/I/R, definición de ITU no complicada, nota de borrador y enlaces a EUCAST, plegados en «Cómo leer la tabla y fuentes».
+- **Datos sin cambios:** `eucast_datos.js` no se ha tocado; sigue funcionando `eucast.html?q=` del buscador de la portada. Añadida la CSP común.
+- Diccionario de siglas: quitado el aviso «Consulta orientativa…» de arriba (pedido por Javier).
+- Prueba nueva `tests/eucast.test.js` (todas las dosis aparecen tal cual, búsqueda y filtro) y la página entra en la prueba de accesibilidad.
 
 ### 20/12/2026 · Claude · Revisión de tratamientos: listas reales nuevas de Javier (pedido por Javier)
 

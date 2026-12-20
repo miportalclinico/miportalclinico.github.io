@@ -1,1 +1,89 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dosificación EUCAST · MI Portal Clínico</title><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="legal.css?v=71"><style>*{box-sizing:border-box}header .brand{font-size:12px;font-weight:850;letter-spacing:.08em}body{margin:0;background:#fff;color:#203548;font:15px/1.55 system-ui,sans-serif}header{color:white;padding:25px 20px 34px}header h1{font-size:clamp(25px,4vw,36px);margin:14px 0 5px}header a{color:white}header p{margin:0}.wrap{max-width:1050px;margin:auto;padding:0 18px}main{padding-top:22px!important}input,select{font:inherit;border:1px solid #c7d2da;border-radius:9px;padding:12px;background:white;color:#203548;width:100%}.filters{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:18px 0}details{border:1px solid #dce5e9;border-radius:10px;margin:9px 0;background:white;overflow:hidden}summary{cursor:pointer;padding:15px;font-weight:700}summary small{font-weight:400;color:#526373;display:block}.inside{padding:0 15px 15px}.doses{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dose{padding:13px;border-radius:8px;white-space:pre-line}.std{background:#e8f3eb;color:#285d3b}.high{background:#e8eff8;color:#284f7d}.note{background:#fff5da;color:#715515;margin-top:10px}.muted{color:#526373;font-size:13px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%}td,th{padding:10px;text-align:left;border-bottom:1px solid #dce5e9;vertical-align:top}th{background:#edf5f4}a{color:#285f63}button{font:inherit;cursor:pointer;background:#fff;border:1px solid #ccd8df;padding:5px 10px;border-radius:7px}article{padding:12px 0;border-bottom:1px solid #e4e9ec}article strong{color:#94604f} @media(max-width:600px){.filters,.doses{grid-template-columns:1fr}}header{background:linear-gradient(115deg,#34434b,#377C80)}</style><link rel="stylesheet" href="portal_v70.css?v=72"><style>:root{--sec:#35777b;--sec-dark:#285c5f}</style><link rel="stylesheet" href="css/plantilla_consulta.css?v=2"><link rel="stylesheet" href="css/navegacion.css?v=86"><script src="tema_oscuro.js?v=3"></script></head><body><header><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="vademecum.html">← Farmacología clínica</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><span class="brand">FARMACOLOGÍA CLÍNICA</span></div><h1>Dosificación EUCAST</h1><p>Dosis de referencia · v16.0</p></div></header><main class="wrap"><p class="dose note">Borrador de transcripción clínica pendiente de validación independiente y revisión de reutilización. Dosis de referencia para establecer puntos de corte; no son una guía de prescripción. × n indica administraciones al día, excepto cuando se especifica otra cosa. Ajustar según indicación, función orgánica y protocolos locales.</p><details><summary>Interpretación S, I y R</summary><div class="inside">S: sensible con exposición estándar. I: sensible con exposición incrementada. R: resistente. La exposición depende también de la perfusión y del foco. ITU no complicada: cistitis sin alteraciones anatómicas, funcionales ni comorbilidades relevantes. No extrapolar a focos complejos.</div></details><div class="filters"><input id="q" type="search" placeholder="Buscar antibiótico" aria-label="Buscar antibiótico"><select id="f" aria-label="Familia"></select></div><p id="count" class="muted" aria-live="polite"></p><div id="results"></div><p>Fuente: <a href="https://www.eucast.org/bacteria/clinical-breakpoints-and-interpretation/clinical-breakpoint-tables/">EUCAST, Dosages v16.0, vigente desde 01/01/2026</a>. <a href="https://www.eucast.org/eucastguidancedocuments">Documentos de orientación</a>.</p><script src="eucast_datos.js"></script></main><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script>const q=document.querySelector('#q'), f=document.querySelector('#f'), out=document.querySelector('#results');const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();for(const x of ['Todas',...new Set(DATA.map(r=>r[0]))])f.add(new Option(x,x));function draw(){out.replaceChildren();let rows=DATA.filter(r=>(f.value==='Todas'||r[0]===f.value)&&norm(r[1]).includes(norm(q.value)));document.querySelector('#count').textContent=rows.length+' entradas';for(const r of rows){let d=document.createElement('details'),s=document.createElement('summary');s.textContent=r[1];let sm=document.createElement('small');sm.textContent=r[0];s.append(sm);d.append(s);let box=document.createElement('div');box.className='inside';let grid=document.createElement('div');grid.className='doses';for(const [i,t,c] of [[2,'Dosis estándar','std'],[3,'Dosis alta','high'],[4,'ITU no complicada','note'],[5,'Situaciones especiales','note']]){if(i>3&&!r[i])continue;let x=document.createElement('div');x.className='dose '+c;let b=document.createElement('strong');b.textContent=t;x.append(b,document.createElement('br'),document.createTextNode(r[i]||'No establecida'));(i<4?grid:box).append(x);if(i===3)box.append(grid)}d.append(box);out.append(d)}}q.value=new URLSearchParams(location.search).get('q')||'';q.addEventListener('input',draw);f.addEventListener('change',draw);draw();</script><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=75" defer></script></body></html>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dosificación EUCAST · MI Portal Clínico</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="css/plantilla.css?v=83"><style>:root{--cat:#1f6466;--cat-pale:#eaf4f4}[hidden]{display:none!important}
+.hero{background:linear-gradient(115deg,#34434b,#35777b)}.hero p{color:#e4f0f0}
+.wrap.eu{max-width:980px}
+main.eu{margin-top:22px}
+.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.barra input,.barra select{box-sizing:border-box;min-height:44px;max-width:100%;border:1px solid #cfd9e2;border-radius:10px;padding:9px 13px;background:#fff;color:#22364a;font:inherit}
+.barra input{flex:1 1 260px}.barra select{flex:0 1 250px;cursor:pointer}
+.barra input:focus-visible,.barra select:focus-visible{outline:3px solid #cfe0ef;outline-offset:1px}
+.lema{margin:0 0 18px;font-size:13px;color:#56687a}.lema b{color:#8a5a12;font-weight:700}
+.cuenta{font-size:12.5px;color:#53657b;margin:-6px 4px 12px}
+.grupo{margin:0 0 14px;padding:6px 0 4px}
+.grupo h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#1f6466;margin:4px 4px 8px;font-weight:800}
+.lista{background:#fff;border:1px solid #e2e8ee;border-radius:15px;box-shadow:0 5px 20px #1a2e4410;overflow:hidden}
+.cab,.fila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.15fr);gap:6px 16px;padding:11px 16px}
+.cab{background:#f3f7f7;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#53657b;padding-top:8px;padding-bottom:8px}
+.cab .i{color:#284f7d}.cab .s{color:#1d6a50}
+.fila{border-top:1px solid #edf1f4;align-items:baseline}
+.ab{font-weight:700;color:#22364a;line-height:1.3}
+.d{font-variant-numeric:tabular-nums;line-height:1.35;color:#22364a}
+.d .et{display:none}
+.d.s{color:#14634a;font-weight:650}.d.i{color:#284f7d;font-weight:650}
+.d.nada{color:#9aa7b4;font-weight:500}.d.txt{color:#5c6e80;font-weight:500;font-size:13.5px}
+.extra{grid-column:2/-1;display:flex;flex-direction:column;gap:3px;font-size:13px;color:#3b4b5c;line-height:1.4}
+.extra p{margin:0}.extra b{font-weight:750}.extra .itu b{color:#6a4a9c}.extra .esp b{color:#8a5a12}
+.vacio{padding:18px;color:#62758b;text-align:center}
+.sources{max-width:932px;margin-top:10px}.sources h3{font-size:12.5px;margin:12px 0 4px;color:var(--text)}
+@media(max-width:700px){.cab{display:none}.fila{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px;padding:12px 14px}.ab{grid-column:1/-1}.extra{grid-column:1/-1}.d .et{display:block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#62758b}.barra select{flex:1 1 100%}}
+</style><link rel="stylesheet" href="legal.css?v=71"><link rel="stylesheet" href="portal_v70.css?v=72"><link rel="stylesheet" href="css/navegacion.css?v=86"><script src="tema_oscuro.js?v=3"></script></head><body>
+<header class="hero"><div class="wrap eu"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="vademecum.html">← Farmacología clínica</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">FARMACOLOGÍA CLÍNICA</div></div><h1>Dosificación EUCAST</h1><p>Dosis estándar (S) y alta (I) en las que se basan los puntos de corte · v16.0</p></div></header>
+<main class="wrap eu">
+<div class="barra"><input id="q" type="search" placeholder="Buscar antibiótico…" aria-label="Buscar antibiótico" autocomplete="off"><select id="f" aria-label="Familia"></select></div>
+<p class="lema"><b>Pendiente de validación.</b> Dosis de referencia de los puntos de corte, no una guía de prescripción: ajustar a indicación, función orgánica y protocolo local. × n = administraciones al día.</p>
+<p id="count" class="cuenta" aria-live="polite"></p>
+<div id="results"></div>
+</main>
+<section class="wrap sources"><details><summary>Cómo leer la tabla y fuentes</summary><h3>S, I y R</h3><p>S: sensible con exposición estándar. I: sensible con exposición incrementada. R: resistente. La exposición depende también de la perfusión y del foco.</p><h3>ITU no complicada</h3><p>Cistitis sin alteraciones anatómicas, funcionales ni comorbilidades relevantes. No extrapolar a focos complejos.</p><h3>Origen</h3><p>Borrador de transcripción clínica pendiente de validación independiente y revisión de reutilización. × n indica administraciones al día, excepto cuando se especifica otra cosa.</p><ul><li><a href="https://www.eucast.org/bacteria/clinical-breakpoints-and-interpretation/clinical-breakpoint-tables/" target="_blank" rel="noopener noreferrer">EUCAST, Dosages v16.0, vigente desde 01/01/2026</a>.</li><li><a href="https://www.eucast.org/eucastguidancedocuments" target="_blank" rel="noopener noreferrer">EUCAST, documentos de orientación</a>.</li></ul></details></section>
+<footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="eucast_datos.js"></script><script>
+(() => {
+  'use strict';
+  // DATA (eucast_datos.js): [familia, antibiótico, dosis estándar, dosis alta, ITU no complicada, situaciones especiales]
+  const q = document.getElementById('q'), f = document.getElementById('f'), out = document.getElementById('results');
+  const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const familias = [...new Set(DATA.map((r) => r[0]))];
+  f.add(new Option('Todas las familias', 'Todas'));
+  for (const x of familias) f.add(new Option(x, x));
+  // Celdas que son texto y no una dosis (se muestran tal cual, en gris).
+  const esTexto = (t) => /^(Según indicación|Pauta común en tabla original)$/.test(t);
+  const dosis = (t, cls, etq) => {
+    const d = el('div', 'd ' + cls); d.append(el('span', 'et', etq));
+    if (!t) { d.classList.add('nada'); d.append('—'); } else { if (esTexto(t)) d.classList.add('txt'); d.append(t); }
+    return d;
+  };
+  const draw = () => {
+    const texto = norm(q.value.trim());
+    const rows = DATA.filter((r) => (f.value === 'Todas' || r[0] === f.value) && norm(r[1]).includes(texto));
+    document.getElementById('count').textContent = rows.length + (rows.length === 1 ? ' antibiótico' : ' antibióticos');
+    out.replaceChildren();
+    for (const fam of familias) {
+      const vis = rows.filter((r) => r[0] === fam);
+      if (!vis.length) continue;
+      const g = el('section', 'grupo'); g.append(el('h2', '', fam));
+      const lista = el('div', 'lista');
+      const cab = el('div', 'cab'); cab.setAttribute('aria-hidden', 'true');
+      cab.append(el('span', '', 'Antibiótico'), el('span', 's', 'Estándar · S'), el('span', 'i', 'Alta · I'));
+      lista.append(cab);
+      for (const [, nombre, std, alta, itu, esp] of vis) {
+        const fila = el('div', 'fila');
+        fila.append(el('div', 'ab', nombre), dosis(std, 's', 'Estándar · S'), dosis(alta, 'i', 'Alta · I'));
+        if (itu || esp) {
+          const x = el('div', 'extra');
+          for (const [t, cls, etq] of [[itu, 'itu', 'ITU no complicada: '], [esp, 'esp', 'Especial: ']]) {
+            if (!t) continue;
+            const p = el('p', cls); p.append(el('b', '', etq), t); x.append(p);
+          }
+          fila.append(x);
+        }
+        lista.append(fila);
+      }
+      g.append(lista); out.append(g);
+    }
+    if (!out.children.length) out.append(el('p', 'vacio', 'Sin resultados.'));
+  };
+  q.value = new URLSearchParams(location.search).get('q') || '';
+  q.addEventListener('input', draw);
+  f.addEventListener('change', draw);
+  draw();
+})();
+</script><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=75" defer></script></body></html>
