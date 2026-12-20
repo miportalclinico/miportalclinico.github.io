@@ -893,7 +893,8 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 ### 20/12/2026 · Claude · Dosificación EUCAST: nuevo estilo (pedido por Javier)
 
 - `eucast.html` con la plantilla común, igual que «Shorter is better» y HBPM: cabecera de farmacología, buscador + familia en una fila, aviso en una línea, lista por familias con columnas «Estándar · S» y «Alta · I», y debajo «ITU no complicada» y «Especial». Todo abierto, sin desplegar cada antibiótico. En móvil, dos columnas con su etiqueta.
-- Interpretación S/I/R, definición de ITU no complicada, nota de borrador y enlaces a EUCAST, plegados en «Cómo leer la tabla y fuentes».
+- Quitado el aviso «Borrador… pendiente de validación» (Javier: son las dosis publicadas por EUCAST).
+- Interpretación S/I/R, definición de ITU no complicada y enlaces a EUCAST, plegados en «Cómo leer la tabla y fuentes».
 - **Datos sin cambios:** `eucast_datos.js` no se ha tocado; sigue funcionando `eucast.html?q=` del buscador de la portada. Añadida la CSP común.
 - Diccionario de siglas: quitado el aviso «Consulta orientativa…» de arriba (pedido por Javier).
 - Prueba nueva `tests/eucast.test.js` (todas las dosis aparecen tal cual, búsqueda y filtro) y la página entra en la prueba de accesibilidad.

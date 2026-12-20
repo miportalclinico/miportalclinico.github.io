@@ -6,7 +6,7 @@ main.eu{margin-top:22px}
 .barra input,.barra select{box-sizing:border-box;min-height:44px;max-width:100%;border:1px solid #cfd9e2;border-radius:10px;padding:9px 13px;background:#fff;color:#22364a;font:inherit}
 .barra input{flex:1 1 260px}.barra select{flex:0 1 250px;cursor:pointer}
 .barra input:focus-visible,.barra select:focus-visible{outline:3px solid #cfe0ef;outline-offset:1px}
-.lema{margin:0 0 18px;font-size:13px;color:#56687a}.lema b{color:#8a5a12;font-weight:700}
+.lema{margin:0 0 18px;font-size:13px;color:#56687a}
 .cuenta{font-size:12.5px;color:#53657b;margin:-6px 4px 12px}
 .grupo{margin:0 0 14px;padding:6px 0 4px}
 .grupo h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#1f6466;margin:4px 4px 8px;font-weight:800}
@@ -29,11 +29,11 @@ main.eu{margin-top:22px}
 <header class="hero"><div class="wrap eu"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="vademecum.html">← Farmacología clínica</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">FARMACOLOGÍA CLÍNICA</div></div><h1>Dosificación EUCAST</h1><p>Dosis estándar (S) y alta (I) en las que se basan los puntos de corte · v16.0</p></div></header>
 <main class="wrap eu">
 <div class="barra"><input id="q" type="search" placeholder="Buscar antibiótico…" aria-label="Buscar antibiótico" autocomplete="off"><select id="f" aria-label="Familia"></select></div>
-<p class="lema"><b>Pendiente de validación.</b> Dosis de referencia de los puntos de corte, no una guía de prescripción: ajustar a indicación, función orgánica y protocolo local. × n = administraciones al día.</p>
+<p class="lema">Dosis de referencia de los puntos de corte, no una guía de prescripción: ajustar a indicación, función orgánica y protocolo local. × n = administraciones al día.</p>
 <p id="count" class="cuenta" aria-live="polite"></p>
 <div id="results"></div>
 </main>
-<section class="wrap sources"><details><summary>Cómo leer la tabla y fuentes</summary><h3>S, I y R</h3><p>S: sensible con exposición estándar. I: sensible con exposición incrementada. R: resistente. La exposición depende también de la perfusión y del foco.</p><h3>ITU no complicada</h3><p>Cistitis sin alteraciones anatómicas, funcionales ni comorbilidades relevantes. No extrapolar a focos complejos.</p><h3>Origen</h3><p>Borrador de transcripción clínica pendiente de validación independiente y revisión de reutilización. × n indica administraciones al día, excepto cuando se especifica otra cosa.</p><ul><li><a href="https://www.eucast.org/bacteria/clinical-breakpoints-and-interpretation/clinical-breakpoint-tables/" target="_blank" rel="noopener noreferrer">EUCAST, Dosages v16.0, vigente desde 01/01/2026</a>.</li><li><a href="https://www.eucast.org/eucastguidancedocuments" target="_blank" rel="noopener noreferrer">EUCAST, documentos de orientación</a>.</li></ul></details></section>
+<section class="wrap sources"><details><summary>Cómo leer la tabla y fuentes</summary><h3>S, I y R</h3><p>S: sensible con exposición estándar. I: sensible con exposición incrementada. R: resistente. La exposición depende también de la perfusión y del foco.</p><h3>ITU no complicada</h3><p>Cistitis sin alteraciones anatómicas, funcionales ni comorbilidades relevantes. No extrapolar a focos complejos.</p><h3>Fuente</h3><p>× n indica administraciones al día, excepto cuando se especifica otra cosa.</p><ul><li><a href="https://www.eucast.org/bacteria/clinical-breakpoints-and-interpretation/clinical-breakpoint-tables/" target="_blank" rel="noopener noreferrer">EUCAST, Dosages v16.0, vigente desde 01/01/2026</a>.</li><li><a href="https://www.eucast.org/eucastguidancedocuments" target="_blank" rel="noopener noreferrer">EUCAST, documentos de orientación</a>.</li></ul></details></section>
 <footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="eucast_datos.js"></script><script>
 (() => {
   'use strict';
