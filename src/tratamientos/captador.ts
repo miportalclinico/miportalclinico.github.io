@@ -191,7 +191,9 @@ function via(t: string, nombre: string): string {
   if (/\b(?:inh|inhalaci|puff|pulsaci)/i.test(t)) return 'IN';
   if (/\b(?:vo|v[ií]a\s+oral|oral)\b/i.test(t)) return 'VO';
   const todo = nombre + ' ' + t;
-  if (/\binsulina\b|\b(?:ui|u)\b|\b(?:enoxaparina|bemiparina|tinzaparina|heparina)\b|\bpluma\b|\bjeringa\b/i.test(todo)) return 'SC';
+  // «UI» sola sugiere insulina o heparina, pero no en «500 mg/400 UI» (calcio + vitamina D) ni en comprimidos.
+  const uiOral = /\b(?:mg|comprimidos?|c[aá]psulas?|sobres?|ampollas? bebibles?|gotas)\b|colecalciferol|vitamina\s*d/i.test(todo);
+  if (/\binsulina\b|\b(?:enoxaparina|bemiparina|tinzaparina|heparina)\b|\bpluma\b|\bjeringa\b/i.test(todo) || (!uiOral && /\b(?:ui|u)\b/i.test(todo))) return 'SC';
   if (/\binhalador|\bbreezhaler|\bellipta|\bturbuhaler|\baccuhaler|\bgenuair|\brespimat|\bspiromax|\bnexthaler/i.test(todo)) return 'IN';
   if (/\bparche\b|\b(?:mcg|µg)\s*\/\s*h\b/i.test(todo)) return 'TD';
   if (/\bcolirio\b|\bgel\b|\bcrema\b|\bpomada\b|\bsupositorio|\benema\b|\bnebuliz/i.test(todo)) return '';

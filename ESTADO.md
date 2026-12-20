@@ -12,7 +12,7 @@
 > Última actualización: 12/12/2026 (ChatGPT, naloxona, flumazenilo, sugammadex y preparación de rama).
 > Última actualización: 11/12/2026 (ChatGPT, fentanilo y revisión de ketamina).
 > Última actualización: 10/12/2026 (Claude).
-> Última actualización: 15/12/2026 (Claude, revisión de tratamientos: polipíldoras).
+> Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
 
@@ -880,6 +880,13 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 4. TypeScript: los `.ts` van en `src/` (primera: `src/analiticas/`); los `.js` se generan con `node tests/construir.js` y no se editan a mano.
 
 ## Últimos cambios
+
+### 16/12/2026 · Claude · Revisión de tratamientos: marcas de asociaciones (pedido por Javier)
+
+- El núcleo reconoce las marcas de asociaciones a dosis fijas del Nomenclátor (Olmetec Plus, Exforge HCT, Co-Diovan Forte, Duodart, Mastical D…; lista `ETIQUETAS` de `polipildoras_datos.ts`, con los principios en el orden en que la marca escribe las dosis). Antes «Olmetec plus 20/12,5» salía solo como olmesartán y las duplicidades no veían la hidroclorotiazida. La familia de la asociación es la que vigila duplicidades (IECA, ARA-II…) si algún componente la tiene.
+- «Symbicort 160/4,5» (dosis sin unidad) ya no parte el nombre en «Budesonida/formoterol» + «4,5».
+- Captador: «UI» ya no hace suponer vía subcutánea si hay mg, comprimidos o vitamina D («Mastical D 500 mg/400 UI» → VO).
+- Caso de prueba `tests/tratamientos/casos/marcas_combinadas.txt`.
 
 ### 15/12/2026 · Claude · Revisión de tratamientos: polipíldoras en el apartado 4 (pedido por Javier)
 
