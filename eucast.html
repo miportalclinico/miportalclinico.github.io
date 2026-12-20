@@ -29,11 +29,11 @@ main.eu{margin-top:22px}
 <header class="hero"><div class="wrap eu"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="vademecum.html">← Farmacología clínica</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">FARMACOLOGÍA CLÍNICA</div></div><h1>Dosificación EUCAST</h1><p>Dosis estándar (S) y alta (I) en las que se basan los puntos de corte · v16.0</p></div></header>
 <main class="wrap eu">
 <div class="barra"><input id="q" type="search" placeholder="Buscar antibiótico…" aria-label="Buscar antibiótico" autocomplete="off"><select id="f" aria-label="Familia"></select></div>
-<p class="lema">Dosis de referencia de los puntos de corte, no una guía de prescripción: ajustar a indicación, función orgánica y protocolo local. × n = administraciones al día.</p>
+<p class="lema">Dosis de referencia de los puntos de corte, no una guía de prescripción: ajustar a indicación, función orgánica y protocolo local.</p>
 <p id="count" class="cuenta" aria-live="polite"></p>
 <div id="results"></div>
 </main>
-<section class="wrap sources"><details><summary>Cómo leer la tabla y fuentes</summary><h3>S, I y R</h3><p>S: sensible con exposición estándar. I: sensible con exposición incrementada. R: resistente. La exposición depende también de la perfusión y del foco.</p><h3>ITU no complicada</h3><p>Cistitis sin alteraciones anatómicas, funcionales ni comorbilidades relevantes. No extrapolar a focos complejos.</p><h3>Fuente</h3><p>× n indica administraciones al día, excepto cuando se especifica otra cosa.</p><ul><li><a href="https://www.eucast.org/bacteria/clinical-breakpoints-and-interpretation/clinical-breakpoint-tables/" target="_blank" rel="noopener noreferrer">EUCAST, Dosages v16.0, vigente desde 01/01/2026</a>.</li><li><a href="https://www.eucast.org/eucastguidancedocuments" target="_blank" rel="noopener noreferrer">EUCAST, documentos de orientación</a>.</li></ul></details></section>
+<section class="wrap sources"><details><summary>Cómo leer la tabla y fuentes</summary><h3>S, I y R</h3><p>S: sensible con exposición estándar. I: sensible con exposición incrementada. R: resistente. La exposición depende también de la perfusión y del foco.</p><h3>ITU no complicada</h3><p>Cistitis sin alteraciones anatómicas, funcionales ni comorbilidades relevantes. No extrapolar a focos complejos.</p><h3>Fuente</h3><p>La tabla original expresa la frecuencia como × n, administraciones al día (× 3 = cada 8 h); aquí se muestra como intervalo. «Una vez» = dosis inicial única.</p><ul><li><a href="https://www.eucast.org/bacteria/clinical-breakpoints-and-interpretation/clinical-breakpoint-tables/" target="_blank" rel="noopener noreferrer">EUCAST, Dosages v16.0, vigente desde 01/01/2026</a>.</li><li><a href="https://www.eucast.org/eucastguidancedocuments" target="_blank" rel="noopener noreferrer">EUCAST, documentos de orientación</a>.</li></ul></details></section>
 <footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="eucast_datos.js"></script><script>
 (() => {
   'use strict';
@@ -44,11 +44,22 @@ main.eu{margin-top:22px}
   const familias = [...new Set(DATA.map((r) => r[0]))];
   f.add(new Option('Todas las familias', 'Todas'));
   for (const x of familias) f.add(new Option(x, x));
+  // La tabla de EUCAST da la frecuencia como «× n» (administraciones al día). Aquí se muestra como
+  // intervalo («× 3 IV» → «IV cada 8 h»), con la vía delante; los datos no cambian.
+  const HORAS = { 1: 24, 2: 12, 3: 8, 4: 6, 6: 4 };
+  const pauta = (t) => t
+    .replace(/× 1 en perfusión continua/g, 'al día en perfusión continua')
+    .replace(/× 1;/g, 'una vez;')
+    .replace(/× (\d)(?:–(\d))?(?: (VO o IV|IV|VO|IM)(?![\wáéíóú]))?/g, (m, a, b, via) => {
+      if (!HORAS[a] || (b && !HORAS[b])) return m;
+      const h = b ? HORAS[b] + '–' + HORAS[a] : HORAS[a];
+      return (via ? via + ' ' : '') + 'cada ' + h + ' h';
+    });
   // Celdas que son texto y no una dosis (se muestran tal cual, en gris).
   const esTexto = (t) => /^(Según indicación|Pauta común en tabla original)$/.test(t);
   const dosis = (t, cls, etq) => {
     const d = el('div', 'd ' + cls); d.append(el('span', 'et', etq));
-    if (!t) { d.classList.add('nada'); d.append('—'); } else { if (esTexto(t)) d.classList.add('txt'); d.append(t); }
+    if (!t) { d.classList.add('nada'); d.append('—'); } else { if (esTexto(t)) d.classList.add('txt'); d.append(pauta(t)); }
     return d;
   };
   const draw = () => {
@@ -71,7 +82,7 @@ main.eu{margin-top:22px}
           const x = el('div', 'extra');
           for (const [t, cls, etq] of [[itu, 'itu', 'ITU no complicada: '], [esp, 'esp', 'Especial: ']]) {
             if (!t) continue;
-            const p = el('p', cls); p.append(el('b', '', etq), t); x.append(p);
+            const p = el('p', cls); p.append(el('b', '', etq), pauta(t)); x.append(p);
           }
           fila.append(x);
         }
