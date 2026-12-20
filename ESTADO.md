@@ -18,6 +18,12 @@
 > Última actualización: 08/12/2026 (Claude).
 
 
+## 20/12/2026 · Claude · Calculadoras y escalas: un solo menú y nuevo orden de áreas (pedido por Javier)
+- `calculadoras.html`: fuera las tarjetas «Áreas de trabajo» (duplicaban el menú lateral). «Todas» lista ya todas las herramientas agrupadas por área con cabecera de color; el lateral filtra y queda fijo al bajar en portátil. En móvil el lateral pasa a botones cortos en varias líneas y las tarjetas de herramienta son compactas. Quitados «← Todas las categorías» y «Seleccione una herramienta…».
+- Orden por aparatos (elegido por Javier): Cardiología, ETEV, Neurología, Digestivo, Infecciosas, **Renal y medio interno** (nueva, id `renal`, color #0b6fae), Diabetes y nutrición, Cronicidad, Ecografía, Miscelánea.
+- Pasan de Miscelánea a Renal y medio interno: función renal, sodio corregido, déficit de bicarbonato y de agua libre (botón de volver, color de página y `portal_index_v70.js`).
+- Colores de texto oscurecidos donde no llegaban a contraste AA (tiles de Cardiología/Nutrición, cabeceras, descripciones). Pruebas: `tests/menu_calculadoras.test.js`.
+
 ## 20/12/2026 · ChatGPT · Acuerdos posteriores a PR #76 (rama desarrollo/chatgpt-vademecum-digestivo)
 
 - Base main c7de472e4f804f2018ce463a129c8c1727713a80; preservados cambios de Claude (incluida página HBPM y criterio de copia exclusivamente para perfusiones). No fusionar hasta autorización.
