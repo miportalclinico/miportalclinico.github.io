@@ -887,7 +887,7 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 - Insulina en mL con «100 U/ML» o «300 UNIDADES/ML» → unidades («SC,0,22 ML» = 22 UI). Antes el nombre se rompía en «Insulina aspart/ml…».
 - Lista en una línea separada por guiones («- MASTICAL … -ARANESP … -seguril 40: 1-0-0 …»): se corta en cada medicamento; también «NOVORAPID y TOUJEO : según pauta» y un nombre pegado tras «0-0-1». Vía escrita antes de la frecuencia («1 vial subcutáneo cada 15 días») y viales como cantidad.
 - Listas sin pauta (solo nombre y envase): sin el aviso «Pauta no reconocida: «28 COMPRIMIDOS»».
-- Asociaciones con estatina (rosuvastatina/ezetimiba) → cena, como las estatinas.
+- Asociaciones con estatina (rosuvastatina/ezetimiba) → cena, como las estatinas. Ferroglicina sulfato c24h → desayuno, como el hierro.
 - `analizador_tratamientos_captador.js` también compacto (sin espacios): el límite de 200 KB al abrir la página estaba al justo.
 - Casos: real_lista_guiones, real_lista_insulinas_ml, real_lista_sin_pauta, real_lista_combinaciones.
 

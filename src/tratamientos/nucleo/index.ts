@@ -172,7 +172,7 @@ function momentFamily(key){const d=lookup(key)?.drug;const f=d?.family||'';const
  if(/^(?:tamsulosina|silodosina|alfuzosina|finasterida|dutasterida|dutasterida\/tamsulosina)$/.test(n))return 'noche';
  if(/^(?:alopurinol|acido acetilsalicilico)$/.test(n))return 'comida';
  // Pedido por Javier: hierro cada 24 h en el desayuno; trazodona en la cena.
- if(f==='suplemento_hierro'||/^hierro/.test(n))return 'mañana';
+ if(f==='suplemento_hierro'||/^(?:hierro|ferroglicina|sulfato ferroso|ferroso)/.test(n))return 'mañana';
  if(n==='trazodona')return 'noche';
  // Pedido por Javier: benzodiacepinas cada 24 h antes de dormir.
  if(f==='benzodiazepina'||/^(?:lorazepam|lormetazepam|alprazolam|diazepam|clonazepam|bromazepam|clorazepato|ketazolam|loprazolam|midazolam|clobazam|flurazepam|triazolam)$/.test(n))return 'dormir';
