@@ -231,3 +231,33 @@ test('Vademécum: cada celda de las tablas dosis → ml/h cuadra con la preparac
     assert.deepEqual(c.errores, []);
   });
 });
+
+test('Terlipresina y octreótida: concentraciones, ritmos, límites de bolsa y solo referencia', async () => {
+ await con('vademecum_clinico.html#terlipresina', async c=>{
+  await ficha(c,'terlipresina');
+  await pulsar(c,'SHR · perfusión');
+  await c.page.locator('#drugDetail .preparationButton').filter({hasText:/^8$/}).click();
+  const t=c.page.locator('#drugDetail .specialInfusion .specialTable tbody tr');
+  assert.equal(await t.count(),3);
+  assert.match(await t.nth(0).innerText(),/4 mg \/ 250 ml[\s\S]*16 µg\/ml\s*—/);
+  assert.match(await t.nth(1).innerText(),/8 mg \/ 250 ml[\s\S]*32 µg\/ml\s*10,417/);
+  assert.match(await t.nth(2).innerText(),/12 mg \/ 250 ml[\s\S]*48 µg\/ml\s*6,944/);
+  assert.equal(await c.page.locator('#drugDetail .cellChoice').count(),0);
+  assert.deepEqual(await t.locator('[data-prep-strength]').evaluateAll(els=>els.map(e=>e.dataset.prepStrength)),['0','2','4']);
+  await ficha(c,'octreotida');
+  const o=c.page.locator('#drugDetail .specialInfusion .specialTable tbody tr');
+  assert.equal(await o.count(),2);
+  assert.match(await o.nth(0).innerText(),/1 µg\/ml\s*25\s*20 h hasta agotarse\s*50\s*10 h hasta agotarse/);
+  assert.match(await o.nth(1).innerText(),/10 µg\/ml\s*2,5\s*40 h hasta agotarse\s*5\s*20 h hasta agotarse/);
+  assert.equal(await c.page.locator('#drugDetail .cellChoice').count(),0);
+  assert.doesNotMatch(await c.page.locator('#drugDetail').innerText(),/sulfonilurea/i);
+  await ficha(c,'isoprenalina');
+  assert.deepEqual(await c.page.locator('#drugDetail .preparationButton[data-prep-strength]').allTextContents(),['0,2 mg / 100 ml','1 mg / 250 ml','1 mg / 100 ml','2 mg / 100 ml']);
+  assert.equal(await c.page.locator('#drugDetail .cellChoice').count(),0); // SF pendiente para el sulfato
+  await ficha(c,'milrinona');
+  const mil=c.page.locator('#drugDetail .preparationButton[data-prep-strength]');
+  assert.equal(await mil.count(),2);
+  assert.deepEqual(await mil.evaluateAll(els=>els.map(e=>e.dataset.prepStrength)),['0','0']);
+  assert.deepEqual(c.errores,[]);
+ });
+});
