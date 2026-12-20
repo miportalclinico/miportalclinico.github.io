@@ -160,7 +160,12 @@ export function evaluar(items: Medicamento[], ayudas: Ayudas = {}): Propuesta[] 
  * analizador reconozca «Olmetec Plus 20/12,5» como olmesartán + hidroclorotiazida. */
 export function marcas(): {marca: string; componentes: string[]}[] {
   const visible = (k: string) => (k === 'calcio' ? 'carbonato cálcico' : NOMBRES[k]);
-  return Object.entries(ETIQUETAS).map(([marca, pa]) => ({marca, componentes: pa.map(visible)}));
+  const out = Object.entries(ETIQUETAS).map(([marca, pa]) => ({marca, componentes: pa.map(visible)}));
+  // Marcas sin orden de dosis en la etiqueta (inhaladores como Yanimo/Spiolto Respimat, Trimbow…):
+  // se reconocen igual, con los principios en el orden de la asociación.
+  const vistas = new Set(out.map((x) => x.marca));
+  for (const a of ASOCIACIONES) for (const p of a.pres) for (const m of p.m) if (!vistas.has(m)) { vistas.add(m); out.push({marca: m, componentes: a.pa.map(visible)}); }
+  return out;
 }
 
 export {FECHA_NOMENCLATOR, NOMBRES};

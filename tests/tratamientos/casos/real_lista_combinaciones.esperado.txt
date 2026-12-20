@@ -1,0 +1,18 @@
+Ácido acetilsalicílico | 100 mg | 1 unidad | VO | cada 24 h | franjas: co 1
+Atorvastatina | 40 mg | 40 mg | VO | cada 24 h | franjas: ce 1
+Candesartán/hidroclorotiazida (Candesartán + hidroclorotiazida) | 32/12,5 mg | 1 unidad | VO | cada 24 h | franjas: de 1
+Fenofibrato | 250 mg | 250 mg | VO | cada 24 h
+Metformina | 850 mg | 850 mg | VO | cada 24 h
+Omeprazol | 20 mg | 20 mg | VO | cada 24 h
+Tiotropio/olodaterol (Tiotropio + olodaterol) | 2,5/2,5 µg | 2 unidad | IN | cada 24 h
+Bisoprolol | 2,5 mg | 2,5 mg | VO | cada 12 h | franjas: de 1, ce 1
+Clopidogrel | 75 mg | 75 mg | VO | cada 24 h
+Clortalidona | 50 mg | 50 mg | VO | cada 24 h | franjas: de 1
+Eplerenona | 25 mg | 25 mg | VO | cada 24 h | franjas: de 1
+Dapagliflozina | 10 mg | 10 mg | VO | cada 24 h | franjas: de 1
+Furosemida | 20 mg | 20 mg | IM | cada 24 h
+Furosemida | 40 mg | 40 mg | VO | cada 24 h | franjas: de 1
+Omeprazol | 20 mg | 20 mg | VO | cada 24 h
+Paracetamol | 1000 mg | 1000 mg | VO | cada 12 h | franjas: de 1, ce 1
+Rosuvastatina/ezetimiba (Rosuvastatina + ezetimiba) | 20/10 mg | 1 unidad | VO | cada 24 h | franjas: ce 1
+Rivaroxabán | 15 mg | 15 mg | VO | cada 24 h
