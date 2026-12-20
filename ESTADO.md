@@ -889,6 +889,10 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 20/12/2026 · Claude · «Shorter is better» rehecha (pedido por Javier)
+- `shorter_is_better.html` pasa a `css/plantilla.css`: buscador + filtro «Todas / Corta inferior», lista por aparatos (respiratorio y ORL, urinario y abdominal, bacteriemia/piel/hueso, otras, tuberculosis) en vez de tres tablas. En negrita la pauta favorecida (la corta si fue comparable; la larga, en ámbar, si la corta fue inferior).
+- Fuera los avisos largos: queda una línea («no son pautas recomendadas») y el resto pasa a «Fuentes», plegado. La SEFH solo se nombra en Fuentes. Mismos 43 datos; tablas → array `GRUPOS` en el propio HTML.
+
 ### 20/12/2026 · Claude · Revisión de tratamientos: listas reales nuevas de Javier (pedido por Javier)
 
 - Reconoce: Yanimo/Spiolto Respimat y el resto de marcas de asociaciones sin orden de dosis (Trimbow, Trelegy, Relvar, Duaklir…; `marcas()` añade las de `ASOCIACIONES`), Artedil (manidipino), Borea (megestrol), Aranesp (darbepoetina), Ferplex, ácido micofenólico, ácido alendrónico, bicarbonato sódico, Azarga (brinzolamida/timolol).
