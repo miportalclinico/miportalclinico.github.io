@@ -42,8 +42,10 @@ test('Vademécum: el buscador entiende siglas y sinónimos', async () => {
       await c.page.fill('#drugSearch', t);
       return c.page.$$eval('#drugList .drugBtn strong', (els) => els.map((e) => e.textContent.replace('●', '').trim()));
     };
-    const hbpm = await buscar('HBPM');
-    for (const n of ['Bemiparina', 'Enoxaparina', 'Tinzaparina']) assert.ok(hbpm.includes(n), n);
+    // Las HBPM tienen página propia: el buscador enseña el enlace a hbpm.html.
+    assert.equal((await buscar('HBPM'))[0], 'HBPM');
+    assert.equal(await c.page.locator('#drugList a[href="hbpm.html"]').count(), 1);
+    assert.equal((await buscar('enoxaparina'))[0], 'HBPM');
     assert.deepEqual(await buscar('NTG'), ['Nitroglicerina']);
     assert.deepEqual(await buscar('rt-PA'), ['Alteplasa']);
     assert.deepEqual(await buscar('TNK'), ['Tenecteplasa']);

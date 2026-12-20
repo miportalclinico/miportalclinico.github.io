@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="light" name="color-scheme"/><title>HBPM · Farmacología clínica</title>
+<link rel="stylesheet" href="css/plantilla.css?v=83"><style>:root{--cat:#1f7359;--cat-pale:#eaf5f0}[hidden]{display:none!important}
+.grupo{display:block;font-size:12px;font-weight:750;color:#53657b;margin:14px 0 0 32px}.fhint{display:block;font-size:12px;color:#607184;margin:7px 0 0 32px}.req{color:#b3261e;font-weight:800}
+.fields3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;margin-left:32px}.field{margin:11px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}.field input{width:100%;min-height:44px;border:1px solid #cfd9e2;border-radius:10px;padding:9px 11px;background:#fff;color:#22364a;font:inherit}.field input:focus-visible{outline:3px solid #cfe0ef;outline-offset:1px}
+.indicacion .choice{flex:1 1 170px}.cg{margin:12px 0 0 32px}.cg summary{cursor:pointer;font-size:13px;font-weight:700;color:#2d6b57}.cg .fields3{margin-left:0}.cg .choices{margin-left:0}.cgres{font-size:13px;margin:4px 0 0;color:#31515e}.cgres strong{font-size:15px}
+.hbpm{border:1px solid #dbe7e1;border-radius:12px;padding:12px 14px;margin:0 0 11px;background:#fff}.hbpm header{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.hbpm h3{margin:0;font-size:15px}.hbpm .marca{font-size:12px;color:#62758b}
+.estado{font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;border-radius:20px;padding:3px 8px;white-space:nowrap;background:#e3f2eb;color:#1d6a50}.estado.ajuste{background:#fff3df;color:#8a5a12}.estado.aviso{background:#fff3df;color:#8a5a12}.estado.no{background:#fbe5e5;color:#9b2c2c}
+.dosis{font-size:24px;font-weight:800;color:#22364a;margin:8px 0 0;font-variant-numeric:tabular-nums;line-height:1.15}.dosis small{font-size:13px;font-weight:650;color:#53657b}.hbpm.no .dosis,.hbpm.aviso .dosis.sin{font-size:17px;color:#7b4a4a}
+.hbpm ul{margin:7px 0 0;padding-left:17px}.hbpm li{font-size:12.5px;margin:2px 0;color:#3b4b5c}.alt{font-size:12.5px;margin:8px 0 0;padding:7px 9px;border-radius:8px;background:#f4f7f9;color:#3b4b5c}
+.copiar{margin-top:9px;font-size:12px;font-weight:700;padding:7px 10px;border-radius:8px;border:1px solid #cfe0d8;background:#fff;color:#1d6a50;cursor:pointer}.copiar:hover{background:var(--cat-pale)}
+.pestanas{margin-top:24px}.pestanas .modos{margin:0;max-width:420px}.pestanas .choice{flex:1 1 0;font-size:14px;font-weight:700}.pestanas .choice input{position:absolute;opacity:0;pointer-events:none}.pestanas+.layout{margin-top:16px}.tablaSeccion{margin:16px auto 40px}.tablaCard .indicacion{margin:12px 0 0}.tablaCard #tablaRenal{margin-top:10px}.tablaCard{margin-top:0}.tablaCard h2{font-size:18px;margin:0 0 4px}.tablaCard>p{font-size:13px;color:#53657b;margin:0}.tablaCard .choices{margin-left:0}.tablaWrap{overflow-x:auto;margin-top:12px}.tabla{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}.tabla th,.tabla td{border-bottom:1px solid #e3eae7;padding:6px 7px;text-align:left;white-space:nowrap}.tabla thead th{background:#f3f8f5;font-weight:750;position:sticky;top:0}.tabla th[scope=row]{font-weight:750;position:sticky;left:0;background:#fff}.tabla tr.sel td,.tabla tr.sel th{background:var(--cat-pale);font-weight:800}.tabla td.no{color:#9b2c2c}.tabla td.ajuste,.tabla td.aviso{color:#8a5a12}.tablaPie{font-size:12px;color:#607184;margin:8px 0 0}.tablas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.tablaHep{min-width:0;border:1px solid #dbe7e1;border-radius:12px;padding:12px 14px}.tablaHep h3{margin:0;font-size:15px}.tablaHep h3 span{font-size:12px;font-weight:600;color:#62758b;margin-left:4px}.tablaHep .tablaWrap{margin-top:8px}.tablaMsg{font-size:13px;color:#9b2c2c;margin:8px 0 0}@media(max-width:840px){.tablas{grid-template-columns:minmax(0,1fr)}}.tablaVacia{font-size:13px;color:#53657b;margin:10px 0 0}.infoHbpm{margin-bottom:24px}.infoHbpm h2{font-size:18px;margin:0 0 8px}.infoHbpm details{border-top:1px solid #e3eae7;padding:10px 0}.infoHbpm summary{cursor:pointer;font-weight:700;font-size:14px}.infoHbpm li{font-size:13px;margin:4px 0;color:#3b4b5c}.pendiente{font-size:13px;color:#53657b;margin:4px 0 12px}.retirada{font-size:12px;color:#62758b;margin:6px 0 0}
+@media(max-width:840px){.body>*{grid-column:1/-1}}@media(max-width:600px){.fields3{grid-template-columns:1fr 1fr;margin-left:0}.grupo,.fhint,.cg{margin-left:0}}</style><link href="favicon.ico" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#27876b" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link rel="stylesheet" href="legal.css?v=71"><style>body>header{background:linear-gradient(115deg,#20394A,#27465B)!important}</style><link rel="stylesheet" href="calculadoras_v70.css?v=77"><link rel="stylesheet" href="portal_v70.css?v=72"><link rel="stylesheet" href="css/navegacion.css?v=86"><script src="tema_oscuro.js?v=3"></script></head><body>
+<header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="vademecum.html">← Farmacología clínica</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">FARMACOLOGÍA CLÍNICA</div></div>
+<h1>HBPM</h1><p>Heparinas de bajo peso molecular: enoxaparina, bemiparina, tinzaparina y dalteparina. Dosis por peso y función renal, tablas de cada heparina e información común.</p><div class="chips"><span class="chip">Tratamiento TVP/TEP</span><span class="chip">Cáncer activo</span><span class="chip">Profilaxis médica</span></div></div></header>
+<div class="wrap pestanas"><div class="choices modos" role="group" aria-label="Modo"><label class="choice"><input type="radio" name="modo" value="calc" checked><span>Calcular dosis</span></label><label class="choice"><input type="radio" name="modo" value="tablas"><span>Tablas</span></label></div></div>
+<main class="wrap layout" id="vistaCalc"><section class="maincol"><div class="card">
+<div class="section-heading"><h2>Paciente</h2><p>Adulto con función renal estable. No incluye embarazo, diálisis, fracaso renal agudo, sangrado activo ni trombopenia inducida por heparina. Las HBPM no son intercambiables unidad por unidad.</p></div>
+
+<div class="question"><div class="question-title"><span class="number">01</span><span>Indicación <span class="req" aria-hidden="true">*</span></span></div>
+<div class="choices indicacion" role="group" aria-label="Indicación"><label class="choice"><input type="radio" name="ind" value="tx"><span>Tratamiento TVP / TEP</span></label><label class="choice"><input type="radio" name="ind" value="cancer"><span>TVP / TEP con cáncer activo</span></label><label class="choice"><input type="radio" name="ind" value="px"><span>Profilaxis en paciente médico</span></label></div>
+<small class="fhint" id="hintTep">TEP estable, sin indicación de fibrinólisis ni cirugía.</small>
+<div id="campoRiesgo" hidden><span class="grupo">Riesgo tromboembólico <span class="req" aria-hidden="true">*</span></span><div class="choices" role="group" aria-label="Riesgo tromboembólico"><label class="choice"><input type="radio" name="riesgo" value="moderado"><span>Moderado</span></label><label class="choice"><input type="radio" name="riesgo" value="elevado"><span>Elevado</span></label></div>
+<small class="fhint">Cambia la dosis de bemiparina, tinzaparina y dalteparina; enoxaparina es 40 mg en ambos. Para valorarlo: <a href="padua.html">escala de Padua</a> (≥4 se suele considerar riesgo elevado).</small></div>
+</div>
+
+<div class="question"><div class="question-title"><span class="number">02</span><span>Peso real <span class="req" aria-hidden="true">*</span></span></div>
+<div class="fields3"><div class="field"><label for="peso">Peso (kg)</label><input id="peso" type="number" inputmode="decimal" min="30" max="250" step="any" autocomplete="off"></div></div>
+<small class="fhint" id="pesoAviso"></small>
+</div>
+
+<div class="question"><div class="question-title"><span class="number">03</span><span>Aclaramiento de creatinina (ml/min) <span class="req" aria-hidden="true">*</span></span></div>
+<div class="choices" role="group" aria-label="Aclaramiento de creatinina"><label class="choice"><input type="radio" name="renal" value="normal"><span>≥30</span></label><label class="choice"><input type="radio" name="renal" value="grave"><span>15–29</span></label><label class="choice"><input type="radio" name="renal" value="terminal"><span>&lt;15</span></label></div>
+<details class="cg" id="cg"><summary>Calcular con Cockcroft-Gault</summary>
+<div class="fields3"><div class="field"><label for="edad">Edad (años)</label><input id="edad" type="number" inputmode="numeric" min="18" max="120" step="1" autocomplete="off"></div><div class="field"><label for="creat">Creatinina (mg/dl)</label><input id="creat" type="number" inputmode="decimal" min="0.1" max="20" step="any" autocomplete="off"></div></div>
+<div class="choices" role="group" aria-label="Sexo"><label class="choice"><input type="radio" name="sexo" value="m"><span>Hombre</span></label><label class="choice"><input type="radio" name="sexo" value="f"><span>Mujer</span></label></div>
+<p class="cgres" id="cgres" aria-live="polite">Con el peso real de arriba. Al completarlo marca el tramo solo.</p></details>
+</div>
+</div>
+</section>
+
+<aside aria-label="Resultados" class="sidebar"><div class="score-head"><h2>Dosis para este paciente</h2><p id="resSub">Completa indicación, peso y función renal</p></div><div class="body">
+<p class="pendiente" id="pendiente">Faltan datos.</p>
+<div id="tarjetas" aria-live="polite"></div>
+<div class="actions"><button class="btn" id="reset" type="button">Nueva consulta</button></div><div aria-live="polite" class="status" id="status" role="status"></div></div></aside></main>
+<section class="wrap tablaSeccion" id="vistaTablas" hidden><div class="card tablaCard" id="tablaCard"><h2 id="tablaTitulo">Tablas de dosis</h2><p id="tablaSub">Elige la indicación.</p>
+<div class="choices indicacion" role="group" aria-label="Indicación de la tabla"><label class="choice"><input type="radio" name="tind" value="tx"><span>Tratamiento TVP / TEP</span></label><label class="choice"><input type="radio" name="tind" value="cancer"><span>TVP / TEP con cáncer activo</span></label><label class="choice"><input type="radio" name="tind" value="px"><span>Profilaxis en paciente médico</span></label></div>
+<div id="tablaZona" hidden><div class="choices" role="group" aria-label="Tramo de aclaramiento de la tabla" id="tablaRenal"><label class="choice"><input type="radio" name="trenal" value="normal" checked><span>ClCr ≥30</span></label><label class="choice"><input type="radio" name="trenal" value="grave"><span>ClCr 15–29</span></label><label class="choice"><input type="radio" name="trenal" value="terminal"><span>ClCr &lt;15</span></label></div>
+<div class="tablas" id="tablas"></div></div></div></section>
+
+<section class="wrap infoHbpm"><div class="card">
+<h2>Información común</h2>
+<details><summary>Contraindicaciones y precauciones</summary><ul>
+<li>Contraindicadas: hemorragia activa clínicamente relevante, lesiones con riesgo de hemorragia mayor, hipersensibilidad y trombopenia inmunitaria inducida por heparina (antecedente o sospecha).</li>
+<li>Peso bajo (mujer &lt;45 kg, hombre &lt;57 kg): mayor exposición. Obesidad o peso extremo: individualizar y valorar anti-Xa.</li>
+<li>Función renal inestable o fracaso renal agudo: valoración individual; las tablas son para función renal estable.</li>
+<li>Más riesgo de sangrado con otros anticoagulantes, antiagregantes y AINE. No intercambiar HBPM unidad a unidad.</li>
+</ul></details>
+<details><summary>Monitorización</summary><ul>
+<li>Hemograma con plaquetas al inicio y de forma periódica (trombopenia inducida por heparina, sobre todo entre los días 5 y 21).</li>
+<li>Función renal y potasio si hay riesgo de hiperpotasemia (diabetes, enfermedad renal crónica, ahorradores de potasio), sobre todo después de 7 días.</li>
+<li>Anti-Xa no de rutina. Considerarlo en insuficiencia renal grave, peso extremo, embarazo o sangrado/recurrencia: pico a las 3–4 h, con el objetivo de tu laboratorio.</li>
+</ul></details>
+<details><summary>Administración y anestesia neuroaxial</summary><ul>
+<li>Subcutánea profunda en abdomen, alternando lados. No intramuscular. No purgar la burbuja de las jeringas precargadas. No frotar después.</li>
+<li>Punción o catéter neuroaxial: al menos 12 h desde la última dosis profiláctica y 24 h desde una dosis de tratamiento. Con ClCr 15–30 (enoxaparina) duplicar: 24 h y 48 h.</li>
+<li>Siguiente dosis: al menos 4 h después de la punción o de retirar el catéter.</li>
+</ul></details>
+<details><summary>Cambio a anticoagulante oral</summary><ul>
+<li>A anticoagulante oral directo: empezarlo 0–2 h antes de cuando tocaría la siguiente dosis de HBPM y suspender la HBPM. Al revés: la primera dosis de HBPM cuando tocaría la siguiente toma oral.</li>
+<li>A acenocumarol o warfarina: solapar hasta INR en rango en dos controles seguidos (mínimo 5 días de HBPM).</li>
+</ul></details>
+<details><summary>Enoxaparina en síndrome coronario agudo</summary><ul>
+<li>Angina inestable o IAM sin elevación del ST: 1 mg/kg SC cada 12 h, con antiagregación, 2–8 días.</li>
+<li>IAM con elevación del ST, &lt;75 años: bolo IV de 30 mg + 1 mg/kg SC; después 1 mg/kg SC cada 12 h (máximo 100 mg en cada una de las dos primeras dosis SC).</li>
+<li>IAM con elevación del ST, ≥75 años: sin bolo; 0,75 mg/kg SC cada 12 h (máximo 75 mg en las dos primeras dosis).</li>
+<li>ClCr 15–30: 1 mg/kg SC cada 24 h (con bolo de 30 mg solo si &lt;75 años en IAM con elevación del ST). Antes de ICP, si la última dosis SC fue hace más de 8 h: bolo IV de 0,3 mg/kg.</li>
+</ul></details>
+<p class="retirada">Nadroparina (Fraxiparina) no se incluye: consta como revocada y sin comercializar. Heparina sódica y fondaparinux siguen en el <a href="vademecum_clinico.html">vademécum</a>.</p>
+</div></section>
+<section class="wrap sources"><details><summary>Referencias y metodología</summary><p>Dosis de las fichas técnicas de la AEMPS (CIMA), apartado 4.2, revisadas el 20/12/2026. Herramienta de consulta: no sustituye el juicio clínico ni el protocolo del centro. No guarda ni envía datos.</p><ul>
+<li>Enoxaparina: <a href="https://cima.aemps.es/cima/dochtml/ft/58502/FichaTecnica_58502.html" target="_blank" rel="noopener noreferrer">Clexane 20–100 mg</a> · <a href="https://cima.aemps.es/cima/dochtml/ft/63000/FT_63000.html" target="_blank" rel="noopener noreferrer">Clexane 120–150 mg</a>. Tratamiento 1 mg/kg cada 12 h o 1,5 mg/kg cada 24 h en no complicado de bajo riesgo; cáncer activo 1 mg/kg cada 12 h 5–10 días y luego 1,5 mg/kg cada 24 h hasta 6 meses; profilaxis médica 40 mg cada 24 h. ClCr 15–30: profilaxis 20 mg y tratamiento 1 mg/kg cada 24 h; &lt;15 no recomendada.</li>
+<li>Bemiparina: <a href="https://cima.aemps.es/cima/dochtml/ft/64166/FichaTecnica_64166.html" target="_blank" rel="noopener noreferrer">Hibor tratamiento</a> · <a href="https://cima.aemps.es/cima/dochtml/ft/61907/ft_61907.htm" target="_blank" rel="noopener noreferrer">Hibor profilaxis</a>. 115 UI/kg cada 24 h por tramos de peso; &gt;120 kg por kg. ClCr &lt;30: 75 % (≈85 UI/kg); profilaxis 3.500 UI reducir hasta 2.500 UI.</li>
+<li>Tinzaparina: <a href="https://cima.aemps.es/cima/dochtml/ft/77156/FT_77156.html" target="_blank" rel="noopener noreferrer">Innohep tratamiento</a> · <a href="https://cima.aemps.es/cima/dochtml/ft/77340/FichaTecnica_77340.html" target="_blank" rel="noopener noreferrer">Innohep profilaxis</a>. 175 UI/kg cada 24 h; profilaxis 3.500 o 4.500 UI (50 UI/kg en pesos extremos). ClCr &lt;30 no recomendada.</li>
+<li>Dalteparina: <a href="https://cima.aemps.es/cima/dochtml/ft/62158/FT_62158.html" target="_blank" rel="noopener noreferrer">Fragmin</a>. 200 UI/kg cada 24 h (máximo 18.000 UI) o 100 UI/kg cada 12 h; cáncer 200 UI/kg el primer mes y tabla de ≈150 UI/kg meses 2–6; profilaxis médica 2.500 o 5.000 UI. Sin ajuste por ClCr en ficha.</li>
+<li>Información común y síndrome coronario agudo: mismas fichas técnicas (apartados 4.2, 4.3 y 4.4).</li>
+<li>Criterios prácticos: ClCr de 30 exacto se trata como ≥30; bemiparina 50–70 kg → 7.500 UI y 71–100 kg → 10.000 UI; enoxaparina redondeada a 10 mg; tinzaparina a 1.000 UI; dalteparina a la jeringa más próxima.</li>
+</ul></details></section>
+<script src="hbpm.js"></script>
+<script>
+'use strict';
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const radio = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '';
+  const num = (id) => ($(id).value.trim() === '' ? NaN : Number($(id).value.replace(',', '.')));
+  const NOMBRES = { eno: ['Enoxaparina', 'Clexane y biosimilares'], bem: ['Bemiparina', 'Hibor'], tin: ['Tinzaparina', 'Innohep'], dal: ['Dalteparina', 'Fragmin'] };
+  const ETIQUETA = { ok: 'Sin ajuste', ajuste: 'Ajuste renal', aviso: 'Precaución', no: 'No recomendada' };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function cg() {
+    const v = HBPM.cockcroftGault(num('edad'), radio('sexo'), num('peso'), num('creat'));
+    if (!Number.isFinite(v)) { $('cgres').textContent = 'Con el peso real de arriba. Al completarlo marca el tramo solo.'; return; }
+    $('cgres').innerHTML = 'ClCr <strong>' + Math.round(v) + ' ml/min</strong> con ' + num('peso') + ' kg.';
+    const t0 = HBPM.tramoRenal(v);
+    const el = document.querySelector('input[name="renal"][value="' + t0 + '"]');
+    if (el) { el.checked = true; const t = document.querySelector('input[name="trenal"][value="' + t0 + '"]'); if (t) t.checked = true; }
+  }
+
+  function render() {
+    const modo = radio('modo') || 'calc';
+    $('vistaCalc').hidden = modo !== 'calc';
+    $('vistaTablas').hidden = modo !== 'tablas';
+    const ind = radio('ind');
+    $('campoRiesgo').hidden = ind !== 'px';
+    $('hintTep').hidden = ind === 'px';
+    const peso = num('peso');
+    $('pesoAviso').textContent = Number.isFinite(peso) && (peso < 30 || peso > 250) ? 'Peso fuera de 30–250 kg.' : Number.isFinite(peso) && (peso < 40 || peso > 120) ? 'Peso extremo: considerar control anti-Xa.' : '';
+    const p = { ind, peso, renal: radio('renal'), riesgo: radio('riesgo') };
+    const r = HBPM.calcular(p);
+    const falta = [!ind && 'indicación', ind === 'px' && !p.riesgo && 'riesgo', !(peso >= 30 && peso <= 250) && 'peso', !p.renal && 'función renal'].filter(Boolean);
+    $('pendiente').hidden = !!r;
+    $('pendiente').textContent = 'Falta: ' + falta.join(', ') + '.' + (ind ? ' Sin el peso, tienes las dosis por tramos en la pestaña «Tablas».' : '');
+    renderTabla(p);
+    if (!r) { $('tarjetas').innerHTML = ''; $('resSub').textContent = 'Completa indicación, peso y función renal'; return; }
+    $('resSub').textContent = { tx: 'Tratamiento TVP / TEP', cancer: 'TVP / TEP con cáncer activo', px: 'Profilaxis, riesgo ' + p.riesgo }[ind] + ' · ' + peso + ' kg · ClCr ' + { normal: '≥30', grave: '15–29', terminal: '<15' }[p.renal];
+    $('tarjetas').innerHTML = Object.keys(NOMBRES).map((k) => {
+      const t = r[k];
+      const sin = !t.pauta;
+      return '<article class="hbpm ' + t.estado + '"><header><div><h3>' + NOMBRES[k][0] + '</h3><div class="marca">' + NOMBRES[k][1] + '</div></div><span class="estado ' + t.estado + '">' + ETIQUETA[t.estado] + '</span></header>' +
+        '<div class="dosis' + (sin ? ' sin' : '') + '">' + esc(t.dosis) + (t.frec ? ' <small>' + esc(t.frec) + '</small>' : '') + '</div>' +
+        '<ul>' + t.notas.map((n) => '<li>' + esc(n) + '</li>').join('') + '</ul>' +
+        (t.alternativa ? '<p class="alt">' + esc(t.alternativa) + '</p>' : '') +
+        (t.pauta ? '<button class="copiar" type="button" data-pauta="' + esc(t.pauta) + '">Copiar pauta</button>' : '') + '</article>';
+    }).join('');
+  }
+
+  const NOTAS = {
+    eno: {
+      tx: 'Redondeada a 10 mg (graduación de la jeringa). Alternativa 1,5 mg/kg cada 24 h solo en no complicado de bajo riesgo de recurrencia.',
+      cancer: '1 mg/kg cada 12 h 5–10 días; después 1,5 mg/kg cada 24 h hasta 6 meses.',
+      px: 'Paciente médico: 40 mg en cualquier riesgo, 6–14 días.',
+      grave: 'ClCr 15–29: 1 mg/kg cada 24 h.'
+    },
+    bem: {
+      tx: 'Tramos de ficha (≈115 UI/kg). Indicada en TVP con o sin TEP, 7 ± 2 días.',
+      cancer: 'Sin pauta prolongada en cáncer: solo fase aguda (7 ± 2 días).',
+      px: 'ClCr 15–29: 3.500 UI se reduce hasta 2.500 UI; valorar anti-Xa a las 4 h.',
+      grave: 'ClCr 15–29: 75 % de la dosis del tramo y valorar anti-Xa a las 4 h.'
+    },
+    tin: {
+      tx: 'Tabla de ficha (175 UI/kg, jeringas de 20.000 UI/ml graduadas cada 1.000 UI).',
+      cancer: 'Tabla de ficha (175 UI/kg), 6 meses y reevaluar.',
+      px: 'Peso muy bajo o muy alto: puede usarse 50 UI/kg cada 24 h.',
+      grave: ''
+    },
+    dal: {
+      tx: 'Jeringa más próxima a 200 UI/kg cada 24 h (máximo 18.000 UI). Por encima de 90 kg, 100 UI/kg cada 12 h.',
+      cancer: 'Mes 1: 200 UI/kg (máximo 18.000 UI). Meses 2–6: tabla de ficha (≈150 UI/kg).',
+      px: 'Sin ajuste por ClCr en ficha: con ClCr <30, precaución y valorar anti-Xa.',
+      grave: 'Sin ajuste por ClCr en ficha; en cáncer, si creatinina >3 veces el límite alto, ajustar con anti-Xa.'
+    }
+  };
+  function renderTabla(p) {
+    const ind = radio('tind');
+    $('tablaZona').hidden = !ind;
+    $('tablaRenal').hidden = ind === 'px';
+    if (!ind) { $('tablaTitulo').textContent = 'Tablas de dosis'; $('tablaSub').textContent = 'Elige la indicación.'; return; }
+    const tr = ind === 'px' ? 'normal' : radio('trenal') || 'normal';
+    $('tablaTitulo').textContent = 'Tablas de dosis · ' + { tx: 'tratamiento TVP / TEP', cancer: 'TVP / TEP con cáncer activo', px: 'profilaxis en paciente médico' }[ind];
+    $('tablaSub').textContent = ind === 'px' ? 'Por función renal (no depende del peso).' : 'Por peso real, con los tramos de cada heparina. Cambia el aclaramiento con los botones.';
+    $('tablas').innerHTML = ['bem', 'dal', 'tin', 'eno'].map((k) => {
+      const t = HBPM.tablaHeparina(k, ind, tr);
+      const nota = [NOTAS[k][ind], tr === 'grave' && ind !== 'px' ? NOTAS[k].grave : ''].filter(Boolean).join(' ');
+      let cuerpo;
+      if (t.mensaje) cuerpo = '<p class="tablaMsg">' + esc(t.mensaje) + '</p>';
+      else {
+        const esSel = (f) => (ind === 'px' ? f.clave === p.renal : p.peso >= 30 && p.peso <= 250 && (!p.renal || p.renal === tr) && Math.round(p.peso) >= f.desde && Math.round(p.peso) <= f.hasta);
+        cuerpo = '<div class="tablaWrap"><table class="tabla"><thead><tr>' + t.cabecera.map((c) => '<th scope="col">' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' +
+          t.filas.map((f) => '<tr' + (esSel(f) ? ' class="sel"' : '') + '><th scope="row">' + esc(f.etiqueta) + '</th>' + f.celdas.map((c) => '<td' + (c === 'No recomendada' ? ' class="no"' : '') + '>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+      }
+      return '<section class="tablaHep"><h3>' + NOMBRES[k][0] + ' <span>' + NOMBRES[k][1] + '</span></h3>' + cuerpo + (nota && !t.mensaje ? '<p class="tablaPie">' + esc(nota) + '</p>' : '') + '</section>';
+    }).join('');
+  }
+
+  document.addEventListener('input', (e) => { if (['edad', 'creat', 'peso'].includes(e.target.id) || e.target.name === 'sexo') cg(); render(); });
+  document.addEventListener('change', (e) => { if (e.target.name === 'ind' || e.target.name === 'tind') { const o = document.querySelector('input[name="' + (e.target.name === 'ind' ? 'tind' : 'ind') + '"][value="' + e.target.value + '"]'); if (o) o.checked = true; }
+    if (e.target.name === 'renal') { const t = document.querySelector('input[name="trenal"][value="' + e.target.value + '"]'); if (t) t.checked = true; } render(); });
+  $('tarjetas').addEventListener('click', async (e) => {
+    const b = e.target.closest('.copiar'); if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.pauta); $('status').textContent = 'Copiado: ' + b.dataset.pauta; } catch (_) { $('status').textContent = 'No se pudo copiar.'; }
+  });
+  $('reset').addEventListener('click', () => { document.querySelectorAll('input').forEach((i) => { if (i.type === 'radio') i.checked = (i.name === 'trenal' && i.value === 'normal') || (i.name === 'modo' && i.value === 'calc'); else i.value = ''; }); $('cg').open = false; $('status').textContent = ''; cg(); render(); });
+  render();
+})();
+</script>
+<aside class="portalNotice"><p><strong>Aviso de uso clínico.</strong> Herramienta de apoyo a la práctica clínica dirigida a profesionales sanitarios. Sus resultados son orientativos y no sustituyen el juicio clínico ni la valoración individualizada del paciente.</p></aside><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=75" defer></script></body></html>

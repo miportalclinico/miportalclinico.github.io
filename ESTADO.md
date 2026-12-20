@@ -3,6 +3,7 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
+> Última actualización: 20/12/2026 (Claude, página HBPM y retirada de sus fichas del vademécum).
 > Última actualización: 17/12/2026 (ChatGPT, actualización de PR #76).
 > Última actualización: 16/12/2026 (ChatGPT, cierre de ficha de sugammadex y cálculo de viales).
 > Última actualización: 14/12/2026 (ChatGPT, disponibilidad hospitalaria frente a prescripción ambulatoria y revisión de HBPM).
@@ -14,6 +15,13 @@
 > Última actualización: 10/12/2026 (Claude).
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
+
+
+## 20/12/2026 · Claude · HBPM con página propia en Farmacología clínica (pedido por Javier)
+- Nueva página `hbpm.html` (motor `hbpm.js`, pruebas `tests/hbpm.test.js`) a partir del prototipo de Javier: pestañas «Calcular dosis» (indicación, peso, ClCr por tramos con Cockcroft-Gault plegado; tarjeta por heparina con «Copiar pauta») y «Tablas» (una tabla por heparina con sus tramos de peso; profilaxis por ClCr y riesgo). Enoxaparina, bemiparina, tinzaparina y dalteparina; tratamiento, cáncer activo y profilaxis médica. Información común plegada (contraindicaciones, monitorización, neuroaxial, cambio a anticoagulante oral, enoxaparina en SCA). Nadroparina excluida (revocada).
+- Fuente: fichas técnicas CIMA revisadas el 20/12/2026. Criterios prácticos acordados con Javier: ClCr 30 = sin ajuste; bemiparina 50–70 → 7.500 y 71–100 → 10.000 UI; ClCr 15–29 bemiparina 75 % del tramo; enoxaparina redondeada a 10 mg; tinzaparina a 1.000 UI (coincide con la tabla de ficha); dalteparina a la jeringa más próxima.
+- **Vademécum:** Javier decide quitar las fichas de enoxaparina, bemiparina y tinzaparina (datos v118, índice regenerado, sinónimos v5). Buscar HBPM, enoxaparina, Hibor… en el vademécum enseña un enlace a `hbpm.html`; `vademecum_clinico.html#enoxaparina` (y bemiparina, tinzaparina, dalteparina) redirige a la página (app v114). Heparina sódica y fondaparinux siguen en el vademécum. **ChatGPT:** no volver a crear fichas de HBPM; los cambios de dosis de HBPM van en `hbpm.js`.
+- Tarjeta «HBPM» en `vademecum.html`; buscador de la portada apunta a `hbpm.html`.
 
 
 ## 17/12/2026 · Claude · Vademécum: dosis sin repeticiones y copia solo de perfusiones (pedido por Javier)
