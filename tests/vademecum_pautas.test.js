@@ -1,12 +1,13 @@
 'use strict';
-// Pautas para copiar del vademécum: un único recuadro por ficha. Todo lo que se puede
-// marcar (celda, pauta de una lista o tarjeta) tiene que rellenarlo con una línea corta
-// y práctica: fármaco, dosis, vía, preparación y ritmo o tiempo, sin avisos dentro.
+// Pautas para copiar del vademécum: una sola línea por ficha, oculta hasta que se elige algo y
+// colocada junto a lo elegido. Todo lo que se puede marcar (celda, ⧉ del recuadro «Dosis» o
+// tarjeta) tiene que rellenarla con una línea corta y práctica: fármaco, dosis, vía,
+// preparación y ritmo o tiempo, sin avisos dentro. Solo perfusiones continuas e intermitentes.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { con } = require('./ayudas');
 
-const ELEGIBLES = '#drugDetail .v82Prescription .cellChoice:not([data-calc]), #drugDetail .pautaElegir, #drugDetail .v38DoseChoices button, #drugDetail .sshSelector button, #drugDetail .pautaBotones button';
+const ELEGIBLES = '#drugDetail .v82Prescription .cellChoice:not([data-calc]), #drugDetail .pautaElegir, #drugDetail .v38DoseChoices button, #drugDetail .sshSelector button, #drugDetail .pautaBotones button, #drugDetail .copiaDosis';
 const PROHIBIDAS = /BORRADOR|verific|según|confirm|protocolo/i;
 
 function revisar(id, t, malas) {
@@ -28,9 +29,10 @@ test('Vademécum: todo lo que se marca rellena «Pauta para copiar» con una lí
       await p.waitForFunction((i) => document.querySelector('#drugDetail h2') && location.hash === '#' + i, id);
       const n = await p.locator(ELEGIBLES).count();
       if (!n) continue;
-      // Solo un recuadro por ficha, visible si hay algo que marcar.
-      assert.equal(await p.locator('#drugDetail .pautaCopiar').count(), 1, id);
-      assert.equal(await p.locator('#drugDetail .pautaCopiar').isVisible(), true, id);
+      // Como mucho una línea por ficha, oculta hasta que se elige algo
+      assert.ok(await p.locator('#drugDetail .pautaCopiar').count() <= 1, id);
+      // (las calculadoras con peso ya rellenado pueden mostrarla de entrada, nunca vacía).
+      if (await p.locator('#drugDetail .pautaCopiar').isVisible()) assert.ok(await p.$eval('#drugDetail .pautaCopiar', (b) => b.dataset.copy), id);
       for (let i = 0; i < Math.min(n, 40); i++) {
         const el = p.locator(ELEGIBLES).nth(i);
         if (!(await el.count())) break;
@@ -40,6 +42,8 @@ test('Vademécum: todo lo que se marca rellena «Pauta para copiar» con una lí
           await p.locator('#drugDetail .v82Prescription .cellChoice').first().click();
         }
         revisar(id, await p.$eval('#drugDetail .pautaCopiar', (b) => b.dataset.copy || ''), malas);
+        if (!(await p.locator('#drugDetail .pautaCopiar').isVisible())) malas.push(`${id}: la línea para copiar no se ve tras elegir`);
+        assert.equal(await p.locator('#drugDetail .pautaCopiar').count(), 1, id);
       }
       conPauta.push(id);
     }
@@ -99,10 +103,10 @@ test('Vademécum: pautas habilitadas por Javier (perfusiones de UCI, naloxona, c
     const texto = () => p.$eval('#drugDetail .pautaCopiar', (b) => b.dataset.copy || '');
     const ir = async (id) => {
       await p.evaluate((i) => { location.hash = '#' + i; }, id);
-      await p.waitForFunction((i) => location.hash === '#' + i && document.querySelector('#drugDetail .pautaCopiar'), id);
+      await p.waitForFunction((i) => location.hash === '#' + i && document.querySelector('#drugDetail h2'), id);
     };
     const celda = (aria) => p.locator(`#drugDetail .cellChoice[aria-label="${aria}"]`).first().click();
-    await p.waitForSelector('#drugDetail .pautaCopiar');
+    await p.waitForSelector('#drugDetail .cellChoice');
     await p.locator('#drugDetail .cellChoice').nth(1).click();
     assert.equal(await texto(), 'Fentanilo 600 µg en 100 ml SF 0,9 % IV a 8,33 ml/h (50 µg/h).');
     await ir('morfina');
@@ -140,15 +144,21 @@ test('Vademécum: pautas habilitadas por Javier (perfusiones de UCI, naloxona, c
   });
 });
 
-test('Vademécum: las dosis no se repiten (amiodarona: botones cortos, sin bloque de pautas ni filas en el detalle)', async () => {
+test('Vademécum: las dosis no se repiten (amiodarona: ⧉ en la propia línea de «Dosis», sin botones ni recuadro aparte)', async () => {
   await con('vademecum_clinico.html#amiodarona', async (c) => {
     const p = c.page;
-    await p.waitForSelector('#drugDetail .pautaBotones');
-    const botones = await p.locator('#drugDetail .pautaBotones button').allInnerTexts();
-    assert.deepEqual(botones, ['Taquiarritmia con pulso · carga', 'Mantenimiento · primeras 12 h', 'Mantenimiento · siguientes 24 h']);
+    await p.waitForSelector('#drugDetail .dosePanel .copiaDosis');
+    assert.equal(await p.locator('#drugDetail .dosePanel .copiaDosis').count(), 3);
+    assert.equal(await p.locator('#drugDetail .pautaBotones, #drugDetail .pautaElegir').count(), 0);
+    assert.equal(await p.locator('#drugDetail .pautaCopiar:visible').count(), 0);
     assert.equal(await p.locator('#drugDetail .v82DoseCopies, #drugDetail .detailDose .doseRows').count(), 0);
-    await p.locator('#drugDetail .pautaBotones button').nth(1).click();
+    // Cada ⧉ va justo detrás de su perfusión.
+    const lineas = await p.$$eval('#drugDetail .dosePanel li', (ls) => ls.filter((l) => l.querySelector('.copiaDosis')).map((l) => l.textContent));
+    assert.match(lineas[0], /durante 60 min\.?⧉/);
+    assert.match(lineas[1], /en 12 h⧉.*en 24 h⧉/);
+    await p.locator('#drugDetail .copiaDosis').nth(1).click();
     assert.match(await p.$eval('#drugDetail .pautaCopiar', (b) => b.dataset.copy), /^Amiodarona 600 mg IV en 250 ml SG 5 %, durante 12 h \(20,8 ml\/h\)\.$/);
+    assert.equal(await p.locator('#drugDetail .dosePanel .pautaCopiar').isVisible(), true);
     // Somatostatina: el bolo ya está en «Dosis»; las perfusiones, cuyas cifras no están arriba, siguen en el detalle.
     await p.evaluate(() => { location.hash = '#somatostatina'; });
     await p.waitForFunction(() => document.querySelector('#drugDetail h2')?.textContent === 'Somatostatina');
@@ -157,6 +167,19 @@ test('Vademécum: las dosis no se repiten (amiodarona: botones cortos, sin bloqu
     const detalle = await p.locator('#drugDetail .detailDose').innerText();
     assert.match(detalle, /4,17 ml\/h/);
     assert.doesNotMatch(detalle, /250 µg IV en 3 minutos/);
+    assert.deepEqual(c.errores, []);
+  });
+});
+
+test('Vademécum: la línea para copiar aparece debajo de la tabla que se ha tocado', async () => {
+  await con('vademecum_clinico.html#noradrenalina', async (c) => {
+    const p = c.page;
+    await p.waitForSelector('#drugDetail .cellChoice');
+    assert.equal(await p.locator('#drugDetail .pautaCopiar:visible').count(), 0);
+    await p.locator('#drugDetail .cellChoice').nth(2).click();
+    const junto = await p.$eval('#drugDetail .pautaCopiar', (b) => b.previousElementSibling?.classList.contains('specialTableScroll'));
+    assert.equal(junto, true);
+    assert.doesNotMatch(await p.locator('#drugDetail .pautaCopiar').innerText(), /Sin pauta|Pauta para copiar/);
     assert.deepEqual(c.errores, []);
   });
 });

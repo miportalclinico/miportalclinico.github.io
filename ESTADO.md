@@ -16,6 +16,15 @@
 > Última actualización: 08/12/2026 (Claude).
 
 
+## 17/12/2026 · Claude · Vademécum: dosis sin repeticiones y copia solo de perfusiones (pedido por Javier)
+- Javier: la copia es solo para perfusiones, continuas (ml/h) e intermitentes (cargas en 100 ml, Mg, fosfato, Ferinject…); nunca bolos ni orales.
+- Desaparece el recuadro fijo «💊 Pauta para copiar» con «Sin pauta seleccionada»: la línea para copiar solo aparece al elegir algo y se coloca junto a lo elegido (debajo de la tabla o calculadora; dentro de «Dosis» en las pautas fijas). `colocarPauta`/`situarPauta` en vademecum_app.js.
+- Pautas fijas (amiodarona, Mg, fosfato, somatostatina): un ⧉ detrás de la propia perfusión en «Dosis» (`botonesPauta`, que busca cantidad + tiempo o ritmo en el texto); sin botones «Elegir pauta». Si no la localiza, el botón va al final de «Dosis» con su nombre.
+- «Dosis» ya no repite las preparaciones que muestra la calculadora (adrenalina, dobutamina, dopamina, furosemida, isoprenalina, labetalol, levosimendán, noradrenalina, urapidilo, nitroprusiato, milrinona). Dosis sin cambios.
+- `posologyText`: un «; » dentro de paréntesis ya no parte la viñeta (labetalol «(20–40 mg; máximo acumulado 200 mg)»).
+- **ChatGPT:** en `referenceShort` no escribir la preparación si la ficha tiene selector o calculadora de preparación; solo dosis (inicio, rango, objetivo).
+- App v113, datos v117. Prueba: tests/vademecum_pautas.test.js.
+
 
 ## 17/12/2026 · ChatGPT · Actualización de PR #76 para fusión
 - Javier autoriza actualizar y fusionar la PR #76. Se integra main 22fbca133b8fa7f4ae454303b9e5697c803ee23d, conservando íntegros los cambios de polipíldoras de la PR #75 y las anotaciones de ambas ramas. Se resuelven ESTADO.md y sw.js; este último se regenera con el script de lista offline (174 archivos).
