@@ -17,6 +17,12 @@
 > Última actualización: 08/12/2026 (Claude).
 
 
+## 20/12/2026 · Claude · Calculadoras y escalas: un solo menú y nuevo orden de áreas (pedido por Javier)
+- `calculadoras.html`: fuera las tarjetas «Áreas de trabajo» (duplicaban el menú lateral). «Todas» lista ya todas las herramientas agrupadas por área con cabecera de color; el lateral filtra y queda fijo al bajar en portátil. En móvil el lateral pasa a botones cortos en varias líneas y las tarjetas de herramienta son compactas. Quitados «← Todas las categorías» y «Seleccione una herramienta…».
+- Orden por aparatos (elegido por Javier): Cardiología, ETEV, Neurología, Digestivo, Infecciosas, **Renal y medio interno** (nueva, id `renal`, color #0b6fae), Diabetes y nutrición, Cronicidad, Ecografía, Miscelánea.
+- Pasan de Miscelánea a Renal y medio interno: función renal, sodio corregido, déficit de bicarbonato y de agua libre (botón de volver, color de página y `portal_index_v70.js`).
+- Colores de texto oscurecidos donde no llegaban a contraste AA (tiles de Cardiología/Nutrición, cabeceras, descripciones). Pruebas: `tests/menu_calculadoras.test.js`.
+
 ## 20/12/2026 · Claude · HBPM con página propia en Farmacología clínica (pedido por Javier)
 - Nueva página `hbpm.html` (motor `hbpm.js`, pruebas `tests/hbpm.test.js`) a partir del prototipo de Javier: pestañas «Calcular dosis» (indicación, peso, ClCr por tramos con Cockcroft-Gault plegado; tarjeta por heparina con «Copiar pauta») y «Tablas» (una tabla por heparina con sus tramos de peso; profilaxis por ClCr y riesgo). Enoxaparina, bemiparina, tinzaparina y dalteparina; tratamiento, cáncer activo y profilaxis médica. Información común plegada (contraindicaciones, monitorización, neuroaxial, cambio a anticoagulante oral, enoxaparina en SCA). Nadroparina excluida (revocada).
 - Fuente: fichas técnicas CIMA revisadas el 20/12/2026. Criterios prácticos acordados con Javier: ClCr 30 = sin ajuste; bemiparina 50–70 → 7.500 y 71–100 → 10.000 UI; ClCr 15–29 bemiparina 75 % del tramo; enoxaparina redondeada a 10 mg; tinzaparina a 1.000 UI (coincide con la tabla de ficha); dalteparina a la jeringa más próxima.
