@@ -10,50 +10,17 @@
  "cloruro_sodico": [
   "sin-ficha-tecnica"
  ],
- "dronedarona": [
-  "nota-editorial",
-  "fuente-en-texto",
-  "presentacion-vacia",
-  "sin-fuentes"
- ],
  "esmolol": [
   "administracion-otro-apartado"
- ],
- "flecainida": [
-  "nota-editorial",
-  "fuente-en-texto",
-  "presentacion-vacia",
-  "sin-fuentes"
  ],
  "fosfato_iv": [
   "nota-editorial",
   "cerrada-con-pendiente",
   "copia-no-asistencial"
  ],
- "glucagon": [
-  "nota-editorial",
-  "fuente-en-texto",
-  "presentacion-vacia",
-  "sin-fuentes"
- ],
- "insulina_iv": [
-  "sin-ficha-tecnica"
- ],
  "isoprenalina": [
   "nota-editorial",
   "administracion-otro-apartado"
- ],
- "neostigmina": [
-  "nota-editorial",
-  "fuente-en-texto",
-  "presentacion-vacia",
-  "sin-fuentes"
- ],
- "nimodipino": [
-  "nota-editorial",
-  "fuente-en-texto",
-  "presentacion-vacia",
-  "sin-fuentes"
  ],
  "noradrenalina": [
   "nota-editorial"
@@ -61,12 +28,6 @@
  "pantoprazol": [
   "nota-editorial",
   "cerrada-con-pendiente"
- ],
- "piridostigmina": [
-  "nota-editorial",
-  "fuente-en-texto",
-  "presentacion-vacia",
-  "sin-fuentes"
  ],
  "succinilcolina": [
   "nota-editorial"
