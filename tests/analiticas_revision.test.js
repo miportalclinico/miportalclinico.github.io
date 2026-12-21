@@ -81,3 +81,10 @@ test('Gasometría sin intervalo del laboratorio: límites orientativos según se
   assert.match(t, /Bicarbonato: 19 mmol\/L ?↓ orientativo 22–26/);
   assert.doesNotMatch(t, /pCO₂: 40/);
 }));
+
+test('Texto copiable sin superíndices ni subíndices (pCO2, HCO3, m2)', () => con('editor_analiticas.html', async (c) => {
+  await procesar(c, caso('gasometria_venosa') + '\n' + caso('real_visor_completa'));
+  const t = await c.texto('outputText');
+  assert.match(t, /1,73 m2/);
+  assert.doesNotMatch(t, /[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]/);
+}));

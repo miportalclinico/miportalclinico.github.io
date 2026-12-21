@@ -1,7 +1,7 @@
 import type {Item, Parsed, FormatOptions, FormatResult} from './tipos';
 import {AUTO_ASSOC, ENZYMES, NEVER, ORDER, TITLES, sorted} from './catalogo';
 import {serologyParts} from './micro';
-import {asCells, clean, displayNum} from './texto';
+import {asCells, clean, displayNum, plain} from './texto';
 import {FLUID_ORDER, FLUID_TITLES} from './liquidos';
 
 export function first(items,key){return items.find(x=>x.key===key)}
@@ -399,6 +399,7 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
  }
  // Incidencias y pruebas no realizadas se descartan sin introducirse en revisión.
  for(const e of parsed.items){if(NEVER.has(e.key))ignored.push({line:e.line,reason:'Omitido por regla fija'});}
+ for(const sec of Object.keys(sections))sections[sec]=plain(sections[sec]);
  for(const sec of ORDER){if(!sections[sec]||selected?.[sec]===false)continue;if(sec==='microbiologia'&&sections.cultivos&&selected?.cultivos!==false){out[out.length-1]+='\n'+sections[sec].split('\n').slice(1).join('\n');}else out.push(sections[sec]);}
  return{output:out.join('\n'),sections,pending,ignored,inferred,processedItems,blocked:''};
 }
