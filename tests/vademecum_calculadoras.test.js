@@ -68,11 +68,11 @@ test('Vademécum: casos de referencia de las calculadoras', async () => {
     await peso(c, 70);
     assert.match(await texto(c, '#drugDetail .v82Prescription'), /0,025 105 2,1/);
 
-    // Insulina 50 UI/500 ml = 0,1 UI/ml; 0,1 UI/kg/h × 70 kg = 7 UI/h → 70 ml/h; 500 ml / 70 = 7,14 h.
+    // Insulina 100 UI/100 ml = 1 UI/ml; 0,1 UI/kg/h × 70 kg = 7 UI/h → 7 ml/h; 100 ml / 7 = 14,29 h.
     await ficha(c, 'insulina_iv');
     await poner(c, 'Peso (kg)', 70); await poner(c, 'Dosis prescrita', 0.1);
     t = await texto(c, '#drugDetail section.specialInfusion:has-text("Conversión")');
-    assert.match(t, /70 ml\/h/); assert.match(t, /7,14 h/);
+    assert.match(t, /7 ml\/h/); assert.match(t, /14,29 h/);
 
     // Isoprenalina 1 mg/100 ml = 10 µg/ml; 5 µg/min × 60 = 300 µg/h → 30 ml/h; 7,2 mg/24 h.
     await ficha(c, 'isoprenalina');
