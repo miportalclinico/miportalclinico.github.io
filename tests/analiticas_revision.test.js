@@ -52,3 +52,10 @@ test('Revisión: los hematíes (omitidos del informe a propósito) tampoco salen
   assert.match(t, /Hemoglobina: 12,10 g\/dL/);
   assert.doesNotMatch(t, /HEMOGRAMA Hematíes/);
 }));
+
+test('Texto copiable sin superíndices ni subíndices (pCO2, HCO3, m2)', () => con('editor_analiticas.html', async (c) => {
+  await procesar(c, caso('gasometria_venosa') + '\n' + caso('real_visor_completa'));
+  const t = await c.texto('outputText');
+  assert.match(t, /1,73 m2/);
+  assert.doesNotMatch(t, /[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋]/);
+}));
