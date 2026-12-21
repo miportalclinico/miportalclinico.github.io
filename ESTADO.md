@@ -241,9 +241,10 @@
 
 ## 21/12/2026 · Vademécum: ajuste renal y hepático en todas las fichas (Claude, validado por Javier)
 - Campo nuevo `ajuste: {renal, hepatico}` en los datos; la app lo pinta como apartado fijo «Ajuste renal y hepático» al final de «Detalle posológico» (`ajusteRenalHepatico`). Las fichas con apartado antiguo «Ajuste…» en `special.sections` lo muestran en el mismo sitio.
-- 34 fichas sin ajuste: texto propuesto por Claude y validado por Javier el 21/12 (pantoprazol: en HDA se mantiene 80 mg + 8 mg/h). 39 fichas: ajuste reunido del texto que ya tenían (sin cambiar contenido; la frase original sigue en su sitio).
+- 34 fichas sin ajuste: texto propuesto por Claude y validado por Javier el 21/12 (pantoprazol: en HDA se mantiene 80 mg + 8 mg/h). 39 fichas: ajuste reunido del texto que ya tenían (sin cambiar contenido).
+- Javier (21/12) eligió «Solo en su apartado»: 28 frases de ajuste repetidas quitadas de Posología/Precauciones en 23 fichas (lista en el hilo). El ajuste renal y hepático va SOLO en su apartado; se quedan las contraindicaciones, las tablas de dosis por ClCr y el metabolismo en Farmacocinética. Para ChatGPT: no volver a escribir el ajuste en posología ni precauciones.
 - Pendientes sin ajuste documentado: adrenalina, albúmina, protamina (lista SIN_AJUSTE en tests/vademecum_pautas.test.js). Fichas nuevas deben traer `ajuste` (CRITERIOS apartado 18).
-- Datos v121, app v119. Sin cambios de dosis.
+- Datos v122, app v119. Sin cambios de dosis.
 
 ## 14/12/2026 · Vademécum: dosis sin repetir (Claude, pedido por Javier)
 - Desaparece el bloque «Pautas de administración» que repetía las dosis de «💊 Dosis». Si hay perfusiones copiables (amiodarona, fosfato IV, somatostatina, magnesio) quedan solo botones cortos «Elegir pauta» (`botonesPauta`) encima del recuadro de copiar; si no hay nada que copiar (verapamilo, metoprolol), no queda nada.
