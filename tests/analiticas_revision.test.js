@@ -10,6 +10,7 @@ const { con, limpio } = require('./ayudas');
 const caso = (n) => fs.readFileSync(path.join(__dirname, 'analiticas', 'casos', n + '.txt'), 'utf8');
 
 async function procesar(c, texto) {
+  if (await c.page.locator('#editInputBtn').isVisible()) await c.pulsar('#editInputBtn'); // apartado 1 plegado tras procesar
   await c.escribir('rawInput', texto);
   await c.pulsar('#processBtn');
 }
@@ -41,7 +42,7 @@ test('Revisión: lo dudoso o pendiente sale en «Revisa en el original»; los da
   assert.match(await c.texto('readCheck'), /^⚠ Revisa en el original \(2\) Pendiente: Creatinina 1,2 1,6 2,1 — Varios resultados/);
   await procesar(c, caso('datos_personales'));
   assert.match(await c.texto('readCheck'), /^✓ Lectura sin dudas.*Se han ignorado 2 líneas con datos del paciente/);
-  await c.pulsar('#clearBtn');
+  await c.pulsar('#newInputBtn');
   assert.equal(await c.page.locator('#readCheck').isHidden(), true);
   assert.equal(await c.texto('countWarning'), '0 alterados');
 }));
@@ -51,6 +52,34 @@ test('Revisión: los hematíes (omitidos del informe a propósito) tampoco salen
   const t = limpio(await revision(c));
   assert.match(t, /Hemoglobina: 12,10 g\/dL/);
   assert.doesNotMatch(t, /HEMOGRAMA Hematíes/);
+}));
+
+test('Apartado 1: se pliega al procesar y se recupera con «Ver o editar el texto»; botón de archivo en español; sin motor experimental', () => con('editor_analiticas.html', async (c) => {
+  assert.equal(await c.page.locator('label.filePick[for=documentFile]').innerText(), 'Elegir archivo');
+  assert.equal(await c.page.locator('#experimentalLabBtn, #experimentalLabPanel, script[src*="motor_clinico"]').count(), 0);
+  await procesar(c, caso('bioquimica'));
+  assert.equal(await c.page.locator('#rawInput').isVisible(), false);
+  assert.match(await c.texto('inputStatus'), /valores o cultivos identificados/);
+  await c.pulsar('#editInputBtn');
+  assert.equal(await c.page.locator('#rawInput').isVisible(), true);
+  await c.pulsar('#processBtn');
+  await c.pulsar('#newInputBtn');
+  assert.equal(await c.page.locator('#rawInput').isVisible(), true);
+  assert.equal(await c.texto('rawInput'), '');
+}));
+
+test('Gasometría sin intervalo del laboratorio: límites orientativos según sea venosa o arterial', () => con('editor_analiticas.html', async (c) => {
+  await procesar(c, 'GASOMETRÍA VENOSA\npH 7,31\npCO2 52 mmHg\nHCO3 25,1 mmol/L\nLactato 2,8 mmol/L');
+  let t = limpio(await revision(c));
+  assert.doesNotMatch(t, /pH: 7,31/);
+  assert.match(t, /pCO₂: 52 mmHg ?↑ orientativo 41–51/);
+  assert.match(t, /Lactato: 2,8 mmol\/L ?↑ orientativo 0,5–2/);
+  await procesar(c, 'GASOMETRÍA ARTERIAL\npH 7,31\npCO2 40 mmHg\npO2 70 mmHg\nHCO3 19 mmol/L');
+  t = limpio(await revision(c));
+  assert.match(t, /pH: 7,31 ?↓ orientativo 7,35–7,45/);
+  assert.match(t, /pO₂: 70 mmHg ?↓ orientativo 80–100/);
+  assert.match(t, /Bicarbonato: 19 mmol\/L ?↓ orientativo 22–26/);
+  assert.doesNotMatch(t, /pCO₂: 40/);
 }));
 
 test('Texto copiable sin superíndices ni subíndices (pCO2, HCO3, m2)', () => con('editor_analiticas.html', async (c) => {
