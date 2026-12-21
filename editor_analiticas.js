@@ -1254,6 +1254,11 @@
       else if (sec === "proteinograma") parts = parsed.texts.proteinograma ? [parsed.texts.proteinograma] : [];
       else if (sec === "liquidos") {
         const lines = makeFluids(elems, currentForCalculations, opts);
+        const fx = opts.profile !== "evolutivo" && extras.bySection && Array.isArray(extras.bySection.liquidos) ? extras.bySection.liquidos : [];
+        if (fx.length) {
+          const i = lines.findIndex((l) => /^- L[ií]quido asc[ií]tico/.test(l));
+          if (i >= 0) lines[i] = lines[i].replace(/\.?$/, ", " + fx.join(", ") + ".");
+        }
         if (lines.length) sections[sec] = lines.join("\n");
         continue;
       } else parts = elems.filter((e) => !NEVER.has(e.key)).map((e) => fullValue(e, opts));

@@ -1,10 +1,10 @@
 
 'use strict';
-const $=x=>document.getElementById(x), L=window.LabEditor, KEYS={omitPending:'optOmitPending',normal:'optNormal',units:'optUnits',rnl:'optRnl',nonhdl:'optNonhdl',hemogramShort:'optHemogramShort',includeStandard:'optIncludeStandard',inferUnits:'optInferUnits',cmi:'optCmi',differentialPct:'optDifferentialPct',urineGap:'optUrineGap',fena:'optFena',feurea:'optFeurea',ureaRatio:'optUreaRatio',crRatio:'optCrRatio',rfi:'optRfi',anionGap:'optAnionGap',deltaRatio:'optDeltaRatio',tibc:'optTibc',sodiumCorr:'optSodiumCorr',light:'optLight',lightMod:'optLightMod'};
+const $=x=>document.getElementById(x), L=window.LabEditor, KEYS={omitPending:'optOmitPending',normal:'optNormal',units:'optUnits',rnl:'optRnl',nonhdl:'optNonhdl',hemogramShort:'optHemogramShort',includeStandard:'optIncludeStandard',inferUnits:'optInferUnits',cmi:'optCmi',differentialPct:'optDifferentialPct',urineGap:'optUrineGap',fena:'optFena',feurea:'optFeurea',ureaRatio:'optUreaRatio',crRatio:'optCrRatio',rfi:'optRfi',anionGap:'optAnionGap',deltaRatio:'optDeltaRatio',tibc:'optTibc',sodiumCorr:'optSodiumCorr',light:'optLight',lightMod:'optLightMod',rFactor:'optRFactor',saag:'optSaag',mentzer:'optMentzer'};
 let importedMetadata=null;let lastNormalProfile='completo';let parsed=null,selected={},generated='',manual=false,confirmRegen=false;
 function readOpts(){const o={profile:$('profile').value,gasType:$('gasType').value,gasFormat:$('gasFormat').value,microDetail:false,microSummary:$('microFormat').value==='resumido',retic:false,showRpi:$('showRpi').checked,lipTotal:$('showLipTotal').checked,lipTg:$('showLipTg').checked,lipLdl:$('showLipLdl').checked};for(const [k,id] of Object.entries(KEYS))o[k]=$(id).checked;return o;}
 function writeOpts(o){if(o.profile==='resumen'){o={...o,profile:'completo',normal:true};}$('profile').value=['completo','alterados'].includes(o.profile)?o.profile:'completo';lastNormalProfile=$('profile').value;$('gasFormat').value=['completo','etiquetado','barras'].includes(o.gasFormat)?o.gasFormat:'barras';$('microFormat').value=o.microSummary?'resumido':'agrupado';$('showRpi').checked=!!o.showRpi;for(const [id,key] of [['showLipTotal','lipTotal'],['showLipTg','lipTg'],['showLipLdl','lipLdl']])$(id).checked=!!(o[key]??o.showLipids);updateToolVisibility();for(const [k,id] of Object.entries(KEYS))$(id).checked=o[k]??L.defaults[k];if(o.gasType)$('gasType').value=o.gasType;}
-function formatOpts(){const o=readOpts();for(const k of ['rnl','nonhdl','fena','feurea','ureaRatio','crRatio','rfi','anionGap','deltaRatio','tibc'])o[k]=false;return o;}
+function formatOpts(){const o=readOpts();for(const k of ['rnl','nonhdl','fena','feurea','ureaRatio','crRatio','rfi','anionGap','deltaRatio','tibc','rFactor','saag','mentzer'])o[k]=false;return o;}
 const activeResults=new Map(), addedResults=new Map(), suppressedIndices=new Set();
 function fmtLine(record){return plainReport(record?.short||'');}
 function replaceLineIn(text,oldLine,newLine){
@@ -334,7 +334,7 @@ function renderCalculators(){
   else if(value<(fibAge>=65?2:1.3))$('fibInterpretation').textContent='Riesgo bajo de fibrosis avanzada, según edad y contexto.';
   else if(value<=2.67)$('fibInterpretation').textContent='Zona intermedia; considerar valoración adicional.';
   else $('fibInterpretation').textContent='Riesgo elevado; interpretar según contexto y pruebas complementarias.';
- }else{$('fibResult').textContent='Introduce edad, AST/GOT, ALT/GPT y plaquetas.';$('fibInterpretation').textContent='';}
+ }else{$('fibResult').textContent='Introduce edad, GOT/AST, GPT/ALT y plaquetas.';$('fibInterpretation').textContent='';}
  renderIndices();updateAddedResults();renderAllActionButtons();
 }
 function updateToolVisibility(){
@@ -359,7 +359,7 @@ function firstVal(sec,key,kind){return unitValue(firstKey(sec,key),kind);}
 function makeIndex(id,label,value,unit,interpretation,ranges,dec=2,fixed=false){
  if(!Number.isFinite(value))return null;
  const formatted=fixed?Number(value).toLocaleString('es-ES',{minimumFractionDigits:dec,maximumFractionDigits:dec}):fmtNum(value,dec);
- const section=({rnl:'hemograma',rpi:'hemograma',urineGap:'orina',ammonium:'orina',fena:'orina',feurea:'orina',ureaRatio:'orina',crRatio:'orina',rfi:'orina',anionGap:'gasometria',anionGapCorr:'gasometria',deltaRatio:'gasometria',tibc:'ferrico',lipTotal:'lipidico',lipTg:'lipidico',lipLdl:'lipidico',nonhdl:'lipidico',sodiumCorr:'bioquimica'})[id]||'otros';
+ const section=({rnl:'hemograma',rpi:'hemograma',urineGap:'orina',ammonium:'orina',fena:'orina',feurea:'orina',ureaRatio:'orina',crRatio:'orina',rfi:'orina',anionGap:'gasometria',anionGapCorr:'gasometria',deltaRatio:'gasometria',tibc:'ferrico',lipTotal:'lipidico',lipTg:'lipidico',lipLdl:'lipidico',nonhdl:'lipidico',sodiumCorr:'bioquimica',mentzer:'hemograma',rFactor:'bioquimica',saag:'liquidos'})[id]||'otros';
  return {id,label,value:formatted,unit:unit||'',kind:'index',section,short:label+': '+formatted+(unit?' '+unit:''),inline:label+' '+formatted+(unit?' '+unit:''),interpretation,ranges};
 }
 function indexData(){
@@ -394,6 +394,19 @@ function indexData(){
    if(agc!==ag)add(makeIndex('anionGapCorr','Anion gap corregido por albúmina',agc,'mmol/L','Corrección orientativa ante hipoalbuminemia.','Usar con interpretación ácido-base clínica.',1));}
   if(opts.deltaRatio&&agc>12&&b<24)add(makeIndex('deltaRatio','Razón delta-delta',(agc-12)/(24-b),'','Compatible con alteración del equilibrio ácido-base; valorar trastornos mixtos.','<0,4 acidosis de anion gap normal asociada · 0,4–0,8 mezcla frecuente · 0,8–2 orienta a AG elevado aislado · >2 considerar alcalosis o HCO₃ previo elevado.'));
  }
+ // Índice de Mentzer (VCM/hematíes): solo con microcitosis (VCM <80 fL).
+ const vcm=firstKey('hemograma','vcm'),rbcItem=firstKey('hemograma','hematíes');
+ if(opts.mentzer&&vcm&&rbcItem&&vcm.num>0&&vcm.num<80){const rbc=rbcItem.num>100?rbcItem.num/1e6:rbcItem.num;
+  if(rbc>0&&rbc<12){const v=vcm.num/rbc;add(makeIndex('mentzer','Índice de Mentzer',v,'',v<13?'Orienta a rasgo talasémico; confirmar con ferrocinética y electroforesis de hemoglobinas.':'Orienta a ferropenia; confirmar con ferritina y saturación de transferrina.','En microcitosis: <13 talasemia · >13 ferropenia. Orientativo, con zona gris cerca de 13.',1));}}
+ // Factor R: (GPT/ALT ÷ LSN) / (FA ÷ LSN), con los LSN del propio laboratorio; solo si alguna está elevada.
+ const gpt=firstKey('bioquimica','alt'),fa=firstKey('bioquimica','alp');
+ if(opts.rFactor&&gpt&&fa&&gpt.range?.high>0&&fa.range?.high>0&&fa.num>0&&(gpt.num>gpt.range.high||fa.num>fa.range.high)){
+  const v=(gpt.num/gpt.range.high)/(fa.num/fa.range.high);
+  add(makeIndex('rFactor','Factor R',v,'',v>=5?'Patrón hepatocelular.':v<=2?'Patrón colestásico.':'Patrón mixto.','≥5 hepatocelular · 2–5 mixto · ≤2 colestásico. GPT/ALT y FA expresadas en veces su límite superior.',1));}
+ // GASA: albúmina sérica − albúmina en líquido ascítico (g/dL), idealmente del mismo día.
+ const albS=firstVal('bioquimica','albumina','albumin'),albA=firstVal('liquidos','liq_ascitico_albumina','albumin');
+ if(opts.saag&&albS!==null&&albA!==null&&albS>0&&albA>=0){const v=albS-albA;
+  add(makeIndex('saag','GASA',v,'g/dL',v>=1.1?'≥1,1 g/dL: orienta a hipertensión portal (cirrosis, insuficiencia cardiaca, Budd-Chiari…).':'<1,1 g/dL: orienta a causa no portal (carcinomatosis peritoneal, tuberculosis, pancreatitis, síndrome nefrótico…).','≥1,1 g/dL hipertensión portal · <1,1 g/dL otras causas. Sangre y líquido extraídos el mismo día.',1));}
  const trans=firstVal('ferrico','transferrina','transferrin');
  if(opts.tibc&&trans!==null&&trans>0)add(makeIndex('tibc','TIBC',trans*1.4,'µg/dL','Estimación derivada de transferrina, no medición directa.','Intervalo típico orientativo: 250–450 µg/dL; depende del laboratorio.',1));
  const h=getInput('rpiHct'),rt=getInput('rpiRetic');

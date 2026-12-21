@@ -3,6 +3,7 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
+> Última actualización: 21/12/2026 (Claude, Analíticas: factor R, GASA, Mentzer; GOT/AST y GPT/ALT en toda la web).
 > Última actualización: 21/12/2026 (Claude, Analíticas: apartado 1 plegable, gasometría orientativa, sin motor experimental).
 > Última actualización: 21/12/2026 (Claude, Analíticas: pestaña «Revisión» del apartado 3).
 > Última actualización: 20/12/2026 (ChatGPT, revisión digestiva y vasoactivos; rama desarrollo/chatgpt-vademecum-digestivo).
@@ -19,6 +20,15 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 21/12/2026 · Claude · Analíticas: factor R, GASA e índice de Mentzer; GOT/AST y GPT/ALT (pedido por Javier)
+
+- **Nombres de transaminasas (Javier, para toda la web):** siempre «GOT/AST» y «GPT/ALT», nunca «AST/GOT». Cambiado en FIB-4 (página y calculadora del analizador), Ranson, HAS-BLED (pista) y descripciones del índice de calculadoras. El lector sigue captando GOT, GPT, AST, ALT, ASAT y ALAT. Prueba en `tests/analiticas_indices.test.js`.
+- Índices nuevos en Mis preferencias (desactivados por defecto), con interpretación en la pestaña Índices y línea en el informe:
+  - **Índice de Mentzer** (Hemograma): VCM/hematíes, solo con VCM <80 fL. <13 talasemia, >13 ferropenia.
+  - **Factor R** (Bioquímica): (GPT/LSN)/(FA/LSN) con los LSN del laboratorio; solo si GPT o FA está elevada y hay intervalo. ≥5 hepatocelular, 2–5 mixto, ≤2 colestásico.
+  - **GASA** (Líquidos biológicos): albúmina sérica − albúmina ascítica. ≥1,1 g/dL hipertensión portal. Va al final de la línea «Líquido ascítico» (`informe.ts`, `extras.bySection.liquidos`).
+- Claves nuevas en `KEYS` de `editor_ui.js`: `rFactor`, `saag`, `mentzer`.
 
 ## 21/12/2026 · Claude · Analíticas: apartado 1 plegable, gasometría orientativa y fuera el motor experimental (pedido por Javier)
 
