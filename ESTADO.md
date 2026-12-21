@@ -38,6 +38,7 @@
 - Se conserva el orden ascendente de concentración y el tinte progresivo del componente común; igual concentración = mismo tinte. Las preparaciones añadidas de glucagón e insulina son tablas no prescriptivas. Sulfonilureas aplazadas; no recuperar lidocaína, andexanet, otras exclusiones.
 - Icono PWA: los tres PNG cuadrados se reconstruyen extendiendo los campos de color del icono original sobre sus esquinas (sin redibujar el símbolo o cambiar su tamaño). Maskable permanece intacto. Manifiesto y referencias del índice versionados y lista offline regenerada; el SO puede retener icono previo de una instalación ya existente.
 - Pruebas: añadidas regresiones estáticas de preparación, no copia, selección de presentación y opacidad PNG; actualización de caso matemático de insulina. El navegador Chromium del entorno no tiene binario ejecutable, por lo que las pruebas Playwright (incluida revisión de interfaz, criterios y copia) quedan pendientes de CI. No declarar validación visual de fichas. Pendientes: habilitar cálculos específicos solo tras validación y revisión de interfaz.
+- CI PR #94, primera ejecución: 377/379. Corregidos los encabezados de flecainida/dronedarona y la separación de presentación/preparación del Prothromplex, sin cambiar posología; actualizado el test offline para comprobar las versiones reales de HTML frente a la lista de caché en vez de fijar números que caducan. Datos v124. Segunda ejecución pendiente.
 
 
 ## 21/12/2026 · Claude · Antibióticos: página propia en Farmacología clínica (pedido por Javier)

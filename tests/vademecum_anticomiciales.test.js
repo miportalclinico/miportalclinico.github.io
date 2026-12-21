@@ -45,7 +45,13 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=122'],['vademecum_clinico.html','vademecum_app.js?v=119'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const {listaEnSw}=require('./lista_offline');const offline=new Set(listaEnSw());
+ for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js'],['vademecum_clinico.html','vademecum_app.js'],['equivalencias.html','equivalencias_v49.js']]){
+  const refs=[...read(file).matchAll(/\bsrc=["']([^"']+)["']/g)].map(m=>m[1]);
+  const ref=refs.find(r=>r.startsWith(script+'?v='));
+  assert.ok(ref&&/^\d+$/.test(ref.split('?v=')[1]),file+': versión explícita de '+script);
+  assert.ok(offline.has(ref),'Falta en caché offline: '+ref);
+ }
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y pauta copiable por celda',()=>{
