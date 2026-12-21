@@ -3,6 +3,8 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
+> Última actualización: 21/12/2026 (Claude, Analíticas: factor R, GASA, Mentzer; GOT/AST y GPT/ALT en toda la web).
+> Última actualización: 21/12/2026 (Claude, Analíticas: apartado 1 plegable, gasometría orientativa, sin motor experimental).
 > Última actualización: 21/12/2026 (Claude, Analíticas: pestaña «Revisión» del apartado 3).
 > Última actualización: 20/12/2026 (ChatGPT, revisión digestiva y vasoactivos; rama desarrollo/chatgpt-vademecum-digestivo).
 > Última actualización: 20/12/2026 (Claude, página HBPM y retirada de sus fichas del vademécum).
@@ -19,6 +21,23 @@
 > Última actualización: 08/12/2026 (Claude).
 
 
+## 21/12/2026 · Claude · Analíticas: factor R, GASA e índice de Mentzer; GOT/AST y GPT/ALT (pedido por Javier)
+
+- **Nombres de transaminasas (Javier, para toda la web):** siempre «GOT/AST» y «GPT/ALT», nunca «AST/GOT». Cambiado en FIB-4 (página y calculadora del analizador), Ranson, HAS-BLED (pista) y descripciones del índice de calculadoras. El lector sigue captando GOT, GPT, AST, ALT, ASAT y ALAT. Prueba en `tests/analiticas_indices.test.js`.
+- Índices nuevos en Mis preferencias (desactivados por defecto), con interpretación en la pestaña Índices y línea en el informe:
+  - **Índice de Mentzer** (Hemograma): VCM/hematíes, solo con VCM <80 fL. <13 talasemia, >13 ferropenia.
+  - **Factor R** (Bioquímica): (GPT/LSN)/(FA/LSN) con los LSN del laboratorio; solo si GPT o FA está elevada y hay intervalo. ≥5 hepatocelular, 2–5 mixto, ≤2 colestásico.
+  - **GASA** (Líquidos biológicos): albúmina sérica − albúmina ascítica. ≥1,1 g/dL hipertensión portal. Va al final de la línea «Líquido ascítico» (`informe.ts`, `extras.bySection.liquidos`).
+- Claves nuevas en `KEYS` de `editor_ui.js`: `rFactor`, `saag`, `mentzer`.
+
+## 21/12/2026 · Claude · Analíticas: apartado 1 plegable, gasometría orientativa y fuera el motor experimental (pedido por Javier)
+
+- **Eliminado `motor_clinico_experimental.js`** (el «Nuevo motor experimental» que se empezó con ChatGPT): Javier ya no lo necesita. Quitados también su botón, su panel y el `<script>`. Nada más lo usaba.
+- Apartado 1: al procesar se pliega (privacidad, zona de archivo, texto y botones) y queda el estado con «Ver o editar el texto» y «Nueva analítica» (esta hace lo mismo que «Borrar todo»). Toca `process()` y `clearBtn` en `editor_ui.js`.
+- Botón de archivo en español: el `input type=file` queda oculto (sigue siendo accesible con teclado) y se ve un botón «Elegir archivo» (`label.filePick`).
+- `editor_ui.js`: `gasLimits()` añade límites orientativos de gasometría cuando el laboratorio no da intervalo: venosa (si así consta o se elige) pH 7,31–7,41, pCO2 41–51, HCO3 22–29; si no, arterial pH 7,35–7,45, pCO2 35–45, pO2 80–100, HCO3 22–26; lactato 0,5–2 mmol/L. En Revisión salen como «orientativo x–y» (también para Na/K/Hb… sin intervalo).
+- Pruebas en `tests/analiticas_revision.test.js`.
+
 ## 21/12/2026 · Claude · Analíticas: pestaña «Revisión» del apartado 3 reorganizada (pedido por Javier)
 
 - **Toca `editor_ui.js` (zona ChatGPT) con permiso de Javier, que pidió que Claude se encargue del apartado 3.** Solo `updateReview` y lo que colgaba de él; el resto del archivo no cambia.
@@ -26,6 +45,7 @@
 - Revisión muestra **todos** los alterados (antes 4), agrupados por apartado, con ↑/↓ y «ref. x–y». Debajo, `#readCheck`: recuadro «Revisa en el original» solo con dudosos, pendientes y unidades/rangos inferidos; si no hay, «✓ Lectura sin dudas: N valores leídos». Lo omitido a propósito (hematíes) y el aviso de líneas con datos del paciente van como nota discreta, no como alerta. Los hematíes tampoco salen entre los alterados.
 - `doubtfulItems`: el % y el absoluto (neutrófilos %, neutrófilos) ya no cuentan como «dos valores para la misma determinación».
 - Índices y Calculadoras sin cambios (Javier no quiere renombrarlas de momento). `.reviewTable` se conserva porque la usa el evolucionador.
+- **Texto copiable sin superíndices ni subíndices** (Javier): `plain()` en `src/analiticas/texto.ts` se aplica a todas las `sections` de `format()` (también las usa el evolucionador) y `plainReport()` en `editor_ui.js` a lo añadido desde Índices. pCO₂ → pCO2, m² → m2, 10⁹ → 10^9. La pantalla (nombres, revisión) puede seguir usándolos.
 - Pruebas: `tests/analiticas_revision.test.js`.
 
 ## 20/12/2026 · Claude · Calculadoras y escalas: un solo menú y nuevo orden de áreas (pedido por Javier)
@@ -887,7 +907,7 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 **ChatGPT** (farmacología y analizadores):
 - `vademecum*` (fichas nuevas), `equivalencias*`, `eucast_datos.js` (datos), `terapia_inhalada.html`
 - `eucast.html` (la página) pasó a Claude el 20/12/2026 por encargo de Javier; los datos siguen en `eucast_datos.js`.
-- `editor_ui.js`, `evolucionador*`, `bicarbonato_core.js`, `editor_ia_local*`, `motor_clinico_experimental.js`, `interpretacion_clinica*`
+- `editor_ui.js`, `evolucionador*`, `bicarbonato_core.js`, `editor_ia_local*`, `interpretacion_clinica*`
 - Paso a TypeScript de los analizadores (en curso).
 
 **Claude** (estructura y herramientas nuevas):

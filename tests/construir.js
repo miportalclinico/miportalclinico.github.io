@@ -69,19 +69,23 @@ function indiceVademecum() {
 }
 OBJETIVOS.push({salida: 'vademecum_indice.js', generar: indiceVademecum});
 
-let distintos = 0;
-for (const o of OBJETIVOS) {
-  const texto = o.generar ? o.generar() : generar(o);
-  const destino = path.join(RAIZ, o.salida);
-  if (process.argv.includes('--comprobar')) {
-    if (!fs.existsSync(destino) || fs.readFileSync(destino, 'utf8') !== texto) {
-      console.error(o.salida + ' no coincide con ' + (o.entrada ? path.dirname(o.entrada) + '/' : 'sus datos') + '. Ejecuta: node tests/construir.js');
-      distintos++;
+// Solo al ejecutarlo (node tests/construir.js). Al importarlo desde las pruebas (typescript.test.js) no escribe nada:
+// antes reescribía los .js generados mientras otras pruebas en paralelo los leían (fallos intermitentes de tratamientos).
+if (require.main === module) {
+  let distintos = 0;
+  for (const o of OBJETIVOS) {
+    const texto = o.generar ? o.generar() : generar(o);
+    const destino = path.join(RAIZ, o.salida);
+    if (process.argv.includes('--comprobar')) {
+      if (!fs.existsSync(destino) || fs.readFileSync(destino, 'utf8') !== texto) {
+        console.error(o.salida + ' no coincide con ' + (o.entrada ? path.dirname(o.entrada) + '/' : 'sus datos') + '. Ejecuta: node tests/construir.js');
+        distintos++;
+      }
+    } else {
+      fs.writeFileSync(destino, texto);
+      console.log('Generado ' + o.salida);
     }
-  } else {
-    fs.writeFileSync(destino, texto);
-    console.log('Generado ' + o.salida);
   }
+  if (distintos) process.exit(1);
 }
 module.exports = {generar, OBJETIVOS};
-if (distintos) process.exit(1);
