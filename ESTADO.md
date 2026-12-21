@@ -26,6 +26,7 @@
 - Revisión muestra **todos** los alterados (antes 4), agrupados por apartado, con ↑/↓ y «ref. x–y». Debajo, `#readCheck`: recuadro «Revisa en el original» solo con dudosos, pendientes y unidades/rangos inferidos; si no hay, «✓ Lectura sin dudas: N valores leídos». Lo omitido a propósito (hematíes) y el aviso de líneas con datos del paciente van como nota discreta, no como alerta. Los hematíes tampoco salen entre los alterados.
 - `doubtfulItems`: el % y el absoluto (neutrófilos %, neutrófilos) ya no cuentan como «dos valores para la misma determinación».
 - Índices y Calculadoras sin cambios (Javier no quiere renombrarlas de momento). `.reviewTable` se conserva porque la usa el evolucionador.
+- **Texto copiable sin superíndices ni subíndices** (Javier): `plain()` en `src/analiticas/texto.ts` se aplica a todas las `sections` de `format()` (también las usa el evolucionador) y `plainReport()` en `editor_ui.js` a lo añadido desde Índices. pCO₂ → pCO2, m² → m2, 10⁹ → 10^9. La pantalla (nombres, revisión) puede seguir usándolos.
 - Pruebas: `tests/analiticas_revision.test.js`.
 
 ## 20/12/2026 · Claude · Calculadoras y escalas: un solo menú y nuevo orden de áreas (pedido por Javier)

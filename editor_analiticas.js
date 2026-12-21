@@ -37,6 +37,11 @@
     if (/\/(?:ul|mm3|mm³)|celulas\/ul/.test(unit)) return v.num;
     return null;
   }
+  var SUP = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁺": "+", "⁻": "-" };
+  var SUB = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "₊": "+", "₋": "-" };
+  function plain(s) {
+    return String(s).replace(/10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_, d) => "10^" + d.split("").map((c) => SUP[c]).join("")).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, (c) => SUP[c]).replace(/[₀₁₂₃₄₅₆₇₈₉₊₋]/g, (c) => SUB[c]);
+  }
 
   // ../src/analiticas/catalogo.ts
   var ORDER = ["hemograma", "vsg", "frotis", "coagulacion", "bioquimica", "tumorales", "pcr", "pct", "cardiacos", "gasometria", "orina", "liquidos", "diabetico", "lipidico", "ferrico", "vitaminas", "hormonas", "proteinograma", "autoinmunidad", "cultivos", "microbiologia", "serologias", "otros"];
@@ -1298,6 +1303,7 @@
     for (const e of parsed.items) {
       if (NEVER.has(e.key)) ignored.push({ line: e.line, reason: "Omitido por regla fija" });
     }
+    for (const sec of Object.keys(sections)) sections[sec] = plain(sections[sec]);
     for (const sec of ORDER) {
       if (!sections[sec] || selected?.[sec] === false) continue;
       if (sec === "microbiologia" && sections.cultivos && selected?.cultivos !== false) {
