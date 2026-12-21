@@ -48,3 +48,26 @@ test('Vademécum: selector de indicaciones en el recuadro «Dosis»', async () =
     assert.deepEqual(malas, []);
   });
 });
+
+test('Vademécum: tablas dosis → ml/h de dos columnas en rejilla de casillas', async () => {
+  await con('vademecum_clinico.html', async (c) => {
+    const p = c.page;
+    for (const id of ['clevidipino', 'labetalol', 'milrinona', 'fentanilo']) {
+      await p.evaluate((i) => { location.hash = '#' + i; }, id);
+      await p.waitForFunction((i) => document.querySelector('#drugDetail h2') && location.hash === '#' + i, id);
+      await p.waitForSelector('#drugDetail table.dosRejilla', { timeout: 3000 });
+      const r = await p.evaluate(() => {
+        const t = document.querySelector('#drugDetail table.dosRejilla');
+        const filas = t.querySelectorAll('tbody tr');
+        const a = filas[0].getBoundingClientRect(), b = filas[1].getBoundingClientRect();
+        return { enFila: Math.abs(a.top - b.top) < 2, leyenda: t.parentElement.previousElementSibling?.textContent || '' };
+      });
+      assert.ok(r.enFila, id + ': las casillas no van en fila');
+      assert.match(r.leyenda, /→ ml\/h$/, id);
+    }
+    // Las tablas de 3 o más columnas no cambian.
+    await p.evaluate(() => { location.hash = '#noradrenalina'; });
+    await p.waitForFunction(() => location.hash === '#noradrenalina' && document.querySelector('#drugDetail .specialTable'));
+    assert.equal(await p.locator('#drugDetail table.dosRejilla').count(), 0);
+  });
+});
