@@ -79,8 +79,6 @@ function visibleSections(){
 function buildSections(){const el=$('sectionChecks');el.replaceChildren();const keys=visibleSections();if(!keys.length){el.innerHTML='<span class="empty">No se han reconocido apartados.</span>';return;}
  for(const k of keys){selected[k]=selected[k]!==false;const label=document.createElement('label');label.className='secCheck';const inp=document.createElement('input');inp.type='checkbox';inp.checked=selected[k];inp.dataset.section=k;inp.addEventListener('change',()=>{selected[k]=inp.checked;markStale()});label.append(inp,document.createTextNode(L.TITLES[k]));el.append(label)}
  $('allSections').checked=keys.every(k=>selected[k]);}
-function reviewList(id,rows,msg){const ul=$(id);ul.replaceChildren();if(!rows.length){const li=document.createElement('li');li.textContent=msg;ul.append(li);return;}
- for(const x of rows){const li=document.createElement('li');li.textContent=(x.line||'')+(x.reason?' — '+x.reason:'');ul.append(li);}}
 function fmtNum(n,dec=2){return Number(n.toFixed(dec)).toLocaleString('es-ES',{maximumFractionDigits:dec});}
 function tryNum(value){const s=String(value||'').trim();if(!/^[+-]?\d+(?:[.,]\d+)?$/.test(s))return null;const n=Number(s.replace(',','.'));return Number.isFinite(n)?n:null;}
 function cells(v){if(!Number.isFinite(v.num))return null;const u=L.clean(v.unit||'').replace(/\s/g,'');if(/(?:10\^?3|10³|x10\^?3|10e3|10\^?9|10⁹)/.test(u))return v.num*1000;if(/\/(?:ul|mm3|mm³)/.test(u))return v.num;return null;}
@@ -109,7 +107,7 @@ function clinicalSignal(e){
 function doubtfulItems(res){
  const list=[...(res.pending||[])], seen=new Map();
  for(const [idx,e] of parsed.items.entries()){
-  const code=e.section+':'+e.key;
+  const code=e.section+':'+e.key+(/%/.test(e.unit||'')?':%':'');// % y absoluto (neutrófilos %, neutrófilos) no son duplicados
   if(seen.has(code)&&!/^other_/.test(e.key))list.push({line:e.name,reason:'Dos valores para la misma determinación; verificar muestra y fecha (filas '+(seen.get(code)+1)+' y '+(idx+1)+').'});
   else seen.set(code,idx);
   if(e.unit&&/[<>{}\[\]]/.test(e.unit))list.push({line:e.line,reason:'Unidad o texto de unidad de lectura dudosa.'});
@@ -120,61 +118,60 @@ function doubtfulItems(res){
  }
  return list;
 }
-function correctionEditor(index,row){
- const e=parsed.items[index];if(!e)return;
- const valCell=row.cells[1],last=row.cells[3];last.replaceChildren();
- const pane=document.createElement('div');pane.className='editPanel';
- const input=document.createElement('input');input.type='text';input.value=e.raw;input.setAttribute('aria-label','Valor corregido de '+e.name);
- const unit=document.createElement('input');unit.type='text';unit.value=e.unit||'';unit.setAttribute('aria-label','Unidad corregida');
- const save=document.createElement('button');save.type='button';save.className='editValue';save.textContent='Guardar';
- const cancel=document.createElement('button');cancel.type='button';cancel.className='editValue';cancel.textContent='Cancelar';
- pane.append(input,unit,save,cancel);last.append(pane);
- cancel.addEventListener('click',()=>regenerateReviewOnly());
- save.addEventListener('click',()=>{
-  const num=tryNum(input.value);if(num===null){outputStatus('Introduce un valor numérico válido para corregir la determinación.');return;}
-  const cleanUnit=unit.value.trim();if(cleanUnit.length>44||/[<>\n\r]/.test(cleanUnit)){outputStatus('La unidad no tiene un formato válido.');return;}
-  e.raw=input.value.trim();e.num=num;e.unit=cleanUnit;e.unitInferred=false;e.rangeInferred=false;
-  e.abnormal=e.range?(num<e.range.low?'low':num>e.range.high?'high':'normal'):null;e.critical=false;
-  // El texto original se conserva. Sólo se modifica el registro procesado.
-  if(manual){outputStatus('Valor corregido; pulsa Regenerar para actualizar el informe (se confirmará la sustitución del texto editado).');regenerateReviewOnly();}
-  else{regenerate(true);}
-  autoFillCalculators();
- });input.focus();
+function reviewDirection(e){
+ const n=e.num;if(!Number.isFinite(n))return '';
+ if(e.range&&n<e.range.low)return '↓';if(e.range&&n>e.range.high)return '↑';
+ if(e.abnormal==='low')return '↓';if(e.abnormal==='high')return '↑';return '';
 }
-function regenerateReviewOnly(){if(!parsed)return;const res=L.format(parsed,formatOpts(),selected,automaticExtras());updateReview(res);}
+function reviewRef(e,sig){
+ const f=x=>String(x).replace('.',',');
+ if(e.range)return 'ref. '+f(e.range.low)+'–'+f(e.range.high);
+ if(sig.severity==='critical')return e.critical?'crítico (laboratorio)':'umbral crítico';
+ return e.abnormal==='high'||e.abnormal==='low'?'marcado por el laboratorio':'límites orientativos';
+}
+function renderReadCheck(res,doubts){
+ // Arriba solo lo que hay que mirar en el original; lo omitido a propósito y los avisos informativos van en una línea discreta.
+ const box=$('readCheck');box.replaceChildren();box.hidden=false;
+ const pending=new Set(res.pending||[]),isPersonal=x=>/datos del paciente/i.test(x.line||'');
+ const rows=[...doubts.filter(x=>!isPersonal(x)).map(x=>[pending.has(x)?'Pendiente':'Dudoso',x]),...(res.inferred||[]).map(x=>['Unidad o rango inferido',x])];
+ const notes=[];
+ const personal=doubts.filter(isPersonal);for(const x of personal)notes.push(x.reason||'');
+ const omitted=(res.ignored||[]).map(x=>String(x.line||'').split(/\s+[*\d]/)[0].trim()).filter(Boolean);
+ if(omitted.length)notes.push('No incluido en el informe por el formato: '+[...new Set(omitted)].join(', ')+'.');
+ const n=parsed.items.length+parsed.cultures.length;
+ if(!rows.length){box.className='readCheck ok';box.textContent='✓ Lectura sin dudas: '+n+(n===1?' valor leído.':' valores leídos.');}
+ else{
+  box.className='readCheck check';const t=document.createElement('strong');t.textContent='⚠ Revisa en el original ('+rows.length+')';
+  const ul=document.createElement('ul');
+  for(const [kind,x] of rows){const li=document.createElement('li');const b=document.createElement('b');b.textContent=kind+': ';li.append(b,document.createTextNode((x.line||'')+(x.reason?' — '+x.reason:'')));ul.append(li);}
+  box.append(t,ul);
+ }
+ for(const note of notes){const p=document.createElement('div');p.className='readNote';p.textContent=note;box.append(p);}
+}
 function updateReview(res){
- $('countRecognized').textContent=(parsed.items.length+parsed.cultures.length)+' reconocidos';
- $('countOmitted').textContent=res.ignored.length+' omitidos';$('countPending').textContent=res.pending.length+' pendientes';
- const tbody=$('recognizedList');tbody.replaceChildren();let warnings=0,critical=0;const issues=[];
- for(const [i,e] of (res.processedItems||parsed.items).entries()){
-  const sig=clinicalSignal(e);if(sig.severity==='critical')critical++;if(sig.severity==='warning')warnings++;if(sig.severity!=='none')issues.push({type:sig.severity,label:e.name+': '+e.raw+(e.unit?' '+e.unit:''),why:sig.why,index:i});
-  const row=document.createElement('tr');if(sig.severity!=='none')row.className=sig.severity+'Row';
-  const name=document.createElement('td');name.textContent=e.name;
-  const val=document.createElement('td');val.textContent=e.raw+(e.unit?' '+e.unit:'')+(e.unitInferred?' [unidad inferida]':'');
-  if(sig.severity!=='none'){val.classList.add('flag');const tag=document.createElement('button');tag.type='button';tag.className='levelTag '+sig.severity;tag.textContent=sig.severity==='critical'?'Crítico · ver umbral':'Alterado · ver rango';tag.title=sig.why;tag.setAttribute('aria-expanded','false');tag.addEventListener('click',()=>{let d=val.querySelector('.alertExplain');if(d){d.remove();tag.setAttribute('aria-expanded','false');return;}d=document.createElement('div');d.className='alertExplain';d.textContent=sig.why+' Umbral orientativo; contrasta el resultado y el intervalo del laboratorio.';val.append(d);tag.setAttribute('aria-expanded','true');});val.append(document.createElement('br'),tag);}
-  const sec=document.createElement('td');sec.textContent=L.TITLES[e.section]||e.section;
-  const action=document.createElement('td');const edit=document.createElement('button');edit.type='button';edit.className='editValue';edit.textContent='✎';edit.title='Corregir valor reconocido';edit.setAttribute('aria-label','Corregir '+e.name);edit.addEventListener('click',()=>correctionEditor(i,row));action.append(edit);
-  row.append(name,val,sec,action);tbody.append(row);
+ let warnings=0,critical=0;const groups=new Map();
+ const ignored=new Set((res.ignored||[]).map(x=>x.line));// p. ej. hematíes: fuera del informe, fuera de la revisión
+ for(const e of (res.processedItems||parsed.items)){
+  if(e.line&&ignored.has(e.line))continue;
+  const sig=clinicalSignal(e);if(sig.severity==='none')continue;
+  if(sig.severity==='critical')critical++;else warnings++;
+  const sec=L.TITLES[e.section]||e.section;if(!groups.has(sec))groups.set(sec,[]);groups.get(sec).push([e,sig]);
  }
- for(const c of parsed.cultures){const row=document.createElement('tr');for(const s of [c.name,c.status||c.organism||'—','Cultivos','—']){const cell=document.createElement('td');cell.textContent=s;row.append(cell);}tbody.append(row);}
- const doubts=doubtfulItems(res);reviewList('doubtfulList',doubts,'No se han detectado datos dudosos.');
- $('doubtfulBadge').textContent=doubts.length?'('+doubts.length+')':'';$('doubtfulDetails').hidden=!doubts.length;$('recognizedBadge').textContent='('+parsed.items.length+')';
- $('countWarning').textContent=warnings+' alterados';$('countCritical').textContent=critical+' críticos';$('countDoubtful').textContent=doubts.length+' dudosos';
- reviewList('omittedList',res.ignored,'No hay valores omitidos por reglas fijas.');
- reviewList('inferredList',res.inferred||[],'Sin valores completados automáticamente.');
- reviewList('pendingList',res.pending,'Sin datos pendientes de revisión.');
+ $('countWarning').textContent=warnings+' alterados';$('countCritical').textContent=critical+' críticos';
  const list=$('issuesPreview');list.replaceChildren();
- for(const issue of issues.slice(0,4)){
-  const e=document.createElement('div');e.className='issueItem '+issue.type;
-  const span=document.createElement('span');span.textContent=issue.label;
-  const btn=document.createElement('button');btn.type='button';btn.textContent=issue.type==='critical'?'Crítico · revisar':'Alterado · revisar';btn.title=issue.why;
-  btn.onclick=()=>{$('otherChecksDetails').open=true;$('allResultsDetails').open=true;tbody.children[issue.index]?.scrollIntoView({behavior:'smooth',block:'center'});};e.append(span,btn);list.append(e);
+ for(const [sec,rows] of groups){
+  const h=document.createElement('div');h.className='reviewGroup';h.textContent=sec;list.append(h);
+  for(const [e,sig] of rows){
+   const item=document.createElement('div');item.className='issueItem '+sig.severity;item.title=sig.why;
+   const left=document.createElement('span');const val=document.createElement('span');val.className='val';val.textContent=e.raw+(e.unit?' '+e.unit:'');
+   left.append(document.createTextNode(e.name+': '),val);const dir=reviewDirection(e);if(dir){const d=document.createElement('span');d.className='dir';d.textContent=dir;d.setAttribute('aria-label',dir==='↑'?'alto':'bajo');left.append(d);}
+   const ref=document.createElement('span');ref.className='ref';ref.textContent=reviewRef(e,sig);
+   item.append(left,ref);list.append(item);
+  }
  }
- const other=issues.length-4;
- if(other>0){const e=document.createElement('span');e.className='mini';e.textContent='+'+other+' alteraciones adicionales. Consulta «Otras comprobaciones».';list.append(e);}
- // Los datos dudosos se consultan en «Otras comprobaciones».
-
- const autos=L.autoAssociations(parsed.items);for(const a of autos){const d=document.createElement('div');d.className='issueItem';d.textContent=a.label+' — '+a.association+' Asociación orientativa, no diagnóstico.';list.append(d);}if(!issues.length&&!autos.length){list.innerHTML='<span class="empty">Sin alertas detectadas. Comprueba siempre el informe original.</span>';}
+ const autos=L.autoAssociations(parsed.items);for(const a of autos){const d=document.createElement('div');d.className='issueItem';d.textContent=a.label+' — '+a.association+' Asociación orientativa, no diagnóstico.';list.append(d);}
+ if(!groups.size&&!autos.length){list.innerHTML='<span class="empty">Sin valores alterados. Comprueba siempre el informe original.</span>';}
+ renderReadCheck(res,doubtfulItems(res));
  renderIndices();
 }
 function markStale(){if(parsed){if(manual)outputStatus('Has editado el texto. Las opciones han cambiado; pulsa Regenerar si deseas sustituirlo.');else regenerate(true);}window.dispatchEvent(new Event('lab-preferences-updated'));}
@@ -186,7 +183,7 @@ function regenerate(force=false){if(!parsed){outputStatus('Procesa una analític
 function process(){const raw=$('rawInput').value;if(!raw.trim()){$('inputStatus').textContent='Pega una analítica anonimizada o selecciona un archivo de prueba.';return;}
  parsed=L.parse(raw);if(parsed.personal){$('outputText').value='';$('parseAlert').hidden=false;$('parseAlert').textContent='Posibles datos identificativos: se ha detenido la revisión y no se ha generado ningún informe. Retira esos datos del texto original.';$('inputStatus').textContent='Documento no procesado por protección de datos.';parsed=null;return;}selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();resetPatientContext();const meta=importedMetadata||window.LabFileReader.metadata(raw);if(meta.age!==null&&meta.age!==undefined)setInput('patientAge',meta.age);if(meta.sex)$('patientSex').value=meta.sex;autoFillCalculators();synchronizePatientInputs();$('gasField').classList.toggle('hidden',!parsed.seenGas);$('gasType').value=parsed.gas.sourceType||'';buildSections();manual=false;confirmRegen=false;generated='';$('restoreBtn').hidden=true;$('outputText').value='';$('inputStatus').textContent='Análisis completado localmente: '+(parsed.items.length+parsed.cultures.length)+' valores o cultivos identificados.';regenerate(true);showTab('review');if(meta.date||meta.sex||meta.age!=null||meta.service){$('inputStatus').textContent+=' '+[meta.date,meta.sex==='male'?'Hombre':meta.sex==='female'?'Mujer':'',meta.age!=null?meta.age+' años':'',meta.service].filter(Boolean).join(' · ');}}
 $('processBtn').addEventListener('click',process);$('rawInput').addEventListener('input',()=>{importedMetadata=null;});
-$('clearBtn').addEventListener('click',()=>{importedMetadata=null;$('rawInput').value='';$('outputText').value='';$('documentFile').value='';$('retirePdfBtn').hidden=true;$('fileStatus').textContent='PDF.js local · texto seleccionable · sin OCR.';$('inputStatus').textContent='';$('outputStatus').textContent='';$('parseAlert').hidden=true;$('gasField').classList.add('hidden');parsed=null;selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();generated='';manual=false;confirmRegen=false;$('restoreBtn').hidden=true;clearContext();$('issuesPreview').innerHTML='<span class="empty">Procesa una analítica para revisar sus resultados.</span>';$('indicesList').replaceChildren();$('indicesBadge').textContent='';$('doubtfulList').innerHTML='<li>Sin analítica procesada.</li>';$('countWarning').textContent='0 alterados';$('countCritical').textContent='0 críticos';$('countDoubtful').textContent='0 dudosos';$('sectionChecks').innerHTML='<span class="empty">Primero procesa una analítica para ver sus apartados.</span>';$('recognizedList').replaceChildren();reviewList('omittedList',[],'Sin resultados procesados.');reviewList('inferredList',[],'Sin resultados procesados.');reviewList('pendingList',[],'Sin resultados procesados.');$('countRecognized').textContent='0 reconocidos';$('countOmitted').textContent='0 omitidos';$('countPending').textContent='0 pendientes';});
+$('clearBtn').addEventListener('click',()=>{importedMetadata=null;$('rawInput').value='';$('outputText').value='';$('documentFile').value='';$('retirePdfBtn').hidden=true;$('fileStatus').textContent='PDF.js local · texto seleccionable · sin OCR.';$('inputStatus').textContent='';$('outputStatus').textContent='';$('parseAlert').hidden=true;$('gasField').classList.add('hidden');parsed=null;selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();generated='';manual=false;confirmRegen=false;$('restoreBtn').hidden=true;clearContext();$('issuesPreview').innerHTML='<span class="empty">Procesa una analítica para revisar sus resultados.</span>';$('indicesList').replaceChildren();$('indicesBadge').textContent='';$('readCheck').hidden=true;$('readCheck').replaceChildren();$('countWarning').textContent='0 alterados';$('countCritical').textContent='0 críticos';$('sectionChecks').innerHTML='<span class="empty">Primero procesa una analítica para ver sus apartados.</span>';});
 $('outputText').addEventListener('input',()=>{manual=$('outputText').value!==generated;$('restoreBtn').hidden=!manual;confirmRegen=false;outputStatus(manual?'Texto modificado manualmente; tus cambios se conservarán hasta regenerar.':'Texto generado sin modificaciones.');});
 $('regenBtn').addEventListener('click',()=>regenerate());
 $('tabReview').addEventListener('click',()=>showTab('review'));$('tabIndices').addEventListener('click',()=>showTab('indices'));$('tabCalculators').addEventListener('click',()=>showTab('calculators'));

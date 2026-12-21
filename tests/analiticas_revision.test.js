@@ -1,0 +1,54 @@
+// Analíticas · pestaña «Revisión» del apartado 3: alterados agrupados por apartado y recuadro «Revisa en el original».
+// node --test tests/analiticas_revision.test.js
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { con, limpio } = require('./ayudas');
+
+const caso = (n) => fs.readFileSync(path.join(__dirname, 'analiticas', 'casos', n + '.txt'), 'utf8');
+
+async function procesar(c, texto) {
+  await c.escribir('rawInput', texto);
+  await c.pulsar('#processBtn');
+}
+const revision = (c) => c.page.$eval('#reviewContent', (e) => e.innerText);
+
+test('Revisión: todos los alterados, agrupados, con flecha y referencia; sin tabla de corrección', () => con('editor_analiticas.html', async (c) => {
+  await procesar(c, ['hemograma_alterado', 'bioquimica'].map(caso).join('\n'));
+  const t = limpio(await revision(c));
+  assert.match(t, /^0 críticos \d+ alterados HEMOGRAMA /);
+  assert.match(t, /Hemoglobina: 8,9 g\/dL ?↓ ref\. 12–16/);
+  assert.match(t, /BIOQUÍMICA .*Creatinina: 1,45 mg\/dL ?↑ ref\. 0,5–0,9/);
+  assert.doesNotMatch(t, /alteraciones adicionales|Otras comprobaciones|Corregir valores/);
+  const alterados = Number((await c.texto('countWarning')).split(' ')[0]);
+  assert.equal(await c.page.locator('#issuesPreview .issueItem.warning').count(), alterados);
+  assert.equal(await c.page.locator('#recognizedList, #otherChecksDetails').count(), 0);
+  assert.match(await c.texto('readCheck'), /^✓ Lectura sin dudas: \d+ valores leídos\.$/);
+}));
+
+test('Revisión: neutrófilos % y absolutos no son «dos valores para la misma determinación»; hematíes omitidos en nota discreta', () => con('editor_analiticas.html', async (c) => {
+  await procesar(c, caso('real_planta_bioquimica'));
+  const t = await c.texto('readCheck');
+  assert.match(t, /^✓ Lectura sin dudas/);
+  assert.doesNotMatch(t, /Dos valores/);
+  assert.match(t, /No incluido en el informe por el formato: Hematíes\./);
+}));
+
+test('Revisión: lo dudoso o pendiente sale en «Revisa en el original»; los datos del paciente, como nota', () => con('editor_analiticas.html', async (c) => {
+  await procesar(c, caso('varias_fechas'));
+  assert.match(await c.texto('readCheck'), /^⚠ Revisa en el original \(2\) Pendiente: Creatinina 1,2 1,6 2,1 — Varios resultados/);
+  await procesar(c, caso('datos_personales'));
+  assert.match(await c.texto('readCheck'), /^✓ Lectura sin dudas.*Se han ignorado 2 líneas con datos del paciente/);
+  await c.pulsar('#clearBtn');
+  assert.equal(await c.page.locator('#readCheck').isHidden(), true);
+  assert.equal(await c.texto('countWarning'), '0 alterados');
+}));
+
+test('Revisión: los hematíes (omitidos del informe a propósito) tampoco salen entre los alterados', () => con('editor_analiticas.html', async (c) => {
+  await procesar(c, caso('real_urgencias_completa'));
+  const t = limpio(await revision(c));
+  assert.match(t, /Hemoglobina: 12,10 g\/dL/);
+  assert.doesNotMatch(t, /HEMOGRAMA Hematíes/);
+}));
