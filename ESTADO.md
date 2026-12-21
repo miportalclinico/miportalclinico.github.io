@@ -3,6 +3,8 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
+> **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 21/12/2026 (Claude, Antibióticos: página nueva en Farmacología clínica).
 > Última actualización: 21/12/2026 (Claude, Vademécum: tablas dosis → ml/h en rejilla de casillas).
 > Última actualización: 21/12/2026 (Claude, Vademécum: recuadro «Dosis» como chuleta corta, selector de indicaciones, ritmos a un decimal, inicio/rango en tablas).
 > Última actualización: 21/12/2026 (Claude, Analíticas: factor R, GASA, Mentzer; GOT/AST y GPT/ALT en toda la web).
@@ -22,6 +24,13 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 21/12/2026 · Claude · Antibióticos: página propia en Farmacología clínica (pedido por Javier)
+- Nueva página `antibioticos.html` (datos `antibioticos_datos.js`, motor y dibujo `antibioticos.js`, pruebas `tests/antibioticos.test.js`) a partir del prototipo revisado con Javier (v1–v5). Tarjeta «Antibióticos» en `vademecum.html` y entrada en el buscador de la portada.
+- Estructura fijada por Javier y escrita en **CRITERIOS_ANTIBIOTICOS.md**: Dosis (botones de función renal con los tramos de la ficha técnica de cada antibiótico; habitual, alta y oral; ⧉ solo perfusiones IV; situaciones especiales al final) → Preparación → Espectro → Contraindicaciones → Efectos adversos → Interacciones → Farmacología práctica → Fuentes. Sin título «Seguridad», sin tabla renal aparte, sin diálisis peritoneal ni hemofiltración por ahora.
+- Función renal: CKD-EPI 2021 sin raza por defecto (creatinina, edad, sexo); Cockcroft-Gault plegado «Con peso», que marca los tramos si se escribe el peso.
+- **Reparto:** ChatGPT añade fichas nuevas editando solo `antibioticos_datos.js` y siguiendo CRITERIOS_ANTIBIOTICOS.md; Claude mantiene página, motor, pruebas y criterios.
+- 5 fichas de ejemplo: amoxicilina-clavulánico, piperacilina-tazobactam, ceftriaxona, meropenem y levofloxacino. **Pendiente de validar por Javier** (campo `pendiente`, se ve en la ficha): amoxicilina-clavulánico IV con ClCr ≤30 (500 mg/100 mg); piperacilina-tazobactam habitual cada 8 h en 4 h frente a cada 6 h en 30 min; ceftriaxona habitual 2 g frente a 1 g; levofloxacino ClCr <20 125 mg cada 24 h frente a 250 mg cada 48 h; estabilidad de meropenem en 3 h; pautas en obesidad.
 
 ## 21/12/2026 · Claude · Vademécum: tablas dosis → ml/h en rejilla de casillas (pedido por Javier)
 - Las tablas de dos columnas (dosis → ml/h, 4 filas o más) se ven como casillas: dosis arriba, ml/h grande debajo; 6-7 por fila en escritorio y 3 en móvil. Afecta a clevidipino, labetalol, solinitrina, urapidilo, furosemida, milrinona, isoprenalina, midazolam, ketamina, rocuronio, fentanilo y morfina.
