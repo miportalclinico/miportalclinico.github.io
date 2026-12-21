@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > Última actualización: 21/12/2026 (Claude, Analíticas: pestaña «Revisión» del apartado 3).
+> Última actualización: 20/12/2026 (ChatGPT, revisión digestiva y vasoactivos; rama desarrollo/chatgpt-vademecum-digestivo).
 > Última actualización: 20/12/2026 (Claude, página HBPM y retirada de sus fichas del vademécum).
 > Última actualización: 17/12/2026 (ChatGPT, actualización de PR #76).
 > Última actualización: 16/12/2026 (ChatGPT, cierre de ficha de sugammadex y cálculo de viales).
@@ -26,6 +27,24 @@
 - `doubtfulItems`: el % y el absoluto (neutrófilos %, neutrófilos) ya no cuentan como «dos valores para la misma determinación».
 - Índices y Calculadoras sin cambios (Javier no quiere renombrarlas de momento). `.reviewTable` se conserva porque la usa el evolucionador.
 - Pruebas: `tests/analiticas_revision.test.js`.
+
+## 20/12/2026 · Claude · Calculadoras y escalas: un solo menú y nuevo orden de áreas (pedido por Javier)
+- `calculadoras.html`: fuera las tarjetas «Áreas de trabajo» (duplicaban el menú lateral). «Todas» lista ya todas las herramientas agrupadas por área con cabecera de color; el lateral filtra y queda fijo al bajar en portátil. En móvil el lateral pasa a botones cortos en varias líneas y las tarjetas de herramienta son compactas. Quitados «← Todas las categorías» y «Seleccione una herramienta…».
+- Orden por aparatos (elegido por Javier): Cardiología, ETEV, Neurología, Digestivo, Infecciosas, **Renal y medio interno** (nueva, id `renal`, color #0b6fae), Diabetes y nutrición, Cronicidad, Ecografía, Miscelánea.
+- Pasan de Miscelánea a Renal y medio interno: función renal, sodio corregido, déficit de bicarbonato y de agua libre (botón de volver, color de página y `portal_index_v70.js`).
+- Colores de texto oscurecidos donde no llegaban a contraste AA (tiles de Cardiología/Nutrición, cabeceras, descripciones). Pruebas: `tests/menu_calculadoras.test.js`.
+
+## 20/12/2026 · ChatGPT · Acuerdos posteriores a PR #76 (rama desarrollo/chatgpt-vademecum-digestivo)
+
+- Base main c7de472e4f804f2018ce463a129c8c1727713a80; preservados cambios de Claude (incluida página HBPM y criterio de copia exclusivamente para perfusiones). No fusionar hasta autorización.
+- Retirar fichas de lidocaína IV y andexanet alfa y sus sinónimos; mantener discusión pertinente de otras guías. Diltiazem continúa oral; no cambiar el fosfato sin confirmar.
+- Fenilefrina 1 % inyectable 10 mg/1 ml; nunca administración directa del concentrado, no formulación oftálmica. Marca por confirmar. Sustituir pauta antigua de Aguettant por referencia específica de FT Altan, sin copia ni calculadora hasta confirmar.
+- Aleudrina sulfato 0,2 mg/1 ml. Retirar dosis por peso, intervalo de 4 h con adrenalina, preparación y estabilidad atribuidas al clorhidrato nuevo. Se conservan las preparaciones históricas, con indicación expresa de no simultanear adrenalina; la preparación en SF no genera pauta copiable hasta confirmar diluyente del sulfato. Mantener la copia previa autorizada de SG5 y comprobar localmente estabilidad.
+- Flumazenilo 0,5 mg/5 ml; conservar perfusión excepcional 2,5 mg/250 ml sin copia. Milrinona: 10 mg/50 ml y 20 mg/100 ml (ambas 200 µg/ml), eliminar 50 mg/100 ml; conservar copia acordada.
+- Terlipresina Glypressin solución 1 mg de acetato/8,5 ml: propuestas 4, 8 y 12 mg/250 ml finales de SF (16, 32, 48 µg/ml), recambio en máximo 24 h o antes si se agota; aclarar que estabilidad fisicoquímica de PI extranjera no sustituye validación de mezcla exacta ni asepsia. Cálculo de referencia SHR por dosis prescrita 2–12 mg/24 h; no copia ni propuesta automática de dosis, no mostrar ritmo de bolsa insuficiente para día completo. Hemorragia variceal por bolos según FT.
+- Octreótida 100 y 500 µg/1 ml: perfusión IV de referencia 500 µg/500 ml y 1.000 µg/100 ml finales SF; tabla no copiable 25 y 50 µg/h, duración teórica y advertencia de recambio según marca/estabilidad. Digestivo y paliativos: varices, obstrucción intestinal maligna, diarrea grave por quimioterapia, fístula enterocutánea y estoma de alto débito, tumores neuroendocrinos funcionantes; detalle de cirugía pancreática y quilotórax especialista. Separar SC de IV, etiquetar usos fuera de FT. Intoxicación por sulfonilureas **aplazada por Javier**: no incorporar pautas ni indicación visible hasta retomarla.
+- Criterio transversal UI: en selectores/tablas estructuradas de diluciones, ordenar de menor a mayor concentración; los tonos de verde aumentan con concentración, nunca representan seguridad. Empates: mismo tono, mismo orden original. Mantener selección por defecto y equivalencias originales. Las tablas estáticas de protocolos con otro criterio (p. ej. natremia) y texto libre histórico no se reordenan automáticamente; revisar en próximas fichas. Sin cambiar las órdenes previamente habilitadas salvo la de Aleudrina en SF por la incertidumbre de la formulación.
+- Nuevas preparaciones de terlipresina/octreótida continúan pendientes de validación local (formulación, estabilidad y protocolo), incluso tras el acuerdo de contenido. Se actualizan índice, sinónimos y caché offline.
 
 ## 20/12/2026 · Claude · HBPM con página propia en Farmacología clínica (pedido por Javier)
 - Nueva página `hbpm.html` (motor `hbpm.js`, pruebas `tests/hbpm.test.js`) a partir del prototipo de Javier: pestañas «Calcular dosis» (indicación, peso, ClCr por tramos con Cockcroft-Gault plegado; tarjeta por heparina con «Copiar pauta») y «Tablas» (una tabla por heparina con sus tramos de peso; profilaxis por ClCr y riesgo). Enoxaparina, bemiparina, tinzaparina y dalteparina; tratamiento, cáncer activo y profilaxis médica. Información común plegada (contraindicaciones, monitorización, neuroaxial, cambio a anticoagulante oral, enoxaparina en SCA). Nadroparina excluida (revocada).
