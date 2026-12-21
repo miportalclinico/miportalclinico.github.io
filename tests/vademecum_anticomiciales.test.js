@@ -45,7 +45,7 @@ test('midazolam oral: misma fuente de datos para conversión, suma y tabla, sin 
  assert.match(read('equivalencias.html'),/no aplicar a midazolam IV, IM, SC/);
 });
 test('versionado offline coherente con HTML',()=>{
- const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=119'],['vademecum_clinico.html','vademecum_app.js?v=116'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
+ const sw=read('sw.js');for(const [file,script] of [['vademecum_clinico.html','vademecum_datos.js?v=120'],['vademecum_clinico.html','vademecum_app.js?v=117'],['equivalencias.html','equivalencias_v49.js?v=78']]){assert.ok(read(file).includes(script));assert.ok(sw.includes(script))}
 });
 
 test('midazolam: dos indicaciones de perfusión separadas, preparaciones coherentes y pauta copiable por celda',()=>{
@@ -80,7 +80,7 @@ test('ketamina: tres finalidades de perfusión y dosis diferenciadas, sin calcul
 
 test('etomidato: inducción y cardioversión separadas, sin perfusión ni orden automática',()=>{
  const d=drug('etomidato');assert.equal(d.reviewed,true);assert.match(d.presentation,/20 mg\/10 ml \(2 mg\/ml\)/);
- assert.match(d.referenceShort,/intubación \(SIR\): 0,3 mg\/kg/);assert.match(d.referenceShort,/cardioversión eléctrica: 0,1 mg\/kg/);assert.match(d.referenceShort,/0,05 mg\/kg tras reevaluar a los 3–5 min/);
+ assert.match(d.referenceShort,/Intubación \(SIR\): 0,3 mg\/kg/);assert.match(d.referenceShort,/Cardioversión eléctrica: 0,1 mg\/kg/);assert.match(d.referenceShort,/0,05 mg\/kg a los 3–5 min/);
  assert.match(d.administration,/sin diluir/);assert.match(d.precautions,/supresión suprarrenal/i);assert.match(d.precautions,/No administrar corticoides sistemáticamente/);assert.match(d.notes,/fuera de la indicación/);
  for(const field of ['infusionReference','mathInfusion','copyPautas','lightProtection'])assert.equal(d[field],undefined);
 });

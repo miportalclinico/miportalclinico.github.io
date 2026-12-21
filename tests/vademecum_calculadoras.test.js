@@ -58,10 +58,10 @@ test('Vademécum: casos de referencia de las calculadoras', async () => {
     t = await texto(c, '#drugDetail .v82Prescription');
     assert.match(t, /0,24 mg\/h/); assert.match(t, /8 µg\/ml 30 /); assert.match(t, /20 µg\/ml 12 /); assert.match(t, /100 µg\/ml 2,4 /);
 
-    // Dexmedetomidina 200 µg/50 ml = 4 µg/ml; 0,7 µg/kg/h × 70 kg = 49 µg/h → 12,25 ml/h.
+    // Dexmedetomidina 200 µg/50 ml = 4 µg/ml; 0,7 µg/kg/h × 70 kg = 49 µg/h → 12,25 ml/h, que se muestra a un decimal: 12,3.
     await ficha(c, 'dexmedetomidina');
     await peso(c, 70);
-    assert.match(await texto(c, '#drugDetail .v82Prescription'), /0,7 Inicio habitual 49 12,25/);
+    assert.match(await texto(c, '#drugDetail .v82Prescription'), /0,7 Inicio habitual 49 12,3/);
 
     // Remifentanilo 5 mg/100 ml = 50 µg/ml; 0,025 µg/kg/min × 70 kg × 60 = 105 µg/h → 2,1 ml/h.
     await ficha(c, 'remifentanilo');
@@ -123,14 +123,14 @@ test('Vademécum: casos de referencia de las calculadoras', async () => {
     await poner(c, 'Modalidad', 'deficit'); await poner(c, 'Peso (kg)', 70); await poner(c, 'HCO₃ actual', 10);
     await poner(c, 'HCO₃ objetivo', 15); await poner(c, 'Presentación', '1/6M'); await poner(c, 'Duración (horas)', '4');
     t = await texto(c, '#drugDetail .specialInfusion:has-text("REPOSICIÓN DE BICARBONATO")');
-    assert.match(t, /Déficit teórico: 175 mEq/); assert.match(t, /87,5 mEq \(525 ml\) en 4 h, a 131,25 ml\/h/);
+    assert.match(t, /Déficit teórico: 175 mEq/); assert.match(t, /87,5 mEq \(525 ml\) en 4 h, a 131,3 ml\/h/);
 
     // Fosfatos IV: 0,16 mmol/kg × 70 = 11,2 mmol; 15 mmol/250 ml = 0,06 mmol/ml → 186,67 ml; en 6 h, 31,11 ml/h.
     await ficha(c, 'fosfato_iv');
     await poner(c, 'Peso (kg)', 70); await poner(c, 'Dosis', '0.16'); await poner(c, 'Vía venosa', 'per');
     await poner(c, 'Preparación', '15'); await poner(c, 'Duración de la perfusión', '6');
     t = await texto(c, '#drugDetail .specialInfusion:has-text("FOSFATOS IV")');
-    assert.match(t, /Dosis calculada 11,2 mmol/); assert.match(t, /186,67 ml/); assert.match(t, /31,11 ml\/h/);
+    assert.match(t, /Dosis calculada 11,2 mmol/); assert.match(t, /186,67 ml/); assert.match(t, /31,1 ml\/h/);
 
     // Alteplasa ictus, 80 kg: 0,9 × 80 = 72 mg; bolo 10 % = 7,2 mg; resto 64,8 mg en 60 min.
     await ficha(c, 'alteplasa');
@@ -219,7 +219,8 @@ test('Vademécum: cada celda de las tablas dosis → ml/h cuadra con la preparac
             else { malas.push(`${id}: etiqueta sin formato conocido «${e}»`); continue; }
             const mostrado = num(m[1]);
             revisadas.push(id);
-            if (Math.abs(mostrado - esperado) > 0.006 * Math.max(1, esperado)) malas.push(`${id} · ${rotulo} · ${e} → esperado ${esperado.toFixed(2)}`);
+            // Ritmos redondeados a un decimal (Javier, 21/12/2026): se admite medio décimo de diferencia.
+            if (Math.abs(mostrado - esperado) > 0.05 + 1e-9) malas.push(`${id} · ${rotulo} · ${e} → esperado ${esperado.toFixed(2)}`);
           }
         }
       }
@@ -240,8 +241,8 @@ test('Terlipresina y octreótida: concentraciones, ritmos, límites de bolsa y s
   const t=c.page.locator('#drugDetail .specialInfusion .specialTable tbody tr');
   assert.equal(await t.count(),3);
   assert.match(await t.nth(0).innerText(),/4 mg \/ 250 ml[\s\S]*16 µg\/ml\s*—/);
-  assert.match(await t.nth(1).innerText(),/8 mg \/ 250 ml[\s\S]*32 µg\/ml\s*10,417/);
-  assert.match(await t.nth(2).innerText(),/12 mg \/ 250 ml[\s\S]*48 µg\/ml\s*6,944/);
+  assert.match(await t.nth(1).innerText(),/8 mg \/ 250 ml[\s\S]*32 µg\/ml\s*10,4\b/);
+  assert.match(await t.nth(2).innerText(),/12 mg \/ 250 ml[\s\S]*48 µg\/ml\s*6,9\b/);
   assert.equal(await c.page.locator('#drugDetail .cellChoice').count(),0);
   assert.deepEqual(await t.locator('[data-prep-strength]').evaluateAll(els=>els.map(e=>e.dataset.prepStrength)),['0','2','4']);
   await ficha(c,'octreotida');

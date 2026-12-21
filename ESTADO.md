@@ -3,7 +3,7 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
-> Última actualización: 21/12/2026 (Claude, Vademécum: recuadro «Dosis» como chuleta corta y selector de indicaciones).
+> Última actualización: 21/12/2026 (Claude, Vademécum: recuadro «Dosis» como chuleta corta, selector de indicaciones, ritmos a un decimal, inicio/rango en tablas).
 > Última actualización: 21/12/2026 (Claude, Analíticas: factor R, GASA, Mentzer; GOT/AST y GPT/ALT en toda la web).
 > Última actualización: 21/12/2026 (Claude, Analíticas: apartado 1 plegable, gasometría orientativa, sin motor experimental).
 > Última actualización: 21/12/2026 (Claude, Analíticas: pestaña «Revisión» del apartado 3).
@@ -25,13 +25,14 @@
 ## 21/12/2026 · Claude · Vademécum: recuadro «Dosis» como chuleta corta y selector de indicaciones (pedido por Javier)
 - Javier decide: el recuadro «Dosis» se queda en todas las fichas, pero como chuleta corta (solo cifras). Regla nueva en [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md) §4.1.
 - Código (app v116): con 3 o más indicaciones, `selectorIndicaciones()` pone una fila de botones (uno por indicación + «Ver todas») y solo enseña la elegida; la primera está elegida al abrir. Etiqueta = encabezado sin paréntesis. Prueba `tests/vademecum_dosis.test.js`. Hoy afecta a 18 fichas.
-- **Pendiente de limpieza de texto (sin cambiar dosis; lo que sale va al Detalle posológico).** Falta decidir si lo hace ChatGPT o Claude:
-  - Con calculadora, dejar una línea (inicio y objetivo): adrenalina, bicarbonato_1m, bicarbonato_1_6m, clevidipino, ssh_ic, dopamina, fenitoina, fosfato_iv, ferinject, insulina_iv, labetalol, levetiracetam, levosimendan, naloxona, noradrenalina, ketamina, remifentanilo, rocuronio, sugammadex, terlipresina, urapidilo, valproato, albumina, dexmedetomidina, etomidato, fentanilo, midazolam, morfina, heparina_sodica, octreotida.
-  - Notas o «ver detalle/consultar/protocolo/individualizar» dentro del recuadro: bicarbonato_1m, cloruro_sodico, digoxina, labetalol, levosimendan, manitol, metoprolol, ketamina, propofol, remifentanilo, magnesio_iv, valproato, diazepam, diltiazem, haloperidol, lacosamida, midazolam, morfina, apixaban, edoxaban, prothromplex, fitomenadiona, protamina, fenobarbital, octreotida, levomepromazina, clorpromazina.
-  - Viñetas de más de 110 caracteres: gluconato_calcico, digoxina, esmolol, flumazenilo, fosfato_iv, fosfatos_orales, furosemida, metoprolol, naloxona, rocuronio, somatostatina, magnesio_iv, aas, dexmedetomidina, diazepam, etomidato, haloperidol, lacosamida, morfina, idarucizumab, fenilefrina, olanzapina, levomepromazina, quetiapina, clorpromazina.
-  - Encabezado largo o con paréntesis vacío (sale en el botón): insulina_iv, naloxona, rocuronio, etomidato, midazolam («Cardioversión eléctrica (protocolo )»), fondaparinux.
-  - Más de 3 viñetas en una indicación: clevidipino, fenitoina, ferinject, levosimendan, propofol, remifentanilo, urapidilo, morfina.
-  - Revisar que la indicación más habitual vaya primera en las 18 fichas con selector: midazolam, haloperidol, ketamina, rivaroxaban, dabigatran, octreotida, fondaparinux, dexmedetomidina, naloxona, apixaban, fentanilo, somatostatina, aas, edoxaban, sugammadex, albumina, flumazenilo, adrenalina.
+- **Limpieza hecha por Claude (Javier: «sí hay que revisar esos textos»), datos v120, app v117, sin cambiar ninguna dosis:** 55 fichas con el recuadro «Dosis» reescrito como chuleta (solo cifras; pasos con `- `; la indicación más habitual primero; encabezados cortos). Lo que salió del recuadro ya estaba en Detalle posológico, Precauciones o Nota importante; se añadieron al detalle 4 datos que solo estaban arriba (Ferinject intervalo ≥7 días, esmolol 25 µg/kg/min, ESETT en LEV y VPA). Cada viñeta empieza en mayúscula (`posologyText`).
+- **Siguen sin cifras en el recuadro** (falta dato clínico, no se inventa): propofol, diltiazem, fenilefrina. Pendiente de Javier/ChatGPT.
+- **Otros cambios pedidos por Javier el mismo día:**
+  - Ritmos en ml/h redondeados a un decimal en tablas, botones, calculadoras y texto copiado (`ritmo()` en vademecum_app.js y vademecum_calculos_v75.js v97). Pruebas ajustadas.
+  - Distintivo de fotoprotección: solo «☀ Fotoproteger»; si el dato añade algo (furosemida, jeringa opaca) va debajo en texto pequeño.
+  - Diluyentes: SG 10 % en rojo; NaCl 0,45 % (hipotónico) en azul más claro que SF 0,9 %.
+  - Fuera los enlaces «↔ Comparador de vasoactivos» y «↔ Emergencias hipertensivas» de cada ficha (ya están en los accesos del vademécum).
+  - Tablas de perfusión: dosis de inicio (verde) y rango habitual (violeta) resaltados con leyenda. Valores en `MARCAS_DOSIS` (vademecum_app.js), copiados del recuadro «Dosis»; **si ChatGPT cambia esas dosis, avisar para actualizar `MARCAS_DOSIS`.**
 
 ## 21/12/2026 · Claude · Analíticas: factor R, GASA e índice de Mentzer; GOT/AST y GPT/ALT (pedido por Javier)
 
