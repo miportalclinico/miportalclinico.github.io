@@ -104,6 +104,20 @@ Ejemplo puramente estructural (sin dosis clínicas):
 - Repetición si precisa.
 - Dosis máxima.
 
+### 4.1 Recuadro «Dosis» = chuleta corta (decisión de Javier, 21/12/2026)
+
+El recuadro «Dosis» está en **todas** las fichas y responde en segundos a «¿cuánto le pongo?». Por eso, en `referenceShort` (y `dosingBrief`/`dosing` cuando hagan de recuadro):
+
+- **Solo cifras**: por indicación, dosis, vía, frecuencia y, si hace falta, duración o máximo. Como mucho dos viñetas por indicación (tres si hay carga + mantenimiento + máximo).
+- **Fuera del recuadro** (van al Detalle posológico, Precauciones o Nota importante): notas sueltas, condiciones largas, preparaciones y diluciones, «ver detalle», «consultar», «según protocolo», comentarios de uso fuera de ficha técnica que no sean una dosis. No dejar líneas sin encabezado al final.
+- **Fichas con calculadora o tabla** (perfusiones): una sola línea con inicio y objetivo; el resto lo da la calculadora.
+- **Orden**: la indicación más habitual en planta/urgencias va **primero**, porque es la que se ve al abrir la ficha.
+- **Con 3 o más indicaciones** la página muestra una fila de botones (uno por indicación) y solo la indicación elegida; la primera está elegida al abrir. El texto del botón es el encabezado sin lo que va entre paréntesis, así que el encabezado debe ser **corto** (idealmente ≤35 caracteres antes del paréntesis) y sin paréntesis vacíos. Ej.: `TVP/TEP:`, `Sedación continua en UCI:`, `Cardioversión eléctrica:`.
+- No cambiar dosis al acortar: lo que sale del recuadro se conserva en el Detalle posológico.
+- Pasos como Inicio, Mantenimiento, Carga, Bolo, Perfusión o Máximo van con `- ` (no como indicación), como en §4.
+- Ritmos en ml/h: **un decimal** en tablas, texto y pautas copiadas (ej.: 8,3 ml/h, no 8,33).
+- Las tablas de perfusión resaltan **inicio** y **rango habitual** con los valores de `MARCAS_DOSIS` en `vademecum_app.js`; si cambian esas dosis en el recuadro, anotarlo en ESTADO.md para que Claude actualice `MARCAS_DOSIS`.
+
 El recuadro de **Dosis de referencia** es breve, práctico y sin tablas extensas. El **Detalle posológico** añade ajustes renales/hepáticos, edad, obesidad, peso de dosificación, máximos, intervalos, transición IV–VO, situaciones especiales y excepciones cuando aporten valor. No repetir todo el contenido por sistema ni suprimir información previamente acordada. Al mover una tabla del recuadro de referencia a detalle, conservar sus datos y carácter informativo o prescriptivo original.
 
 ## 5. Preparaciones y diluciones

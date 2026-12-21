@@ -27,6 +27,8 @@ test('Vademécum: todo lo que se marca rellena «Pauta para copiar» con una lí
     for (const id of ids) {
       await p.evaluate((i) => { location.hash = '#' + i; }, id);
       await p.waitForFunction((i) => document.querySelector('#drugDetail h2') && location.hash === '#' + i, id);
+      // Con selector de indicaciones, enseñar todas para poder marcar cada ⧉ del recuadro «Dosis».
+      if (await p.locator('#drugDetail .dosisIndicacion.todas').count()) await p.locator('#drugDetail .dosisIndicacion.todas').click();
       const n = await p.locator(ELEGIBLES).count();
       if (!n) continue;
       // Como mucho una línea por ficha, oculta hasta que se elige algo
@@ -88,7 +90,7 @@ test('Vademécum: calculadoras que rellenan el recuadro y peso único en la fila
     assert.equal(await p.inputValue('#pesoFicha'), '80');
     assert.equal(await p.locator('#doseWeight_noradrenalina').isVisible(), false);
     await p.locator('#drugDetail .cellChoice').first().click();
-    assert.equal(await texto(), 'Noradrenalina 10 mg en 100 ml SG 5 % IV a 0,96 ml/h (0,02 µg/kg/min, 80 kg).');
+    assert.equal(await texto(), 'Noradrenalina 10 mg en 100 ml SG 5 % IV a 1 ml/h (0,02 µg/kg/min, 80 kg).');
     // La dosis y la calculadora van antes que la presentación y las indicaciones.
     const orden = await p.$$eval('#drugDetail > *', (els) => els.map((e) => e.className));
     const pos = (cls) => orden.findIndex((x) => x.split(' ').includes(cls));
@@ -108,7 +110,7 @@ test('Vademécum: pautas habilitadas por Javier (perfusiones de UCI, naloxona, c
     const celda = (aria) => p.locator(`#drugDetail .cellChoice[aria-label="${aria}"]`).first().click();
     await p.waitForSelector('#drugDetail .cellChoice');
     await p.locator('#drugDetail .cellChoice').nth(1).click();
-    assert.equal(await texto(), 'Fentanilo 600 µg en 100 ml SF 0,9 % IV a 8,33 ml/h (50 µg/h).');
+    assert.equal(await texto(), 'Fentanilo 600 µg en 100 ml SF 0,9 % IV a 8,3 ml/h (50 µg/h).');
     await ir('morfina');
     await celda('Seleccionar 2 ml/h');
     assert.equal(await texto(), 'Morfina 100 mg en 100 ml SF 0,9 % IV a 2 ml/h (2 mg/h).');
@@ -129,7 +131,7 @@ test('Vademécum: pautas habilitadas por Javier (perfusiones de UCI, naloxona, c
     await ir('milrinona');
     await p.locator('#drugDetail .preparationButton', { hasText: '20 mg / 100 ml' }).click();
     await celda('Seleccionar 0,375');
-    assert.equal(await texto(), 'Milrinona 20 mg en 100 ml SF 0,9 % IV a 7,88 ml/h (0,375 µg/kg/min, 70 kg).');
+    assert.equal(await texto(), 'Milrinona 20 mg en 100 ml SF 0,9 % IV a 7,9 ml/h (0,375 µg/kg/min, 70 kg).');
     await ir('isoprenalina');
     await p.locator('#drugDetail .preparationButton', { hasText: '1 mg / 250 ml' }).click();
     await celda('Seleccionar 2');
@@ -165,7 +167,7 @@ test('Vademécum: las dosis no se repiten (amiodarona: ⧉ en la propia línea d
     await p.evaluate(() => document.querySelectorAll('#drugDetail details').forEach((d) => { d.open = true; }));
     assert.match(await p.locator('#drugDetail .dosePanel').innerText(), /250 µg IV en 3 min/);
     const detalle = await p.locator('#drugDetail .detailDose').innerText();
-    assert.match(detalle, /4,17 ml\/h/);
+    assert.match(detalle, /4,2 ml\/h/);
     assert.doesNotMatch(detalle, /250 µg IV en 3 minutos/);
     assert.deepEqual(c.errores, []);
   });

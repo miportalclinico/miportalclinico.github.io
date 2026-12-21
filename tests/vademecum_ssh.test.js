@@ -64,7 +64,7 @@ test('Somatostatina: 3 mg por vial, única perfusión 6 mg/100 ml, carga y ritmo
   const perf=d.doseRows.slice(1);assert.equal(perf.length,2);
   for(const [i,row] of perf.entries()){
     const [dose,hours]=i===0?[250,24]:[500,12];
-    assert.match(row.copy,/6 mg en 100 ml finales/);assert.ok(row.copy.includes((dose/60).toFixed(2).replace('.',',')+' ml/h'));
+    assert.match(row.copy,/6 mg en 100 ml finales/);assert.ok(row.copy.includes((dose/60).toFixed(1).replace('.',',')+' ml/h'));
     assert.ok(row.copy.includes(hours+' horas'));assert.equal(dose*hours,6000);
   }
   assert.match(d.referenceShort,/ClCr ≤30 ml\/min/);assert.match(d.referenceShort,/1,75 µg\/kg\/h/);
