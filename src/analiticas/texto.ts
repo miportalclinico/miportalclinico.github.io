@@ -19,3 +19,10 @@ export function asCells(v: {num: number; unit: string}|null|undefined): number|n
  if(/\/(?:ul|mm3|mm³)|celulas\/ul/.test(unit))return v.num;
  return null;
 }
+
+// Texto para copiar en la historia: sin superíndices ni subíndices (pCO₂ → pCO2, mm³ → mm3, 10⁹ → 10^9), que algunos programas no muestran bien.
+const SUP: Record<string,string>={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-'};
+const SUB: Record<string,string>={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','₊':'+','₋':'-'};
+export function plain(s: string): string{
+ return String(s).replace(/10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(_,d:string)=>'10^'+d.split('').map(c=>SUP[c]).join('')).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g,c=>SUP[c]).replace(/[₀₁₂₃₄₅₆₇₈₉₊₋]/g,c=>SUB[c]);
+}
