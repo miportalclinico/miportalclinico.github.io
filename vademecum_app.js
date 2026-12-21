@@ -535,6 +535,17 @@ const MARCAS_DOSIS={
 };
 function marcaDosis(id,x){const m=MARCAS_DOSIS[id];if(!m)return '';const en=r=>r&&x>=r[0]-1e-9&&x<=r[1]+1e-9;return en(m.inicio)?'dosisInicio':en(m.rango)?'dosisRango':''}
 function leyendaDosis(id){const m=MARCAS_DOSIS[id];if(!m)return null;const l=element('p','leyendaDosis');if(m.inicio)l.append(element('span','dosisInicio','Inicio'));if(m.rango)l.append(element('span','dosisRango','Rango habitual'));return l}
+// Tablas de dos columnas dosis → ml/h (4 filas o más) en rejilla de casillas (Javier, 21/12/2026).
+// Solo cambia el aspecto con CSS (.dosRejilla): la tabla, sus botones y la selección siguen igual.
+function rejillaTablas(root){
+ for(const t of root.querySelectorAll('.v82Prescription table:not(.dosRejilla)')){
+  const hs=[...t.querySelectorAll(':scope>thead th')];if(hs.length!==2||!/ml\/h/.test(hs[1].textContent))continue;
+  const filas=[...t.querySelectorAll(':scope>tbody>tr')];if(filas.length<4||filas.some(tr=>tr.children.length!==2))continue;
+  t.classList.add('dosRejilla');const wrap=t.parentElement;wrap.classList.add('rejillaWrap');
+  if(!wrap.previousElementSibling?.classList.contains('rejillaLeyenda'))wrap.before(element('p','rejillaLeyenda',hs[0].textContent+' → ml/h'));
+ }
+}
+{const dd=document.getElementById('drugDetail');if(dd)new MutationObserver(()=>rejillaTablas(dd)).observe(dd,{childList:true,subtree:true})}
 function sectionGroup(d,selector){return (d.special?.sections||[]).filter(s=>selector(s.title.toLocaleLowerCase('es')))}
 function infoItems(items){const host=element('div','infoItems');for(const item of items){const p=element('div','infoItem');p.append(element('b','',item.title),element('p','',item.text));host.append(p)}return host}
 function addDisclosure(parent,title,content){const h=specialDisclosure(title,content,'clinicalFold v49Fold');parent.append(h);return h}

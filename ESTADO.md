@@ -3,6 +3,7 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
+> Última actualización: 21/12/2026 (Claude, Vademécum: tablas dosis → ml/h en rejilla de casillas).
 > Última actualización: 21/12/2026 (Claude, Vademécum: recuadro «Dosis» como chuleta corta, selector de indicaciones, ritmos a un decimal, inicio/rango en tablas).
 > Última actualización: 21/12/2026 (Claude, Analíticas: factor R, GASA, Mentzer; GOT/AST y GPT/ALT en toda la web).
 > Última actualización: 21/12/2026 (Claude, Analíticas: apartado 1 plegable, gasometría orientativa, sin motor experimental).
@@ -21,6 +22,10 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 21/12/2026 · Claude · Vademécum: tablas dosis → ml/h en rejilla de casillas (pedido por Javier)
+- Las tablas de dos columnas (dosis → ml/h, 4 filas o más) se ven como casillas: dosis arriba, ml/h grande debajo; 6-7 por fila en escritorio y 3 en móvil. Afecta a clevidipino, labetalol, solinitrina, urapidilo, furosemida, milrinona, isoprenalina, midazolam, ketamina, rocuronio, fentanilo y morfina.
+- Solo CSS (`table.dosRejilla`) más `rejillaTablas()` en vademecum_app.js (app v118), que marca esas tablas: el HTML de la tabla, los botones y la selección no cambian. Las tablas de 3 o más columnas siguen igual. Prueba en `tests/vademecum_dosis.test.js`.
 
 ## 21/12/2026 · Claude · Vademécum: recuadro «Dosis» como chuleta corta y selector de indicaciones (pedido por Javier)
 - Javier decide: el recuadro «Dosis» se queda en todas las fichas, pero como chuleta corta (solo cifras). Regla nueva en [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md) §4.1.
