@@ -3,6 +3,7 @@
 > Archivo compartido entre las dos líneas de trabajo (ChatGPT y Claude).
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
+> Última actualización: 21/12/2026 (Claude, Analíticas: pestaña «Revisión» del apartado 3).
 > Última actualización: 20/12/2026 (ChatGPT, revisión digestiva y vasoactivos; rama desarrollo/chatgpt-vademecum-digestivo).
 > Última actualización: 20/12/2026 (Claude, página HBPM y retirada de sus fichas del vademécum).
 > Última actualización: 17/12/2026 (ChatGPT, actualización de PR #76).
@@ -17,6 +18,15 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 21/12/2026 · Claude · Analíticas: pestaña «Revisión» del apartado 3 reorganizada (pedido por Javier)
+
+- **Toca `editor_ui.js` (zona ChatGPT) con permiso de Javier, que pidió que Claude se encargue del apartado 3.** Solo `updateReview` y lo que colgaba de él; el resto del archivo no cambia.
+- Fuera la tabla «Corregir valores reconocidos» (Javier no le veía utilidad; se corrige en el texto del apartado 2) y el desplegable «Otras comprobaciones» con sus 5 subdesplegables. Eliminados `correctionEditor`, `reviewList`, `regenerateReviewOnly` y los id `otherChecksDetails`, `doubtfulDetails`, `allResultsDetails`, `recognizedList`, `countDoubtful`, `countRecognized`, `countOmitted`, `countPending`, `doubtfulList`, `omittedList`, `inferredList`, `pendingList`.
+- Revisión muestra **todos** los alterados (antes 4), agrupados por apartado, con ↑/↓ y «ref. x–y». Debajo, `#readCheck`: recuadro «Revisa en el original» solo con dudosos, pendientes y unidades/rangos inferidos; si no hay, «✓ Lectura sin dudas: N valores leídos». Lo omitido a propósito (hematíes) y el aviso de líneas con datos del paciente van como nota discreta, no como alerta. Los hematíes tampoco salen entre los alterados.
+- `doubtfulItems`: el % y el absoluto (neutrófilos %, neutrófilos) ya no cuentan como «dos valores para la misma determinación».
+- Índices y Calculadoras sin cambios (Javier no quiere renombrarlas de momento). `.reviewTable` se conserva porque la usa el evolucionador.
+- Pruebas: `tests/analiticas_revision.test.js`.
 
 ## 20/12/2026 · Claude · Calculadoras y escalas: un solo menú y nuevo orden de áreas (pedido por Javier)
 - `calculadoras.html`: fuera las tarjetas «Áreas de trabajo» (duplicaban el menú lateral). «Todas» lista ya todas las herramientas agrupadas por área con cabecera de color; el lateral filtra y queda fijo al bajar en portátil. En móvil el lateral pasa a botones cortos en varias líneas y las tarjetas de herramienta son compactas. Quitados «← Todas las categorías» y «Seleccione una herramienta…».
