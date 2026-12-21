@@ -324,6 +324,8 @@ Sin «BORRADOR», «verificar», «según», «confirmar» ni «protocolo» dent
 
 **Peso único.** El peso se escribe una vez en el botón «⚖ kg» de la fila fija de la ficha (70 kg por defecto) y lo usan todas sus tablas y calculadoras. No añadir campos de peso propios: si una calculadora nueva pide peso, su campo debe tener «Peso» en la etiqueta o en el placeholder para que la app lo enlace y lo oculte.
 
+**Ajuste renal y hepático.** Toda ficha lleva el campo `ajuste: {renal, hepatico}` con una línea para cada uno («Sin ajuste.» si la ficha técnica no lo requiere). La app lo muestra como apartado fijo «Ajuste renal y hepático» al final de «Detalle posológico», que no se quita nunca. Una ficha sin ese campo hace fallar la prueba automática.
+
 **Siglas de neurología.** En los antiepilépticos, rellenar el campo `sigla` (LEV, VPA, PHT, LCM, PB; BRV para brivaracetam, etc.). La app la muestra tras el nombre («Levetiracetam – LEV») y en la lista; añadir también la sigla en `vademecum_sinonimos.js` para que el buscador la encuentre.
 
 **Orden de la ficha** (lo pone la app): cabecera con distintivos, nota importante, «💊 Dosis», calculadoras y pauta, presentación, indicaciones/precauciones/contraindicaciones plegadas, detalle posológico. Los avisos genéricos de cálculo van plegados en «ⓘ Notas de cálculo».

@@ -185,3 +185,26 @@ test('Vademécum: la línea para copiar aparece debajo de la tabla que se ha toc
     assert.deepEqual(c.errores, []);
   });
 });
+
+test('Vademécum: «Detalle posológico» termina con «Ajuste renal y hepático» en todas las fichas', async () => {
+  // Fichas que aún no tienen ajuste documentado (pendiente de redactar y validar con Javier).
+  const SIN_AJUSTE = ['adrenalina', 'albumina', 'protamina'];
+  await con('vademecum_clinico.html', async (c) => {
+    const p = c.page;
+    await p.waitForFunction(() => window.VADE_DRUGS);
+    const ids = await p.evaluate(() => window.VADE_DRUGS.map((d) => d.id));
+    const faltan = [];
+    for (const id of ids) {
+      await p.evaluate((i) => { location.hash = '#' + i; }, id);
+      await p.waitForFunction((i) => location.hash === '#' + i && document.querySelector('#drugDetail h2'), id);
+      const n = await p.locator('#drugDetail .detailDose .ajusteRH').count();
+      if (!n && !SIN_AJUSTE.includes(id)) faltan.push(id);
+    }
+    assert.deepEqual(faltan, [], 'Fichas sin «Ajuste renal y hepático»: añadir el campo `ajuste` {renal, hepatico}');
+    await p.evaluate(() => { location.hash = '#verapamilo'; });
+    await p.waitForFunction(() => document.querySelector('#drugDetail h2')?.textContent.startsWith('Verapamilo'));
+    await p.evaluate(() => { document.querySelector('#drugDetail .detailDose').open = true; });
+    assert.match(await p.locator('#drugDetail .ajusteRH').innerText(), /Renal: Sin ajuste[\s\S]*Hepático: Aclaramiento reducido/);
+    assert.deepEqual(c.errores, []);
+  });
+});

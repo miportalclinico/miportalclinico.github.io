@@ -239,6 +239,12 @@
 - **Heparina sódica:** pp. 14 y 51 del PDF enumeran HEPARINA (1 %) 5.000 UI inyectable y HEPARINA (5 %) 25.000 UI inyectable; el volumen no figura explícitamente. También figuran Fibrilin 60 UI para mantenimiento de catéteres y Menaven gel, que no deben confundirse con HNF sistémica. Pendiente confirmar presentación comercial/volumen si necesario, preparación habitual y monitorización local; mantener la revisión previa y no activar cambios de ficha. 
 - Ejemplo de discrepancia: el catálogo también incluye morfina 40 mg inyectable, pero Javier confirmó como presentación de uso local 10 mg/1 ml; mantener esta última salvo nueva confirmación. Revisar el resto de presentaciones progresivamente sin modificar el vademécum automáticamente.
 
+## 21/12/2026 · Vademécum: ajuste renal y hepático en todas las fichas (Claude, validado por Javier)
+- Campo nuevo `ajuste: {renal, hepatico}` en los datos; la app lo pinta como apartado fijo «Ajuste renal y hepático» al final de «Detalle posológico» (`ajusteRenalHepatico`). Las fichas con apartado antiguo «Ajuste…» en `special.sections` lo muestran en el mismo sitio.
+- 34 fichas sin ajuste: texto propuesto por Claude y validado por Javier el 21/12 (pantoprazol: en HDA se mantiene 80 mg + 8 mg/h). 39 fichas: ajuste reunido del texto que ya tenían (sin cambiar contenido; la frase original sigue en su sitio).
+- Pendientes sin ajuste documentado: adrenalina, albúmina, protamina (lista SIN_AJUSTE en tests/vademecum_pautas.test.js). Fichas nuevas deben traer `ajuste` (CRITERIOS apartado 18).
+- Datos v121, app v119. Sin cambios de dosis.
+
 ## 14/12/2026 · Vademécum: dosis sin repetir (Claude, pedido por Javier)
 - Desaparece el bloque «Pautas de administración» que repetía las dosis de «💊 Dosis». Si hay perfusiones copiables (amiodarona, fosfato IV, somatostatina, magnesio) quedan solo botones cortos «Elegir pauta» (`botonesPauta`) encima del recuadro de copiar; si no hay nada que copiar (verapamilo, metoprolol), no queda nada.
 - «Detalle posológico» se mantiene siempre (Javier). En las fichas con tarjetas de dosis muestra cada paso con su pauta completa; las filas de dosis solo se repiten ahí si sus cifras no están ya en «Dosis» ni en el texto del detalle. Si el resumen de «Dosis» solo remite a las pautas, las filas van en «Dosis».
