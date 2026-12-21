@@ -505,6 +505,21 @@ function posologyText(value,id,quick=false){
  }
  return host;
 }
+// Recuadro «Dosis» con 3 o más indicaciones: una fila de botones (una por indicación, la primera
+// elegida) y solo se ve la indicación elegida; «Ver todas» las enseña juntas. Con 1-2 indicaciones
+// no cambia nada. Los grupos sin encabezado (notas sueltas) se ven siempre. La etiqueta del botón
+// es el encabezado sin paréntesis; la indicación más habitual va primero en los datos.
+function selectorIndicaciones(host){
+ const grupos=[...host.querySelectorAll(':scope>.posologyGroup')],con=grupos.filter(g=>g.querySelector(':scope>.posologyHeading'));
+ if(con.length<3)return host;
+ host.classList.add('dosisSelector');
+ const fila=element('div','dosisIndicaciones');fila.setAttribute('role','group');fila.setAttribute('aria-label','Indicación');
+ const botones=[];
+ const elegir=i=>{con.forEach((g,k)=>g.hidden=i>=0&&k!==i);host.classList.toggle('dosisTodas',i<0);botones.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i||(i<0&&k===con.length))))};
+ con.forEach((g,i)=>{const t=g.querySelector(':scope>.posologyHeading').textContent.replace(/:\s*$/,'').replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim();const b=element('button','dosisIndicacion',t);b.type='button';b.onclick=()=>elegir(i);botones.push(b);fila.append(b)});
+ const todas=element('button','dosisIndicacion todas','Ver todas');todas.type='button';todas.onclick=()=>elegir(-1);botones.push(todas);fila.append(todas);
+ host.prepend(fila);elegir(0);return host;
+}
 function sectionGroup(d,selector){return (d.special?.sections||[]).filter(s=>selector(s.title.toLocaleLowerCase('es')))}
 function infoItems(items){const host=element('div','infoItems');for(const item of items){const p=element('div','infoItem');p.append(element('b','',item.title),element('p','',item.text));host.append(p)}return host}
 function addDisclosure(parent,title,content){const h=specialDisclosure(title,content,'clinicalFold v49Fold');parent.append(h);return h}
@@ -830,7 +845,7 @@ if(STATUS_IDS.has(id)){const a=element('a','v83CompareLink','↔ Algoritmo de es
 const present=element('div','v38PresentationHeader v81Presentation');for(const [title,value] of [['Presentación',d.presentation],['Diluyentes',d.diluent],['Administración',d.administration]]){if(title==='Diluyentes'){const cell=renderDiluentCell(d);if(cell)present.append(cell);continue}if(value||(title==='Administración'&&d.lightProtection)){const cell=element('div','v81PresentCell');cell.append(element('b','',title));if(title==='Administración'&&d.lightProtection)cell.append(element('span','lightProtectionTag','☀ '+d.lightProtection));if(value)cell.append(element('p','',value));present.append(cell)}}if(present.children.length)e.append(present);
 if(d.notes){e.append(specialDisclosure(d.noteTitle||'Nota importante',d.notes,'v81Note v83Note'))}
 const doseCard=element('section','dosePanel'+(d.reviewed?'':' pending')+(['aas','clopidogrel','prasugrel','ticagrelor','triflusal'].includes(d.id)?' antiagDose':''));doseCard.append(element('h3','','Dosis'));
-const resumen=d.referenceShort||d.dosingBrief||d.dosing,remite=d.doseRows?.length&&(!resumen||/consultar|según el escenario/i.test(resumen));if(resumen&&!remite)doseCard.append(posologyText(resumen,d.id,true));if(remite)showDoseRows(d,doseCard);e.append(doseCard);
+const resumen=d.referenceShort||d.dosingBrief||d.dosing,remite=d.doseRows?.length&&(!resumen||/consultar|según el escenario/i.test(resumen));if(resumen&&!remite)doseCard.append(selectorIndicaciones(posologyText(resumen,d.id,true)));if(remite)showDoseRows(d,doseCard);e.append(doseCard);
 const indic=renderIndications(d);e.append(indic);
 const toolsPanel=element('section','v82Prescription');
 if(d.bolusCalc)toolsPanel.append(createBolusCalculator(d));
