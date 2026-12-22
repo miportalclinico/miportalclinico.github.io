@@ -13,7 +13,7 @@ da errores de JavaScript al abrirse.
 | Archivo | Calculadoras |
 |---|---|
 | `cronicidad.test.js` | Rankin, ECOG, GDS, Pfeiffer, Barthel, Charlson, PROFUND, 4AT, SARC-F, sarcopenia y fragilidad |
-| `cardiologia.test.js` | CHA₂DS₂-VASc, CHA₂DS₂-VA, HAS-BLED, H₂FPEF, EVEREST, GRACE, TIMI |
+| `cardiologia.test.js` | CHA₂DS₂-VA, HAS-BLED, H₂FPEF, EVEREST, GRACE, TIMI |
 | `etev.test.js` | Wells, Padua, Caprini, PESI, sPESI, Hestia, Villalta, ETV a largo plazo |
 | `digestivo.test.js` | Child-Pugh, MELD, MELD-Na, Ranson, CIWA-Ar, AUDIT-C, FIB-4 |
 | `nutricion.test.js` | IMC, índice cintura-altura, EOSS, factor de sensibilidad a la insulina |

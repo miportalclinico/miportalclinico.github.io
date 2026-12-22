@@ -13,17 +13,16 @@
 <link rel="stylesheet" href="legal.css?v=71"><style>body>header{background:linear-gradient(115deg,#20394A,#27465B)!important}</style><link rel="stylesheet" href="calculadoras_v70.css?v=77"><link rel="stylesheet" href="portal_v70.css?v=72"><link rel="stylesheet" href="css/navegacion.css?v=86"><script src="tema_oscuro.js?v=3"></script></head><body>
 <header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="calculadoras.html#/categoria/cardiologia">← Calculadoras y escalas</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">CALCULADORAS Y ESCALAS</div></div>
 <h1>CHA₂DS₂-VA · Riesgo tromboembólico</h1><p>Estratificación clínica del riesgo tromboembólico en fibrilación auricular, sin incluir sexo. </p><div class="chips"><span class="chip">Fibrilación auricular · sin sexo</span></div></div></header>
-<main class="wrap layout"><section class="maincol"><div class="card"><div class="section-heading"><h2>Cuestionario clínico</h2><p>Seleccione una respuesta por apartado. No hay valores preseleccionados.</p></div><form autocomplete="off" id="questionForm"><div id="questions"></div></form><p class="note">La escala orienta la decisión de anticoagulación en fibrilación auricular, pero no reemplaza la valoración de contraindicaciones y factores adicionales.</p></div></section>
+<main class="wrap layout"><section class="maincol"><div class="card"><div class="section-heading"><h2>Cuestionario clínico</h2><p>Seleccione una respuesta por apartado. No hay valores preseleccionados.</p></div><form autocomplete="off" id="questionForm"><div id="questions"></div></form><p class="note">Con miocardiopatía hipertrófica, amiloidosis cardiaca, estenosis mitral moderada-grave o prótesis valvular mecánica, la anticoagulación está indicada sea cual sea la puntuación. El riesgo hemorrágico (<a href="has_bled.html">HAS-BLED</a>) sirve para corregir factores modificables, no para negar la anticoagulación. En FA subclínica detectada solo por un dispositivo, individualizar. El sexo no puntúa: sustituye a CHA₂DS₂-VASc.</p></div></section>
 <aside aria-label="Resultados" class="sidebar"><div class="score-head"><h2>Resultado · CHA₂DS₂-VA</h2><p>Interpretación automática tras completar todos los apartados</p></div><div class="body"><div class="progressinfo" id="progressText">0 apartados completados</div><div aria-hidden="true" class="track"><div class="fill" id="fill"></div></div><div aria-live="polite" class="verdict" id="verdict" role="status"><div class="stat"><strong aria-live="polite" id="score">—</strong><span>puntos</span></div></div><section class="scoreMeaning"><div class="scoreMeaningHeading">Significado de la puntuación</div><h3 id="resultTitle">Valoración pendiente</h3><p id="resultText">Complete los criterios para calcular el resultado.</p></section><label class="reportlabel" for="report">Texto para la historia clínica</label><textarea class="report" id="report" placeholder="Complete el cuestionario para generar el informe." readonly=""></textarea><div class="actions"><button class="btn primary pc-copy" disabled="" id="copy" type="button">Copiar resultado</button><button class="btn" disabled="" id="print" type="button">Imprimir</button><button class="btn" id="reset" type="button">Nueva evaluación</button></div><div aria-live="polite" class="status" id="status" role="status"></div></div></aside></main>
 <section class="wrap sources"><details><summary>Referencias y metodología</summary><p>Herramienta orientativa de apoyo clínico. Las puntuaciones e interpretaciones requieren confirmar la situación del paciente y el contexto de aplicación. No almacena ni envía respuestas a servidores.</p><ul id="sourcesList"></ul></details></section>
 <footer class="wrap footer">Aplicación HTML local · Diseño no afiliado oficialmente a sociedades científicas.</footer>
 <script>
 'use strict';
-const CFG={"title": "CHA₂DS₂-VA · Riesgo tromboembólico", "short": "CHA₂DS₂-VA", "subtitle": "Fibrilación auricular · sin sexo", "max": 8, "lead": "Estratificación clínica del riesgo tromboembólico en fibrilación auricular, sin incluir sexo. ", "source": [["Guía ESC 2024 sobre fibrilación auricular", "https://academic.oup.com/eurheartj/article/45/36/3314/7738779"], ["Resumen práctico ACC de guías ESC", "https://www.acc.org/Latest-in-Cardiology/ten-points-to-remember/2024/09/17/04/05/2024-ESC-guidelines-for-AF-esc-2024"]], "questions": [{"id": "edad", "label": "Edad", "values": [0, 1, 2], "choices": ["<65 años", "65–74 años", "≥75 años"]}, {"id": "ic", "label": "Insuficiencia cardiaca", "hint": "Incluye IC con FE preservada o reducida, o FEVI ≤40 % aunque esté asintomático.", "choices": ["No", "Sí"]}, {"id": "hta", "label": "Hipertensión arterial", "hint": "TA >140/90 mmHg en ≥2 ocasiones o tratamiento antihipertensivo, aunque esté controlada.", "choices": ["No", "Sí"]}, {"id": "dm", "label": "Diabetes mellitus", "choices": ["No", "Sí"]}, {"id": "ictus", "label": "Ictus, AIT o embolia arterial previa", "values": [0, 2], "choices": ["No", "Sí"]}, {"id": "vascular", "label": "Enfermedad vascular", "hint": "Enfermedad coronaria significativa, arterial periférica o placa aórtica compleja.", "choices": ["No", "Sí"]}], "id": "cha2ds2_va"};
+const CFG={"title": "CHA₂DS₂-VA · Riesgo tromboembólico", "short": "CHA₂DS₂-VA", "subtitle": "Fibrilación auricular · sin sexo", "max": 8, "lead": "Estratificación clínica del riesgo tromboembólico en fibrilación auricular, sin incluir sexo. ", "source": [["Guía ESC 2024 sobre fibrilación auricular", "https://academic.oup.com/eurheartj/article/45/36/3314/7738779"], ["Resumen práctico ACC de guías ESC", "https://www.acc.org/Latest-in-Cardiology/ten-points-to-remember/2024/09/17/04/05/2024-ESC-guidelines-for-AF-esc-2024"]], "questions": [{"id": "edad", "label": "Edad", "values": [0, 1, 2], "choices": ["<65 años", "65–74 años", "≥75 años"]}, {"id": "ic", "label": "Insuficiencia cardiaca", "hint": "Síntomas y signos de IC con cualquier FEVI, o FEVI ≤40 % aunque esté asintomático.", "choices": ["No", "Sí"]}, {"id": "hta", "label": "Hipertensión arterial", "hint": "PA en reposo >140/90 mmHg en ≥2 ocasiones o tratamiento antihipertensivo.", "choices": ["No", "Sí"]}, {"id": "dm", "label": "Diabetes mellitus", "hint": "Tipo 1 o 2, o tratamiento hipoglucemiante.", "choices": ["No", "Sí"]}, {"id": "ictus", "label": "Ictus, AIT o embolia arterial previa", "values": [0, 2], "choices": ["No", "Sí"]}, {"id": "vascular", "label": "Enfermedad vascular", "hint": "Enfermedad coronaria (infarto, angina, revascularización o lesiones significativas), arteriopatía periférica o placa aórtica compleja.", "choices": ["No", "Sí"]}], "id": "cha2ds2_va"};
 const $=id=>document.getElementById(id);
 const answers={};
 const fmt=n=>Number.isInteger(n)?String(n):String(n).replace('.',',');
-const names={everest:'EVEREST',cha2ds2_va:'CHA₂DS₂-VA',cha2ds2_vasc:'CHA₂DS₂-VASc',has_bled:'HAS-BLED'};
 function create(){
  const target=$('questions');
  CFG.questions.forEach((q,i)=>{
@@ -38,7 +37,7 @@ function create(){
       const l=document.createElement('label');l.className='choice';
       const r=document.createElement('input');r.type='radio';r.name='ans-'+q.id;r.value=String(j);r.autocomplete='off';
       r.addEventListener('change',()=>{answers[q.id]={value,label};$('status').textContent='';update()});
-      const span=document.createElement('span');span.textContent=(CFG.id==='everest' ? j+' · ':'')+label;
+      const span=document.createElement('span');span.textContent=label;
       l.append(r,span);choices.append(l);
    });
    section.append(choices);target.append(section)
@@ -52,29 +51,12 @@ function data(){
  return {total,completed,complete:completed===CFG.questions.length,parts};
 }
 function assessment(s){
- if(CFG.id==='everest'){
-   const status=s.total===0?'Sin congestión identificada por los seis ítems':s.total<3?'Congestión clínica residual':'Congestión clínica significativa';
-   const detail=s.total===0?'No se han marcado signos ni síntomas de congestión.':s.total<3?'Existe al menos un hallazgo de congestión.':'Puntuación elevada de congestión clínica.';
-   return {title:status,detail,style:s.total===0?'good':s.total<3?'warn':'risk'};
- }
- if(CFG.id==='cha2ds2_va'){
-   if(s.total===0)return {title:'Puntuación de riesgo bajo',detail:'0 puntos: no se recomienda anticoagulación crónica sistemática por esta escala en FA clínica. Reevaluar periódicamente; existen indicaciones independientes (p. ej., miocardiopatía hipertrófica o amiloidosis cardiaca).',style:'good'};
-   if(s.total===1)return {title:'Puntuación de riesgo intermedio',detail:'1 punto: considerar anticoagulación oral mediante decisión compartida según ESC 2024.',style:'warn'};
-   return {title:'Puntuación de riesgo elevado',detail:'≥2 puntos: se recomienda anticoagulación oral en pacientes elegibles con FA clínica según ESC 2024.',style:'risk'};
- }
- if(CFG.id==='cha2ds2_vasc'){
-   const female=Number(answers.sexo?.value)===1;
-   // El sexo femenino por sí solo no incrementa la categoría de riesgo.
-   const nonSexPoints=s.total-(female?1:0);
-   if(nonSexPoints===0)return {title:'Puntuación de riesgo bajo',detail:(female?'Mujer con 1 punto':'Varón con 0 puntos')+': el sexo femenino aislado no implica riesgo elevado en la escala clásica.',style:'good'};
-   if(nonSexPoints===1)return {title:'Puntuación de riesgo intermedio',detail:(female?'Mujer con 2 puntos':'Varón con 1 punto')+': un factor de riesgo no relacionado con el sexo. En Europa se prefiere CHA₂DS₂-VA para orientar las decisiones de anticoagulación.',style:'warn'};
-   return {title:'Puntuación de riesgo elevado',detail:(female?'Mujer con 3 o más puntos':'Varón con 2 o más puntos')+': se identifican factores de riesgo tromboembólico. En Europa se prefiere CHA₂DS₂-VA para orientar las decisiones de anticoagulación.',style:'risk'};
- }
- if(s.total>=3){return {title:'Riesgo hemorrágico elevado',detail:'HAS-BLED ≥3: puntuación indicativa de mayor riesgo hemorrágico. Los factores modificables deben revisarse.',style:'risk'}}
- return {title:'Puntuación inferior al umbral de riesgo elevado',detail:'HAS-BLED 0–2: puntuación inferior al umbral de alto riesgo hemorrágico; no excluye hemorragias.',style:'good'};
+ if(s.total===0)return {title:'Puntuación de riesgo bajo',detail:'0 puntos: no se recomienda anticoagulación oral por esta escala. Reevaluar periódicamente.',style:'good'};
+ if(s.total===1)return {title:'Puntuación de riesgo intermedio',detail:'1 punto: considerar anticoagulación oral mediante decisión compartida.',style:'warn'};
+ return {title:'Puntuación de riesgo elevado',detail:'≥2 puntos: se recomienda anticoagulación oral en FA clínica, salvo contraindicación.',style:'risk'};
 }
 function makeReport(s,r){
- return CFG.short+': '+s.total+' puntos.';
+ return 'CHA2DS2-VA: '+s.total+(s.total===1?' punto.':' puntos.');
 }
 function update(){
  const s=data();$('progressText').textContent=s.completed+' de '+CFG.questions.length+' apartados completados';
