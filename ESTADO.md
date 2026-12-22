@@ -5,7 +5,7 @@
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
 > Última actualización: 21/12/2026 (ChatGPT, revisión de fármacos y PWA; rama desarrollo/chatgpt-vademecum-reversores-pwa).
-> Última actualización: 21/12/2026 (Claude, Antibióticos: página nueva en Farmacología clínica).
+> Última actualización: 22/12/2026 (Claude, Antibióticos: tanda de cefalosporinas).
 > Última actualización: 21/12/2026 (Claude, Vademécum: tablas dosis → ml/h en rejilla de casillas).
 > Última actualización: 21/12/2026 (Claude, Vademécum: recuadro «Dosis» como chuleta corta, selector de indicaciones, ritmos a un decimal, inicio/rango en tablas).
 > Última actualización: 21/12/2026 (Claude, Analíticas: factor R, GASA, Mentzer; GOT/AST y GPT/ALT en toda la web).
@@ -40,6 +40,12 @@
 - Pruebas: añadidas regresiones estáticas de preparación, no copia, selección de presentación y opacidad PNG; actualización de caso matemático de insulina. El navegador Chromium del entorno no tiene binario ejecutable, por lo que las pruebas Playwright (incluida revisión de interfaz, criterios y copia) quedan pendientes de CI. No declarar validación visual de fichas. Pendientes: habilitar cálculos específicos solo tras validación y revisión de interfaz.
 - CI PR #94, primera ejecución: 377/379. Corregidos los encabezados de flecainida/dronedarona y la separación de presentación/preparación del Prothromplex, sin cambiar posología; actualizado el test offline para comprobar las versiones reales de HTML frente a la lista de caché en vez de fijar números que caducan. Datos v124. Segunda ejecución pendiente.
 
+
+## 22/12/2026 · Claude · Antibióticos: tanda de cefalosporinas (pedido por Javier)
+
+- 12 fichas nuevas en `antibioticos_datos.js` (datos v2): cefazolina, cefuroxima (IV y axetilo), cefoxitina, cefotaxima, ceftazidima, cefixima, cefditoreno, cefepima, ceftarolina, ceftazidima-avibactam, ceftolozano-tazobactam y cefiderocol. Ceftriaxona ya estaba.
+- `antibioticos.js` v2: la fila «Diluyentes» no sale si la ficha no tiene (antibióticos solo orales).
+- Todas llevan «Pendiente de validar» con sus dudas (tramos y pautas en hemodiálisis, cefoxitina comercializada en España, gonococia con cefixima, uso restringido de los nuevos). ChatGPT: no tocar estas fichas hasta que Javier las valide.
 
 ## 21/12/2026 · Claude · Antibióticos: página propia en Farmacología clínica (pedido por Javier)
 - Nueva página `antibioticos.html` (datos `antibioticos_datos.js`, motor y dibujo `antibioticos.js`, pruebas `tests/antibioticos.test.js`) a partir del prototipo revisado con Javier (v1–v5). Tarjeta «Antibióticos» en `vademecum.html` y entrada en el buscador de la portada.
