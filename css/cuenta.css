@@ -1,0 +1,27 @@
+/* Botón de cuenta en la cabecera y recuadro para iniciar sesión (cuenta.js). */
+.pcNav a.pcCuenta{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;box-sizing:border-box;height:44px;margin-left:auto;padding:0 13px;border:1px solid rgba(255,255,255,.55);border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font:650 14px/1.2 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-decoration:none;white-space:nowrap}
+.pcNav a.pcCuenta:hover{background:rgba(255,255,255,.26)}
+.pcNav a.pcCuenta:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pcNav a.pcCuenta.dentro svg{color:#a9f0b8}
+.pcNav .pcNavExtra~a.pcCuenta{margin-left:0}
+.pcNav a.pcCuenta~button.pcTema,.pcNav a.pcCuenta~.pcHomeLink{margin-left:0!important}
+.cuentaVentana{width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:16px 20px 20px;border:1px solid #d4dce6;border-radius:15px;background:#fff;color:#22313f;font:15px/1.45 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-align:left;overflow:auto;box-sizing:border-box}
+.cuentaVentana::backdrop{background:rgba(15,23,32,.55)}
+.cuentaCab{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cuentaCab h2{margin:0;padding:0;border:0;font-size:20px;color:#22313f}
+.cuentaVentana .cuentaCerrar{width:44px;min-width:44px;height:44px;margin:0;padding:0;border:0;border-radius:10px;background:transparent;box-shadow:none;color:#46566c;font-size:24px;line-height:1;cursor:pointer}
+.cuentaMotivo{margin:0 0 12px;color:#46566c;overflow-wrap:anywhere}
+.cuentaForm{display:grid;gap:12px;margin:0}
+.cuentaVentana .cuentaCampo{display:block;margin:0;font-size:14px;font-weight:600;color:#22313f}
+.cuentaVentana .cuentaCampo input{display:block;width:100%;min-height:46px;margin:5px 0 0;padding:8px 11px;border:1px solid #8a97a6;border-radius:9px;background:#fff;color:#22313f;font:16px system-ui,-apple-system,'Segoe UI',Arial,sans-serif;box-sizing:border-box}
+.cuentaVentana .cuentaMantener{display:flex;align-items:flex-start;gap:9px;margin:0;font-size:14px;font-weight:400;color:#22313f;cursor:pointer}
+.cuentaMantener input{flex:none;width:20px;height:20px;margin:0;accent-color:#016d14}
+.cuentaAviso{margin:0;font-size:14px;color:#9c2f23}
+.cuentaAviso:empty{display:none}
+.cuentaVentana .cuentaEntrar,.cuentaVentana .cuentaSalir,.cuentaIr{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin:0;padding:0 14px;border:1px solid #016d14;border-radius:10px;background:#016d14;color:#fff;font:650 15px system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.cuentaVentana .cuentaSalir{margin-top:9px;border-color:#c8d0db;background:#fff;color:#9c2f23}
+.cuentaVentana .cuentaEntrar:disabled{opacity:.6;cursor:default}
+.cuentaVentana button:focus-visible,.cuentaVentana a:focus-visible,.cuentaVentana input:focus-visible{outline:3px solid #6d9bd1;outline-offset:2px}
+.cuentaEnlace{justify-self:center;padding:6px;color:#245b8f;font-size:14px}
+@media(max-width:570px){.pcNav a.pcCuenta{height:40px;padding:0 10px;gap:5px;font-size:13px}.pcNav .pcNavExtra~a.pcCuenta{width:40px;padding:0}.pcNav .pcNavExtra~a.pcCuenta span{display:none}.pcNav:has(.pcNavExtra){gap:6px!important}.pcNav:has(.pcNavExtra) a.pcBack{white-space:nowrap!important}}
+@media(max-width:350px){.pcNav a.pcCuenta{width:40px;padding:0}.pcNav a.pcCuenta span{display:none}}

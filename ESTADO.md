@@ -69,6 +69,12 @@
 - CI PR #94, primera ejecución: 377/379. Corregidos los encabezados de flecainida/dronedarona y la separación de presentación/preparación del Prothromplex, sin cambiar posología; actualizado el test offline para comprobar las versiones reales de HTML frente a la lista de caché en vez de fijar números que caducan. Datos v124. Segunda ejecución pendiente.
 
 
+## 22/12/2026 · Claude · Iniciar sesión sin salir de la página (pedido por Javier)
+
+- `cuenta.js` + `css/cuenta.css`: botón «Iniciar sesión / Mi cuenta» en la cabecera de la portada y las páginas de sección (calculadoras, vademécum, tratamientos, analíticas, recursos, formación, documentos, IA). Abre un recuadro para entrar (con «Mantener la sesión abierta», 7 días), ir a la cuenta o cerrar sesión. Misma sesión y mismas claves de almacenamiento que `acceso.js`: si cambia allí el formato, cambiarlo aquí.
+- La contraseña solo va a Supabase y no se guarda. En esas páginas la CSP permite conectar con Supabase (`connect-src`), también en el editor de analíticas, que sigue sin enviar nada de lo que se escribe.
+- En Tratamientos, al entrar aparece la bandeja del móvil sin recargar (evento `pc-sesion`); «📷 Foto» y «Enviar al ordenador» piden entrar allí mismo. Pruebas: `tests/cuenta.test.js`.
+
 ## 22/12/2026 · Claude · Revisión de tratamientos: «📷 Foto» (pedido por Javier)
 
 - Botón «📷 Foto» en el apartado 1 de `analizador_tratamientos.html`, solo con la sesión del área privada iniciada. Hace o elige fotos de cajas y listas, las lee **en el propio dispositivo** (la foto no se envía ni se guarda) y enseña cada medicamento junto a su recorte antes de pasarlo al cuadro de texto. En el ordenador también se puede pegar una imagen.
