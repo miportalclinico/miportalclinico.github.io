@@ -1,7 +1,8 @@
 // Ventana «Foto»: hacer o elegir fotos de cajas y listas, revisar lo leído junto a su
 // recorte y pasarlo al cuadro de texto del tratamiento. Se carga al pulsar el botón.
 import type { Linea } from './motor';
-import type { Lectura, Medicamento } from './farmacos';
+import { PERSONAL, type Lectura, type Medicamento } from './farmacos';
+import { enviar, vigilar } from './bandeja';
 
 const LADO_MAX = 2600, VERSION = '1';
 const el = (t: string, c = '', x?: string): any => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; };
@@ -84,8 +85,19 @@ export function abrir(usar: (texto: string) => void) {
   };
   const botones = el('div', 'fotoBotones'); botones.append(entrada('📷 Hacer foto', true), entrada('Elegir imagen', false));
   const usarBoton = boton('Pasar al tratamiento', 'primary', () => { const t = filas.map((f) => f.texto()).filter(Boolean); if (t.length) { usar(t.join('\n')); d.close(); } }); usarBoton.disabled = true;
-  const contar = () => { const n = filas.filter((f) => f.texto()).length; usarBoton.disabled = !n; usarBoton.textContent = n ? `Pasar ${n} al tratamiento` : 'Pasar al tratamiento'; };
-  const pie = el('div', 'fotoPie'); pie.hidden = true; pie.append(usarBoton);
+  // En el móvil, además, se puede mandar el texto (nunca la foto) al ordenador con la misma cuenta.
+  const tactil = matchMedia('(pointer:coarse)').matches;
+  const enviarBoton = boton('Enviar al ordenador', 'primary', async () => {
+    const t = filas.map((f) => f.texto()).filter(Boolean); if (!t.length) return;
+    const aviso = (x: string, mal = false) => { envio.className = 'fotoEstado' + (mal ? ' mal' : ''); envio.textContent = x; };
+    if (t.some((x) => PERSONAL.test(x))) { aviso('Hay una línea que parece llevar datos de una persona. Quítala antes de enviar.', true); return; }
+    enviarBoton.disabled = true; aviso('Enviando…');
+    try { await enviar(t.join('\n').slice(0, 6000)); enviarBoton.textContent = 'Enviado ✓'; aviso('En el ordenador, abre Revisión de tratamientos con tu cuenta y pulsa «Cargar». Se borra al cargarla o a las 8 horas.'); }
+    catch (e: any) { enviarBoton.disabled = false; aviso(e.message, true); }
+  });
+  const envio = el('p', 'fotoEstado'); envio.setAttribute('role', 'status');
+  const contar = () => { const n = filas.filter((f) => f.texto()).length; usarBoton.disabled = !n; usarBoton.textContent = n ? `Pasar ${n} al tratamiento` : 'Pasar al tratamiento'; enviarBoton.disabled = !n; enviarBoton.textContent = n ? `Enviar ${n} al ordenador` : 'Enviar al ordenador'; envio.textContent = ''; };
+  const pie = el('div', 'fotoPie'); pie.hidden = true; if (tactil) { usarBoton.className = 'quiet'; pie.append(enviarBoton, envio); } pie.append(usarBoton);
   let cola = Promise.resolve();
   function procesar(archivos: File[]) { for (const a of archivos) cola = cola.then(() => una(a)); }
   async function una(a: File) {
@@ -113,7 +125,7 @@ export function abrir(usar: (texto: string) => void) {
   zona.addEventListener('input', contar); zona.addEventListener('change', contar); zona.addEventListener('click', () => setTimeout(contar));
   d.addEventListener('paste', (e: ClipboardEvent) => { const f = [...(e.clipboardData?.files || [])].filter((x) => x.type.startsWith('image/')); if (f.length) { e.preventDefault(); procesar(f); } });
   d.addEventListener('close', () => d.remove());
-  d.append(cab, el('p', 'fotoPrivado', 'La foto se lee en este dispositivo: no se envía ni se guarda.'), botones, estado, zona, pie);
+  d.append(cab, el('p', 'fotoPrivado', 'La foto se lee en este dispositivo: no se envía ni se guarda.' + (tactil ? ' Al ordenador solo va el texto.' : '')), botones, estado, zona, pie);
   document.body.append(d); d.showModal();
 }
-(globalThis as any).PCFotos = { abrir };
+(globalThis as any).PCFotos = { abrir, vigilar };

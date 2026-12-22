@@ -146,7 +146,7 @@ function dosisExiste(cat: Catalogo, palabras: string[], d: Dosis): boolean {
 const FECHA = /\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b/g;
 const CABECERA = /^(?:TRATAMIENTO|MEDICACI|MEDICAMENTO|F[AÁ]RMACO|PRINCIPIO|DOSIS|PAUTA|V[IÍ]A|INICIO|FIN|POSOLOG|OBSERVACI|MOTIVO|LOTE|DESCRIPCI)/i;
 /** Datos de personas: no se proponen nunca, ni como línea suelta. */
-const PERSONAL = /PACIENTE|TEL[EÉ]F|\bTLF|\bDRA?\s*[./]|DOCTOR|N[UÚ]M\b|NOMBRE|APELLIDO|\bDNI\b|\bNHC\b|\bCIP\b|HOJA DE|DOMICILIO|FECHA|\b\d{3}[\s-]?\d{6}\b|FARMACIA|WWW\./i;
+export const PERSONAL = /PACIENTE|TEL[EÉ]F|\bTLF|\bDRA?\s*[./]|DOCTOR|N[UÚ]M\b|NOMBRE|APELLIDO|\bDNI\b|\bNHC\b|\bCIP\b|HOJA DE|DOMICILIO|FECHA|\b\d{3}[\s-]?\d{6}\b|FARMACIA|WWW\./i;
 const conLetras = (t: string) => /[A-Za-zÁ-ú]{4}/.test(t) && !CABECERA.test(t) && !PERSONAL.test(t);
 const titulo = (w: string) => w[0] + w.slice(1).toLowerCase();
 

@@ -484,8 +484,11 @@ $('parseButton').addEventListener('click',()=>parse(false));$('updateSameTreatme
 function conSesion(){for(const [a,k,fija] of [[sessionStorage,'miportal.session.v67',false],[localStorage,'miportal.rememberedSession.v72',true]] as [Storage,string,boolean][]){try{const x=JSON.parse(a.getItem(k)||'null');if(x?.token&&(fija?(x.rememberUntil||x.expiry)>Date.now():x.expiry>Date.now()&&Date.now()-x.idle<900000))return true;}catch(e){}}return false;}
 let fotos:Promise<any>|null=null;
 function cargarFotos(){return fotos=fotos||new Promise((ok,mal)=>{const t=($('fotosDiferidas') as unknown as HTMLTemplateElement).content,n=document.createElement('script');n.src=t.querySelector('script')!.getAttribute('src')!;n.onload=()=>ok((window as any).PCFotos);n.onerror=()=>{fotos=null;mal(Error('sin conexión'));};document.head.append(n);});}
+function usarLectura(texto:string){const r=$('rawInput');r.value=(r.value.trim()?r.value.trimEnd()+'\n':'')+texto;parse(false);}
+// En el ordenador, con sesión: avisa si hay una lectura enviada desde el móvil.
+document.addEventListener('DOMContentLoaded',()=>{if(conSesion()&&!matchMedia('(pointer:coarse)').matches)cargarFotos().then(f=>f.vigilar($('mobileInbox'),usarLectura)).catch(()=>{});});
 $('photoButton').addEventListener('click',async()=>{const st=$('parseStatus');if(!conSesion()){st.classList.remove('bad');st.replaceChildren('Para leer fotos, ',Object.assign(document.createElement('a'),{href:'acceso.html',textContent:'inicia sesión en el área privada'}),' y vuelve a esta página.');return;}
- try{(await cargarFotos()).abrir((texto:string)=>{const r=$('rawInput');r.value=(r.value.trim()?r.value.trimEnd()+'\n':'')+texto;parse(false);});}catch(e){st.textContent='No se ha podido abrir el lector de fotos. Comprueba la conexión.';}});
+ try{(await cargarFotos()).abrir(usarLectura);}catch(e){st.textContent='No se ha podido abrir el lector de fotos. Comprueba la conexión.';}});
 $('clearButton').addEventListener('click',()=>{$('rawInput').value='';reset();});
 // Tras reconocer, el cuadro de texto pegado se pliega a una línea para dejar sitio a la revisión.
 function collapseInput(on){const lines=$('rawInput').value.split(/\n/).filter(x=>x.trim()).length;$('inputBody').hidden=on;$('inputSummary').hidden=!on;$('inputSummaryText').textContent='Texto pegado: '+lines+(lines===1?' línea':' líneas');}

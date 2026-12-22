@@ -20,7 +20,7 @@ if (process.argv.includes('--actualizar')) {
   for (const f of fs.readdirSync(CASOS).filter((x) => x.endsWith('.json'))) fs.writeFileSync(path.join(CASOS, f.replace('.json', '.esperado.txt')), describir(F.interpretar(cat, JSON.parse(fs.readFileSync(path.join(CASOS, f), 'utf8')))));
   process.exit(0);
 }
-const { abrir } = require('./ayudas.js');
+const { abrir, navegadorYBase } = require('./ayudas.js');
 
 for (const f of fs.readdirSync(CASOS).filter((x) => x.endsWith('.json'))) test('Foto real: ' + f.replace('.json', '').replace(/_/g, ' '), () => {
   assert.equal(describir(F.interpretar(cat, JSON.parse(fs.readFileSync(path.join(CASOS, f), 'utf8')))), fs.readFileSync(path.join(CASOS, f.replace('.json', '.esperado.txt')), 'utf8'));
@@ -74,3 +74,47 @@ test('Fotos: sin sesión pide iniciarla; con sesión lee la foto en el dispositi
     assert.deepEqual(fuera, []);
   } finally { await p.cerrar(); }
 });
+
+// Bandeja móvil → ordenador con un servidor simulado (nunca se llama a Supabase desde las pruebas).
+async function conBandeja(movil, filas, pasos) {
+  const { navegador, base } = navegadorYBase();
+  const c = await navegador.newContext({ serviceWorkers: 'block', locale: 'es-ES', ...(movil ? { hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } } : {}) });
+  try {
+    await c.addInitScript(() => sessionStorage.setItem('miportal.session.v67', JSON.stringify({ token: 'prueba', expiry: Date.now() + 9e5, idle: Date.now() })));
+    const page = await c.newPage(), pedidos = [];
+    await page.route('https://vgshuxqhvyrogjskucnh.supabase.co/**', (r) => {
+      const q = r.request(), cab = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+      if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cab });
+      pedidos.push({ m: q.method(), url: q.url(), body: q.postData(), auth: q.headers().authorization });
+      if (q.method() === 'GET') return r.fulfill({ status: 200, headers: cab, contentType: 'application/json', body: JSON.stringify(filas) });
+      if (q.method() === 'DELETE') filas.length = 0;
+      return r.fulfill({ status: q.method() === 'POST' ? 201 : 204, headers: cab });
+    });
+    await page.goto(base + 'analizador_tratamientos.html');
+    await pasos(page, pedidos);
+  } finally { await c.close(); }
+}
+
+test('Bandeja: el móvil envía solo el texto marcado y frena si hay datos de una persona', () => conBandeja(true, [], async (page, pedidos) => {
+  await page.click('#photoButton');
+  const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 900; c.height = 400; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 900, 400); x.fillStyle = '#123'; x.font = 'bold 60px sans-serif'; x.fillText('Enalapril 20 mg', 100, 180); return c.toDataURL('image/png').split(',')[1]; });
+  await page.locator('.fotoVentana input[type=file]').last().setInputFiles({ name: 'caja.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await page.waitForSelector('.fotoLectura', { timeout: 60000 });
+  await page.fill('.fotoTexto', 'Paciente: Nombre Inventado');
+  await page.getByRole('button', { name: /al ordenador/ }).click();
+  await page.getByText('parece llevar datos de una persona').waitFor();
+  assert.equal(pedidos.length, 0);
+  await page.fill('.fotoTexto', 'Enalapril 20 mg 1-0-0');
+  await page.getByRole('button', { name: /al ordenador/ }).click();
+  await page.getByRole('button', { name: 'Enviado ✓' }).waitFor();
+  assert.deepEqual(pedidos.map((p) => [p.m, p.body, p.auth]), [['POST', '{"texto":"Enalapril 20 mg 1-0-0"}', 'Bearer prueba']]);
+}));
+
+test('Bandeja: el ordenador avisa, carga la lectura y la borra', () => conBandeja(false, [{ id: 'a1', texto: 'Enalapril 20 mg 1-0-0\nOmeprazol 20 mg 1-0-0', created_at: new Date().toISOString() }], async (page, pedidos) => {
+  await page.getByText('Lectura del móvil: 2 fármacos').waitFor();
+  await page.getByRole('button', { name: 'Cargar' }).click();
+  await page.waitForFunction(() => document.getElementById('mobileInbox').hidden);
+  assert.match(await page.inputValue('#rawInput'), /Enalapril 20 mg 1-0-0\nOmeprazol/);
+  assert.match(await page.inputValue('#outputText'), /Enalapril/);
+  assert.ok(pedidos.some((p) => p.m === 'DELETE' && p.url.endsWith('?id=eq.a1')));
+}));
