@@ -40,6 +40,8 @@ async function con(opciones, pasos) {
   } finally { await c.close(); }
 }
 const entrar = async (page, clave = 'buena', usuario = 'prueba@example.org') => { await page.getByLabel('Correo electrónico o nombre de usuario').fill(usuario); await page.getByLabel('Contraseña').fill(clave); await page.getByRole('button', { name: 'Entrar', exact: true }).click(); };
+/** Espera a que se cumpla algo (p. ej. que llegue una petición), hasta 5 s. */
+const hasta = async (f) => { for (let i = 0; i < 100; i++) { if (await f()) return; await new Promise((ok) => setTimeout(ok, 50)); } assert.fail('No ha llegado: ' + f); };
 const guardado = (page) => page.evaluate(() => [sessionStorage.getItem('miportal.session.v67'), localStorage.getItem('miportal.rememberedSession.v72')].map((x) => JSON.parse(x)));
 
 test('Cuenta: todas las páginas tienen el botón y pueden conectar para entrar', () => {
@@ -56,7 +58,7 @@ for (const p of SECCIONES) test('Cuenta: entrar y salir en ' + p + ' sin cambiar
   await page.locator('.cuentaVentana').waitFor({ state: 'detached' }); assert.equal(await b.innerText(), 'AP'); assert.equal(page.url(), base + p + '.html');
   await b.click(); await page.getByText('ana.perez@example.org').waitFor(); await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   assert.equal(await b.innerText(), 'Entrar'); assert.deepEqual(await guardado(page), [null, null]);
-  await page.waitForTimeout(50); assert.ok(pedidos.includes('POST /auth/v1/logout'));
+  await hasta(() => pedidos.includes('POST /auth/v1/logout'));
 }));
 
 test('Cuenta: el menú solo enseña las partes del área privada a las que da acceso la cuenta', () => con({}, async (page, { base, server }) => {
@@ -142,7 +144,6 @@ test('Cuenta: en el móvil el botón cabe en la cabecera y «Foto» sigue tras e
 }));
 
 // ---- Favoritos y preferencias en la cuenta ----
-const hasta = async (f) => { for (let i = 0; i < 100; i++) { if (await f()) return; await new Promise((ok) => setTimeout(ok, 50)); } assert.fail('No ha llegado: ' + f); };
 const enLocal = (page, k) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), k);
 const PUBLICAS = 'miportal.publicTools.v1', COPIA = 'miportal.preferencias.v1';
 const ponerLocal = (page, favorites, recent = []) => page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [PUBLICAS, { favorites, recent }]);
