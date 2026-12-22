@@ -37,12 +37,13 @@
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const ico = (n) => '<span class="pcIc pcIc-' + n + '" aria-hidden="true"></span>';
     const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const estado = { actual: D[0].id, fam: 'Todas', tramo: {}, clcr: NaN, metodo: '', sexo: '' };
+    const estado = { actual: '', fam: 'Todas', tramo: {}, clcr: NaN, metodo: '', sexo: '' };
     const tramoActual = (ab) => estado.tramo[ab.id] || tramoDe(ab, estado.clcr) || ab.tramos[0].id;
 
     function lista() {
       const fams = ['Todas', ...new Set(D.map((a) => a.familia))];
       $('fam').innerHTML = fams.map((f) => '<button type="button" data-fam="' + esc(f) + '" aria-pressed="' + (f === estado.fam) + '">' + esc(f) + '</button>').join('');
+      $('famSel').innerHTML = fams.map((f) => '<option value="' + esc(f) + '"' + (f === estado.fam ? ' selected' : '') + '>' + esc(f === 'Todas' ? 'Todas las familias' : f) + '</option>').join('');
       const q = norm($('q').value.trim());
       const vis = D.filter((a) => (estado.fam === 'Todas' || a.familia === estado.fam) && (!q || norm(a.nombre + ' ' + a.marca + ' ' + a.familia + ' ' + a.grupo).includes(q)));
       let fa = '';
@@ -51,8 +52,19 @@
         '<li class="vacio">Sin resultados</li>';
     }
 
+    // Pantalla de inicio: se ve hasta elegir un fármaco (o al entrar sin ?ab=).
+    function inicio() {
+      const tarjeta = (href, t, d) => '<a href="' + href + '"><b>' + t + '</b><span>' + d + '</span></a>';
+      $('ficha').innerHTML = '<div class="inicioFichas"><h2>Elige un fármaco de la lista</h2><p>' + D.length + ' fichas con dosis, ajuste renal, espectro y situaciones especiales.</p><h3>También te puede servir</h3><div class="inicioTarjetas">' +
+        tarjeta('eucast.html', 'Dosificación EUCAST', 'Dosis estándar (S) y alta (I) por antimicrobiano') +
+        tarjeta('shorter_is_better.html', 'Shorter is better', 'Días de tratamiento por infección') +
+        '<div class="pronto"><b>Espectro de antimicrobianos</b><span>Próximamente</span></div></div></div>';
+    }
+
     function ficha() {
       const a = D.find((x) => x.id === estado.actual);
+      $('ficha').classList.toggle('enInicio', !a);
+      if (!a) { inicio(); return; }
       const t = tramoActual(a);
       const tr = a.tramos.find((x) => x.id === t);
       const normal = t === a.tramos[0].id;
@@ -130,11 +142,10 @@
       if (s) { estado.sexo = s.dataset.sexo; document.querySelectorAll('[data-sexo]').forEach((b) => b.setAttribute('aria-pressed', b === s)); calcular(); return; }
       const cp = ev.target.closest('.cp, .linea button'); if (cp) copiar(+cp.dataset.i);
     });
-    document.addEventListener('change', (ev) => { if (ev.target.name === 'tramo') { estado.tramo[estado.actual] = ev.target.value; ficha(); } });
+    document.addEventListener('change', (ev) => { if (ev.target.id === 'famSel') { estado.fam = ev.target.value; lista(); return; } if (ev.target.name === 'tramo') { estado.tramo[estado.actual] = ev.target.value; ficha(); } });
     $('q').addEventListener('input', lista);
     ['creat', 'edad', 'peso'].forEach((id) => $(id).addEventListener('input', calcular));
     const ini = new URLSearchParams(location.search).get('ab'); if (ini && D.some((a) => a.id === ini)) estado.actual = ini;
-    if (!matchMedia('(max-width:860px)').matches) $('cgBox').open = true;
     lista(); ficha();
   }
 

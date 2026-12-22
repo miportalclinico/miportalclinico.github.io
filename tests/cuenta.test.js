@@ -161,7 +161,7 @@ test('Preferencias: la primera vez la cuenta copia lo de este dispositivo; al sa
   await page.click('.pcCuenta'); await entrar(page); await hasta(() => server.prefs.favoritos); assert.deepEqual(server.prefs.favoritos, ['grace.html']);
   await page.goto(base + 'imc.html'); await page.click('.pc-favorite-toggle'); await hasta(() => server.prefs.favoritos.length === 2 && server.prefs.recientes?.[0] === 'imc.html');
   assert.deepEqual((await enLocal(page, PUBLICAS)).favorites, ['grace.html']);
-  await salir(page); await page.getByText('☆ Añadir a favoritos').waitFor();
+  await salir(page); await page.getByRole('button', { name: 'Añadir a favoritos', exact: true }).waitFor();
   assert.equal(await page.evaluate((k) => sessionStorage.getItem(k) || localStorage.getItem(k), COPIA), null);
   await page.goto(base + 'index.html'); assert.deepEqual(await favoritos(page), ['grace.html']);
 }));
@@ -178,7 +178,7 @@ test('Preferencias: en otro dispositivo salen los de la cuenta y se ofrece añad
 
 test('Preferencias: lo cambiado sin conexión se une con lo cambiado en otro dispositivo', () => con({}, async (page, { base, server }) => {
   server.prefs = { favoritos: ['imc.html', 'timi.html'] }; await conSesion(page); await page.goto(base + 'grace.html'); await hasta(() => server.prefs.recientes);
-  server.caida = true; await page.click('.pc-favorite-toggle'); await page.goto(base + 'imc.html'); await page.getByText('★ Quitar de favoritos').click();
+  server.caida = true; await page.click('.pc-favorite-toggle'); await page.goto(base + 'imc.html'); await page.getByRole('button', { name: 'Quitar de favoritos', exact: true }).click();
   server.prefs.favoritos = ['imc.html', 'timi.html', 'meld.html']; server.caida = false;
   await page.goto(base + 'index.html'); await hasta(() => server.prefs.favoritos.includes('grace.html')); assert.deepEqual(server.prefs.favoritos, ['timi.html', 'meld.html', 'grace.html']);
   assert.deepEqual(await favoritos(page), ['timi.html', 'meld.html', 'grace.html']);
