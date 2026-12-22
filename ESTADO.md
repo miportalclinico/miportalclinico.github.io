@@ -66,7 +66,7 @@
 ## 22/12/2026 · Claude · Antibióticos: segunda tanda (pedido por Javier)
 
 - 7 fichas nuevas (datos v3): cloxacilina, ciprofloxacino, claritromicina, clindamicina, cotrimoxazol, colistina y dalbavancina. Familias nuevas en la lista: Macrólidos, Lincosamidas, Sulfamidas, Polimixinas y Glucopéptidos.
-- Fuera por ahora: clotrimazol (solo tópico), cloroquina/hidroxicloroquina (antipalúdicos) y cloranfenicol (sin uso sistémico habitual), a la espera de que Javier diga si las quiere.
+- Fuera por ahora: clotrimazol (solo tópico), cloroquina/hidroxicloroquina (antipalúdicos) y cloranfenicol (sin uso sistémico habitual): Javier no las quiere (22/12).
 - Todas con «Pendiente de validar». ChatGPT: no tocar estas fichas hasta que Javier las valide.
 
 ## 22/12/2026 · Claude · Antibióticos: tanda de cefalosporinas (pedido por Javier)
