@@ -4,12 +4,15 @@
  * - Orales: por principios activos; compara la dosis diaria actual con cada presentación
  *   («misma dosis» si alguna coincide con las tomas al día de su ficha técnica).
  * - Inhalados: por clases (CI, LABA, LAMA): si dos o más inhaladores de mantenimiento suman
- *   clases que existen en un solo dispositivo, lista esos dispositivos. */
-import {ASOCIACIONES, NOMBRES, CLASE_INH, FECHA_NOMENCLATOR, ETIQUETAS, type Presentacion} from './polipildoras_datos';
+ *   clases que existen en un solo dispositivo, lista esos dispositivos.
+ * - Con equivalentes (evaluarEquivalentes): cambiando un fármaco por otro de su clase a dosis
+ *   comparable (equivalentes.ts), con los comprimidos al día antes y después. */
+import {ASOCIACIONES, NOMBRES, CLASE_INH, FECHA_NOMENCLATOR, ETIQUETAS, type Asociacion, type Presentacion} from './polipildoras_datos';
+import {avisos, claseDe, descensoLdl, enRango, equivalente} from './equivalentes';
 
 export interface Medicamento {
   id?: string; kind?: string; excluded?: boolean; acute?: boolean; drugKey?: string; name?: string; rawName?: string;
-  components?: string[]; strength?: string; route?: string; interval?: string; slotAmounts?: number[];
+  components?: string[]; strength?: string; route?: string; interval?: string; dose?: string; irregular?: {days?: number[]}; slotAmounts?: number[];
 }
 export interface Ayudas { unitsPerDose?: (m: Medicamento) => number | null; isInhaler?: (m: Medicamento) => boolean; displayName?: (m: Medicamento) => string }
 export interface Propuesta {
@@ -39,6 +42,9 @@ const ALIAS: [string, RegExp][] = Object.keys(NOMBRES).map((k) => {
   const palabras = EXTRA[k] || [normal(NOMBRES[k]).replace(/^acido\s+/, '').replace(/\s*\(.*\)$/, '')];
   return [k, new RegExp('(?:^|[^a-z])(?:' + palabras.join('|') + ')(?![a-z])')];
 });
+// Sin asociación propia: solo se reconocen para cambiarlos por un equivalente.
+export const SIN_ASOCIACION = ['fluvastatina', 'lovastatina', 'barnidipino', 'lacidipino', 'nifedipino'];
+for (const k of SIN_ASOCIACION) ALIAS.push([k, new RegExp('(?:^|[^a-z])' + k + '(?![a-z])')]);
 // Marcas de asociaciones (p. ej. «Olmetec Plus» = olmesartán + hidroclorotiazida).
 const MARCAS: [RegExp, string[]][] = [];
 for (const a of ASOCIACIONES) for (const p of a.pres) for (const m of p.m) {
@@ -52,6 +58,8 @@ export function clavesDe(m: Medicamento): string[] {
   const ks = new Set<string>();
   for (const [k, re] of ALIAS) if (re.test(texto)) ks.add(k);
   for (const [re, pa] of MARCAS) if (re.test(texto)) { pa.forEach((k) => ks.add(k)); break; }
+  // Con algún principio que no conocemos (sacubitrilo/valsartán) no es intercambiable por el que sí.
+  if (/sacubitril/.test(texto) || (m.components || []).length > ks.size) return [];
   return [...ks];
 }
 
@@ -70,6 +78,9 @@ function franjas(m: Medicamento) { return (m.slotAmounts || []).map((x) => (x ? 
 /** Dosis por toma de cada principio del medicamento (null si no se puede saber). */
 function dosisPorToma(m: Medicamento, ks: string[], ayudas: Ayudas): Map<string, number | null> {
   const r = new Map<string, number | null>(ks.map((k) => [k, null]));
+  // «(PITAVASTATINA) VO,2 MG,C24H»: sin concentración, la dosis por toma es la escrita.
+  const sola = !m.strength && ks.length === 1 && String(m.dose || '').match(/^(\d+(?:[.,]\d+)?)\s*mg$/i);
+  if (sola) { r.set(ks[0], numero(sola[1]) * ((ayudas.unitsPerDose && ayudas.unitsPerDose(m)) || 1)); return r; }
   const nums = numerosDosis(m);
   const u = ayudas.unitsPerDose ? ayudas.unitsPerDose(m) : 1;
   if (!u || !nums.length) return r;
@@ -154,6 +165,82 @@ export function evaluar(items: Medicamento[], ayudas: Ayudas = {}): Propuesta[] 
   const conDosis = out.filter((p) => p.coincide);
   return out.filter((p) => !conDosis.some((q) => q !== p && q.pa.length > p.pa.length && p.pa.every((k) => q.pa.includes(k))))
     .sort((x, y) => Number(!!y.coincide) - Number(!!x.coincide) || y.pa.length - x.pa.length);
+}
+
+export interface PropuestaEquivalente {
+  pa: string[]; nombres: string[]; ids: string[]; grupo: string;
+  presentacion: Presentacion & {tomas: number};
+  ahora: {nombre: string; concentracion: string; pa: string[]; dosis: number[]; tomas: number}[];
+  cambios: {de: string; dosisDe: number; a: string; dosisA: number; ldl: number | null; rango: number[]}[];   // rango: [mín, máx] si la tabla da un rango
+  otras: (Presentacion & {tomas: number})[];   // la misma combinación con otra dosis del rango
+  aparte: string[];              // principios que siguen en comprimido suelto (metformina)
+  antes: number; despues: number; // comprimidos al día
+  alerta: string; notas: string[]; franjasDistintas: boolean;
+}
+const CON_COMIDA = ['aas', 'metformina'];
+
+/** Polipíldoras cambiando un fármaco por otro de su clase. Un solo cambio; dos solo en la
+ * asociación de iSGLT2 + iDPP4. La metformina de una asociación puede quedar aparte. */
+export function evaluarEquivalentes(items: Medicamento[], ayudas: Ayudas = {}): PropuestaEquivalente[] {
+  const nombre = (m: Medicamento) => (ayudas.displayName ? ayudas.displayName(m) : '') || m.name || m.rawName || '';
+  const texto = normal(items.filter((m) => !m.excluded).map((m) => [m.rawName, m.name, m.drugKey].join(' ')).join(' / '));
+  const directas = evaluar(items, ayudas).filter((p) => p.coincide);
+  const meds = elegibles(items).filter((m) => !(ayudas.isInhaler && ayudas.isInhaler(m)) && (m.irregular?.days || [0, 1, 2, 3, 4, 5, 6]).length === 7).map((m) => {
+    const ks = clavesDe(m), t = tomasAlDia(m), d = dosisPorToma(m, ks, ayudas);
+    const u = (ayudas.unitsPerDose ? ayudas.unitsPerDose(m) : 1) || 1;
+    return {m, ks, t: t || 0, u, dia: new Map(ks.map((k) => [k, (d.get(k) || 0) * (t || 0)]))};
+  }).filter((x) => x.ks.length && x.t >= 1 && x.ks.every((k) => x.dia.get(k)));
+  const out: PropuestaEquivalente[] = [];
+  const probar = (a: Asociacion, p: Presentacion, tomas: number) => {
+    const usados = new Set<(typeof meds)[number]>(), cubiertos = new Set<string>();
+    const cambios: PropuestaEquivalente['cambios'] = [];
+    let deReferencia = true;
+    for (let i = 0; i < a.pa.length; i++) {
+      const k = a.pa[i], dosis = p.d![i] * tomas, clase = claseDe(k);
+      // El fármaco de esa clase (o el mismo principio) tiene que ser uno solo: si hay dos, es una duplicidad.
+      const c = meds.flatMap((x) => x.ks.filter((q) => q === k || (clase && claseDe(q) === clase)).map((q) => ({x, q})));
+      if (c.length !== 1) return;
+      const {x, q} = c[0], actual = x.dia.get(q)!;
+      if (q === k) { if (Math.abs(actual - dosis) > 1e-6) return; }
+      else {
+        const eq = equivalente(q, actual, k);
+        if (!eq || !enRango(k, dosis, eq)) return;
+        if (!enRango(k, dosis, {min: eq.ref, max: eq.ref})) deReferencia = false;
+        cambios.push({rango: eq.max > eq.min ? [eq.min, eq.max] : [], de: q, dosisDe: actual, a: k, dosisA: dosis, ldl: clase === 'estatina' ? descensoLdl(q, actual) : null});
+      }
+      usados.add(x); cubiertos.add(q);
+    }
+    const dobleDm = a.pa.every((k) => ['isglt2', 'idpp4'].includes(claseDe(k)));
+    if (!cambios.length || cambios.length > (dobleDm ? 2 : 1) || usados.size < 2) return;
+    // Un IECA nunca con sacubitrilo/valsartán.
+    if (/sacubitril/.test(texto) && a.pa.some((k) => claseDe(k) === 'ieca')) return;
+    const lista = [...usados];
+    const aparte = lista.flatMap((x) => x.ks.filter((k) => !cubiertos.has(k)).map((k) => ({k, n: x.t * x.u})));
+    if (aparte.some((x) => x.k !== 'metformina')) return;
+    const av = cambios.map((c) => avisos(c.a, texto));
+    const nueva: PropuestaEquivalente = {
+      otras: [], pa: a.pa, nombres: a.pa.map((k) => NOMBRES[k]), ids: lista.map((x) => x.m.id || ''), grupo: a.grupo, presentacion: {...p, tomas},
+      ahora: lista.map((x) => ({nombre: nombre(x.m), concentracion: x.m.strength || '', pa: x.ks, dosis: x.ks.map((k) => x.dia.get(k)! / x.t), tomas: x.t})),
+      cambios, aparte: aparte.map((x) => x.k), antes: lista.reduce((s, x) => s + x.t * x.u, 0), despues: tomas + aparte.reduce((s, x) => s + x.n, 0),
+      alerta: av.map((x) => x.alerta).filter(Boolean).join(' '),
+      notas: [...new Set([...(a.pa.some((k) => CON_COMIDA.includes(k)) ? ['Tomar con alimentos.'] : []), ...av.flatMap((x) => x.notas)])],
+      franjasDistintas: new Set(lista.map((x) => franjas(x.m))).size > 1,
+    };
+    // La misma combinación con otra dosis del rango va en la misma propuesta, con la de referencia delante.
+    const i = out.findIndex((q) => q.pa === a.pa && q.presentacion.tomas === tomas && q.cambios.some((c) => c.rango.length));
+    if (i < 0) { out.push(nueva); return; }
+    const [primera, segunda] = deReferencia ? [nueva, out[i]] : [out[i], nueva];
+    out[i] = {...primera, otras: [...segunda.otras, segunda.presentacion, ...primera.otras]};
+  };
+  for (const a of ASOCIACIONES) {
+    if (a.grupo === 'inh' || a.porToma) continue;
+    for (const p of a.pres) if (p.d) for (const t of a.tomas || [1]) if (t >= 1) probar(a, p, t);
+  }
+  const contiene = (ids: string[], otros: string[]) => otros.every((x) => ids.includes(x));
+  const ahorro = (p: PropuestaEquivalente) => p.antes - p.despues;
+  // Sobran las que ya resuelve una asociación directa a la misma dosis y las que caben en otra mayor que ahorra más.
+  return out.filter((p) => !directas.some((d) => contiene(d.ids, p.ids)) && !out.some((q) => q.ids.length > p.ids.length && contiene(q.ids, p.ids) && ahorro(q) > ahorro(p)))
+    .sort((x, y) => ahorro(y) - ahorro(x) || Number(!!x.alerta) - Number(!!y.alerta) || x.cambios.length - y.cambios.length);
 }
 
 /** Marcas de asociaciones con sus principios en el orden de la etiqueta, para que el

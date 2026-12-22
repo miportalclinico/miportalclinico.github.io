@@ -122,7 +122,7 @@ test('Bandeja: el apartado 2 revisado en el móvil se abre igual en el ordenador
     await page.click('#sendReview'); await page.getByText('parece llevar datos de una persona').waitFor(); assert.equal(pedidos.length, 0);
     await page.click('#editInput'); await page.fill('#rawInput', TEXTO); await page.click('#parseButton');
     const med = (n) => page.locator('.medRow').filter({ hasText: n }), toma = (n, i) => med(n).locator('.slotPill').nth(i).click();
-    await toma('Enalapril', 0); await toma('Enalapril', 1); // comida y cena
+    await toma('Enalapril', 0); await toma('Enalapril', 0); await toma('Enalapril', 1); // comida y cena (una toma marcada se quita al segundo toque)
     await med('Lorazepam').locator('.moreBtn').click(); await med('Lorazepam').getByText('± Ajustar cantidades').click(); await med('Lorazepam').getByRole('button', { name: 'Restar 0.5 unidades' }).click();
     await toma('Sintrom', 1); await med('Alendr').locator('.dayChip').nth(2).click(); await med('Metformina').locator('.omit').click(); await med('Metformina').getByRole('button', { name: '▲' }).click();
     movil = await estado(page); copia = await page.inputValue('#outputText');

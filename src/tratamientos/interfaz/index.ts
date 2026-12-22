@@ -1,6 +1,7 @@
 /* MI Portal Clínico · Analizador de tratamientos. Interfaz compacta y procesamiento local. */
 // Fuente TypeScript de la interfaz (antes analizador_tratamientos_ui.js). Genera ese .js con
 // node tests/construir.js.
+import {gastroproteccion, retirada, OPCIONES, INDICACIONES} from '../ibp';
 const A:any=(globalThis as any).TreatmentAnalyzer;
 // Elementos de la página: tipados laxos (value, checked, hidden…) de momento.
 const $=(id:string):any=>document.getElementById(id);
@@ -9,6 +10,8 @@ let ppiDecisions=new Map();
 function el(tag:string,className='',text?:any):any{const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=String(text);return n;}
 function button(text:any,cb:(e?:any)=>void,cls='',title=''):any{const b=el('button',cls,text);b.type='button';if(title)b.title=title;b.addEventListener('click',cb);return b;}
 function isPrn(m){return /a demanda|si precisa|\bprn\b|s\s*\/\s*p/i.test(A.getFrequency(m));}
+// Lo suspendido («SUSPENDER X») no cuenta para interacciones ni duplicidades, salvo que se vuelva a incluir.
+function activos(){return items.filter(x=>!(x.suspended&&x.excluded));}
 function medicines(){return items.filter(x=>x.kind==='drug');}
 function getItem(id){return items.find(x=>x.id===id);}
 function orderedReview(){const idx=new Map(order.map((id,i)=>[id,i]));const list=medicines().slice().sort((a,b)=>(idx.get(a.id)??999)-(idx.get(b.id)??999));const block=a=>[...a.filter(x=>!x.acute),...a.filter(x=>x.acute)];return [...block(list.filter(x=>!isPrn(x))),...block(list.filter(isPrn))];}
@@ -21,13 +24,20 @@ const SLOT_NAMES=['Desayuno','Comida','Merienda','Cena','Antes de dormir'];
 const SLOT_SHORT=['Des','Com','Mer','Cena','Dorm'];
 const DAYS_SHORT=['L','M','X','J','V','S','D'];
 function activeAmounts(m){return A.chosenAmounts(m);}
+// Pastillas y jarabes: al tocar una toma salen «−» y «+» de 0,5 en 0,5: en el propio botón con ratón y en una burbuja debajo en el móvil (pedido por Javier).
+function ajustable(m){return !A.isAvk(m)&&!A.isInhaler(m)&&(!m.route||m.route==='VO')&&!/ui$/i.test(m.dose||'')&&!/insulin/.test(A.normal(m.drugKey||''))&&!/colirio|gotas|parche|pomada|crema|\bgel\b|supositorio|nebuliz|nasal|spray|pluma|jeringa|inyect/.test(A.normal(m.rawName));}
+const cantidad=(m,n:number)=>Math.round(n*(A.mlDose(m)||1)*1000)/1000;
 function toggleSlot(id,j){
  const m=getItem(id);if(!m)return;
+ for(const x of items)if(x!==m)x.focoToma=null;
  if(A.isAvk(m)){m.avkSlot=m.avkSlot===j?null:j;renderAll();$('reviewStatus').textContent='Antivitamina K: se indica el momento, siempre según pauta de INR, sin asignar dosis.';return;}
  if(m.interval==='48'&&!m.verified48){m._choose48=true;renderReview();$('reviewStatus').textContent='Confirma primero cómo se administra la pauta de 48 horas.';return;}
  const counts=activeAmounts(m);
- counts[j]=counts[j]>0?0:(m.verified48==='half'?0.5:(normalUnitCount(m)||1));
+ if(ajustable(m)&&counts[j]>0&&m.focoToma!==j){m.focoToma=j;renderReview();$('reviewStatus').textContent='Ajusta la cantidad; para quitar la toma, púlsala otra vez. Con «⋯» puedes escribirla.';return;}
+ m.focoToma=counts[j]>0?null:j;
+ counts[j]=counts[j]>0?0:(m.verified48==='half'?0.5:ajustable(m)?1:(normalUnitCount(m)||1));
  m.slotAmounts=counts;
+ // Pastillas: al marcar una toma se empieza siempre en 1 (en jarabes, la dosis escrita). Lo captado del texto no cambia.
  // Seleccionar una franja no abre ni cierra el editor de cantidades.
  renderAll();$('reviewStatus').textContent=counts[j]?'Toma seleccionada: comprueba la cantidad antes de copiar.':'Toma desactivada.';
 }
@@ -37,8 +47,8 @@ function editSlot(id,j){const m=getItem(id);if(!m||A.isAvk(m))return;
 }
 function setAmount(id,j,value){const m=getItem(id);if(!m)return;const n=Number(String(value).replace(',','.'));
  if(!Number.isFinite(n)||n<0||n>20){$('reviewStatus').textContent='Introduce entre 0 y 20 unidades, o elimina la toma con «Quitar».';return;}
- const counts=activeAmounts(m);counts[j]=Math.round(n*1000)/1000;m.slotAmounts=counts;m.amountEdited=true;m.editSlot=j;
- renderAll();$('reviewStatus').textContent=n?'Unidades actualizadas para los formatos correspondientes.':'Toma eliminada; puedes volver a activarla.';
+ const counts=activeAmounts(m);counts[j]=Math.round(n*1e6)/1e6;m.slotAmounts=counts;m.amountEdited=true;if(m.editSlot!=null)m.editSlot=j;
+ renderAll();renderClinical();$('reviewStatus').textContent=n?'Unidades actualizadas para los formatos correspondientes.':'Toma eliminada; puedes volver a activarla.';
 }
 function confirm48(id,choice){
  const m=getItem(id);if(!m)return;
@@ -110,7 +120,7 @@ function renderReview(){
   const row=el('div','medRow compactMed'+(m.acute?' acuteMed':'')+(m.excluded?' excluded':''));row.dataset.id=m.id;row.id='tarjeta-'+m.id;
   const top=el('div','medSummary compactSummary');
   const grip=button('☰',()=>{},'reviewGrip','Arrastrar '+A.displayName(m));grip.setAttribute('aria-label','Arrastrar '+A.displayName(m));grip.addEventListener('pointerdown',e=>dragStart(e,m.id,grip));
-  const omit=button(m.excluded?'↶':'×',()=>{m.excluded=!m.excluded;renderAll();},'omit'+(m.excluded?' inactive':''),m.excluded?'Incluir en copia':'Excluir solo del texto copiado');
+  const omit=button(m.excluded?'↶':'×',()=>{m.excluded=!m.excluded;renderAll();if(m.suspended)renderClinical();},'omit'+(m.excluded?' inactive':''),m.excluded?'Incluir en copia':'Excluir solo del texto copiado');
   const ident=el('div','medIdentity');const explicitDose=!m.strength&&!A.isAvk(m)&&!A.isInhaler(m)&&/^\d+(?:[.,]\d+)?\s*(?:mg|µg|mcg|g|UI)\b/i.test(m.dose||'')?m.dose:'';const displayStrength=m.strength||explicitDose;ident.append(el('strong','',(A.displayName(m)+(displayStrength?' '+displayStrength:'')).replace(/\//g,'/\u200b')));
   if(m.acute)ident.append(el('small','smallReview','Agudo · revisar si es tratamiento habitual.'));if(m.prnSuggested){ident.append(button('Confirmar pauta fija / si dolor',()=>{if(m.interval==='other'){m.interval=m.originalInterval;m.otherInterval='';}else{m.otherInterval='cada '+m.originalInterval+' h si precisa por dolor';m.interval='other';}m.slotAmounts=A.suggestedSchedule(m)||[0,0,0,0,0];renderAll();},'miniLinkButton'));}let freq=A.getFrequency(m)||'Pauta no identificada';
   if(m.verified48==='half')freq='0.5 comprimido cada 24 h · confirmado';
@@ -135,16 +145,30 @@ function renderReview(){
   // Tarjeta compacta: franjas en la misma línea que el nombre (se bajan solas si no caben)
   // y «Ajustar cantidades» + «Pauta irregular» detrás de «⋯».
   const moreOpen=!!(m.moreOpen||m.editSlot!=null||m.irregularOpen||A.weeklyData(m));
-  const more=button('⋯',()=>{m.moreOpen=!moreOpen;if(moreOpen){m.editSlot=null;m.irregularOpen=false;}renderReview();},'moreBtn'+(moreOpen?' open':''),moreOpen?'Ocultar ajustes':'Ajustar cantidades o pauta irregular');more.setAttribute('aria-expanded',String(moreOpen));
+  const more=button('⋯',()=>{m.moreOpen=!moreOpen;if(!moreOpen&&m.focoToma!=null&&activeAmounts(m)[m.focoToma]>0)m.editSlot=m.focoToma;if(moreOpen){m.editSlot=null;m.irregularOpen=false;}renderReview();},'moreBtn'+(moreOpen?' open':''),moreOpen?'Ocultar ajustes':'Ajustar cantidades o pauta irregular');more.setAttribute('aria-expanded',String(moreOpen));
   const extra=el('div','cardMore');
   {
-   const slots=el('div','slotPills');const amounts=activeAmounts(m);
+   let burbuja:any=null;const slots=el('div','slotPills');const amounts=activeAmounts(m);
    for(let j=0;j<5;j++){
     const avk=A.isAvk(m), amount=avk?(m.avkSlot===j?1:0):amounts[j], small=j===2||j===4;
-    const lab=SLOT_SHORT[j]+(!avk&&amount>0?' '+amount:'');
-    const b=button(lab,()=>toggleSlot(m.id,j),'slotPill'+(small?' minor':'')+(amount>0?' selected':''),SLOT_NAMES[j]+' · '+(avk?'según pauta':amount>0?amount+' unidades':'sin configurar'));
-    b.setAttribute('aria-pressed',String(amount>0));slots.append(b);
-   }const slotGroup=el('div','slotGroup');slotGroup.append(slots,more);top.append(handleCol,omit,ident,slotGroup);row.append(top);if(moreOpen)row.append(extra);
+    const lab=SLOT_SHORT[j]+(!avk&&amount>0?' '+cantidad(m,amount)+(A.mlDose(m)?' ml':''):'');
+    const b=button(lab,()=>toggleSlot(m.id,j),'slotPill'+(small?' minor':'')+(amount>0?' selected':''),SLOT_NAMES[j]+' · '+(avk?'según pauta':amount>0?cantidad(m,amount)+(A.mlDose(m)?' ml':' unidades'):'sin configurar'));
+    b.setAttribute('aria-pressed',String(amount>0));
+    if(m.focoToma===j&&ajustable(m)&&amount>0){
+     // Los signos van por CSS para que el texto del botón siga siendo la toma y su cantidad.
+     const paso=0.5/(A.mlDose(m)||1),caja=el('div','tomaAjuste'+(TACTIL?' burbuja':'')),u=A.mlDose(m)?' ml':'';
+     const menos=button('',()=>setAmount(m.id,j,amount-paso<1e-4?0:amount-paso),'tomaPaso menos'),mas=button('',()=>setAmount(m.id,j,amount+paso),'tomaPaso mas');
+     menos.setAttribute('aria-label','Restar 0,5'+u+' en '+SLOT_NAMES[j]);mas.setAttribute('aria-label','Añadir 0,5'+u+' en '+SLOT_NAMES[j]);
+     if(TACTIL){
+      const n=el('input');n.type='text';n.inputMode='decimal';n.value=String(cantidad(m,amount)).replace('.',',');n.setAttribute('aria-label','Cantidad en '+SLOT_NAMES[j]+(u||', unidades'));
+      n.addEventListener('change',()=>setAmount(m.id,j,Number(n.value.replace(',','.'))/(A.mlDose(m)||1)));
+      caja.append(menos,n,mas);slots.append(b);burbuja=caja;
+      // Centrada bajo su toma, sin salirse de la tarjeta.
+      requestAnimationFrame(()=>{const f=row.getBoundingClientRect(),t=b.getBoundingClientRect(),w=caja.offsetWidth,c=t.left+t.width/2-f.left,x=Math.max(8,Math.min(c-w/2,f.width-w-8));caja.style.left=x+'px';caja.style.setProperty('--pico',(c-x)+'px');});
+     }else{caja.append(menos,b,mas);slots.append(caja);}
+    }else slots.append(b);
+   }const slotGroup=el('div','slotGroup');slotGroup.append(slots,more);top.append(handleCol,omit,ident,slotGroup);row.append(top);if(burbuja)row.append(burbuja);
+   if(moreOpen)row.append(extra);
    if(!A.isAvk(m)){
     const any=amounts.some(x=>x>0);
     if(true){
@@ -157,10 +181,10 @@ function renderReview(){
      const select=el('select');select.setAttribute('aria-label','Franja a ajustar');
      SLOT_NAMES.forEach((name,i)=>{const op=el('option','',name);op.value=String(i);op.selected=i===j;select.append(op);});
      select.addEventListener('change',()=>{m.editSlot=Number(select.value);renderReview();});editor.append(select);
-     const minus=button('−',()=>setAmount(m.id,j,Math.max(0,amount-0.5)),'qtyBtn','Restar 0.5');minus.setAttribute('aria-label','Restar 0.5 unidades');editor.append(minus);
-     const n=el('input');n.type='number';n.step='any';n.min='0';n.max='20';n.value=amount;n.setAttribute('aria-label','Unidades en '+SLOT_NAMES[j]);
-     n.addEventListener('change',()=>setAmount(m.id,j,n.value));editor.append(n);
-     const plus=button('+',()=>setAmount(m.id,j,amount+0.5),'qtyBtn','Añadir 0.5');plus.setAttribute('aria-label','Añadir 0.5 unidades');editor.append(plus);
+     const minus=button('−',()=>setAmount(m.id,j,Math.max(0,amount-0.5/(A.mlDose(m)||1))),'qtyBtn','Restar 0.5');minus.setAttribute('aria-label','Restar 0.5 unidades');editor.append(minus);
+     const n=el('input');n.type='number';n.step='any';n.min='0';n.max='20';n.value=cantidad(m,amount);n.setAttribute('aria-label','Unidades en '+SLOT_NAMES[j]);
+     n.addEventListener('change',()=>setAmount(m.id,j,Number(String(n.value).replace(',','.'))/(A.mlDose(m)||1)));editor.append(n);
+     const plus=button('+',()=>setAmount(m.id,j,amount+0.5/(A.mlDose(m)||1)),'qtyBtn','Añadir 0.5');plus.setAttribute('aria-label','Añadir 0.5 unidades');editor.append(plus);
      extra.append(editor);
     }
    }
@@ -208,26 +232,18 @@ function exportFinal(){
  const withNotes=$('copyMode').value==='patient'&&$('includeFoodNotes').checked;
  const pharmacology=A.exportText(orderedCopy(),$('copyMode').value,withNotes?(m=>A.normal(m.drugKey||'')==='levotiroxina'?'':foodInstruction(m)):undefined);
  const extra=supplementalLines();
- const plans=[];const rescues=[];
+ // Protector gástrico: pauta descendente y opciones para el ardor elegidas en Optimización.
+ const retiradas=[],ardor=new Set<string>();
  for(const m of medicines()){
-  if(m.excluded)continue;
-  const d=ppiDecisions.get(m.id);
-  if(!d||d.status!=='possible'||!d.verified)continue;
-  if(d.taper)plans.push(ppiTaper(m));
-  if(d.reflux)rescues.push(ppiReflux(m));
+  const d=ppiDecisions.get(m.id);if(m.excluded||!d)continue;
+  if(d.pauta)retiradas.push('- '+A.displayName(m)+': '+retirada(m));
+  for(const o of OPCIONES)if(d.opciones.includes(o.id))ardor.add('- '+o.texto);
  }
+ const protector=[...retiradas,...ardor];
 const inhaledNotes=$('copyMode').value==='patient'?orderedCopy().filter(m=>m.route==='IN'&&/budesonida|beclometasona|fluticasona|mometasona|ciclesonida/.test(A.normal(m.components.join(' ')))).map(m=>A.displayName(m)+': después de cada administración, enjuagar la boca con agua, hacer gárgaras y escupir el agua.'):[];
  const technique=inhalerInstructions();const head=[...extra,...thickenerLines()];return [head.length?head.join('\n'):'',pharmacology, ...inhaledNotes,technique.length?'TÉCNICA INHALATORIA\n'+technique.join('\n'):'',
-  plans.length?'PAUTA DE RETIRADA DE IBP\n'+plans.join('\n\n'):'',
-  rescues.length?'ALTERNATIVAS PARA EL REFLUJO\n'+rescues.join('\n\n'):'', $('suspendOthers').getAttribute('aria-pressed')==='true'?'Resto de su medicación suspendida.':''].filter(Boolean).join('\n\n');
+  protector.length?(retiradas.length?'RETIRADA DEL PROTECTOR GÁSTRICO':'SI TIENE ARDOR')+'\n'+protector.join('\n'):'', $('suspendOthers').getAttribute('aria-pressed')==='true'?'Resto de su medicación suspendida.':''].filter(Boolean).join('\n\n');
 }
-function ppiTaper(m){
- const base=A.displayName(m);const strength=(m.strength||'').trim();
- if(m.drugKey==='Omeprazol'&&/^20\s*mg$/i.test(strength))return base+': propuesta orientativa tras confirmar la indicación: 10 mg cada 24 h durante 1–2 semanas; después suspender si se tolera. Utilizar la presentación adecuada, sin dividir cápsulas gastrorresistentes. Reevaluar síntomas y necesidad de tratamiento.';
- if(m.drugKey==='Omeprazol'&&/^40\s*mg$/i.test(strength))return base+': propuesta orientativa tras confirmar la indicación: 20 mg cada 24 h durante 1–2 semanas; después 10 mg cada 24 h durante 1–2 semanas y suspender si se tolera. Ajustar el plan al contexto clínico y usar presentaciones adecuadas.';
- return base+': retirada progresiva a individualizar según indicación, dosis actual, formulación y tolerancia. No se ha calculado una dosis automática por falta de verificación.';
-}
-function ppiReflux(m){return A.displayName(m)+': si reaparece reflujo leve, valorar medidas posturales y dietéticas y alginato o antiácido a demanda si son apropiados. Si persiste, reevaluar; otras opciones según indicación incluyen antagonista H2 o IBP a demanda. Son alternativas a valorar, no medicación prescrita simultáneamente.';}
 
 let generatedOutput='';
 function renderOrder(force=false){
@@ -249,45 +265,43 @@ function clearSchedules(){
  renderAll();$('reviewStatus').textContent='Franjas desmarcadas. En los formatos no horarios se conservará cada frecuencia original.';
 }
 // Apoyo a la revisión, sin modificar nunca prescripciones ni presentarse como verificador completo.
+// Bibliografía de todo el apartado 4, junta al final (pedido por Javier). Los enlaces de consulta siguen en cada bloque.
+const biblio=new Map<string,Map<string,string>>();
+function citar(bloque:string,texto:string,url:string){if(!biblio.has(bloque))biblio.set(bloque,new Map());biblio.get(bloque)!.set(texto,url);}
+function renderBiblio(){
+ if(!biblio.size)return;
+ const f=fold($('optimizationReview'),'biblio','📚','Bibliografía');let n=0;
+ for(const [bloque,citas] of biblio){f.body.append(el('p','poliHead',bloque));const ul=el('ul','poliList docRefs');for(const [t,u] of citas){const li=el('li');li.append(u?makeLink(t,u):document.createTextNode(t));ul.append(li);n++;}f.body.append(ul);}
+ f.set(n,false);
+}
 function guidanceLink(text,url){const a=el('a','',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
 function renderOptimization(){
  const host=$('optimizationReview');host.replaceChildren();if(!items.length)return;
  const fo=fold(host,'opt','⚙','Optimización terapéutica');const root=fo.body;
- const drugs=medicines(),found=new Set(drugs.map(x=>x.drugKey)),ibps=drugs.filter(x=>x.family==='ibp');
- const ppiActionNodes=[];
+ const drugs=medicines().filter(x=>activos().includes(x)),found=new Set(drugs.map(x=>x.drugKey)),ibps=drugs.filter(x=>x.family==='ibp');
+ const motivo=gastroproteccion(drugs,(m:any)=>m.brand||m.name);
  for(const med of ibps){
-  const state=ppiDecisions.get(med.id)||{status:'unknown',verified:false,taper:false,reflux:false};ppiDecisions.set(med.id,state);
-  const pane=el('details','clinicalTool');pane.append(el('summary','','Revisar indicación de '+A.displayName(med)));
-  pane.append(el('p','','Revisar reflujo complicado/esofagitis grave, Barrett, úlcera activa o complicada, hipersecreción, H. pylori durante su tratamiento y necesidad de gastroprotección según riesgo digestivo. La falta de datos no descarta una indicación.'));
-  const field=el('fieldset');field.append(el('legend','fieldLabel','Situación clínica'));
-  [['unknown','Datos insuficientes / sin revisar'],['keep','Mantener: indicación o alto riesgo gastrointestinal'],['possible','Posible retirada tras revisión clínica']].forEach(([v,label])=>{
-   const l=el('label','checkline');const input=el('input');input.type='radio';input.name='ppi-'+med.id;input.value=v;input.checked=state.status===v;
-   input.addEventListener('change',()=>{state.status=v;if(v!=='possible'){state.taper=false;state.reflux=false;state.verified=false;}sync();});l.append(input,document.createTextNode(' '+label));field.append(l);
-  });pane.append(field);
-  const line=el('label','checkline');const tick=el('input');tick.type='checkbox';tick.checked=state.verified;line.append(tick,document.createTextNode(' He comprobado indicación, antecedentes digestivos y antitrombóticos, y no encuentro motivo de mantenimiento.'));pane.append(line);
-  tick.addEventListener('change',()=>{state.verified=tick.checked;if(!state.verified){state.taper=false;state.reflux=false;}sync();});
-  const result=el('p','caution');pane.append(result);
-  const refs=el('div','referenceLinks');refs.append(guidanceLink('AGA · Deprescripción de IBP','https://gastro.org/clinical-guidance/de-prescribing-proton-pump-inhibitors-ppis/'),guidanceLink('Guía de retirada · deprescribing.com','https://deprescribing.com/08-alimentary-tract-and-metabolism/01-proton-pump-inhibitors.html'));pane.append(refs);
-  root.append(pane);
-  const optim=el('div','ppiActions');optim.append(el('strong','','Omeprazol / IBP: '+A.displayName(med)));
-  const note=el('p','hint','Añade instrucciones editables al final del tratamiento, tras revisar la indicación en Adecuación. No se modifica la prescripción original.');optim.append(note);
-  const taper=button('',()=>{state.taper=!state.taper;sync();},'quiet');const rescue=button('',()=>{state.reflux=!state.reflux;sync();},'quiet');
-  optim.append(taper,rescue);
-  const preview=el('p','hint','');optim.append(preview);
-  const sync=()=>{
-   const ok=state.status==='possible'&&state.verified;
-   if(!ok){state.taper=false;state.reflux=false;}
-   taper.disabled=!ok;rescue.disabled=!ok;
-   taper.textContent=(state.taper?'✓ Quitar':'＋ Añadir')+' pauta de retirada';
-   rescue.textContent=(state.reflux?'✓ Quitar':'＋ Añadir')+' alternativas para el reflujo';
-   result.textContent=state.status==='keep'?'Indicación de mantenimiento o riesgo identificado: no proponer retirada rutinaria.':state.status==='unknown'?'Datos insuficientes: revisar indicación y riesgo gastrointestinal antes de valorar retirada.':!state.verified?'Confirmar la evaluación clínica para preparar un borrador de retirada.':'Posible candidato a deprescripción: las propuestas son orientativas y requieren validación clínica.';
-   preview.textContent=ok?(state.taper||state.reflux?'Los bloques seleccionados aparecen al final de «Ver o editar texto final».':'Selecciona las intervenciones que quieras añadir al texto final.'):'Acciones bloqueadas hasta confirmar la valoración clínica.';
-   renderOrder();
-  };
-  ppiActionNodes.push({node:optim,sync});
+  const state=ppiDecisions.get(med.id)||{pauta:false,opciones:[]};ppiDecisions.set(med.id,state);
+  const clave='ibp-'+med.id,pane=el('details','clinicalTool');pane.open=openFolds.has(clave);pane.addEventListener('toggle',()=>{pane.open?openFolds.add(clave):openFolds.delete(clave);});
+  pane.append(el('summary','','¿Sigue necesitando '+(med.drugKey||med.name).toLowerCase()+'?'));
+  if(motivo){const x=el('p','caution');x.append(el('strong','','A favor de mantenerlo: '),document.createTextNode('toma '+motivo+'.'));pane.append(x);}
+  for(const [titulo,casos] of INDICACIONES){pane.append(el('p','ibpTitulo',titulo));const ul=el('ul','poliList');for(const c of casos)ul.append(el('li','',c));pane.append(ul);}
+  const fila=el('div','ibpFila');
+  const opcion=(texto:string,activa:()=>boolean,pulsar:()=>void)=>{const b=button(texto,()=>{pulsar();sync();},'segBtn');b.activa=activa;fila.append(b);};
+  opcion('Pauta descendente',()=>state.pauta,()=>{state.pauta=!state.pauta;});
+  for(const o of OPCIONES)opcion(o.boton,()=>state.opciones.includes(o.id),()=>{state.opciones=state.opciones.includes(o.id)?state.opciones.filter((x:string)=>x!==o.id):[...state.opciones,o.id];});
+  const sync=()=>{for(const b of [...fila.children] as any[])b.setAttribute('aria-pressed',String(b.activa()));renderOrder();};
+  pane.append(el('p','ibpTitulo','Añadir a la copia'),fila,el('p','','Antiácido y alginato: evitar en insuficiencia renal grave; el alginato aporta sodio. Famotidina: reducir la dosis con aclaramiento < 50 ml/min.'));
+  const B='Optimización: protector gástrico';
+  citar(B,'AGA · Deprescripción de IBP','https://gastro.org/clinical-guidance/de-prescribing-proton-pump-inhibitors-ppis/');
+  citar(B,'Guía de retirada · deprescribing.com','https://deprescribing.com/08-alimentary-tract-and-metabolism/01-proton-pump-inhibitors.html');
+  citar(B,'SESCAM · Boletín 1/2023, deprescripción de IBP','https://sanidad.castillalamancha.es/sites/sescam.castillalamancha.es/files/documentos/farmacia/bft_2023_1_deprescripcion_ibp_.pdf');
+  citar(B,'Ficha técnica de omeprazol (CIMA)','https://cima.aemps.es/cima/dochtml/ft/63983/FT_63983.html');
+  citar(B,'Ficha técnica de famotidina (CIMA)','https://cima.aemps.es/cima/dochtml/ft/63319/FT_63319.html');
+  citar(B,'Ficha técnica de almagato (CIMA)','https://cima.aemps.es/cima/dochtml/ft/55396/FT_55396.html');
+  citar(B,'Ficha técnica de Gaviscon Forte (CIMA)','https://cima.aemps.es/cima/dochtml/ft/79018/FT_79018.html');
+root.append(pane);sync();
  }
-
- for(const action of ppiActionNodes){root.append(action.node);action.sync();}
  const combination=[];
  if(found.has('Sitagliptina')&&found.has('Metformina'))combination.push('Sitagliptina + metformina: comprobar si las dosis y frecuencias coinciden con una combinación autorizada en España.');
  if(found.has('Amlodipino')&&found.has('Valsartán'))combination.push('Amlodipino + valsartán: valorar una presentación combinada si las dosis, la pauta y la indicación son compatibles.');
@@ -317,7 +331,7 @@ function renderFractionWarnings(){
  }
  }
 function makeLink(text,url){
- if(!/^https:\/\//i.test(String(url||'')))return el('span','',text+' (enlace no disponible)');
+ if(!/^https:\/\/|^[a-z_]+\.html/i.test(String(url||'')))return el('span','',text+' (enlace no disponible)');
  const l=el('a','',text);l.href=url;l.target='_blank';l.rel='noopener noreferrer';return l;
 }
 function sectionHeading(text){return el('h3','docSectionHeading',text);}
@@ -335,7 +349,7 @@ function loadInteractions(){
 function renderDocumental(dest){
  const engine=(window as any).DocumentalInteractionEngine;
  if(!engine){const wait=el('p','hint','Cargando la base de interacciones…');dest.append(wait);loadInteractions().then(()=>{if(items.length)renderClinical();}).catch(()=>{wait.textContent='No se ha podido cargar la base de interacciones (¿sin conexión?). Vuelve a pulsar «Reconocer tratamiento».';});return null;}
- const result=engine.analyze(items);
+ const result=engine.analyze(activos());
  dest.append(el('p','hint','Función en pruebas. La ausencia de coincidencias no descarta interacciones.'));
  if(!result.matched.length){dest.append(el('p','hint','No se han detectado coincidencias.'));}
  const groups=[
@@ -355,9 +369,7 @@ function renderDocumental(dest){
    field('Principios implicados',r.principios_activos.join(' + '));field('Consecuencia descrita',r.consecuencia);
    field('Mecanismo',r.mecanismo);field('Actuación descrita en la fuente',r.actuacion_orientativa);
    field('Contexto / excepciones',r.contexto_y_limitaciones);if(hit.needs)field('Comprobar',hit.needs);
-   const refs=el('div','docRefs');refs.append(el('strong','','Fuente(s): '));for(const f of (r.fuentes||[])){
-    refs.append(makeLink((f.organismo||'Fuente')+' · '+(f.documento||r.id),f.url));refs.append(document.createTextNode(' · '));
-   }inner.append(refs);
+   for(const f of (r.fuentes||[]))citar('Interacciones',(f.organismo||'Fuente')+' · '+(f.documento||r.id)+' ('+hit.medications.map(m=>m.brand||m.name||m.rawName).join(' + ')+')',f.url);
    node.append(inner);box.append(node);
   }dest.append(box);
  }
@@ -367,14 +379,15 @@ function renderDocumental(dest){
  return result.matched.filter(x=>x.rule.categoria!=='informacion').length;
 }
 function renderClinical(){
- const dest=$('clinicalReview');dest.replaceChildren();if(!items.length){dest.append(el('p','muted','Introduce un tratamiento.'));return;}
- const fi=fold(dest,'inter','⇄','Interacciones');const n=renderDocumental(fi.body);if(n===null)fi.set(0,false,'Cargando…');else fi.set(n,n>0);
- const fa=fold(dest,'acb','◐','Carga anticolinérgica');const ac=renderAnticholinergic(fa.body);fa.set(ac.n,ac.alarm,ac.text);
- const fd=fold(dest,'dup','▣','Duplicidades');const old=A.review(items);if(!old.duplicates.length)fd.body.append(el('p','hint','No se han detectado duplicidades con las reglas disponibles.'));
+ const dest=$('clinicalReview');dest.replaceChildren();biblio.clear();if(!items.length){dest.append(el('p','muted','Introduce un tratamiento.'));return;}
+ // Orden pedido por Javier (22/12/2026); la optimización va después, en #optimizationReview.
+ const fd=fold(dest,'dup','▣','Duplicidades');const old=A.review(activos());if(!old.duplicates.length)fd.body.append(el('p','hint','No se han detectado duplicidades con las reglas disponibles.'));
  for(const duplicate of old.duplicates)addAlert(fd.body,'Posible duplicidad · comprobar',duplicate);fd.set(old.duplicates.length,old.duplicates.length>0);
+ const fi=fold(dest,'inter','⇄','Interacciones');const n=renderDocumental(fi.body);if(n===null)fi.set(0,false,'Cargando…');else fi.set(n,n>0);
  const fp=fold(dest,'poli','⊕','Polipíldoras');const pp=renderPolypills(fp.body);fp.set(pp.n,false,pp.text);
+ const fa=fold(dest,'acb','◐','Carga anticolinérgica');const ac=renderAnticholinergic(fa.body);fa.set(ac.n,ac.alarm,ac.text);
  const fractionContainer=el('div','fractionWarnings');fractionContainer.id='fractionWarnings';dest.append(fractionContainer);
- renderFractionWarnings();renderOptimization();
+ renderFractionWarnings();renderOptimization();renderBiblio();
 }
 // Carga anticolinérgica: clasificación alta/baja con comentario y alternativa; total con la escala ACB.
 function renderAnticholinergic(dest){
@@ -396,9 +409,8 @@ function renderAnticholinergic(dest){
    node.append(inner);dest.append(node);
   }
  }
- const refs=el('div','docExternal');refs.append(el('strong','','Referencias: '));
- refs.append(makeLink('Bol Ter Andal 2021;36(2): carga anticolinérgica','https://www.saludyfarmacos.org/boletin-farmacos/boletines/feb202205/36_ca/'),document.createTextNode(' · '),makeLink('Escala ACB (Boustani 2008; actualización 2012)','https://www.hii.iu.edu/resources/anticholinergic-cognitive-burden-scale.pdf'));
- dest.append(refs);
+ citar('Carga anticolinérgica','Bol Ter Andal 2021;36(2): carga anticolinérgica','https://www.saludyfarmacos.org/boletin-farmacos/boletines/feb202205/36_ca/');
+ citar('Carga anticolinérgica','Escala ACB (Boustani 2008; actualización 2012)','https://www.hii.iu.edu/resources/anticholinergic-cognitive-burden-scale.pdf');
  const alarm=r.carga==='alta'||r.altos>=2;
  return {n:r.hallazgos.length,alarm,text:r.hallazgos.length?(alarm?'🔔 ':'')+'ACB '+r.total:'Sin avisos'};
 }
@@ -411,10 +423,31 @@ function dosisTexto(pa:string[],d:(number|null)[]){
  return d.map(v=>v==null?'?':fmtNum(v)).join('/')+' mg';
 }
 function marcasTexto(p){const m=p.m.slice();if(p.efg)m.push('genérico (EFG)');return m.join(', ');}
+function tarjetaEquivalente(p,nombres,TOMAS){
+ const node=el('details','docInteraction '+(p.despues<p.antes?'doc-poli':'doc-poliotra')),summary=el('summary');
+ const t=p.nombres.join(' + ')+' '+dosisTexto(p.pa,p.presentacion.d);
+ summary.append(el('span','docLabel',(p.alerta?'⚠ ':'')+t.charAt(0).toUpperCase()+t.slice(1)),el('span','docStatus',fmtNum(p.antes)+' → '+fmtNum(p.despues)+' al día'));node.append(summary);
+ const inner=el('div','docBody');
+ const linea=(a:string,b:string)=>{const x=el('p');x.append(el('strong','',a+': '),document.createTextNode(b));inner.append(x);};
+ linea('Ahora',p.ahora.map((x:any)=>x.nombre+' '+(x.concentracion||dosisTexto(x.pa,x.dosis))+(x.tomas>1?' ('+fmtNum(x.tomas)+' al día)':'')).join(' + ')+'.');
+ linea('Cambio',p.cambios.map((c:any)=>nombres[c.de]+' '+fmtNum(c.dosisDe)+' mg → '+nombres[c.a]+' '+fmtNum(c.dosisA)+' mg al día'+(c.ldl?' (ambas bajan el cLDL en torno a un '+c.ldl+' %)':'')+(c.rango.length?' (rango equivalente: '+fmtNum(c.rango[0])+'–'+fmtNum(c.rango[1])+' mg)':'')).join('; ')+'.');
+ linea('Presentación',marcasTexto(p.presentacion)+' · '+TOMAS(p.presentacion.tomas)+'.'+(p.aparte.length?' Sigue aparte: '+p.aparte.map((k:string)=>nombres[k]).join(', ')+'.':''));
+ for(const o of p.otras)linea('Otra dosis',dosisTexto(p.pa,o.d)+' · '+marcasTexto(o)+' · '+TOMAS(o.tomas)+'.');
+ if(p.alerta){const x=el('p','poliAlerta');x.append(el('strong','','⚠ '+p.alerta));inner.append(x);}
+ const notas=p.notas.slice();if(p.franjasDistintas)notas.push('Ahora se toman en momentos distintos.');
+ if(notas.length)inner.append(el('p','docFoot',notas.join(' ')));
+ node.append(inner);return node;
+}
 function renderPolypills(dest){
  const P=(window as any).TreatmentPolypills;if(!P){dest.append(el('p','hint','No disponible.'));return {n:0,text:'—'};}
- const props=P.evaluar(items,{unitsPerDose:A.unitsPerDose,isInhaler:A.isInhaler,displayName:A.displayName});
- if(!props.length)dest.append(el('p','hint','No hay fármacos tomados por separado que existan juntos en una presentación financiada.'));
+ // Cantidades cambiadas a mano: cuenta lo marcado; si las tomas son distintas entre sí, la dosis queda sin calcular.
+ const lista=items.map(m=>{if(!m.amountEdited)return m;const q=activeAmounts(m).filter(x=>x>0),igual=q.length&&q.every(x=>x===q[0]);return {...m,interval:igual?String(24/q.length):'',_u:q[0]};});
+ const unidades=m=>m._u??A.unitsPerDose(m);
+ const props=P.evaluar(lista,{unitsPerDose:unidades,isInhaler:A.isInhaler,displayName:A.displayName});
+ const equiv=P.equivalentes(lista,{unitsPerDose:unidades,isInhaler:A.isInhaler,displayName:A.displayName});
+ const ahorran=equiv.filter((p:any)=>p.despues<p.antes),resto=equiv.filter((p:any)=>p.despues>=p.antes);
+ if(ahorran.length)dest.append(el('p','poliHead','Con los fármacos que ya toma'));
+ if(!props.length)dest.append(el('p','hint',ahorran.length?'Ninguna combinación financiada.':'No hay fármacos tomados por separado que existan juntos en una presentación financiada.'));
  const TOMAS=(t:number)=>t===1?'1 al día':t===2?'1 cada 12 h':Math.abs(t-1/7)<1e-9?'1 a la semana':fmtNum(t)+' al día';
  // Inhalados: una sola tarjeta con todos los dispositivos que juntan esas clases.
  const inh=props.filter((p:any)=>p.tipo==='inhalado');let inhNode=null;
@@ -456,11 +489,24 @@ function renderPolypills(dest){
   node.append(inner);dest.append(node);
  }
  if(inhNode)dest.append(inhNode);
- const refs=el('div','docExternal');refs.append(el('strong','','Fuente: '),document.createTextNode('Nomenclátor de facturación del SNS ('+String(P.fecha).split('-').reverse().join('/')+'), solo presentaciones financiadas. Comprobar en '),makeLink('CIMA','https://cima.aemps.es/'),document.createTextNode(' antes de cambiar.'));
- dest.append(refs);
+ if(ahorran.length){dest.append(el('p','poliHead','Cambiando a un equivalente'));for(const p of ahorran)dest.append(tarjetaEquivalente(p,P.nombres,TOMAS));}
+ if(resto.length){
+  const otras=el('details','poliMas');otras.append(el('summary','','Otras opciones que no ahorran comprimidos ('+resto.length+')'));
+  for(const p of resto)otras.append(tarjetaEquivalente(p,P.nombres,TOMAS));dest.append(otras);
+ }
+ if(equiv.length)dest.append(el('p','docFoot','Dosis equivalentes orientativas. Tras el cambio, revisar las interacciones del fármaco nuevo. Algunas fichas técnicas piden estar antes controlado con los mismos fármacos por separado.'));
+ const refs=el('div','docExternal');refs.append(document.createTextNode('Solo presentaciones financiadas. Comprobar en '),makeLink('CIMA','https://cima.aemps.es/'),document.createTextNode(' antes de cambiar.'));dest.append(refs);
+ citar('Polipíldoras','Nomenclátor de facturación del SNS ('+String(P.fecha).split('-').reverse().join('/')+')','https://www.sanidad.gob.es/farmacia/nomenclator.do');
+ if(equiv.some((p:any)=>p.cambios.some((c:any)=>c.ldl)))citar('Polipíldoras','Potencia de las estatinas: tabla y referencias en Equivalencias','equivalencias.html');
+ if(equiv.some((p:any)=>p.cambios.some((c:any)=>/sartan$|pril$|dipino$/.test(c.a)))){
+  citar('Polipíldoras','Rangos de dosis en hipertensión: tablas de Equivalencias','equivalencias.html');
+  citar('Polipíldoras','Intercambio terapéutico en hipertensión: dosis equivalentes de IECA, ARA-II y calcioantagonistas (Ferrer, abril de 2026; adaptado de Díaz et al. 2014 y Coca et al. 2020)','');
+ }
+ if(equiv.some((p:any)=>/ticagrelor/.test(p.alerta)))citar('Polipíldoras','Ficha técnica de Brilique (ticagrelor), interacción con rosuvastatina','https://www.ema.europa.eu/es/documents/product-information/brilique-epar-product-information_es.pdf');
  const exactas=props.filter((p:any)=>p.coincide).length;
  const total=props.length-inh.length+(inh.length?1:0);
- return {n:total,text:total?(exactas?exactas+' con la misma dosis':String(total)):'Sin propuestas'};
+ const texto=[total?(exactas?exactas+' con la misma dosis':String(total)):'',ahorran.length?ahorran.length+' con un equivalente':''].filter(Boolean).join(' · ');
+ return {n:total+ahorran.length,text:texto||(resto.length?'Otras opciones':'Sin propuestas')};
 }
 // Apartado 4 compacto: cada bloque plegado; 🔔 y número si hay algo que mirar (pedido por Javier).
 const openFolds=new Set<string>();
