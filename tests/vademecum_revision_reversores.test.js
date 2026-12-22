@@ -8,7 +8,7 @@ const ds=ctx.window.VADE_DRUGS,drug=id=>ds.find(d=>d.id===id);
 const ids=['glucagon','neostigmina','piridostigmina','flecainida','nimodipino','dronedarona','insulina_iv','manitol','prothromplex','fitomenadiona','protamina','idarucizumab','desmopresina'];
 test('Revisión de fichas: presentación, fuentes, ajuste y sin pautas copiables pendientes',()=>{
  for(const id of ids){const d=drug(id);assert.ok(d,id);assert.match(d.presentation,/\d/);assert.ok(d.sources.some(s=>s[1].includes('cima.aemps.es')),id);assert.ok(d.ajuste.renal&&d.ajuste.hepatico,id);assert.equal(d.reviewed,false,id);assert.ok(!d.copyPautas?.length&&!d.doseRows?.some(r=>r.copy),id)}
- assert.equal(ds.length,92);
+ assert.equal(ds.length,88);
 });
 test('Preparaciones acordadas: volumen final y orden de menor a mayor concentración',()=>{
  const prep=id=>Array.from(drug(id).fixedInfusionReference.preparations,p=>[p.amount,p.volume,p.amount/p.volume]);

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://vgshuxqhvyrogjskucnh.supabase.co; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="light" name="color-scheme"/><title>ACOD · Farmacología clínica</title>
+<link rel="stylesheet" href="css/plantilla.css?v=83"><style>:root{--cat:#1f7359;--cat-pale:#eaf5f0}[hidden]{display:none!important}
+.fhint{display:block;font-size:12px;color:#607184;margin:7px 0 0 32px}.fhint:empty{display:none}.question-title small{font-weight:500;color:#607184}.sub{display:block;font-size:12px;font-weight:750;color:#53657b;margin:14px 0 0 32px}.sub+.choices{margin-top:7px}.sinMargen{margin:0}
+.pestanas{margin-top:24px}.pestanas .modos{margin:0;max-width:520px}.pestanas .choice{flex:1 1 0;font-size:14px;font-weight:700}.pestanas .choice input{position:absolute;opacity:0;pointer-events:none}.pestanas+.layout{margin-top:16px}
+.plegado{margin:14px 0 0 32px;font-size:13px}.plegado summary{cursor:pointer;font-weight:700;color:#2d6b57}.plegado .choices{margin-left:0}.fields4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}.field{margin:11px 0 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}.field input{width:100%;min-height:44px;border:1px solid #cfd9e2;border-radius:10px;padding:9px 11px;background:#fff;color:#22364a;font:inherit}.field input:focus-visible{outline:3px solid #cfe0ef;outline-offset:1px}
+.pendiente{font-size:13px;color:#53657b;margin:0}.cgres{margin-top:9px}.cgres strong{font-size:15px}.acod .pendiente{margin-top:6px}
+.acod{border:1px solid #dbe7e1;border-radius:12px;padding:12px 14px;margin:0 0 11px;background:#fff}.acod header{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.acod h3{margin:0;font-size:15px}.acod .marca{font-size:12px;color:#62758b}
+.estado{font-size:11px;font-weight:800;border-radius:20px;padding:3px 9px;white-space:nowrap;background:#e3f2eb;color:#1d6a50}.estado.ajuste{background:#e4eefa;color:#245b8f}.estado.valorar,.estado.aviso{background:#fff3df;color:#8a5a12}.estado.no{background:#fbe5e5;color:#9b2c2c}
+.dosis{font-size:24px;font-weight:800;color:#22364a;margin:8px 0 0;font-variant-numeric:tabular-nums;line-height:1.15}.dosis small{font-size:13px;font-weight:650;color:#53657b}.despues{font-size:14px;color:#3b4b5c;margin-top:4px}
+.acod ul{margin:7px 0 0;padding-left:17px}.acod li{font-size:12.5px;margin:2px 0;color:#3b4b5c}.alt{font-size:12.5px;margin:8px 0 0;padding:7px 9px;border-radius:8px;background:#f4f7f9;color:#3b4b5c}
+.copiar{margin-top:9px;font-size:12px;font-weight:700;padding:7px 10px;border-radius:8px;border:1px solid #cfe0d8;background:#fff;color:#1d6a50}.copiar:hover{background:var(--cat-pale)}
+.tablaSeccion{margin:16px auto 24px}.tablas{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.tablas .card{min-width:0;padding:16px 18px}.tablas h2,.infoAcod h2{font-size:17px;margin:0 0 2px}.tablas .card>p{font-size:12.5px;color:#53657b;margin:3px 0 0}.tablaWrap{overflow-x:auto;margin-top:10px}.tabla{width:100%;min-width:620px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.tabla th,.tabla td{border-bottom:1px solid #e3eae7;padding:7px 8px;text-align:left;vertical-align:top}.tabla thead th{background:#f3f8f5;font-weight:750}.tabla th[scope=row]{font-weight:700;position:sticky;left:0;background:#fff;max-width:190px}.tabla td.no{color:#9b2c2c}.tabla td.aviso,.tabla td.valorar{color:#8a5a12}.tabla td.ajuste{color:#245b8f;font-weight:650}.tablaPie{font-size:12px;color:#607184;margin:10px 0 0}
+.tablas.interior{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:20px}.cambio{margin:6px 0 0}.cambio>div{border-top:1px solid #e3eae7;padding:10px 0}.cambio dt{font-weight:750;font-size:13.5px}.cambio dd{margin:3px 0 0;font-size:13.5px;color:#3b4b5c}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tabla.grupos{min-width:0;table-layout:fixed;margin-top:12px;font-size:14px}.tabla.grupos th,.tabla.grupos td{border:1px solid #d5e2dc;padding:8px;text-align:center;vertical-align:middle}.tabla.grupos thead th{background:#1f7359;color:#fff;border-color:#1f7359}.tabla.grupos thead td{border-color:#1f7359;background:#1f7359}.tabla.grupos thead{position:sticky;top:-1px;z-index:3}.tabla.grupos thead :is(th,td){box-shadow:0 -1px #1f7359}.tabla.grupos tbody th[scope=row]{text-align:left;position:static;max-width:none;background:#f3f8f5}.tabla.grupos .gr th{background:#dfeee7;color:#1a5c47;font-size:13px;font-weight:800}.tabla.grupos b{font-weight:600}.tabla.grupos .red b{font-weight:800;color:#245b8f}.tabla.grupos .no b{color:#9b2c2c}.tabla.grupos small{display:block;font-size:12px;color:#53657b;line-height:1.3}
+
+.infoAcod{margin-bottom:24px}.infoAcod h2{margin-bottom:8px}.infoAcod details{border-top:1px solid #e3eae7;padding:10px 0}.infoAcod summary{cursor:pointer;font-weight:700;font-size:14px}.infoAcod li{font-size:13px;margin:4px 0;color:#3b4b5c}
+#vistaCalc{margin-bottom:24px}.verPlan{display:none}
+@media(max-width:840px){.tablas.interior{grid-template-columns:minmax(0,1fr)}.verPlan.on{display:block;position:fixed;z-index:20;left:14px;right:14px;bottom:12px;background:var(--cat);color:#fff;border:0;border-radius:12px;padding:13px;font-weight:750;font-size:14px;box-shadow:0 6px 20px #0005}}
+@media(max-width:600px){.fields4{grid-template-columns:1fr 1fr}.sub,.fhint,.plegado{margin-left:0}.pestanas .choice{padding:8px 6px;font-size:13px}.tabla:not(.grupos),.tabla:not(.grupos) tbody{display:block;min-width:0}.tabla:not(.grupos) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tabla:not(.grupos) tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;border-bottom:1px solid #e3eae7;padding:10px 0}.tabla:not(.grupos).dos tr{grid-template-columns:1fr}.tabla:not(.grupos) th[scope=row]{grid-column:1/-1;position:static;max-width:none;border:0!important;padding:0;font-size:13.5px}.tabla:not(.grupos) td{border:0!important;padding:0;font-size:13px}.tabla:not(.grupos) td::before{content:attr(data-l);display:block;font-size:11px;font-weight:650;color:#607184}.tabla.grupos{font-size:12px}.tabla.grupos th,.tabla.grupos td{padding:7px 3px;overflow-wrap:break-word;hyphens:auto}.tabla.grupos thead th{font-size:10.5px;letter-spacing:-.02em;padding:8px 0}.tabla.grupos small{font-size:11px}.tabla.grupos tbody th[scope=row]{font-size:11.5px;padding-left:5px}}
+@media(max-width:600px){.tablas .card{padding:15px 12px}}
+@media(min-width:841px){.tablaWrap{overflow:visible}.tablaWrap .tabla thead{position:sticky;top:0;z-index:3}}</style><link href="favicon.ico" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#27876b" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link rel="stylesheet" href="legal.css?v=71"><style>body>header{background:linear-gradient(115deg,#20394A,#27465B)!important}</style><link rel="stylesheet" href="calculadoras_v70.css?v=77"><link rel="stylesheet" href="portal_v70.css?v=72"><link rel="stylesheet" href="css/navegacion.css?v=86"><link rel="stylesheet" href="css/cuenta.css?v=2"><script src="cuenta.js?v=2" defer></script><script src="tema_oscuro.js?v=3"></script></head><body>
+<header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="vademecum.html">← Farmacología clínica</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">FARMACOLOGÍA CLÍNICA</div></div>
+<h1>ACOD</h1><p>Anticoagulantes orales directos: apixabán, rivaroxabán, edoxabán y dabigatrán. Dosis, ajustes, interacciones y cambios.</p></div></header>
+<div class="wrap pestanas"><div class="choices modos" role="group" aria-label="Vista"><label class="choice"><input type="radio" name="vista" value="calc" checked><span>Calcular dosis</span></label><label class="choice"><input type="radio" name="vista" value="tablas"><span>Tablas</span></label><label class="choice"><input type="radio" name="vista" value="cambios"><span>Cambios</span></label></div></div>
+<main class="wrap layout" id="vistaCalc"><section class="maincol"><div class="card">
+<div class="question"><div class="question-title"><span class="number">01</span><span>Indicación</span></div>
+<div class="choices" role="group" aria-label="Indicación" id="g-ind"></div><small class="fhint" id="hintInd"></small></div>
+<div class="question"><div class="question-title"><span class="number">02</span><span>Paciente</span></div>
+<div id="g-datos"></div>
+<details class="plegado" id="cg"><summary>Calcular con Cockcroft-Gault</summary><div class="fields4"><div class="field"><label for="edad">Edad (años)</label><input id="edad" type="number" inputmode="numeric" min="18" max="120"></div><div class="field"><label for="peso">Peso (kg)</label><input id="peso" type="number" inputmode="decimal" min="30" max="250" step="any"></div><div class="field"><label for="creat">Creatinina (mg/dl)</label><input id="creat" type="number" inputmode="decimal" min="0.1" max="20" step="any"></div></div><div class="choices" role="group" aria-label="Sexo"><label class="choice"><input type="radio" name="sexo" value="m"><span>Hombre</span></label><label class="choice"><input type="radio" name="sexo" value="f"><span>Mujer</span></label></div><p id="cgres" class="pendiente cgres" aria-live="polite">Marca solo los botones de arriba. Usar el peso real.</p></details></div>
+<div class="question"><div class="question-title"><span class="number">03</span><span>Situaciones que cambian la elección <small>(si las hay)</small></span></div><div class="choices" role="group" aria-label="Situaciones" id="g-situa"></div></div>
+<div class="question"><div class="question-title"><span class="number">04</span><span>Fármacos que interaccionan <small>(si los toma)</small></span></div><div id="g-asoc"></div></div>
+</div></section>
+<aside aria-label="Resultados" class="sidebar" id="plan"><div class="score-head"><h2>Dosis para este paciente</h2><p id="resSub">Elige la indicación y el aclaramiento</p></div><div class="body">
+<p class="pendiente" id="pendiente"></p><div id="tarjetas" aria-live="polite"></div>
+<div class="actions"><button class="btn" id="reset" type="button">Nueva consulta</button></div><div aria-live="polite" class="status" id="status" role="status"></div></div></aside></main>
+<button type="button" class="verPlan" id="verPlan">Ver dosis ↓</button>
+<section class="wrap tablaSeccion" id="vistaTablas" hidden><div class="tablas" id="tablas"></div></section>
+<section class="wrap tablaSeccion" id="vistaCambios" hidden><div class="card"><div class="choices sinMargen" role="group" aria-label="Anticoagulante" id="g-cambio"></div><div class="tablas interior" id="cambios"></div><p class="tablaPie">No solapar un ACOD con heparina ni con otro ACOD. Para parar y reiniciar por una técnica o cirugía: <a href="antitromboticos.html">Antitrombóticos y procedimientos</a>.</p></div></section>
+<section class="wrap infoAcod"><div class="card"><h2>Información común</h2>
+<details><summary>Cuándo no usar un ACOD</summary><ul>
+<li>Prótesis valvular mecánica o estenosis mitral moderada-grave: antivitamina K.</li>
+<li>Síndrome antifosfolipídico con trombosis, sobre todo triple positivo: antivitamina K.</li>
+<li>Embarazo y lactancia: HBPM.</li>
+<li>TEP con inestabilidad hemodinámica o candidato a fibrinólisis: heparina sódica.</li>
+<li>Sangrado activo relevante, lesión con riesgo alto de sangrado o hepatopatía con coagulopatía.</li>
+<li>Dabigatrán, además: hepatopatía que pueda afectar a la supervivencia. No recomendado si GOT/AST o GPT/ALT superan 2 veces el límite alto.</li>
+</ul></details>
+<details><summary>Controles</summary><ul>
+<li>Antes de empezar: hemograma, creatinina con aclaramiento, función hepática e interacciones.</li>
+<li>Después: al menos una vez al año. Con ClCr ≤60, cada tantos meses como resulte de dividir el ClCr entre 10 (ClCr 40: cada 4 meses). Antes si hay deshidratación, infección o deterioro renal.</li>
+<li>No necesitan control de coagulación. Un INR o un TTPA normales no descartan que haya efecto.</li>
+</ul></details>
+<details><summary>Si se olvida una toma</summary><ul>
+<li>Cada 12 h: tomarla si faltan 6 h o más para la siguiente; si no, saltarla.</li>
+<li>Cada 24 h: tomarla el mismo día y seguir al día siguiente a la hora habitual.</li>
+<li>Rivaroxabán en los primeros 21 días de TVP/TEP: tomarla enseguida, aunque se junten dos comprimidos de 15 mg, para llegar a 30 mg ese día.</li>
+<li>Fuera de ese caso, nunca doblar la dosis.</li>
+</ul></details>
+<details><summary>TVP o TEP con cáncer activo</summary><ul>
+<li>Apixabán, rivaroxabán y edoxabán son alternativa a la HBPM, a las dosis habituales de TVP/TEP.</li>
+<li>Mejor HBPM si el tumor es del tubo digestivo (esófago, estómago, intestino, colon o recto) o urotelial: con ACOD sangran más.</li>
+<li>A partir de 6 meses, si el cáncer sigue activo, apixabán 2,5 mg cada 12 h no fue inferior a 5 mg cada 12 h y sangró menos.</li>
+<li>Dosis de heparina: <a href="hbpm.html">HBPM</a>.</li>
+</ul></details>
+<details><summary>Rivaroxabán 2,5 mg en enfermedad coronaria o arterial periférica</summary><ul>
+<li>Enfermedad coronaria o arterial periférica de alto riesgo: 2,5 mg cada 12 h con AAS 75–100 mg cada 24 h.</li>
+<li>Tras un síndrome coronario agudo, en casos seleccionados: 2,5 mg cada 12 h con AAS, solo o con clopidogrel.</li>
+<li>No es una dosis anticoagulante: no sirve para fibrilación auricular ni TVP/TEP.</li>
+<li>Contraindicado si hubo ictus o AIT (síndrome coronario agudo), o ictus hemorrágico, lacunar o de cualquier tipo en el último mes (enfermedad coronaria o periférica).</li>
+</ul></details>
+<details><summary>Sangrado grave</summary><ul>
+<li>Suspender, medidas locales y soporte. Anotar la hora de la última toma y pedir creatinina.</li>
+<li>Dabigatrán: <a href="vademecum_clinico.html#idarucizumab">idarucizumab</a>.</li>
+<li>Apixabán, rivaroxabán y edoxabán: <a href="vademecum_clinico.html#prothromplex">complejo protrombínico</a>.</li>
+</ul></details>
+<p class="tablaPie">Relacionado: <a href="fa_escalas.html#cha2ds2-va">CHA₂DS₂-VA</a> · <a href="fa_escalas.html#has-bled">HAS-BLED</a> · <a href="etv_largo_plazo.html">Consulta de ETEV</a> · <a href="antitromboticos.html">Antitrombóticos y procedimientos</a></p>
+</div></section>
+<section class="wrap sources"><details><summary>Referencias y metodología</summary><p>Adultos con función renal estable y sin sangrado activo. Herramienta de consulta: no sustituye el juicio clínico ni el protocolo del centro. No guarda ni envía datos.</p><ul>
+<li>Dosis, ajustes, interacciones y cambios: fichas técnicas de la AEMPS (CIMA), revisadas el 22/12/2026. Apixabán: <a href="https://cima.aemps.es/cima/dochtml/ft/111691009/FT_111691009.html" target="_blank" rel="noopener noreferrer">Eliquis 5 mg</a> y <a href="https://cima.aemps.es/cima/dochtml/ft/11691002/FT_11691002.html" target="_blank" rel="noopener noreferrer">2,5 mg</a>. Rivaroxabán: <a href="https://cima.aemps.es/cima/dochtml/ft/08472018/FT_08472018.html" target="_blank" rel="noopener noreferrer">Xarelto 20 mg</a>, <a href="https://cima.aemps.es/cima/dochtml/ft/08472007/FT_08472007.html" target="_blank" rel="noopener noreferrer">10 mg</a> y <a href="https://cima.aemps.es/cima/dochtml/ft/108472027/FT_108472027.html" target="_blank" rel="noopener noreferrer">2,5 mg</a>. Edoxabán: <a href="https://cima.aemps.es/cima/dochtml/ft/115993018/FT_115993018.html" target="_blank" rel="noopener noreferrer">Lixiana 60 mg</a>. Dabigatrán: <a href="https://cima.aemps.es/cima/dochtml/ft/08442011/FT_08442011.html" target="_blank" rel="noopener noreferrer">Pradaxa 150 mg</a> y <a href="https://cima.aemps.es/cima/dochtml/ft/08442005/FT_08442005.html" target="_blank" rel="noopener noreferrer">110 mg</a>.</li>
+<li>Fibrilación auricular: ESC 2024. <a href="https://academic.oup.com/eurheartj/article/45/36/3314/7738779" target="_blank" rel="noopener noreferrer">Eur Heart J 2024;45:3314–414</a>.</li>
+<li>Controles y olvidos: guía práctica EHRA 2021. <a href="https://doi.org/10.1093/europace/euab065" target="_blank" rel="noopener noreferrer">Europace 2021;23:1612–76</a>.</li>
+<li>Peso &gt;120 kg o IMC &gt;40 en TVP/TEP: recomendación de la ISTH 2021. <a href="https://pubmed.ncbi.nlm.nih.gov/34259389/" target="_blank" rel="noopener noreferrer">J Thromb Haemost 2021;19:1874–82</a>.</li>
+<li>Organización de las tablas de TVP/TEP: inspirada en la infografía de dosis de ACOD en ETV de la SEMI.</li>
+<li>Cáncer, elección entre HBPM y ACOD: guía europea ESMO 2023. <a href="https://pubmed.ncbi.nlm.nih.gov/36638869/" target="_blank" rel="noopener noreferrer">Ann Oncol 2023;34:452–67</a>.</li>
+<li>Cáncer, dosis reducida desde los 6 meses: API-CAT. <a href="https://doi.org/10.1056/NEJMoa2416112" target="_blank" rel="noopener noreferrer">N Engl J Med 2025;392:1363–73</a>.</li>
+<li>Criterios prácticos: los tramos de ClCr son comunes a los cuatro. Con ClCr de 50 exacto, rivaroxabán no se reduce (su corte es &lt;50) y edoxabán sí. La ficha de dabigatrán no usa Child-Pugh: su contraindicación por hepatopatía que pueda afectar a la supervivencia se aplica aquí a Child-Pugh B y C. La ficha de edoxabán no establece su eficacia y seguridad en cáncer activo.</li>
+</ul></details></section>
+<script src="acod.js"></script>
+<script>
+'use strict';
+(() => {
+  const A = ACOD, $ = (id) => document.getElementById(id), KS = Object.keys(A.FARMACOS);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const e = { ind: '', renal: '', edad: '', peso: '', creat: '', asoc: [], situa: [], cambio: 'api' };
+  const MARCAS = { api: 'Eliquis y genéricos', riv: 'Xarelto y genéricos', edo: 'Lixiana y genéricos', dab: 'Pradaxa y genéricos' };
+  const ETIQ = { ok: 'Dosis habitual', ajuste: 'Dosis reducida', valorar: 'Valorar reducir', aviso: 'Precaución', no: 'No usar' };
+  const DATOS = { renal: ['Aclaramiento de creatinina (ml/min)', A.RENAL], edad: ['Edad (años)', A.EDAD], peso: ['Peso (kg)', A.PESO], creat: ['Creatinina (mg/dl)', A.CREAT] };
+  const FALTA = { renal: 'aclaramiento', edad: 'edad', peso: 'peso', creat: 'creatinina' };
+  const HINT = { fa: 'No valvular. Para decidir si anticoagular: <a href="fa_escalas.html#cha2ds2-va">CHA₂DS₂-VA</a>.', tx: 'Primeros 6 meses. TEP estable, sin indicación de fibrinólisis.', ext: 'Cuando se decide seguir. Para valorarlo: <a href="etv_largo_plazo.html">Consulta de ETEV</a>.', px: 'Profilaxis tras cirugía programada.' };
+  const GRUPOS = [['Corazón', ['vera', 'amio', 'drone', 'aap']], ['Antiinfecciosos', ['eri', 'clari', 'keto', 'itra', 'posa', 'ip', 'gle']], ['Otros', ['ciclo', 'tacro', 'induc']]];
+  const boton = (tipo, n, v, t, on) => '<label class="choice"><input type="' + tipo + '" name="' + n + '" value="' + v + '"' + (on ? ' checked' : '') + '><span>' + esc(t) + '</span></label>';
+
+  $('g-ind').innerHTML = Object.keys(A.IND).map((k) => boton('radio', 'ind', k, A.IND[k])).join('');
+  $('g-datos').innerHTML = Object.keys(DATOS).map((d) => '<div id="c-' + d + '"><span class="sub">' + DATOS[d][0] + '</span><div class="choices" role="group" aria-label="' + DATOS[d][0] + '">' + Object.keys(DATOS[d][1]).map((v) => boton('radio', d, v, DATOS[d][1][v])).join('') + '</div></div>').join('');
+  $('g-situa').innerHTML = Object.keys(A.SITUA).map((k) => boton('checkbox', 'situa', k, A.SITUA[k])).join('');
+  $('g-asoc').innerHTML = GRUPOS.map(([t, l]) => '<span class="sub">' + t + '</span><div class="choices" role="group" aria-label="' + t + '">' + l.map((k) => boton('checkbox', 'asoc', k, A.ASOC[k])).join('') + '</div>').join('');
+  $('g-cambio').innerHTML = KS.map((k) => boton('radio', 'cambio', k, A.FARMACOS[k], k === 'api')).join('');
+
+  function tarjeta(k, t) {
+    const cab = (x) => '<article class="acod ' + t.estado + '" data-k="' + k + '"><header><div><h3>' + A.FARMACOS[k] + '</h3><div class="marca">' + MARCAS[k] + '</div></div>' + x + '</header>';
+    if (t.estado === 'falta') return cab('') + '<p class="pendiente">Falta: ' + t.falta.map((x) => FALTA[x]).join(', ') + '.</p></article>';
+    return cab('<span class="estado ' + t.estado + '">' + ETIQ[t.estado] + '</span>') +
+      (t.pauta ? '<div class="dosis">' + esc(t.dosis) + ' <small>' + esc(t.frec) + '</small></div>' + (t.despues ? '<div class="despues">Después <strong>' + esc(t.despues) + '</strong></div>' : '') : '') +
+      '<ul>' + t.notas.map((n) => '<li>' + esc(n) + '</li>').join('') + '</ul>' + (t.alternativa ? '<p class="alt">' + esc(t.alternativa) + '</p>' : '') +
+      (t.pauta ? '<button class="copiar" type="button" data-pauta="' + esc(t.pauta) + '">Copiar pauta</button>' : '') + '</article>';
+  }
+
+  function render() {
+    const nec = A.necesita(e.ind);
+    const obes = document.querySelector('input[value=obes]'), etv = e.ind === 'tx' || e.ind === 'ext';
+    obes.closest('label').hidden = !etv;
+    for (const d of Object.keys(DATOS)) $('c-' + d).hidden = !nec.includes(d);
+    $('hintInd').innerHTML = HINT[e.ind] || '';
+    const r = A.calcular(e);
+    $('pendiente').textContent = r ? '' : 'Elige la indicación.';
+    $('pendiente').hidden = !!r;
+    $('resSub').textContent = r ? A.IND[e.ind] + (e.renal ? ' · ClCr ' + A.RENAL[e.renal] : '') : 'Elige la indicación y el aclaramiento';
+    $('tarjetas').innerHTML = r ? KS.map((k) => tarjeta(k, r[k])).join('') : '';
+    $('verPlan').classList.toggle('on', !!r && !!e.renal && !$('vistaCalc').hidden);
+  }
+
+  const filas = (cab, fs) => '<div class="tablaWrap"><table class="tabla' + (cab.length < 5 ? ' dos' : '') + '"><thead><tr>' + cab.map((c) => '<th scope="col">' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' + fs.map((f) => '<tr><th scope="row">' + esc(f[0]) + '</th>' + f.slice(1).map((c, i) => { const [t, s] = Array.isArray(c) ? c : [c, '']; return '<td data-l="' + esc(cab[i + 1]) + '"' + (s ? ' class="' + s + '"' : '') + '>' + esc(t) + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table></div>';
+  const bloque = (t, sub, cuerpo, pie, x) => '<section class="card ' + (x || 'ancha') + '"><h2>' + t + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + cuerpo + (pie ? '<p class="tablaPie">' + pie + '</p>' : '') + '</section>';
+  const cabF = (x) => [x].concat(KS.map((k) => A.FARMACOS[k]));
+  // Tabla con grupos: une en vertical las celdas iguales seguidas de un grupo y en horizontal la fila entera si coincide
+  function agrupada(grupos) {
+    const txt = (c) => (Array.isArray(c) ? c[0] : c), cls = (c) => (Array.isArray(c) ? c[1] : '');
+    const pinta = (c) => { const [, a, b] = txt(c).match(/^(.*?)(?: \((.*)\))?$/); return '<b>' + esc(a).replace(/(\d) (mg|h)\b/g, '$1&nbsp;$2').replace(/\/(\d)/g, '<wbr>/$1') + '</b>' + (b ? '<small>' + esc(b) + '</small>' : ''); };
+    return '<table class="tabla grupos"><thead><tr><td></td>' + KS.map((k) => '<th scope="col">' + A.FARMACOS[k] + '</th>').join('') + '</tr></thead>' + grupos.map(([t, fs]) => '<tbody>' + (t ? '<tr class="gr"><th colspan="5" scope="rowgroup">' + t + '</th></tr>' : '') +
+      fs.map((f, n) => '<tr><th scope="row">' + esc(f.f) + '</th>' + (f.c.every((c) => txt(c) === txt(f.c[0])) ? '<td colspan="4" class="' + cls(f.c[0]) + '">' + pinta(f.c[0]) + '</td>' : f.c.map((c, i) => {
+        const igual = (m) => fs[m] && txt(fs[m].c[i]) === txt(c) && !fs[m].c.every((x) => txt(x) === txt(fs[m].c[0]));
+        if (igual(n - 1)) return '';
+        let r = 1; while (igual(n + r)) r++;
+        return '<td' + (r > 1 ? ' rowspan="' + r + '"' : '') + ' class="' + cls(c) + '">' + pinta(c) + '</td>';
+      }).join('')) + '</tr>').join('') + '</tbody>').join('') + '</table>';
+  }
+  const dosis = (i) => A.tabla(i).map((f) => ({ f: f.etiqueta + (f.clave === 'min' ? ' o diálisis' : ''), c: f.celdas.map((c) => [c.texto.replace('c/', '/').replace(' /', '/') + (c.estado === 'aviso' ? ' (con precaución)' : c.estado === 'valorar' ? ' (valorar 110 mg)' : ''), c.estado === 'no' ? 'no' : c.estado === 'ajuste' || (i === 'fa' && f.clave === 'bajo') ? 'red' : '']) }));
+  const no = (t) => [t, 'no'], av = (t) => [t, 'aviso'], aj = (t) => [t, 'ajuste'];
+  $('tablas').innerHTML =
+    bloque('TVP / TEP: dosis por fase', '', agrupada(A.ETV_FASES), 'No solapar la HBPM inicial con edoxabán ni dabigatrán.') +
+    bloque('TVP / TEP: situaciones que cambian la dosis', 'Dosis de mantenimiento, hasta los 6 meses.', agrupada(A.ETV_SITUA), 'Los primeros 7 días de apixabán y 21 de rivaroxabán no se reducen. A partir de 6 meses, apixabán 2,5 mg y rivaroxabán 10 mg tampoco.') +
+    bloque('Fibrilación auricular', '', agrupada(A.FA_SITUA), 'Rivaroxabán se reduce con ClCr &lt;50. Si coinciden varias situaciones, usar la pestaña «Calcular dosis».') +
+    bloque('Prótesis programada de cadera o rodilla', '', agrupada([['Aclaramiento de creatinina (ml/min)', dosis('px')], ['Pauta', [
+      { f: 'Primera dosis', c: ['12–24 h después', '6–10 h después', '—', '1–4 h después, media dosis (110 o 75 mg)'] }, { f: 'Cadera', c: ['32–38 días', '5 semanas', '—', '28–35 días'] }, { f: 'Rodilla', c: ['10–14 días', '2 semanas', '—', '10 días'] }]]]), 'Dabigatrán: 150 mg/24 h también si ≥75 años, verapamilo, amiodarona o quinidina.') +
+    bloque('Interacciones', '', filas(cabF('Con'), [
+      ['Verapamilo', 'Sin ajuste', 'Sin ajuste', 'Sin ajuste', aj('Reducir')], ['Amiodarona', 'Sin ajuste', 'Sin ajuste', 'Sin ajuste', 'Sin ajuste (en prótesis, reducir)'],
+      ['Dronedarona', '—', no('Evitar'), aj('30 mg'), no('Contraindicado')], ['Eritromicina', '—', av('Precaución si ClCr bajo'), aj('30 mg'), '—'], ['Claritromicina', 'Sin ajuste', av('Precaución si ClCr bajo'), 'Sin ajuste', 'Vigilar'],
+      ['Ketoconazol', no('No recomendado'), no('No recomendado'), aj('30 mg'), no('Contraindicado')], ['Itraconazol', no('No recomendado'), no('No recomendado'), av('Sin estudios'), no('Contraindicado')],
+      ['Voriconazol, posaconazol', no('No recomendado'), no('No recomendado'), av('Sin estudios'), av('Precaución (posaconazol)')], ['Ritonavir y otros inhibidores de la proteasa', no('No recomendado'), no('No recomendado'), av('Sin estudios'), no('No recomendado')],
+      ['Ciclosporina', '—', '—', aj('30 mg'), no('Contraindicado')], ['Tacrólimus', '—', '—', av('Sin estudios'), no('No recomendado')], ['Glecaprevir/pibrentasvir', '—', '—', av('Sin estudios'), no('Contraindicado')],
+      ['Rifampicina, carbamazepina, fenitoína, fenobarbital, hipérico', av('Precaución; no en TVP/TEP aguda'), no('Evitar'), av('Precaución'), no('Evitar')]]), '— : la ficha no da una recomendación concreta. Antiagregantes y AINE aumentan el sangrado con los cuatro.') +
+    bloque('Diferencias prácticas', '', filas(cabF(''), [
+      ['Tomas al día', '2', '1 (2 los primeros 21 días de TVP/TEP)', '1', '2 (1 en prótesis)'], ['Con comida', 'Indiferente', 'Sí, 15 y 20 mg', 'Indiferente', 'Indiferente'],
+      ['Triturar o sonda', 'Sí', 'Sí, solo con la punta en el estómago', 'Sí', no('No abrir la cápsula')], ['Eliminación renal', '≈27 %', '≈33 % activo', '≈50 %', '≈85 %'],
+      ['Insuficiencia hepática moderada (Child-Pugh B)', 'Precaución', no('Contraindicado'), 'Precaución', no('Contraindicado')]]), '');
+
+  function renderCambios() {
+    const c = A.cambios(e.cambio), n = A.FARMACOS[e.cambio].toLowerCase();
+    const lista = (t, l) => '<section><h2>' + t + '</h2><dl class="cambio">' + l.map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + esc(b) + '</dd></div>').join('') + '</dl></section>';
+    $('cambios').innerHTML = lista('Pasar a ' + n + ' desde…', c.a) + lista('Pasar de ' + n + ' a…', c.de);
+  }
+
+  function cg() {
+    const n = (id) => ($(id).value.trim() === '' ? NaN : Number($(id).value)), s = (document.querySelector('input[name=sexo]:checked') || {}).value;
+    const v = A.cockcroftGault(n('edad'), s, n('peso'), n('creat'));
+    if (!Number.isFinite(v)) { $('cgres').textContent = 'Marca solo los botones de arriba. Usar el peso real.'; return; }
+    $('cgres').innerHTML = 'ClCr <strong>' + (v < 100 ? (Math.floor(v * 10) / 10).toLocaleString('es-ES') : Math.round(v)) + ' ml/min</strong>';
+    Object.assign(e, A.tramos(n('edad'), n('peso'), n('creat'), v));
+    for (const d of Object.keys(DATOS)) document.querySelector('input[name="' + d + '"][value="' + e[d] + '"]').checked = true;
+  }
+
+  document.addEventListener('input', (ev) => {
+    const t = ev.target;
+    if (t.name === 'vista') { for (const [v, id] of [['calc', 'vistaCalc'], ['tablas', 'vistaTablas'], ['cambios', 'vistaCambios']]) $(id).hidden = t.value !== v; }
+    else if (t.name === 'situa' || t.name === 'asoc') e[t.name] = [...document.querySelectorAll('input[name=' + t.name + ']:checked')].map((x) => x.value);
+    else if (t.name === 'cambio') { e.cambio = t.value; renderCambios(); }
+    else if (t.name === 'sexo' || ['edad', 'peso', 'creat'].includes(t.id)) cg();
+    else if (t.name in e) e[t.name] = t.value;
+    render();
+  });
+  $('tarjetas').addEventListener('click', async (ev) => {
+    const b = ev.target.closest('.copiar'); if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.pauta); $('status').textContent = 'Copiado: ' + b.dataset.pauta; } catch (_) { $('status').textContent = 'No se pudo copiar.'; }
+  });
+  $('verPlan').addEventListener('click', () => $('plan').scrollIntoView({ behavior: 'smooth' }));
+  $('reset').addEventListener('click', () => {
+    document.querySelectorAll('#vistaCalc input').forEach((i) => { if (i.type === 'number') i.value = ''; else i.checked = false; });
+    Object.assign(e, { ind: '', renal: '', edad: '', peso: '', creat: '', asoc: [], situa: [] }); $('cg').open = false; $('status').textContent = ''; cg(); render(); $('vistaCalc').scrollIntoView();
+  });
+  renderCambios(); render();
+})();
+</script>
+</body></html>

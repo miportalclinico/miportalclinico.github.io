@@ -45,7 +45,7 @@ const PRIMERO = {
   fib4: 'fib4.html', hasbled: 'fa_escalas.html#has-bled', chads: 'fa_escalas.html#cha2ds2-va', wel: 'wells.html',
   TNK: 'vademecum_clinico.html#tenecteplasa', NTG: 'vademecum_clinico.html#solinitrina_fuerte',
   CCP: 'vademecum_clinico.html#prothromplex', norepinefrina: 'vademecum_clinico.html#noradrenalina',
-  Eliquis: 'vademecum_clinico.html#apixaban', Sintrom: 'antitromboticos.html', clexane: 'hbpm.html#enoxaparina',
+  Eliquis: 'acod.html#apixaban', ACOD: 'acod.html', Sintrom: 'antitromboticos.html', clexane: 'hbpm.html#enoxaparina',
   noradernalina: 'vademecum_clinico.html#noradrenalina', amiodarnoa: 'vademecum_clinico.html#amiodarona',
   meropemen: 'antibioticos.html?ab=meropenem', cefazolina: 'antibioticos.html?ab=cefazolina',
   Septrin: 'antibioticos.html?ab=cotrimoxazol', Zavicefta: 'antibioticos.html?ab=cazavi',
