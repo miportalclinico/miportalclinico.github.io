@@ -4,6 +4,7 @@
 // del filtrado (CKD-EPI 2021 y Cockcroft-Gault), los tramos y la página.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const M = require('../antibioticos.js');
 const { con } = require('./ayudas');
@@ -84,6 +85,40 @@ test('Antibióticos: CKD-EPI 2021, Cockcroft-Gault y tramos', () => {
   assert.equal(M.tramoDe(ab('levofloxacino'), 50), 'n'); // «≥50»
   assert.equal(M.porTramo(ab('meropenem'), ab('meropenem').pautas[1], 'm')[1], 'Meropenem 2 g en 100 ml SF 0,9 % IV en 3 h cada 12 h.');
   assert.match(M.porTramo(ab('ceftriaxona'), ab('ceftriaxona').pautas[0], 'g')[0], /máximo 2 g/);
+});
+
+test('Antibióticos: tramo por defecto, redondeo y aviso de ajuste', () => {
+  const ab = (id) => D.find((a) => a.id === id);
+  for (const a of D) assert.ok(a.tramos.some((t) => t.id === 'n'), a.id + ': falta el tramo de función normal «n»');
+  // Sin calcular nada sale la dosis de función normal, no la de hiperfiltración.
+  assert.equal(M.tramoNormal(ab('cefiderocol')), 'n');
+  assert.match(M.porTramo(ab('cefiderocol'), ab('cefiderocol').pautas[0], 'n')[0], /cada 8 h/);
+  // El tramo coincide con el número entero que se ve en pantalla.
+  assert.equal(M.tramoDe(ab('cefazolina'), 34.6), 'm');
+  assert.equal(M.tramoDe(ab('cefazolina'), 10.6), 'l');
+  assert.equal(M.tramoDe(ab('meropenem'), 50.4), 'm');
+  // «Ajustada» solo si alguna dosis cambia.
+  assert.equal(M.ajustada(ab('linezolid'), 'hd'), false);
+  assert.equal(M.ajustada(ab('cefazolina'), 'm'), false);
+  assert.equal(M.ajustada(ab('cefazolina'), 'l'), true);
+  assert.equal(M.ajustada(ab('meropenem'), 'hd'), true);
+});
+
+test('Antibióticos: la pauta copiada no pierde la primera dosis ni la dosis tras la sesión', () => {
+  for (const a of D) for (const p of a.pautas) for (const t of a.tramos) {
+    const [txt, copia = ''] = M.porTramo(a, p, t.id);
+    if (!copia) continue;
+    const donde = a.id + '/' + p.id + '/' + t.id;
+    if (/^Primera dosis/.test(txt)) assert.match(copia, /primer|tras cada hemodiálisis/i, donde + ': falta la primera dosis');
+    if (/^Carga/.test(txt)) assert.match(copia, /carga|primera dosis/i, donde + ': falta la carga');
+    if (t.hd && /sesión/.test(txt) && !/sin dosis extra|no se elimina/.test(txt)) assert.match(copia, /hemodiálisis/, donde + ': falta la dosis tras la sesión');
+  }
+});
+
+test('Antibióticos: el enlace a EUCAST encuentra el fármaco (null si no está)', () => {
+  const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const DATA = new Function(fs.readFileSync(path.join(__dirname, '..', 'eucast_datos.js'), 'utf8') + ';return DATA;')();
+  for (const a of D) if (a.eucast) assert.ok(DATA.some((r) => norm(r[1]).includes(norm(a.eucast))), a.id + ': «' + a.eucast + '» no está en eucast_datos.js');
 });
 
 test('Antibióticos: página, tramo por filtrado y copia', async () => {

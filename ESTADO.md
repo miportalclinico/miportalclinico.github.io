@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 22/12/2026 (Claude, Antimicrobianos: revisión de las 65 fichas).
 > Última actualización: 22/12/2026 (Claude, Vademécum: revisión de las 88 fichas).
 > Última actualización: 22/12/2026 (Claude, Antimicrobianos: cuarta tanda de fichas).
 > Última actualización: 22/12/2026 (Claude, inicio del Vademécum y de Antimicrobianos, estrella de favoritos).
@@ -39,6 +40,12 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 22/12/2026 · Claude · Antimicrobianos: revisión de las 65 fichas (pedido por Javier)
+
+- **Sin cambiar ninguna pauta.** Página: cefiderocol se abría en ≥120 ml/min (2 g cada 6 h) y ahora en función normal; el filtrado se redondea antes de elegir el tramo; «ajustada» solo sale si cambia alguna dosis; aviso en «Situaciones especiales» cuando hay ajuste; el enlace a EUCAST se oculta si el fármaco no está (`eucast: null`).
+- Datos: las dosis que solo valen con función renal normal lo dicen; pautas copiadas de hemodiálisis con su primera dosis y la dosis tras la sesión; volumen de dilución para dosis grandes (vancomicina, voriconazol, anfotericina B, tigeciclina); colistina sin la nota de peso ideal (la dosis no va por peso); C. difficile oral en teicoplanina.
+- **Pendiente de Javier** (en `pendiente` de cada ficha; no aplicar hasta que conteste): meropenem-vaborbactam con ClCr 20–39, ertapenem con ≤30, cefuroxima oral en hemodiálisis, corte de cefotaxima, fosfomicina 40–50, cotrimoxazol en Pneumocystis, aztreonam-avibactam ≤15 sin diálisis y máximo de clavulánico.
 
 ## 22/12/2026 · Claude · Vademécum: revisión de las 88 fichas (pedido por Javier)
 - **Fallo grave corregido:** al abrir alteplasa y después tenecteplasa, la segunda ficha conservaba la línea para copiar «Alteplasa … mg IV». `crearPautaFicha()` borra ahora cualquier pauta anterior.
