@@ -19,3 +19,10 @@ button{background:#4A7556}.tabs{display:flex;gap:6px;margin:14px 0;flex-wrap:wra
 /* Navegación común: «Cerrar sesión» a la derecha del título */
 .head .header-logout{margin-left:auto}
 .head h1{margin:0}
+
+/* Directorio: los tres filtros en una fila; en el móvil, plegados tras un botón */
+#directoryFilters{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#directoryFilters label{margin:4px 0 12px}#toggleFilters{display:none}
+@media(max-width:550px){#toggleFilters{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;margin-bottom:10px}#toggleFilters span{min-width:0;overflow-wrap:anywhere}#toggleFilters::after{content:'▾'}#toggleFilters[aria-expanded=true]::after{content:'▴'}#directoryFilters{display:none;grid-template-columns:minmax(0,1fr);gap:0}#directoryFilters.open{display:grid}
+/* Con dos botones (copiar y avisar) caben en la fila del número; con editar y eliminar, debajo */
+.entry{gap:6px}.entry .entry-actions:not(:has(button:nth-child(3))){width:auto;flex-wrap:nowrap;gap:0}.entry .entry-actions:not(:has(button:nth-child(3))) .pc-dir-action{width:36px;padding:7px}}
+.entry button.star{width:39px;min-width:0;overflow:hidden}@media(max-width:550px){.entry button.star{width:37px}}

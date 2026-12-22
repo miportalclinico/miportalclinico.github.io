@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 22/12/2026 (Claude, Directorio más compacto).
 > Última actualización: 22/12/2026 (Claude, iconos propios y color de cada sección).
 > Última actualización: 22/12/2026 (Claude, favoritos y preferencias en la cuenta).
 > Última actualización: 22/12/2026 (Claude, Revisión de tratamientos: polipíldoras con equivalentes y fármacos suspendidos).
@@ -35,6 +36,12 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 22/12/2026 · Claude · Directorio más compacto (pedido por Javier)
+
+- `acceso.html`: área, tipo de centro y centro en una fila; en el móvil, plegados tras un botón que dice qué hay elegido (`#toggleFilters`, `#filtersSummary`).
+- Sin el dibujo de hospital en cada contacto (en Administración se mantiene). El número sigue a la derecha: Javier descartó ponerlo delante del nombre y la lista a todo el ancho.
+- Pruebas: `tests/directorio.test.js`, con contactos inventados.
 
 ## 22/12/2026 · Claude · Iconos propios y color de cada sección (pedido por Javier)
 
