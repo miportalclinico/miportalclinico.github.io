@@ -1,5 +1,6 @@
-/* MI Portal Clínico · Cuenta en las páginas principales.
-   Botón «Iniciar sesión / Mi cuenta» en la cabecera y recuadro para entrar o salir sin cambiar de página.
+/* MI Portal Clínico · Cuenta en todas las páginas.
+   Botón en la cabecera: «Entrar» (recuadro para iniciar sesión sin cambiar de página) o, con sesión, las
+   iniciales y un menú con las partes del área privada a las que da acceso la cuenta.
    Usa la misma sesión que acceso.html (mismas claves, 15 min de inactividad u opción de mantenerla 7 días).
    La contraseña solo se envía a Supabase y nunca se guarda. Avisa a la página con el evento «pc-sesion». */
 (() => {
@@ -28,6 +29,21 @@
     const t = await r.text(); return t ? JSON.parse(t) : null;
   }
 
+  /** Token válido para pedir datos; renueva la sesión mantenida si ha caducado (mismo turno que acceso.js). */
+  async function llave() {
+    const s = sesion(); if (!s) return '';
+    if (s.expiry > Date.now() + (s.refreshToken ? 60000 : 0)) return s.token;
+    return navigator.locks.request('miportal-auth-refresh', async () => {
+      const x = leer(localStorage, RECORDADA); if (!x) return '';
+      if (x.expiry > Date.now() + 60000) return x.token; // ya la ha renovado otra pestaña
+      const n = await pedir('/auth/v1/token?grant_type=refresh_token', { refresh_token: x.refreshToken }), y = leer(localStorage, RECORDADA);
+      // Si entretanto se ha cerrado o cambiado la sesión, no se vuelve a guardar.
+      if (!n?.access_token || !n.refresh_token || !y || datos(y.token).session_id !== datos(n.access_token).session_id) return '';
+      localStorage.setItem(RECORDADA, JSON.stringify({ ...y, token: n.access_token, refreshToken: n.refresh_token, expiry: Number(datos(n.access_token).exp) * 1000 || Date.now() + Number(n.expires_in || 3600) * 1000 }));
+      return n.access_token;
+    }).catch(() => '');
+  }
+
   async function iniciar(usuario, clave, mantener) {
     const correo = usuario.includes('@');
     if (!correo && !/^[a-z0-9._-]{3,32}$/i.test(usuario)) throw Error('Usuario o contraseña incorrectos.');
@@ -48,12 +64,16 @@
   }
 
   // ---- Botón de la cabecera ----
-  let enlace = null, estado = null;
+  let boton = null, estado = null, antes = '';
+  /** Iniciales a partir del correo: «ana.perez@…» → AP; si es una sola palabra, sus dos primeras letras. */
+  const iniciales = (correo) => { const p = String(correo || '').split('@')[0].split(/[._\-+\d]+/).filter(Boolean); return ((p.length > 1 ? p[0][0] + p[1][0] : (p[0] || '').slice(0, 2)) || '•').toUpperCase(); };
   function pintar() {
-    const dentro = !!sesion();
-    if (enlace) {
-      const t = dentro ? 'Mi cuenta' : 'Iniciar sesión';
-      enlace.querySelector('span').textContent = t; enlace.setAttribute('aria-label', dentro ? 'Mi cuenta, sesión iniciada' : t); enlace.title = t; enlace.classList.toggle('dentro', dentro);
+    const s = sesion(), dentro = !!s, correo = dentro ? datos(s.token).email || '' : '', firma = dentro + correo;
+    if (boton && firma !== antes) {
+      boton.classList.toggle('dentro', dentro); boton.setAttribute('aria-label', dentro ? 'Mi cuenta, sesión iniciada' : 'Entrar en mi cuenta'); boton.title = dentro ? 'Mi cuenta' : 'Entrar';
+      if (dentro) { boton.setAttribute('aria-expanded', 'false'); boton.replaceChildren(el('span', 'cuentaIniciales', iniciales(correo)), el('span', 'cuentaPunto')); }
+      else { boton.removeAttribute('aria-expanded'); boton.innerHTML = ICONO + '<span class="cuentaTexto">Entrar</span>'; cerrarMenu(); }
+      antes = firma;
     }
     if (estado !== null && estado !== dentro) document.dispatchEvent(new CustomEvent('pc-sesion', { detail: { dentro } }));
     estado = dentro;
@@ -91,21 +111,45 @@
       d.showModal(); usuario.focus();
     });
   }
-  function cuenta() {
+
+  // ---- Menú con sesión ----
+  let menu = null;
+  function cerrarMenu(foco) { if (!menu) return; menu.remove(); menu = null; if (boton) { boton.setAttribute('aria-expanded', 'false'); if (foco) boton.focus(); } }
+  /** Partes del área privada que puede usar la cuenta; las mismas reglas que acceso.js (el servidor vuelve a comprobarlas). */
+  async function partes() {
+    const t = await llave(); if (!t) throw Error('La sesión ha caducado.');
+    const campos = 'is_active,is_admin,can_access_directory,can_edit_directory,can_manage_dictionary,can_manage_users,can_invite_users,can_manage_permissions';
+    const [perfil, servicio] = await Promise.all([pedir('/rest/v1/profiles?select=' + campos + '&id=' + encodeURIComponent('eq.' + datos(t).sub), undefined, t), pedir('/rest/v1/rpc/service_role', {}, t).catch(() => null)]);
+    const p = perfil?.[0]; if (!p?.is_active) return [];
+    const directorio = p.is_admin || p.can_access_directory, gestion = p.is_admin || p.can_manage_users || p.can_manage_permissions || p.can_invite_users || p.can_manage_dictionary || (directorio && p.can_edit_directory);
+    return [directorio && ['Directorio', 'acceso.html?vista=directorio'], servicio && ['Servicio', 'servicio.html'], gestion && ['Administración', 'acceso.html?vista=administracion']].filter(Boolean);
+  }
+  function abrirMenu() {
     const s = sesion(); if (!s) { cambio(); entrar(); return; }
-    const d = recuadro('Mi cuenta'), correo = datos(s.token).email, a = el('a', 'cuentaIr', 'Ir a mi cuenta'), b = el('button', 'cuentaSalir', 'Cerrar sesión');
-    d.append(el('p', 'cuentaMotivo', correo ? 'Sesión iniciada como ' + correo + '.' : 'Sesión iniciada.')); a.href = 'acceso.html?vista=cuenta'; b.type = 'button'; b.addEventListener('click', () => { d.close(); cerrar(); });
-    d.append(a, b); d.showModal();
+    const m = menu = el('div', 'cuentaMenu'), lista = el('div', 'cuentaPartes'), enlace = ([t, h]) => { const a = el('a', 'cuentaParte', t); a.href = h; return a; };
+    const aviso = el('p', 'cuentaAviso'), salir = el('button', 'cuentaSalir', 'Cerrar sesión'), carga = el('p', 'cuentaCarga', 'Cargando…');
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Mi cuenta'); aviso.setAttribute('role', 'alert'); salir.type = 'button';
+    lista.append(enlace(['Mi cuenta', 'acceso.html?vista=cuenta'])); m.append(el('p', 'cuentaCorreo', datos(s.token).email || 'Sesión iniciada'), carga, lista, aviso, salir);
+    salir.addEventListener('click', () => {
+      // Una página con cambios a medio guardar (Servicio) puede pedir que se espere.
+      if (!document.dispatchEvent(new CustomEvent('pc-salir', { cancelable: true }))) { aviso.textContent = 'Se están guardando cambios. Espera unos segundos y vuelve a pulsar.'; return; }
+      cerrarMenu(true); cerrar();
+    });
+    const r = boton.getBoundingClientRect(); document.body.append(m); boton.setAttribute('aria-expanded', 'true');
+    m.style.top = r.bottom + scrollY + 8 + 'px'; m.style.left = Math.max(12, Math.min(r.right - m.offsetWidth, document.documentElement.clientWidth - m.offsetWidth - 12)) + scrollX + 'px';
+    m.querySelector('a').focus({ preventScroll: true });
+    partes().then((l) => { if (menu !== m) return; carga.remove(); lista.prepend(...l.map(enlace)); }).catch((e) => { if (menu !== m) return; carga.remove(); aviso.textContent = e.message; pintar(); });
   }
 
   function poner() {
-    const portada = document.getElementById('pc-account'), nav = document.querySelector('.pcNav');
-    if (portada) enlace = portada;
-    else if (nav) {
-      enlace = el('a', 'pcCuenta'); enlace.href = 'acceso.html?vista=cuenta'; enlace.innerHTML = ICONO + '<span></span>';
-      nav.insertBefore(enlace, nav.querySelector('.pcTema') || nav.querySelector('.pcHomeLink'));
+    const nav = document.querySelector('.pcNav');
+    if (nav) {
+      boton = el('button', 'pcCuenta'); boton.type = 'button'; nav.insertBefore(boton, nav.querySelector('.pcTema') || nav.querySelector('.pcHomeLink'));
+      boton.addEventListener('click', () => { if (menu) cerrarMenu(); else if (sesion()) abrirMenu(); else { cambio(); entrar(); } });
+      document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(e.target) && !boton.contains(e.target)) cerrarMenu(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu) cerrarMenu(true); }); window.addEventListener('resize', () => cerrarMenu());
+      document.addEventListener('focusin', (e) => { if (menu && !menu.contains(e.target) && e.target !== boton) cerrarMenu(); });
     }
-    if (enlace) enlace.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); if (sesion()) cuenta(); else { cambio(); entrar(); } });
     pintar();
     // Usar la página cuenta como actividad, igual que en el área privada.
     for (const t of ['pointerdown', 'keydown']) document.addEventListener(t, () => {
@@ -114,7 +158,8 @@
     }, { passive: true });
     setInterval(pintar, 30000); window.addEventListener('storage', (e) => { if (e.key === RECORDADA || e.key === null) pintar(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pintar(); }); window.addEventListener('pageshow', pintar);
+    document.addEventListener('pc-cuenta', pintar); // acceso.js avisa al entrar o salir allí
   }
-  window.PCCuenta = { entrar, sesion: () => !!sesion() };
+  window.PCCuenta = { entrar, llave, sesion: () => !!sesion() };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poner, { once: true }); else poner();
 })();

@@ -113,10 +113,16 @@ window.ServicioPortal={
   }
 };
 addEventListener('beforeunload',e=>{if(pendiente||guardando){e.preventDefault();e.returnValue='';}});
+// Botón de cuenta de la cabecera (cuenta.js): no salir con cambios sin guardar y recargar al entrar o salir.
+document.addEventListener('pc-salir',e=>{if(pendiente||guardando)e.preventDefault();});
+document.addEventListener('pc-sesion',e=>{if(!e.detail.dentro||!ses)location.reload();});
 
 function cargarScript(src){return new Promise((ok,mal)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=mal;document.body.append(s);});}
 
 async function iniciar(){
+  // cuenta.js renueva la sesión mantenida si había caducado.
+  if(document.readyState==='loading')await new Promise(ok=>document.addEventListener('DOMContentLoaded',ok,{once:true}));
+  try{await window.PCCuenta?.llave();}catch{}
   ses=leerSesion();
   if(!ses){aviso('Inicia sesión','La organización del servicio forma parte del área privada. Entra con tu cuenta y vuelve a esta página.',true);return;}
   let yo, datos=null;
