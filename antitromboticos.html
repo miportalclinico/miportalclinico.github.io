@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="light" name="color-scheme"/><title>Antitrombóticos y procedimientos · Farmacología clínica</title>
+<link rel="stylesheet" href="css/plantilla.css?v=83"><style>:root{--cat:#1f7359;--cat-pale:#eaf5f0}[hidden]{display:none!important}
+.fhint{display:block;font-size:12px;color:#607184;margin:7px 0 0 32px}.sub{display:block;font-size:12px;font-weight:750;color:#53657b;margin:14px 0 0 32px}.sub+.choices{margin-top:7px}
+.pestanas{margin-top:24px}.pestanas .modos{margin:0;max-width:420px}.pestanas .choice{flex:1 1 0;font-size:14px;font-weight:700}.pestanas .choice input{position:absolute;opacity:0;pointer-events:none}.pestanas+.layout{margin-top:16px}
+.buscar{position:relative;margin:11px 0 0 32px}.buscar input{width:100%;min-height:44px;border:1px solid #cfd9e2;border-radius:10px;padding:9px 11px;background:#fff;color:#22364a;font:inherit}.buscar input:focus-visible{outline:3px solid #cfe0ef;outline-offset:1px}
+.lista{border:1px solid #cfd9e2;border-radius:10px;margin-top:6px;max-height:290px;overflow:auto;background:#fff}.lista h3{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#607184;margin:0;padding:9px 12px 3px}.lista button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid #eef2f5;background:#fff;color:#26374a;padding:9px 12px;font-size:13.5px}.lista button:hover,.lista button:focus-visible{background:var(--cat-pale)}.lista p{margin:0;padding:12px;font-size:13px;color:#607184}
+.elegido{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:11px 0 0 32px;border:1px solid var(--cat);background:var(--cat-pale);border-radius:10px;padding:10px 12px}.elegido strong{font-size:14.5px}.mini{font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;border:1px solid #cfe0d8;background:#fff;color:#1d6a50}
+.riesgo{font-size:11px;font-weight:800;border-radius:20px;padding:3px 9px;white-space:nowrap;background:#e3f2eb;color:#1d6a50}.riesgo.mod{background:#fff3df;color:#8a5a12}.riesgo.alto,.riesgo.crit{background:#fbe5e5;color:#9b2c2c}
+.plegado{margin:9px 0 0 32px;font-size:13px}.plegado summary{cursor:pointer;font-weight:700;color:#2d6b57}.plegado .choices{margin-left:0}.plegado ul{margin:6px 0 0;padding-left:18px;color:#3b4b5c}.plegado li{margin:3px 0}
+.fields3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}.field{margin:11px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}.field input{width:100%;min-height:44px;border:1px solid #cfd9e2;border-radius:10px;padding:9px 11px;background:#fff;color:#22364a;font:inherit}.fecha{max-width:220px;margin:11px 0 0 32px}
+.dias{display:grid;gap:3px;margin:0 0 14px;font-size:11px;font-variant-numeric:tabular-nums}.dias .f{display:grid;grid-template-columns:minmax(84px,1.9fr) repeat(var(--n),minmax(0,1fr));gap:3px;align-items:center}.dias .n{font-weight:700;color:#3b4b5c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dias .c{height:22px;border-radius:5px;display:grid;place-items:center;font-weight:700}.dias .cab .c{color:#607184;font-weight:650;height:auto;line-height:1.2;text-align:center}.dias .toma{background:#2b8a6b;color:#fff}.dias .no{background:#eef1f4;color:#7b8794}.dias .hep{background:#dbe8f7;color:#245b8f}.dias .dia0{outline:2px solid #22364a;outline-offset:-2px}.leyenda{font-size:11px;color:#607184;margin:-6px 0 14px}
+.pauta{border:1px solid #dbe7e1;border-radius:12px;padding:12px 14px;margin:0 0 11px;background:#fff}.pauta header{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.pauta h3{margin:0;font-size:14px;color:#53657b}.pauta .titulo{font-size:17px;font-weight:800;line-height:1.25;color:#22364a;margin:5px 0 0}.pauta dl{margin:9px 0 0;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}.pauta dt{font-weight:750;color:#53657b}.pauta dd{margin:0}.pauta ul{margin:8px 0 0;padding-left:17px}.pauta li{font-size:12.5px;margin:2px 0;color:#3b4b5c}.pauta .enl{font-size:12.5px;margin:8px 0 0}
+.estado{font-size:11px;font-weight:800;border-radius:20px;padding:3px 8px;white-space:nowrap;background:#e3f2eb;color:#1d6a50}.estado.suspender,.estado.ajustar,.estado.esperar{background:#fff3df;color:#8a5a12}.estado.consultar,.estado.revertir{background:#fbe5e5;color:#9b2c2c}
+.avisoP{font-size:13px;border-left:3px solid #d49a3a;background:#fff9ef;padding:8px 11px;border-radius:0 8px 8px 0;margin:0 0 11px;color:#5d4312}.pendiente{font-size:13px;color:#53657b;margin:0}.pie{font-size:12px;color:#607184;margin:0 0 4px}
+.tablaSeccion{margin:16px auto 40px}.tablas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.tablas .card{min-width:0;padding:16px 18px}.tablas .ancha{grid-column:1/-1}.tablas h2{font-size:16px;margin:0 0 2px}.tablas p{font-size:12.5px;color:#53657b;margin:4px 0 0}.tablaWrap{overflow-x:auto;margin-top:10px}.tabla{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.tabla th,.tabla td{border-bottom:1px solid #e3eae7;padding:7px 8px;text-align:left;vertical-align:top}.tabla thead th{background:#f3f8f5;font-weight:750}.tabla th[scope=row]{font-weight:700}
+.grupoAp{display:grid;grid-template-columns:130px 1fr;align-items:center;margin:9px 0 0 32px;font-size:12.5px;color:#53657b}.grupoAp .choices{margin:0}.choice:has(input:disabled){opacity:.45;cursor:not-allowed}
+.pildoras{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.verPlan{display:none}
+@media(max-width:840px){.body>*{grid-column:1/-1}.tablas{grid-template-columns:minmax(0,1fr)}.verPlan.on{display:block;position:fixed;z-index:20;left:14px;right:14px;bottom:12px;background:var(--cat);color:#fff;border:0;border-radius:12px;padding:13px;font-weight:750;font-size:14px;box-shadow:0 6px 20px #0005}}
+@media(max-width:600px){.fields3{grid-template-columns:1fr 1fr}.grupoAp{grid-template-columns:1fr;gap:5px}.grupoAp,.sub,.fhint,.buscar,.elegido,.plegado,.fecha{margin-left:0}}</style><link href="favicon.ico" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#27876b" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link rel="stylesheet" href="legal.css?v=71"><style>body>header{background:linear-gradient(115deg,#20394A,#27465B)!important}</style><link rel="stylesheet" href="calculadoras_v70.css?v=77"><link rel="stylesheet" href="portal_v70.css?v=72"><link rel="stylesheet" href="css/navegacion.css?v=86"><script src="tema_oscuro.js?v=3"></script></head><body>
+<header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="vademecum.html">← Farmacología clínica</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">FARMACOLOGÍA CLÍNICA</div></div>
+<h1>Antitrombóticos y procedimientos</h1><p>Cuándo parar y cuándo reiniciar anticoagulantes y antiagregantes antes de una técnica o cirugía.</p></div></header>
+<div class="wrap pestanas"><div class="choices modos" role="group" aria-label="Vista"><label class="choice"><input type="radio" name="vista" value="calc" checked><span>Calcular</span></label><label class="choice"><input type="radio" name="vista" value="tablas"><span>Tablas</span></label></div></div>
+<main class="wrap layout" id="vistaCalc"><section class="maincol"><div class="card">
+<div class="question"><div class="question-title"><span class="number">01</span><span>Procedimiento</span></div>
+<div class="choices" role="group" aria-label="Urgencia"><label class="choice"><input type="radio" name="modo" value="prog" checked><span>Programado</span></label><label class="choice"><input type="radio" name="modo" value="urg"><span>Urgente (&lt;24 h)</span></label></div>
+<div id="zonaBuscar"><div class="buscar"><input id="buscar" type="search" autocomplete="off" placeholder="Buscar: paracentesis, colonoscopia, PL…" aria-label="Buscar procedimiento"><div class="lista" id="lista"></div></div></div>
+<div id="zonaElegido" hidden><div class="elegido"><strong id="pNombre"></strong><span><span class="riesgo" id="pRiesgo"></span> <button type="button" class="mini" id="cambiar">Cambiar</button></span></div>
+<details class="plegado" id="cambiarRiesgo"><summary>Cambiar el riesgo de sangrado</summary><div class="choices" role="group" aria-label="Riesgo de sangrado" id="riesgos"></div></details>
+<small class="fhint" id="hintEco">Con ecografía. Sin ella, el riesgo pasa a moderado.</small><div class="choices" id="campoNeuro"><label class="choice"><input type="checkbox" id="neuro"><span>Con anestesia neuroaxial o bloqueo profundo</span></label></div></div>
+</div>
+<div class="question"><div class="question-title"><span class="number">02</span><span>Tratamiento</span></div>
+<span class="sub">Anticoagulante</span><div class="choices" role="group" aria-label="Anticoagulante" id="acs"></div><div id="camposAC"></div>
+<span class="sub">Antiagregante <small style="font-weight:500">(uno, o AAS más otro)</small></span><div id="aps"></div><div id="camposAP"></div>
+</div>
+<div class="question" id="paso3" hidden><div class="question-title"><span class="number">03</span><span>Datos que cambian la pauta</span></div><div id="campos"></div>
+<details class="plegado" id="cg" hidden><summary>Calcular aclaramiento con Cockcroft-Gault</summary><div class="fields3"><div class="field"><label for="edad">Edad (años)</label><input id="edad" type="number" inputmode="numeric" min="18" max="120"></div><div class="field"><label for="peso">Peso (kg)</label><input id="peso" type="number" inputmode="decimal" min="30" max="250" step="any"></div><div class="field"><label for="creat">Creatinina (mg/dl)</label><input id="creat" type="number" inputmode="decimal" min="0.1" max="20" step="any"></div></div><div class="choices" role="group" aria-label="Sexo"><label class="choice"><input type="radio" name="sexo" value="m"><span>Hombre</span></label><label class="choice"><input type="radio" name="sexo" value="f"><span>Mujer</span></label></div><p id="cgres" class="pendiente" aria-live="polite" style="margin-top:8px">Al completarlo marca el tramo solo.</p></details></div>
+<div class="question" id="zonaFecha"><div class="question-title"><span class="number" id="nFecha">03</span><span>Fecha del procedimiento <small style="font-weight:500">(opcional)</small></span></div><div class="field fecha"><input type="date" id="fecha" aria-label="Fecha del procedimiento"></div></div>
+</div></section>
+<aside aria-label="Pauta" class="sidebar" id="plan"><div class="score-head"><h2>Pauta</h2><p id="planSub">Elige procedimiento y tratamiento</p></div><div class="body">
+<p class="pendiente" id="pendiente"></p><div id="salida" aria-live="polite"></div>
+<div class="actions"><button class="btn primary" id="copiar" type="button" hidden>Copiar pauta</button><button class="btn" id="reset" type="button">Nueva consulta</button></div><div aria-live="polite" class="status" id="status" role="status"></div></div></aside></main>
+<button type="button" class="verPlan" id="verPlan">Ver pauta ↓</button>
+<section class="wrap tablaSeccion" id="vistaTablas" hidden><div class="tablas" id="tablas"></div></section>
+<section class="wrap sources"><details><summary>Referencias y metodología</summary><p>Adultos con función renal estable y sin sangrado activo. No incluye embarazo, trombopenia ni coagulopatía. Herramienta de consulta: no sustituye el juicio clínico ni el protocolo del centro. No guarda ni envía datos.</p><ul>
+<li>Días de suspensión, puente, reinicio, urgencias y riesgo de sangrado de cada procedimiento (material adicional, tabla 1): Vivas D et al. Consenso español de manejo perioperatorio del tratamiento antitrombótico, 2025. <a href="https://doi.org/10.1016/j.recesp.2025.07.008" target="_blank" rel="noopener noreferrer">Rev Esp Cardiol 2026;79:68–79</a>.</li>
+<li>AAS y antiagregantes en cirugía no cardiaca: guía europea ESC 2022. <a href="https://doi.org/10.1093/eurheartj/ehac270" target="_blank" rel="noopener noreferrer">Eur Heart J 2022;43:3826–924</a>.</li>
+<li>Endoscopia digestiva: guía europea ESGE/BSG 2021. <a href="https://doi.org/10.1136/gutjnl-2021-325184" target="_blank" rel="noopener noreferrer">Gut 2021;70:1611–28</a>.</li>
+<li>Paracentesis, drenajes y biopsias guiadas: manual europeo de radiología intervencionista CIRSE 2021. <a href="https://doi.org/10.1007/s00270-021-02904-3" target="_blank" rel="noopener noreferrer">Cardiovasc Intervent Radiol 2021</a>. Cirrosis: <a href="https://doi.org/10.1016/j.jhep.2021.09.003" target="_blank" rel="noopener noreferrer">EASL 2022</a>.</li>
+<li>Toracocentesis y drenaje pleural: BTS 2023. <a href="https://brit-thoracic.org.uk/document-library/clinical-statements/pleural-procedures/bts-clinical-statement-on-pleural-procedures" target="_blank" rel="noopener noreferrer">Thorax 2023</a>.</li>
+<li>Anestesia neuroaxial: ESAIC/ESRA 2022. <a href="https://esraeurope.org/wp-content/uploads/2022/01/Regional-anaesthesia-in-patients-on-antithrombotic.4.pdf" target="_blank" rel="noopener noreferrer">Eur J Anaesthesiol 2022</a>.</li>
+<li>Fractura de cadera: <a href="https://doi.org/10.1016/j.redar.2024.501651" target="_blank" rel="noopener noreferrer">SEDAR 2024</a>.</li>
+<li>Criterios prácticos: ClCr de 80 exacto se trata como 50–80. En polipectomía ≥1 cm y otras endoscopias de riesgo alto, los P2Y12 se suspenden 7 días.</li>
+</ul></details></section>
+<script src="antitromboticos.js"></script>
+<script>
+'use strict';
+(() => {
+  const A = ANTITROMB, $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const e = { modo: 'prog', proc: '', riesgo: '', neuro: false, ac: '', ap: [] };
+  const CAMPOS = {
+    clcr: ['Aclaramiento de creatinina (ml/min)', { c80: '>80', c50: '50–80', c30: '30–49', c15: '15–29', c0: '<15' }],
+    inr: ['INR de la semana previa', { bajo: 'Por debajo de 2', rango: '2–3', alto: 'Por encima de 3' }],
+    inru: ['INR actual', { u0: '<1,5', u1: '1,5–1,9', u2: '2–3,9', u4: '4–6', u6: '>6' }],
+    indac: ['Motivo de la anticoagulación', Object.fromEntries(Object.entries(A.IND_AC).map(([k, v]) => [k, v[0]]))],
+    detac: ['', {}],
+    tap: ['Tiempo desde el evento o el stent', { t1: '<1 mes', t3: '1–3 meses', t6: '3–6 meses', t12: '6–12 meses', t13: '>12 meses' }],
+    fac: ['¿Fue un SCA con factores de alto riesgo?', { no: 'No', si: 'Sí' }],
+    hbpm: ['Dosis de HBPM', { prof: 'Profiláctica', ter: 'De tratamiento' }],
+    motivo: ['Motivo de la antiagregación', { primaria: 'Prevención primaria', sinicp: 'Enfermedad vascular o ictus, sin stent coronario', icp: 'Stent coronario' }],
+    espera: ['¿Puede esperar al menos 6 h?', { si: 'Sí', no: 'No' }],
+    ult: ['Última dosis', { h0: 'Hace ≤16 h', h16: 'Hace 16–24 h', h24: 'Hace >24 h', nd: 'No se sabe' }],
+    coag: ['Analítica', {}]
+  };
+  const ORDEN = ['espera', 'clcr', 'inr', 'inru', 'ult', 'coag'], EN_AC = ['hbpm', 'indac', 'detac'], EN_AP = ['motivo', 'tap', 'fac'];
+  const FICHAS = { fitomenadiona: ['fitomenadiona', 'vitamina K'], prothromplex: ['prothromplex', 'complejo protrombínico'], idarucizumab: ['idarucizumab', 'idarucizumab'], protamina: ['protamina', 'protamina'] };
+  const FALTA = { proc: 'procedimiento', farmaco: 'tratamiento', riesgo: 'riesgo de sangrado', clcr: 'aclaramiento', inr: 'INR', inru: 'INR', indac: 'motivo de la anticoagulación', detac: 'situación (riesgo trombótico)', tap: 'tiempo desde el evento', fac: 'si fue un SCA de alto riesgo', combinacion: 'una combinación posible de antiagregantes', hbpm: 'dosis de HBPM', motivo: 'motivo de la antiagregación', espera: 'si puede esperar', ult: 'última dosis', coag: 'analítica' };
+  const ESTADO = { mantener: 'Mantener', ajustar: 'Omitir una toma', suspender: 'Suspender', consultar: 'Individualizar', listo: 'Adelante', esperar: 'Esperar', revertir: 'Revertir' };
+  const opcion = (tipo, name, v, t, on) => '<label class="choice"><input type="' + tipo + '" name="' + name + '" value="' + v + '"' + (on ? ' checked' : '') + '><span>' + esc(t) + '</span></label>';
+  const opcionesCoag = () => ({ nivel: 'Nivel <30 ng/ml', ...(e.ac === 'dab' ? { ok: 'Ratio TTPa ≤1,2', mal: 'Ratio TTPa >1,2' } : e.ac === 'riv' ? { ok: 'Ratio TP ≤1,2', mal: 'Ratio TP >1,2' } : { mal: 'Nivel ≥30 ng/ml' }), nd: 'No disponible' });
+
+  $('riesgos').innerHTML = Object.entries(A.RIESGOS).map(([k, v]) => opcion('radio', 'riesgo', k, cap(v))).join('');
+  $('acs').innerHTML = opcion('radio', 'ac', '', 'Ninguno', true) + Object.entries(A.AC).map(([k, v]) => opcion('radio', 'ac', k, v)).join('');
+  $('aps').innerHTML = A.GRUPOS_AP.map(([g, l]) => '<div class="grupoAp"><span>' + g + '</span><div class="choices" role="group" aria-label="' + g + '">' + l.map((k) => opcion('checkbox', 'ap', k, A.AP[k])).join('') + '</div></div>').join('');
+
+  function lista() {
+    const q = norm($('buscar').value.trim()).split(/\s+/).filter(Boolean);
+    const L = A.PROCS.filter((p) => p.id === 'otro' || q.every((w) => norm(p.nombre + ' ' + p.alias + ' ' + p.grupo).includes(w)));
+    let g = '';
+    $('lista').innerHTML = L.map((p) => { const h = p.grupo !== g ? '<h3>' + esc(g = p.grupo) + '</h3>' : ''; return h + '<button type="button" data-p="' + p.id + '"><span>' + esc(p.nombre) + '</span>' + (p.riesgo ? '<span class="riesgo ' + p.riesgo + '">' + cap(A.RIESGOS[p.riesgo]) + '</span>' : '') + '</button>'; }).join('');
+  }
+
+  const TIT_DET = { fa: 'Situación', etv: 'Cuándo', valv: 'Tipo de prótesis', otra: 'Cuál' };
+  const opcionesDe = (k) => (k === 'coag' ? opcionesCoag() : k === 'detac' ? Object.fromEntries(Object.entries(A.IND_AC[e.indac][1]).map(([c, v]) => [c, v[0]])) : k === 'indac' ? Object.fromEntries(A.motivosAC(e.ac).map((m) => [m, A.IND_AC[m][0]])) : CAMPOS[k][1]);
+  const ayuda = (k) => (k === 'detac' && e.indac === 'fa' ? '<small class="fhint">Calcular <a href="cha2ds2_va.html">CHA2DS2-VA</a>. Si cumple varias, marcar la de más riesgo.</small>'
+    : k === 'detac' && e.indac === 'etv' ? '<small class="fhint">Cáncer de más riesgo: páncreas, estómago, esófago, cerebral primario o neoplasia mieloproliferativa.</small>'
+    : k === 'detac' && e.indac === 'otra' ? '<small class="fhint">Grave: déficit de proteína C, S o antitrombina, homocigosis, doble heterocigosis o varias a la vez.</small>'
+    : k === 'fac' ? '<small class="fhint">Diabetes, enfermedad renal crónica, ictus previo, eventos repetidos, trombosis de stent, enfermedad polivascular o angioplastia compleja.</small>' : '');
+  const firmas = {};
+  function bloque(id, lista, n) {
+    const l = lista.filter((k) => n.includes(k)), f = l.join() + '|' + e.ac + '|' + e.indac;
+    if (firmas[id] === f + '|' + (e.clcr || '')) return; firmas[id] = f + '|' + (e.clcr || '');
+    const foco = document.activeElement && $(id).contains(document.activeElement) ? [document.activeElement.name, document.activeElement.value] : null;
+    $(id).innerHTML = l.map((k) => { const t = k === 'detac' ? TIT_DET[e.indac] : CAMPOS[k][0]; return '<span class="sub">' + esc(t) + '</span><div class="choices" role="group" aria-label="' + esc(t) + '">' + Object.entries(opcionesDe(k)).map(([v, x]) => opcion('radio', k, v, x, e[k] === v)).join('') + '</div>' + ayuda(k); }).join('');
+    if (foco) { const el = $(id).querySelector('[name="' + foco[0] + '"][value="' + foco[1] + '"]'); if (el) el.focus({ preventScroll: true }); }
+  }
+  function campos() {
+    const n = A.necesita(e), p3 = ORDEN.some((k) => n.includes(k));
+    bloque('camposAC', EN_AC, n); bloque('camposAP', EN_AP, n); bloque('campos', ORDEN, n);
+    $('paso3').hidden = !p3; $('cg').hidden = !n.includes('clcr');
+    $('nFecha').textContent = p3 ? '04' : '03';
+    $('zonaFecha').hidden = e.modo === 'urg' || e.proc === 'cadera';
+  }
+
+  const fechaDe = (n) => { if (!$('fecha').value) return null; const t = new Date($('fecha').value + 'T12:00:00'); t.setDate(t.getDate() - n); return t; };
+  const fFecha = (t) => t.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'numeric' }).replace(',', '');
+  const corto = (id) => (A.AC[id] || A.AP[id]).replace(/ \(.*/, '');
+  function ultimaTxt(x) {
+    if (!x.ultima || x.horas) return '';
+    const f = fechaDe(x.ultima);
+    return (x.ultima === 1 ? 'El día anterior' : x.ultima + ' días antes') + (x.ultimaTxt ? ', por la ' + x.ultimaTxt : '') + (f ? ' (' + fFecha(f) + ')' : '');
+  }
+
+  function linea(r) {
+    const con = r.pautas.filter((x) => x.accion === 'mantener' || (x.ultima && !x.horas));
+    if (e.modo === 'urg' || e.proc === 'cadera' || !con.some((x) => x.ultima > 1)) return '';
+    const max = Math.max(...con.map((x) => x.ultima || 0)), dias = [];
+    for (let i = max; i >= 0; i--) dias.push(i);
+    const cab = '<div class="f cab"><span></span>' + dias.map((i) => { const f = fechaDe(i); return '<span class="c">' + (i ? '−' + i : 'Día 0') + (f && max < 7 ? '<br>' + f.getDate() + '/' + (f.getMonth() + 1) : '') + '</span>'; }).join('') + '</div>';
+    const filas = con.map((x) => '<div class="f"><span class="n">' + esc(corto(x.id)) + '</span>' + dias.map((i) => {
+      const toma = x.accion === 'mantener' || i >= x.ultima, hep = !toma && x.puenteDias && i <= x.puenteDias[0] && i >= x.puenteDias[1];
+      return '<span class="c ' + (toma ? 'toma' : hep ? 'hep' : 'no') + (i ? '' : ' dia0') + '">' + (toma ? '✓' : hep ? 'H' : '–') + '</span>';
+    }).join('') + '</div>').join('');
+    return '<div class="dias" style="--n:' + dias.length + '" role="img" aria-label="Calendario de tomas antes del procedimiento">' + cab + filas + '</div><p class="leyenda">✓ se toma · – no se toma' + (con.some((x) => x.puenteDias) ? ' · H heparina puente' : '') + ' · Día 0: procedimiento</p>';
+  }
+
+  let texto = '';
+  function render() {
+    const p = A.proc(e.proc), r = A.calcular(e);
+    $('vistaCalc').hidden = vista !== 'calc'; $('vistaTablas').hidden = vista !== 'tablas';
+    $('zonaBuscar').hidden = !!p; $('zonaElegido').hidden = !p;
+    if (p) {
+      const rg = e.riesgo || p.riesgo;
+      $('pNombre').textContent = p.nombre; $('pRiesgo').textContent = rg ? 'Riesgo ' + A.RIESGOS[rg] : 'Elegir riesgo'; $('pRiesgo').className = 'riesgo ' + rg;
+      document.querySelectorAll('[name=riesgo]').forEach((i) => { i.checked = i.value === rg; });
+      $('cambiarRiesgo').hidden = ['cadera', 'cont'].includes(p.tipo); if (!rg) $('cambiarRiesgo').open = true;
+      $('hintEco').hidden = !['paracentesis', 'toracocentesis', 'drenaje'].includes(p.id);
+      $('campoNeuro').hidden = e.modo === 'urg' || p.grupo !== 'Cirugía' && p.id !== 'otro' || p.tipo === 'cadera';
+    }
+    document.querySelectorAll('[name=ap]').forEach((i) => { i.checked = e.ap.includes(i.value); i.disabled = !i.checked && !A.apCompatible(A.apMarcar(e.ap, i.value)); });
+    campos();
+    const ok = !r.falta.length;
+    $('pendiente').hidden = ok; $('copiar').hidden = !ok; $('verPlan').classList.toggle('on', ok && vista === 'calc' && !planVisible);
+    $('pendiente').textContent = 'Falta: ' + r.falta.map((k) => FALTA[k]).join(', ') + '.';
+    $('planSub').textContent = p ? p.nombre : 'Elige procedimiento y tratamiento';
+    if (!ok) { $('salida').innerHTML = ''; texto = ''; return; }
+    const RT = { alto: 'alto', no: 'bajo-moderado', moderado: 'moderado', bajo: 'bajo' }, CT = { alto: 'alto', moderado: 'mod' };
+    const pild = (t, v) => (v ? '<span class="riesgo ' + (CT[v] || '') + '">' + t + ': ' + RT[v] + '</span>' : '');
+    const dosT = r.tromb && r.trombAP;
+    $('salida').innerHTML = '<div class="pildoras"><span class="riesgo ' + r.riesgo + '">Sangrado: ' + A.RIESGOS[r.riesgo] + '</span>' + pild(dosT ? 'Trombótico (anticoagulante)' : 'Trombótico', r.tromb) + pild(dosT ? 'Trombótico (antiagregante)' : 'Trombótico', r.trombAP) + '</div>' + r.avisos.map((a) => '<p class="avisoP">' + esc(a) + '</p>').join('') + linea(r) + r.pautas.map((x) => {
+      const u = ultimaTxt(x), dl = [u && ['Última toma', u], x.puente && ['Puente', x.puente], x.reinicio && ['Reinicio', x.reinicio]].filter(Boolean);
+      return '<article class="pauta"><header><h3>' + esc(corto(x.id)) + '</h3><span class="estado ' + x.accion + '">' + ESTADO[x.accion] + '</span></header><p class="titulo">' + esc(x.titulo) + '</p>' +
+        (x.accion === 'mantener' && !x.notas.length ? '' : (dl.length && x.accion !== 'mantener' ? '<dl>' + dl.map(([a, b]) => '<dt>' + a + '</dt><dd>' + esc(b) + '</dd>').join('') + '</dl>' : '') + (x.notas.length ? '<ul>' + x.notas.map((n) => '<li>' + esc(n) + '</li>').join('') + '</ul>' : '')) +
+        (x.enlaces ? '<p class="enl">Dosis y preparación en el vademécum: ' + x.enlaces.map((k) => '<a href="vademecum_clinico.html#' + FICHAS[k][0] + '">' + FICHAS[k][1] + '</a>').join(' y ') + '.</p>' : '') + (x.puenteDias ? '<p class="enl">Dosis según peso y función renal: <a href="hbpm.html">HBPM</a>.</p>' : '') + '</article>';
+    }).join('');
+    const f = fechaDe(0);
+    texto = [p.nombre + (f && e.modo !== 'urg' ? ', ' + f.toLocaleDateString('es-ES') : '') + '. Riesgo de sangrado ' + A.RIESGOS[r.riesgo] + '.'].concat(r.tromb ? ['Anticoagulación por ' + (e.indac === 'otra' ? A.IND_AC.otra[1][e.detac][0].toLowerCase() : { fa: 'FA', etv: 'TVP/TEP', valv: 'prótesis mecánica' }[e.indac]) + '. Riesgo trombótico ' + RT[r.tromb] + '.'] : [], r.trombAP ? ['Antiagregación por ' + { primaria: 'prevención primaria', sinicp: 'enfermedad vascular', icp: 'stent coronario' }[e.motivo] + '. Riesgo trombótico ' + r.trombAP + '.'] : [],r.pautas.map((x) => {
+      const u = ultimaTxt(x);
+      if (x.accion === 'mantener') return '- ' + corto(x.id) + ': no suspender.';
+      return '- ' + corto(x.id) + ': ' + (u && x.accion !== 'ajustar' ? 'última toma ' + u.charAt(0).toLowerCase() + u.slice(1) + '.' : x.titulo.charAt(0).toLowerCase() + x.titulo.slice(1) + '.') + (x.puente && x.puenteDias ? ' Puente: ' + x.puente : '') + (x.reinicio ? ' Reinicio: ' + x.reinicio.charAt(0).toLowerCase() + x.reinicio.slice(1) : '');
+    })).join('\n');
+  }
+
+  function tablas() {
+    const t = (tit, sub, cab, filas, pie, ancha) => '<section class="card' + (ancha ? ' ancha' : '') + '"><h2>' + tit + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '<div class="tablaWrap"><table class="tabla"><thead><tr>' + cab.map((c) => '<th scope="col">' + c + '</th>').join('') + '</tr></thead><tbody>' + filas.map((f) => '<tr><th scope="row">' + f[0] + '</th>' + f.slice(1).map((c) => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' + (pie ? '<p>' + pie + '</p>' : '') + '</section>';
+    const L = { c80: '>80', c50: '50–80', c30: '30–49', c15: '15–29', c0: '<15' }, dd = (n) => n + (n === 1 ? ' día' : ' días');
+    const acod = (T, no) => Object.keys(L).map((k) => [esc(L[k]), T[k] ? dd(T[k][0]) : no, T[k] ? dd(T[k][1]) : no]);
+    const D = A.DIAS_AVK, P = A.DIAS_AP;
+    const porRiesgo = Object.keys(A.RIESGOS).map((k) => [cap(A.RIESGOS[k]), A.PROCS.filter((p) => p.riesgo === k).map((p) => esc(p.nombre)).join(' · ')]);
+    $('tablas').innerHTML =
+      t('Apixabán, rivaroxabán y edoxabán', 'Días completos sin tomarlo antes, además del día del procedimiento.', ['ClCr (ml/min)', 'Riesgo bajo', 'Moderado o alto'], acod(A.DIAS_XABAN, 'Medir nivel'), 'Riesgo mínimo: omitir la toma del día (apixabán, también la de la noche anterior). Sin puente.') +
+      t('Dabigatrán', 'Días completos sin tomarlo antes, además del día del procedimiento.', ['ClCr (ml/min)', 'Riesgo bajo', 'Moderado o alto'], acod(A.DIAS_DABI, 'Contraindicado'), 'Riesgo mínimo: omitir la toma de la noche anterior y la del día. En endoscopia de riesgo alto con ClCr 50–80, 2 días.') +
+      t('Acenocumarol y warfarina', 'Días sin tomarlo antes, según el INR de la semana previa.', ['INR previo', 'Acenocumarol', 'Warfarina'], [['Por debajo de 2', dd(D.sin.bajo), dd(D.war.bajo)], ['2–3', dd(D.sin.rango), dd(D.war.rango)], ['Por encima de 3', '3 días o más', '5 días o más']], 'Puente con HBPM solo si el riesgo trombótico es alto. Endoscopia de riesgo bajo: no suspender.') +
+      t('Antiagregantes', 'Días sin tomarlo antes, cuando toca suspender.', ['Fármaco', 'General', 'Endoscopia de riesgo alto'], [['AAS', '3 días (7 en riesgo crítico)', 'No suspender'], ['Clopidogrel', dd(P.clo), '7 días'], ['Ticagrelor', dd(P.tic), '7 días'], ['Prasugrel', dd(P.pra), '7 días'], ['Triflusal', '3–5 días', '—'], ['Dipiridamol, cilostazol', dd(P.dip), '—']], 'Riesgo mínimo y endoscopia de riesgo bajo: no suspender ninguno. AAS: se mantiene con riesgo bajo, en punciones y biopsias guiadas y si lleva stent.') +
+      t('Puente antiagregante', 'Solo si hay que suspender clopidogrel, ticagrelor o prasugrel con riesgo trombótico alto. Con Cardiología.', ['Fármaco', 'Perfusión IV', 'Parar antes'], [['Cangrelor', '0,75 mcg/kg/min', '1–6 h'], ['Tirofibán', '0,1 mcg/kg/min (0,05 si ClCr &lt;50)', '3–6 h']], 'Empezar 3 días antes con clopidogrel o ticagrelor y 4 días antes con prasugrel. Después, a las 4–6 h: carga de clopidogrel 300–600 mg o reiniciar cangrelor si no puede tomarlo.') +
+      t('HBPM', 'Tiempo desde la última dosis.', ['Dosis', 'ClCr ≥30', 'ClCr <30'], [['Profiláctica', '12 h', '24 h'], ['De tratamiento', '24 h', '24 h; 48 h si punción neuroaxial']], 'Si es una dosis de tratamiento única diaria, la última debe ser la mitad.') +
+      t('Anestesia neuroaxial', 'Tiempo desde la última dosis.', ['Fármaco', 'Intervalo'], [['ACOD a dosis de tratamiento', '72 h, o nivel &lt;30 ng/ml'], ['Rivaroxabán o edoxabán a dosis profiláctica', '24 h (30 h si ClCr &lt;30)'], ['Apixabán a dosis profiláctica', '36 h'], ['Dabigatrán a dosis profiláctica', '48 h'], ['Acenocumarol / warfarina', '3 / 5 días e INR normal'], ['AAS ≤200 mg', 'Sin intervalo'], ['Clopidogrel', '5–7 días'], ['Ticagrelor / prasugrel', '5 / 7 días']], '') +
+      t('Reinicio', 'Siempre que no sangre.', ['Riesgo de sangrado', 'Cuándo'], [['Mínimo', 'A la mañana siguiente'], ['Bajo o moderado', 'A las 24 h'], ['Alto o crítico', 'A las 48–72 h']], 'No solapar ACOD y HBPM.') +
+      t('Reversión urgente', '', ['Situación', 'Qué hacer'], [['Acenocumarol o warfarina, puede esperar 6 h', 'Vitamina K 10 mg IV e INR a las 6–8 h'], ['Acenocumarol o warfarina, no puede esperar', 'Vitamina K 10 mg IV + complejo protrombínico: 25 UI/kg (INR 2–3,9), 35 (4–6) o 50 (&gt;6)'], ['Dabigatrán', 'Idarucizumab 5 g IV'], ['Apixabán, rivaroxabán, edoxabán', 'Valorar complejo protrombínico 25–50 UI/kg (fuera de ficha)']], '') +
+      t('Riesgo trombótico del paciente anticoagulado', 'Alto: puente si toma acenocumarol o warfarina, y valorar aplazar.', ['Motivo', 'Alto', 'Bajo o moderado'], Object.values(A.IND_AC).map(([m, o]) => [m].concat([true, false].map((x) => Object.values(o).filter((v) => v[1] === x).map((v) => esc(v[0])).join(' · ')))), '', true) +
+      t('Riesgo trombótico del paciente antiagregado', 'Según el tiempo desde el evento o la revascularización.', ['Situación', 'Alto', 'Moderado', 'Bajo'], [['Evento vascular o revascularización', '<1 mes', '1–6 meses', '>6 meses'], ['SCA con factores de alto riesgo', '<3 meses', '3–12 meses', '>12 meses']].map((f) => f.map(esc)), 'Prevención primaria: riesgo bajo. Si no es bajo, aplazar; si no se puede, decidir con Cardiología.', true) +
+      t('Riesgo de sangrado de cada procedimiento', '', ['Riesgo', 'Procedimientos'], porRiesgo, '', true);
+  }
+
+  let vista = 'calc', planVisible = false;
+  document.addEventListener('change', (ev) => {
+    const t = ev.target; if (t.name === 'vista') vista = t.value;
+    else if (t.id === 'neuro') e.neuro = t.checked;
+    else if (t.name === 'ap') { e.ap = t.checked ? A.apMarcar(e.ap, t.value) : e.ap.filter((x) => x !== t.value); e.ap = Object.keys(A.AP).filter((k) => e.ap.includes(k)); }
+    else if (t.name === 'ac') { e.ac = t.value; delete e.ult; delete e.coag; if (e.indac && !A.motivosAC(e.ac).includes(e.indac)) { delete e.indac; delete e.detac; } }
+    else if (t.type === 'radio' && t.name !== 'sexo') { e[t.name] = t.value; if (t.name === 'indac') delete e.detac; if (t.name === 'tap') delete e.fac; }
+    $('status').textContent = ''; render();
+  });
+  document.addEventListener('input', (ev) => {
+    if (ev.target.id === 'buscar') return lista();
+    if (['edad', 'peso', 'creat'].includes(ev.target.id) || ev.target.name === 'sexo') {
+      const v = (id) => ($(id).value === '' ? NaN : Number($(id).value.replace(',', '.'))), s = (document.querySelector('[name=sexo]:checked') || {}).value;
+      const cg = A.cockcroftGault(v('edad'), s, v('peso'), v('creat'));
+      $('cgres').textContent = Number.isFinite(cg) ? 'ClCr ' + Math.round(cg) + ' ml/min.' : 'Al completarlo marca el tramo solo.';
+      if (Number.isFinite(cg)) { e.clcr = A.tramoClcr(cg); render(); }
+    }
+    if (ev.target.id === 'fecha') render();
+  });
+  $('lista').addEventListener('click', (ev) => { const b = ev.target.closest('[data-p]'); if (!b) return; e.proc = b.dataset.p; e.riesgo = ''; e.neuro = false; $('neuro').checked = false; $('cambiarRiesgo').open = false; if (e.proc === 'cadera') { e.modo = 'urg'; document.querySelector('[name=modo][value=urg]').checked = true; } render(); });
+  $('cambiar').addEventListener('click', () => { e.proc = ''; e.riesgo = ''; $('buscar').value = ''; lista(); render(); $('buscar').focus(); });
+  $('verPlan').addEventListener('click', () => $('plan').scrollIntoView({ behavior: 'smooth' }));
+  if ('IntersectionObserver' in window) new IntersectionObserver((x) => { planVisible = x[0].isIntersecting; $('verPlan').classList.toggle('on', !planVisible && !!texto && vista === 'calc'); }, { rootMargin: '0px 0px -80px' }).observe($('plan'));
+  $('copiar').addEventListener('click', async () => { try { await navigator.clipboard.writeText(texto); $('status').textContent = 'Pauta copiada.'; } catch (_) { $('status').textContent = 'No se pudo copiar.'; } });
+  $('reset').addEventListener('click', () => { Object.keys(e).forEach((k) => delete e[k]); Object.assign(e, { modo: 'prog', proc: '', riesgo: '', neuro: false, ac: '', ap: [] }); document.querySelectorAll('#vistaCalc input').forEach((i) => { if (i.type === 'radio' || i.type === 'checkbox') i.checked = (i.name === 'modo' && i.value === 'prog') || (i.name === 'ac' && !i.value); else i.value = ''; }); $('cgres').textContent = 'Al completarlo marca el tramo solo.'; $('cg').open = false; $('status').textContent = ''; lista(); render(); scrollTo(0, 0); });
+  lista(); tablas(); render();
+})();
+</script>
+<aside class="portalNotice"><p><strong>Aviso de uso clínico.</strong> Herramienta de apoyo a la práctica clínica dirigida a profesionales sanitarios. Sus resultados son orientativos y no sustituyen el juicio clínico ni la valoración individualizada del paciente.</p></aside><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=75" defer></script></body></html>
