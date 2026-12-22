@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="light" name="color-scheme"/><title>CHA₂DS₂-VA · HAS-BLED · Herramientas clínicas</title>
+<link rel="stylesheet" href="css/plantilla.css?v=83"><style>:root{--cat:#a71729;--cat-pale:#fff1f2}
+.tabbar{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:24px}.tab{border:1px solid var(--border);border-bottom:3px solid var(--border);background:#fff;color:var(--text);border-radius:12px 12px 8px 8px;padding:12px 18px;min-height:64px;text-align:left}.tab b{display:block;font-size:15px}.tab small{display:block;color:#56687c;font-size:12px}.tab[aria-selected="true"]{border-color:var(--cat);background:var(--cat-pale)}.tabbar+.layout{margin-top:18px}.card[hidden]{display:none}@media(max-width:570px){.tab{padding:10px 12px}}@media print{.tabbar{display:none!important}}</style><link href="favicon.ico" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#004c19" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link rel="stylesheet" href="legal.css?v=71"><style>body>header{background:linear-gradient(115deg,#20394A,#27465B)!important}</style><link rel="stylesheet" href="calculadoras_v70.css?v=77"><link rel="stylesheet" href="portal_v70.css?v=72"><link rel="stylesheet" href="css/navegacion.css?v=86"><script src="tema_oscuro.js?v=3"></script></head><body>
+<header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="calculadoras.html#/categoria/cardiologia">← Calculadoras y escalas</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">CALCULADORAS Y ESCALAS</div></div>
+<h1>Fibrilación auricular: riesgo tromboembólico y hemorrágico</h1><p>Dos escalas independientes para decidir la anticoagulación y corregir los factores de riesgo de sangrado.</p><div class="chips"><span class="chip">CHA₂DS₂-VA: anticoagulación</span><span class="chip">HAS-BLED: factores corregibles</span></div></div></header>
+<div class="wrap tabbar" role="tablist" aria-label="Seleccionar escala"><button aria-controls="form-cha2ds2-va" aria-selected="true" class="tab" data-tab="cha2ds2-va" id="tab-cha2ds2-va" role="tab" type="button"><b>CHA₂DS₂-VA</b><small>Riesgo tromboembólico</small></button><button aria-controls="form-has-bled" aria-selected="false" class="tab" data-tab="has-bled" id="tab-has-bled" role="tab" type="button"><b>HAS-BLED</b><small>Riesgo hemorrágico</small></button></div>
+<main class="wrap layout"><section class="maincol"><div class="card" id="form-cha2ds2-va" role="tabpanel" aria-labelledby="tab-cha2ds2-va"><div class="section-heading"><h2>CHA₂DS₂-VA · Riesgo tromboembólico</h2><p>Seleccione una respuesta por apartado. No hay valores preseleccionados.</p></div><div id="questions-cha2ds2-va"></div><p class="note">Con miocardiopatía hipertrófica, amiloidosis cardiaca, estenosis mitral moderada-grave o prótesis valvular mecánica, la anticoagulación está indicada sea cual sea la puntuación. El riesgo hemorrágico (<a href="#has-bled">HAS-BLED</a>) sirve para corregir factores modificables, no para negar la anticoagulación. En FA subclínica detectada solo por un dispositivo, individualizar. El sexo no puntúa: sustituye a CHA₂DS₂-VASc.</p></div>
+<div class="card" id="form-has-bled" role="tabpanel" aria-labelledby="tab-has-bled" hidden><div class="section-heading"><h2>HAS-BLED · Riesgo hemorrágico</h2><p>Identifica factores de riesgo hemorrágico, especialmente los corregibles. Seleccione una respuesta por apartado.</p></div><div id="questions-has-bled"></div><p class="note">El objetivo es corregir riesgo modificable (TA, AINE/antiagregantes, alcohol, calidad del control del INR) y planificar seguimiento, no denegar tratamiento automáticamente.</p></div></section>
+<aside aria-label="Resultados" class="sidebar"><div class="score-head"><h2 id="scoreTitle">Resultado · CHA₂DS₂-VA</h2><p>Interpretación automática tras completar todos los apartados</p></div><div class="body"><div class="progressinfo" id="progressText">0 apartados completados</div><div aria-hidden="true" class="track"><div class="fill" id="fill"></div></div><div aria-live="polite" class="verdict" id="verdict" role="status"><div class="stat"><strong aria-live="polite" id="score">—</strong><span>puntos</span></div></div><section class="scoreMeaning"><div class="scoreMeaningHeading">Significado de la puntuación</div><h3 id="resultTitle">Valoración pendiente</h3><p id="resultText">Complete los criterios para calcular el resultado.</p></section><label class="reportlabel" for="report">Texto para la historia clínica</label><textarea class="report" id="report" placeholder="Complete el cuestionario para generar el informe." readonly=""></textarea><div class="actions"><button class="btn primary pc-copy" disabled="" id="copy" type="button">Copiar resultado</button><button class="btn" disabled="" id="print" type="button">Imprimir</button><button class="btn" id="reset" type="button">Nueva evaluación</button></div><div aria-live="polite" class="status" id="status" role="status"></div></div></aside></main>
+<section class="wrap sources"><details><summary>Referencias y metodología</summary><p>Herramienta orientativa de apoyo clínico. Las puntuaciones e interpretaciones requieren confirmar la situación del paciente y el contexto de aplicación. No almacena ni envía respuestas a servidores.</p><ul><li><a href="https://academic.oup.com/eurheartj/article/45/36/3314/7738779" target="_blank" rel="noopener noreferrer">Guía ESC 2024 sobre fibrilación auricular</a></li><li><a href="https://www.acc.org/Latest-in-Cardiology/ten-points-to-remember/2024/09/17/04/05/2024-ESC-guidelines-for-AF-esc-2024" target="_blank" rel="noopener noreferrer">Resumen práctico ACC de guías ESC</a></li><li><a href="https://academic.oup.com/view-large/303292742" target="_blank" rel="noopener noreferrer">Criterios HAS-BLED (Oxford Academic)</a></li><li><a href="https://www.ccm.health.qld.gov.au/appendices/has-bled" target="_blank" rel="noopener noreferrer">Guía clínica HAS-BLED (Queensland Health)</a></li></ul></details></section>
+<footer class="wrap footer">Aplicación HTML local · Diseño no afiliado oficialmente a sociedades científicas.</footer>
+<script>
+'use strict';
+// Dos escalas en una página, como tep_escalas.html: la pestaña va en la dirección (#cha2ds2-va, #has-bled).
+const ESCALAS={
+ 'cha2ds2-va':{short:'CHA₂DS₂-VA',copia:'CHA2DS2-VA',prefijo:'va-',questions:[
+  {"id": "edad", "label": "Edad", "values": [0, 1, 2], "choices": ["<65 años", "65–74 años", "≥75 años"]},
+  {"id": "ic", "label": "Insuficiencia cardiaca", "hint": "Síntomas y signos de IC con cualquier FEVI, o FEVI ≤40 % aunque esté asintomático.", "choices": ["No", "Sí"]},
+  {"id": "hta", "label": "Hipertensión arterial", "hint": "PA en reposo >140/90 mmHg en ≥2 ocasiones o tratamiento antihipertensivo.", "choices": ["No", "Sí"]},
+  {"id": "dm", "label": "Diabetes mellitus", "hint": "Tipo 1 o 2, o tratamiento hipoglucemiante.", "choices": ["No", "Sí"]},
+  {"id": "ictus", "label": "Ictus, AIT o embolia arterial previa", "values": [0, 2], "choices": ["No", "Sí"]},
+  {"id": "vascular", "label": "Enfermedad vascular", "hint": "Enfermedad coronaria (infarto, angina, revascularización o lesiones significativas), arteriopatía periférica o placa aórtica compleja.", "choices": ["No", "Sí"]}],
+  assessment(n){
+   if(n===0)return {title:'Puntuación de riesgo bajo',detail:'0 puntos: no se recomienda anticoagulación oral por esta escala. Reevaluar periódicamente.',style:'good'};
+   if(n===1)return {title:'Puntuación de riesgo intermedio',detail:'1 punto: considerar anticoagulación oral mediante decisión compartida.',style:'warn'};
+   return {title:'Puntuación de riesgo elevado',detail:'≥2 puntos: se recomienda anticoagulación oral en FA clínica, salvo contraindicación.',style:'risk'};
+  }},
+ 'has-bled':{short:'HAS-BLED',copia:'HAS-BLED',prefijo:'hb-',questions:[
+  {"id": "hta", "label": "Hipertensión no controlada", "hint": "Tensión arterial sistólica >160 mmHg, no simplemente antecedente de HTA.", "choices": ["No", "Sí"]},
+  {"id": "renal", "label": "Función renal alterada", "hint": "Diálisis, trasplante renal o creatinina >2,26 mg/dL (>200 µmol/L).", "choices": ["No", "Sí"]},
+  {"id": "hep", "label": "Función hepática alterada", "hint": "Cirrosis, bilirrubina >2× LSN, o GOT/AST, GPT/ALT o fosfatasa alcalina >3× LSN.", "choices": ["No", "Sí"]},
+  {"id": "ictus", "label": "Antecedente de ictus", "choices": ["No", "Sí"]},
+  {"id": "hemorragia", "label": "Hemorragia mayor previa o predisposición", "hint": "Incluye anemia o trombocitopenia grave.", "choices": ["No", "Sí"]},
+  {"id": "inr", "label": "INR lábil en tratamiento con AVK", "hint": "Si no utiliza antagonistas de vitamina K, seleccione «No recibe AVK».", "values": [0, 0, 1], "choices": ["No recibe AVK", "AVK con TRT ≥60 %", "AVK con TRT <60 %"]},
+  {"id": "edad", "label": "Edad >65 años", "choices": ["No", "Sí"]},
+  {"id": "farmacos", "label": "Uso concomitante de antiagregantes o AINE", "choices": ["No", "Sí"]},
+  {"id": "alcohol", "label": "Consumo excesivo de alcohol", "hint": "Criterio clásico: ≥8 bebidas alcohólicas/semana.", "choices": ["No", "Sí"]}],
+  assessment(n){
+   if(n>=3)return {title:'Riesgo hemorrágico elevado',detail:'HAS-BLED ≥3: puntuación indicativa de mayor riesgo hemorrágico. Corregir factores modificables y planificar seguimiento más estrecho; no retirar ni denegar anticoagulación solo por esta puntuación.',style:'risk'};
+   return {title:'Puntuación inferior al umbral de riesgo elevado',detail:'HAS-BLED 0–2: puntuación inferior al umbral de alto riesgo hemorrágico; no excluye hemorragias. Revisar factores modificables y reevaluar periódicamente.',style:'good'};
+  }}
+};
+const TABS=Object.keys(ESCALAS);
+const $=id=>document.getElementById(id);
+const answers={'cha2ds2-va':{},'has-bled':{}};
+let current=TABS[0];
+function create(k){
+ const E=ESCALAS[k],target=$('questions-'+k);
+ E.questions.forEach((q,i)=>{
+   const section=document.createElement('div');section.className='question';
+   const title=document.createElement('div');title.className='question-title';
+   const num=document.createElement('span');num.className='number';num.textContent=String(i+1).padStart(2,'0');
+   const word=document.createElement('span');word.textContent=q.label;title.append(num,word);section.append(title);
+   if(q.hint){const hint=document.createElement('small');hint.className='help';hint.textContent=q.hint;section.append(hint)}
+   const choices=document.createElement('div');choices.className='choices';choices.setAttribute('role','group');choices.setAttribute('aria-label',q.label);
+   q.choices.forEach((label,j)=>{
+      const l=document.createElement('label');l.className='choice';
+      const r=document.createElement('input');r.type='radio';r.name=E.prefijo+q.id;r.value=String(j);r.autocomplete='off';
+      r.addEventListener('change',()=>{answers[k][q.id]=q.values?q.values[j]:j;$('status').textContent='';update()});
+      const span=document.createElement('span');span.textContent=label;
+      l.append(r,span);choices.append(l);
+   });
+   section.append(choices);target.append(section)
+ });
+}
+function data(k){
+ const v=Object.values(answers[k]);
+ return {total:v.reduce((a,b)=>a+b,0),completed:v.length,complete:v.length===ESCALAS[k].questions.length};
+}
+// Si las dos escalas están completas, el texto para copiar lleva las dos.
+function makeReport(){
+ return TABS.filter(k=>data(k).complete).map(k=>{const n=data(k).total;return ESCALAS[k].copia+': '+n+(n===1?' punto.':' puntos.')}).join('\n');
+}
+function update(){
+ const E=ESCALAS[current],s=data(current),box=$('verdict');
+ $('scoreTitle').textContent='Resultado · '+E.short;
+ $('progressText').textContent=s.completed+' de '+E.questions.length+' apartados completados';
+ $('fill').style.width=(100*s.completed/E.questions.length)+'%';
+ $('score').textContent=s.complete?String(s.total):'—';
+ box.className='verdict';$('copy').disabled=$('print').disabled=!s.complete;
+ if(!s.complete){$('resultTitle').textContent='Valoración pendiente';$('resultText').textContent='Complete los apartados para obtener la puntuación. No se interpretan las respuestas parciales.';$('report').value='';return}
+ const r=E.assessment(s.total);box.classList.add(r.style);$('resultTitle').textContent=r.title;$('resultText').textContent=r.detail;
+ $('report').value=makeReport();
+}
+function show(k){
+ current=k;
+ for(const t of TABS){const on=t===k;$('form-'+t).hidden=!on;$('tab-'+t).setAttribute('aria-selected',String(on));$('tab-'+t).tabIndex=on?0:-1}
+ $('status').textContent='';update();
+}
+const fromHash=()=>{const h=location.hash.slice(1);return TABS.includes(h)?h:TABS[0]};
+function go(k){if(location.hash!=='#'+k)location.hash=k;show(k)}
+async function copyReport(){
+ const value=$('report').value;if(!value)return;
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{$('report').select();if(!document.execCommand('copy'))throw new Error('copy')} $('status').textContent='Informe copiado al portapapeles.'}
+ catch(e){$('report').focus();$('report').select();$('status').textContent='Seleccione el texto del informe y cópielo manualmente.'}
+}
+$('copy').addEventListener('click',copyReport);
+$('print').addEventListener('click',()=>{if(data(current).complete)window.print()});
+$('reset').addEventListener('click',()=>{
+ if(data(current).completed>0&&!confirm('¿Borrar las respuestas de '+ESCALAS[current].short+'?'))return;
+ document.querySelectorAll('#questions-'+current+' input').forEach(x=>x.checked=false);
+ answers[current]={};update();$('status').textContent='Nueva evaluación iniciada.';
+});
+document.querySelectorAll('[data-tab]').forEach(b=>{
+ b.addEventListener('click',()=>go(b.dataset.tab));
+ b.addEventListener('keydown',e=>{if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;e.preventDefault();const k=e.key==='Home'?TABS[0]:e.key==='End'?TABS[1]:TABS[1-TABS.indexOf(current)];go(k);$('tab-'+k).focus()});
+});
+window.addEventListener('hashchange',()=>show(fromHash()));
+TABS.forEach(create);
+if(!TABS.includes(location.hash.slice(1)))history.replaceState(null,'','#'+TABS[0]);
+show(fromHash());
+</script><aside class="portalNotice"><p><strong>Aviso de uso clínico.</strong> Herramienta de apoyo a la práctica clínica dirigida a profesionales sanitarios. Sus resultados son orientativos y no sustituyen el juicio clínico ni la valoración individualizada del paciente.</p></aside><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=75" defer></script></body></html>

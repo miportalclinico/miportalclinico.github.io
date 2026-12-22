@@ -10,7 +10,7 @@ const { navegadorYBase } = require('./ayudas');
 
 const RAIZ = path.resolve(__dirname, '..');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const FUERA = /^(vademecum|equivalencias|analizador_tratamientos|editor_analiticas|editor_ia_local|acceso|invitacion|aviso-legal|condiciones-de-uso|cookies|privacidad|propiedad-intelectual|metadona|cha2ds2_vasc)/;
+const FUERA = /^(vademecum|equivalencias|analizador_tratamientos|editor_analiticas|editor_ia_local|acceso|invitacion|aviso-legal|condiciones-de-uso|cookies|privacidad|propiedad-intelectual|metadona|cha2ds2_vasc|cha2ds2_va|has_bled)/;
 const paginas = fs.readdirSync(RAIZ).filter((f) => f.endsWith('.html') && !FUERA.test(f)).sort();
 
 for (const tema of ['light', 'dark']) {

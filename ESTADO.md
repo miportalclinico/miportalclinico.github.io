@@ -40,11 +40,17 @@
 - «Buscar … en el DTME» (`dtme.js`), en la portada y en el diccionario: solo un enlace a dtme.ranm.es con el término. No copiar sus definiciones (obra protegida de la RANM).
 - Pruebas: `tests/buscador.test.js` (avisa si una ficha, documento o calculadora no se encuentra).
 
+## 22/12/2026 · Claude · CHA₂DS₂-VA y HAS-BLED en una sola página (pedido por Javier)
+
+- Página nueva `fa_escalas.html`, con una pestaña por escala como `tep_escalas.html`. Para enlazar: `fa_escalas.html#cha2ds2-va` y `fa_escalas.html#has-bled`.
+- `cha2ds2_va.html`, `cha2ds2_vasc.html` y `has_bled.html` son solo redirecciones. Favoritos y recientes pasan solos (`moved` en `portal_preferences_v70.js`).
+- Respuestas independientes; si las dos escalas están completas, el texto para copiar lleva las dos.
+- En `fa_escalas.html` y `tep_escalas.html` el botón de favoritos sigue ahora a la pestaña abierta.
+
 ## 22/12/2026 · Claude · CHA₂DS₂-VA sustituye a CHA₂DS₂-VASc (pedido por Javier)
 
 - Queda una sola calculadora, `cha2ds2_va.html` (ESC 2024, sin sexo, 0–8 puntos): 0 no se recomienda anticoagulación, 1 considerar, ≥2 recomendada. Definiciones de cada criterio actualizadas y aviso de las situaciones en las que se anticoagula sin mirar la puntuación.
 - `cha2ds2_vasc.html` se conserva solo como redirección. Sale del menú y del buscador («chadsvasc» encuentra la nueva). Los favoritos y recientes guardados pasan solos a la nueva (`moved` en `portal_preferences_v70.js`).
-- Para enlazar, usar siempre `cha2ds2_va.html`.
 
 ## 22/12/2026 · Claude · Consultas monográficas y consulta de ETEV (pedido por Javier)
 

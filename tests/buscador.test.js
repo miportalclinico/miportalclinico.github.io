@@ -42,7 +42,7 @@ test('no lleva a páginas que no existen ni a fichas retiradas', () => {
 
 // Lo escrito → enlace que tiene que salir el primero (es el que abre Intro).
 const PRIMERO = {
-  fib4: 'fib4.html', hasbled: 'has_bled.html', chads: 'cha2ds2_va.html', wel: 'wells.html',
+  fib4: 'fib4.html', hasbled: 'fa_escalas.html#has-bled', chads: 'fa_escalas.html#cha2ds2-va', wel: 'wells.html',
   TNK: 'vademecum_clinico.html#tenecteplasa', NTG: 'vademecum_clinico.html#solinitrina_fuerte',
   CCP: 'vademecum_clinico.html#prothromplex', norepinefrina: 'vademecum_clinico.html#noradrenalina',
   Eliquis: 'vademecum_clinico.html#apixaban', Sintrom: 'antitromboticos.html', clexane: 'hbpm.html#enoxaparina',
