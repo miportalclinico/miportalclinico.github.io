@@ -870,6 +870,46 @@ function createHourlyInfusion(d){
  weight.addEventListener('input',render);render();return host;
 }
 
+// Cálculos de dosis exacta por peso: consulta, no orden ni redondeo de la dosis.
+// El selector no aplica ninguna dosis hasta elegir el tramo explícitamente.
+function computeWeightDoseReference(weight,option,conf){
+ if(typeof weight!=='number'||!Number.isFinite(weight)||weight<20||weight>250||!option||!Number.isFinite(option.factor)||option.factor<=0||!Number.isFinite(conf.containerDose)||conf.containerDose<=0)return null;
+ const dose=Number((weight*option.factor).toFixed(8));
+ const containers=Math.ceil(dose/conf.containerDose);
+ const ml=conf.containerVolume?dose*conf.containerVolume/conf.containerDose:null;
+ if(conf.finalVolume&&(!(ml>0)||ml>=conf.finalVolume))return null;
+ return {dose,containers,ml};
+}
+function createWeightDoseReference(d){
+ const conf=d.weightDoseReference,host=element('section','specialInfusion weightDoseReference');
+ host.append(element('h3','specialTitle',conf.title));
+ const weight=element('input','control');weight.type='number';weight.min='20';weight.max='250';weight.step='0.1';weight.inputMode='decimal';weight.placeholder='Peso corporal real (kg)';weight.setAttribute('aria-label','Peso corporal real (kg)');host.append(weight);
+ let selected=conf.selectorLabel?null:conf.options[0];
+ const buttons=[];
+ if(conf.selectorLabel){
+  const group=element('div','preparationOptions');group.setAttribute('role','group');group.setAttribute('aria-label',conf.selectorLabel);
+  host.append(element('b','',conf.selectorLabel),group);
+  for(const opt of conf.options){
+   const b=element('button','preparationButton',opt.label);b.type='button';b.setAttribute('aria-pressed','false');
+   b.onclick=()=>{selected=opt;for(const [button,entry] of buttons){const on=entry===selected;button.classList.toggle('active',on);button.setAttribute('aria-pressed',String(on))}render()};
+   buttons.push([b,opt]);group.append(b);
+  }
+ }
+ const result=element('div','selectedPreparation');result.setAttribute('aria-live','polite');host.append(result);
+ const f=n=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:6});
+ function render(){
+  result.replaceChildren();
+  if(!selected){result.append(element('p','small','Selecciona el rango de INR para calcular la dosis.'));return;}
+  const value=weight.value.trim()===''?NaN:Number(weight.value),r=computeWeightDoseReference(value,selected,conf);
+  if(!r){result.append(element('p','weightWarning','Introduce un peso adulto válido entre 20 y 250 kg.'));return}
+  result.append(element('strong','',f(r.dose)+' '+conf.unit+' IV'),element('p','small',f(selected.factor)+' '+conf.unit+'/kg · '+f(value)+' kg'));
+  if(r.ml!==null)result.append(element('p','',f(r.ml)+' ml de medicamento'));
+  result.append(element('p','',r.containers+' '+conf.container+(r.containers===1?'':conf.container==='vial'?'es':'s')+' a abrir (no administrar el sobrante).'));
+  if(conf.finalVolume)result.append(element('p','small','Completar a '+f(conf.finalVolume)+' ml con '+conf.solvent+'; perfundir en '+f(conf.durationMinutes)+' min ('+f(conf.finalVolume*60/conf.durationMinutes)+' ml/h).'));
+ }
+ weight.addEventListener('input',render);render();host.append(notaInfo(conf.note,'Administrar solo la dosis calculada, no el contenido completo de todos los envases.'));return host;
+}
+
 function show(id,scroll){if(!completo){pendiente=[id,scroll];const e=$('drugDetail');e.replaceChildren(element('p','blank','Cargando ficha…'));return}const d=D.find(x=>x.id===id);if(!d)return;if(current!==id)$('genericAccordion').open=false;current=id;if(location.hash!=='#'+id){if(movil()&&!document.body.classList.contains('vadeFicha'))history.pushState({vadeFicha:1},'','#'+id);else history.replaceState(history.state,'','#'+id)}const e=$('drugDetail');const stored=$('lyticBox');if(stored&&stored.parentNode!==$('lyticHome'))$('lyticHome').append(stored);document.querySelectorAll('#lyticBox .pesoOculto').forEach(x=>x.classList.remove('pesoOculto'));e.replaceChildren();const pauta=crearPautaFicha();
 const hd=element('div','drugHead'),hwrap=element('div','');const h2=element('h2','',d.name);if(d.sigla)h2.append(element('span','sigla',' – '+d.sigla));hwrap.append(h2,element('div','subdrug',d.brand+' · '+d.routes),distintivos(d));
 if(d.briefMechanism||(['adrenalina','dopamina','dobutamina','levosimendan','isoprenalina'].includes(d.id)&&d.mechanism))hwrap.append(element('div','mechanismBrief',d.briefMechanism||d.mechanism));const star=makeStar(id);star.id='detailStar';hd.append(hwrap,star);e.append(hd);/* Vasoactivos y antiHTA: sin enlace repetido al comparador; ya está en los accesos de arriba (Javier, 21/12/2026). */if(id==='furosemida'||id==='ssh_ic'){const a=element('a','v83CompareLink','↔ Protocolo de descongestión y resistencia diurética');a.href='#protocolo-diuresis';e.append(a)}
@@ -881,6 +921,7 @@ const resumen=d.referenceShort||d.dosingBrief||d.dosing,remite=d.doseRows?.lengt
 const indic=renderIndications(d);e.append(indic);
 const toolsPanel=element('section','v82Prescription');
 if(d.bolusCalc)toolsPanel.append(createBolusCalculator(d));
+if(d.weightDoseReference)toolsPanel.append(createWeightDoseReference(d));
 if(d.responseInfusion)toolsPanel.append(createResponseInfusion(d));
 if(d.hourlyInfusion)toolsPanel.append(createHourlyInfusion(d));
 if(d.minuteInfusion)toolsPanel.append(createHourlyInfusion(d));

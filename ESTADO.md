@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 22/12/2026 (ChatGPT, presentaciones y calculadoras de reversores; rama desarrollo/chatgpt-presentaciones-reversores).
 > Última actualización: 21/12/2026 (ChatGPT, revisión de fármacos y PWA; rama desarrollo/chatgpt-vademecum-reversores-pwa).
 > Última actualización: 22/12/2026 (Claude, Revisión de tratamientos: leer fotos de cajas y listas).
 > Última actualización: 22/12/2026 (Claude, Antibióticos: tanda de cefalosporinas).
@@ -26,6 +27,14 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 22/12/2026 · ChatGPT — presentaciones y calculadoras de reversores
+
+- Base: main c4427af0 (PR #94 vademécum/PWA y PR #95 cefalosporinas ya incorporadas). Conservar iconos PWA, orden de concentraciones, revisiones anteriores e insulina IV sin cambios.
+- Presentaciones acordadas: fenilefrina Altan 10 mg/1 ml únicamente; las soluciones IV diluidas quedan fuera por alcance, no son colirios por el mero hecho de su concentración. Heparina sódica Sala 5.000 UI/5 ml y 25.000 UI/5 ml; SG 5 % recogido en sus FT pero no extrapolar estabilidad específica a 100 UI/ml. Zoledronato Tillomed 4 mg/5 ml concentrado y Aclasta 5 mg/100 ml para osteoporosis/Paget, sin 4 mg/100 ml. Risperidona comprimido de 1 mg y solución oral 1 mg/ml (100 ml). Quetiapina 25 mg de liberación inmediata; dosis inferiores excepcionales solo según divisibilidad del producto. Propofol 1 % 20/100 ml y 2 % 50/100 ml; diltiazem VO 60 mg convencional, 120/180 mg de liberación modificada.
+- Prothromplex Total 500 UI/17 ml: peso único de la ficha y selector INR sin elección por defecto (2,0–3,9 / 4,0–6,0 / >6,0). Devuelve UI y viales a abrir, sin redondear la dosis a envases ni calcular volumen con concentración nominal; no automatiza INR <2, anti-Xa ni redosis. En Dosis, una sola indicación AVK con los tres rangos y anti-Xa separado.
+- Desmopresina: rescate de sobrecorrección de hiponatremia y diabetes insípida central primero, hemostasia después. Sin desarrollar clamp proactivo ni hemorragia intracraneal. Calculadora exclusivamente hemostática: 0,3 µg/kg, ampolla 4 µg/1 ml y completar a 50 ml SF 0,9 % en 30 min; muestra dosis, volumen de medicamento y ampollas a abrir. No redosis ni órdenes automáticas.
+- Se conserva el estado de revisión de las fichas: confirmación de presentaciones no equivale a validación clínica integral. Se añadieron pruebas unitarias y de interfaz para las calculadoras, y se ajustaron las pruebas de catálogo. No fusionar hasta revisión y CI.
 
 ## 21/12/2026 · ChatGPT — revisión de fármacos y PWA (rama para revisión)
 

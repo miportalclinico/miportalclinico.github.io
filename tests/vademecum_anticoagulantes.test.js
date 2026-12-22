@@ -40,8 +40,9 @@ test('Anticoagulantes: fichas e índice coherentes; consulta sin órdenes autom�
   assert.match(hnf.preparationDetail, /retirar 25 ml.*5 viales/);
   assert.match(hnf.preparationDetail, /retirar 5 ml.*1 vial/);
   assert.doesNotMatch(hnf.preparationDetail, /500 ml/);
-  assert.match(hnf.notes, /Sala admite[n]? SG 5 %/);
-  assert.match(hnf.notes, /Rovi.*desaconseja/);
+  assert.match(hnf.compatibility, /SG 5 %: diluyente recogido.*Sala/);
+  assert.match(hnf.compatibility, /no específicos a 100 UI\/ml/);
+  assert.doesNotMatch(hnf.presentation + hnf.notes, /Rovi/);
   assert.match(hnf.referenceTable.note, /65–85 s/);
   assert.equal(drug('heparina_sodica').mathInfusion.amount / drug('heparina_sodica').mathInfusion.volume, 100);
 });
