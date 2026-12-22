@@ -24,7 +24,7 @@
   };
   const SITUA = {
     valv: 'Prótesis mecánica o estenosis mitral moderada-grave', saf: 'Síndrome antifosfolipídico', emb: 'Embarazo o lactancia',
-    childb: 'Cirrosis Child-Pugh B', childc: 'Cirrosis Child-Pugh C o con coagulopatía', sang: 'Gastritis, esofagitis, reflujo o riesgo alto de sangrado'
+    childb: 'Cirrosis Child-Pugh B', childc: 'Cirrosis Child-Pugh C o con coagulopatía', obes: 'Peso >120 kg o IMC >40', sang: 'Gastritis, esofagitis, reflujo o riesgo alto de sangrado'
   };
 
   const ORDEN = ['ok', 'ajuste', 'valorar', 'aviso', 'no'];
@@ -49,6 +49,7 @@
     if (s('emb')) m.push('Embarazo o lactancia: usar HBPM.');
     if (k === 'dab' && (s('childb') || s('childc'))) m.push('Contraindicado en hepatopatía que pueda afectar a la supervivencia.');
     else if (s('childc')) m.push('Hepatopatía grave o con coagulopatía.');
+    if (s('obes') && (p.ind === 'tx' || p.ind === 'ext') && (k === 'edo' || k === 'dab')) m.push('Peso >120 kg o IMC >40: no recomendado en TVP/TEP, faltan datos.');
     if (s('childb') && k === 'riv') m.push('Contraindicado en Child-Pugh B.');
     if (k === 'dab' && (p.renal === 'bajo' || p.renal === 'min')) m.push('Contraindicado con ClCr <30.');
     else if (p.renal === 'min') m.push('No recomendado con ClCr <15 ni en diálisis.');
@@ -180,36 +181,50 @@
     });
   }
 
-  /* Escala visual: franjas de ClCr de cada fármaco (filas 0: >95, 1: 50–95, 2: 30–50, 3: 15–29, 4: <15).
-     Las dosis salen de tabla(); aquí solo se añaden los matices que no dependen del ClCr. */
-  const MATIZ = {
-    fa: { api: { alto: '2,5 mg si ≥2 criterios', medio: '2,5 mg si ≥2 criterios' }, edo: { alto: '30 mg si ≤60 kg o inhibidor' }, dab: { alto: '110 mg si ≥80 años o verapamilo', medio: 'Valorar 110 mg' } },
-    tx: { riv: { medio: 'Valorar 15 mg desde el día 22', bajo: 'Valorar 15 mg desde el día 22' }, edo: { alto: '30 mg si ≤60 kg o inhibidor' }, dab: { alto: '110 mg si ≥80 años o verapamilo', medio: 'Valorar 110 mg' } },
-    ext: { riv: { alto: '20 mg si alto riesgo de recurrencia' }, edo: { alto: '30 mg si ≤60 kg o inhibidor' }, dab: { alto: '110 mg si ≥80 años o verapamilo', medio: 'Valorar 110 mg' } },
-    px: { dab: { alto: '150 mg si ≥75 años o interacción' } }
-  };
-  function escala(ind) {
-    const t = tabla(ind), r = {};
-    Object.keys(FARMACOS).forEach((k, i) => {
-      const b = [];
-      t.forEach((f, n) => {
-        const c = f.celdas[i], x = { desde: n ? n + 1 : 0, hasta: n + 1, tramo: f.clave, estado: c.estado, texto: c.texto, matiz: ((MATIZ[ind] || {})[k] || {})[f.clave] || '' }, u = b[b.length - 1];
-        if (u && u.texto === x.texto && u.estado === x.estado && u.matiz === x.matiz) u.hasta = x.hasta; else b.push(x);
-      });
-      // Edoxabán en FA: con ClCr muy alto la ficha pide cautela sin dar cifra; 95 es orientativo
-      if (k === 'edo' && ind === 'fa') { b[0].desde = 1; b.unshift({ desde: 0, hasta: 0, tramo: 'alto', estado: 'aviso', texto: b[0].texto, matiz: 'Puede ser menos eficaz' }); }
-      r[k] = b;
-    });
-    return r;
-  }
+  /* Tablas de TVP/TEP: fases y situaciones clínicas. Celda: 'texto' o ['texto', 'no' | 'red' (dosis reducida)].
+     Las filas con «caso» se comprueban en las pruebas contra calcular(). */
+  const NO = (t) => [t, 'no'], RED = (t) => [t, 'red'];
+  const ETV_FASES = [['', [
+    { f: 'Inicio', c: ['10 mg/12 h (7 días)', '15 mg/12 h (21 días)', 'HBPM al menos 5 días', 'HBPM al menos 5 días'] },
+    { f: 'Después, hasta 6 meses', c: ['5 mg/12 h', '20 mg/24 h', '60 mg/24 h', '150 mg/12 h'] },
+    { f: 'A partir de 6 meses', c: ['2,5 mg/12 h', '10 mg/24 h (20 mg si alto riesgo de recurrencia)', '60 mg/24 h', '150 mg/12 h'] }
+  ]]];
+  const ETV_SITUA = [
+    ['Aclaramiento de creatinina (ml/min)', [
+      { f: '>50', caso: { renal: 'alto' }, c: ['5 mg/12 h', '20 mg/24 h', '60 mg/24 h', '150 mg/12 h'] },
+      { f: '30–50', caso: { renal: 'medio' }, c: ['5 mg/12 h', '20 mg/24 h (valorar 15 mg)', RED('30 mg/24 h'), '150 mg/12 h (valorar 110 mg)'] },
+      { f: '15–29', caso: { renal: 'bajo' }, c: ['5 mg/12 h (con precaución)', '20 mg/24 h (con precaución; valorar 15 mg)', RED('30 mg/24 h (con precaución)'), NO('Contraindicado')] },
+      { f: '<15 o diálisis', caso: { renal: 'min' }, c: [NO('No recomendado'), NO('No recomendado'), NO('No recomendado'), NO('Contraindicado')] }]],
+    ['Peso', [
+      { f: '≤60 kg', caso: { peso: 'p0' }, c: ['5 mg/12 h', '20 mg/24 h', RED('30 mg/24 h'), '150 mg/12 h'] },
+      { f: '>120 kg o IMC >40', caso: { situa: ['obes'] }, c: ['5 mg/12 h', '20 mg/24 h', NO('No recomendado'), NO('No recomendado')] }]],
+    ['Insuficiencia hepática', [
+      { f: 'Leve (Child-Pugh A)', c: ['5 mg/12 h (con precaución)', '20 mg/24 h', '60 mg/24 h (con precaución)', '150 mg/12 h'] },
+      { f: 'Moderada (Child-Pugh B)', caso: { situa: ['childb'] }, c: ['5 mg/12 h (con precaución)', NO('Contraindicado'), '60 mg/24 h (con precaución)', NO('Contraindicado')] },
+      { f: 'Grave o con coagulopatía', caso: { situa: ['childc'] }, c: [NO('No usar'), NO('No usar'), NO('No usar'), NO('No usar')] }]],
+    ['Edad', [
+      { f: '75–79 años', caso: { edad: 'e75' }, c: ['5 mg/12 h', '20 mg/24 h', '60 mg/24 h', '150 mg/12 h (valorar 110 mg)'] },
+      { f: '≥80 años', caso: { edad: 'e80' }, c: ['5 mg/12 h', '20 mg/24 h', '60 mg/24 h', RED('110 mg/12 h')] }]],
+    ['Otros', [
+      { f: 'Gastritis, esofagitis, reflujo o riesgo de sangrado', caso: { situa: ['sang'] }, c: ['5 mg/12 h', '20 mg/24 h', '60 mg/24 h', '150 mg/12 h (valorar 110 mg)'] }]]
+  ];
 
-  /* Esquema de decisión: se lee de arriba abajo y vale la primera condición que se cumpla */
-  const ESQUEMA = {
-    api: [['ClCr <15', 'No usar', 'no'], ['ClCr 15–29', '2,5 mg c/12 h', 'ajuste'], ['2 o 3 de estos: ≥80 años, ≤60 kg, creatinina ≥1,5', '2,5 mg c/12 h', 'ajuste'], ['Ninguno o solo 1', '5 mg c/12 h', 'ok']],
-    riv: [['ClCr <15', 'No usar', 'no'], ['ClCr 15–49', '15 mg c/24 h', 'ajuste'], ['ClCr ≥50', '20 mg c/24 h', 'ok']],
-    edo: [['ClCr <15', 'No usar', 'no'], ['ClCr 15–50', '30 mg c/24 h', 'ajuste'], ['≤60 kg, o toma ciclosporina, dronedarona, eritromicina o ketoconazol', '30 mg c/24 h', 'ajuste'], ['Nada de lo anterior', '60 mg c/24 h', 'ok']],
-    dab: [['ClCr <30', 'No usar', 'no'], ['≥80 años o toma verapamilo', '110 mg c/12 h', 'ajuste'], ['75–79 años, ClCr 30–50, gastritis, esofagitis, reflujo o riesgo de sangrado', 'Valorar 110 mg c/12 h', 'valorar'], ['Nada de lo anterior', '150 mg c/12 h', 'ok']]
-  };
+  /* Fibrilación auricular, con el mismo formato */
+  const FA_SITUA = [
+    ['Aclaramiento de creatinina (ml/min)', [
+      { f: '>50', caso: { renal: 'alto' }, c: ['5 mg/12 h', '20 mg/24 h', '60 mg/24 h', '150 mg/12 h'] },
+      { f: '30–50', caso: { renal: 'medio' }, c: ['5 mg/12 h', RED('15 mg/24 h'), RED('30 mg/24 h'), '150 mg/12 h (valorar 110 mg)'] },
+      { f: '15–29', caso: { renal: 'bajo' }, c: [RED('2,5 mg/12 h'), RED('15 mg/24 h (con precaución)'), RED('30 mg/24 h (con precaución)'), NO('Contraindicado')] },
+      { f: '<15 o diálisis', caso: { renal: 'min' }, c: [NO('No recomendado'), NO('No recomendado'), NO('No recomendado'), NO('Contraindicado')] }]],
+    ['Edad', [
+      { f: '75–79 años', caso: { edad: 'e75' }, c: ['5 mg/12 h', '20 mg/24 h', '60 mg/24 h', '150 mg/12 h (valorar 110 mg)'] },
+      { f: '≥80 años', caso: { edad: 'e80' }, c: ['5 mg/12 h (o 2,5 mg, ver abajo)', '20 mg/24 h', '60 mg/24 h', RED('110 mg/12 h')] }]],
+    ['Peso', [
+      { f: '≤60 kg', caso: { peso: 'p0' }, c: ['5 mg/12 h (o 2,5 mg, ver abajo)', '20 mg/24 h', RED('30 mg/24 h'), '150 mg/12 h'] }]],
+    ['Dos o tres de: ≥80 años, ≤60 kg, creatinina ≥1,5 mg/dl', [
+      { f: 'Apixabán se reduce', c: [RED('2,5 mg/12 h'), 'Según las demás filas', 'Según las demás filas', 'Según las demás filas'] }]],
+    ...ETV_SITUA.filter(([t]) => t === 'Insuficiencia hepática' || t === 'Otros')
+  ];
 
   function cockcroftGault(edad, sexo, peso, creat) {
     if (!(edad >= 18 && edad <= 120) || !['m', 'f'].includes(sexo) || !(peso >= 20 && peso <= 300) || !(creat >= 0.1 && creat <= 20)) return NaN;
@@ -244,6 +259,6 @@
     };
   }
 
-  const api = { FARMACOS, RENAL, EDAD, PESO, CREAT, IND, ASOC, SITUA, necesita, calcular, tabla, escala, ESQUEMA, cockcroftGault, tramos, cambios };
+  const api = { FARMACOS, RENAL, EDAD, PESO, CREAT, IND, ASOC, SITUA, necesita, calcular, tabla, ETV_FASES, ETV_SITUA, FA_SITUA, cockcroftGault, tramos, cambios };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ACOD = api;
 })(this);
