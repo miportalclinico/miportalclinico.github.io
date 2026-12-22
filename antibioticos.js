@@ -84,7 +84,7 @@
         '<div class="status" id="status" role="status"></div></section>';
 
       // 2. Preparación.
-      h += '<dl class="kv" id="prep"><div><dt>Presentación</dt><dd>' + esc(a.presentacion) + '</dd></div><div><dt>Diluyentes</dt><dd>' + a.diluyentes.map(dil).join('') + (a.diluNota ? '<p>' + esc(a.diluNota) + '</p>' : '') + '</dd></div><div><dt>Administración</dt><dd>' + esc(a.administracion) + '</dd></div></dl>';
+      h += '<dl class="kv" id="prep"><div><dt>Presentación</dt><dd>' + esc(a.presentacion) + '</dd></div>' + (a.diluyentes.length || a.diluNota ? '<div><dt>Diluyentes</dt><dd>' + a.diluyentes.map(dil).join('') + (a.diluNota ? '<p>' + esc(a.diluNota) + '</p>' : '') + '</dd></div>' : '') + '<div><dt>Administración</dt><dd>' + esc(a.administracion) + '</dd></div></dl>';
 
       // 3–8. Espectro, contraindicaciones, efectos adversos, interacciones, farmacología práctica y fuentes.
       h += '<div class="folds">' +

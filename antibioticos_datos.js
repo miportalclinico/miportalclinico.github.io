@@ -148,6 +148,229 @@ window.ANTIBIOTICOS = [
     pendiente: ['Dosis habitual: cada 8 h en perfusión de 4 h frente a cada 6 h en 30 min.', 'Obesidad: dosis alta en perfusión extendida.']
   },
   {
+    id: 'cefazolina',
+    nombre: 'Cefazolina',
+    marca: 'EFG',
+    vias: 'IV',
+    familia: 'Cefalosporinas',
+    grupo: 'Cefalosporina de 1.ª generación',
+    eucast: 'Cefazolina',
+    clave: ['Tiempo-dependiente', 'Solo IV', 'Embarazo: puede usarse'],
+    actua: 'Cefalosporina de 1.ª generación: bloquea la síntesis de la pared bacteriana; muy activa frente a estafilococo sensible a meticilina.',
+    tramos: [
+      { id: 'n', etq: '≥55', min: 55 },
+      { id: 'm', etq: '35–54', min: 35 },
+      { id: 'l', etq: '11–34', min: 11 },
+      { id: 'g', etq: '≤10', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        cuando: 'Profilaxis quirúrgica: 2 g en los 60 min previos a la incisión (3 g con ≥120 kg).',
+        por: {
+          n: ['1 g cada 8 h, en 100 ml SF 0,9 % en 30 min', 'Cefazolina 1 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          m: ['1 g cada 8 h, en 100 ml SF 0,9 % en 30 min', 'Cefazolina 1 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          l: ['Primera dosis 1 g; después 500 mg cada 12 h', 'Cefazolina 500 mg en 100 ml SF 0,9 % IV en 30 min cada 12 h (primera dosis 1 g).'],
+          g: ['Primera dosis 1 g; después 500 mg cada 24 h', 'Cefazolina 500 mg en 100 ml SF 0,9 % IV en 30 min cada 24 h (primera dosis 1 g).'],
+          hd: ['1 g cada 24 h, después de la sesión los días de diálisis', 'Cefazolina 1 g en 100 ml SF 0,9 % IV en 30 min cada 24 h (tras la hemodiálisis).']
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Bacteriemia o endocarditis por S. aureus sensible a meticilina, osteomielitis, infección grave o sensibilidad «I».',
+        por: {
+          n: ['2 g cada 8 h, en 100 ml SF 0,9 % en 30 min', 'Cefazolina 2 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          m: ['2 g cada 8 h, en 100 ml SF 0,9 % en 30 min', 'Cefazolina 2 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          l: ['Primera dosis 2 g; después 1 g cada 12 h', 'Cefazolina 1 g en 100 ml SF 0,9 % IV en 30 min cada 12 h (primera dosis 2 g).'],
+          g: ['Primera dosis 2 g; después 1 g cada 24 h', 'Cefazolina 1 g en 100 ml SF 0,9 % IV en 30 min cada 24 h (primera dosis 2 g).'],
+          hd: ['2 g después de cada sesión (3 g si hay 3 días hasta la siguiente)', 'Cefazolina 2 g en 100 ml SF 0,9 % IV en 30 min tras cada hemodiálisis.']
+        }
+      }
+    ],
+    notaDosis: 'En bacteriemia por S. aureus sensible a meticilina es tan eficaz como cloxacilina y se tolera mejor.',
+    especiales: [
+      ['Obesidad', 'Tratamiento: dosis alta. Profilaxis quirúrgica: 3 g con ≥120 kg.'],
+      ['Profilaxis quirúrgica', 'Repetir la dosis cada 4 h de cirugía o si el sangrado supera 1.500 ml.']
+    ],
+    pasoVO: 'Cefalexina 500 mg–1 g cada 6–8 h si el foco y el germen lo permiten (no en bacteriemia ni endocarditis sin valorar).',
+    presentacion: 'Vial 1 g y 2 g (polvo).',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir con agua para inyección y diluir en 50–100 ml.',
+    administracion: 'Perfusión IV en 30 min. 1 g admite IV directa lenta en 3–5 min.',
+    cubre: ['S. aureus y estafilococo coagulasa negativo sensibles a meticilina', 'Estreptococos (S. pyogenes, S. agalactiae)', 'E. coli, Klebsiella y P. mirabilis sensibles (comunitarios)'],
+    noCubre: ['Enterococcus', 'SARM', 'Listeria', 'Pseudomonas', 'Enterobacterias con BLEE o AmpC', 'Anaerobios (B. fragilis)', 'H. influenzae (poco fiable)', 'Atípicos'],
+    espectroNota: 'No pasa al LCR: no sirve en meningitis ni absceso cerebral.',
+    contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico.',
+    adversos: ['Exantema y reacciones alérgicas.', 'Diarrea y colitis por C. difficile.', 'Flebitis en el punto de infusión.', 'Neutropenia y trombopenia en tratamientos largos.', 'Convulsiones con dosis altas en insuficiencia renal.'],
+    interacciones: ['Acenocumarol o warfarina: puede subir el INR; controlarlo.', 'Probenecid: sube los niveles de cefazolina.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: repartir en 3 dosis al día.'],
+      ['Vida media', 'Alrededor de 2 h; eliminación renal casi completa.'],
+      ['Vía oral', 'No existe; el equivalente oral es cefalexina o cefadroxilo.'],
+      ['Difusión', 'Buena en piel, hueso, sinovial, bilis y orina. No pasa al LCR.'],
+      ['Respuesta esperable', 'En bacteriemia por S. aureus, hemocultivos negativos en 48–72 h; si siguen positivos, buscar foco (endocarditis, absceso, catéter).']
+    ],
+    fuentes: ['Ficha técnica de cefazolina (CIMA, AEMPS), apartados 4.2 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 1 g × 3 IV; alta 2 g × 3 IV; S. aureus solo dosis alta.', 'Profilaxis quirúrgica: recomendaciones conjuntas ASHP/IDSA/SIS/SHEA 2013.'],
+    pendiente: ['Hemodiálisis: 1 g cada 24 h (habitual) y 2 g tras cada sesión, 3 g antes del intervalo largo (alta).', 'Paso a VO con cefalexina.']
+  },
+  {
+    id: 'cefuroxima',
+    nombre: 'Cefuroxima',
+    marca: 'Zinnat y EFG (oral: cefuroxima axetilo)',
+    vias: 'IV, VO',
+    familia: 'Cefalosporinas',
+    grupo: 'Cefalosporina de 2.ª generación',
+    eucast: 'Cefuroxima',
+    clave: ['Tiempo-dependiente', 'VO: absorción moderada', 'Embarazo: puede usarse'],
+    actua: 'Cefalosporina de 2.ª generación: bloquea la síntesis de la pared bacteriana; estable frente a la betalactamasa de H. influenzae.',
+    tramos: [
+      { id: 'n', etq: '≥30', min: 30 },
+      { id: 'm', etq: '20–29', min: 20 },
+      { id: 'l', etq: '10–19', min: 10 },
+      { id: 'g', etq: '<10', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        por: {
+          n: ['750 mg cada 8 h, en 100 ml SF 0,9 % en 30 min', 'Cefuroxima 750 mg en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          m: ['750 mg cada 8 h, en 100 ml SF 0,9 % en 30 min', 'Cefuroxima 750 mg en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          l: ['750 mg cada 12 h', 'Cefuroxima 750 mg en 100 ml SF 0,9 % IV en 30 min cada 12 h.'],
+          g: ['750 mg cada 24 h', 'Cefuroxima 750 mg en 100 ml SF 0,9 % IV en 30 min cada 24 h.'],
+          hd: ['750 mg cada 24 h y otros 750 mg al acabar cada sesión', 'Cefuroxima 750 mg en 100 ml SF 0,9 % IV en 30 min cada 24 h y tras cada hemodiálisis.']
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Infección grave, S. aureus o sensibilidad «I».',
+        por: {
+          n: ['1,5 g cada 8 h, en 100 ml SF 0,9 % en 30 min', 'Cefuroxima 1,5 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          m: ['1,5 g cada 8 h, en 100 ml SF 0,9 % en 30 min', 'Cefuroxima 1,5 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          l: ['750 mg cada 12 h (máximo en este tramo)', 'Cefuroxima 750 mg en 100 ml SF 0,9 % IV en 30 min cada 12 h.', 'aviso'],
+          g: ['750 mg cada 24 h (máximo en este tramo)', 'Cefuroxima 750 mg en 100 ml SF 0,9 % IV en 30 min cada 24 h.', 'aviso'],
+          hd: ['750 mg cada 24 h y otros 750 mg al acabar cada sesión', 'Cefuroxima 750 mg en 100 ml SF 0,9 % IV en 30 min cada 24 h y tras cada hemodiálisis.', 'aviso']
+        }
+      },
+      {
+        id: 'vo',
+        etq: 'Vía oral',
+        via: 'VO',
+        cuando: '500 mg cada 12 h en neumonía, pielonefritis o si se busca dosis alta.',
+        por: {
+          n: ['250–500 mg cada 12 h, con comida'],
+          m: ['250–500 mg cada 24 h'],
+          l: ['250–500 mg cada 24 h'],
+          g: ['250–500 mg cada 48 h'],
+          hd: ['250–500 mg cada 24 h y otra dosis al acabar cada sesión']
+        }
+      }
+    ],
+    notaDosis: 'Por vía oral se absorbe la mitad o menos: no equivale a la dosis IV. Tomar siempre con comida.',
+    especiales: [
+      ['Obesidad', 'Usar la dosis alta.']
+    ],
+    pasoVO: 'Cefuroxima axetilo 500 mg cada 12 h con comida, si el germen es sensible y hay estabilidad clínica.',
+    presentacion: 'Vial IV 750 mg y 1,5 g. Comprimidos 250 y 500 mg.',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir con agua para inyección y diluir en 50–100 ml.',
+    administracion: 'Perfusión IV en 30 min. Admite IV directa lenta en 3–5 min. Comprimidos enteros, después de comer.',
+    cubre: ['Estreptococos y neumococo sensible a penicilina', 'S. aureus sensible a meticilina', 'H. influenzae y M. catarrhalis, también productores de betalactamasa', 'E. coli, Klebsiella y P. mirabilis sensibles (comunitarios)', 'Borrelia (enfermedad de Lyme)'],
+    noCubre: ['Enterococcus', 'Listeria', 'Pseudomonas', 'SARM', 'Enterobacterias con BLEE o AmpC', 'Anaerobios (B. fragilis)', 'Atípicos'],
+    espectroNota: 'Neumococo con sensibilidad disminuida a penicilina: peor que ceftriaxona.',
+    contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico.',
+    adversos: ['Diarrea y colitis por C. difficile.', 'Exantema y reacciones alérgicas.', 'Eosinofilia y elevación transitoria de transaminasas.', 'Neutropenia en tratamientos largos.'],
+    interacciones: ['Antiácidos, anti-H2 e IBP: bajan la absorción del comprimido; tomarlo con comida.', 'Acenocumarol o warfarina: puede subir el INR.', 'Probenecid: sube los niveles.', 'Anticonceptivos orales: pueden perder eficacia.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: IV en 3 dosis al día.'],
+      ['Vida media', '1–1,5 h; eliminación renal.'],
+      ['Vía oral', 'Absorción 35–50 %, mejor con comida. Suficiente en ITU baja, faringitis, sinusitis y Lyme; justa en infección grave.'],
+      ['Difusión', 'Buena en pulmón, oído, senos, orina, hueso y piel. LCR solo con meninges inflamadas; no es de elección en meningitis.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h; si no, revisar foco, germen y antibiograma.']
+    ],
+    fuentes: ['Fichas técnicas de Zinnat IV y comprimidos (CIMA, AEMPS), apartado 4.2.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: IV estándar 0,75 g × 3, alta 1,5 g × 3; oral 0,25 g × 2, alta 0,5 g × 2.'],
+    pendiente: ['Tramos renales combinados: IV ajusta por debajo de 20 y oral por debajo de 30.', 'Dosis alta con ClCr <20: no pasar de 750 mg.']
+  },
+  {
+    id: 'cefoxitina',
+    nombre: 'Cefoxitina',
+    marca: 'EFG',
+    vias: 'IV',
+    familia: 'Cefalosporinas',
+    grupo: 'Cefamicina (cefalosporina de 2.ª generación)',
+    eucast: 'Cefoxitina',
+    clave: ['Tiempo-dependiente', 'Solo IV', 'Embarazo: puede usarse'],
+    actua: 'Cefamicina: bloquea la síntesis de la pared bacteriana; resiste muchas betalactamasas y cubre anaerobios.',
+    tramos: [
+      { id: 'n', etq: '>50', min: 50, estricto: true },
+      { id: 'm', etq: '30–50', min: 30 },
+      { id: 'l', etq: '10–29', min: 10 },
+      { id: 'g', etq: '<10', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        cuando: 'Profilaxis quirúrgica colorrectal o ginecológica: 2 g antes de la incisión; repetir cada 2 h de cirugía.',
+        por: {
+          n: ['2 g cada 8 h, en 100 ml SF 0,9 % en 30 min', 'Cefoxitina 2 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          m: ['2 g cada 12 h', 'Cefoxitina 2 g en 100 ml SF 0,9 % IV en 30 min cada 12 h.'],
+          l: ['1 g cada 12 h', 'Cefoxitina 1 g en 100 ml SF 0,9 % IV en 30 min cada 12 h.'],
+          g: ['1 g cada 24 h', 'Cefoxitina 1 g en 100 ml SF 0,9 % IV en 30 min cada 24 h.'],
+          hd: ['1 g cada 24 h y 1–2 g al acabar cada sesión', 'Cefoxitina 1 g en 100 ml SF 0,9 % IV en 30 min cada 24 h y tras cada hemodiálisis.']
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Infección grave o intraabdominal complicada.',
+        por: {
+          n: ['2 g cada 6 h, en 100 ml SF 0,9 % en 30 min (máximo 12 g al día)', 'Cefoxitina 2 g en 100 ml SF 0,9 % IV en 30 min cada 6 h.'],
+          m: ['2 g cada 8 h', 'Cefoxitina 2 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          l: ['2 g cada 12 h', 'Cefoxitina 2 g en 100 ml SF 0,9 % IV en 30 min cada 12 h.'],
+          g: ['1 g cada 12 h', 'Cefoxitina 1 g en 100 ml SF 0,9 % IV en 30 min cada 12 h.'],
+          hd: ['1 g cada 24 h y 2 g al acabar cada sesión', 'Cefoxitina 1 g en 100 ml SF 0,9 % IV en 30 min cada 24 h y 2 g tras cada hemodiálisis.']
+        }
+      }
+    ],
+    notaDosis: 'Vida media muy corta: no alargar el intervalo con función renal normal.',
+    especiales: [
+      ['Obesidad', 'Usar la dosis alta.']
+    ],
+    pasoVO: 'Sin equivalente oral: según foco y antibiograma (amoxicilina-clavulánico, o quinolona con metronidazol).',
+    presentacion: 'Vial 1 g y 2 g (polvo).',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir con agua para inyección y diluir en 50–100 ml.',
+    administracion: 'Perfusión IV en 30 min. Admite IV directa lenta en 3–5 min.',
+    cubre: ['Anaerobios, incluido B. fragilis (resistencia creciente)', 'E. coli, Klebsiella y P. mirabilis, también muchas con BLEE', 'S. aureus sensible a meticilina y estreptococos (menos que cefazolina)', 'N. gonorrhoeae', 'Micobacterias de crecimiento rápido (M. abscessus)'],
+    noCubre: ['Enterococcus', 'SARM', 'Listeria', 'Pseudomonas y Acinetobacter', 'Enterobacterias con AmpC (Enterobacter, C. freundii, Serratia)', 'Atípicos'],
+    espectroNota: 'Activa frente a BLEE en el laboratorio, pero con poca experiencia clínica en infección grave por BLEE.',
+    contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico.',
+    adversos: ['Flebitis en el punto de infusión.', 'Diarrea y colitis por C. difficile.', 'Exantema y eosinofilia.', 'Falsa elevación de creatinina con el método de Jaffé.'],
+    interacciones: ['Probenecid: sube los niveles.', 'Aminoglucósidos: más nefrotoxicidad; no mezclar en la misma bolsa.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: con vida media tan corta, 3–4 dosis al día.'],
+      ['Vida media', 'Menos de 1 h; eliminación renal.'],
+      ['Vía oral', 'No existe.'],
+      ['Difusión', 'Buena en peritoneo, pelvis, bilis, piel y orina. No es útil en meningitis.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h; si no, buscar colección no drenada.']
+    ],
+    fuentes: ['Ficha técnica de cefoxitina (CIMA, AEMPS), apartado 4.2.', 'Sin dosis estándar en la tabla de dosis EUCAST (en el laboratorio se usa para detectar SARM).', 'Profilaxis quirúrgica: recomendaciones conjuntas ASHP/IDSA/SIS/SHEA 2013.'],
+    pendiente: ['Comercialización actual en España y presentaciones.', 'Dosis habitual 2 g cada 8 h y tramos renales (tomados de la ficha técnica estadounidense; comprobar con la española).']
+  },
+  {
     id: 'ceftriaxona',
     nombre: 'Ceftriaxona',
     marca: 'EFG',
@@ -211,6 +434,580 @@ window.ANTIBIOTICOS = [
     ],
     fuentes: ['Ficha técnica de ceftriaxona (CIMA, AEMPS), apartados 4.2, 4.3, 4.4 y 6.2.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 2 g × 1 IV; alta 2 g × 2 IV o 4 g × 1 IV.'],
     pendiente: ['Dosis habitual: 2 g frente a 1 g cada 24 h.', 'Obesidad: 2 g cada 12 h con más de 120 kg.']
+  },
+  {
+    id: 'cefotaxima',
+    nombre: 'Cefotaxima',
+    marca: 'Claforan y EFG',
+    vias: 'IV',
+    familia: 'Cefalosporinas',
+    grupo: 'Cefalosporina de 3.ª generación',
+    eucast: 'Cefotaxima',
+    clave: ['Tiempo-dependiente', 'Solo IV', 'Embarazo: puede usarse'],
+    actua: 'Cefalosporina de 3.ª generación: bloquea la síntesis de la pared bacteriana. Espectro como ceftriaxona, con vida media corta.',
+    tramos: [
+      { id: 'n', etq: '>20', min: 20, estricto: true },
+      { id: 'g', etq: '≤20', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        por: {
+          n: ['1 g cada 8 h, en 100 ml SF 0,9 % en 30 min', 'Cefotaxima 1 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          g: ['Primera dosis 1 g; después 500 mg cada 8 h (mitad de dosis)', 'Cefotaxima 500 mg en 100 ml SF 0,9 % IV en 30 min cada 8 h (primera dosis 1 g).'],
+          hd: ['1 g cada 24 h, después de la sesión los días de diálisis', 'Cefotaxima 1 g en 100 ml SF 0,9 % IV en 30 min cada 24 h (tras la hemodiálisis).']
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Neumonía grave, S. aureus o sensibilidad «I». Meningitis: 2 g cada 6 h (máximo 12 g al día).',
+        por: {
+          n: ['2 g cada 8 h, en 100 ml SF 0,9 % en 30 min', 'Cefotaxima 2 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          g: ['Primera dosis 2 g; después 1 g cada 8 h (mitad de dosis)', 'Cefotaxima 1 g en 100 ml SF 0,9 % IV en 30 min cada 8 h (primera dosis 2 g).'],
+          hd: ['2 g cada 24 h, después de la sesión los días de diálisis', 'Cefotaxima 2 g en 100 ml SF 0,9 % IV en 30 min cada 24 h (tras la hemodiálisis).']
+        }
+      }
+    ],
+    notaDosis: 'Alternativa a ceftriaxona cuando hay que dar calcio IV por la misma vía o hay barro biliar.',
+    especiales: [
+      ['Obesidad', 'Usar la dosis alta.'],
+      ['Insuficiencia hepática', 'Su metabolito activo se forma en el hígado; sin ajuste salvo insuficiencia hepática y renal graves a la vez.']
+    ],
+    pasoVO: 'Sin equivalente oral directo: elegir según foco y antibiograma (amoxicilina-clavulánico, cefixima, cefuroxima o quinolona).',
+    presentacion: 'Vial 1 g y 2 g (polvo).',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir con agua para inyección y diluir en 50–100 ml.',
+    administracion: 'Perfusión IV en 20–60 min. Admite IV directa lenta en 3–5 min (más rápida puede dar arritmias).',
+    cubre: ['Neumococo, también con sensibilidad disminuida a penicilina', 'Estreptococos', 'H. influenzae y M. catarrhalis', 'N. meningitidis y N. gonorrhoeae', 'Enterobacterias sin BLEE ni AmpC'],
+    noCubre: ['Enterococcus', 'Listeria', 'Pseudomonas', 'SARM', 'Anaerobios (B. fragilis)', 'Atípicos', 'Enterobacterias con BLEE o AmpC'],
+    espectroNota: 'S. aureus sensible a meticilina: actividad limitada; si se usa, dosis alta.',
+    contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico.',
+    adversos: ['Diarrea y colitis por C. difficile.', 'Exantema y reacciones alérgicas.', 'Arritmias si se inyecta en menos de 1 min por vía central.', 'Encefalopatía y convulsiones con dosis altas en insuficiencia renal.', 'Neutropenia en tratamientos largos.'],
+    interacciones: ['Aminoglucósidos: más nefrotoxicidad; no mezclar en la misma bolsa.', 'Probenecid: sube los niveles.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: con vida media corta, 3–4 dosis al día.'],
+      ['Vida media', 'Alrededor de 1 h (metabolito activo, 1,5 h).'],
+      ['Vía oral', 'No existe.'],
+      ['Difusión', 'Buena en LCR con meninges inflamadas, pulmón, orina y hueso. Menos biliar que ceftriaxona.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h.']
+    ],
+    fuentes: ['Ficha técnica de cefotaxima (CIMA, AEMPS), apartados 4.2 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 1 g × 3 IV; alta 2 g × 3 IV; meningitis 2 g × 4 IV.'],
+    pendiente: ['Hemodiálisis: 1–2 g cada 24 h tras la sesión.']
+  },
+  {
+    id: 'ceftazidima',
+    nombre: 'Ceftazidima',
+    marca: 'Fortam y EFG',
+    vias: 'IV',
+    familia: 'Cefalosporinas',
+    grupo: 'Cefalosporina de 3.ª generación antipseudomónica',
+    eucast: 'Ceftazidima',
+    clave: ['Tiempo-dependiente', 'Solo IV', 'Embarazo: puede usarse'],
+    actua: 'Cefalosporina de 3.ª generación activa frente a Pseudomonas: bloquea la síntesis de la pared bacteriana. Floja frente a grampositivos.',
+    tramos: [
+      { id: 'n', etq: '>50', min: 50, estricto: true },
+      { id: 'm', etq: '31–50', min: 31 },
+      { id: 'l', etq: '16–30', min: 16 },
+      { id: 'k', etq: '6–15', min: 6 },
+      { id: 'g', etq: '<6', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        por: {
+          n: ['1 g cada 8 h, en 100 ml SF 0,9 % en 30 min', 'Ceftazidima 1 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          m: ['1 g cada 12 h', 'Ceftazidima 1 g en 100 ml SF 0,9 % IV en 30 min cada 12 h.'],
+          l: ['1 g cada 24 h', 'Ceftazidima 1 g en 100 ml SF 0,9 % IV en 30 min cada 24 h.'],
+          k: ['Primera dosis 1 g; después 500 mg cada 24 h', 'Ceftazidima 500 mg en 100 ml SF 0,9 % IV en 30 min cada 24 h (primera dosis 1 g).'],
+          g: ['Primera dosis 1 g; después 500 mg cada 48 h', 'Ceftazidima 500 mg en 100 ml SF 0,9 % IV en 30 min cada 48 h (primera dosis 1 g).'],
+          hd: ['Primera dosis 1 g; después 1 g al acabar cada sesión', 'Ceftazidima 1 g en 100 ml SF 0,9 % IV en 30 min tras cada hemodiálisis.']
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Pseudomonas, neutropenia febril, neumonía nosocomial, infección grave o sensibilidad «I».',
+        por: {
+          n: ['2 g cada 8 h, en 100 ml SF 0,9 % en 30 min (o en perfusión extendida de 3 h)', 'Ceftazidima 2 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          m: ['2 g cada 12 h', 'Ceftazidima 2 g en 100 ml SF 0,9 % IV en 30 min cada 12 h.'],
+          l: ['2 g cada 24 h', 'Ceftazidima 2 g en 100 ml SF 0,9 % IV en 30 min cada 24 h.'],
+          k: ['Primera dosis 2 g; después 1 g cada 24 h', 'Ceftazidima 1 g en 100 ml SF 0,9 % IV en 30 min cada 24 h (primera dosis 2 g).'],
+          g: ['Primera dosis 2 g; después 1 g cada 48 h', 'Ceftazidima 1 g en 100 ml SF 0,9 % IV en 30 min cada 48 h (primera dosis 2 g).'],
+          hd: ['Primera dosis 2 g; después 1–2 g al acabar cada sesión', 'Ceftazidima 2 g en 100 ml SF 0,9 % IV en 30 min tras cada hemodiálisis.']
+        }
+      }
+    ],
+    notaDosis: 'En Pseudomonas grave con función renal normal, perfusión extendida: 2 g en 3 h cada 8 h (primera dosis en 30 min).',
+    especiales: [
+      ['Obesidad', 'Usar la dosis alta.']
+    ],
+    pasoVO: 'Sin equivalente oral: en Pseudomonas sensible, ciprofloxacino 750 mg cada 12 h.',
+    presentacion: 'Vial 1 g y 2 g (polvo; libera CO₂ al reconstituir).',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir con agua para inyección, esperar a que salga el gas y diluir en 50–100 ml.',
+    administracion: 'Perfusión IV en 30 min. Admite IV directa lenta en 3–5 min.',
+    cubre: ['Pseudomonas aeruginosa', 'Enterobacterias sin BLEE ni AmpC', 'H. influenzae y M. catarrhalis', 'N. meningitidis', 'Burkholderia pseudomallei'],
+    noCubre: ['S. aureus (actividad pobre)', 'Neumococo y estreptococos (poco fiable)', 'Enterococcus', 'Listeria', 'Anaerobios', 'Enterobacterias con BLEE o AmpC', 'Acinetobacter (variable)', 'Atípicos'],
+    espectroNota: 'En neumonía comunitaria o infección de piel no sirve sola: cubre mal neumococo y S. aureus.',
+    contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico. Alergia a aztreonam: comparten cadena lateral (reacción cruzada).',
+    adversos: ['Diarrea y colitis por C. difficile.', 'Encefalopatía, mioclonías y convulsiones si no se ajusta a la función renal.', 'Flebitis y exantema.', 'Selecciona enterobacterias con AmpC o BLEE.'],
+    interacciones: ['Aminoglucósidos: más nefrotoxicidad; no mezclar en la misma bolsa.', 'Cloranfenicol: antagonismo; evitar juntos.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: 3 dosis al día; en Pseudomonas, perfusión extendida.'],
+      ['Vida media', 'Alrededor de 2 h; eliminación renal casi completa.'],
+      ['Vía oral', 'No existe.'],
+      ['Difusión', 'Buena en LCR con meninges inflamadas, pulmón, orina, hueso y peritoneo.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h; en neutropenia febril, la fiebre puede tardar 3–5 días en ceder.']
+    ],
+    fuentes: ['Ficha técnica de Fortam (CIMA, AEMPS), apartados 4.2, 4.3 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 1 g × 3 IV; alta 2 g × 3 IV o 1 g × 6 IV.'],
+    pendiente: ['Dosis alta con insuficiencia renal: 2 g por dosis con el intervalo de la ficha técnica.', 'Hemodiálisis dosis alta: 1–2 g tras cada sesión.']
+  },
+  {
+    id: 'cefixima',
+    nombre: 'Cefixima',
+    marca: 'Denvar y EFG',
+    vias: 'VO',
+    familia: 'Cefalosporinas',
+    grupo: 'Cefalosporina oral de 3.ª generación',
+    eucast: 'Cefixima',
+    clave: ['Tiempo-dependiente', 'Solo VO', 'Embarazo: puede usarse'],
+    actua: 'Cefalosporina oral de 3.ª generación: bloquea la síntesis de la pared bacteriana. Útil frente a enterobacterias sensibles; floja frente a S. aureus.',
+    tramos: [
+      { id: 'n', etq: '≥20', min: 20 },
+      { id: 'g', etq: '<20', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'VO',
+        por: {
+          n: ['400 mg cada 24 h o 200 mg cada 12 h'],
+          g: ['200 mg cada 24 h'],
+          hd: ['200 mg cada 24 h, después de la sesión los días de diálisis']
+        }
+      }
+    ],
+    notaDosis: 'Se puede tomar con o sin comida.',
+    especiales: [
+      ['Gonococia no complicada', 'Solo si no se puede usar ceftriaxona: 800 mg en dosis única y prueba de curación.']
+    ],
+    pasoVO: 'Es oral. Sirve como paso a VO tras ceftriaxona o cefotaxima en ITU o pielonefritis por enterobacteria sensible.',
+    presentacion: 'Cápsulas 200 mg y 400 mg; suspensión 100 mg/5 ml.',
+    diluyentes: [],
+    administracion: 'Oral, con o sin comida.',
+    cubre: ['E. coli, Klebsiella y P. mirabilis sensibles', 'H. influenzae y M. catarrhalis', 'S. pyogenes', 'N. gonorrhoeae'],
+    noCubre: ['S. aureus', 'Neumococo con sensibilidad disminuida a penicilina', 'Enterococcus', 'Listeria', 'Pseudomonas', 'Anaerobios', 'Enterobacterias con BLEE o AmpC', 'Atípicos'],
+    espectroNota: 'No usar en infección de piel ni en neumonía si puede haber S. aureus.',
+    contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico.',
+    adversos: ['Diarrea (frecuente) y colitis por C. difficile.', 'Dolor abdominal y náuseas.', 'Exantema.'],
+    interacciones: ['Acenocumarol o warfarina: puede subir el INR.', 'Nifedipino: sube la absorción de cefixima (sin relevancia práctica).'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM; la vida media larga permite una dosis al día.'],
+      ['Vida media', '3–4 h; eliminación renal y biliar.'],
+      ['Vía oral', 'Absorción 40–50 %; concentración en orina alta.'],
+      ['Difusión', 'Buena en orina y vía respiratoria alta. No para meningitis ni infección grave.'],
+      ['Respuesta esperable', 'En ITU, mejoría en 48–72 h; si no, revisar urocultivo.']
+    ],
+    fuentes: ['Ficha técnica de cefixima (CIMA, AEMPS), apartado 4.2.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 0,2–0,4 g × 2 VO; gonococia 0,4 g VO dosis única.', 'Gonococia: CDC Sexually Transmitted Infections Treatment Guidelines 2021 (800 mg dosis única si no hay ceftriaxona).'],
+    pendiente: ['Gonococia: 800 mg dosis única (ficha técnica y tabla de dosis dicen 400 mg).', 'Dosis habitual: 400 mg cada 24 h frente a 200–400 mg cada 12 h.']
+  },
+  {
+    id: 'cefditoreno',
+    nombre: 'Cefditoreno',
+    marca: 'Spectracef, Meiact y EFG',
+    vias: 'VO',
+    familia: 'Cefalosporinas',
+    grupo: 'Cefalosporina oral de 3.ª generación',
+    eucast: 'Cefditoreno',
+    clave: ['Tiempo-dependiente', 'Solo VO', 'Embarazo: evitar'],
+    actua: 'Cefalosporina oral de 3.ª generación: bloquea la síntesis de la pared bacteriana. Muy activa frente a neumococo y H. influenzae.',
+    tramos: [
+      { id: 'n', etq: '≥50', min: 50 },
+      { id: 'm', etq: '30–49', min: 30 },
+      { id: 'g', etq: '<30', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'VO',
+        por: {
+          n: ['200 mg cada 12 h, con comida'],
+          m: ['200 mg cada 12 h (máximo en este tramo)'],
+          g: ['200 mg cada 24 h'],
+          hd: ['Sin datos en hemodiálisis: mejor otro antibiótico', '', 'aviso']
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'VO',
+        cuando: 'Neumonía comunitaria o reagudización de EPOC.',
+        por: {
+          n: ['400 mg cada 12 h, con comida'],
+          m: ['200 mg cada 12 h (máximo en este tramo)', '', 'aviso'],
+          g: ['200 mg cada 24 h (máximo en este tramo)', '', 'aviso'],
+          hd: ['Sin datos en hemodiálisis: mejor otro antibiótico', '', 'aviso']
+        }
+      }
+    ],
+    notaDosis: 'Tratamientos cortos (5–10 días): en tratamientos largos baja la carnitina.',
+    especiales: [],
+    pasoVO: 'Es oral. Puede servir como paso a VO tras ceftriaxona en infección respiratoria por neumococo o H. influenzae.',
+    presentacion: 'Comprimidos 200 mg y 400 mg.',
+    diluyentes: [],
+    administracion: 'Oral, con comida (se absorbe mejor).',
+    cubre: ['Neumococo, también con sensibilidad disminuida a penicilina', 'S. pyogenes', 'H. influenzae y M. catarrhalis, también productores de betalactamasa', 'S. aureus sensible a meticilina'],
+    noCubre: ['Atípicos (Legionella, Mycoplasma, Chlamydophila)', 'Pseudomonas', 'Enterococcus', 'SARM', 'Enterobacterias con BLEE o AmpC', 'Anaerobios'],
+    espectroNota: 'Pensado para infección respiratoria; poca eliminación urinaria, no usar en ITU.',
+    contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico. Déficit de carnitina. Alergia a la proteína de la leche (lleva caseinato).',
+    adversos: ['Diarrea y náuseas.', 'Colitis por C. difficile.', 'Descenso de carnitina en tratamientos largos.', 'Exantema.'],
+    interacciones: ['Antiácidos, anti-H2 e IBP: bajan la absorción; separar o elegir otro.', 'Probenecid: sube los niveles.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: 2 dosis al día.'],
+      ['Vida media', 'Alrededor de 1,5 h; eliminación renal.'],
+      ['Vía oral', 'Absorción baja (15–20 %), mejor con comida grasa.'],
+      ['Difusión', 'Buena en vía respiratoria, amígdala y piel. Escasa en orina activa.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h; si no, pensar en atípicos o complicación.']
+    ],
+    fuentes: ['Ficha técnica de Spectracef (CIMA, AEMPS), apartados 4.2, 4.3 y 4.6.', 'Sin dosis en la tabla de dosis EUCAST.'],
+    pendiente: ['Hemodiálisis: la ficha técnica no da pauta.', 'Embarazo: la ficha recomienda evitarlo.']
+  },
+  {
+    id: 'cefepima',
+    nombre: 'Cefepima',
+    marca: 'Maxipime y EFG',
+    vias: 'IV',
+    familia: 'Cefalosporinas',
+    grupo: 'Cefalosporina de 4.ª generación',
+    eucast: 'Cefepima',
+    clave: ['Tiempo-dependiente', 'Solo IV', 'Embarazo: puede usarse'],
+    actua: 'Cefalosporina de 4.ª generación: bloquea la síntesis de la pared bacteriana; activa frente a Pseudomonas y enterobacterias con AmpC.',
+    tramos: [
+      { id: 'n', etq: '>50', min: 50, estricto: true },
+      { id: 'm', etq: '30–50', min: 30 },
+      { id: 'l', etq: '11–29', min: 11 },
+      { id: 'g', etq: '≤10', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        por: {
+          n: ['2 g cada 12 h, en 100 ml SF 0,9 % en 30 min', 'Cefepima 2 g en 100 ml SF 0,9 % IV en 30 min cada 12 h.'],
+          m: ['2 g cada 24 h', 'Cefepima 2 g en 100 ml SF 0,9 % IV en 30 min cada 24 h.'],
+          l: ['1 g cada 24 h', 'Cefepima 1 g en 100 ml SF 0,9 % IV en 30 min cada 24 h.'],
+          g: ['500 mg cada 24 h', 'Cefepima 500 mg en 100 ml SF 0,9 % IV en 30 min cada 24 h.'],
+          hd: ['1 g el primer día; después 500 mg cada 24 h, tras la sesión los días de diálisis', 'Cefepima 500 mg en 100 ml SF 0,9 % IV en 30 min cada 24 h (primer día 1 g; tras la hemodiálisis).']
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Pseudomonas, neutropenia febril, neumonía nosocomial, S. aureus o sensibilidad «I».',
+        por: {
+          n: ['2 g cada 8 h, en 100 ml SF 0,9 % en 30 min (o en perfusión extendida de 3–4 h)', 'Cefepima 2 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          m: ['2 g cada 12 h', 'Cefepima 2 g en 100 ml SF 0,9 % IV en 30 min cada 12 h.'],
+          l: ['2 g cada 24 h', 'Cefepima 2 g en 100 ml SF 0,9 % IV en 30 min cada 24 h.'],
+          g: ['1 g cada 24 h', 'Cefepima 1 g en 100 ml SF 0,9 % IV en 30 min cada 24 h.'],
+          hd: ['1 g cada 24 h, tras la sesión los días de diálisis', 'Cefepima 1 g en 100 ml SF 0,9 % IV en 30 min cada 24 h (tras la hemodiálisis).']
+        }
+      }
+    ],
+    notaDosis: 'Ajustar siempre a la función renal: la acumulación da encefalopatía y estatus no convulsivo, sobre todo en ancianos.',
+    especiales: [
+      ['Obesidad', 'Usar la dosis alta.']
+    ],
+    pasoVO: 'Sin equivalente oral: según antibiograma (ciprofloxacino en Pseudomonas o enterobacteria sensible).',
+    presentacion: 'Vial 1 g y 2 g (polvo).',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir con agua para inyección y diluir en 50–100 ml.',
+    administracion: 'Perfusión IV en 30 min. Admite IV directa lenta en 3–5 min.',
+    cubre: ['Pseudomonas aeruginosa', 'Enterobacterias, también con AmpC (Enterobacter, C. freundii, Serratia, Morganella)', 'Neumococo y estreptococos', 'S. aureus sensible a meticilina', 'H. influenzae y M. catarrhalis', 'N. meningitidis'],
+    noCubre: ['Enterococcus', 'Listeria', 'SARM', 'Anaerobios (B. fragilis)', 'Enterobacterias con BLEE (poco fiable) o carbapenemasa', 'Atípicos'],
+    espectroNota: 'Buena opción en Enterobacter y otras enterobacterias con AmpC sensibles.',
+    contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico.',
+    adversos: ['Neurotoxicidad: confusión, mioclonías, estatus no convulsivo; más con insuficiencia renal.', 'Diarrea y colitis por C. difficile.', 'Exantema y flebitis.', 'Coombs positivo; neutropenia en tratamientos largos.'],
+    interacciones: ['Aminoglucósidos y diuréticos de asa: más nefrotoxicidad.', 'Metronidazol, vancomicina, aminoglucósidos: no mezclar en la misma bolsa.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: en Pseudomonas, 3 dosis al día o perfusión extendida.'],
+      ['Vida media', 'Alrededor de 2 h; eliminación renal.'],
+      ['Vía oral', 'No existe.'],
+      ['Difusión', 'Buena en LCR con meninges inflamadas, pulmón, orina, bilis y peritoneo.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h. Confusión o mioclonías nuevas: pensar en toxicidad antes que en fracaso.']
+    ],
+    fuentes: ['Ficha técnica de cefepima (CIMA, AEMPS), apartados 4.2 y 4.4.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 1 g × 3 IV o 2 g × 2 IV; alta 2 g × 3 IV.'],
+    pendiente: ['Dosis habitual: 2 g cada 12 h (también vale 1 g cada 8 h).', 'Hemodiálisis: 500 mg cada 24 h (habitual) y 1 g cada 24 h (alta).']
+  },
+  {
+    id: 'ceftarolina',
+    nombre: 'Ceftarolina',
+    marca: 'Zinforo',
+    vias: 'IV',
+    familia: 'Cefalosporinas',
+    grupo: 'Cefalosporina activa frente a SARM',
+    eucast: 'Ceftarolina',
+    clave: ['Tiempo-dependiente', 'Solo IV', 'Reservar'],
+    actua: 'Cefalosporina con afinidad por la PBP2a: bloquea la síntesis de la pared bacteriana, también en SARM.',
+    usoRestringido: 'Uso restringido: infección de piel o neumonía comunitaria con SARM o sin otra opción. Consultar con el equipo de antibióticos.',
+    tramos: [
+      { id: 'n', etq: '>50', min: 50, estricto: true },
+      { id: 'm', etq: '31–50', min: 30, estricto: true },
+      { id: 'l', etq: '15–30', min: 15 },
+      { id: 'g', etq: '<15', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        por: {
+          n: ['600 mg cada 12 h, en 250 ml SF 0,9 % en 60 min', 'Ceftarolina 600 mg en 250 ml SF 0,9 % IV en 60 min cada 12 h.'],
+          m: ['400 mg cada 12 h', 'Ceftarolina 400 mg en 250 ml SF 0,9 % IV en 60 min cada 12 h.'],
+          l: ['300 mg cada 12 h', 'Ceftarolina 300 mg en 250 ml SF 0,9 % IV en 60 min cada 12 h.'],
+          g: ['200 mg cada 12 h', 'Ceftarolina 200 mg en 250 ml SF 0,9 % IV en 60 min cada 12 h.'],
+          hd: ['200 mg cada 12 h; los días de diálisis, después de la sesión', 'Ceftarolina 200 mg en 250 ml SF 0,9 % IV en 60 min cada 12 h (tras la hemodiálisis).']
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Infección de piel complicada por S. aureus con CIM de ceftarolina 2–4 mg/l, o infección grave por SARM.',
+        por: {
+          n: ['600 mg cada 8 h, en 250 ml SF 0,9 % en 2 h', 'Ceftarolina 600 mg en 250 ml SF 0,9 % IV en 2 h cada 8 h.'],
+          m: ['400 mg cada 8 h, en 2 h', 'Ceftarolina 400 mg en 250 ml SF 0,9 % IV en 2 h cada 8 h.'],
+          l: ['300 mg cada 8 h, en 2 h', 'Ceftarolina 300 mg en 250 ml SF 0,9 % IV en 2 h cada 8 h.'],
+          g: ['200 mg cada 8 h, en 2 h', 'Ceftarolina 200 mg en 250 ml SF 0,9 % IV en 2 h cada 8 h.'],
+          hd: ['200 mg cada 8 h, en 2 h; tras la sesión los días de diálisis', 'Ceftarolina 200 mg en 250 ml SF 0,9 % IV en 2 h cada 8 h (tras la hemodiálisis).']
+        }
+      }
+    ],
+    notaDosis: 'Con el vial de 600 mg se preparan también 400, 300 y 200 mg (concentración 30 mg/ml tras reconstituir).',
+    especiales: [],
+    pasoVO: 'Sin equivalente oral: en SARM, según antibiograma (linezolid, cotrimoxazol, doxiciclina o clindamicina).',
+    presentacion: 'Vial 600 mg (polvo).',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir con 20 ml de agua para inyección y diluir en 250 ml (50–100 ml si hay que restringir volumen).',
+    administracion: 'Perfusión IV en 60 min (5–60 min admitidos) en la dosis habitual; en 2 h en la dosis alta.',
+    cubre: ['S. aureus, también resistente a meticilina (SARM)', 'Estafilococo coagulasa negativo', 'Neumococo, también resistente a penicilina y ceftriaxona', 'Estreptococos', 'H. influenzae y M. catarrhalis', 'Enterobacterias sin BLEE ni AmpC'],
+    noCubre: ['Pseudomonas y Acinetobacter', 'Enterobacterias con BLEE, AmpC o carbapenemasa', 'Anaerobios (B. fragilis)', 'Enterococcus faecium', 'Atípicos'],
+    espectroNota: 'E. faecalis: actividad escasa, no usar sola.',
+    contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico.',
+    adversos: ['Coombs positivo (frecuente), anemia hemolítica rara.', 'Neutropenia y agranulocitosis en tratamientos de más de 2 semanas: hemograma semanal.', 'Exantema, diarrea y colitis por C. difficile.', 'Encefalopatía con dosis no ajustadas.'],
+    interacciones: ['Sin interacciones relevantes conocidas.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: 2–3 dosis al día.'],
+      ['Vida media', 'Alrededor de 2,5 h; eliminación renal.'],
+      ['Vía oral', 'No existe.'],
+      ['Difusión', 'Buena en piel y pulmón. Poca experiencia en hueso, endocardio y LCR.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h.']
+    ],
+    fuentes: ['Ficha técnica de Zinforo (CIMA, AEMPS), apartados 4.2, 4.4 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 0,6 g × 2 IV en 1 h; alta 0,6 g × 3 IV en 2 h.'],
+    pendiente: ['Volumen de dilución: 250 ml (la ficha técnica admite 50–250 ml).', 'Uso restringido: adaptar al circuito del hospital.']
+  },
+  {
+    id: 'cazavi',
+    nombre: 'Ceftazidima-avibactam',
+    marca: 'Zavicefta',
+    vias: 'IV',
+    familia: 'Cefalosporinas',
+    grupo: 'Cefalosporina con inhibidor de betalactamasa',
+    eucast: 'Ceftazidima-avibactam',
+    clave: ['Tiempo-dependiente', 'Solo IV', 'Reservar'],
+    actua: 'Ceftazidima con avibactam, que inhibe BLEE, AmpC y carbapenemasas KPC y OXA-48 (no las metalobetalactamasas).',
+    usoRestringido: 'Uso restringido: enterobacterias con carbapenemasa KPC u OXA-48, o Pseudomonas resistente, con antibiograma. Consultar con el equipo de antibióticos.',
+    tramos: [
+      { id: 'n', etq: '>50', min: 50, estricto: true },
+      { id: 'm', etq: '31–50', min: 31 },
+      { id: 'l', etq: '16–30', min: 16 },
+      { id: 'k', etq: '6–15', min: 6 },
+      { id: 'g', etq: '<6', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        por: {
+          n: ['2 g/0,5 g cada 8 h, en 100 ml SF 0,9 % en 2 h', 'Ceftazidima-avibactam 2 g/0,5 g en 100 ml SF 0,9 % IV en 2 h cada 8 h.'],
+          m: ['1 g/0,25 g cada 8 h, en 2 h', 'Ceftazidima-avibactam 1 g/0,25 g en 100 ml SF 0,9 % IV en 2 h cada 8 h.'],
+          l: ['0,75 g/0,1875 g cada 12 h, en 2 h', 'Ceftazidima-avibactam 0,75 g/0,1875 g en 100 ml SF 0,9 % IV en 2 h cada 12 h.'],
+          k: ['0,75 g/0,1875 g cada 24 h, en 2 h', 'Ceftazidima-avibactam 0,75 g/0,1875 g en 100 ml SF 0,9 % IV en 2 h cada 24 h.'],
+          g: ['0,75 g/0,1875 g cada 48 h, en 2 h', 'Ceftazidima-avibactam 0,75 g/0,1875 g en 100 ml SF 0,9 % IV en 2 h cada 48 h.'],
+          hd: ['0,75 g/0,1875 g cada 48 h; los días de diálisis, después de la sesión', 'Ceftazidima-avibactam 0,75 g/0,1875 g en 100 ml SF 0,9 % IV en 2 h cada 48 h (tras la hemodiálisis).']
+        }
+      }
+    ],
+    notaDosis: 'La función renal cambia rápido en el paciente grave: revisar el tramo cada día. En metalobetalactamasa (NDM, VIM), asociar aztreonam.',
+    especiales: [
+      ['Infección intraabdominal', 'Añadir metronidazol (no cubre anaerobios).']
+    ],
+    pasoVO: 'Sin equivalente oral: desescalar según antibiograma en cuanto sea posible.',
+    presentacion: 'Vial 2 g/0,5 g (polvo).',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir con 10 ml de agua para inyección y diluir en 100 ml. Para dosis menores, retirar el volumen que corresponda (vial reconstituido de 12 ml).',
+    administracion: 'Perfusión IV en 2 h.',
+    cubre: ['Enterobacterias con BLEE o AmpC', 'Enterobacterias con carbapenemasa KPC u OXA-48', 'Pseudomonas aeruginosa, también muchas resistentes a carbapenémicos'],
+    noCubre: ['Metalobetalactamasas (NDM, VIM, IMP)', 'Acinetobacter', 'Grampositivos', 'Anaerobios'],
+    espectroNota: 'Pedir siempre antibiograma: hay resistencias durante el tratamiento.',
+    contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico.',
+    adversos: ['Coombs positivo; diarrea y colitis por C. difficile.', 'Encefalopatía y convulsiones si no se ajusta a la función renal.', 'Exantema y elevación de transaminasas.'],
+    interacciones: ['Probenecid: no recomendado (sube el avibactam).'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: perfusión de 2 h cada 8 h.'],
+      ['Vida media', 'Alrededor de 2 h; eliminación renal.'],
+      ['Vía oral', 'No existe.'],
+      ['Difusión', 'Buena en pulmón, orina y peritoneo. Datos escasos en LCR.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h; si no, controlar foco y repetir cultivos con antibiograma.']
+    ],
+    fuentes: ['Ficha técnica de Zavicefta (CIMA, AEMPS), apartados 4.2 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: (2 g + 0,5 g) × 3 IV en 2 h.'],
+    pendiente: ['Uso restringido: adaptar al circuito del hospital.']
+  },
+  {
+    id: 'ceftotazo',
+    nombre: 'Ceftolozano-tazobactam',
+    marca: 'Zerbaxa',
+    vias: 'IV',
+    familia: 'Cefalosporinas',
+    grupo: 'Cefalosporina con inhibidor de betalactamasa',
+    eucast: 'Ceftolozano-tazobactam',
+    clave: ['Tiempo-dependiente', 'Solo IV', 'Reservar'],
+    actua: 'Cefalosporina muy activa frente a Pseudomonas, con tazobactam frente a BLEE. No resiste carbapenemasas.',
+    usoRestringido: 'Uso restringido: Pseudomonas resistente a otros betalactámicos o BLEE sin otra opción, con antibiograma. Consultar con el equipo de antibióticos.',
+    tramos: [
+      { id: 'n', etq: '>50', min: 50, estricto: true },
+      { id: 'm', etq: '30–50', min: 30 },
+      { id: 'l', etq: '15–29', min: 15 },
+      { id: 'g', etq: '<15', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        cuando: 'ITU complicada, pielonefritis e infección intraabdominal (con metronidazol).',
+        por: {
+          n: ['1 g/0,5 g cada 8 h, en 100 ml SF 0,9 % en 1 h', 'Ceftolozano-tazobactam 1 g/0,5 g en 100 ml SF 0,9 % IV en 1 h cada 8 h.'],
+          m: ['500 mg/250 mg cada 8 h', 'Ceftolozano-tazobactam 500 mg/250 mg en 100 ml SF 0,9 % IV en 1 h cada 8 h.'],
+          l: ['250 mg/125 mg cada 8 h', 'Ceftolozano-tazobactam 250 mg/125 mg en 100 ml SF 0,9 % IV en 1 h cada 8 h.'],
+          g: ['Sin datos sin diálisis: usar la pauta de hemodiálisis', '', 'aviso'],
+          hd: ['Primera dosis 500 mg/250 mg; después 100 mg/50 mg cada 8 h; tras la sesión los días de diálisis', 'Ceftolozano-tazobactam 100 mg/50 mg en 100 ml SF 0,9 % IV en 1 h cada 8 h (primera dosis 500 mg/250 mg).']
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Neumonía nosocomial, también asociada a ventilación mecánica.',
+        por: {
+          n: ['2 g/1 g cada 8 h, en 100 ml SF 0,9 % en 1 h', 'Ceftolozano-tazobactam 2 g/1 g en 100 ml SF 0,9 % IV en 1 h cada 8 h.'],
+          m: ['1 g/0,5 g cada 8 h', 'Ceftolozano-tazobactam 1 g/0,5 g en 100 ml SF 0,9 % IV en 1 h cada 8 h.'],
+          l: ['500 mg/250 mg cada 8 h', 'Ceftolozano-tazobactam 500 mg/250 mg en 100 ml SF 0,9 % IV en 1 h cada 8 h.'],
+          g: ['Sin datos sin diálisis: usar la pauta de hemodiálisis', '', 'aviso'],
+          hd: ['Primera dosis 1,5 g/0,75 g; después 300 mg/150 mg cada 8 h; tras la sesión los días de diálisis', 'Ceftolozano-tazobactam 300 mg/150 mg en 100 ml SF 0,9 % IV en 1 h cada 8 h (primera dosis 1,5 g/0,75 g).']
+        }
+      }
+    ],
+    notaDosis: 'En Pseudomonas multirresistente algunos centros usan perfusión extendida de 3–4 h.',
+    especiales: [
+      ['Infección intraabdominal', 'Añadir metronidazol (no cubre bien anaerobios).']
+    ],
+    pasoVO: 'Sin equivalente oral: desescalar según antibiograma en cuanto sea posible.',
+    presentacion: 'Vial 1 g/0,5 g (polvo).',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir con 10 ml de agua para inyección o SF y diluir en 100 ml. Para dosis menores, retirar el volumen que corresponda (vial reconstituido de 11,4 ml).',
+    administracion: 'Perfusión IV en 1 h.',
+    cubre: ['Pseudomonas aeruginosa, también multirresistente sin carbapenemasa', 'Enterobacterias con BLEE', 'Estreptococos (algunos)'],
+    noCubre: ['Carbapenemasas (KPC, OXA-48, metalobetalactamasas)', 'Acinetobacter y Stenotrophomonas', 'S. aureus y Enterococcus', 'Anaerobios (B. fragilis)'],
+    espectroNota: 'Enterobacterias con AmpC desreprimida: actividad variable; seguir el antibiograma.',
+    contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico.',
+    adversos: ['Náuseas, diarrea y colitis por C. difficile.', 'Cefalea, insomnio.', 'Coombs positivo; elevación de transaminasas.'],
+    interacciones: ['Sin interacciones relevantes conocidas.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: 3 dosis al día.'],
+      ['Vida media', 'Alrededor de 2,5–3 h; eliminación renal.'],
+      ['Vía oral', 'No existe.'],
+      ['Difusión', 'Buena en pulmón (líquido epitelial) con la dosis alta, orina y peritoneo.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h; si no, controlar foco y repetir cultivos.']
+    ],
+    fuentes: ['Ficha técnica de Zerbaxa (CIMA, AEMPS), apartados 4.2 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: intraabdominal o ITU (1 g + 0,5 g) × 3 IV en 1 h; neumonía nosocomial (2 g + 1 g) × 3 IV en 1 h.'],
+    pendiente: ['ClCr <15 sin diálisis: la ficha técnica no da pauta.', 'Uso restringido: adaptar al circuito del hospital.']
+  },
+  {
+    id: 'cefiderocol',
+    nombre: 'Cefiderocol',
+    marca: 'Fetcroja',
+    vias: 'IV',
+    familia: 'Cefalosporinas',
+    grupo: 'Cefalosporina sideróforo',
+    eucast: 'Cefiderocol',
+    clave: ['Tiempo-dependiente', 'Solo IV', 'Reservar'],
+    actua: 'Cefalosporina que entra en la bacteria unida al hierro y resiste casi todas las carbapenemasas, también metalobetalactamasas.',
+    usoRestringido: 'Uso restringido: gramnegativos resistentes a carbapenémicos con pocas alternativas, con antibiograma. Consultar con el equipo de antibióticos.',
+    tramos: [
+      { id: 'a', etq: '≥120', min: 120 },
+      { id: 'n', etq: '60–119', min: 60 },
+      { id: 'm', etq: '30–59', min: 30 },
+      { id: 'l', etq: '15–29', min: 15 },
+      { id: 'g', etq: '<15', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        por: {
+          a: ['2 g cada 6 h, en 100 ml SF 0,9 % en 3 h (hiperfiltración)', 'Cefiderocol 2 g en 100 ml SF 0,9 % IV en 3 h cada 6 h.'],
+          n: ['2 g cada 8 h, en 100 ml SF 0,9 % en 3 h', 'Cefiderocol 2 g en 100 ml SF 0,9 % IV en 3 h cada 8 h.'],
+          m: ['1,5 g cada 8 h, en 3 h', 'Cefiderocol 1,5 g en 100 ml SF 0,9 % IV en 3 h cada 8 h.'],
+          l: ['1 g cada 8 h, en 3 h', 'Cefiderocol 1 g en 100 ml SF 0,9 % IV en 3 h cada 8 h.'],
+          g: ['750 mg cada 12 h, en 3 h', 'Cefiderocol 750 mg en 100 ml SF 0,9 % IV en 3 h cada 12 h.'],
+          hd: ['750 mg cada 12 h; los días de diálisis, una dosis justo después de la sesión', 'Cefiderocol 750 mg en 100 ml SF 0,9 % IV en 3 h cada 12 h (tras la hemodiálisis).']
+        }
+      }
+    ],
+    notaDosis: 'Con ClCr ≥120 (paciente joven, grave o con hiperfiltración), 2 g cada 6 h. Revisar el tramo a menudo en el paciente grave.',
+    especiales: [],
+    pasoVO: 'Sin equivalente oral.',
+    presentacion: 'Vial 1 g (polvo). Conservar en nevera y protegido de la luz.',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir cada vial con 10 ml de SF o SG 5 % (11,2 ml, 89 mg/ml) y diluir en 100 ml. Proteger de la luz.',
+    administracion: 'Perfusión IV en 3 h.',
+    cubre: ['Enterobacterias con BLEE, AmpC o carbapenemasa (KPC, OXA-48, NDM, VIM)', 'Pseudomonas aeruginosa multirresistente', 'Acinetobacter baumannii', 'Stenotrophomonas maltophilia'],
+    noCubre: ['Grampositivos', 'Anaerobios'],
+    espectroNota: 'En Acinetobacter resistente a carbapenémicos hubo más mortalidad en un ensayo: valorar combinación y consultar.',
+    contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico.',
+    adversos: ['Diarrea y colitis por C. difficile.', 'Elevación de transaminasas.', 'Exantema; flebitis.', 'Falso positivo en tiras de orina (proteínas, cetonas, sangre).'],
+    interacciones: ['Sin interacciones relevantes conocidas.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: perfusión de 3 h.'],
+      ['Vida media', 'Alrededor de 2–3 h; eliminación renal.'],
+      ['Vía oral', 'No existe.'],
+      ['Difusión', 'Buena en pulmón, orina y tejidos blandos. Datos escasos en LCR y hueso.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h; si no, controlar foco y repetir cultivos con antibiograma.']
+    ],
+    fuentes: ['Ficha técnica de Fetcroja (CIMA, AEMPS), apartados 4.2, 4.4 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 2 g × 3 IV en 3 h.', 'Ensayo CREDIBLE-CR (Lancet Infect Dis 2021).'],
+    pendiente: ['Uso restringido: adaptar al circuito del hospital.']
   },
   {
     id: 'meropenem',
