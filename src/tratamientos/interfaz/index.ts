@@ -24,7 +24,7 @@ const SLOT_NAMES=['Desayuno','Comida','Merienda','Cena','Antes de dormir'];
 const SLOT_SHORT=['Des','Com','Mer','Cena','Dorm'];
 const DAYS_SHORT=['L','M','X','J','V','S','D'];
 function activeAmounts(m){return A.chosenAmounts(m);}
-// Pastillas y jarabes: al tocar una toma salen debajo «− cantidad +» de 0,5 en 0,5 (pedido por Javier).
+// Pastillas y jarabes: al tocar una toma salen «−» y «+» de 0,5 en 0,5: en el propio botón con ratón y en una burbuja debajo en el móvil (pedido por Javier).
 function ajustable(m){return !A.isAvk(m)&&!A.isInhaler(m)&&(!m.route||m.route==='VO')&&!/ui$/i.test(m.dose||'')&&!/insulin/.test(A.normal(m.drugKey||''))&&!/colirio|gotas|parche|pomada|crema|\bgel\b|supositorio|nebuliz|nasal|spray|pluma|jeringa|inyect/.test(A.normal(m.rawName));}
 const cantidad=(m,n:number)=>Math.round(n*(A.mlDose(m)||1)*1000)/1000;
 function toggleSlot(id,j){
@@ -33,10 +33,11 @@ function toggleSlot(id,j){
  if(A.isAvk(m)){m.avkSlot=m.avkSlot===j?null:j;renderAll();$('reviewStatus').textContent='Antivitamina K: se indica el momento, siempre según pauta de INR, sin asignar dosis.';return;}
  if(m.interval==='48'&&!m.verified48){m._choose48=true;renderReview();$('reviewStatus').textContent='Confirma primero cómo se administra la pauta de 48 horas.';return;}
  const counts=activeAmounts(m);
- if(ajustable(m)&&counts[j]>0&&m.focoToma!==j){m.focoToma=j;renderReview();$('reviewStatus').textContent='Ajusta la cantidad; para quitar la toma, púlsala otra vez.';return;}
+ if(ajustable(m)&&counts[j]>0&&m.focoToma!==j){m.focoToma=j;renderReview();$('reviewStatus').textContent='Ajusta la cantidad; para quitar la toma, púlsala otra vez. Con «⋯» puedes escribirla.';return;}
  m.focoToma=counts[j]>0?null:j;
- counts[j]=counts[j]>0?0:(m.verified48==='half'?0.5:(normalUnitCount(m)||1));
+ counts[j]=counts[j]>0?0:(m.verified48==='half'?0.5:ajustable(m)?1:(normalUnitCount(m)||1));
  m.slotAmounts=counts;
+ // Pastillas: al marcar una toma se empieza siempre en 1 (en jarabes, la dosis escrita). Lo captado del texto no cambia.
  // Seleccionar una franja no abre ni cierra el editor de cantidades.
  renderAll();$('reviewStatus').textContent=counts[j]?'Toma seleccionada: comprueba la cantidad antes de copiar.':'Toma desactivada.';
 }
@@ -144,26 +145,29 @@ function renderReview(){
   // Tarjeta compacta: franjas en la misma línea que el nombre (se bajan solas si no caben)
   // y «Ajustar cantidades» + «Pauta irregular» detrás de «⋯».
   const moreOpen=!!(m.moreOpen||m.editSlot!=null||m.irregularOpen||A.weeklyData(m));
-  const more=button('⋯',()=>{m.moreOpen=!moreOpen;if(moreOpen){m.editSlot=null;m.irregularOpen=false;}renderReview();},'moreBtn'+(moreOpen?' open':''),moreOpen?'Ocultar ajustes':'Ajustar cantidades o pauta irregular');more.setAttribute('aria-expanded',String(moreOpen));
+  const more=button('⋯',()=>{m.moreOpen=!moreOpen;if(!moreOpen&&m.focoToma!=null&&activeAmounts(m)[m.focoToma]>0)m.editSlot=m.focoToma;if(moreOpen){m.editSlot=null;m.irregularOpen=false;}renderReview();},'moreBtn'+(moreOpen?' open':''),moreOpen?'Ocultar ajustes':'Ajustar cantidades o pauta irregular');more.setAttribute('aria-expanded',String(moreOpen));
   const extra=el('div','cardMore');
   {
-   const slots=el('div','slotPills');const amounts=activeAmounts(m);
+   let burbuja:any=null;const slots=el('div','slotPills');const amounts=activeAmounts(m);
    for(let j=0;j<5;j++){
     const avk=A.isAvk(m), amount=avk?(m.avkSlot===j?1:0):amounts[j], small=j===2||j===4;
     const lab=SLOT_SHORT[j]+(!avk&&amount>0?' '+cantidad(m,amount)+(A.mlDose(m)?' ml':''):'');
     const b=button(lab,()=>toggleSlot(m.id,j),'slotPill'+(small?' minor':'')+(amount>0?' selected':''),SLOT_NAMES[j]+' · '+(avk?'según pauta':amount>0?cantidad(m,amount)+(A.mlDose(m)?' ml':' unidades'):'sin configurar'));
-    b.setAttribute('aria-pressed',String(amount>0));slots.append(b);
-   }const slotGroup=el('div','slotGroup');slotGroup.append(slots,more);top.append(handleCol,omit,ident,slotGroup);row.append(top);
-   const foco=m.focoToma;
-   if(foco!=null&&ajustable(m)&&amounts[foco]>0&&m.editSlot==null){
-    const paso=0.5/(A.mlDose(m)||1),caja=el('div','tomaAjuste'),n=amounts[foco],u=A.mlDose(m)?' ml':'';
-    const menos=button('−',()=>setAmount(m.id,foco,Math.max(0,n-paso)<1e-4?0:n-paso),'tomaPaso'),mas=button('+',()=>setAmount(m.id,foco,n+paso),'tomaPaso');
-    // Escribible para dosis menos habituales (0,25; 0,75; 12,5 ml).
-    const num=el('input');num.type='text';num.inputMode='decimal';num.value=fmtNum(cantidad(m,n));num.setAttribute('aria-label','Cantidad en '+SLOT_NAMES[foco]);
-    num.addEventListener('focus',()=>num.select());num.addEventListener('change',()=>{const v=num.value.trim().replace(',','.');if(!v||!Number.isFinite(Number(v))){num.value=fmtNum(cantidad(m,n));return;}setAmount(m.id,foco,Number(v)/(A.mlDose(m)||1));});
-    menos.setAttribute('aria-label','Restar 0,5'+u+' en '+SLOT_NAMES[foco]);mas.setAttribute('aria-label','Añadir 0,5'+u+' en '+SLOT_NAMES[foco]);
-    const capsula=el('div','tomaCapsula');capsula.append(menos,num,...(u?[el('span','',u.trim())]:[]),mas);caja.append(capsula);row.append(caja);
-   }
+    b.setAttribute('aria-pressed',String(amount>0));
+    if(m.focoToma===j&&ajustable(m)&&amount>0){
+     // Los signos van por CSS para que el texto del botón siga siendo la toma y su cantidad.
+     const paso=0.5/(A.mlDose(m)||1),caja=el('div','tomaAjuste'+(TACTIL?' burbuja':'')),u=A.mlDose(m)?' ml':'';
+     const menos=button('',()=>setAmount(m.id,j,amount-paso<1e-4?0:amount-paso),'tomaPaso menos'),mas=button('',()=>setAmount(m.id,j,amount+paso),'tomaPaso mas');
+     menos.setAttribute('aria-label','Restar 0,5'+u+' en '+SLOT_NAMES[j]);mas.setAttribute('aria-label','Añadir 0,5'+u+' en '+SLOT_NAMES[j]);
+     if(TACTIL){
+      const n=el('input');n.type='text';n.inputMode='decimal';n.value=String(cantidad(m,amount)).replace('.',',');n.setAttribute('aria-label','Cantidad en '+SLOT_NAMES[j]+(u||', unidades'));
+      n.addEventListener('change',()=>setAmount(m.id,j,Number(n.value.replace(',','.'))/(A.mlDose(m)||1)));
+      caja.append(menos,n,mas);slots.append(b);burbuja=caja;
+      // Centrada bajo su toma, sin salirse de la tarjeta.
+      requestAnimationFrame(()=>{const f=row.getBoundingClientRect(),t=b.getBoundingClientRect(),w=caja.offsetWidth,c=t.left+t.width/2-f.left,x=Math.max(8,Math.min(c-w/2,f.width-w-8));caja.style.left=x+'px';caja.style.setProperty('--pico',(c-x)+'px');});
+     }else{caja.append(menos,b,mas);slots.append(caja);}
+    }else slots.append(b);
+   }const slotGroup=el('div','slotGroup');slotGroup.append(slots,more);top.append(handleCol,omit,ident,slotGroup);row.append(top);if(burbuja)row.append(burbuja);
    if(moreOpen)row.append(extra);
    if(!A.isAvk(m)){
     const any=amounts.some(x=>x>0);
