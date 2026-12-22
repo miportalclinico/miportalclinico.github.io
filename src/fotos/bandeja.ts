@@ -86,5 +86,7 @@ export function vigilar(caja: HTMLElement, usar: (texto: string, letra: string) 
     try { pintar(await pendientes()); } catch (e: any) { if (e.sesion) { parado = true; pintar([]); return; } }
     clearTimeout(reloj); reloj = window.setTimeout(mirar, 15000);
   }
-  document.addEventListener('visibilitychange', () => { parado = false; mirar(); }); mirar();
+  // Al volver a la pestaña o al entrar o salir de la cuenta (cuenta.js), se vuelve a mirar.
+  for (const e of ['visibilitychange', 'pc-sesion']) document.addEventListener(e, () => { parado = false; mirar(); });
+  mirar();
 }

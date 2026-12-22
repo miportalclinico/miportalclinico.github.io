@@ -511,10 +511,13 @@ let fotos:Promise<any>|null=null;
 function cargarFotos(){return fotos=fotos||new Promise((ok,mal)=>{const t=($('fotosDiferidas') as unknown as HTMLTemplateElement).content,n=document.createElement('script');n.src=t.querySelector('script')!.getAttribute('src')!;n.onload=()=>ok((window as any).PCFotos);n.onerror=()=>{fotos=null;mal(Error('sin conexión'));};document.head.append(n);});}
 function usarLectura(texto:string,letra=''){if(texto.startsWith(REVISION))return abrirRevision(texto,letra);const r=$('rawInput');r.value=(r.value.trim()?r.value.trimEnd()+'\n':'')+texto;parse(false);}
 // En el ordenador, con sesión: avisa si hay una lectura enviada desde el móvil.
-document.addEventListener('DOMContentLoaded',()=>{if(conSesion()&&!TACTIL)cargarFotos().then(f=>f.vigilar($('mobileInbox'),usarLectura)).catch(()=>{});});
-function pedirSesion(st,para:string){st.classList.remove('bad');st.replaceChildren(para+', ',Object.assign(document.createElement('a'),{href:'acceso.html',textContent:'inicia sesión en el área privada'}),' y vuelve a esta página.');}
+let mirando=false;
+function mirarBandeja(){if(mirando||TACTIL||!conSesion())return;mirando=true;cargarFotos().then(f=>f.vigilar($('mobileInbox'),usarLectura)).catch(()=>{mirando=false;});}
+document.addEventListener('DOMContentLoaded',mirarBandeja);document.addEventListener('pc-sesion',mirarBandeja);
+// Sin sesión, el recuadro de cuenta.js deja entrar aquí mismo y, si se entra, se sigue con lo que se había pulsado.
+async function pedirSesion(motivo:string):Promise<boolean>{const c=(window as any).PCCuenta;if(!c){location.href='acceso.html';return false;}return c.entrar(motivo);}
 $('sendReview').addEventListener('click',async()=>{
- const st=$('sendReviewStatus'),b=$('sendReview');if(!conSesion()){pedirSesion(st,'Para enviarlo');return;}
+ const st=$('sendReviewStatus'),b=$('sendReview');if(!conSesion()&&!await pedirSesion('Para enviarlo al ordenador, entra con la misma cuenta en los dos.'))return;
  b.disabled=true;st.textContent='Enviando…';
  try{
   const f=await cargarFotos(),texto=empaquetar();
@@ -524,7 +527,7 @@ $('sendReview').addEventListener('click',async()=>{
  }catch(e){st.textContent=e.message==='sin conexión'?'No hay conexión.':e.message;}
  b.disabled=false;
 });
-$('photoButton').addEventListener('click',async()=>{const st=$('parseStatus');if(!conSesion()){pedirSesion(st,'Para leer fotos');return;}
+$('photoButton').addEventListener('click',async()=>{const st=$('parseStatus');if(!conSesion()&&!await pedirSesion('Para leer fotos hace falta tu cuenta.'))return;
  try{(await cargarFotos()).abrir(usarLectura);}catch(e){st.textContent='No se ha podido abrir el lector de fotos. Comprueba la conexión.';}});
 $('clearButton').addEventListener('click',()=>{$('rawInput').value='';reset();});
 // Tras reconocer, el cuadro de texto pegado se pliega a una línea para dejar sitio a la revisión.
