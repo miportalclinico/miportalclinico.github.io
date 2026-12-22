@@ -94,6 +94,13 @@ test('ACOD: página', async () => {
     await clic('vista', 'tablas');
     assert.equal(await p.locator('#vistaCalc').isVisible(), false);
     assert.equal(await p.locator('#tablas .tabla.grupos').count(), 4);
+    // Los nombres de los fármacos siguen a la vista al bajar por una tabla alta
+    const cab = await p.evaluate(() => {
+      const t = document.querySelectorAll('#tablas .tabla.grupos')[1], r = t.getBoundingClientRect();
+      scrollTo({ top: scrollY + r.top + r.height / 2, behavior: 'instant' });
+      return t.querySelector('thead th').getBoundingClientRect().top;
+    });
+    assert.ok(Math.abs(cab) <= 2, 'cabecera fija: ' + cab);
     await clic('vista', 'cambios');
     await clic('cambio', 'dab');
     assert.match(await p.locator('#cambios').innerText(), /3 días antes/);
