@@ -38,7 +38,7 @@ window.ECG_CASOS = [
     notaQrst: 'Sin alteraciones del ST.',
     dx: ['Fibrilación auricular con respuesta ventricular rápida', 'Taquicardia sinusal', 'Flutter auricular 2:1', 'Extrasístoles auriculares'],
     notaDx: 'FA con respuesta ventricular rápida. Siguientes pasos: ¿estable?, control de frecuencia y valorar anticoagulación (CHA₂DS₂-VA).',
-    enlace: { href: 'cha2ds2_va.html', texto: 'Calcular CHA₂DS₂-VA' },
+    enlace: { href: 'fa_escalas.html#cha2ds2-va', texto: 'Calcular CHA₂DS₂-VA' },
   },
   {
     id: 'flutter', clinica: 'Varón de 70 años con EPOC, nota «el corazón raro» desde hace dos días.',

@@ -105,7 +105,7 @@
 
   const TIT_DET = { fa: 'Situación', etv: 'Cuándo', valv: 'Tipo de prótesis', otra: 'Cuál' };
   const opcionesDe = (k) => (k === 'coag' ? opcionesCoag() : k === 'detac' ? Object.fromEntries(Object.entries(A.IND_AC[e.indac][1]).map(([c, v]) => [c, v[0]])) : k === 'indac' ? Object.fromEntries(A.motivosAC(e.ac).map((m) => [m, A.IND_AC[m][0]])) : CAMPOS[k][1]);
-  const ayuda = (k) => (k === 'detac' && e.indac === 'fa' ? '<small class="fhint">Calcular <a href="cha2ds2_va.html">CHA2DS2-VA</a>. Si cumple varias, marcar la de más riesgo.</small>'
+  const ayuda = (k) => (k === 'detac' && e.indac === 'fa' ? '<small class="fhint">Calcular <a href="fa_escalas.html#cha2ds2-va">CHA2DS2-VA</a>. Si cumple varias, marcar la de más riesgo.</small>'
     : k === 'detac' && e.indac === 'etv' ? '<small class="fhint">Cáncer de más riesgo: páncreas, estómago, esófago, cerebral primario o neoplasia mieloproliferativa.</small>'
     : k === 'detac' && e.indac === 'otra' ? '<small class="fhint">Grave: déficit de proteína C, S o antitrombina, homocigosis, doble heterocigosis o varias a la vez.</small>'
     : k === 'fac' ? '<small class="fhint">Diabetes, enfermedad renal crónica, ictus previo, eventos repetidos, trombosis de stent, enfermedad polivascular o angioplastia compleja.</small>' : '');

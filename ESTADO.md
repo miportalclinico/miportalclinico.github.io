@@ -4,6 +4,8 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 22/12/2026 (Claude, buscador de la portada).
+> Última actualización: 22/12/2026 (Claude, CHA₂DS₂-VA sustituye a CHA₂DS₂-VASc).
 > Última actualización: 22/12/2026 (Claude, página de antitrombóticos y procedimientos).
 > Última actualización: 22/12/2026 (ChatGPT, presentaciones y calculadoras de reversores; rama desarrollo/chatgpt-presentaciones-reversores).
 > Última actualización: 21/12/2026 (ChatGPT, revisión de fármacos y PWA; rama desarrollo/chatgpt-vademecum-reversores-pwa).
@@ -29,6 +31,34 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 22/12/2026 · Claude · Buscador de la portada (pedido por Javier)
+
+- Motor en `portal_buscador.js` (antes dentro de `index.html`). Usa las siglas, equivalencias y erratas de `vademecum_sinonimos.js` (v7), además de sus propias listas `PAGINAS`, `NOMBRES` y `EXTRA`.
+- Fichas del vademécum, antibióticos, documentos y diccionario entran solos desde `portal_buscador_datos.js`, GENERADO. **ChatGPT:** tras añadir, renombrar o retirar una ficha, ejecutar `node tests/construir.js` (como ya se hace con `vademecum_indice.js`); no hace falta tocar `portal_index_v70.js`. Las demás páginas nuevas sí se añaden ahí a mano.
+- Orden: nombre > siglas y sinónimos > marca y descripción > sección. Las siglas de 1–2 letras solo valen como palabra entera; las erratas se prueban solo si no hay nada. El significado del diccionario sale al final y abre `diccionario_siglas.html?q=`.
+- «Buscar … en el DTME» (`dtme.js`), en la portada y en el diccionario: solo un enlace a dtme.ranm.es con el término. No copiar sus definiciones (obra protegida de la RANM).
+- Pruebas: `tests/buscador.test.js` (avisa si una ficha, documento o calculadora no se encuentra).
+
+## 22/12/2026 · Claude · CHA₂DS₂-VA y HAS-BLED en una sola página (pedido por Javier)
+
+- Página nueva `fa_escalas.html`, con una pestaña por escala como `tep_escalas.html`. Para enlazar: `fa_escalas.html#cha2ds2-va` y `fa_escalas.html#has-bled`.
+- `cha2ds2_va.html`, `cha2ds2_vasc.html` y `has_bled.html` son solo redirecciones. Favoritos y recientes pasan solos (`moved` en `portal_preferences_v70.js`).
+- Respuestas independientes; si las dos escalas están completas, el texto para copiar lleva las dos.
+- En `fa_escalas.html` y `tep_escalas.html` el botón de favoritos sigue ahora a la pestaña abierta.
+
+## 22/12/2026 · Claude · CHA₂DS₂-VA sustituye a CHA₂DS₂-VASc (pedido por Javier)
+
+- Queda una sola calculadora, `cha2ds2_va.html` (ESC 2024, sin sexo, 0–8 puntos): 0 no se recomienda anticoagulación, 1 considerar, ≥2 recomendada. Definiciones de cada criterio actualizadas y aviso de las situaciones en las que se anticoagula sin mirar la puntuación.
+- `cha2ds2_vasc.html` se conserva solo como redirección. Sale del menú y del buscador («chadsvasc» encuentra la nueva). Los favoritos y recientes guardados pasan solos a la nueva (`moved` en `portal_preferences_v70.js`).
+
+## 22/12/2026 · Claude · Consultas monográficas y consulta de ETEV (pedido por Javier)
+
+- «Recursos clínicos» pasa a llamarse «Consultas» (mismo archivo, `recursos_clinicos.html`; nombre corto elegido por Javier). Cada patología nueva es una tarjeta ahí.
+- `etv_largo_plazo.html` es ahora la «Consulta de ETEV»: mismo algoritmo, sin cambios clínicos, más el apartado 05 con enlaces a escalas y fármacos. Conserva el nombre de archivo para no romper favoritos.
+- En `calculadoras.html` ya no está en `TOOLS`; el área ETEV la enlaza al final (`CONSULTAS`) y el buscador la encuentra por VTE-BLEED, RIETE, HERDOO2…
+- El diccionario de siglas sale de la sección: enlace «Siglas» en la fila de accesos de la portada, y vuelve a Inicio.
+- Una escala abierta desde la consulta muestra «← Consulta de ETEV» (`portal_preferences_v70.js`). Pruebas: `tests/consultas.test.js`.
 
 ## 22/12/2026 · Claude · Antitrombóticos y procedimientos (pedido por Javier)
 

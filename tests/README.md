@@ -13,7 +13,7 @@ da errores de JavaScript al abrirse.
 | Archivo | Calculadoras |
 |---|---|
 | `cronicidad.test.js` | Rankin, ECOG, GDS, Pfeiffer, Barthel, Charlson, PROFUND, 4AT, SARC-F, sarcopenia y fragilidad |
-| `cardiologia.test.js` | CHA₂DS₂-VASc, CHA₂DS₂-VA, HAS-BLED, H₂FPEF, EVEREST, GRACE, TIMI |
+| `cardiologia.test.js` | CHA₂DS₂-VA, HAS-BLED, H₂FPEF, EVEREST, GRACE, TIMI |
 | `etev.test.js` | Wells, Padua, Caprini, PESI, sPESI, Hestia, Villalta, ETV a largo plazo |
 | `digestivo.test.js` | Child-Pugh, MELD, MELD-Na, Ranson, CIWA-Ar, AUDIT-C, FIB-4 |
 | `nutricion.test.js` | IMC, índice cintura-altura, EOSS, factor de sensibilidad a la insulina |
@@ -25,6 +25,7 @@ da errores de JavaScript al abrirse.
 | `formacion.test.js` | Formación: acceso desde la portada, apartados, hoja de pase de planta (formatos, nada guardado, una página A4 por hoja) lector de ECG (respuestas coherentes con cada trazado, caso completo) chuleta imprimible, insulina paso a paso (mismas cuentas que la calculadora) y hemograma paso a paso (respuestas coherentes con cada hemograma, caso completo, chuleta en un A4) |
 | `offline.test.js` | Uso sin conexión: la lista de `sw.js` está al día y, sin internet, abren la portada y todas las calculadoras |
 | `accesibilidad.test.js` | Contraste y demás criterios WCAG 2.1 AA (axe-core) en las páginas de la zona Claude; modo oscuro cargado y sin fondos claros en todas las páginas |
+| `buscador.test.js` | Buscador de la portada: encuentra todas las fichas, documentos y calculadoras; siglas, marcas, erratas y orden |
 | `general.test.js` | Todas las páginas del índice de calculadoras abren sin errores |
 
 ## Cuándo se ejecutan
