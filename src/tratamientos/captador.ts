@@ -18,6 +18,7 @@ export interface Entrada {
   days?: number[];
   slotPauta?: boolean;
   doubts: string[];
+  suspended?: boolean;   // «SUSPENDER X»: no es tratamiento activo
 }
 export interface Lectura { entradas: Entrada[]; ignoradas: number; formato: string }
 export type Conocido = (texto: string) => boolean;
@@ -303,7 +304,7 @@ function leerPautaLibre(p: string, concentracion: string, e: Entrada, nombre = '
 export function limpiarNombre(x: string): string {
   let s = String(x || '').replace(/[\t\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
   s = s.replace(/^(?:[-–•*·>]+|\d{1,2}\s*[.)º°-](?!\d)|[a-z]\))\s*/i, '');
-  s = s.replace(/^(?:CR[ÓO]NICO|AGUDO|HABITUAL|NUEVO|SUSPENDER?)\b\s*[:-]?\s*/i, '');
+  s = s.replace(/^(?:CR[ÓO]NICO|AGUDO|HABITUAL|NUEVO|SUSPENDER|SUSPENDID[OA]|RETIRAR|RETIRAD[OA]|STOP)\b\s*[:-]?\s*/i, '');
   for (let k = 0; k < 2; k++) {
     if (s.startsWith('(') && s.endsWith(')')) {
       let depth = 0, valid = true;
@@ -320,11 +321,29 @@ export function limpiarNombre(x: string): string {
 const CABECERA = /^(?:tratamiento|medicaci[oó]n|f[aá]rmacos|prescripci[oó]n|recomendaciones|pauta|plan)\b[^0-9]{0,60}:?\s*$|^[^0-9]{2,60}:\s*$|^(?:medicamento|f[aá]rmaco|nombre)\s+(?:dosis|pauta|v[ií]a|frecuencia)/i;
 const VARIOS = new RegExp('\\d\\s*(?:mg|mcg|µg|g|ui)\\b[^+]*?(?:\\+|\\by\\b|;)\\s*[A-Za-zÁÉÍÓÚÑáéíóúñ]{4,}[^0-9]*\\d+(?:[.,]\\d+)?\\s*(?:mg|mcg|µg|g|ui)\\b', 'i');
 
+// «*** SUSPENDER TRINOMIA…»: se reconoce, pero no es tratamiento activo (queda fuera de la copia).
+const SUSPENDIDO = /^\s*(?:[-–•*·>]+\s*)*(?:suspender|suspendid[oa]|retirar|retirad[oa]|stop)\b/i;
+const CABECERA_SUSPENDIDO = /^[\s*·•-]*(?:tratamiento|medicaci[oó]n|f[aá]rmacos)?\s*(?:a\s+)?(?:suspender|suspendid[oa]s?|retirar|retirad[oa]s?|stop)\s*:?[\s*]*$/i;
+function marcarSuspendido(e: Entrada, linea: string) {
+  if (SUSPENDIDO.test(linea)) { e.suspended = true; e.doubts.push('Suspendido: no se copia.'); }
+}
+/** Viñetas debajo de una línea «SUSPENDER:», hasta una línea en blanco o sin viñeta: cada una se marca. */
+function repartirSuspendidos(lineas: string[]): string[] {
+  let dentro = false, alguna = false;
+  return lineas.map((l) => {
+    if (CABECERA_SUSPENDIDO.test(l)) { dentro = true; alguna = false; return ''; }
+    if (!dentro || (!l && !alguna)) return l;
+    if (!/^[-–•*·]\s*\S/.test(l)) { dentro = false; return l; }
+    alguna = true;
+    return SUSPENDIDO.test(l) ? l : l.replace(/^[-–•*·]+\s*/, '- SUSPENDER ');
+  });
+}
+
 function entradaLibre(linea: string, acute: boolean): Entrada | null {
   const limpia = limpiarNombre(linea);
   if (!limpia) return null;
   const e: Entrada = {name: '', acute, pauta: null, rawPauta: '', doubts: []};
-  if (/^\s*(?:[-•*·]\s*)?(?:suspender|suspendido|retirar|retirado|stop)\b/i.test(linea)) e.doubts.push('Indicación de suspender: no es una pauta activa; revisar si debe copiarse.');
+  marcarSuspendido(e, linea);
   // El nombre acaba donde empieza la pauta (después de la concentración, si la hay).
   const conc = CONCENTRACION.exec(limpia);
   let corte = -1;
@@ -382,6 +401,7 @@ function leerEstructurado(linea: string, conocido: Conocido | undefined, out: En
     const nombreBruto = pendiente + linea.slice(cursor, ini);
     pendiente = '';
     const e: Entrada = {name: limpiarNombre(nombreBruto), acute: /^\s*AGUDO\b/i.test(nombreBruto.replace(/^[^A-Za-z(]+/, '')), pauta: null, rawPauta: '', doubts: []};
+    marcarSuspendido(e, nombreBruto);
     if (!e.name) { e.name = 'Pauta sin medicamento identificado'; e.doubts.push('Pauta sin nombre de medicamento delante.'); }
     const finInicio = m.index + m[0].length;
     const limite = k + 1 < ms.length ? ms[k + 1].index + ms[k + 1][1].length : linea.length;
@@ -430,7 +450,7 @@ export function leer(texto: string, conocido?: Conocido): Lectura {
   // «@0L@» separa columnas si lo sigue la pauta («NOMBRE<tab>@0L@<tab>VO,1 C/U,C24H», copia real de Javier);
   // en el resto de casos separa líneas.
   const base = String(texto || '').replace(/ /g, ' ').replace(new RegExp('[ \\t]*@0L@[ \\t]*(?=' + VIAS + '\\s*,)', 'gi'), ' ').replace(/@0L@/gi, '\n').replace(/\r/g, '').replace(/\t+/g, ' ');
-  const lineas = base.split('\n').map((l) => l.trim()).filter(Boolean);
+  const lineas = repartirSuspendidos(base.split('\n').map((l) => l.trim())).filter(Boolean);
   let ignoradas = 0;
   const utiles: string[] = [];
   for (const l of lineas) {

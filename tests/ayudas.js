@@ -55,9 +55,10 @@ function limpio(t) { return String(t ?? '').replace(/\s+/g, ' ').trim(); }
 /**
  * Abre una calculadora y devuelve un objeto con acciones sencillas.
  * Cualquier error de JavaScript de la página hace fallar la prueba.
+ * `opciones`: las de newContext de Playwright (p. ej. pantalla y tacto de un móvil).
  */
-async function abrir(pagina) {
-  const contexto = await navegador.newContext({ serviceWorkers: 'block', locale: 'es-ES' });
+async function abrir(pagina, opciones = {}) {
+  const contexto = await navegador.newContext({ serviceWorkers: 'block', locale: 'es-ES', ...opciones });
   const page = await contexto.newPage();
   const errores = [];
   page.on('pageerror', (e) => errores.push(e.message));

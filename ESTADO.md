@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 22/12/2026 (Claude, Revisión de tratamientos: polipíldoras con equivalentes y fármacos suspendidos).
 > Última actualización: 22/12/2026 (Claude, página ACOD y retirada de sus fichas del vademécum).
 > Última actualización: 22/12/2026 (Claude, buscador de la portada).
 > Última actualización: 22/12/2026 (Claude, CHA₂DS₂-VA sustituye a CHA₂DS₂-VASc).
@@ -1090,6 +1091,17 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 4. TypeScript: los `.ts` van en `src/` (primera: `src/analiticas/`); los `.js` se generan con `node tests/construir.js` y no se editan a mano.
 
 ## Últimos cambios
+
+### 22/12/2026 · Claude · Revisión de tratamientos: polipíldoras con un equivalente (pedido por Javier)
+
+- «⊕ Polipíldoras» propone también asociaciones financiadas que obligan a cambiar un fármaco por otro de su clase a dosis comparable (atorvastatina 40 + AAS → rosuvastatina/AAS 10/100), con los comprimidos al día antes y después. Las que no ahorran comprimidos quedan plegadas en «Otras opciones» (decisión de Javier).
+- Equivalencias en `src/tratamientos/equivalentes.ts`: estatinas por descenso de cLDL, copiadas de la matriz de `equivalencias_v49.js` (si cambia una, cambiar la otra: hay prueba); IECA y ARA-II, tabla de intercambio en hipertensión que envió Javier (perindopril no está en ella: dosis propuestas por Claude); iSGLT2 e iDPP4, dosis plenas. Calcioantagonistas dihidropiridínicos, tabla de Javier por dosis mínima, media y máxima. Los rangos salen de las tablas de hipertensión de Equivalencias (`HTA`, inicio/habitual/máxima; hay prueba de que coinciden): las presentaciones que caen dentro van en la misma tarjeta («Otra dosis»), con la de la tabla de Javier delante. Un solo cambio por propuesta (dos en iSGLT2 + iDPP4). No se cambian betabloqueantes, antiagregantes, verapamilo ni diltiazem; sin IECA si toma sacubitrilo/valsartán; aviso de rosuvastatina con ticagrelor o ciclosporina.
+- «SUSPENDER X» (también «*** SUSPENDER», «Retirar», «STOP» y la lista con viñetas debajo de «SUSPENDER:») entra tachado y fuera de la copia, interacciones, duplicidades y polipíldoras; se puede volver a incluir con ↶.
+- Orden del apartado 4 (pedido por Javier): duplicidades, interacciones, polipíldoras, carga anticolinérgica, optimización y, al final, «Bibliografía» con las fuentes de todos los bloques (`citar()` en la interfaz; los enlaces de consulta siguen en cada bloque).
+- Optimización, protector gástrico (pedido por Javier): indicaciones con su duración, aviso si el propio tratamiento justifica gastroprotección (p. ej. AAS + ticagrelor) y botones para añadir a la copia la pauta descendente, medidas, antiácido, alginato o famotidina (`src/tratamientos/ibp.ts`).
+- Apartado 2: al tocar una toma salen «−» y «+» de 0,5 en 0,5: con ratón, en su propio botón; en el móvil, en una burbuja debajo que no tapa nombres, con la cantidad escribible. Las dosis menos habituales también se escriben desde «⋯». Al marcar una toma de pastillas se empieza siempre en 1, sin cambiar lo captado (pastillas y ml; no inhaladores, insulinas, colirios ni parches). En una toma ya marcada, el primer toque abre el ajuste y el segundo la quita. Las cantidades en ml se copian en ml y, sin concentración, no se pierden los mg.
+- Sacubitrilo/valsartán ya no cuenta como valsartán en polipíldoras.
+- `analizador_tratamientos_captador.js` y `_ui.js` se generan con nombres internos cortos (`nombresCortos` en `construir.js`) para no pasar de 200 KB al abrir la página.
 
 ### 20/12/2026 · Claude · Dosificación EUCAST: nuevo estilo (pedido por Javier)
 
