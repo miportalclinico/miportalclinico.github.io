@@ -59,6 +59,7 @@
 - Tres formatos: cajas, lista con pautas y lista por tomas (desayuno/comida/cena, en columnas o apartados). Reglas de seguridad: no se inventan dosis; un nombre solo parecido queda sin marcar y con propuesta; se avisa si la dosis no existe en el catálogo; las líneas con datos de personas no se proponen.
 - Pruebas: `tests/fotos.test.js`. Los casos de `tests/fotos/casos` son solo el texto leído, sin fotos ni datos de personas: **no subir nunca fotos al repositorio**.
 - **Bandeja móvil → ordenador** (`src/fotos/bandeja.ts`, tabla `photo_inbox`, SQL en `supabase/bandeja_movil_2026-12-22.sql`): en el móvil, «Enviar al ordenador» manda solo el texto; en el ordenador, con la misma cuenta, sale «Lectura del móvil» con «Cargar» y «Descartar». Se borra al cargarla o a las 8 horas (elegido por Javier; tarea `photo-inbox-expire` cada 15 min). Fila añadida en `privacidad.html`.
+- Quitado el aviso inicial de la página (Javier): «La revisión no es exhaustiva» pasa al pie y desaparece la mención a STOPP/START.
 
 ## 22/12/2026 · Claude · Antibióticos: tanda de cefalosporinas (pedido por Javier)
 
