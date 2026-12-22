@@ -4,9 +4,14 @@
 .pcNav button.pcCuenta{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;flex:0 0 auto!important;box-sizing:border-box!important;width:auto!important;min-width:44px!important;height:44px!important;min-height:0!important;margin:0 0 0 auto!important;padding:0 13px!important;border:1px solid rgba(255,255,255,.55)!important;border:1px solid color(srgb 1 1 1 / .55)!important;border-radius:10px!important;background:rgba(255,255,255,.14)!important;background:color(srgb 1 1 1 / .14)!important;box-shadow:none!important;color:#ffffff!important;color:color(srgb 1 1 1)!important;font:650 14px/1.2 system-ui,-apple-system,'Segoe UI',Arial,sans-serif!important;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pcNav button.pcCuenta:hover{background:rgba(255,255,255,.26)!important;background:color(srgb 1 1 1 / .26)!important}
 .pcNav button.pcCuenta:focus-visible{outline:3px solid #ffffff!important;outline:3px solid color(srgb 1 1 1)!important;outline-offset:2px!important}
-.pcNav button.pcCuenta.dentro{width:44px!important;padding:0!important;border:2px solid #ffffff!important;border:2px solid color(srgb 1 1 1)!important;border-radius:50%!important;background:#6c4fa1!important;background:color(srgb 0.422 0.31 0.63)!important}
-.pcNav button.pcCuenta.dentro:hover{background:#7c61b3!important;background:color(srgb 0.486 0.379 0.701)!important}
-.cuentaIniciales{font-size:15px;font-weight:750;letter-spacing:.02em;color:#ffffff;color:color(srgb 1 1 1)}
+.pcNav button.pcCuenta.dentro{width:44px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important}
+.pcNav button.pcCuenta.dentro:hover{background:transparent!important}
+.pcNav button.pcCuenta.dentro:hover .cuentaDisco{opacity:.86}
+.pcNav .cuentaDisco{display:block!important;flex:none!important;width:100%!important;height:100%!important;margin:0!important}
+/* La máscara: lo blanco se ve y lo negro (las iniciales) queda en hueco. */
+.cuentaLleno,.cuentaFondo{fill:#ffffff;fill:color(srgb 1 1 1)}
+.cuentaIniciales{fill:#000000;fill:color(srgb 0 0 0);font:800 17px/1 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;letter-spacing:.02em}
+.pcNav.pcNav--light .cuentaFondo{fill:#20394A}
 .cuentaPunto{position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border:2px solid #ffffff;border:2px solid color(srgb 1 1 1);border-radius:50%;background:#22a547;background:color(srgb 0.133 0.647 0.278)}
 .pcNav.pcNav--light button.pcCuenta:not(.dentro){background:#f3f6f9!important;border-color:#c3ced8!important;color:#20394A!important}
 .pcNav.pcNav--light button.pcCuenta:not(.dentro):hover{background:#e4ebf1!important}
@@ -39,5 +44,5 @@
 .cuentaVentana .cuentaEntrar:disabled{opacity:.6;cursor:default}
 .cuentaVentana button:focus-visible,.cuentaVentana a:focus-visible,.cuentaVentana input:focus-visible{outline:3px solid #6d9bd1;outline-offset:2px}
 .cuentaEnlace{justify-self:center;padding:6px;color:#245b8f;font-size:14px}
-@media(max-width:570px){.pcNav:has(.pcCuenta){gap:8px!important}.pcNav button.pcCuenta,.pcNav button.pcCuenta.dentro{width:40px!important;min-width:40px!important;height:40px!important;padding:0!important}.cuentaTexto{display:none}.cuentaIniciales{font-size:14px}}
+@media(max-width:570px){.pcNav:has(.pcCuenta){gap:8px!important}.pcNav button.pcCuenta,.pcNav button.pcCuenta.dentro{width:40px!important;min-width:40px!important;height:40px!important;padding:0!important}.cuentaTexto{display:none}}
 @media print{.cuentaMenu{display:none}}

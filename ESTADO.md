@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 22/12/2026 (Claude, favoritos y preferencias en la cuenta).
 > Última actualización: 22/12/2026 (Claude, Revisión de tratamientos: polipíldoras con equivalentes y fármacos suspendidos).
 > Última actualización: 22/12/2026 (Claude, página ACOD y retirada de sus fichas del vademécum).
 > Última actualización: 22/12/2026 (Claude, buscador de la portada).
@@ -33,6 +34,14 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 22/12/2026 · Claude · Favoritos y preferencias en la cuenta (pedido por Javier)
+
+- Con sesión iniciada se guardan en Supabase los favoritos (portada y documentos, vademécum, inhaladores), los recientes y «Mis preferencias» de Analíticas. Sin sesión siguen en el navegador, en las mismas claves de siempre.
+- Tabla `portal_preferences` (`supabase/preferencias_2026-12-22.sql`, YA APLICADA): una fila por usuario y apartado, cada uno ve solo lo suyo. Solo identificadores de herramientas y opciones, nunca datos de pacientes.
+- El motor está en `cuenta.js` (v4): `window.PCPreferencias.leer(apartado)`, `.guardar(apartado, valor)` y el evento `pc-preferencias` cuando cambian desde fuera de la página. **No leer ni escribir directamente `localStorage` para estos apartados.** Un apartado nuevo se añade en `LOCALES` y en el `check` de la tabla.
+- La copia de la cuenta vive junto a la sesión y se borra al salir; lo local no se toca. La primera vez la cuenta copia lo del dispositivo; en los demás, «Favoritos» de la portada ofrece añadir los que falten. Los cambios sin conexión se unen al volver.
+- Pruebas en `tests/cuenta.test.js`. Tabla de datos de `privacidad.html` actualizada.
 
 ## 22/12/2026 · Claude · ACOD con página propia en Farmacología clínica (pedido por Javier)
 
@@ -110,7 +119,7 @@
 
 ## 22/12/2026 · Claude · Botón de cuenta igual en todas las páginas (pedido por Javier)
 
-- `cuenta.js` v2 en **todas** las páginas (menos las que solo redirigen e `invitacion.html`), en la fila `.pcNav`: sin sesión «Entrar»; con sesión, iniciales del correo con punto verde y menú con Directorio, Servicio, Administración y Mi cuenta según permisos, y «Cerrar sesión». En el móvil, solo icono o iniciales. La portada tiene ahora `.pcNav pcNav--portada`, con el botón de luna o sol en la misma fila; se quita el enlace «Mi cuenta».
+- `cuenta.js` v3 en **todas** las páginas (menos las que solo redirigen e `invitacion.html`), en la fila `.pcNav`: sin sesión «Entrar»; con sesión, círculo blanco con las iniciales del correo en hueco (se ve la cabecera; oscuro en cabeceras claras) y punto verde y menú con Directorio, Servicio, Administración y Mi cuenta según permisos, y «Cerrar sesión». En el móvil, solo icono o iniciales. La portada tiene ahora `.pcNav pcNav--portada`, con el botón de luna o sol en la misma fila; se quita el enlace «Mi cuenta».
 - **Página nueva:** antes de `tema_oscuro.js` van `css/cuenta.css` y `cuenta.js`, y la CSP debe permitir `https://vgshuxqhvyrogjskucnh.supabase.co` en `connect-src`. Lo comprueba `tests/cuenta.test.js`.
 - `acceso.html?vista=administracion` abre esa pestaña. Las reglas de `partes()` repiten las de `acceso.js`: si cambian los permisos, cambiar las dos. `cuenta.js` renueva la sesión mantenida también para la bandeja del móvil y para Servicio; Servicio no deja cerrar sesión con cambios sin guardar.
 

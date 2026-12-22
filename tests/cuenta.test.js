@@ -15,7 +15,7 @@ const conSesion = (page) => page.addInitScript((t) => { if (!sessionStorage.getI
 async function con(opciones, pasos) {
   const { navegador, base } = navegadorYBase(), c = await navegador.newContext({ serviceWorkers: 'block', locale: 'es-ES', viewport: { width: 1200, height: 800 }, ...opciones });
   try {
-    c.setDefaultTimeout(8000); const page = await c.newPage(), pedidos = [], errores = [], server = { activa: true, filas: [], permisos: {}, servicio: null };
+    c.setDefaultTimeout(8000); const page = await c.newPage(), pedidos = [], errores = [], server = { activa: true, filas: [], permisos: {}, servicio: null, prefs: null };
     page.on('pageerror', (e) => errores.push(e.message)); page.on('console', (m) => { if (/connect-src/.test(m.text())) errores.push(m.text()); });
     await c.route('https://vgshuxqhvyrogjskucnh.supabase.co/**', (r) => {
       const q = r.request(), u = new URL(q.url()), headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
@@ -27,6 +27,12 @@ async function con(opciones, pasos) {
       if (u.pathname === '/rest/v1/rpc/service_role') return json(200, server.servicio);
       if (u.pathname === '/rest/v1/rpc/portal_list_invitations') return json(200, []);
       if (u.pathname === '/auth/v1/user') return json(200, { id: 'u1', email: 'ana.perez@example.org' });
+      if (u.pathname === '/rest/v1/portal_preferences' && server.prefs) {
+        if (server.caida) return r.abort();
+        if (q.method() === 'GET') return json(200, Object.entries(server.prefs).map(([clave, valor]) => ({ clave, valor })));
+        for (const f of JSON.parse(q.postData())) { assert.deepEqual(Object.keys(f), ['clave', 'valor']); server.prefs[f.clave] = f.valor; }
+        return r.fulfill({ status: 201, headers });
+      }
       if (u.pathname === '/rest/v1/photo_inbox') return json(200, server.filas);
       return r.fulfill({ status: 204, headers });
     });
@@ -133,4 +139,73 @@ test('Cuenta: en el móvil el botón cabe en la cabecera y «Foto» sigue tras e
   await page.goto(base + 'analizador_tratamientos.html'); await page.click('#photoButton'); await page.getByText('Para leer fotos hace falta tu cuenta.').waitFor();
   if (process.env.CAPTURA) await page.screenshot({ path: process.env.CAPTURA + 'movil.png' });
   await entrar(page); await page.locator('.fotoVentana').waitFor();
+}));
+
+// ---- Favoritos y preferencias en la cuenta ----
+const hasta = async (f) => { for (let i = 0; i < 100; i++) { if (await f()) return; await new Promise((ok) => setTimeout(ok, 50)); } assert.fail('No ha llegado: ' + f); };
+const enLocal = (page, k) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), k);
+const PUBLICAS = 'miportal.publicTools.v1', COPIA = 'miportal.preferencias.v1';
+const ponerLocal = (page, favorites, recent = []) => page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [PUBLICAS, { favorites, recent }]);
+const favoritos = async (page) => { await page.locator('#pc-favorites').click(); return page.$$eval('#pc-saved-panel a', (l) => l.map((a) => a.getAttribute('href'))); };
+const salir = async (page) => { await page.click('.pcCuenta'); await page.getByRole('button', { name: 'Cerrar sesión' }).click(); };
+
+test('Preferencias: sin sesión todo sigue en el navegador y no se envía nada', () => con({}, async (page, { base, pedidos, server }) => {
+  server.prefs = {}; await page.goto(base + 'grace.html'); await page.click('.pc-favorite-toggle');
+  assert.deepEqual(await enLocal(page, PUBLICAS), { favorites: ['grace.html'], recent: ['grace.html'] });
+  await page.goto(base + 'index.html'); assert.deepEqual(await favoritos(page), ['grace.html']); assert.deepEqual(pedidos, []);
+}));
+
+test('Preferencias: la primera vez la cuenta copia lo de este dispositivo; al salir vuelve lo local', () => con({}, async (page, { base, server }) => {
+  server.prefs = {}; await page.goto(base + 'index.html'); await ponerLocal(page, ['grace.html']);
+  await page.click('.pcCuenta'); await entrar(page); await hasta(() => server.prefs.favoritos); assert.deepEqual(server.prefs.favoritos, ['grace.html']);
+  await page.goto(base + 'imc.html'); await page.click('.pc-favorite-toggle'); await hasta(() => server.prefs.favoritos.length === 2 && server.prefs.recientes?.[0] === 'imc.html');
+  assert.deepEqual((await enLocal(page, PUBLICAS)).favorites, ['grace.html']);
+  await salir(page); await page.getByText('☆ Añadir a favoritos').waitFor();
+  assert.equal(await page.evaluate((k) => sessionStorage.getItem(k) || localStorage.getItem(k), COPIA), null);
+  await page.goto(base + 'index.html'); assert.deepEqual(await favoritos(page), ['grace.html']);
+}));
+
+test('Preferencias: en otro dispositivo salen los de la cuenta y se ofrece añadir los de allí', () => con({}, async (page, { base, server }) => {
+  server.prefs = { favoritos: ['imc.html'] }; await page.goto(base + 'index.html'); await ponerLocal(page, ['grace.html', 'imc.html']);
+  await page.click('.pcCuenta'); await entrar(page); await hasta(() => page.evaluate(() => window.PCPreferencias.enCuenta()));
+  assert.deepEqual(await favoritos(page), ['imc.html']); assert.deepEqual(server.prefs.favoritos, ['imc.html']);
+  if (process.env.CAPTURA) await page.screenshot({ path: process.env.CAPTURA + 'favoritos.png' });
+  const b = page.getByRole('button', { name: 'Añadir a mi cuenta el favorito guardado en este dispositivo' }); await b.click(); await hasta(() => server.prefs.favoritos.length === 2);
+  assert.deepEqual(server.prefs.favoritos, ['imc.html', 'grace.html']); assert.equal(await b.count(), 0);
+  assert.deepEqual(await page.$$eval('#pc-saved-panel a', (l) => l.map((a) => a.getAttribute('href'))), ['imc.html', 'grace.html']);
+}));
+
+test('Preferencias: lo cambiado sin conexión se une con lo cambiado en otro dispositivo', () => con({}, async (page, { base, server }) => {
+  server.prefs = { favoritos: ['imc.html', 'timi.html'] }; await conSesion(page); await page.goto(base + 'grace.html'); await hasta(() => server.prefs.recientes);
+  server.caida = true; await page.click('.pc-favorite-toggle'); await page.goto(base + 'imc.html'); await page.getByText('★ Quitar de favoritos').click();
+  server.prefs.favoritos = ['imc.html', 'timi.html', 'meld.html']; server.caida = false;
+  await page.goto(base + 'index.html'); await hasta(() => server.prefs.favoritos.includes('grace.html')); assert.deepEqual(server.prefs.favoritos, ['timi.html', 'meld.html', 'grace.html']);
+  assert.deepEqual(await favoritos(page), ['timi.html', 'meld.html', 'grace.html']);
+}));
+
+test('Preferencias: Analíticas aplica las de la cuenta, las guarda en ella y al salir recupera las del navegador', () => con({}, async (page, { base, server }) => {
+  server.prefs = { analiticas: { units: false, mentzer: true, profile: 'alterados' } }; await page.goto(base + 'editor_analiticas.html');
+  assert.equal(await page.isChecked('#optUnits'), true); await page.click('.pcCuenta'); await entrar(page); await page.waitForFunction(() => document.getElementById('optMentzer').checked);
+  assert.equal(await page.isChecked('#optUnits'), false); assert.equal(await page.inputValue('#profile'), 'alterados');
+  await page.evaluate(() => document.getElementById('optRnl').click()); await page.evaluate(() => document.getElementById('savePrefs').click()); await hasta(() => server.prefs.analiticas.rnl === true);
+  assert.equal(await page.textContent('#prefsStatus'), 'Preferencias guardadas en tu cuenta.'); assert.equal(await enLocal(page, 'editor_analiticas_prefs_v27'), null);
+  assert.ok(Object.values(server.prefs.analiticas).every((x) => typeof x === 'boolean' || /^[a-z]*$/.test(x)));
+  await salir(page); await page.waitForFunction(() => !document.getElementById('optMentzer').checked); assert.equal(await page.isChecked('#optUnits'), true);
+}));
+
+test('Preferencias: Analíticas no pisa opciones tocadas sin guardar', () => con({}, async (page, { base, server }) => {
+  server.prefs = { analiticas: { mentzer: true } }; await page.goto(base + 'editor_analiticas.html'); await page.evaluate(() => document.getElementById('optRnl').click());
+  await page.click('.pcCuenta'); await entrar(page); await hasta(() => page.evaluate(() => window.PCPreferencias.enCuenta()));
+  assert.equal(await page.isChecked('#optRnl'), true); assert.equal(await page.isChecked('#optMentzer'), false);
+}));
+
+test('Preferencias: vademécum, inhaladores y documentos usan también la cuenta', () => con({}, async (page, { base, server }) => {
+  server.prefs = {}; await conSesion(page); await page.goto(base + 'vademecum_clinico.html'); await hasta(() => page.evaluate(() => window.PCPreferencias.enCuenta()));
+  await page.evaluate(() => document.querySelector('.starBtn').click()); await hasta(() => server.prefs.vademecum?.length === 1);
+  await page.goto(base + 'terapia_inhalada.html'); await page.evaluate(() => document.querySelector('.favorite-star').click()); await hasta(() => server.prefs.inhaladores?.length === 1);
+  await page.goto(base + 'documentos.html'); await page.evaluate(() => document.querySelector('.star').click()); await hasta(() => server.prefs.favoritos?.length === 1); assert.match(server.prefs.favoritos[0], /^documentos\.html\?doc=/);
+  for (const k of ['vademecum_favoritos_v1', 'inhFavorites']) assert.equal(await enLocal(page, k), null, k);
+  assert.equal((await enLocal(page, PUBLICAS))?.favorites, undefined);
+  await page.goto(base + 'terapia_inhalada.html'); await page.locator('.favorite-star[aria-pressed=true]').first().waitFor({ state: 'attached' });
+  await page.goto(base + 'vademecum_clinico.html'); await page.locator('.starBtn.isFav').first().waitFor({ state: 'attached' });
 }));
