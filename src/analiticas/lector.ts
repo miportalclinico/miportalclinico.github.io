@@ -1,9 +1,29 @@
-import type {Item, Parsed, Culture, Note, Value} from './tipos';
+import type {Alias, Item, Parsed, Culture, Note, Value} from './tipos';
 import {ADMIN_LINE, LAB_CANCELLED, LAB_NOTES, PERSONAL_LINE, isHeader, matchEntry, normalizeSESLine, normalizeSource, splitAnalytes} from './filas';
 import {addSusceptibility, emptyCulture, microAdd, microDrugName, microOrganism, serologyResult} from './micro';
 import {CULTURE_RE, DATE_RE, clean} from './texto';
 import {explicitPending, extractValue, implausible, numericOrQualitative, resolveThousands} from './valor';
 import {FLUID_TEXT_KEYS, fluidAnalytePrefix, fluidAspect, fluidCellUnit, fluidHeader, splitFluidLine} from './liquidos';
+
+/** Resultado de un autoanticuerpo: texto, título (1/160) o cifra. Conserva el isotipo en el nombre. */
+function autoValue(a: Alias,line: string){
+ // «Anticuerpos IgG anti-…»: el isotipo puede ir delante; «(ANA)», «IgG», «totales», «en suero», detrás.
+ let rest=line.replace(/^[\-•\s]+/,'').slice(a.alias.length),iso=(a.alias.match(/\big\s?([gam])\b/)||[])[1]||'',m;
+ while((m=rest.match(/^[\s:=)*,\-]*(?:\((?![^()]*(?:\/\s*m?l|%))[^()\d<>]{1,40}\)|(?:isotipo\s+)?ig\s?([gam])\b|\(\s*ig\s?([gam])\s*\)|totales\b|en suero\b|en sangre\b|s[eé]ric[oa]s?\b)/i))){iso=iso||m[1]||m[2]||(m[0].match(/\(\s*ig\s?([gam])\s*\)/i)||[])[1]||'';rest=rest.slice(m[0].length);}
+ rest=rest.replace(/^[\s:=)*]+/,'').trim();
+ const name=a.name+(iso?' Ig'+iso.toUpperCase():''),base={name,short:a.short+(iso?' Ig'+iso.toUpperCase():'')};
+ const text=(raw: string)=>({...base,num:NaN,raw,unit:'',range:null,abnormal:null,qualitative:true});
+ if(explicitPending(rest))return text('PENDIENTE');
+ const tit=rest.match(/([<>≤≥]?)\s*\b1\s*[\/:]\s*(\d{1,5})\b/),limit=rest.match(/[(\[]?\s*(?:ref\S*\s*)?[<≤]\s*1\s*[\/:]\s*(\d{1,5})\s*[)\]]?\s*$/i);
+ const titer=tit&&!/^[<≤]/.test(tit[1])?{titer:Number(tit[2])}:{},cut=limit&&limit.index?{titerLimit:Number(limit[1])}:{};
+ if(/^(?:positiv[oa]s?|negativ[oa]s?|reactiv[oa]s?|no reactiv[oa]s?|indeterminad[oa]s?|dudos[oa]s?|d[eé]bil(?:mente)?)\b/i.test(rest))return {...text(rest),...titer};
+ if(tit&&tit.index===0){
+  const extra=(cut.titerLimit?rest.slice(0,limit!.index):rest).slice(tit[0].length).trim();
+  return {...text((tit[1]||'')+'1/'+tit[2]+(extra?' '+extra:'')),titer:Number(tit[2]),...cut};
+ }
+ const v=numericOrQualitative(rest);
+ return v?{...base,...v}:null;
+}
 
 export function parse(source: string): Parsed{
  const text=normalizeSource(source)
@@ -247,7 +267,10 @@ export function parse(source: string): Parsed{
    skipped.push({line,reason:/prueba rechazada|no procede|no se ha realizado|no se realiza|muestra insuficiente/.test(gn)?'Prueba no realizada o sin resultado':'Texto administrativo / comentario del laboratorio'});continue;
   }
   if(/^\s*(?:fecha|paciente|solicitante|peticion|petici[oó]n|numero|n[uú]mero|laboratorio|hospital|muestra|sexo|edad|unidad|identificador|secci[oó]n|observaciones|comentarios generales)\b/i.test(gn)||/^[\-=_\s]+$/.test(line)||/^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}$/.test(line)){skipped.push({line,reason:'Cabecera o metadato'});continue;}
-  if((sectionHint==='autoinmunidad'||matchEntry(line)?.section==='autoinmunidad')&&matchEntry(line)?.section==='autoinmunidad'){const a=matchEntry(line);const rest=line.slice(a.alias.length).replace(/^[\s:=]+/,'');const qual=rest.match(/^(positiv[oa]s?|negativ[oa]s?|reactiv[oa]s?|no reactiv[oa]s?|indeterminad[oa]s?|dudos[oa]s?)\b/i);const v=qual?{num:NaN,raw:rest,unit:'',range:null,abnormal:null,qualitative:true}:numericOrQualitative(rest);if(v){items.push({key:a.key,name:a.name,short:a.short,section:'autoinmunidad',...v,line});continue;}}
+  {
+   const a=matchEntry(line);
+   if(a&&a.section==='autoinmunidad'){const v=autoValue(a,line);if(v){items.push({...v,key:a.key,section:'autoinmunidad',line});continue;}}
+  }
   if(/^(?:serologia|serolog[ií]a|antigeno|ant[ií]geno|pcr viral|pcr de|anticuerpos|ac\.|anti-|vih|hbsag|vhc|anti-hbc|anti-hbs|anti-hcv)/i.test(gn)||sectionHint==='serologias'){
    const isSerology=sectionHint==='serologias'||/^(?:serologia|serolog[ií]a|ant[ií]geno|antigeno|anticuerpos|ac\.|vih|hbsag|vhc|anti-hbc|anti-hbs|anti-hcv)/i.test(gn);
    const section=/^pcr (?:viral|de)/i.test(gn)?'microbiologia':isSerology?'serologias':'autoinmunidad';

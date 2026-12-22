@@ -29,6 +29,8 @@ export interface Item extends Value {
   line: string;
   historical?: boolean;
   historicalDate?: string;
+  titer?: number;         // título 1/N de un anticuerpo
+  titerLimit?: number;    // corte del laboratorio («< 1/80»)
   fluid?: string;         // líquido biológico (pleural, ascitico, lcr…): apartado «liquidos»
 }
 

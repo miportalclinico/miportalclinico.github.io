@@ -43,6 +43,214 @@
     return String(s).replace(/10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_, d) => "10^" + d.split("").map((c) => SUP[c]).join("")).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, (c) => SUP[c]).replace(/[₀₁₂₃₄₅₆₇₈₉₊₋]/g, (c) => SUB[c]);
   }
 
+  // ../src/analiticas/autoinmunidad.ts
+  var DISEASES = {
+    les: { name: "Lupus eritematoso sistémico", core: [["ana"], ["dsdna"], ["sm"], ["ro60", "ssa"], ["ssb"], ["u1rnp"]] },
+    dil: { name: "Lupus inducido por fármacos", core: [["ana"], ["histona"], ["dsdna"]] },
+    sjo: { name: "Síndrome de Sjögren", core: [["ana"], ["ro60", "ssa"], ["ssb"], ["rf"]] },
+    ssc: { name: "Esclerosis sistémica", core: [["ana"], ["centromero"], ["scl70"], ["rnapiii"]] },
+    emtc: { name: "Enfermedad mixta del tejido conectivo", core: [["ana"], ["u1rnp"]] },
+    sol: { name: "Síndromes de solapamiento con miositis", core: [["ana"], ["pmscl"], ["ku"], ["u1rnp"]] },
+    mii: { name: "Miopatías inflamatorias", core: [] },
+    dm: { name: "Dermatomiositis", core: [["mi2"], ["tif1"], ["nxp2"], ["mda5"], ["sae"]] },
+    asys: { name: "Síndrome antisintetasa", core: [["jo-1"], ["pl-7"], ["pl-12"], ["ro52"]] },
+    imnm: { name: "Miopatía necrosante inmunomediada", core: [["hmgcr"], ["srp"]] },
+    mci: { name: "Miositis por cuerpos de inclusión", core: [["cn1a"]] },
+    saf: { name: "Síndrome antifosfolípido", core: [["la"], ["acl"], ["b2gp"]] },
+    ar: { name: "Artritis reumatoide", core: [["ccp"], ["rf"]] },
+    gpa: { name: "Granulomatosis con poliangeítis (GPA)", core: [["pr3"], ["mpo"]] },
+    mpa: { name: "Poliangeítis microscópica (PAM)", core: [["mpo"], ["pr3"]] },
+    egpa: { name: "Granulomatosis eosinofílica con poliangeítis (GEPA)", core: [["mpo"], ["pr3"]] },
+    gbm: { name: "Enfermedad por anticuerpos anti-membrana basal glomerular", core: [["gbm"], ["mpo"], ["pr3"]] },
+    hai1: { name: "Hepatitis autoinmune tipo 1", core: [["ana"], ["asma"], ["sla"]] },
+    hai2: { name: "Hepatitis autoinmune tipo 2", core: [["lkm"], ["lc1"]] },
+    cbp: { name: "Colangitis biliar primaria", core: [["ama"], ["gp210"], ["sp100"]] },
+    mem: { name: "Nefropatía membranosa", core: [["pla2r"], ["thsd7a"]] },
+    celi: { name: "Enfermedad celíaca", core: [["ttg"], ["ema"]] },
+    hash: { name: "Tiroiditis de Hashimoto", core: [["tpo"], ["tgab"]] },
+    graves: { name: "Enfermedad de Graves", core: [["trab"]] },
+    gast: { name: "Gastritis autoinmune / anemia perniciosa", core: [["ifab"], ["parietal"]] },
+    mg: { name: "Miastenia gravis", core: [["achr"], ["musk"]] },
+    nmo: { name: "Espectro de la neuromielitis óptica", core: [["aqp4"]] },
+    mogad: { name: "Enfermedad asociada a anticuerpos anti-MOG", core: [["mog"]] },
+    dm1: { name: "Diabetes autoinmune (tipo 1, LADA)", core: [["gad"]] }
+  };
+  var JO = "Pulmón (EPI), artritis, manos de mecánico, Raynaud y miositis, a veces sin miositis.";
+  var APL = "Solo cuenta si persiste a las 12 semanas o más.";
+  var ANTIBODIES = {
+    ana: {
+      main: "Inespecíficos aislados: LES, esclerosis sistémica, Sjögren, hepatitis autoinmune…",
+      rows: [["les", "94-100 %", 1], ["ssc", "≈ 95 %", 1], ["hai1", "≈ 65 %", 1], ["sjo", "42-64 %", 1], ["emtc", "", 1], ["dil", "", 1], ["", "≈ 32 %", 0, "Personas sanas, a 1/40"], ["", "≈ 5 %", 0, "Personas sanas, a 1/160"], ["", "≈ 3 %", 0, "Personas sanas, a 1/320"]],
+      note: "Completar con anti-dsDNA y ENA si hay clínica. El título no sirve para seguir la actividad."
+    },
+    dsdna: { main: "LES, sobre todo con nefritis", rows: [["les", "40-70 %", 2], ["", "< 3 %", 0, "Otras enfermedades sistémicas"]], note: "Se usa también para seguir la actividad, junto con C3 y C4." },
+    sm: { main: "LES, muy específico", rows: [["les", "5-20 %", 2], ["", "< 2 %", 0, "Otras enfermedades sistémicas"]], note: "Un negativo no descarta LES." },
+    nucleosoma: { main: "LES", rows: [["les", "40-70 %", 2], ["mii", "5-18 %", 1]] },
+    histona: { main: "Lupus inducido por fármacos, LES", rows: [["dil", "≈ 95 %", 2], ["les", "50-81 %", 1]], note: "Revisar fármacos: hidralazina, procainamida, isoniazida, minociclina, anti-TNF." },
+    c1q: { main: "LES con nefritis, vasculitis urticariforme hipocomplementémica", rows: [["les", "4-60 %", 2]] },
+    ribp: { main: "LES", rows: [["les", "10-30 %", 2], ["", "< 2 %", 0, "Otras enfermedades sistémicas"]] },
+    ssa: { main: "Sjögren, LES", rows: [["sjo", "60-90 %", 2], ["les", "40-70 %", 2], ["ssc", "3-10 %", 1]], note: "Embarazo: riesgo de bloqueo AV congénito (≈ 2 %) y lupus neonatal." },
+    ro60: { main: "Sjögren, LES (también lupus cutáneo subagudo)", rows: [["sjo", "60-90 %", 2], ["les", "40-70 %", 2], ["ssc", "3-10 %", 1]], note: "Embarazo: riesgo de bloqueo AV congénito (≈ 2 %) y lupus neonatal." },
+    ro52: { main: "Poco específico: Sjögren, LES, miopatías inflamatorias, esclerosis sistémica", rows: [["sjo", "70-90 %", 1], ["les", "40-70 %", 1], ["mii", "25-50 %", 1], ["ssc", "15-30 %", 1]], note: "Aislado, buscar miositis y enfermedad pulmonar intersticial. Embarazo: riesgo de bloqueo AV congénito." },
+    ssb: { main: "Sjögren, LES; aislado tiene poco valor", rows: [["sjo", "60-80 %", 2], ["les", "15-30 %", 1], ["mii", "5-15 %", 1]], note: "Suele acompañar a anti-Ro." },
+    u1rnp: { main: "Enfermedad mixta del tejido conectivo, LES", rows: [["emtc", "100 % (criterio)", 2], ["les", "10-40 %", 1], ["ssc", "5-15 %", 1], ["mii", "5-15 %", 1]], note: "Vigilar hipertensión pulmonar y Raynaud." },
+    scl70: { main: "Esclerosis sistémica, sobre todo difusa", rows: [["ssc", "20-40 %", 2], ["les", "0-5 %", 1]], note: "Más riesgo de enfermedad pulmonar intersticial y úlceras digitales." },
+    centromero: { main: "Esclerosis sistémica limitada", rows: [["ssc", "20-40 %", 2], ["sjo", "5-10 %", 1], ["les", "2-5 %", 1], ["cbp", "", 1]], note: "Vigilar hipertensión pulmonar." },
+    rnapiii: { main: "Esclerosis sistémica difusa", rows: [["ssc", "5-25 %", 2]], note: "Riesgo de crisis renal: vigilar la tensión arterial y evitar corticoides a dosis altas. Asociación con cáncer." },
+    u3rnp: { main: "Esclerosis sistémica", rows: [["ssc", "1-8 %", 2]], note: "Asociado a miositis e hipertensión pulmonar." },
+    thto: { main: "Esclerosis sistémica limitada", rows: [["ssc", "3-10 %", 2]] },
+    pmscl: { main: "Solapamiento de esclerosis sistémica y miositis", rows: [["sol", "", 2], ["ssc", "5-10 %", 1], ["mii", "5-10 %", 1]] },
+    ku: { main: "Solapamiento con miositis, LES, esclerosis sistémica", rows: [["sol", "", 2], ["les", "5-20 %", 1], ["mii", "3-10 %", 1], ["ssc", "3-8 %", 1]] },
+    mda5: { main: "Dermatomiositis, a menudo sin debilidad", rows: [["dm", "≈ 10 % (≈ 40 % en Asia)", 2]], note: "Riesgo de enfermedad pulmonar intersticial rápidamente progresiva: valoración preferente." },
+    tif1: { main: "Dermatomiositis; en adultos, asociada a cáncer", rows: [["dm", "13-38 %", 2]], note: "En adultos, buscar neoplasia." },
+    nxp2: { main: "Dermatomiositis", rows: [["dm", "≈ 17 %", 2]], note: "Calcinosis. En adultos, valorar neoplasia." },
+    mi2: { main: "Dermatomiositis", rows: [["dm", "18-35 %", 2]] },
+    sae: { main: "Dermatomiositis", rows: [["dm", "7-8 %", 2]] },
+    hmgcr: { main: "Miopatía necrosante, a menudo con estatinas", rows: [["imnm", "12-34 %", 2]], note: "Con toma previa de estatinas, hasta el 63 %. No suele resolverse solo con retirarlas." },
+    srp: { main: "Miopatía necrosante", rows: [["imnm", "18-24 %", 2]] },
+    cn1a: { main: "Miositis por cuerpos de inclusión", rows: [["mci", "≈ 33 %", 2]] },
+    "jo-1": { main: "Síndrome antisintetasa", rows: [["asys", "≈ 70 %", 2]], note: JO },
+    "pl-12": { main: "Síndrome antisintetasa", rows: [["asys", "≈ 15 %", 2]], note: JO },
+    "pl-7": { main: "Síndrome antisintetasa", rows: [["asys", "≈ 10 %", 2]], note: JO },
+    ej: { main: "Síndrome antisintetasa", rows: [["asys", "< 5 %", 2]], note: JO },
+    oj: { main: "Síndrome antisintetasa", rows: [["asys", "< 5 %", 2]], note: JO },
+    ks: { main: "Síndrome antisintetasa", rows: [["asys", "< 5 %", 2]], note: JO },
+    acl: { main: "Síndrome antifosfolípido, LES", rows: [["saf", "≈ 82 %", 2], ["les", "≈ 30 %", 1]], note: APL + " Más valor si es IgG y ≥ 40 U. Puede aparecer de forma transitoria en infecciones." },
+    b2gp: { main: "Síndrome antifosfolípido, LES", rows: [["saf", "", 2], ["les", "", 1]], note: APL + " Más valor si es IgG y ≥ 40 U." },
+    la: { main: "Síndrome antifosfolípido, LES", rows: [["saf", "", 2], ["les", "≈ 40 %", 1]], note: APL + " Los anticoagulantes pueden dar falsos positivos." },
+    ccp: { main: "Artritis reumatoide, muy específico", rows: [["ar", "≈ 67 %", 2]], note: "Especificidad ≈ 95 %. Asociado a enfermedad erosiva." },
+    rf: { main: "Artritis reumatoide; poco específico", rows: [["ar", "≈ 69 %", 2], ["sjo", "", 1]], note: "También en crioglobulinemia, hepatitis C, endocarditis y personas mayores sanas." },
+    anca: { main: "Vasculitis asociadas a ANCA", rows: [["gpa", "", 1], ["mpa", "", 1], ["egpa", "≈ 40 %", 1]], note: "Confirmar con anti-PR3 y anti-MPO." },
+    canca: { main: "GPA; confirmar con anti-PR3", rows: [["gpa", "", 2], ["mpa", "", 1]], note: "Confirmar con anti-PR3 y anti-MPO." },
+    panca: { main: "PAM y GEPA; confirmar con anti-MPO", rows: [["mpa", "", 2], ["egpa", "", 1], ["gpa", "", 1]], note: "Con anti-MPO negativo, pensar en colitis ulcerosa, colangitis esclerosante o hepatitis autoinmune." },
+    pr3: { main: "GPA", rows: [["gpa", "69-88 %", 2], ["mpa", "", 1], ["egpa", "≈ 10 %", 1]], note: "También en endocarditis, colitis ulcerosa y cocaína con levamisol." },
+    mpo: { main: "PAM, GEPA", rows: [["mpa", "47-96 %", 2], ["egpa", "≈ 23 %", 1], ["gpa", "", 1], ["gbm", "", 1]], note: "También por fármacos: propiltiouracilo, hidralazina." },
+    gbm: { main: "Síndrome pulmón-riñón", rows: [["gbm", "≈ 90 %", 2]], note: "Urgente: riesgo de fracaso renal y hemorragia alveolar. Pedir ANCA: coexisten en el 13-47 %." },
+    ama: { main: "Colangitis biliar primaria", rows: [["cbp", "> 90 %", 2]], note: "Con fosfatasa alcalina normal, seguimiento." },
+    gp210: { main: "Colangitis biliar primaria", rows: [["cbp", "≈ 20 %", 2]], note: "Útil si los AMA son negativos (30-50 %)." },
+    sp100: { main: "Colangitis biliar primaria", rows: [["cbp", "30-50 % con AMA negativos", 2]] },
+    asma: { main: "Hepatitis autoinmune tipo 1", rows: [["hai1", "50-85 %", 2]], note: "A título bajo es poco específico." },
+    lkm: { main: "Hepatitis autoinmune tipo 2", rows: [["hai2", "la define", 2]], note: "También en hepatitis C." },
+    lc1: { main: "Hepatitis autoinmune tipo 2", rows: [["hai2", "≈ 30 %", 2]], note: "También en hepatitis C." },
+    sla: { main: "Hepatitis autoinmune, muy específico", rows: [["hai1", "10-30 %", 2]] },
+    pla2r: { main: "Nefropatía membranosa primaria", rows: [["mem", "70-80 %", 2]], note: "El título se usa para seguir la actividad." },
+    thsd7a: { main: "Nefropatía membranosa", rows: [["mem", "3-5 %", 2]], note: "Valorar neoplasia asociada." },
+    ttg: { main: "Enfermedad celíaca", rows: [["celi", "85-95 %", 2]], note: "Comprobar IgA total: con déficit de IgA, el resultado IgA no es valorable." },
+    ema: { main: "Enfermedad celíaca, muy específico", rows: [["celi", "80-90 %", 2]], note: "Comprobar IgA total." },
+    dgp: { main: "Enfermedad celíaca", rows: [["celi", "", 2]], note: "La IgG es útil con déficit de IgA." },
+    tpo: { main: "Tiroiditis de Hashimoto; también Graves", rows: [["hash", "> 80 %", 2], ["graves", "≈ 80 %", 1], ["", "10-15 %", 0, "Personas sin enfermedad tiroidea"]] },
+    tgab: { main: "Tiroiditis de Hashimoto; también Graves", rows: [["hash", "> 50 %", 2], ["graves", "30-60 %", 1], ["", "≈ 10 %", 0, "Adultos jóvenes sanos"]], note: "Interfiere en la medición de tiroglobulina." },
+    trab: { main: "Enfermedad de Graves", rows: [["graves", "≥ 90 %", 2], ["hash", "≈ 10 %", 1]], note: "Embarazo: riesgo de hipertiroidismo fetal y neonatal." },
+    ifab: { main: "Anemia perniciosa, muy específico", rows: [["gast", "40-60 %", 2]], note: "Un negativo no la descarta." },
+    parietal: { main: "Gastritis autoinmune; menos específico", rows: [["gast", "", 2]] },
+    achr: { main: "Miastenia gravis", rows: [["mg", "80-85 %", 2, "Miastenia gravis generalizada"], ["mg", "50-75 %", 2, "Miastenia gravis ocular"]], note: "Descartar timoma (TC de tórax)." },
+    musk: { main: "Miastenia gravis", rows: [["mg", "1-10 %", 2]], note: "Predominio bulbar. Suele responder mal a piridostigmina." },
+    aqp4: { main: "Neuromielitis óptica", rows: [["nmo", "60-94 % según la técnica", 2]] },
+    mog: { main: "Enfermedad asociada a anti-MOG", rows: [["mogad", "la define", 2]], note: "A título bajo puede ser un falso positivo." },
+    gad: { main: "Diabetes autoinmune; a título muy alto, síndrome de la persona rígida", rows: [["dm1", "", 2]] },
+    dfs70: { main: "Aislado, va en contra de una enfermedad autoinmune sistémica", rows: [], note: "Solo si anti-dsDNA y ENA son negativos." }
+  };
+  var AUTO_SOURCES = [
+    ["Autoanticuerpos en enfermedades sistémicas (tabla de frecuencias)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4020446/"],
+    ["Autoantibodies in systemic autoimmune diseases. Front Immunol 2018", "https://www.frontiersin.org/articles/10.3389/fimmu.2018.00541/full"],
+    ["Autoanticuerpos en esclerosis sistémica", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4299717/"],
+    ["Anti-CCP y factor reumatoide: metaanálisis. Ann Intern Med 2007", "https://pubmed.ncbi.nlm.nih.gov/17548411/"],
+    ["Criterios de clasificación del síndrome antifosfolípido ACR/EULAR 2023", "https://pubmed.ncbi.nlm.nih.gov/37635643/"],
+    ["Cohorte europea de 1.000 pacientes con síndrome antifosfolípido", "https://pubmed.ncbi.nlm.nih.gov/24464962/"],
+    ["Consenso internacional sobre ANCA fuera de las vasculitis, 2020", "https://discovery-pp.ucl.ac.uk/10112198/3/Salama_ANCA-testing-consensus22.12.pdf"],
+    ["ANCA en GPA y PAM", "https://pmc.ncbi.nlm.nih.gov/articles/PMC9727534/"],
+    ["ANCA en GEPA (registro POLVAS)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC11065486/"],
+    ["Enfermedad anti-membrana basal glomerular y doble positividad con ANCA", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5567410/"],
+    ["Autoanticuerpos en hepatopatías autoinmunes. Front Immunol 2018", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5880919/"],
+    ["Autoanticuerpos en hepatitis autoinmune. Clin Rev Allergy Immunol 2021", "https://link.springer.com/article/10.1007/s12016-021-08888-9"],
+    ["Anti-PLA2R y anti-THSD7A en la nefropatía membranosa", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8019786/"],
+    ["Serología en la enfermedad celíaca", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5738024/"],
+    ["Autoanticuerpos tiroideos. Front Immunol 2017", "https://www.frontiersin.org/articles/10.3389/fimmu.2017.00521/full"],
+    ["TRAb en la enfermedad de Graves", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5881005/"],
+    ["Anticuerpos antifactor intrínseco", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8716657/"],
+    ["Anticuerpos en la miastenia gravis. Front Neurol 2020", "https://frontiersin.org/articles/10.3389/fneur.2020.596621/full"],
+    ["Anti-AQP4: comparación de técnicas", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6787171/"],
+    ["Anti-Ro y bloqueo AV congénito", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5551504/"]
+  ];
+  var TITER_CUT = { ana: 80, centromero: 80, ama: 40, asma: 40, lkm: 40, parietal: 40, anca: 20, canca: 20, panca: 20, ema: 10, dsdna: 10 };
+  function autoState(e) {
+    const raw = String(e.raw || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (/^pendiente/.test(raw)) return "pendiente";
+    if (/^(?:negativ|no (?:reactiv|detectad)|normal\b|ausen)/.test(raw)) return "negativo";
+    if (/^(?:indeterminad|dudos|debil|indicios|trazas)/.test(raw)) return "dudoso";
+    if (/^(?:positiv|reactiv|detectad|presen|\+)/.test(raw)) return "positivo";
+    if (e.titer) {
+      if (/^</.test(raw)) return "negativo";
+      const cut = e.titerLimit || TITER_CUT[e.key];
+      return cut ? e.titer >= cut ? "positivo" : "negativo" : "sinref";
+    }
+    if (e.abnormal === "high") return "positivo";
+    if (e.abnormal === "normal" || e.abnormal === "low") return "negativo";
+    return "sinref";
+  }
+  var known = (items) => items.filter((e) => e.section === "autoinmunidad" && ANTIBODIES[e.key] && !e.historical);
+  var shown = (e) => e.raw + (e.unit ? " " + e.unit : "");
+  function autoAssociations(items) {
+    return known(items).filter((e) => autoState(e) === "positivo").map((e) => ({ label: e.name + ": " + shown(e), association: ANTIBODIES[e.key].main.replace(/[.…]?$/, ".") }));
+  }
+  function autoReview(items) {
+    const all = known(items).map((e) => ({ e, state: autoState(e) })), pos = all.filter((x) => x.state === "positivo");
+    const antibodies = pos.map(({ e }) => {
+      const a = ANTIBODIES[e.key];
+      return {
+        item: e,
+        name: e.name,
+        value: shown(e),
+        high: e.abnormal === "high",
+        main: a.main,
+        note: a.note || "",
+        rows: a.rows.map(([d, pct, , label]) => ({ label: label || DISEASES[d].name, pct }))
+      };
+    });
+    const found = /* @__PURE__ */ new Map();
+    for (const { e } of pos) {
+      const seen = /* @__PURE__ */ new Set();
+      for (const [d, , w] of ANTIBODIES[e.key].rows) {
+        if (!d || seen.has(d)) continue;
+        seen.add(d);
+        const f = found.get(d) || { weight: 0, chars: 0, keys: /* @__PURE__ */ new Set() };
+        if (!f.keys.has(e.key)) {
+          f.keys.add(e.key);
+          f.weight += w;
+          if (w === 2) f.chars++;
+        }
+        found.set(d, f);
+      }
+    }
+    const names = (x) => x.e.name + (x.e.titer ? " 1/" + x.e.titer : "");
+    const uniq = (l) => [...new Set(l)];
+    const diseases = [...found].filter(([, f]) => f.chars).sort((a, b) => b[1].chars - a[1].chars || b[1].weight - a[1].weight).map(([id, f]) => {
+      const d = DISEASES[id], core = new Set(d.core.flat());
+      const rest = (s) => uniq(all.filter((x) => x.state === s && core.has(x.e.key) && !f.keys.has(x.e.key)).map(names));
+      const missing = d.core.filter((g) => !g.some((k) => all.some((x) => x.e.key === k))).map((g) => AUTO_NAMES[g[0]] || g[0]);
+      return {
+        name: d.name,
+        count: f.keys.size,
+        positive: uniq(pos.filter((x) => f.keys.has(x.e.key)).map(names)),
+        negative: rest("negativo"),
+        doubtful: rest("dudoso"),
+        pending: rest("pendiente"),
+        unrated: rest("sinref"),
+        missing
+      };
+    });
+    const weak = [...found].filter(([, f]) => !f.chars).map(([id, f]) => ({ name: DISEASES[id].name, by: uniq(pos.filter((x) => f.keys.has(x.e.key)).map((x) => x.e.name)) }));
+    return {
+      antibodies,
+      diseases,
+      weak,
+      doubtful: uniq(all.filter((x) => x.state === "dudoso").map((x) => x.e.name)),
+      unrated: uniq(all.filter((x) => x.state === "sinref").map((x) => x.e.name + " " + shown(x.e))),
+      sources: AUTO_SOURCES
+    };
+  }
+  var AUTO_NAMES = {};
+
   // ../src/analiticas/catalogo.ts
   var ORDER = ["hemograma", "vsg", "frotis", "coagulacion", "bioquimica", "tumorales", "pcr", "pct", "cardiacos", "gasometria", "orina", "liquidos", "diabetico", "lipidico", "ferrico", "vitaminas", "hormonas", "proteinograma", "autoinmunidad", "cultivos", "microbiologia", "serologias", "otros"];
   var TITLES = { hemograma: "Hemograma", vsg: "VSG", frotis: "Frotis de sangre periférica", coagulacion: "Coagulación", bioquimica: "Bioquímica", tumorales: "CEA, CA 19-9 y otros", pcr: "PCR", pct: "Procalcitonina", cardiacos: "Marcadores cardíacos", gasometria: "Gasometría", orina: "Orina", liquidos: "Líquidos biológicos", orina_bioq: "Orina", orina_sistema: "Orina", indices_renales: "Orina", diabetico: "Perfil diabético", lipidico: "Perfil lipídico", ferrico: "Perfil férrico", vitaminas: "Vitaminas", hormonas: "Hormonas", proteinograma: "Proteinograma", autoinmunidad: "Autoinmunidad", cultivos: "Cultivos", microbiologia: "Microbiología", serologias: "Serología", otros: "Otros resultados" };
@@ -143,6 +351,12 @@
     ["bnp", "BNP", "BNP", "cardiacos", "bnp"],
     ["ana", "ANA", "ANA", "autoinmunidad", "anticuerpos antinucleares|ana"],
     ["anca", "ANCA", "ANCA", "autoinmunidad", "anticuerpos anca|anca"],
+    ["rf", "Factor reumatoide", "Factor reumatoide", "autoinmunidad", "factor reumatoide"],
+    ["ribp", "Anti-P ribosomal", "Anti-P ribosomal", "autoinmunidad", "anti-p ribosomal|anti-proteina p ribosomal|anti-ribosomal p|proteina p ribosomal"],
+    ["cn1a", "Anti-cN1A", "Anti-cN1A", "autoinmunidad", "anti-cn1a|anti-cn-1a|anti-nt5c1a"],
+    ["dgp", "Antigliadina desamidada", "Antigliadina desamidada", "autoinmunidad", "anti-gliadina desaminada|anti-gliadina desamidada|anti-peptidos desamidados de gliadina|anti-dgp"],
+    ["gad", "Anti-GAD", "Anti-GAD", "autoinmunidad", "anti-gad65|anti-gad 65|anti-gad|anti-descarboxilasa del glutamico"],
+    ["dfs70", "Anti-DFS70", "Anti-DFS70", "autoinmunidad", "anti-dfs70|dfs70"],
     ["c3", "C3", "C3", "autoinmunidad", "complemento c3|c3"],
     ["c4", "C4", "C4", "autoinmunidad", "complemento c4|c4"],
     ["sodio_creat_orina", "Sodio/creatinina urinarios", "Na/creatinina", "orina_bioq", "sodio/creatinina"],
@@ -169,20 +383,36 @@
     ["pcr", "Proteína C reactiva", "PCR", "pcr", "proteina c reactiva|pcr|crp"],
     ["pct", "Procalcitonina", "Procalcitonina", "pct", "procalcitonina serica (pct)|procalcitonina (pct)|procalcitonina serica|procalcitonina"]
   ];
-  var AUTO_ASSOC = { "dsdna": "LES; especialmente nefritis lúpica en el contexto adecuado.", "sm": "LES; alta especificidad.", "ro52": "Conectivopatías y miopatías inflamatorias; posible asociación pulmonar, baja especificidad aislada.", "ro60": "Sjögren, LES y lupus cutáneo subagudo.", "ssa": "Sjögren, LES; lupus neonatal y bloqueo AV congénito en gestación.", "ssb": "Sjögren, LES; menor valor si aislado.", "scl70": "Esclerosis sistémica, especialmente difusa; riesgo de EPI.", "centromero": "Esclerosis sistémica limitada; otras conectivopatías.", "rnapiii": "Esclerosis sistémica difusa; asociación con crisis renal esclerodérmica.", "u1rnp": "Enfermedad mixta del tejido conectivo, LES, solapamientos.", "u3rnp": "Esclerosis sistémica.", "thto": "Esclerosis sistémica limitada; posible afectación pulmonar.", "pmscl": "Escleromiositis y síndromes de solapamiento.", "mda5": "Dermatomiositis, incluida amiopática; asociación con EPI rápidamente progresiva.", "tif1": "Dermatomiositis; asociación con neoplasia en adultos.", "mi2": "Dermatomiositis.", "hmgcr": "Miopatía necrosante inmunomediada.", "srp": "Miopatía necrosante inmunomediada.", "nxp2": "Dermatomiositis.", "sae": "Dermatomiositis.", "ku": "Síndromes de solapamiento de miopatías y conectivopatías.", "mpo": "Vasculitis asociada a ANCA, especialmente poliangeítis microscópica.", "pr3": "Vasculitis asociada a ANCA, especialmente granulomatosis con poliangeítis.", "canca": "Patrón asociado a GPA; confirmar especificidad PR3/MPO.", "panca": "Patrón asociado a MPA y otras entidades; confirmar especificidad MPO/PR3.", "gbm": "Enfermedad anti-MBG; síndrome pulmón-riñón.", "ccp": "Artritis reumatoide.", "acl": "Síndrome antifosfolípido, LES; valorar título, persistencia y contexto.", "b2gp": "Síndrome antifosfolípido, LES; valorar persistencia y contexto.", "la": "Síndrome antifosfolípido; interferencias por anticoagulantes, valorar persistencia.", "c1q": "LES, especialmente nefritis; vasculitis urticarial hipocomplementémica.", "histona": "Lupus inducido por fármacos y LES.", "nucleosoma": "LES.", "ama": "Colangitis biliar primaria.", "asma": "Hepatitis autoinmune tipo 1.", "lkm": "Hepatitis autoinmune tipo 2.", "lc1": "Hepatitis autoinmune tipo 2.", "sla": "Hepatitis autoinmune.", "gp210": "Colangitis biliar primaria.", "sp100": "Colangitis biliar primaria.", "pla2r": "Nefropatía membranosa asociada a PLA2R.", "thsd7a": "Nefropatía membranosa.", "ttg": "Enfermedad celíaca; valorar IgA total y contexto.", "ema": "Enfermedad celíaca.", "tpo": "Tiroiditis autoinmune.", "tgab": "Autoinmunidad tiroidea.", "trab": "Enfermedad de Graves.", "ifab": "Gastritis autoinmune / anemia perniciosa.", "parietal": "Gastritis autoinmune; menor especificidad.", "achr": "Miastenia gravis.", "musk": "Miastenia gravis.", "aqp4": "Trastorno del espectro de neuromielitis óptica.", "mog": "Enfermedad asociada a anticuerpos MOG.", "jo-1": "Síndrome antisintetasa; posible miositis y enfermedad pulmonar intersticial.", "pl-7": "Síndrome antisintetasa; posible miositis y enfermedad pulmonar intersticial.", "pl-12": "Síndrome antisintetasa; posible miositis y enfermedad pulmonar intersticial.", "ej": "Síndrome antisintetasa; posible miositis y enfermedad pulmonar intersticial.", "oj": "Síndrome antisintetasa; posible miositis y enfermedad pulmonar intersticial.", "ks": "Síndrome antisintetasa; posible miositis y enfermedad pulmonar intersticial.", "ana": "LES, Sjögren, esclerosis sistémica y otras enfermedades; baja especificidad aislada.", "anca": "Vasculitis asociadas a ANCA y otras condiciones; confirmar especificidad MPO/PR3." };
-  DEF.push(...[["dsdna", "Anti-dsDNA", "Anti-dsDNA", "autoinmunidad", "anti-dsdna|anti-adn de doble cadena|anti-adn bicatenario|anti dna doble cadena|anticuerpos anti-dna"], ["sm", "Anti-Sm", "Anti-Sm", "autoinmunidad", "anti-sm|anti smith|anticuerpos anti-sm"], ["ro52", "Anti-Ro52", "Anti-Ro52", "autoinmunidad", "anti-ro52|ro52|anti-ro 52"], ["ro60", "Anti-Ro60", "Anti-Ro60", "autoinmunidad", "anti-ro60|ro60|anti-ro 60"], ["ssa", "Anti-SSA/Ro", "Anti-SSA/Ro", "autoinmunidad", "anti-ssa|anti-ro|ssa/ro|anti-ssa/ro"], ["ssb", "Anti-SSB/La", "Anti-SSB/La", "autoinmunidad", "anti-ssb|anti-la|ssb/la|anti-ssb/la"], ["scl70", "Anti-Scl-70", "Anti-Scl-70", "autoinmunidad", "anti-scl-70|scl-70|anti-topoisomerasa i|scl70"], ["centromero", "Anticentrómero", "Anticentrómero", "autoinmunidad", "anticentromero|anti-centromero|anticuerpos anticentromero"], ["rnapiii", "Anti-ARN polimerasa III", "Anti-ARN polimerasa III", "autoinmunidad", "anti-arn polimerasa iii|anti-rna polimerasa iii|anti-rna polymerase iii"], ["u1rnp", "Anti-U1-RNP", "Anti-U1-RNP", "autoinmunidad", "anti-u1-rnp|anti-u1-snrnp|anti-rnp|u1-rnp"], ["u3rnp", "Anti-U3-RNP", "Anti-U3-RNP", "autoinmunidad", "anti-u3-rnp|anti-u3-snrnp|antifibrilarina"], ["thto", "Anti-Th/To", "Anti-Th/To", "autoinmunidad", "anti-th/to|th/to"], ["pmscl", "Anti-PM/Scl", "Anti-PM/Scl", "autoinmunidad", "anti-pm/scl|pm/scl|anti-pm-scl|pm/scl-75|pm/scl-100"], ["mda5", "Anti-MDA5", "Anti-MDA5", "autoinmunidad", "anti-mda5|mda5"], ["tif1", "Anti-TIF1-γ", "Anti-TIF1-γ", "autoinmunidad", "anti-tif1-gamma|anti-tif1-γ|anti-tif1|tif1-gamma"], ["mi2", "Anti-Mi-2", "Anti-Mi-2", "autoinmunidad", "anti-mi-2|mi-2|anti-mi2"], ["hmgcr", "Anti-HMGCR", "Anti-HMGCR", "autoinmunidad", "anti-hmgcr|hmgcr"], ["srp", "Anti-SRP", "Anti-SRP", "autoinmunidad", "anti-srp|srp"], ["nxp2", "Anti-NXP2", "Anti-NXP2", "autoinmunidad", "anti-nxp2|nxp2"], ["sae", "Anti-SAE", "Anti-SAE", "autoinmunidad", "anti-sae|anti-sae1"], ["ku", "Anti-Ku", "Anti-Ku", "autoinmunidad", "anti-ku"], ["mpo", "Anti-MPO", "Anti-MPO", "autoinmunidad", "anti-mpo|anticuerpos antimieloperoxidasa|mieloperoxidasa (mpo)"], ["pr3", "Anti-PR3", "Anti-PR3", "autoinmunidad", "anti-pr3|anticuerpos antiproteinasa 3|proteinasa 3 (pr3)"], ["canca", "C-ANCA", "C-ANCA", "autoinmunidad", "c-anca|anca c|anca citoplasmatico"], ["panca", "P-ANCA", "P-ANCA", "autoinmunidad", "p-anca|anca p|anca perinuclear"], ["gbm", "Anti-MBG", "Anti-MBG", "autoinmunidad", "anti-mbg|anti-gbm|antimembrana basal glomerular"], ["ccp", "Anti-CCP", "Anti-CCP", "autoinmunidad", "anti-ccp|anticuerpos antipeptido citrulinado|acpa"], ["acl", "Anticardiolipina", "Anticardiolipina", "autoinmunidad", "anticardiolipina|anti-cardiolipina|anticuerpos anticardiolipina"], ["b2gp", "Anti-β2-glicoproteína I", "Anti-β2-glicoproteína I", "autoinmunidad", "anti-beta2-glicoproteina i|anti beta 2 glicoproteina i|anti-beta-2-glicoproteina i|anti-β2-glicoproteina i|anti beta2 glicoproteina i"], ["la", "Anticoagulante lúpico", "Anticoagulante lúpico", "autoinmunidad", "anticoagulante lupico"], ["c1q", "Anti-C1q", "Anti-C1q", "autoinmunidad", "anti-c1q|anticuerpos anti-c1q"], ["histona", "Antihistonas", "Antihistonas", "autoinmunidad", "antihistonas|anti-histona|anti-histonas"], ["nucleosoma", "Antinucleosoma", "Antinucleosoma", "autoinmunidad", "antinucleosoma|anti-nucleosoma|anticromatina"], ["ama", "AMA-M2", "AMA-M2", "autoinmunidad", "ama-m2|anti-m2|antimitocondriales m2|anticuerpos antimitocondriales"], ["asma", "ASMA", "ASMA", "autoinmunidad", "asma|anticuerpos antimusculo liso|anti-musculo liso"], ["lkm", "Anti-LKM-1", "Anti-LKM-1", "autoinmunidad", "anti-lkm-1|anti-lkm1|lkm-1"], ["lc1", "Anti-LC1", "Anti-LC1", "autoinmunidad", "anti-lc1|anti-lc-1"], ["sla", "Anti-SLA/LP", "Anti-SLA/LP", "autoinmunidad", "anti-sla/lp|anti-sla"], ["gp210", "Anti-gp210", "Anti-gp210", "autoinmunidad", "anti-gp210|gp210"], ["sp100", "Anti-sp100", "Anti-sp100", "autoinmunidad", "anti-sp100|sp100"], ["pla2r", "Anti-PLA2R", "Anti-PLA2R", "autoinmunidad", "anti-pla2r|pla2r"], ["thsd7a", "Anti-THSD7A", "Anti-THSD7A", "autoinmunidad", "anti-thsd7a|thsd7a"], ["ttg", "Antitransglutaminasa", "Antitransglutaminasa", "autoinmunidad", "antitransglutaminasa|anti-transglutaminasa|anticuerpos antitransglutaminasa"], ["ema", "Antiendomisio", "Antiendomisio", "autoinmunidad", "antiendomisio|anti-endomisio"], ["tpo", "Anti-TPO", "Anti-TPO", "autoinmunidad", "anti-tpo|antiperoxidasa tiroidea"], ["tgab", "Antitiroglobulina", "Antitiroglobulina", "autoinmunidad", "antitiroglobulina|anti-tiroglobulina"], ["trab", "TRAb", "TRAb", "autoinmunidad", "trab|anticuerpos receptor tsh|anti-receptor tsh"], ["ifab", "Antifactor intrínseco", "Antifactor intrínseco", "autoinmunidad", "antifactor intrinseco|anti-factor intrinseco"], ["parietal", "Anticélulas parietales", "Anticélulas parietales", "autoinmunidad", "anticelulas parietales|anti-celulas parietales"], ["achr", "Anti-AChR", "Anti-AChR", "autoinmunidad", "anti-achr|anticuerpos receptor acetilcolina"], ["musk", "Anti-MuSK", "Anti-MuSK", "autoinmunidad", "anti-musk"], ["aqp4", "Anti-AQP4", "Anti-AQP4", "autoinmunidad", "anti-aqp4|acuaporina 4"], ["mog", "Anti-MOG", "Anti-MOG", "autoinmunidad", "anti-mog"], ["jo-1", "Anti-JO-1", "Anti-JO-1", "autoinmunidad", "anti-jo-1|jo-1"], ["pl-7", "Anti-PL-7", "Anti-PL-7", "autoinmunidad", "anti-pl-7|pl-7"], ["pl-12", "Anti-PL-12", "Anti-PL-12", "autoinmunidad", "anti-pl-12|pl-12"], ["ej", "Anti-EJ", "Anti-EJ", "autoinmunidad", "anti-ej|ej"], ["oj", "Anti-OJ", "Anti-OJ", "autoinmunidad", "anti-oj|oj"], ["ks", "Anti-KS", "Anti-KS", "autoinmunidad", "anti-ks|ks"]]);
+  DEF.push(...[["dsdna", "Anti-dsDNA", "Anti-dsDNA", "autoinmunidad", "anti-dsdna|anti-adn de doble cadena|anti-adn bicatenario|anti dna doble cadena|anticuerpos anti-dna|anti-dna doble cadena|anti-adn ds|anti-dna ds|anti-dna nativo|anti-adn nativo|anti-dna|anti-adn|anti-ds-dna"], ["sm", "Anti-Sm", "Anti-Sm", "autoinmunidad", "anti-sm|anti smith|anticuerpos anti-sm"], ["ro52", "Anti-Ro52", "Anti-Ro52", "autoinmunidad", "anti-ro52|ro52|anti-ro 52|anti-ssa/ro52|anti-ro52/trim21|anti-trim21|trim21|ssa/ro52|anti-ssa 52"], ["ro60", "Anti-Ro60", "Anti-Ro60", "autoinmunidad", "anti-ro60|ro60|anti-ro 60|anti-ssa/ro60|anti-ro60/ssa|ssa/ro60|ro60/ssa|anti-ssa 60"], ["ssa", "Anti-SSA/Ro", "Anti-SSA/Ro", "autoinmunidad", "anti-ssa|anti-ro|ssa/ro|anti-ssa/ro|anti-ro/ssa|ro/ssa"], ["ssb", "Anti-SSB/La", "Anti-SSB/La", "autoinmunidad", "anti-ssb|anti-la|ssb/la|anti-ssb/la|anti-la/ssb|la/ssb"], ["scl70", "Anti-Scl-70", "Anti-Scl-70", "autoinmunidad", "anti-scl-70|scl-70|anti-topoisomerasa i|scl70"], ["centromero", "Anticentrómero", "Anticentrómero", "autoinmunidad", "anticentromero|anti-centromero|anticuerpos anticentromero|anti-cenp-b|anti-cenp b|cenp-b"], ["rnapiii", "Anti-ARN polimerasa III", "Anti-ARN polimerasa III", "autoinmunidad", "anti-arn polimerasa iii|anti-rna polimerasa iii|anti-rna polymerase iii|anti-rna polimerasa|anti-arn polimerasa|anti-rna pol iii|anti-rp155|anti-rp11"], ["u1rnp", "Anti-U1-RNP", "Anti-U1-RNP", "autoinmunidad", "anti-u1-rnp|anti-u1-snrnp|anti-rnp|u1-rnp|anti-rnp/sm|anti-sm/rnp|anti-u1rnp|anti-rnp70|anti-rnp a"], ["u3rnp", "Anti-U3-RNP", "Anti-U3-RNP", "autoinmunidad", "anti-u3-rnp|anti-u3-snrnp|antifibrilarina"], ["thto", "Anti-Th/To", "Anti-Th/To", "autoinmunidad", "anti-th/to|th/to"], ["pmscl", "Anti-PM/Scl", "Anti-PM/Scl", "autoinmunidad", "anti-pm/scl|pm/scl|anti-pm-scl|pm/scl-75|pm/scl-100"], ["mda5", "Anti-MDA5", "Anti-MDA5", "autoinmunidad", "anti-mda5|mda5"], ["tif1", "Anti-TIF1-γ", "Anti-TIF1-γ", "autoinmunidad", "anti-tif1-gamma|anti-tif1-γ|anti-tif1|tif1-gamma|anti-p155/140|anti-p155"], ["mi2", "Anti-Mi-2", "Anti-Mi-2", "autoinmunidad", "anti-mi-2|mi-2|anti-mi2"], ["hmgcr", "Anti-HMGCR", "Anti-HMGCR", "autoinmunidad", "anti-hmgcr|hmgcr|anti-hmg-coa reductasa"], ["srp", "Anti-SRP", "Anti-SRP", "autoinmunidad", "anti-srp|srp"], ["nxp2", "Anti-NXP2", "Anti-NXP2", "autoinmunidad", "anti-nxp2|nxp2"], ["sae", "Anti-SAE", "Anti-SAE", "autoinmunidad", "anti-sae|anti-sae1"], ["ku", "Anti-Ku", "Anti-Ku", "autoinmunidad", "anti-ku"], ["mpo", "Anti-MPO", "Anti-MPO", "autoinmunidad", "anti-mpo|anticuerpos antimieloperoxidasa|mieloperoxidasa (mpo)|anti-mieloperoxidasa"], ["pr3", "Anti-PR3", "Anti-PR3", "autoinmunidad", "anti-pr3|anticuerpos antiproteinasa 3|proteinasa 3 (pr3)|anti-proteinasa 3"], ["canca", "C-ANCA", "C-ANCA", "autoinmunidad", "c-anca|anca c|anca citoplasmatico|anca-c"], ["panca", "P-ANCA", "P-ANCA", "autoinmunidad", "p-anca|anca p|anca perinuclear|anca-p"], ["gbm", "Anti-MBG", "Anti-MBG", "autoinmunidad", "anti-mbg|anti-gbm|antimembrana basal glomerular|anti-membrana basal glomerular"], ["ccp", "Anti-CCP", "Anti-CCP", "autoinmunidad", "anti-ccp|anticuerpos antipeptido citrulinado|acpa|anti-peptido citrulinado|anti-peptidos citrulinados|anti-peptido ciclico citrulinado|anti-peptidos ciclicos citrulinados|anti-citrulina|anti-ccp2|anti-ccp3"], ["acl", "Anticardiolipina", "Anticardiolipina", "autoinmunidad", "anticardiolipina|anti-cardiolipina|anticuerpos anticardiolipina|anti-cardiolipinas"], ["b2gp", "Anti-β2-glicoproteína I", "Anti-β2-glicoproteína I", "autoinmunidad", "anti-beta2-glicoproteina i|anti beta 2 glicoproteina i|anti-beta-2-glicoproteina i|anti-β2-glicoproteina i|anti beta2 glicoproteina i|anti-beta2 glicoproteina 1|anti-beta 2 glicoproteina|anti-beta2 glicoproteina|anti-b2 glicoproteina i|anti-b2 glicoproteina|anti-b2gpi|anti-b2gp1|anti-beta2gpi|anti-β2 glicoproteina|anti-β2gpi|anti-β2gp1"], ["la", "Anticoagulante lúpico", "Anticoagulante lúpico", "autoinmunidad", "anticoagulante lupico"], ["c1q", "Anti-C1q", "Anti-C1q", "autoinmunidad", "anti-c1q|anticuerpos anti-c1q"], ["histona", "Antihistonas", "Antihistonas", "autoinmunidad", "antihistonas|anti-histona|anti-histonas|anti-histonas"], ["nucleosoma", "Antinucleosoma", "Antinucleosoma", "autoinmunidad", "antinucleosoma|anti-nucleosoma|anticromatina|anti-nucleosomas|anti-cromatina"], ["ama", "AMA", "AMA", "autoinmunidad", "ama-m2|anti-m2|antimitocondriales m2|anticuerpos antimitocondriales|anti-mitocondriales|anti-mitocondriales m2|ama"], ["asma", "ASMA", "ASMA", "autoinmunidad", "asma|anticuerpos antimusculo liso|anti-musculo liso|anti-musculo liso|sma"], ["lkm", "Anti-LKM-1", "Anti-LKM-1", "autoinmunidad", "anti-lkm-1|anti-lkm1|lkm-1|anti-lkm|anti-lkm1|anti-microsomales higado-riñon|anti-microsoma de higado y riñon"], ["lc1", "Anti-LC1", "Anti-LC1", "autoinmunidad", "anti-lc1|anti-lc-1"], ["sla", "Anti-SLA/LP", "Anti-SLA/LP", "autoinmunidad", "anti-sla/lp|anti-sla"], ["gp210", "Anti-gp210", "Anti-gp210", "autoinmunidad", "anti-gp210|gp210"], ["sp100", "Anti-sp100", "Anti-sp100", "autoinmunidad", "anti-sp100|sp100"], ["pla2r", "Anti-PLA2R", "Anti-PLA2R", "autoinmunidad", "anti-pla2r|pla2r"], ["thsd7a", "Anti-THSD7A", "Anti-THSD7A", "autoinmunidad", "anti-thsd7a|thsd7a"], ["ttg", "Antitransglutaminasa", "Antitransglutaminasa", "autoinmunidad", "antitransglutaminasa|anti-transglutaminasa|anticuerpos antitransglutaminasa|anti-transglutaminasa tisular|anti-ttg|transglutaminasa tisular"], ["ema", "Antiendomisio", "Antiendomisio", "autoinmunidad", "antiendomisio|anti-endomisio|anti-endomisio"], ["tpo", "Anti-TPO", "Anti-TPO", "autoinmunidad", "anti-tpo|antiperoxidasa tiroidea|anti-peroxidasa tiroidea|anti-peroxidasa|anti-microsomales tiroideos"], ["tgab", "Antitiroglobulina", "Antitiroglobulina", "autoinmunidad", "antitiroglobulina|anti-tiroglobulina"], ["trab", "TRAb", "TRAb", "autoinmunidad", "trab|anticuerpos receptor tsh|anti-receptor tsh|anti-receptor de tsh|anti-receptor de la tsh|receptor de tsh|anti-trab|tsi"], ["ifab", "Antifactor intrínseco", "Antifactor intrínseco", "autoinmunidad", "antifactor intrinseco|anti-factor intrinseco|anti-factor intrinseco"], ["parietal", "Anticélulas parietales", "Anticélulas parietales", "autoinmunidad", "anticelulas parietales|anti-celulas parietales|anti-celula parietal|anti-celulas parietales gastricas"], ["achr", "Anti-AChR", "Anti-AChR", "autoinmunidad", "anti-achr|anticuerpos receptor acetilcolina|anti-receptor de acetilcolina|anti-receptor acetilcolina|receptor de acetilcolina|anti-receptores de acetilcolina"], ["musk", "Anti-MuSK", "Anti-MuSK", "autoinmunidad", "anti-musk"], ["aqp4", "Anti-AQP4", "Anti-AQP4", "autoinmunidad", "anti-aqp4|acuaporina 4|anti-acuaporina 4|anti-aquaporina 4"], ["mog", "Anti-MOG", "Anti-MOG", "autoinmunidad", "anti-mog"], ["jo-1", "Anti-Jo-1", "Anti-Jo-1", "autoinmunidad", "anti-jo-1|jo-1"], ["pl-7", "Anti-PL-7", "Anti-PL-7", "autoinmunidad", "anti-pl-7|pl-7"], ["pl-12", "Anti-PL-12", "Anti-PL-12", "autoinmunidad", "anti-pl-12|pl-12"], ["ej", "Anti-EJ", "Anti-EJ", "autoinmunidad", "anti-ej|ej"], ["oj", "Anti-OJ", "Anti-OJ", "autoinmunidad", "anti-oj|oj"], ["ks", "Anti-KS", "Anti-KS", "autoinmunidad", "anti-ks|ks"]]);
   DEF.push(...[["osmol_orina", "Osmolalidad urinaria", "Osmolalidad urinaria", "orina_bioq", "osmolalidad urinaria|osmolalidad en orina|osmolalidad orina|osmolaridad urinaria|osmolaridad en orina"], ["sodio_orina", "Sodio urinario", "Sodio urinario", "orina_bioq", "sodio urinario|sodio en orina|sodio orina"], ["potasio_orina", "Potasio urinario", "Potasio urinario", "orina_bioq", "potasio urinario|potasio en orina|potasio orina"], ["urea_orina", "Urea urinaria", "Urea urinaria", "orina_bioq", "urea urinaria|urea en orina|urea orina"], ["uun_orina", "Nitrógeno ureico urinario", "Nitrógeno ureico urinario", "orina_bioq", "nitrogeno ureico urinario|nitrogeno ureico en orina|bun urinario"], ["glucosa_orina", "Glucosa urinaria", "Glucosa urinaria", "orina_bioq", "glucosa urinaria|glucosa en orina|glucosa orina"]]);
   var ALIASES = [];
   for (const [key, name, short, section, aliasString] of DEF) {
     for (const alias of aliasString.split("|")) ALIASES.push({ key, name, short, section, alias: clean(alias) });
   }
   ALIASES.sort((a, b) => b.alias.length - a.alias.length);
+  for (const [key, name, , section] of DEF) if (section === "autoinmunidad") AUTO_NAMES[key] = name;
+  var AUTO_PREFIX = /^(?:(?:auto)?anticuerpos?|acs?\.?(?=\s)|ig\s?[gam](?=\s)|\s)+/;
+  var AUTO_RE = ALIASES.filter((a) => a.section === "autoinmunidad" && a.alias.length > 3).map((a) => ({ a, re: new RegExp("^" + a.alias.replace(/([a-zβγ])(?=\d)/g, "$1 ").split(/[\s\-./()]+/).filter(Boolean).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s\\-./()]*").replace(/^anti(?=[a-zñβ])/, "anti[\\s\\-]*") + "(?![a-zñ0-9])") }));
+  var NOT_AUTO = /^[\s\-(,]*(?:simple|monocaten|cadena simple|desnatural|epiderm|tubular|bacterian)/;
+  function matchAuto(norm) {
+    if (!/^(?:auto|anti|acs?[. ]|ig|[a-zβ0-9]{2,6}[-\/ ]?\d)/.test(norm)) return null;
+    const skip = (norm.match(AUTO_PREFIX) || [""])[0].length, body = norm.slice(skip);
+    let best = null, len = 0;
+    for (const { a, re } of AUTO_RE) {
+      const m = body.match(re);
+      if (m && m[0].length > len) {
+        len = m[0].length;
+        best = { ...a, alias: norm.slice(0, skip + len) };
+      }
+    }
+    return best;
+  }
   if (globalThis.LabCatalog?.entries) {
-    const known = new Set(DEF.flatMap((x) => x[4].split("|").map(clean)));
+    const known2 = new Set(DEF.flatMap((x) => x[4].split("|").map(clean)));
     const added = /* @__PURE__ */ new Set();
     for (const r of globalThis.LabCatalog.entries) {
       const name = clean(r.name);
-      if (name.length < 6 || known.has(name) || added.has(name) || /(?:\(|\)|\/|\dª|\d+º)/.test(r.name)) continue;
+      if (name.length < 6 || known2.has(name) || added.has(name) || /(?:\(|\)|\/|\dª|\d+º)/.test(r.name)) continue;
       if (/^(?:coagulacion basica|hemograma \(perfil\)|gasometria \(perfil\)|cultivo bacteriologico|glucosa curva)/.test(name)) continue;
       const section = { Hemograma: "hemograma", Coagulación: "coagulacion", Bioquímica: "bioquimica", Lípidos: "lipidico", Hierro: "ferrico", Hormonas: "hormonas", Vitaminas: "vitaminas", Cardíacos: "cardiacos", Orina: "orina_bioq", Gasometría: "gasometria", Autoinmunidad: "autoinmunidad", Proteinograma: "proteinograma", Microbiología: "microbiologia" }[r.area] || "otros";
       if (section === "otros" || r.specimen === "ORINA 24 HORAS") continue;
@@ -431,14 +661,21 @@
   // ../src/analiticas/filas.ts
   function matchEntry(line) {
     const norm = clean(line).replace(/^[\-•\s]+/, "");
+    let found = null;
     for (const a of ALIASES) {
       if (norm.startsWith(a.alias)) {
         const next = norm[a.alias.length] || "";
         if (next && !/[^\p{L}\p{N}]/u.test(next)) continue;
-        return a;
+        found = a;
+        break;
       }
     }
-    return null;
+    if (!found || found.section === "autoinmunidad") {
+      const auto = matchAuto(norm);
+      if (auto && (!found || auto.alias.length > found.alias.length)) found = auto;
+    }
+    if (found && found.section === "autoinmunidad" && NOT_AUTO.test(norm.slice(found.alias.length))) return null;
+    return found;
   }
   function stripReferencePrefix(line) {
     const m = line.match(/^\s*(\(\s*[<>]?\s*[-\d.,]+\s*[-–]\s*[-\d.,]+\s*\)|\(?\s*<\s*[\d.,]+\s*\)?)\s+(.*)$/);
@@ -995,9 +1232,6 @@
     const calc = 2 * (na + k) + ur + g, gap = os - calc;
     return { gap, calc, ammonium: gap >= 0 ? gap / 2 : null };
   }
-  function autoAssociations(items) {
-    return items.filter((e) => e.section === "autoinmunidad" && AUTO_ASSOC[e.key] && !e.historical && /^(positiv[oa]s?|reactiv[oa]s?|detectad[oa]s?)\b/i.test(e.raw || "")).map((e) => ({ label: e.name + ": " + e.raw, association: AUTO_ASSOC[e.key] }));
-  }
   function summaryParts(elems, sec) {
     const e = (k) => elems.find((x) => x.key === k && !x.historical), val = (x) => x.short + " " + x.raw + historicalLabel(x), out = [];
     const normal = (x) => x.abnormal === "normal" && !x.rangeInferred;
@@ -1468,6 +1702,26 @@
   }
 
   // ../src/analiticas/lector.ts
+  function autoValue(a, line) {
+    let rest = line.replace(/^[\-•\s]+/, "").slice(a.alias.length), iso = (a.alias.match(/\big\s?([gam])\b/) || [])[1] || "", m;
+    while (m = rest.match(/^[\s:=)*,\-]*(?:\((?![^()]*(?:\/\s*m?l|%))[^()\d<>]{1,40}\)|(?:isotipo\s+)?ig\s?([gam])\b|\(\s*ig\s?([gam])\s*\)|totales\b|en suero\b|en sangre\b|s[eé]ric[oa]s?\b)/i)) {
+      iso = iso || m[1] || m[2] || (m[0].match(/\(\s*ig\s?([gam])\s*\)/i) || [])[1] || "";
+      rest = rest.slice(m[0].length);
+    }
+    rest = rest.replace(/^[\s:=)*]+/, "").trim();
+    const name = a.name + (iso ? " Ig" + iso.toUpperCase() : ""), base = { name, short: a.short + (iso ? " Ig" + iso.toUpperCase() : "") };
+    const text = (raw) => ({ ...base, num: NaN, raw, unit: "", range: null, abnormal: null, qualitative: true });
+    if (explicitPending(rest)) return text("PENDIENTE");
+    const tit = rest.match(/([<>≤≥]?)\s*\b1\s*[\/:]\s*(\d{1,5})\b/), limit = rest.match(/[(\[]?\s*(?:ref\S*\s*)?[<≤]\s*1\s*[\/:]\s*(\d{1,5})\s*[)\]]?\s*$/i);
+    const titer = tit && !/^[<≤]/.test(tit[1]) ? { titer: Number(tit[2]) } : {}, cut = limit && limit.index ? { titerLimit: Number(limit[1]) } : {};
+    if (/^(?:positiv[oa]s?|negativ[oa]s?|reactiv[oa]s?|no reactiv[oa]s?|indeterminad[oa]s?|dudos[oa]s?|d[eé]bil(?:mente)?)\b/i.test(rest)) return { ...text(rest), ...titer };
+    if (tit && tit.index === 0) {
+      const extra = (cut.titerLimit ? rest.slice(0, limit.index) : rest).slice(tit[0].length).trim();
+      return { ...text((tit[1] || "") + "1/" + tit[2] + (extra ? " " + extra : "")), titer: Number(tit[2]), ...cut };
+    }
+    const v = numericOrQualitative(rest);
+    return v ? { ...base, ...v } : null;
+  }
   function parse(source) {
     const text = normalizeSource(source).replace(/(\d)\s+OQU[IÍ]MICA EN SANGRE(?:\s+BIOQU[IÍ]MICA EN SANGRE)?/gi, "$1)\nBIOQUÍMICA EN SANGRE").replace(/\b(BIOQU[IÍ]MICA EN SANGRE)\s+\1/gi, "$1");
     let personalLines = 0;
@@ -1559,8 +1813,8 @@
           const fluid = fl ? fl.fluid : fluidCtx, label = fl ? fl.label : inCtx.label, tail = (fl ? fl.tail : inCtx.tail).trim();
           let analyte = fl ? fl.analyte : inCtx.analyte;
           if (!analyte) {
-            const known = matchEntry(label);
-            if (known) analyte = { key: known.key, name: known.short || known.name };
+            const known2 = matchEntry(label);
+            if (known2) analyte = { key: known2.key, name: known2.short || known2.name };
           }
           const base = { section: "liquidos", fluid: fluid.id, line };
           const named = (a) => ({ key: "liq_" + fluid.id + "_" + a.key, name: a.name.charAt(0).toUpperCase() + a.name.slice(1) + " (" + fluid.title.charAt(0).toLowerCase() + fluid.title.slice(1) + ")", short: a.name });
@@ -1637,9 +1891,9 @@
         continue;
       }
       if (narrative) {
-        const known = matchEntry(line), hdr2 = isHeader(narrativeNorm);
+        const known2 = matchEntry(line), hdr2 = isHeader(narrativeNorm);
         const boundary = hdr2 || ADMIN_LINE.test(narrativeNorm) || LAB_NOTES.test(narrativeNorm) || CULTURE_RE.test(line);
-        const knownValue = known && numericOrQualitative(line.slice(known.alias.length).replace(/^[\s:=–—-]+/, ""));
+        const knownValue = known2 && numericOrQualitative(line.slice(known2.alias.length).replace(/^[\s:=–—-]+/, ""));
         const numericKnown = knownValue && (!knownValue.qualitative || narrative === "proteinograma");
         if (narrative === "proteinograma" && fraction.test(narrativeNorm) && /\d/.test(narrativeNorm)) {
           continue;
@@ -1930,14 +2184,14 @@
         skipped.push({ line, reason: "Cabecera o metadato" });
         continue;
       }
-      if ((sectionHint === "autoinmunidad" || matchEntry(line)?.section === "autoinmunidad") && matchEntry(line)?.section === "autoinmunidad") {
+      {
         const a = matchEntry(line);
-        const rest = line.slice(a.alias.length).replace(/^[\s:=]+/, "");
-        const qual = rest.match(/^(positiv[oa]s?|negativ[oa]s?|reactiv[oa]s?|no reactiv[oa]s?|indeterminad[oa]s?|dudos[oa]s?)\b/i);
-        const v = qual ? { num: NaN, raw: rest, unit: "", range: null, abnormal: null, qualitative: true } : numericOrQualitative(rest);
-        if (v) {
-          items.push({ key: a.key, name: a.name, short: a.short, section: "autoinmunidad", ...v, line });
-          continue;
+        if (a && a.section === "autoinmunidad") {
+          const v = autoValue(a, line);
+          if (v) {
+            items.push({ ...v, key: a.key, section: "autoinmunidad", line });
+            continue;
+          }
         }
       }
       if (/^(?:serologia|serolog[ií]a|antigeno|ant[ií]geno|pcr viral|pcr de|anticuerpos|ac\.|anti-|vih|hbsag|vhc|anti-hbc|anti-hbs|anti-hcv)/i.test(gn) || sectionHint === "serologias") {
@@ -2076,7 +2330,7 @@
 
   // ../src/analiticas/index.ts
   var defaults = { profile: "completo", normal: false, inferUnits: true, units: true, omitPending: false, rnl: false, nonhdl: false, retic: false, sodiumCorr: false, fena: false, feurea: false, ureaRatio: false, crRatio: false, rfi: false, anionGap: false, deltaRatio: false, tibc: false, cmi: false, microDetail: false, vpm: true, differentialPct: false, gasFormat: "barras", includeStandard: false, hemogramShort: false, gasType: "", light: true, lightMod: true };
-  var LabEditor = { parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, asCells };
+  var LabEditor = { parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, autoReview, asCells };
   globalThis.LabEditor = LabEditor;
   var index_default = LabEditor;
 })();
