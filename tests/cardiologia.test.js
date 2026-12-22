@@ -4,53 +4,79 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { con } = require('./ayudas');
 
-test('CHA₂DS₂-VA: sin componente de sexo (ESC 2024)', () => con('cha2ds2_va.html', async (c) => {
+test('CHA₂DS₂-VA: sin componente de sexo (ESC 2024)', () => con('fa_escalas.html#cha2ds2-va', async (c) => {
   // ESC 2024: 65–74 años 1, IC 1, enfermedad vascular 1 → 3. Ictus +2 → 5.
-  await c.todas('ans-', 0);
-  await c.opcion('ans-edad', 1); await c.opcion('ans-ic', 1); await c.opcion('ans-vascular', 1);
+  await c.todas('va-', 0);
+  await c.opcion('va-edad', 1); await c.opcion('va-ic', 1); await c.opcion('va-vascular', 1);
   assert.match(await c.texto('score'), /^3\b/);
-  await c.opcion('ans-ictus', 1);
+  await c.opcion('va-ictus', 1);
   assert.match(await c.texto('score'), /^5\b/);
-  await c.todas('ans-', 0);
+  await c.todas('va-', 0);
   assert.match(await c.texto('score'), /^0\b/);
 }));
 
-test('CHA₂DS₂-VA: umbrales 0, 1 y ≥2, máximo 8 y texto para copiar', () => con('cha2ds2_va.html', async (c) => {
+test('CHA₂DS₂-VA: umbrales 0, 1 y ≥2, máximo 8 y texto para copiar', () => con('fa_escalas.html#cha2ds2-va', async (c) => {
   // ESC 2024: 1 punto, considerar anticoagulación (IIa); ≥2, recomendada (I).
-  assert.equal(await c.page.locator('input[name="ans-sexo"]').count(), 0);
-  await c.todas('ans-', 0);
+  assert.equal(await c.page.locator('input[name="va-sexo"]').count(), 0);
+  await c.todas('va-', 0);
   assert.match(await c.texto('resultText'), /^0 puntos: no se recomienda anticoagulación/);
-  await c.opcion('ans-edad', 1);
+  await c.opcion('va-edad', 1);
   assert.match(await c.texto('resultText'), /^1 punto: considerar anticoagulación/);
   assert.equal(await c.page.locator('#report').inputValue(), 'CHA2DS2-VA: 1 punto.');
-  await c.opcion('ans-edad', 2);
+  await c.opcion('va-edad', 2);
   assert.match(await c.texto('score'), /^2\b/);
   assert.match(await c.texto('resultText'), /^≥2 puntos: se recomienda anticoagulación/);
-  await c.todas('ans-', 1); await c.opcion('ans-edad', 2);
+  await c.todas('va-', 1); await c.opcion('va-edad', 2);
   assert.match(await c.texto('score'), /^8\b/);
 }));
 
 test('CHA₂DS₂-VASc: la dirección antigua lleva a CHA₂DS₂-VA y ya no está en el menú', () => con('cha2ds2_vasc.html', async (c) => {
-  await c.page.waitForURL(/cha2ds2_va\.html$/);
+  await c.page.waitForURL(/fa_escalas\.html#cha2ds2-va$/);
   await c.page.goto(new URL('calculadoras.html', c.page.url()).href);
-  assert.equal(await c.page.locator('#main a[href="cha2ds2_va.html"]').count(), 1);
+  assert.equal(await c.page.locator('#main a[href="fa_escalas.html#cha2ds2-va"]').count(), 1);
   assert.equal(await c.page.locator('#main a[href="cha2ds2_vasc.html"]').count(), 0);
 }));
 
-test('CHA₂DS₂-VASc guardada en favoritos pasa a CHA₂DS₂-VA sin duplicarse', () => con('has_bled.html', async (c) => {
-  await c.page.evaluate(() => localStorage.setItem('miportal.publicTools.v1', JSON.stringify({ favorites: ['cha2ds2_vasc.html', 'imc.html', 'cha2ds2_va.html'], recent: ['cha2ds2_vasc.html'] })));
+test('CHA₂DS₂-VASc guardada en favoritos pasa a CHA₂DS₂-VA sin duplicarse', () => con('fa_escalas.html#has-bled', async (c) => {
+  await c.page.evaluate(() => localStorage.setItem('miportal.publicTools.v1', JSON.stringify({ favorites: ['cha2ds2_vasc.html', 'imc.html', 'cha2ds2_va.html', 'has_bled.html'], recent: ['cha2ds2_vasc.html'] })));
   await c.page.reload();
   const s = await c.page.evaluate(() => JSON.parse(localStorage.getItem('miportal.publicTools.v1')));
-  assert.deepEqual(s, { favorites: ['cha2ds2_va.html', 'imc.html'], recent: ['has_bled.html', 'cha2ds2_va.html'] });
+  assert.deepEqual(s, { favorites: ['fa_escalas.html#cha2ds2-va', 'imc.html', 'fa_escalas.html#has-bled'], recent: ['fa_escalas.html#has-bled', 'fa_escalas.html#cha2ds2-va'] });
 }));
 
-test('HAS-BLED: suma de factores', () => con('has_bled.html', async (c) => {
+test('HAS-BLED: suma de factores', () => con('fa_escalas.html#has-bled', async (c) => {
   // Pisters 2010: HTA 1, edad >65 1, fármacos 1, INR lábil 1 → 4 (alto riesgo, ≥3).
-  await c.todas('ans-', 0);
-  await c.opcion('ans-hta', 1); await c.opcion('ans-edad', 1); await c.opcion('ans-farmacos', 1); await c.opcion('ans-inr', 2);
+  await c.todas('hb-', 0);
+  await c.opcion('hb-hta', 1); await c.opcion('hb-edad', 1); await c.opcion('hb-farmacos', 1); await c.opcion('hb-inr', 2);
   assert.match(await c.texto('score'), /^4\b/);
   assert.match(await c.texto('resultTitle') + ' ' + await c.texto('resultText'), /alto|elevado/i);
 }));
+
+test('CHA₂DS₂-VA y HAS-BLED comparten página: pestañas, respuestas independientes y texto conjunto', () => con('fa_escalas.html', async (c) => {
+  assert.match(c.page.url(), /#cha2ds2-va$/);
+  await c.todas('va-', 0); await c.opcion('va-ictus', 1);
+  await c.page.click('#tab-has-bled');
+  assert.match(c.page.url(), /#has-bled$/);
+  assert.equal(await c.page.locator('#form-cha2ds2-va').isVisible(), false);
+  assert.equal(await c.texto('score'), '—');
+  assert.equal(await c.page.locator('#copy').isDisabled(), true);
+  await c.todas('hb-', 0); await c.opcion('hb-edad', 1);
+  assert.equal(await c.page.locator('#report').inputValue(), 'CHA2DS2-VA: 2 puntos.\nHAS-BLED: 1 punto.');
+  // El botón de favoritos sigue a la pestaña abierta.
+  await c.page.click('.pc-favorite-toggle');
+  await c.page.click('#tab-cha2ds2-va');
+  assert.match(await c.texto('score'), /^2\b/);
+  await c.page.waitForFunction(() => document.querySelector('.pc-favorite-toggle').getAttribute('aria-pressed') === 'false');
+  const s = await c.page.evaluate(() => JSON.parse(localStorage.getItem('miportal.publicTools.v1')));
+  assert.deepEqual(s, { favorites: ['fa_escalas.html#has-bled'], recent: ['fa_escalas.html#cha2ds2-va', 'fa_escalas.html#has-bled'] });
+}));
+
+for (const [vieja, nueva] of [['cha2ds2_va.html', '#cha2ds2-va'], ['has_bled.html', '#has-bled']]) {
+  test(`${vieja}: la dirección antigua abre su pestaña`, () => con(vieja, async (c) => {
+    await c.page.waitForURL((u) => u.pathname.endsWith('/fa_escalas.html') && u.hash === nueva);
+    assert.equal(await c.page.locator('#form-' + nueva.slice(1)).isVisible(), true);
+  }));
+}
 
 test('H₂FPEF: suma y probabilidad', () => con('h2fpef.html', async (c) => {
   // Reddy 2018: obesidad 2 + FA 3 + edad >60 1 = 6 → probabilidad alta (6–9).
