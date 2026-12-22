@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 22/12/2026 (Claude, Antimicrobianos: cuarta tanda de fichas).
 > Última actualización: 22/12/2026 (Claude, Directorio más compacto).
 > Última actualización: 22/12/2026 (Claude, iconos propios y color de cada sección).
 > Última actualización: 22/12/2026 (Claude, favoritos y preferencias en la cuenta).
@@ -156,6 +157,13 @@
 - Quitado el aviso inicial de la página (Javier): «La revisión no es exhaustiva» pasa al pie y desaparece la mención a STOPP/START.
 - **Apartado 2 del móvil al ordenador** (Javier): en pantallas táctiles, «Enviar al ordenador» bajo «Revisar medicamentos» manda por la misma bandeja el texto y los cambios hechos (tomas, cantidades, días, orden, excluidos). Formato `PC-REVISION-1` en `src/tratamientos/interfaz/index.ts` (`empaquetar`/`abrirRevision`): el ordenador vuelve a leer el texto y aplica los cambios solo si la lectura coincide. Si se añade un campo editable a las tarjetas, incluirlo en `EDITABLES`.
 - Cada envío del móvil lleva una letra automática (A, B, C…; primera línea «#B», `enviar` en `src/fotos/bandeja.ts`) y el ordenador muestra letra y tres primeros fármacos. Nunca datos del paciente.
+
+## 22/12/2026 · Claude · Antimicrobianos: cuarta tanda (pedido por Javier)
+
+- 30 fichas nuevas (datos v5, 65 en total): amoxicilina, ampicilina, penicilina G, penicilina V, cefalexina, meropenem-vaborbactam, aztreonam, aztreonam-avibactam, moxifloxacino, norfloxacino, gentamicina, tobramicina, amikacina, azitromicina, vancomicina, teicoplanina, oritavancina, tedizolid, tigeciclina, metronidazol, rifampicina, rifaximina, nitrofurantoína, voriconazol, caspofungina, micafungina, anfotericina B liposomal, aciclovir, valaciclovir y oseltamivir.
+- Familias nuevas: Monobactámicos, Aminoglucósidos, Nitroimidazoles, Rifamicinas y Nitrofuranos.
+- Fuera: antirretrovirales y tuberculostáticos (Javier no quiere VIH ni TBC; rifampicina sí, por estafilococo en prótesis y brucelosis), mebendazol y praziquantel (antiparasitarios).
+- Todas con «Pendiente de validar». ChatGPT: no tocar estas fichas hasta que Javier las valide.
 
 ## 22/12/2026 · Claude · Antimicrobianos: nuevo nombre y lista deslizable (pedido por Javier)
 
