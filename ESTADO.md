@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 22/12/2026 (Claude, CHA₂DS₂-VA sustituye a CHA₂DS₂-VASc).
 > Última actualización: 22/12/2026 (Claude, página de antitrombóticos y procedimientos).
 > Última actualización: 22/12/2026 (ChatGPT, presentaciones y calculadoras de reversores; rama desarrollo/chatgpt-presentaciones-reversores).
 > Última actualización: 21/12/2026 (ChatGPT, revisión de fármacos y PWA; rama desarrollo/chatgpt-vademecum-reversores-pwa).
@@ -29,6 +30,12 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 22/12/2026 · Claude · CHA₂DS₂-VA sustituye a CHA₂DS₂-VASc (pedido por Javier)
+
+- Queda una sola calculadora, `cha2ds2_va.html` (ESC 2024, sin sexo, 0–8 puntos): 0 no se recomienda anticoagulación, 1 considerar, ≥2 recomendada. Definiciones de cada criterio actualizadas y aviso de las situaciones en las que se anticoagula sin mirar la puntuación.
+- `cha2ds2_vasc.html` se conserva solo como redirección. Sale del menú y del buscador («chadsvasc» encuentra la nueva). Los favoritos y recientes guardados pasan solos a la nueva (`moved` en `portal_preferences_v70.js`).
+- Para enlazar, usar siempre `cha2ds2_va.html`.
 
 ## 22/12/2026 · Claude · Antitrombóticos y procedimientos (pedido por Javier)
 
