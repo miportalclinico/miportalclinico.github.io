@@ -244,5 +244,6 @@
   // Compatibilidad: true si la ficha encaja (sin erratas).
   function coincide(d,termino){return puntuar(d,termino).puntos>0;}
 
-  window.VadeBuscar={sinonimos:SINONIMOS,coincide:coincide,compacto:compacto,puntuar:puntuar,buscar:buscar,normal:normal};
+  // equivalencias y distancia las usa también el buscador de la portada (portal_buscador.js).
+  window.VadeBuscar={sinonimos:SINONIMOS,equivalencias:EQUIVALENCIAS,distancia:distancia,coincide:coincide,compacto:compacto,puntuar:puntuar,buscar:buscar,normal:normal};
 })();
