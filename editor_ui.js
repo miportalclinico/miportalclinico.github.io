@@ -116,7 +116,7 @@ function clinicalSignal(e){
 function doubtfulItems(res){
  const list=[...(res.pending||[])], seen=new Map();
  for(const [idx,e] of parsed.items.entries()){
-  const code=e.section+':'+e.key+(/%/.test(e.unit||'')?':%':'');// % y absoluto (neutrófilos %, neutrófilos) no son duplicados
+  const code=e.section+':'+(e.section==='autoinmunidad'?e.name:e.key)+(/%/.test(e.unit||'')?':%':'');// % y absoluto (neutrófilos %, neutrófilos) no son duplicados
   if(seen.has(code)&&!/^other_/.test(e.key))list.push({line:e.name,reason:'Dos valores para la misma determinación; verificar muestra y fecha (filas '+(seen.get(code)+1)+' y '+(idx+1)+').'});
   else seen.set(code,idx);
   if(e.unit&&/[<>{}\[\]]/.test(e.unit))list.push({line:e.line,reason:'Unidad o texto de unidad de lectura dudosa.'});
@@ -159,16 +159,57 @@ function renderReadCheck(res,doubts){
  }
  for(const note of notes){const p=document.createElement('div');p.className='readNote';p.textContent=note;box.append(p);}
 }
+// Autoanticuerpos positivos: por anticuerpo (enfermedades y frecuencias) o por enfermedad (qué apoya, qué es negativo, qué no consta).
+// Solo orienta en pantalla: nunca entra en el texto del informe.
+let autoView='ab';
+function renderAutoBlock(data){
+ const box=$('autoBlock');box.replaceChildren();
+ const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+ box.hidden=!data.antibodies.length&&!data.unrated.length&&!data.doubtful.length;if(box.hidden)return;
+ const n=data.antibodies.length,head=mk('div','autoHead');head.append(mk('h3','',n?'Autoanticuerpos positivos ('+n+')':'Autoanticuerpos sin valorar'));box.append(head);
+ if(n){
+  const byAb=mk('div','autoList'),byDis=mk('div','autoList'),tabs=mk('div','autoTabs'),views={ab:byAb,dis:byDis};
+  tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Agrupar autoanticuerpos');
+  const show=v=>{autoView=v;for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.view===v));byAb.hidden=v!=='ab';byDis.hidden=v!=='dis';};
+  for(const [v,t] of [['ab','Por anticuerpo'],['dis','Por enfermedad']]){const b=mk('button','',t);b.type='button';b.dataset.view=v;b.addEventListener('click',()=>show(v));tabs.append(b);}
+  head.append(tabs);
+  for(const a of data.antibodies){
+   const d=mk('details','autoRow'),s=mk('summary'),l=mk('span','autoName');l.append(mk('b','',a.name),document.createTextNode(': '+a.value+(a.high?' ↑':'')));s.append(l,mk('span','autoMain',a.main));d.append(s);
+   if(a.rows.length){const dl=mk('dl');for(const r of a.rows){const row=mk('div');row.append(mk('dt','',r.label),mk('dd','',r.pct||'asociado'));dl.append(row);}d.append(dl);}
+   if(a.note)d.append(mk('p','autoNote',a.note));
+   byAb.append(d);
+  }
+  for(const x of data.diseases){
+   const r=mk('div','autoRow'),t=mk('div','autoDis');t.append(mk('b','',x.name),mk('span','',x.count+' a favor'));
+   const chips=mk('div','autoChips');
+   for(const [list,cls,pre,post] of [[x.positive,'pos','✓ ',''],[x.negative,'neg','',' negativo'],[x.doubtful,'neg','',' dudoso'],[x.pending,'miss','',' pendiente'],[x.unrated,'miss','',' sin referencia'],[x.missing,'miss','',' no consta']])
+    for(const name of list)chips.append(mk('span',cls,pre+name+post));
+   r.append(t,chips);byDis.append(r);
+  }
+  if(data.weak.length)byDis.append(mk('p','autoFoot','Menos específico: '+data.weak.map(w=>w.name+' (por '+w.by.join(', ')+')').join('; ')+'.'));
+  if(!byDis.children.length)byDis.append(mk('p','autoFoot','Ningún positivo apunta a una enfermedad concreta.'));
+  box.append(...Object.values(views));show(autoView);
+ }
+ if(data.doubtful.length)box.append(mk('p','autoFoot','Resultado dudoso: '+data.doubtful.join(', ')+'.'));
+ if(data.unrated.length)box.append(mk('p','autoFoot','Sin intervalo de referencia, no se valora: '+data.unrated.join('; ')+'.'));
+ if(n){
+  box.append(mk('p','autoFoot','% = pacientes con esa enfermedad que tienen el anticuerpo, no la probabilidad de tenerla. Varía según la población y la técnica. Orientativo, no diagnóstico.'));
+  const src=mk('details','autoSrc'),ul=mk('ul');src.append(mk('summary','','Fuentes'));
+  for(const [t,u] of data.sources){const li=mk('li'),a=mk('a','',t);a.href=u;a.target='_blank';a.rel='noopener noreferrer';li.append(a);ul.append(li);}
+  src.append(ul);box.append(src);
+ }
+}
 function updateReview(res){
  let warnings=0,critical=0;const groups=new Map();
+ const auto=L.autoReview(parsed.items),autoItems=new Set(auto.antibodies.map(a=>a.item.name+'|'+a.item.line));// salen en su propio bloque
  const ignored=new Set((res.ignored||[]).map(x=>x.line));// p. ej. hematíes: fuera del informe, fuera de la revisión
  for(const e of (res.processedItems||parsed.items)){
-  if(e.line&&ignored.has(e.line))continue;
+  if(e.line&&ignored.has(e.line)||autoItems.has(e.name+'|'+e.line))continue;
   const sig=clinicalSignal(e);if(sig.severity==='none')continue;
   if(sig.severity==='critical')critical++;else warnings++;
   const sec=L.TITLES[e.section]||e.section;if(!groups.has(sec))groups.set(sec,[]);groups.get(sec).push([e,sig]);
  }
- $('countWarning').textContent=warnings+' alterados';$('countCritical').textContent=critical+' críticos';
+ warnings+=auto.antibodies.length;$('countWarning').textContent=warnings+' alterados';$('countCritical').textContent=critical+' críticos';
  const list=$('issuesPreview');list.replaceChildren();
  for(const [sec,rows] of groups){
   const h=document.createElement('div');h.className='reviewGroup';h.textContent=sec;list.append(h);
@@ -180,8 +221,8 @@ function updateReview(res){
    item.append(left,ref);list.append(item);
   }
  }
- const autos=L.autoAssociations(parsed.items);for(const a of autos){const d=document.createElement('div');d.className='issueItem';d.textContent=a.label+' — '+a.association+' Asociación orientativa, no diagnóstico.';list.append(d);}
- if(!groups.size&&!autos.length){list.innerHTML='<span class="empty">Sin valores alterados. Comprueba siempre el informe original.</span>';}
+ if(!groups.size&&!auto.antibodies.length){list.innerHTML='<span class="empty">Sin valores alterados. Comprueba siempre el informe original.</span>';}
+ renderAutoBlock(auto);
  renderReadCheck(res,doubtfulItems(res));
  renderIndices();
 }
@@ -200,7 +241,7 @@ $('processBtn').addEventListener('click',process);$('rawInput').addEventListener
 function foldInput(on){$('inputPanel').classList.toggle('folded',on);$('inputFoldBar').hidden=!on;}
 $('editInputBtn').addEventListener('click',()=>{foldInput(false);$('rawInput').focus();});
 $('newInputBtn').addEventListener('click',()=>{$('clearBtn').click();$('rawInput').focus();});
-$('clearBtn').addEventListener('click',()=>{foldInput(false);importedMetadata=null;$('rawInput').value='';$('outputText').value='';$('documentFile').value='';$('retirePdfBtn').hidden=true;$('fileStatus').textContent='PDF.js local · texto seleccionable · sin OCR.';$('inputStatus').textContent='';$('outputStatus').textContent='';$('parseAlert').hidden=true;$('gasField').classList.add('hidden');parsed=null;selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();generated='';manual=false;confirmRegen=false;$('restoreBtn').hidden=true;clearContext();$('issuesPreview').innerHTML='<span class="empty">Procesa una analítica para revisar sus resultados.</span>';$('indicesList').replaceChildren();$('indicesBadge').textContent='';$('readCheck').hidden=true;$('readCheck').replaceChildren();$('countWarning').textContent='0 alterados';$('countCritical').textContent='0 críticos';$('sectionChecks').innerHTML='<span class="empty">Primero procesa una analítica para ver sus apartados.</span>';});
+$('clearBtn').addEventListener('click',()=>{foldInput(false);importedMetadata=null;$('rawInput').value='';$('outputText').value='';$('documentFile').value='';$('retirePdfBtn').hidden=true;$('fileStatus').textContent='PDF.js local · texto seleccionable · sin OCR.';$('inputStatus').textContent='';$('outputStatus').textContent='';$('parseAlert').hidden=true;$('gasField').classList.add('hidden');parsed=null;selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();generated='';manual=false;confirmRegen=false;$('restoreBtn').hidden=true;clearContext();$('issuesPreview').innerHTML='<span class="empty">Procesa una analítica para revisar sus resultados.</span>';$('indicesList').replaceChildren();$('indicesBadge').textContent='';$('readCheck').hidden=true;$('autoBlock').hidden=true;$('readCheck').replaceChildren();$('countWarning').textContent='0 alterados';$('countCritical').textContent='0 críticos';$('sectionChecks').innerHTML='<span class="empty">Primero procesa una analítica para ver sus apartados.</span>';});
 $('outputText').addEventListener('input',()=>{manual=$('outputText').value!==generated;$('restoreBtn').hidden=!manual;confirmRegen=false;outputStatus(manual?'Texto modificado manualmente; tus cambios se conservarán hasta regenerar.':'Texto generado sin modificaciones.');});
 $('regenBtn').addEventListener('click',()=>regenerate());
 $('tabReview').addEventListener('click',()=>showTab('review'));$('tabIndices').addEventListener('click',()=>showTab('indices'));$('tabCalculators').addEventListener('click',()=>showTab('calculators'));
