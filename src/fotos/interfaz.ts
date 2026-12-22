@@ -92,7 +92,7 @@ export function abrir(usar: (texto: string) => void) {
     const aviso = (x: string, mal = false) => { envio.className = 'fotoEstado' + (mal ? ' mal' : ''); envio.textContent = x; };
     if (t.some((x) => PERSONAL.test(x))) { aviso('Hay una línea que parece llevar datos de una persona. Quítala antes de enviar.', true); return; }
     enviarBoton.disabled = true; aviso('Enviando…');
-    try { await enviar(t.join('\n').slice(0, 6000)); enviarBoton.textContent = 'Enviado ✓'; aviso('En el ordenador, abre Revisión de tratamientos con tu cuenta y pulsa «Cargar». Se borra al cargarla o a las 8 horas.'); }
+    try { const letra = await enviar(t.join('\n')); enviarBoton.textContent = 'Enviado como ' + letra + ' ✓'; aviso('En el ordenador, abre Revisión de tratamientos con tu cuenta y pulsa «Cargar» en la fila ' + letra + '. Se borra al cargarla o a las 8 horas.'); }
     catch (e: any) { enviarBoton.disabled = false; aviso(e.message, true); }
   });
   const envio = el('p', 'fotoEstado'); envio.setAttribute('role', 'status');
@@ -128,4 +128,4 @@ export function abrir(usar: (texto: string) => void) {
   d.append(cab, el('p', 'fotoPrivado', 'La foto se lee en este dispositivo: no se envía ni se guarda.' + (tactil ? ' Al ordenador solo va el texto.' : '')), botones, estado, zona, pie);
   document.body.append(d); d.showModal();
 }
-(globalThis as any).PCFotos = { abrir, vigilar };
+(globalThis as any).PCFotos = { abrir, vigilar, enviar, esPersonal: (t: string) => t.split('\n').some((x) => PERSONAL.test(x)) };

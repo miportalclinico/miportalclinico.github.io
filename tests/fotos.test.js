@@ -106,12 +106,50 @@ test('Bandeja: el móvil envía solo el texto marcado y frena si hay datos de un
   assert.equal(pedidos.length, 0);
   await page.fill('.fotoTexto', 'Enalapril 20 mg 1-0-0');
   await page.getByRole('button', { name: /al ordenador/ }).click();
-  await page.getByRole('button', { name: 'Enviado ✓' }).waitFor();
-  assert.deepEqual(pedidos.map((p) => [p.m, p.body, p.auth]), [['POST', '{"texto":"Enalapril 20 mg 1-0-0"}', 'Bearer prueba']]);
+  await page.getByRole('button', { name: 'Enviado como A ✓' }).waitFor();
+  assert.deepEqual(pedidos.filter((p) => p.m === 'POST').map((p) => [p.body, p.auth]), [['{"texto":"#A\\nEnalapril 20 mg 1-0-0"}', 'Bearer prueba']]);
 }));
 
+test('Bandeja: el apartado 2 revisado en el móvil se abre igual en el ordenador', async () => {
+  const filas = [], TEXTO = 'Enalapril 20 mg cada 12 horas\nLorazepam 1 mg cada 24 horas\nSintrom 4 mg cada 24 horas\nMetformina 850 mg 1-0-1\nAlendronato 70 mg semanal\nParacetamol 1 g cada 8 horas si dolor';
+  const estado = (page) => page.$$eval('.medRow', (r) => r.map((x) => [x.querySelector('strong').textContent, x.classList.contains('excluded'), [...x.querySelectorAll('.slotPill.selected')].map((b) => b.textContent).join(' '), [...x.querySelectorAll('.dayChip.active')].map((b) => b.textContent).join('')].join('|')));
+  let movil, copia;
+  await conBandeja(true, [], async (page, pedidos) => {
+    assert.ok(await page.locator('#sendReview').isHidden());
+    await page.fill('#rawInput', TEXTO + '\nPaciente: Nombre Inventado'); await page.click('#parseButton');
+    await page.click('#sendReview'); await page.getByText('parece llevar datos de una persona').waitFor(); assert.equal(pedidos.length, 0);
+    await page.click('#editInput'); await page.fill('#rawInput', TEXTO); await page.click('#parseButton');
+    const med = (n) => page.locator('.medRow').filter({ hasText: n }), toma = (n, i) => med(n).locator('.slotPill').nth(i).click();
+    await toma('Enalapril', 0); await toma('Enalapril', 1); // comida y cena
+    await med('Lorazepam').locator('.moreBtn').click(); await med('Lorazepam').getByText('± Ajustar cantidades').click(); await med('Lorazepam').getByRole('button', { name: 'Restar 0.5 unidades' }).click();
+    await toma('Sintrom', 1); await med('Alendr').locator('.dayChip').nth(2).click(); await med('Metformina').locator('.omit').click(); await med('Metformina').getByRole('button', { name: '▲' }).click();
+    movil = await estado(page); copia = await page.inputValue('#outputText');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.click('#sendReview'); await page.getByText('Enviado como A ✓').waitFor();
+    if (process.env.CAPTURA) { await page.locator('#sendReview').scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.CAPTURA + 'movil.png' }); }
+    // Otro paciente: la página queda vacía y el siguiente envío lleva la letra B.
+    await page.getByRole('button', { name: 'Empezar con otro paciente' }).click(); assert.equal(await page.inputValue('#rawInput'), ''); assert.ok(await page.locator('#sendReview').isHidden());
+    await page.fill('#rawInput', 'Furosemida 40 mg 1-0-0'); await page.click('#parseButton'); await page.click('#sendReview'); await page.getByText('Enviado como B ✓').waitFor();
+    pedidos.filter((p) => p.m === 'POST').forEach((p, i) => filas.push({ id: 'r' + i, texto: JSON.parse(p.body).texto, created_at: new Date().toISOString() })); assert.equal(filas.length, 2);
+  });
+  assert.ok(movil.some((x) => /Enalapril.*\|Com 1 Cena 1/.test(x)) && movil.some((x) => /Sintrom.*\|Com\|/.test(x)) && movil.some((x) => /Metformina.*\|true/.test(x)) && movil.some((x) => /\|X$/.test(x)), movil.join('\n'));
+  await conBandeja(false, filas, async (page, pedidos) => {
+    await page.fill('#rawInput', 'Omeprazol 20 mg 1-0-0'); await page.click('#parseButton');
+    await page.getByText('6 fármacos: Metformina, Enalapril, Lorazepam…').waitFor(); await page.getByText('1 fármaco: Furosemida (').waitFor();
+    assert.deepEqual(await page.locator('.bandejaLetra').allTextContents(), ['A', 'B']); if (process.env.CAPTURA) await page.locator('#mobileInbox').screenshot({ path: process.env.CAPTURA + 'filas.png' });
+    page.once('dialog', (d) => d.dismiss()); await page.getByRole('button', { name: 'Cargar' }).first().click(); // cancelar no borra ni sustituye
+    await page.waitForFunction(() => !document.querySelector('#mobileInbox button:disabled'));
+    assert.ok(!pedidos.some((p) => p.m === 'DELETE')); assert.match(await page.inputValue('#rawInput'), /Omeprazol/);
+    page.once('dialog', (d) => d.accept()); await page.getByRole('button', { name: 'Cargar' }).first().click();
+    await page.getByText('A: cargado tal como se revisó en el móvil').waitFor(); await page.waitForFunction(() => document.getElementById('mobileInbox').hidden);
+    if (process.env.CAPTURA) await page.screenshot({ path: process.env.CAPTURA + 'ordenador.png', fullPage: true });
+    assert.deepEqual(await estado(page), movil); assert.equal(await page.inputValue('#outputText'), copia);
+    assert.ok(await page.locator('#sendReview').isHidden());
+  });
+});
+
 test('Bandeja: el ordenador avisa, carga la lectura y la borra', () => conBandeja(false, [{ id: 'a1', texto: 'Enalapril 20 mg 1-0-0\nOmeprazol 20 mg 1-0-0', created_at: new Date().toISOString() }], async (page, pedidos) => {
-  await page.getByText('Lectura del móvil: 2 fármacos').waitFor();
+  await page.getByText('2 fármacos: Enalapril, Omeprazol (').waitFor();
   await page.getByRole('button', { name: 'Cargar' }).click();
   await page.waitForFunction(() => document.getElementById('mobileInbox').hidden);
   assert.match(await page.inputValue('#rawInput'), /Enalapril 20 mg 1-0-0\nOmeprazol/);
