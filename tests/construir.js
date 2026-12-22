@@ -73,6 +73,28 @@ function indiceVademecum() {
 }
 OBJETIVOS.push({salida: 'vademecum_indice.js', generar: indiceVademecum});
 
+// Datos del buscador de la portada: así cada ficha, antibiótico, documento o sigla nueva se encuentra sola.
+function datosBuscador() {
+  const vm = require('node:vm');
+  const ctx = vm.createContext({});
+  ctx.window = ctx;
+  const leer = (f, fin = '') => vm.runInContext(fs.readFileSync(path.join(RAIZ, f), 'utf8') + fin, ctx);
+  leer('vademecum_datos.js');
+  leer('antibioticos_datos.js');
+  leer('documentos_catalogo_v72.js');
+  leer('diccionario_datos.js', ';window.SIGLAS=DATA;');
+  const marca = (m) => String(m || '').replace(/ y EFG|\bEFG\b/g, '').trim();
+  const datos = {
+    vademecum: ctx.VADE_DRUGS.map((d) => ({id: d.id, nombre: d.name, marca: marca(d.brand), grupo: d.group, ...(d.sigla ? {sigla: d.sigla} : {})})),
+    antibioticos: ctx.ANTIBIOTICOS.map((d) => ({id: d.id, nombre: d.nombre, marca: marca(d.marca), familia: d.familia})),
+    documentos: ctx.PC_DOCUMENTS.map((d) => ({id: d.id, titulo: d.title, fuente: d.source, categoria: d.category})),
+    siglas: ctx.SIGLAS,
+  };
+  return '/* Datos del buscador de la portada · GENERADO desde vademecum_datos.js, antibioticos_datos.js, documentos_catalogo_v72.js y diccionario_datos.js con node tests/construir.js: no editar a mano. */\n'
+    + 'window.PC_BUSCADOR=' + JSON.stringify(datos) + ';\n';
+}
+OBJETIVOS.push({salida: 'portal_buscador_datos.js', generar: datosBuscador});
+
 // Solo al ejecutarlo (node tests/construir.js). Al importarlo desde las pruebas (typescript.test.js) no escribe nada:
 // antes reescribía los .js generados mientras otras pruebas en paralelo los leían (fallos intermitentes de tratamientos).
 if (require.main === module) {

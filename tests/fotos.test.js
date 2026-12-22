@@ -56,7 +56,9 @@ test('Fotos: sin sesión pide iniciarla; con sesión lee la foto en el dispositi
     const page = p.page, fuera = [];
     page.on('request', (q) => { if (!/^(?:http:\/\/127\.0\.0\.1|blob:|data:)/.test(q.url()) || q.method() !== 'GET') fuera.push(q.url()); });
     await page.click('#photoButton');
-    await page.getByText('Para leer fotos hace falta tu cuenta.').waitFor(); await page.getByRole('button', { name: 'Cerrar', exact: true }).click(); assert.equal(await page.locator('.fotoVentana').count(), 0);
+    await page.getByText('Para leer fotos hace falta tu cuenta.').waitFor(); await page.getByRole('button', { name: 'Cerrar', exact: true }).click(); 
+    // El navegador avisa del cierre un instante después: hasta entonces no se pone la sesión (si no, contaría como «ha entrado» y abriría la foto sola).
+    await page.locator('.cuentaVentana').waitFor({ state: 'detached' }); assert.equal(await page.locator('.fotoVentana').count(), 0);
     await page.evaluate(() => sessionStorage.setItem('miportal.session.v67', JSON.stringify({ token: 'x', expiry: Date.now() + 9e5, idle: Date.now() })));
     const png = await page.evaluate(() => {
       const c = document.createElement('canvas'); c.width = 900; c.height = 500; const x = c.getContext('2d');
