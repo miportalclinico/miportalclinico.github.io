@@ -1,0 +1,14 @@
+tomas
+✓ Furosemida 1-0-0 | Sin dosis
+✓ Bisoprolol 1-0-0 | Sin dosis
+✓ Digoxina 1-0-0 | Leído «digo xina c» · Sin dosis
+✓ Ramipril ½-0-0 | Leído «ramiprilmedial» · Lectura poco nítida · ¿½ en desayuno? · Sin dosis
+✓ Pregabalina 1-0-1 | Sin dosis
+✓ Esomeprazol 1-0-0 | Sin dosis
+? Tardyferon 1-0-0 {Tardyferon} | Leído «tardferon» · Sin dosis
+? Ursobilane 0-1-0 {Ursobilane} | Leído «ursubilane» · Sin dosis
+? Espironolactona 0-1-0 {Espironolactona} | Leído «espironolactouo» · Sin dosis
+? Tryptizol 0-0-1 {Tryptizol} | Leído «triptizol» · Sin dosis
+? Pradaxa 0-0-1 {Pradaxa} | Leído «pradana» · Sin dosis
+? Metsunix 0-0-1 {Metsunix} | Leído «hetsunix» · Sin dosis
+? HURBET 0-0-1 {Turbet} | Nombre no reconocido · Sin dosis

@@ -1,0 +1,10 @@
+tomas
+✓ Atorvastatina 0-0-1 | Leído «a tor vast» · Lectura poco nítida · Sin dosis
+✓ Seguril 1-1-0 | Leído «segoril» · Cantidad en comida no leída (puesto 1) · Cantidad en desayuno no leída (puesto 1) · Sin dosis
+✓ Idaptan 0-1-1 | Cantidad en cena no leída (puesto 1) · Sin dosis
+✓ Carduran 0-1-0 | Sin dosis
+? DITIAZEN 0-0-1 {Diltiazem} | Nombre no reconocido · Cantidad en cena no leída (puesto 1) · Sin dosis
+✓ Tevetens ½-0-½ | Lectura poco nítida · ¿½ en desayuno? · ¿½ en cena? · Sin dosis
+✓ Alopurinol 0-1-0 | Sin dosis
+✓ Adiro 0-1-0 | Sin dosis
+✓ Acfol 1-0-0 | Cantidad en desayuno no leída (puesto 1) · Sin dosis
