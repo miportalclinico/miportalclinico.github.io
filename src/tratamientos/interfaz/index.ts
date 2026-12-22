@@ -430,7 +430,7 @@ function tarjetaEquivalente(p,nombres,TOMAS){
  const inner=el('div','docBody');
  const linea=(a:string,b:string)=>{const x=el('p');x.append(el('strong','',a+': '),document.createTextNode(b));inner.append(x);};
  linea('Ahora',p.ahora.map((x:any)=>x.nombre+' '+(x.concentracion||dosisTexto(x.pa,x.dosis))+(x.tomas>1?' ('+fmtNum(x.tomas)+' al día)':'')).join(' + ')+'.');
- linea('Cambio',p.cambios.map((c:any)=>nombres[c.de]+' '+fmtNum(c.dosisDe)+' mg → '+nombres[c.a]+' '+fmtNum(c.dosisA)+' mg al día'+(c.ldl?' (ambas bajan el cLDL en torno a un '+c.ldl+' %)':'')+(c.rango.length?' (según la tabla, entre '+fmtNum(c.rango[0])+' y '+fmtNum(c.rango[1])+' mg)':'')).join('; ')+'.');
+ linea('Cambio',p.cambios.map((c:any)=>nombres[c.de]+' '+fmtNum(c.dosisDe)+' mg → '+nombres[c.a]+' '+fmtNum(c.dosisA)+' mg al día'+(c.ldl?' (ambas bajan el cLDL en torno a un '+c.ldl+' %)':'')+(c.rango.length?' (rango equivalente: '+fmtNum(c.rango[0])+'–'+fmtNum(c.rango[1])+' mg)':'')).join('; ')+'.');
  linea('Presentación',marcasTexto(p.presentacion)+' · '+TOMAS(p.presentacion.tomas)+'.'+(p.aparte.length?' Sigue aparte: '+p.aparte.map((k:string)=>nombres[k]).join(', ')+'.':''));
  for(const o of p.otras)linea('Otra dosis',dosisTexto(p.pa,o.d)+' · '+marcasTexto(o)+' · '+TOMAS(o.tomas)+'.');
  if(p.alerta){const x=el('p','poliAlerta');x.append(el('strong','','⚠ '+p.alerta));inner.append(x);}
@@ -498,9 +498,9 @@ function renderPolypills(dest){
  const refs=el('div','docExternal');refs.append(document.createTextNode('Solo presentaciones financiadas. Comprobar en '),makeLink('CIMA','https://cima.aemps.es/'),document.createTextNode(' antes de cambiar.'));dest.append(refs);
  citar('Polipíldoras','Nomenclátor de facturación del SNS ('+String(P.fecha).split('-').reverse().join('/')+')','https://www.sanidad.gob.es/farmacia/nomenclator.do');
  if(equiv.some((p:any)=>p.cambios.some((c:any)=>c.ldl)))citar('Polipíldoras','Potencia de las estatinas: tabla y referencias en Equivalencias','equivalencias.html');
- if(equiv.some((p:any)=>p.cambios.some((c:any)=>/sartan$|pril$/.test(c.a)))){
-  citar('Polipíldoras','Intercambio terapéutico en hipertensión: dosis equivalentes de IECA y ARA-II (Ferrer, abril de 2026; adaptado de Díaz et al. 2014 y Coca et al. 2020)','');
-  citar('Polipíldoras','Equivalentes terapéuticos en atención primaria, ARA-II. Boletín de Información Farmacoterapéutica, Murcia 2009;2(1)','https://murciasalud.es/archivo.php?id=178738');
+ if(equiv.some((p:any)=>p.cambios.some((c:any)=>/sartan$|pril$|dipino$/.test(c.a)))){
+  citar('Polipíldoras','Rangos de dosis en hipertensión: tablas de Equivalencias','equivalencias.html');
+  citar('Polipíldoras','Intercambio terapéutico en hipertensión: dosis equivalentes de IECA, ARA-II y calcioantagonistas (Ferrer, abril de 2026; adaptado de Díaz et al. 2014 y Coca et al. 2020)','');
  }
  if(equiv.some((p:any)=>/ticagrelor/.test(p.alerta)))citar('Polipíldoras','Ficha técnica de Brilique (ticagrelor), interacción con rosuvastatina','https://www.ema.europa.eu/es/documents/product-information/brilique-epar-product-information_es.pdf');
  const exactas=props.filter((p:any)=>p.coincide).length;

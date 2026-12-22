@@ -144,21 +144,44 @@ test('Losartán + amlodipino → otro ARA-II; con la dosis de la columna si no h
   assert.deepEqual(equivalentes('(LOSARTAN) VO,50 MG,C24H\n(AMLODIPINO) VO,5 MG,C24H').map(resumen).sort(), esperado);
 });
 
-test('ARA-II: dosis de la tabla de referencia y rango donde otra tabla difiere', () => {
-  const ps = equivalentes('Losartán 100 mg: 1-0-0\nAmlodipino 5 mg: 1-0-0');
-  assert.deepEqual(ps.map(resumen).sort(), ['irbesartan+amlodipino 300/5 2>1', 'olmesartan+amlodipino 20/5 2>1', 'telmisartan+amlodipino 80/5 2>1', 'valsartan+amlodipino 160/5 2>1']);
-  const de = (l, k) => l.find((p) => p.pa[0] === k);
-  assert.deepEqual(de(ps, 'olmesartan').cambios[0].rango, [20, 40]);
-  assert.deepEqual(de(ps, 'olmesartan').otras.map((o) => o.d), [[40, 5]]);
-  assert.deepEqual([de(ps, 'valsartan').cambios[0].rango, de(ps, 'valsartan').otras], [[], []]);
-  // Olmesartán 10 no existe combinado: queda la 20, con el rango a la vista.
-  const [m] = equivalentes('Losartán 50 mg: 1-0-0\nAmlodipino 5 mg: 1-0-0').filter((p) => p.pa[0] === 'olmesartan');
-  assert.deepEqual([m.presentacion.d, m.cambios[0].rango, m.otras], [[20, 5], [10, 20], []]);
-  // Al revés: candesartán 16 es irbesartán 300 en la de referencia y 150 en la otra.
-  const h = equivalentes('Candesartán 16 mg: 1-0-0\nAmlodipino 5 mg: 1-0-0');
-  assert.deepEqual([de(h, 'irbesartan').presentacion.d, de(h, 'irbesartan').otras.map((o) => o.d)], [[300, 5], [[150, 5]]]);
-  // IECA: las de la tabla; el captopril solo como origen.
-  assert.ok(equivalentes('Captopril 50 mg: 1-0-1\nHidroclorotiazida 12,5 mg: 1-0-0').some((p) => p.pa[0] === 'enalapril' && p.presentacion.d[0] === 20));
+test('IECA y ARA-II: dosis de la tabla de referencia y, si hay rango, las otras presentaciones', () => {
+  const de = (t, k) => equivalentes(t).find((p) => p.pa.includes(k));
+  const t = 'Losartán 100 mg: 1-0-0\nAmlodipino 5 mg: 1-0-0';
+  assert.deepEqual(equivalentes(t).map(resumen).sort(), ['irbesartan+amlodipino 300/5 2>1', 'olmesartan+amlodipino 20/5 2>1', 'telmisartan+amlodipino 80/5 2>1', 'valsartan+amlodipino 160/5 2>1']);
+  assert.deepEqual([de(t, 'olmesartan').cambios[0].rango, de(t, 'olmesartan').otras.map((o) => o.d)], [[20, 40], [[40, 5]]]);
+  assert.deepEqual([de(t, 'irbesartan').cambios[0].rango, de(t, 'irbesartan').otras], [[], []]);
+  // El captopril solo como origen.
+  assert.deepEqual(de('Captopril 50 mg: 1-0-1\nHidroclorotiazida 12,5 mg: 1-0-0', 'enalapril').presentacion.d, [20, 12.5]);
+});
+
+test('Los rangos coinciden con las tablas de hipertensión de Equivalencias', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const js = fs.readFileSync(path.join(__dirname, '..', 'equivalencias_v49.js'), 'utf8');
+  const obj = (n) => new Function('return ' + js.match(new RegExp('const ' + n + '=(\\{[\\s\\S]*?\\n\\});'))[1])();
+  const nums = (x) => { const n = x.match(/^(?:\D*)([\d,]+)(?:–([\d,]+))?/); const f = (y) => Number(y.replace(',', '.')); return [f(n[1]), f(n[2] || n[1])]; };
+  const clave2 = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(' ')[0];
+  const raas = obj('RAAS').hta, tabla = {};
+  for (const f of [...raas.IECA, ...raas['ARA-II']]) if (!/arginina/.test(f[0])) tabla[clave2(f[0])] = f.slice(1, 4).map(nums);
+  for (const f of obj('CA').dih.hta) tabla[clave2(f[0])] = f.slice(1, 3).map(nums);
+  tabla.enalapril[0][0] = 10; // a propósito: ver equivalentes.ts
+  const ts = fs.readFileSync(path.join(__dirname, '..', 'src', 'tratamientos', 'equivalentes.ts'), 'utf8');
+  const HTA = new Function('return ' + ts.match(/const HTA: [^=]+= (\{[\s\S]*?\n\});/)[1])();
+  for (const k in HTA) assert.deepEqual(HTA[k], tabla[k], k);
+});
+
+test('Calcioantagonistas: si la tabla da un rango, todas las presentaciones que caen dentro', () => {
+  const de = (t, k) => equivalentes(t).find((p) => p.pa.includes(k));
+  const l = de('Enalapril 20 mg: 1-0-0\nAmlodipino 5 mg: 1-0-0', 'lercanidipino');
+  assert.deepEqual([l.presentacion.d, l.cambios[0].rango, l.otras.map((o) => o.d)], [[20, 10], [10, 20], [[20, 20]]]);
+  assert.match(l.notas.join(' '), /15 min antes de comer/);
+  // Amlodipino 10 = nitrendipino 20 (Eneas); lercanidipino 30 no existe combinado.
+  assert.deepEqual(equivalentes('Enalapril 10 mg: 1-0-0\nAmlodipino 10 mg: 1-0-0').filter((p) => /lercani|nitrendi/.test(clave(p))).map(resumen), ['enalapril+nitrendipino 10/20 2>1']);
+  // Al revés, hacia amlodipino.
+  assert.deepEqual(de('Valsartán 160 mg: 1-0-0\nLercanidipino 20 mg: 1-0-0', 'valsartan').presentacion.d, [160, 5]);
+  assert.deepEqual(de('Valsartán 160 mg: 1-0-0\nLacidipino 4 mg: 1-0-0', 'valsartan').presentacion.d, [160, 5]);
+  assert.match(de('Enalapril 20 mg: 1-0-0\nAmlodipino 5 mg: 1-0-0\nCiclosporina 100 mg: 1-0-1', 'lercanidipino').alerta, /ciclosporina/);
+  // Verapamilo y diltiazem no se cambian.
+  assert.equal(equivalentes('Enalapril 20 mg: 1-0-0\nDiltiazem 60 mg: 1-1-1').length, 0);
 });
 
 test('Si ya existe con los mismos fármacos y dosis, no se propone cambiar', () => {
