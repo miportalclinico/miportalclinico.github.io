@@ -3,7 +3,9 @@
  * Dosis diarias en mg. Las dosis de una misma fila son comparables; no son equipotencias exactas.
  * - Estatinas: por descenso de cLDL (%), igual que la matriz de equivalencias_v49.js
  *   (tests/polipildoras.test.js comprueba que coinciden).
- * - Resto: dosis habituales comparables (propuesta de Claude del 22/12/2026; tabla enseñada a Javier).
+ * - IECA y ARA-II: tabla de intercambio en hipertensión que envió Javier (22/12/2026; adaptada de Díaz 2014
+ *   y Coca 2020). El perindopril no está en ella: dosis propuestas por Claude.
+ * - iSGLT2 e iDPP4: dosis plenas habituales (iDPP4, visto bueno de Javier).
  * Betabloqueantes, antiagregantes y calcioantagonistas no se cambian. */
 export type Fila = Record<string, number | number[]>;
 export const ESTATINAS: [number, Fila][] = [
@@ -23,27 +25,42 @@ export const CLASES: Record<string, Fila[]> = {
   isglt2: [{dapagliflozina: 10, empagliflozina: 10, canagliflozina: 100, ertugliflozina: 5}],
   idpp4: [{sitagliptina: 100, vildagliptina: 100, linagliptina: 5, alogliptina: 25}],
   ieca: [
-    {enalapril: 10, ramipril: 2.5, lisinopril: 10, perindopril: [4, 5]},
-    {enalapril: 20, ramipril: 5, lisinopril: 20, perindopril: [8, 10]},
-    {enalapril: 40, ramipril: 10, lisinopril: 40},
+    {enalapril: 10, ramipril: 2.5, captopril: 50, lisinopril: 10, perindopril: [4, 5]},
+    {enalapril: 20, ramipril: 5, captopril: 100, lisinopril: 20, perindopril: [8, 10]},
+    {enalapril: 40, ramipril: 10, captopril: 200, lisinopril: 40},
   ],
   ara2: [
-    {losartan: 50, valsartan: 80, candesartan: 8, irbesartan: 150, telmisartan: 40, olmesartan: 20},
-    {losartan: 100, valsartan: 160, candesartan: 16, irbesartan: 300, telmisartan: 80, olmesartan: 40},
+    {losartan: 25, valsartan: 40, candesartan: 4, irbesartan: 75, telmisartan: 20, olmesartan: 5},
+    {losartan: 50, valsartan: 80, candesartan: 8, irbesartan: 150, telmisartan: 40, olmesartan: 10},
+    {losartan: 100, valsartan: 160, candesartan: 16, irbesartan: 300, telmisartan: 80, olmesartan: 20, eprosartan: 600},
   ],
 };
-// La simvastatina no se propone como destino (muchas interacciones y siempre hay otra opción).
-const NO_DESTINO = ['simvastatina'];
+// Otras tablas ponen candesartán y olmesartán un escalón por encima (olmesartán 20 = losartán 50):
+// donde no coinciden se ofrece el rango, con la dosis de la tabla de Javier primero.
+const OTRA_TABLA: Record<string, Fila[]> = {
+  ara2: [
+    {losartan: 25, valsartan: 40, candesartan: 8, irbesartan: 75, telmisartan: 20, olmesartan: 10},
+    {losartan: 50, valsartan: 80, candesartan: 16, irbesartan: 150, telmisartan: 40, olmesartan: 20},
+    {losartan: 100, valsartan: 160, candesartan: 32, irbesartan: 300, telmisartan: 80, olmesartan: 40},
+  ],
+};
+// La simvastatina no se propone como destino (muchas interacciones y siempre hay otra opción); el captopril tampoco (varias tomas al día).
+const NO_DESTINO = ['simvastatina', 'captopril'];
 export const claseDe = (k: string) => Object.keys(CLASES).find((c) => CLASES[c].some((f) => k in f)) || '';
 
-/** Dosis diaria de «destino» comparable a «dosis» mg al día de «origen»: null si no hay. */
-export function equivalente(origen: string, dosis: number, destino: string): number | null {
-  if (origen === destino || NO_DESTINO.includes(destino)) return null;
-  for (const f of CLASES[claseDe(origen)] || []) {
+const buscar = (filas: Fila[], origen: string, dosis: number, destino: string): number | null => {
+  for (const f of filas) {
     const o = f[origen];
     if (o !== undefined && f[destino] !== undefined && ([] as number[]).concat(o).some((v) => Math.abs(v - dosis) < 1e-6)) return ([] as number[]).concat(f[destino])[0];
   }
   return null;
+};
+/** Dosis diarias de «destino» comparables a «dosis» mg al día de «origen»: primero la de referencia y
+ * después la de la otra tabla, si es distinta. Vacío si no hay. */
+export function equivalentesDe(origen: string, dosis: number, destino: string): number[] {
+  if (origen === destino || NO_DESTINO.includes(destino)) return [];
+  const c = claseDe(origen);
+  return [...new Set([CLASES[c], OTRA_TABLA[c]].map((t) => buscar(t || [], origen, dosis, destino)).filter((x): x is number => x !== null))];
 }
 export function descensoLdl(k: string, dosis: number): number | null {
   const f = ESTATINAS.find((x) => x[1][k] === dosis);

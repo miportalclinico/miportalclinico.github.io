@@ -108,7 +108,7 @@ test('AAS + atorvastatina 40 → AAS + rosuvastatina 10, con aviso si toma ticag
   const lista = 'Adiro 100 mg: 0-1-0\nAtorvastatina 40 mg: 0-0-1';
   const ps = equivalentes(lista);
   assert.deepEqual(ps.map(resumen), ['rosuvastatina+aas 10/100 2>1']);
-  assert.deepEqual(ps[0].cambios, [{de: 'atorvastatina', dosisDe: 40, a: 'rosuvastatina', dosisA: 10, ldl: 47}]);
+  assert.deepEqual(ps[0].cambios, [{rango: [], de: 'atorvastatina', dosisDe: 40, a: 'rosuvastatina', dosisA: 10, ldl: 47}]);
   assert.equal(ps[0].alerta, '');
   assert.match(equivalentes(lista + '\nTicagrelor 90 mg: 1-0-1')[0].alerta, /ticagrelor/);
 });
@@ -123,6 +123,17 @@ test('Dapagliflozina + Janumet → Glyxambi con metformina aparte: mismos compri
   assert.deepEqual(p.aparte, ['metformina']);
 });
 
+test('iSGLT2 en dosis partidas con metformina cada 12 h: cuenta la dosis del día', () => {
+  // 5/1000 cada 12 h = 10 mg al día.
+  assert.deepEqual(equivalentes('Xigduo 5/1000 mg: 1-0-1\nLinagliptina 5 mg: 1-0-0').map(resumen), ['empagliflozina+linagliptina 10/5 3>3']);
+  assert.deepEqual(equivalentes('Xigduo 5/1000 mg: 1-0-0\nLinagliptina 5 mg: 1-0-0'), []);
+  const [d] = proponer('Dapagliflozina 10 mg: 1-0-0\nMetformina 1000 mg: 1-0-1');
+  assert.deepEqual([d.coincide.d, d.coincide.tomas], [[5, 1000], 2]);
+  // Empagliflozina con metformina 850 no existe: las partidas de otro iSGLT2, una cada 12 h.
+  const e = equivalentes('Empagliflozina 10 mg: 1-0-0\nMetformina 850 mg: 1-0-1');
+  assert.deepEqual(e.map((p) => resumen(p) + ' x' + p.presentacion.tomas).sort(), ['canagliflozina+metformina 50/850 3>2 x2', 'dapagliflozina+metformina 5/850 3>2 x2']);
+});
+
 test('Dapagliflozina + linagliptina → Glyxambi: ahorra un comprimido', () => {
   assert.deepEqual(equivalentes('Dapagliflozina 10 mg: 1-0-0\nLinagliptina 5 mg: 1-0-0').map(resumen), ['empagliflozina+linagliptina 10/5 2>1']);
 });
@@ -131,6 +142,23 @@ test('Losartán + amlodipino → otro ARA-II; con la dosis de la columna si no h
   const esperado = ['irbesartan+amlodipino 150/5 2>1', 'olmesartan+amlodipino 20/5 2>1'];
   assert.deepEqual(equivalentes('Losartán 50 mg: 1-0-0\nAmlodipino 5 mg: 1-0-0').map(resumen).sort(), esperado);
   assert.deepEqual(equivalentes('(LOSARTAN) VO,50 MG,C24H\n(AMLODIPINO) VO,5 MG,C24H').map(resumen).sort(), esperado);
+});
+
+test('ARA-II: dosis de la tabla de referencia y rango donde otra tabla difiere', () => {
+  const ps = equivalentes('Losartán 100 mg: 1-0-0\nAmlodipino 5 mg: 1-0-0');
+  assert.deepEqual(ps.map(resumen).sort(), ['irbesartan+amlodipino 300/5 2>1', 'olmesartan+amlodipino 20/5 2>1', 'telmisartan+amlodipino 80/5 2>1', 'valsartan+amlodipino 160/5 2>1']);
+  const de = (l, k) => l.find((p) => p.pa[0] === k);
+  assert.deepEqual(de(ps, 'olmesartan').cambios[0].rango, [20, 40]);
+  assert.deepEqual(de(ps, 'olmesartan').otras.map((o) => o.d), [[40, 5]]);
+  assert.deepEqual([de(ps, 'valsartan').cambios[0].rango, de(ps, 'valsartan').otras], [[], []]);
+  // Olmesartán 10 no existe combinado: queda la 20, con el rango a la vista.
+  const [m] = equivalentes('Losartán 50 mg: 1-0-0\nAmlodipino 5 mg: 1-0-0').filter((p) => p.pa[0] === 'olmesartan');
+  assert.deepEqual([m.presentacion.d, m.cambios[0].rango, m.otras], [[20, 5], [10, 20], []]);
+  // Al revés: candesartán 16 es irbesartán 300 en la de referencia y 150 en la otra.
+  const h = equivalentes('Candesartán 16 mg: 1-0-0\nAmlodipino 5 mg: 1-0-0');
+  assert.deepEqual([de(h, 'irbesartan').presentacion.d, de(h, 'irbesartan').otras.map((o) => o.d)], [[300, 5], [[150, 5]]]);
+  // IECA: las de la tabla; el captopril solo como origen.
+  assert.ok(equivalentes('Captopril 50 mg: 1-0-1\nHidroclorotiazida 12,5 mg: 1-0-0').some((p) => p.pa[0] === 'enalapril' && p.presentacion.d[0] === 20));
 });
 
 test('Si ya existe con los mismos fármacos y dosis, no se propone cambiar', () => {

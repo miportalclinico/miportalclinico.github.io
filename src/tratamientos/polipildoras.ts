@@ -8,7 +8,7 @@
  * - Con equivalentes (evaluarEquivalentes): cambiando un fármaco por otro de su clase a dosis
  *   comparable (equivalentes.ts), con los comprimidos al día antes y después. */
 import {ASOCIACIONES, NOMBRES, CLASE_INH, FECHA_NOMENCLATOR, ETIQUETAS, type Asociacion, type Presentacion} from './polipildoras_datos';
-import {avisos, claseDe, descensoLdl, equivalente} from './equivalentes';
+import {avisos, claseDe, descensoLdl, equivalentesDe} from './equivalentes';
 
 export interface Medicamento {
   id?: string; kind?: string; excluded?: boolean; acute?: boolean; drugKey?: string; name?: string; rawName?: string;
@@ -170,7 +170,8 @@ export interface PropuestaEquivalente {
   pa: string[]; nombres: string[]; ids: string[]; grupo: string;
   presentacion: Presentacion & {tomas: number};
   ahora: {nombre: string; concentracion: string; pa: string[]; dosis: number[]; tomas: number}[];
-  cambios: {de: string; dosisDe: number; a: string; dosisA: number; ldl: number | null}[];
+  cambios: {de: string; dosisDe: number; a: string; dosisA: number; ldl: number | null; rango: number[]}[];   // rango: [mín, máx] si las tablas no coinciden
+  otras: (Presentacion & {tomas: number})[];   // la misma combinación con otra dosis del rango
   aparte: string[];              // principios que siguen en comprimido suelto (metformina)
   antes: number; despues: number; // comprimidos al día
   alerta: string; notas: string[]; franjasDistintas: boolean;
@@ -192,6 +193,7 @@ export function evaluarEquivalentes(items: Medicamento[], ayudas: Ayudas = {}): 
   const probar = (a: Asociacion, p: Presentacion, tomas: number) => {
     const usados = new Set<(typeof meds)[number]>(), cubiertos = new Set<string>();
     const cambios: PropuestaEquivalente['cambios'] = [];
+    let deReferencia = true;
     for (let i = 0; i < a.pa.length; i++) {
       const k = a.pa[i], dosis = p.d![i] * tomas, clase = claseDe(k);
       // El fármaco de esa clase (o el mismo principio) tiene que ser uno solo: si hay dos, es una duplicidad.
@@ -200,8 +202,10 @@ export function evaluarEquivalentes(items: Medicamento[], ayudas: Ayudas = {}): 
       const {x, q} = c[0], actual = x.dia.get(q)!;
       if (q === k) { if (Math.abs(actual - dosis) > 1e-6) return; }
       else {
-        if (equivalente(q, actual, k) !== dosis) return;
-        cambios.push({de: q, dosisDe: actual, a: k, dosisA: dosis, ldl: clase === 'estatina' ? descensoLdl(q, actual) : null});
+        const eq = equivalentesDe(q, actual, k);
+        if (!eq.includes(dosis)) return;
+        if (dosis !== eq[0]) deReferencia = false;
+        cambios.push({rango: eq.length > 1 ? [Math.min(...eq), Math.max(...eq)] : [], de: q, dosisDe: actual, a: k, dosisA: dosis, ldl: clase === 'estatina' ? descensoLdl(q, actual) : null});
       }
       usados.add(x); cubiertos.add(q);
     }
@@ -213,14 +217,19 @@ export function evaluarEquivalentes(items: Medicamento[], ayudas: Ayudas = {}): 
     const aparte = lista.flatMap((x) => x.ks.filter((k) => !cubiertos.has(k)).map((k) => ({k, n: x.t * x.u})));
     if (aparte.some((x) => x.k !== 'metformina')) return;
     const av = cambios.map((c) => avisos(c.a, texto));
-    out.push({
-      pa: a.pa, nombres: a.pa.map((k) => NOMBRES[k]), ids: lista.map((x) => x.m.id || ''), grupo: a.grupo, presentacion: {...p, tomas},
+    const nueva: PropuestaEquivalente = {
+      otras: [], pa: a.pa, nombres: a.pa.map((k) => NOMBRES[k]), ids: lista.map((x) => x.m.id || ''), grupo: a.grupo, presentacion: {...p, tomas},
       ahora: lista.map((x) => ({nombre: nombre(x.m), concentracion: x.m.strength || '', pa: x.ks, dosis: x.ks.map((k) => x.dia.get(k)! / x.t), tomas: x.t})),
       cambios, aparte: aparte.map((x) => x.k), antes: lista.reduce((s, x) => s + x.t * x.u, 0), despues: tomas + aparte.reduce((s, x) => s + x.n, 0),
       alerta: av.map((x) => x.alerta).filter(Boolean).join(' '),
       notas: [...new Set([...(a.pa.some((k) => CON_COMIDA.includes(k)) ? ['Tomar con alimentos.'] : []), ...av.flatMap((x) => x.notas)])],
       franjasDistintas: new Set(lista.map((x) => franjas(x.m))).size > 1,
-    });
+    };
+    // La misma combinación con otra dosis del rango va en la misma propuesta, con la de referencia delante.
+    const i = out.findIndex((q) => q.pa === a.pa && q.presentacion.tomas === tomas && q.cambios.some((c) => c.rango.length));
+    if (i < 0) { out.push(nueva); return; }
+    const [primera, segunda] = deReferencia ? [nueva, out[i]] : [out[i], nueva];
+    out[i] = {...primera, otras: [...segunda.otras, segunda.presentacion, ...primera.otras]};
   };
   for (const a of ASOCIACIONES) {
     if (a.grupo === 'inh' || a.porToma) continue;
