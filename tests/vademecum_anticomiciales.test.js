@@ -172,7 +172,7 @@ test('antipsicóticos: presentaciones confirmadas, vías y límites; perfusión 
 test('antipsicóticos orales y clorpromazina: presentaciones y seguridad',()=>{
  const r=drug('risperidona'),q=drug('quetiapina'),c=drug('clorpromazina');
  for(const d of [r,q,c]){assert.equal(d.reviewed,false);assert.equal(d.group,'Analgesia y sedación');for(const k of ['bolusCalc','mathInfusion','hourlyInfusion','minuteInfusion','infusionReference','copyPautas'])assert.equal(d[k],undefined)}
- assert.equal(r.routes,'VO');assert.match(r.presentation,/0,5 y 1 mg/);assert.match(r.presentation,/1 mg\/ml/);assert.match(r.dosing,/0,25–0,5 mg/);assert.match(r.ajuste.hepatico,/a la mitad/);
+ assert.equal(r.routes,'VO');assert.match(r.presentation,/Comprimidos de 1 mg/);assert.doesNotMatch(r.presentation,/0,5 mg/);assert.match(r.presentation,/1 mg\/ml/);assert.match(r.dosing,/0,25–0,5 mg/);assert.match(r.ajuste.hepatico,/a la mitad/);
  assert.equal(q.routes,'VO');assert.match(q.presentation,/25 mg de liberación inmediata/);assert.match(q.administration,/dos dosis iguales/);assert.match(q.contraindication,/CYP3A4/);
  assert.match(c.presentation,/25 mg\/5 ml/);assert.match(c.administration,/Nunca bolo IV directo/);assert.match(c.diluent,/25–50 min/);assert.match(c.dosing,/150 mg\/día/);assert.equal(c.lightProtection,undefined);
 });
