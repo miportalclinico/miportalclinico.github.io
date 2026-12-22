@@ -61,6 +61,7 @@
 - **Bandeja móvil → ordenador** (`src/fotos/bandeja.ts`, tabla `photo_inbox`, SQL en `supabase/bandeja_movil_2026-12-22.sql`): en el móvil, «Enviar al ordenador» manda solo el texto; en el ordenador, con la misma cuenta, sale «Lectura del móvil» con «Cargar» y «Descartar». Se borra al cargarla o a las 8 horas (elegido por Javier; tarea `photo-inbox-expire` cada 15 min). Fila añadida en `privacidad.html`.
 - Quitado el aviso inicial de la página (Javier): «La revisión no es exhaustiva» pasa al pie y desaparece la mención a STOPP/START.
 - **Apartado 2 del móvil al ordenador** (Javier): en pantallas táctiles, «Enviar al ordenador» bajo «Revisar medicamentos» manda por la misma bandeja el texto y los cambios hechos (tomas, cantidades, días, orden, excluidos). Formato `PC-REVISION-1` en `src/tratamientos/interfaz/index.ts` (`empaquetar`/`abrirRevision`): el ordenador vuelve a leer el texto y aplica los cambios solo si la lectura coincide. Si se añade un campo editable a las tarjetas, incluirlo en `EDITABLES`.
+- Cada envío del móvil lleva una letra automática (A, B, C…; primera línea «#B», `enviar` en `src/fotos/bandeja.ts`) y el ordenador muestra letra y tres primeros fármacos. Nunca datos del paciente.
 
 ## 22/12/2026 · Claude · Antibióticos: tanda de cefalosporinas (pedido por Javier)
 
