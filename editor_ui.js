@@ -205,6 +205,24 @@ function renderAutoBlock(data){
   src.append(ul);box.append(src);
  }
 }
+// Cilindros del sedimento: qué significan y con qué se relacionan. Nunca entra en el texto del informe.
+function renderCastBlock(data){
+ const box=$('castBlock');box.replaceChildren();box.hidden=!data.casts.length;if(box.hidden)return;
+ const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+ const head=mk('div','autoHead');head.append(mk('h3','','Cilindros en el sedimento'));box.append(head);
+ for(const c of data.casts){
+  const d=mk('details','autoRow'),s=mk('summary'),l=mk('span','autoName');l.append(mk('b','',c.name));s.append(l,mk('span','autoMain',c.main));d.append(s);
+  d.open=data.casts.length===1;
+  if(c.what)d.append(mk('p','castWhat',c.what));
+  if(c.causes.length){d.append(mk('p','castTitle','Puede verse en'));const ul=mk('ul','castCauses');for(const x of c.causes)ul.append(mk('li','',x));d.append(ul);}
+  if(c.note)d.append(mk('p','autoNote',c.note));
+  box.append(d);
+ }
+ box.append(mk('p','autoFoot','Los analizadores automáticos detectan menos cilindros que el microscopio: si la sospecha es alta, pedir sedimento manual. Orientativo, no diagnóstico.'));
+ const src=mk('details','autoSrc'),ul=mk('ul');src.append(mk('summary','','Fuentes'));
+ for(const [t,u] of data.sources){const li=mk('li'),a=mk('a','',t);a.href=u;a.target='_blank';a.rel='noopener noreferrer';li.append(a);ul.append(li);}
+ src.append(ul);box.append(src);
+}
 function updateReview(res){
  let warnings=0,critical=0;const groups=new Map();
  const auto=L.autoReview(parsed.items),autoItems=new Set(auto.antibodies.map(a=>a.item.name+'|'+a.item.line));// salen en su propio bloque
@@ -215,7 +233,8 @@ function updateReview(res){
   if(sig.severity==='critical')critical++;else warnings++;
   const sec=L.TITLES[e.section]||e.section;if(!groups.has(sec))groups.set(sec,[]);groups.get(sec).push([e,sig]);
  }
- warnings+=auto.antibodies.length;$('countWarning').textContent=warnings+' alterados';$('countCritical').textContent=critical+' críticos';
+ const cast=L.castReview(parsed.items);// los hialinos no cuentan como alterados
+ warnings+=auto.antibodies.length+cast.casts.filter(c=>!c.mild).length;$('countWarning').textContent=warnings+' alterados';$('countCritical').textContent=critical+' críticos';
  const list=$('issuesPreview');list.replaceChildren();
  for(const [sec,rows] of groups){
   const h=document.createElement('div');h.className='reviewGroup';h.textContent=sec;list.append(h);
@@ -227,8 +246,9 @@ function updateReview(res){
    item.append(left,ref);list.append(item);
   }
  }
- if(!groups.size&&!auto.antibodies.length){list.innerHTML='<span class="empty">Sin valores alterados. Comprueba siempre el informe original.</span>';}
+ if(!groups.size&&!auto.antibodies.length&&!cast.casts.some(c=>!c.mild)){list.innerHTML='<span class="empty">Sin valores alterados. Comprueba siempre el informe original.</span>';}
  renderAutoBlock(auto);
+ renderCastBlock(cast);
  renderReadCheck(res,doubtfulItems(res));
  renderIndices();
 }
@@ -247,7 +267,7 @@ $('processBtn').addEventListener('click',process);$('rawInput').addEventListener
 function foldInput(on){$('inputPanel').classList.toggle('folded',on);$('inputFoldBar').hidden=!on;}
 $('editInputBtn').addEventListener('click',()=>{foldInput(false);$('rawInput').focus();});
 $('newInputBtn').addEventListener('click',()=>{$('clearBtn').click();$('rawInput').focus();});
-$('clearBtn').addEventListener('click',()=>{foldInput(false);importedMetadata=null;$('rawInput').value='';$('outputText').value='';$('documentFile').value='';$('retirePdfBtn').hidden=true;$('fileStatus').textContent='PDF.js local · texto seleccionable · sin OCR.';$('inputStatus').textContent='';$('outputStatus').textContent='';$('parseAlert').hidden=true;$('gasField').classList.add('hidden');parsed=null;selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();generated='';manual=false;confirmRegen=false;$('restoreBtn').hidden=true;clearContext();$('issuesPreview').innerHTML='<span class="empty">Procesa una analítica para revisar sus resultados.</span>';$('indicesList').replaceChildren();$('indicesBadge').textContent='';$('readCheck').hidden=true;$('autoBlock').hidden=true;$('readCheck').replaceChildren();$('countWarning').textContent='0 alterados';$('countCritical').textContent='0 críticos';$('sectionChecks').innerHTML='<span class="empty">Primero procesa una analítica para ver sus apartados.</span>';});
+$('clearBtn').addEventListener('click',()=>{foldInput(false);importedMetadata=null;$('rawInput').value='';$('outputText').value='';$('documentFile').value='';$('retirePdfBtn').hidden=true;$('fileStatus').textContent='PDF.js local · texto seleccionable · sin OCR.';$('inputStatus').textContent='';$('outputStatus').textContent='';$('parseAlert').hidden=true;$('gasField').classList.add('hidden');parsed=null;selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();generated='';manual=false;confirmRegen=false;$('restoreBtn').hidden=true;clearContext();$('issuesPreview').innerHTML='<span class="empty">Procesa una analítica para revisar sus resultados.</span>';$('indicesList').replaceChildren();$('indicesBadge').textContent='';$('readCheck').hidden=true;$('autoBlock').hidden=true;$('castBlock').hidden=true;$('readCheck').replaceChildren();$('countWarning').textContent='0 alterados';$('countCritical').textContent='0 críticos';$('sectionChecks').innerHTML='<span class="empty">Primero procesa una analítica para ver sus apartados.</span>';});
 $('outputText').addEventListener('input',()=>{manual=$('outputText').value!==generated;$('restoreBtn').hidden=!manual;confirmRegen=false;outputStatus(manual?'Texto modificado manualmente; tus cambios se conservarán hasta regenerar.':'Texto generado sin modificaciones.');});
 $('regenBtn').addEventListener('click',()=>regenerate());
 $('tabReview').addEventListener('click',()=>showTab('review'));$('tabIndices').addEventListener('click',()=>showTab('indices'));$('tabCalculators').addEventListener('click',()=>showTab('calculators'));

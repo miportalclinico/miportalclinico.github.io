@@ -159,7 +159,12 @@ export function joinViewerBlocks(t: string): string{
   const range=VB_RANGE.test(cell(j+1))&&!vbName(cell(j+1))?j+1:-1;
   plan.push({k,flag,value:j,range});k=range>0?range:j;
  }
- if(plan.length<3)return t;
+ if(plan.length<3){
+  // Solo el sedimento copiado del visor (línea en blanco tras el título): se une igual en una frase.
+  const drop=new Set<number>(),repl=new Map<number,string>();
+  sedimentBlock(L,nb,k=>k+1<nb.length&&nb[k+1]-nb[k]<2&&/^sedimento(?:\s+urinario)?$/i.test(cell(k))?'':cell(k),repl,drop);
+  return repl.size?L.map((l,i)=>repl.has(i)?repl.get(i):drop.has(i)?'':l).join('\n'):t;
+ }
  // Resultados de texto («Tinción de GRAM» / «GRAM: MÁS DE 25 LEUCOCITOS/CAMPO»):
  // se une el párrafo siguiente, hasta la próxima línea en blanco.
  const textPlan: {k: number; parts: number[]}[]=[];
