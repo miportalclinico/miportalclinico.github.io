@@ -231,7 +231,7 @@ function fixedReferenceTable(ref){
  for(const {p,c,rank} of orderedPreparations(ref.preparations)){
   const tr=t.body.insertRow(),cell=prepTint(tr.insertCell(),rank);cell.append(element('strong','',p.label),element('div','small',p.detail));
   tr.insertCell().textContent=fmt(ref.daily?c*1000:c)+' '+(ref.daily?'µg':ref.amountUnit)+'/ml';
-  for(const q of ref.doses){const rate=q/c/(ref.daily?24:1),td=tr.insertCell();td.textContent=ref.daily&&q>(p.amountMg??p.amount)?'—':ritmo(rate);if(!ref.daily)td.append(element('div','small',fmt((p.volumeMl??p.volume)/rate)+' h hasta agotarse'));}
+  for(const q of ref.doses){const rate=q/c/(ref.daily?24:1),td=tr.insertCell();td.textContent=ref.daily&&q>(p.amountMg??p.amount)?'—':ritmo(rate);if(!ref.daily)td.append(element('div','small',ritmo((p.volumeMl??p.volume)/rate)+' h hasta agotarse'));}
  }
  return t.wrap;
 }
@@ -270,7 +270,7 @@ function createSpecialInfusion(d){
  host.append(notaInfo('Velocidades calculadas matemáticamente para la concentración seleccionada.','Volumen final incluido el medicamento.','Verificar prescripción, volumen final, bomba y condiciones del centro.'));if(d.id==='solinitrina_fuerte')host.append(element('p','warn','Usar recipiente de vidrio y equipo compatible sin PVC. No administrar el concentrado directamente.'));if(d.id==='nitroprusiato')host.append(element('p','warn','Alto riesgo de toxicidad por cianuro y tiocianato. Fotoproteger; no administrar en bolo. Uso en críticos con monitorización estrecha.'));
  function effect(n){return n<=2?'dopaminergic':n<=10?'beta':'alpha'}
  function orderText(p,w,dose,rate){const mg=es(p.amountMg),vol=es(p.volumeMl),r=ritmo(rate);
-   if(conf.kind==='fixed'){if(d.id==='clevidipino')return `Clevidipino 0,5 mg/ml sin diluir IV a ${r} ml/h (${es(dose)} mg/h). Vía exclusiva. No superar 1.000 ml/24 h.${dose>21?' Dosis alta: solo contexto perioperatorio.':''}`;const nitro=d.id==='solinitrina_fuerte';return `${d.name}: ${mg} mg en ${vol} ml finales de ${p.solvent||'SG 5 %'}. Perfusión IV continua a ${r} ml/h (${es(dose)} mg/h${nitro?' ≈ '+fmt(dose*1000/60)+' µg/min':''}).${nitro?' Recipiente de vidrio y equipo sin PVC.':''}`;}
+   if(conf.kind==='fixed'){if(d.id==='clevidipino')return `Clevidipino 0,5 mg/ml sin diluir IV a ${r} ml/h (${es(dose)} mg/h). Vía exclusiva. No superar 1.000 ml/24 h.${dose>21?' Dosis alta: solo contexto perioperatorio.':''}`;const nitro=d.id==='solinitrina_fuerte';return `${d.name}: ${mg} mg en ${vol} ml finales de ${p.solvent||'SG 5 %'}. Perfusión IV continua a ${r} ml/h (${es(dose)} mg/h${nitro?' ≈ '+ritmo(dose*1000/60)+' µg/min':''}).${nitro?' Recipiente de vidrio y equipo sin PVC.':''}`;}
    if(conf.kind==='fixed_micro')return `${d.name}: ${mg} mg en ${vol} ml finales de SF 0,9 %. Perfusión IV continua a ${r} ml/h (${es(dose)} µg/min).`;
    if(d.id==='nitroprusiato')return `Nitroprusiato ${mg} mg en ${vol} ml SG 5 % IV a ${r} ml/h (${es(dose)} µg/kg/min, ${es(w)} kg). Fotoproteger. Vía exclusiva y bomba; monitorización estrecha.`;
    const dil=d.id==='adrenalina'?solvent:d.id==='dobutamina'?'SG 5 %':d.id==='dopamina'||d.id==='noradrenalina'?'SG 5 %':'diluyente indicado';
@@ -280,7 +280,7 @@ function createSpecialInfusion(d){
    for(const btn of buttons.children){const on=Number(btn.dataset.prepIndex)===prepIndex;btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on))}
    host.querySelectorAll('[data-solvent]').forEach(b=>{const on=b.dataset.solvent===solvent;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.disabled=d.id==='adrenalina'&&p.solvent==='SF 0,9 %'&&b.dataset.solvent!==p.solvent});
    const views=host.querySelectorAll('.viewButton');views.forEach((b,i)=>{b.classList.toggle('active',Boolean(i)===full);b.setAttribute('aria-pressed',String(Boolean(i)===full))});
-   chosen.replaceChildren();chosen.append(element('strong','',d.id==='adrenalina'?p.name.replace('SG 5 % o SF 0,9 %',solvent):p.name),element('span','selectedConcentration',es(1000*p.amountMg/p.volumeMl)+' µg/ml · '+es(p.amountMg/p.volumeMl)+' mg/ml'),element('p','small',p.detail+' '+(d.id==='adrenalina'?' Diluyente seleccionado: '+solvent+'.':'')));
+   chosen.replaceChildren();chosen.append(element('strong','',d.id==='adrenalina'?p.name.replace('SG 5 % o SF 0,9 %',solvent):p.name),element('span','selectedConcentration',es(1000*p.amountMg/p.volumeMl)+' µg/ml · '+fmt(p.amountMg/p.volumeMl)+' mg/ml'),element('p','small',p.detail+' '+(d.id==='adrenalina'?' Diluyente seleccionado: '+solvent+'.':'')));
    area.replaceChildren();area.append(element('h4','',fixed?'Tabla de perfusión':'Calculadora de perfusión por peso'));
    area.append(element('p','specialUnitLabel',fixed?(micro?'Dosis: µg/min · Velocidad: ml/h':'Dosis: mg/h · Velocidad: ml/h'):'Cabeceras: µg/kg/min · Resultados: ml/h'));{const ley=leyendaDosis(d.id);if(ley)area.append(ley)}
    const scroll=element('div','specialTableScroll'),table=element('table','specialTable'),head=document.createElement('thead'),hr=document.createElement('tr');
@@ -292,7 +292,7 @@ function createSpecialInfusion(d){
    if(!fixed&&!validKg){area.append(element('p','weightWarning','Introduce peso válido entre 20 y 250 kg.'));if(selection)order.setOrder('');return}
    const all=[40,50,60,70,80,90,100,110,120];const rows=fixed?conf.doses:(full?[...new Set([...all,kg])].sort((a,b)=>a-b):[kg]);
    for(const row of rows){const tr=document.createElement('tr');if(!fixed&&row===kg)tr.className='selectedWeightRow';
-     const title=document.createElement('th');title.scope='row';title.textContent=fixed?es(row)+(micro?' µg/min':' mg/h')+(d.id==='solinitrina_fuerte'?' · ≈ '+fmt(row*1000/60)+' µg/min':'')+(d.id==='clevidipino'&&row>21?' *':''):es(row)+' kg';tr.append(title);if(fixed){const mk=marcaDosis(d.id,row);if(mk)tr.classList.add(mk)}
+     const title=document.createElement('th');title.scope='row';title.textContent=fixed?es(row)+(micro?' µg/min':' mg/h')+(d.id==='solinitrina_fuerte'?' · ≈ '+ritmo(row*1000/60)+' µg/min':'')+(d.id==='clevidipino'&&row>21?' *':''):es(row)+' kg';tr.append(title);if(fixed){const mk=marcaDosis(d.id,row);if(mk)tr.classList.add(mk)}
      const ds=fixed?[row]:conf.doses;
      for(const dose of ds){const rate=fixed?(micro?dose*60*p.volumeMl/(1000*p.amountMg):dose*p.volumeMl/p.amountMg):dose*row*60*p.volumeMl/(1000*p.amountMg);
        const td=document.createElement('td'),mkc=fixed?'':marcaDosis(d.id,dose),etiqueta=`${ritmo(rate)} ml/h para ${fixed?es(dose)+(micro?' µg/min':' mg/h'):es(row)+' kg y '+es(dose)+' µg/kg/min'}`;if(mkc)td.classList.add(mkc);if(p.pending){td.textContent=ritmo(rate);td.dataset.velocidad=etiqueta;tr.append(td);continue}const b=element('button','cellChoice',ritmo(rate));b.type='button';
@@ -345,6 +345,9 @@ function situarPauta(box,a){
 function icono(n){const s=element('span','pcIc pcIc-'+n);s.setAttribute('aria-hidden','true');return s}
 function conIcono(n,nodo){nodo.prepend(icono(n));return nodo}
 function crearPautaFicha(){
+ // Fuera cualquier pauta de la ficha anterior: la calculadora de trombólisis es un mismo bloque que
+ // se mueve entre alteplasa y tenecteplasa y se la llevaba dentro.
+ document.querySelectorAll('.pautaCopiar').forEach(x=>x.remove());ultimoControl=null;
  const box=element('div','pautaCopiar'),fila=element('div','pautaTitulo'),txt=element('p','pautaTexto',''),b=element('button','action pautaBoton','⧉ Copiar'),av=element('p','pautaAvisos');
  b.type='button';av.hidden=true;box.hidden=true;box.setAttribute('aria-live','polite');box.setAttribute('aria-label','Pauta para copiar');fila.append(txt,b);box.append(fila,av);
  b.onclick=()=>copyClinical(box.dataset.copy||'',b);
@@ -679,7 +682,7 @@ function showV83Comparator(){
 function createV83Infusion(d){
  const host=element('section','specialInfusion v83Infusion');const k=d.special.kind,iso=k==='iso83',mil=k==='mil83',levo=k==='levo83',terli=k==='terli83';
  host.append(element('h3','specialTitle',terli?'Cálculo de dosis de referencia':'Calculadora de perfusión'));
- const pending=!d.reviewed; if(pending)host.append(notaInfo('Borrador clínico: confirmar presentación y preparación con Farmacia.'));
+ const pending=!d.reviewed; if(pending)host.append(notaInfo('Confirmar presentación y preparación con Farmacia.'));
  const field=(title,type='number')=>{const box=element('label','v83Field',title),i=element('input','control');i.type=type;if(type==='number'){i.min='0';i.step='any'}box.append(i);host.append(box);return i};
  const selector=(title,opts,cb,initial=opts[0][0])=>{const box=element('div','v83Selector');box.append(element('b','',title));const row=element('div','preparationOptions');let val=initial;for(const [v,t,rank] of opts){const b=element('button','preparationButton',t);if(rank!==undefined)prepTint(b,rank);b.type='button';b.onclick=()=>{val=v;paint();cb()};b.dataset.value=String(v);row.append(b)}function paint(){for(const b of row.children){const on=b.dataset.value===String(val);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}}paint();box.append(row);host.append(box);return {get value(){return val},set(v){val=v;paint()}}};
  let prepSel,mode,weight,dose,load,ind;const f=n=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:3});

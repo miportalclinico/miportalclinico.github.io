@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 22/12/2026 (Claude, Vademécum: revisión de las 88 fichas).
 > Última actualización: 22/12/2026 (Claude, Antimicrobianos: cuarta tanda de fichas).
 > Última actualización: 22/12/2026 (Claude, inicio del Vademécum y de Antimicrobianos, estrella de favoritos).
 > Última actualización: 22/12/2026 (Claude, Directorio más compacto).
@@ -38,6 +39,14 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 22/12/2026 · Claude · Vademécum: revisión de las 88 fichas (pedido por Javier)
+- **Fallo grave corregido:** al abrir alteplasa y después tenecteplasa, la segunda ficha conservaba la línea para copiar «Alteplasa … mg IV». `crearPautaFicha()` borra ahora cualquier pauta anterior.
+- Los títulos de las calculadoras no van en mayúsculas: «µg/kg/min» se leía «ΜG/KG/MIN». La concentración ya no se redondea (12 µg/ml = 0,012 mg/ml, antes 0,01) y las horas y los µg/min llevan 1 decimal.
+- **Datos (v127), sin cambiar pautas:** frases cortadas, restos de edición y notas de «sin copia» que ya no eran ciertas; guías y hospitales pasan de la posología a `sourcesNotes`; «Precauciones» repetidas unidas en adenosina, metoprolol, verapamilo y magnesio. En «Dosis», alteplasa, tenecteplasa y SSH separan bien las indicaciones.
+- **Levetiracetam:** el recuadro decía 10 min y la preparación 15 min; queda en 15 min, como decidió Javier el 14/12.
+- Pruebas nuevas en `tests/vademecum_revision.test.js`. Las fichas no se han cerrado ni reabierto.
+- **Pendiente de Javier (no aplicado):** cifras de propofol, diltiazem y cloruro cálcico; gluconato cálcico en hiperpotasemia; tenecteplasa y clopidogrel en ≥75 años; NaCl 3 %; ácido tranexámico; zoledronato; magnesio en torsades; Joulie; pantoprazol VO; ajuste de adrenalina y albúmina; y validar bicarbonato en hiperpotasemia, nicardipino 0,2 mg/ml y nitroprusiato 200 µg/ml.
 
 ## 22/12/2026 · Claude · Inicio del Vademécum y de Antimicrobianos, estrella de favoritos (pedido por Javier)
 

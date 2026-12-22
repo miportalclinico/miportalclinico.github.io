@@ -12,8 +12,8 @@ test('catálogo: IDs únicos y presentaciones locales',()=>{
  }
 });
 test('estatus: cargas y mantenimiento separados, fuentes ESETT',()=>{
- for(const [id,dose,max] of [['valproato',40,'3.000'],['levetiracetam',60,'4.500']]){
- const d=drug(id);assert.ok(d.referenceShort.includes(dose+' mg/kg'));assert.ok(d.referenceShort.includes(max+' mg'));assert.match(d.referenceShort,/10 min/);assert.match(d.referenceShort,/Mantenimiento/);assert.ok(d.sources.some(s=>s[1].includes('PMC7241415')));
+ for(const [id,dose,max,min] of [['valproato',40,'3.000',10],['levetiracetam',60,'4.500',15]]){
+ const d=drug(id);assert.ok(d.referenceShort.includes(dose+' mg/kg'));assert.ok(d.referenceShort.includes(max+' mg'));assert.ok(d.referenceShort.includes('en '+min+' min'));assert.match(d.referenceShort,/Mantenimiento/);assert.ok(d.sources.some(s=>s[1].includes('PMC7241415')));
  }
 });
 test('diluyentes y velocidades de seguridad',()=>{
