@@ -9,7 +9,7 @@
 - **ChatGPT añade y corrige fichas** editando **solo** `antibioticos_datos.js`. No copiar ni subir versiones propias de `antibioticos.html` ni `antibioticos.js`: borrarían el estilo y las funciones comunes.
 - **Claude mantiene** la página, el motor, las pruebas y este documento.
 - Partir siempre de `main` actualizado. Una rama y un PR por tanda de fichas.
-- Antes de abrir el PR: `cd tests && npm test` (o al menos `node --test antibioticos.test.js`) y `node tests/lista_offline.js` si cambia el `?v=` de algún archivo. Subir `?v=` de `antibioticos_datos.js` en `antibioticos.html` en cada cambio de datos.
+- Antes de abrir el PR: `cd tests && npm test` (o al menos `node --test antibioticos.test.js`) `node tests/construir.js` (rehace el índice del buscador de la portada, `portal_buscador_datos.js`, cuando hay fichas nuevas) y `node tests/lista_offline.js` si cambia el `?v=` de algún archivo. Subir `?v=` de `antibioticos_datos.js` en `antibioticos.html` en cada cambio de datos.
 - Toda ficha nueva o con dosis cambiadas lleva sus dudas en `pendiente` hasta que Javier las valide; anotar la tanda en `ESTADO.md`.
 
 ## 2. Estilo
