@@ -1,35 +1,13 @@
 // Bandeja móvil → ordenador: el móvil envía solo el texto de los fármacos y el ordenador, con la
 // misma cuenta, lo carga. Se borra al cargarlo o a las 8 horas (supabase/bandeja_movil_2026-12-22.sql).
-// Usa la sesión iniciada en acceso.html; las mismas claves y el mismo turno de renovación que acceso.js.
+// La sesión (y su renovación) la lleva cuenta.js, igual que en acceso.html.
 const API = 'https://vgshuxqhvyrogjskucnh.supabase.co', KEY = 'sb_publishable__w3JofN92bZaNwiYB3dW_w_XeEbcTv_';
-const SESION = 'miportal.session.v67', RECORDADA = 'miportal.rememberedSession.v72', INACTIVIDAD = 900000;
 export interface Envio { id: string; texto: string; created_at: string }
 
-const leer = (a: Storage, k: string): any => { try { const x = JSON.parse(a.getItem(k) || 'null'); return typeof x?.token === 'string' ? x : null; } catch { return null; } };
-const cuerpo = (t: string): any => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return {}; } };
-
 async function llave(): Promise<string> {
-  const s = leer(sessionStorage, SESION);
-  if (s && s.expiry > Date.now() && Date.now() - s.idle < INACTIVIDAD) return s.token;
-  const r = leer(localStorage, RECORDADA);
-  if (r && (!r.rememberUntil || r.rememberUntil > Date.now())) {
-    if (r.expiry > Date.now() + 60000) return r.token;
-    if (r.refreshToken && navigator.locks) {
-      const t = await navigator.locks.request('miportal-auth-refresh', async () => {
-        const x = leer(localStorage, RECORDADA); if (!x) return '';
-        if (x.expiry > Date.now() + 60000) return x.token as string; // ya la ha renovado otra pestaña
-        const q = await fetch(API + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: x.refreshToken }), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000) });
-        if (!q.ok) return '';
-        const n = await q.json(), ahora = leer(localStorage, RECORDADA);
-        // Si entretanto se ha cerrado o cambiado la sesión, no se vuelve a guardar.
-        if (!n.access_token || !n.refresh_token || !ahora || cuerpo(ahora.token).session_id !== cuerpo(n.access_token).session_id) return '';
-        localStorage.setItem(RECORDADA, JSON.stringify({ ...ahora, token: n.access_token, refreshToken: n.refresh_token, expiry: Number(cuerpo(n.access_token).exp) * 1000 || Date.now() + Number(n.expires_in || 3600) * 1000 }));
-        return n.access_token as string;
-      }).catch(() => '');
-      if (t) return t;
-    }
-  }
-  throw Object.assign(Error('La sesión ha caducado: vuelve a entrar en el área privada.'), { sesion: true });
+  const t = await (globalThis as any).PCCuenta?.llave();
+  if (!t) throw Object.assign(Error('La sesión ha caducado: vuelve a entrar con tu cuenta.'), { sesion: true });
+  return t;
 }
 
 async function api(ruta: string, method = 'GET', body?: unknown): Promise<any> {
