@@ -157,12 +157,12 @@ function renderReview(){
    const foco=m.focoToma;
    if(foco!=null&&ajustable(m)&&amounts[foco]>0&&m.editSlot==null){
     const paso=0.5/(A.mlDose(m)||1),caja=el('div','tomaAjuste'),n=amounts[foco],u=A.mlDose(m)?' ml':'';
-    const menos=button('−',()=>setAmount(m.id,foco,Math.max(0,n-paso)<1e-4?0:n-paso),'qtyBtn'),mas=button('+',()=>setAmount(m.id,foco,n+paso),'qtyBtn');
+    const menos=button('−',()=>setAmount(m.id,foco,Math.max(0,n-paso)<1e-4?0:n-paso),'tomaPaso'),mas=button('+',()=>setAmount(m.id,foco,n+paso),'tomaPaso');
     // Escribible para dosis menos habituales (0,25; 0,75; 12,5 ml).
     const num=el('input');num.type='text';num.inputMode='decimal';num.value=fmtNum(cantidad(m,n));num.setAttribute('aria-label','Cantidad en '+SLOT_NAMES[foco]);
     num.addEventListener('focus',()=>num.select());num.addEventListener('change',()=>{const v=num.value.trim().replace(',','.');if(!v||!Number.isFinite(Number(v))){num.value=fmtNum(cantidad(m,n));return;}setAmount(m.id,foco,Number(v)/(A.mlDose(m)||1));});
     menos.setAttribute('aria-label','Restar 0,5'+u+' en '+SLOT_NAMES[foco]);mas.setAttribute('aria-label','Añadir 0,5'+u+' en '+SLOT_NAMES[foco]);
-    caja.append(el('span','',SLOT_NAMES[foco]),menos,num,...(u?[el('span','',u.trim())]:[]),mas);row.append(caja);
+    const capsula=el('div','tomaCapsula');capsula.append(menos,num,...(u?[el('span','',u.trim())]:[]),mas);caja.append(capsula);row.append(caja);
    }
    if(moreOpen)row.append(extra);
    if(!A.isAvk(m)){
