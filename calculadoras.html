@@ -94,6 +94,8 @@
 .tool strong{font-size:15px;line-height:1.3}
 .tool p{margin-top:4px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 }
+/* Enlace a la consulta monográfica del área */
+.consultaLink{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:10px 15px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:11px;background:#fff;color:var(--ink);text-decoration:none}.consultaLink strong{display:block;font-size:14px;color:var(--c)}.consultaLink small{display:block;font-size:12px;color:#566f84}.consultaLink:hover{background:#f7f9fb}.consultaFlecha{color:var(--c);font-weight:700}
 /* Un solo menú (2026-12-20): lateral = áreas; «Todas» lista las herramientas agrupadas por área; en móvil, botones cortos */
 .areaSec{margin:0 0 26px}.navShort{display:none}@media(max-width:790px){.navShort{display:inline}}
 .areaHead{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:0 0 7px;border-bottom:2px solid var(--c);font-size:13.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--c)}
@@ -217,8 +219,11 @@ const TOOLS=[
 {id:'child-pugh',cat:'digestivo',title:'Child-Pugh · Cirrosis',desc:'Bilirrubina, albúmina, INR, ascitis y encefalopatía; clase A, B o C.',href:'child_pugh.html',label:'Calculadora',code:'CTP'},
 {id:'meld',cat:'digestivo',title:'MELD clásico',desc:'Modelo clásico de gravedad hepática con creatinina, bilirrubina e INR.',href:'meld.html',label:'Calculadora',code:'MELD'},
 {id:'meld-na',cat:'digestivo',title:'MELD-Na clásico',desc:'MELD con ajuste según sodio plasmático; fórmula histórica.',href:'meld_na.html',label:'Calculadora',code:'M-Na'},
-{id:'fib4-digestivo',cat:'digestivo',title:'FIB-4 · Índice de fibrosis hepática',desc:'Acceso a la misma herramienta compartida con Diabetes y Nutrición.',href:'fib4.html?categoria=digestivo',label:'Calculadora',code:'FIB-4'},
-{id:'etv-largo',cat:'etev',title:'ETV · Tratamiento a largo plazo',desc:'Factores de riesgo, VTE-BLEED, RIETE, HERDOO2 y opciones de anticoagulación extendida.',href:'etv_largo_plazo.html',label:'Herramienta clínica',code:'ETV'}
+{id:'fib4-digestivo',cat:'digestivo',title:'FIB-4 · Índice de fibrosis hepática',desc:'Acceso a la misma herramienta compartida con Diabetes y Nutrición.',href:'fib4.html?categoria=digestivo',label:'Calculadora',code:'FIB-4'}
+];
+// Consultas monográficas enlazadas al final de su área (no cuentan como calculadora; el buscador también las encuentra).
+const CONSULTAS=[
+{cat:'etev',title:'Consulta de ETEV',desc:'Tratamiento a largo plazo: VTE-BLEED, RIETE, ACCP y HERDOO2.',href:'etv_largo_plazo.html',buscar:'ETV TVP TEP anticoagulación extendida sangrado hemorragia recurrencia'}
 ];
 const $=id=>document.getElementById(id);const state={cat:null,term:''};
 function clean(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
@@ -254,12 +259,13 @@ function render(){const main=$('main');main.replaceChildren();const q=clean(stat
    button.classList.toggle('active',active);
    button.setAttribute('aria-pressed',String(active));
  }
- if(state.cat&&!q){const cat=CATEGORIES.find(c=>c.id===state.cat);if(!cat){setCategory(null);return}const head=make('div','mainheading');head.append(make('h2','',cat.title));head.append(make('span','count',count(cat.id)+' herramientas'));main.append(head);const list=TOOLS.filter(t=>t.cat===state.cat);if(!list.length){const empty=make('div','empty');empty.append(make('strong','','Sin herramientas todavía'));empty.append(make('span','','Esta categoría está preparada para incorporaciones futuras.'));main.append(empty)}else addTools(main,list);return}
+ if(state.cat&&!q){const cat=CATEGORIES.find(c=>c.id===state.cat);if(!cat){setCategory(null);return}const head=make('div','mainheading');head.append(make('h2','',cat.title));head.append(make('span','count',count(cat.id)+' herramientas'));main.append(head);const list=TOOLS.filter(t=>t.cat===state.cat);if(!list.length){const empty=make('div','empty');empty.append(make('strong','','Sin herramientas todavía'));empty.append(make('span','','Esta categoría está preparada para incorporaciones futuras.'));main.append(empty)}else addTools(main,list);addConsultas(main,CONSULTAS.filter(x=>x.cat===state.cat));return}
  if(q){const head=make('div','mainheading');head.append(make('h2','','RESULTADOS DE BÚSQUEDA'));main.append(head)}
- if(q){const list=TOOLS.filter(t=>clean(t.title+' '+t.desc+' '+CATEGORIES.find(c=>c.id===t.cat).title).includes(q));if(list.length)addTools(main,list);else{const empty=make('div','empty');empty.append(make('strong','','Sin resultados'));empty.append(make('span','','Pruebe otra palabra o seleccione una categoría.'));main.append(empty)}return}
- for(const c of CATEGORIES){const list=TOOLS.filter(t=>t.cat===c.id);if(!list.length)continue;const sec=make('section','areaSec area-'+c.id);sec.id='area-'+c.id;const h=make('h3','areaHead');const ic=make('span','areaIcon');ic.setAttribute('aria-hidden','true');ic.innerHTML=ICONS[c.id]||'';h.append(ic,make('span','areaName',c.title),make('span','areaCount',list.length+''));sec.append(h);addTools(sec,list);main.append(sec)}
+ if(q){const list=TOOLS.filter(t=>clean(t.title+' '+t.desc+' '+CATEGORIES.find(c=>c.id===t.cat).title).includes(q));const consultas=CONSULTAS.filter(x=>clean(x.title+' '+x.desc+' '+x.buscar).includes(q));if(list.length)addTools(main,list);addConsultas(main,consultas);if(!list.length&&!consultas.length){const empty=make('div','empty');empty.append(make('strong','','Sin resultados'));empty.append(make('span','','Pruebe otra palabra o seleccione una categoría.'));main.append(empty)}return}
+ for(const c of CATEGORIES){const list=TOOLS.filter(t=>t.cat===c.id);if(!list.length)continue;const sec=make('section','areaSec area-'+c.id);sec.id='area-'+c.id;const h=make('h3','areaHead');const ic=make('span','areaIcon');ic.setAttribute('aria-hidden','true');ic.innerHTML=ICONS[c.id]||'';h.append(ic,make('span','areaName',c.title),make('span','areaCount',list.length+''));sec.append(h);addTools(sec,list);addConsultas(sec,CONSULTAS.filter(x=>x.cat===c.id));main.append(sec)}
 }
 function addTools(target,list){const grid=make('div','tools');for(const t of list){const a=make('a','tool tool-'+t.cat);a.href=t.href;if(t.external){a.target='_blank';a.rel='noopener noreferrer'}const row=make('div','toolTop');row.append(make('span','tile',t.code));row.append(make('span','tag',t.label));a.append(row,make('strong','',t.title),make('p','',t.desc));if(t.external){grid.append(a)}else{const wrap=make('div','tool-wrap');const star=make('button','tool-star');star.type='button';const id=t.href.startsWith('fib4.html')?'fib4.html':t.href;const key='miportal.publicTools.v1';const load=()=>{try{return JSON.parse(localStorage.getItem(key)||'{}')}catch{return {}}};const update=()=>{const on=(load().favorites||[]).includes(id);star.textContent=on?'★':'☆';star.setAttribute('aria-pressed',String(on));star.setAttribute('aria-label',(on?'Quitar de':'Añadir a')+' favoritos: '+t.title)};update();star.onclick=()=>{const d=load(),f=Array.isArray(d.favorites)?d.favorites:[];d.favorites=f.includes(id)?f.filter(x=>x!==id):[...f,id];try{localStorage.setItem(key,JSON.stringify(d));update();document.querySelectorAll('.tool-star').forEach(b=>b.dispatchEvent(new Event('pc-favorite')))}catch{alert('No se pudo guardar el favorito.')}};star.addEventListener('pc-favorite',update);wrap.append(a,star);grid.append(wrap)}}target.append(grid)}
+function addConsultas(target,list){for(const x of list){const a=make('a','consultaLink area-'+x.cat);a.href=x.href;const t=make('span','');t.append(make('strong','',x.title),make('small','',x.desc));const f=make('span','consultaFlecha','→');f.setAttribute('aria-hidden','true');a.append(t,f);target.append(a)}}
 function readHash(){
   const match=location.hash.match(/^#\/categoria\/([\w-]+)$/);
   state.cat=match&&CATEGORIES.some(c=>c.id===match[1])?match[1]:null;
