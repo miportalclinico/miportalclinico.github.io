@@ -45,7 +45,7 @@
     function detalle(x, n) {
       const a = x.ficha, li = (xs) => '<ul>' + xs.map((y) => '<li>' + esc(y) + '</li>').join('') + '</ul>';
       return '<tr class="det" id="det-' + a.id + '"><td colspan="' + n + '"><div class="detC">' + (x.matiz ? '<p class="matiz">' + esc(x.matiz) + '</p>' : '') +
-        '<div class="espG"><div class="si"><h3>✓ Cubre</h3>' + li(a.cubre) + '</div><div class="no"><h3>✕ No cubre</h3>' + li(a.noCubre) + '</div></div>' +
+        '<div class="espG"><div class="si"><h2>✓ Cubre</h2>' + li(a.cubre) + '</div><div class="no"><h2>✕ No cubre</h2>' + li(a.noCubre) + '</div></div>' +
         '<a class="abrir" href="antibioticos.html?ab=' + a.id + '">Abrir la ficha de ' + esc(a.nombre) + ' →</a></div></td></tr>';
     }
 
@@ -55,7 +55,7 @@
       const marca = (c) => (c.primera ? ' g0' : '') + (c.id === estado.col ? ' sel' : '');
       let h = '<colgroup><col class="cN">' + cols.map(() => '<col>').join('') + '</colgroup><thead><tr class="gr"><td></td>' +
         t.grupos.map((g) => '<th scope="colgroup" colspan="' + g.cols.length + '" class="b-' + g.id + '"><span class="lg">' + esc(g.etq) + '</span><span class="ct" aria-hidden="true">' + esc(g.corto) + '</span></th>').join('') + '</tr><tr class="mi"><th scope="col" class="n">Antimicrobiano</th>' +
-        cols.map((c) => '<th scope="col" class="b-' + c.grupo + marca(c) + '" title="' + esc(c.largo) + '"><button type="button" data-col="' + c.id + '" aria-pressed="' + (c.id === estado.col) + '" aria-label="' + esc(c.largo) + ': ver qué lo cubre"><span>' + esc(c.etq) + '</span></button></th>').join('') + '</tr></thead><tbody>';
+        cols.map((c) => '<th scope="col" class="b-' + c.grupo + marca(c) + '" title="' + esc(c.largo) + '"><button type="button" data-col="' + c.id + '" aria-pressed="' + (c.id === estado.col) + '" aria-label="' + esc(c.etq + ' (' + c.largo) + '): ver qué lo cubre"><span>' + esc(c.etq) + '</span></button></th>').join('') + '</tr></thead><tbody>';
       let corte = '';
       const isel = cols.findIndex((c) => c.id === estado.col);
       for (const x of fs) {
