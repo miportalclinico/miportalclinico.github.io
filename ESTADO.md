@@ -109,7 +109,7 @@
 
 ## 22/12/2026 · Claude · Botón de cuenta igual en todas las páginas (pedido por Javier)
 
-- `cuenta.js` v2 en **todas** las páginas (menos las que solo redirigen e `invitacion.html`), en la fila `.pcNav`: sin sesión «Entrar»; con sesión, iniciales del correo con punto verde y menú con Directorio, Servicio, Administración y Mi cuenta según permisos, y «Cerrar sesión». En el móvil, solo icono o iniciales. La portada tiene ahora `.pcNav pcNav--portada`, con el botón de luna o sol en la misma fila; se quita el enlace «Mi cuenta».
+- `cuenta.js` v3 en **todas** las páginas (menos las que solo redirigen e `invitacion.html`), en la fila `.pcNav`: sin sesión «Entrar»; con sesión, círculo blanco con las iniciales del correo en hueco (se ve la cabecera; oscuro en cabeceras claras) y punto verde y menú con Directorio, Servicio, Administración y Mi cuenta según permisos, y «Cerrar sesión». En el móvil, solo icono o iniciales. La portada tiene ahora `.pcNav pcNav--portada`, con el botón de luna o sol en la misma fila; se quita el enlace «Mi cuenta».
 - **Página nueva:** antes de `tema_oscuro.js` van `css/cuenta.css` y `cuenta.js`, y la CSP debe permitir `https://vgshuxqhvyrogjskucnh.supabase.co` en `connect-src`. Lo comprueba `tests/cuenta.test.js`.
 - `acceso.html?vista=administracion` abre esa pestaña. Las reglas de `partes()` repiten las de `acceso.js`: si cambian los permisos, cambiar las dos. `cuenta.js` renueva la sesión mantenida también para la bandeja del móvil y para Servicio; Servicio no deja cerrar sesión con cambios sin guardar.
 

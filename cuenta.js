@@ -7,6 +7,8 @@
   'use strict';
   const API = 'https://vgshuxqhvyrogjskucnh.supabase.co', KEY = 'sb_publishable__w3JofN92bZaNwiYB3dW_w_XeEbcTv_';
   const SESION = 'miportal.session.v67', RECORDADA = 'miportal.rememberedSession.v72', INACTIVIDAD = 900000, SIETE_DIAS = 7 * 86400000;
+  /** Círculo blanco con las iniciales recortadas: a través de ellas se ve la cabecera de cada página. */
+  const DISCO = '<svg class="cuentaDisco" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><mask id="cuentaHueco" maskUnits="userSpaceOnUse" x="0" y="0" width="44" height="44"><rect class="cuentaLleno" width="44" height="44"/><text class="cuentaIniciales" x="22" y="28" text-anchor="middle"></text></mask><circle class="cuentaFondo" cx="22" cy="22" r="22" mask="url(#cuentaHueco)"/></svg>';
   const ICONO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.4"/><path d="M5 21v-1.5a7 7 0 0 1 14 0V21"/></svg>';
 
   const leer = (a, k) => { try { const x = JSON.parse(a.getItem(k) || 'null'); return typeof x?.token === 'string' ? x : null; } catch { return null; } };
@@ -71,7 +73,7 @@
     const s = sesion(), dentro = !!s, correo = dentro ? datos(s.token).email || '' : '', firma = dentro + correo;
     if (boton && firma !== antes) {
       boton.classList.toggle('dentro', dentro); boton.setAttribute('aria-label', dentro ? 'Mi cuenta, sesión iniciada' : 'Entrar en mi cuenta'); boton.title = dentro ? 'Mi cuenta' : 'Entrar';
-      if (dentro) { boton.setAttribute('aria-expanded', 'false'); boton.replaceChildren(el('span', 'cuentaIniciales', iniciales(correo)), el('span', 'cuentaPunto')); }
+      if (dentro) { boton.setAttribute('aria-expanded', 'false'); boton.innerHTML = DISCO + '<span class="cuentaPunto"></span>'; boton.querySelector('text').textContent = iniciales(correo); }
       else { boton.removeAttribute('aria-expanded'); boton.innerHTML = ICONO + '<span class="cuentaTexto">Entrar</span>'; cerrarMenu(); }
       antes = firma;
     }
