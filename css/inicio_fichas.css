@@ -1,0 +1,17 @@
+/* Pantalla de inicio del Vademécum y de Antimicrobianos: lo que se ve antes de abrir una ficha. */
+.inicioFichas{padding:24px 26px}
+.inicioFichas h2{margin:0 0 4px;font-size:21px;line-height:1.25;color:#173f4a}
+.inicioFichas p{margin:0;max-width:none;font-size:14px;line-height:1.5;color:#53657b}
+.inicioFichas h3{margin:20px 0 8px;font-size:13px;color:#1f6466}
+.inicioTarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.inicioTarjetas>*{display:block;border:1px solid #d5e5e4;border-radius:12px;background:#f1f8f7;padding:13px 14px;text-decoration:none}
+.inicioTarjetas a:hover{background:#e4f1ef;border-color:#a9ccca}
+.inicioTarjetas a:focus-visible,.inicioPastillas a:focus-visible{outline:3px solid #35777b;outline-offset:2px}
+.inicioTarjetas b{display:block;font-size:14.5px;color:#1b4b50}
+.inicioTarjetas span{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:#53657b}
+.inicioTarjetas .pronto{background:transparent;border-style:dashed}
+.inicioTarjetas .pronto b{color:#53657b}
+.inicioPastillas{display:flex;flex-wrap:wrap;gap:7px}
+.inicioPastillas a{border:1px solid #cfe0df;border-radius:20px;background:#fff;padding:7px 13px;font-size:13.5px;font-weight:700;color:#1f6466;text-decoration:none}
+.inicioPastillas a:hover{background:#f1f8f7}
+@media(max-width:600px){.inicioFichas{padding:18px 16px}}

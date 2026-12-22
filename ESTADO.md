@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 22/12/2026 (Claude, inicio del Vademécum y de Antimicrobianos, estrella de favoritos).
 > Última actualización: 22/12/2026 (Claude, Directorio más compacto).
 > Última actualización: 22/12/2026 (Claude, iconos propios y color de cada sección).
 > Última actualización: 22/12/2026 (Claude, favoritos y preferencias en la cuenta).
@@ -36,6 +37,13 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 22/12/2026 · Claude · Inicio del Vademécum y de Antimicrobianos, estrella de favoritos (pedido por Javier)
+
+- Los dos se abren con una pantalla de inicio (`css/inicio_fichas.css`), no con una ficha: el Vademécum, con los cuatro protocolos y las fichas favoritas; Antimicrobianos, con EUCAST, Shorter is better y «Espectro de antimicrobianos» como «Próximamente» (al crear esa página, cambiar el hueco por un enlace en `inicio()` de `antibioticos.js`).
+- Antimicrobianos en el ordenador: familias en un desplegable y calculadora de filtrado plegada. En el móvil siguen los botones deslizables.
+- Vademécum: en el ordenador los protocolos solo salen a la izquierda con una ficha abierta. Un protocolo nuevo se añade en `PROTOCOLOS` (`vademecum_app.js`) y en `.protoChips` (`vademecum_clinico.html`).
+- «Añadir a favoritos» es ahora una estrella junto al título en todas las herramientas (`portal_preferences_v70.js`, `portal_v70.css`).
 
 ## 22/12/2026 · Claude · Directorio más compacto (pedido por Javier)
 

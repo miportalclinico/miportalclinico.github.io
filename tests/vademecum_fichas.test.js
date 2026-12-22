@@ -178,3 +178,19 @@ test('Vademécum: los avisos genéricos de las calculadoras van plegados en «�
     assert.deepEqual(c.errores, []);
   });
 });
+
+test('Vademécum: el inicio enseña protocolos y fichas favoritas', async () => {
+  await con('vademecum_clinico.html', async (c) => {
+    const p = c.page;
+    await p.setViewportSize({ width: 1200, height: 800 });
+    assert.deepEqual(await p.$$eval('.inicioTarjetas a', (l) => l.map((a) => a.getAttribute('href'))), await p.$$eval('.protoChips a', (l) => l.map((a) => a.getAttribute('href'))));
+    assert.equal(await p.locator('.protoChips').isVisible(), false);
+    assert.match(await p.locator('#inicioFavoritos').innerText(), /Pulsa la estrella/);
+    await p.locator('#drugList .starBtn').first().click();
+    assert.equal(await p.locator('#inicioFavoritos a').count(), 1);
+    await p.locator('#inicioFavoritos a').click();
+    await p.waitForSelector('.distintivos');
+    assert.equal(await p.locator('.protoChips').isVisible(), true);
+    assert.deepEqual(c.errores, []);
+  });
+});

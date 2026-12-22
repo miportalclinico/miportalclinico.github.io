@@ -18,7 +18,7 @@ const textos = (page, s) => page.$$eval(s, (l) => l.map((a) => a.textContent));
 test('Portada: orden de las secciones', async () => {
   const { page, cerrar } = await abrir(1300);
   assert.deepEqual(await textos(page, '.sec strong'), ['Farmacología clínica', 'Analíticas', 'Revisión de tratamientos', 'Calculadoras y escalas', 'Consultas', 'Directorio hospitalario']);
-  assert.match(await page.locator('#pc-fav').innerText(), /Añadir a favoritos/); assert.equal(await page.locator('#pc-rec').isVisible(), false);
+  assert.match(await page.locator('#pc-fav').innerText(), /Pulsa la estrella/); assert.equal(await page.locator('#pc-rec').isVisible(), false);
   await cerrar();
 });
 
@@ -43,4 +43,26 @@ test('Portada: en el móvil van plegados y solo se abre uno cada vez', async () 
   await page.click('#pc-recents'); assert.deepEqual(await ve(), [false, false]);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desplazamiento horizontal');
   await cerrar();
+});
+
+test('Favoritos: la estrella va junto al título de la herramienta y guarda el cambio', async () => {
+  const { navegador, base } = navegadorYBase();
+  for (const width of [390, 1200]) {
+    const c = await navegador.newContext({ serviceWorkers: 'block', viewport: { width, height: 800 } });
+    try {
+      const page = await c.newPage(); await page.goto(base + 'antitromboticos.html');
+      const b = page.getByRole('button', { name: 'Añadir a favoritos', exact: true }), t = await page.locator('header h1').boundingBox(), e = await b.boundingBox();
+      assert.ok(Math.abs(t.y + t.height / 2 - e.y - e.height / 2) < 2, 'centrada con el título'); assert.ok(e.x >= t.x + t.width && e.x + e.width <= width);
+      await b.click(); await page.reload();
+      assert.equal(await page.getByRole('button', { name: 'Quitar de favoritos', exact: true }).getAttribute('aria-pressed'), 'true');
+    } finally { await c.close(); }
+  }
+});
+
+// documentos.html pone una estrella en cada documento.
+test('Favoritos: todas las herramientas del registro cargan la estrella', () => {
+  const fs = require('node:fs'), path = require('node:path'), raiz = path.resolve(__dirname, '..'), ctx = { window: {} };
+  require('node:vm').runInNewContext(fs.readFileSync(path.join(raiz, 'portal_registry_v70.js'), 'utf8'), ctx);
+  const paginas = [...new Set(Object.keys(ctx.window.PC_TOOL_REGISTRY).map((x) => x.split(/[?#]/)[0]))];
+  assert.deepEqual(paginas.filter((p) => p !== 'documentos.html' && !/portal_preferences_v70\.js/.test(fs.readFileSync(path.join(raiz, p), 'utf8'))), []);
 });
