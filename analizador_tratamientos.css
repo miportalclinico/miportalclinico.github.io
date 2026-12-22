@@ -168,10 +168,6 @@ footer{font-size:11px;color:#677d7a;padding-top:10px;padding-bottom:28px;line-he
 .amountEditor select{width:auto;max-width:170px;font-size:11px}
 .halfConfirm{border:1px solid #e7c78d;background:#fff8e8;border-radius:9px;padding:8px;margin-top:8px}
 .halfConfirm p{margin:0 0 8px}
-.ppiActions{border:1px solid #dce7eb;border-radius:10px;background:#fafcfd;padding:11px 12px;display:flex;gap:8px;flex-wrap:wrap;margin:9px 0 13px}
-.ppiActions>strong,.ppiActions>p{flex-basis:100%;margin:0}
-.ppiActions button:disabled{opacity:.5;cursor:not-allowed}
-.ppiActions button{flex:1 1 180px}
 .optimizationTitle{color:#465a71}
 .slotPill.minor{border-style:dashed;opacity:.87;min-width:39px;font-size:10px;box-shadow:inset 0 0 0 1px #d1d9e1}
 .slotPill.minor.selected{opacity:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.27)}
@@ -307,3 +303,22 @@ footer{font-size:11px;color:#677d7a;padding-top:10px;padding-bottom:28px;line-he
 .docInteraction.doc-poliotra{border-left-color:#8aa89a}
 .poliList{margin:4px 0 8px;padding-left:20px}
 .poliList li{margin:3px 0}
+.poliHead{margin:12px 0 4px;font-weight:700;font-size:.87rem}
+.poliAlerta{color:#94400c}
+.poliMas{margin:10px 0 4px}
+.poliMas>summary{cursor:pointer;font-size:.84rem;padding:6px 0}
+.clinicalTool .ibpTitulo{font-weight:700;margin:10px 0 2px}
+.clinicalTool .poliList{font-size:11.5px;line-height:1.5;margin:2px 0 6px}
+.ibpFila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}
+.ibpFila .segBtn{border:1px solid #c6d9d2;border-radius:8px;padding:8px 12px}
+.tomaAjuste{display:flex;align-items:stretch;background:#e5f4e9;border:1px solid #4d9b68;border-radius:8px;overflow:hidden}
+.medRow .compactSummary .tomaAjuste .slotPill{border:0;border-radius:0;background:none;min-width:44px;padding:4px 2px}
+.tomaPaso{border:0;border-radius:0;background:none;color:#075d32;width:28px;min-height:28px;padding:0;font-size:16px;line-height:1}
+.tomaPaso:hover{background:#d3eadb}
+.tomaPaso.menos::before{content:"−"}
+.tomaPaso.mas::before{content:"+"}
+/* En el móvil: burbuja bajo la toma, con sitio propio para no tapar ningún nombre. */
+.tomaAjuste.burbuja{position:relative;width:max-content;margin:9px 0 8px;align-items:center;overflow:visible;background:#fff;border-color:#9cc7ad;border-radius:12px;box-shadow:0 3px 10px rgba(20,60,40,.16)}
+.burbuja::before{content:"";position:absolute;top:-6px;left:var(--pico,50%);width:10px;height:10px;margin-left:-5px;background:inherit;border:solid #9cc7ad;border-width:1px 0 0 1px;transform:rotate(45deg)}
+.burbuja .tomaPaso{width:52px;min-height:44px;font-size:22px;border-radius:12px;touch-action:manipulation}
+.burbuja input{width:52px;min-height:36px;padding:0;border:0;background:none;text-align:center;font-size:16px;font-weight:700}

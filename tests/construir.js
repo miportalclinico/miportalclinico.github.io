@@ -13,11 +13,11 @@ const OBJETIVOS = [
    cabecera: '/* Editor de analíticas · v59 · GENERADO desde src/analiticas/ con node tests/construir.js: no editar a mano. */'},
   {entrada: 'src/interacciones/index.ts', salida: 'interacciones_grupos.js',
    cabecera: '/* Interacciones por grupos de riesgo · GENERADO desde src/interacciones/ con node tests/construir.js: no editar a mano. */'},
-  {entrada: 'src/tratamientos/index.ts', salida: 'analizador_tratamientos_captador.js', compacto: true,
+  {entrada: 'src/tratamientos/index.ts', salida: 'analizador_tratamientos_captador.js', compacto: true, nombresCortos: true,
    cabecera: '/* Captador de tratamientos · GENERADO desde src/tratamientos/ con node tests/construir.js: no editar a mano. */'},
   {entrada: 'src/tratamientos/nucleo/index.ts', salida: 'analizador_tratamientos_core.js', compacto: true,
    cabecera: '/* Analizador de tratamientos (núcleo, window.TreatmentAnalyzer) · GENERADO desde src/tratamientos/nucleo/ con node tests/construir.js: no editar a mano. */'},
-  {entrada: 'src/tratamientos/interfaz/index.ts', salida: 'analizador_tratamientos_ui.js', compacto: true,
+  {entrada: 'src/tratamientos/interfaz/index.ts', salida: 'analizador_tratamientos_ui.js', compacto: true, nombresCortos: true,
    cabecera: '/* Analizador de tratamientos (interfaz) · GENERADO desde src/tratamientos/interfaz/ con node tests/construir.js: no editar a mano. */'},
   {entrada: 'src/fotos/interfaz.ts', salida: 'fotos.js', compacto: true,
    cabecera: '/* Leer medicamentos de una foto (ventana) · GENERADO desde src/fotos/ con node tests/construir.js: no editar a mano. */'},
@@ -31,6 +31,8 @@ function generar(o) {
     format: 'iife', target: 'es2020', charset: 'utf8', legalComments: 'none',
     // compacto: sin espacios (se cargan al abrir la página); nombres y estructura intactos.
     minifyWhitespace: !!o.compacto,
+    // nombresCortos: también acorta los nombres internos (el código legible está en src/).
+    minifyIdentifiers: !!o.nombresCortos,
     banner: {js: o.cabecera + "\n'use strict';"}, logLevel: 'silent',
   });
   return r.outputFiles[0].text;
