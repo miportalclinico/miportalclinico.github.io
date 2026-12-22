@@ -48,7 +48,7 @@
 
 ## 22/12/2026 · Claude · Consultas monográficas y consulta de ETEV (pedido por Javier)
 
-- «Recursos clínicos» pasa a llamarse «Consultas monográficas» (mismo archivo, `recursos_clinicos.html`). Cada patología nueva es una tarjeta ahí.
+- «Recursos clínicos» pasa a llamarse «Consultas» (mismo archivo, `recursos_clinicos.html`; nombre corto elegido por Javier). Cada patología nueva es una tarjeta ahí.
 - `etv_largo_plazo.html` es ahora la «Consulta de ETEV»: mismo algoritmo, sin cambios clínicos, más el apartado 05 con enlaces a escalas y fármacos. Conserva el nombre de archivo para no romper favoritos.
 - En `calculadoras.html` ya no está en `TOOLS`; el área ETEV la enlaza al final (`CONSULTAS`) y el buscador la encuentra por VTE-BLEED, RIETE, HERDOO2…
 - El diccionario de siglas sale de la sección: enlace «Siglas» en la fila de accesos de la portada, y vuelve a Inicio.
