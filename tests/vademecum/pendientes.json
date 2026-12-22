@@ -22,13 +22,6 @@
   "nota-editorial",
   "administracion-otro-apartado"
  ],
- "noradrenalina": [
-  "nota-editorial"
- ],
- "pantoprazol": [
-  "nota-editorial",
-  "cerrada-con-pendiente"
- ],
  "succinilcolina": [
   "nota-editorial"
  ],
@@ -38,9 +31,6 @@
  "nitroprusiato": [
   "nota-editorial",
   "cerrada-con-pendiente"
- ],
- "diltiazem": [
-  "presentacion-vacia"
  ],
  "morfina": [
   "administracion-otro-apartado",
