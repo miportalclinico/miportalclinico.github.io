@@ -39,6 +39,14 @@
 - «Buscar … en el DTME» (`dtme.js`), en la portada y en el diccionario: solo un enlace a dtme.ranm.es con el término. No copiar sus definiciones (obra protegida de la RANM).
 - Pruebas: `tests/buscador.test.js` (avisa si una ficha, documento o calculadora no se encuentra).
 
+## 22/12/2026 · Claude · Consultas monográficas y consulta de ETEV (pedido por Javier)
+
+- «Recursos clínicos» pasa a llamarse «Consultas monográficas» (mismo archivo, `recursos_clinicos.html`). Cada patología nueva es una tarjeta ahí.
+- `etv_largo_plazo.html` es ahora la «Consulta de ETEV»: mismo algoritmo, sin cambios clínicos, más el apartado 05 con enlaces a escalas y fármacos. Conserva el nombre de archivo para no romper favoritos.
+- En `calculadoras.html` ya no está en `TOOLS`; el área ETEV la enlaza al final (`CONSULTAS`) y el buscador la encuentra por VTE-BLEED, RIETE, HERDOO2…
+- El diccionario de siglas sale de la sección: enlace «Siglas» en la fila de accesos de la portada, y vuelve a Inicio.
+- Una escala abierta desde la consulta muestra «← Consulta de ETEV» (`portal_preferences_v70.js`). Pruebas: `tests/consultas.test.js`.
+
 ## 22/12/2026 · Claude · Antitrombóticos y procedimientos (pedido por Javier)
 
 - Página nueva `antitromboticos.html` (motor `antitromboticos.js`, pruebas `tests/antitromboticos.test.js`) en Farmacología clínica, junto a HBPM. Pestañas «Calcular» (procedimiento, tratamiento con su motivo, función renal o INR, fecha opcional; pauta con «Copiar») y «Tablas».
