@@ -24,11 +24,17 @@ const SLOT_NAMES=['Desayuno','Comida','Merienda','Cena','Antes de dormir'];
 const SLOT_SHORT=['Des','Com','Mer','Cena','Dorm'];
 const DAYS_SHORT=['L','M','X','J','V','S','D'];
 function activeAmounts(m){return A.chosenAmounts(m);}
+// Pastillas y jarabes: al tocar una toma salen debajo «− cantidad +» de 0,5 en 0,5 (pedido por Javier).
+function ajustable(m){return !A.isAvk(m)&&!A.isInhaler(m)&&(!m.route||m.route==='VO')&&!/ui$/i.test(m.dose||'')&&!/insulin/.test(A.normal(m.drugKey||''))&&!/colirio|gotas|parche|pomada|crema|\bgel\b|supositorio|nebuliz|nasal|spray|pluma|jeringa|inyect/.test(A.normal(m.rawName));}
+const cantidad=(m,n:number)=>Math.round(n*(A.mlDose(m)||1)*1000)/1000;
 function toggleSlot(id,j){
  const m=getItem(id);if(!m)return;
+ for(const x of items)if(x!==m)x.focoToma=null;
  if(A.isAvk(m)){m.avkSlot=m.avkSlot===j?null:j;renderAll();$('reviewStatus').textContent='Antivitamina K: se indica el momento, siempre según pauta de INR, sin asignar dosis.';return;}
  if(m.interval==='48'&&!m.verified48){m._choose48=true;renderReview();$('reviewStatus').textContent='Confirma primero cómo se administra la pauta de 48 horas.';return;}
  const counts=activeAmounts(m);
+ if(ajustable(m)&&counts[j]>0&&m.focoToma!==j){m.focoToma=j;renderReview();$('reviewStatus').textContent='Ajusta la cantidad; para quitar la toma, púlsala otra vez.';return;}
+ m.focoToma=counts[j]>0?null:j;
  counts[j]=counts[j]>0?0:(m.verified48==='half'?0.5:(normalUnitCount(m)||1));
  m.slotAmounts=counts;
  // Seleccionar una franja no abre ni cierra el editor de cantidades.
@@ -40,8 +46,8 @@ function editSlot(id,j){const m=getItem(id);if(!m||A.isAvk(m))return;
 }
 function setAmount(id,j,value){const m=getItem(id);if(!m)return;const n=Number(String(value).replace(',','.'));
  if(!Number.isFinite(n)||n<0||n>20){$('reviewStatus').textContent='Introduce entre 0 y 20 unidades, o elimina la toma con «Quitar».';return;}
- const counts=activeAmounts(m);counts[j]=Math.round(n*1000)/1000;m.slotAmounts=counts;m.amountEdited=true;m.editSlot=j;
- renderAll();$('reviewStatus').textContent=n?'Unidades actualizadas para los formatos correspondientes.':'Toma eliminada; puedes volver a activarla.';
+ const counts=activeAmounts(m);counts[j]=Math.round(n*1e6)/1e6;m.slotAmounts=counts;m.amountEdited=true;if(m.editSlot!=null)m.editSlot=j;
+ renderAll();renderClinical();$('reviewStatus').textContent=n?'Unidades actualizadas para los formatos correspondientes.':'Toma eliminada; puedes volver a activarla.';
 }
 function confirm48(id,choice){
  const m=getItem(id);if(!m)return;
@@ -144,10 +150,21 @@ function renderReview(){
    const slots=el('div','slotPills');const amounts=activeAmounts(m);
    for(let j=0;j<5;j++){
     const avk=A.isAvk(m), amount=avk?(m.avkSlot===j?1:0):amounts[j], small=j===2||j===4;
-    const lab=SLOT_SHORT[j]+(!avk&&amount>0?' '+amount:'');
-    const b=button(lab,()=>toggleSlot(m.id,j),'slotPill'+(small?' minor':'')+(amount>0?' selected':''),SLOT_NAMES[j]+' · '+(avk?'según pauta':amount>0?amount+' unidades':'sin configurar'));
+    const lab=SLOT_SHORT[j]+(!avk&&amount>0?' '+cantidad(m,amount)+(A.mlDose(m)?' ml':''):'');
+    const b=button(lab,()=>toggleSlot(m.id,j),'slotPill'+(small?' minor':'')+(amount>0?' selected':''),SLOT_NAMES[j]+' · '+(avk?'según pauta':amount>0?cantidad(m,amount)+(A.mlDose(m)?' ml':' unidades'):'sin configurar'));
     b.setAttribute('aria-pressed',String(amount>0));slots.append(b);
-   }const slotGroup=el('div','slotGroup');slotGroup.append(slots,more);top.append(handleCol,omit,ident,slotGroup);row.append(top);if(moreOpen)row.append(extra);
+   }const slotGroup=el('div','slotGroup');slotGroup.append(slots,more);top.append(handleCol,omit,ident,slotGroup);row.append(top);
+   const foco=m.focoToma;
+   if(foco!=null&&ajustable(m)&&amounts[foco]>0&&m.editSlot==null){
+    const paso=0.5/(A.mlDose(m)||1),caja=el('div','tomaAjuste'),n=amounts[foco],u=A.mlDose(m)?' ml':'';
+    const menos=button('−',()=>setAmount(m.id,foco,Math.max(0,n-paso)<1e-4?0:n-paso),'qtyBtn'),mas=button('+',()=>setAmount(m.id,foco,n+paso),'qtyBtn');
+    // Escribible para dosis menos habituales (0,25; 0,75; 12,5 ml).
+    const num=el('input');num.type='text';num.inputMode='decimal';num.value=fmtNum(cantidad(m,n));num.setAttribute('aria-label','Cantidad en '+SLOT_NAMES[foco]);
+    num.addEventListener('focus',()=>num.select());num.addEventListener('change',()=>{const v=num.value.trim().replace(',','.');if(!v||!Number.isFinite(Number(v))){num.value=fmtNum(cantidad(m,n));return;}setAmount(m.id,foco,Number(v)/(A.mlDose(m)||1));});
+    menos.setAttribute('aria-label','Restar 0,5'+u+' en '+SLOT_NAMES[foco]);mas.setAttribute('aria-label','Añadir 0,5'+u+' en '+SLOT_NAMES[foco]);
+    caja.append(el('span','',SLOT_NAMES[foco]),menos,num,...(u?[el('span','',u.trim())]:[]),mas);row.append(caja);
+   }
+   if(moreOpen)row.append(extra);
    if(!A.isAvk(m)){
     const any=amounts.some(x=>x>0);
     if(true){
@@ -160,10 +177,10 @@ function renderReview(){
      const select=el('select');select.setAttribute('aria-label','Franja a ajustar');
      SLOT_NAMES.forEach((name,i)=>{const op=el('option','',name);op.value=String(i);op.selected=i===j;select.append(op);});
      select.addEventListener('change',()=>{m.editSlot=Number(select.value);renderReview();});editor.append(select);
-     const minus=button('−',()=>setAmount(m.id,j,Math.max(0,amount-0.5)),'qtyBtn','Restar 0.5');minus.setAttribute('aria-label','Restar 0.5 unidades');editor.append(minus);
-     const n=el('input');n.type='number';n.step='any';n.min='0';n.max='20';n.value=amount;n.setAttribute('aria-label','Unidades en '+SLOT_NAMES[j]);
-     n.addEventListener('change',()=>setAmount(m.id,j,n.value));editor.append(n);
-     const plus=button('+',()=>setAmount(m.id,j,amount+0.5),'qtyBtn','Añadir 0.5');plus.setAttribute('aria-label','Añadir 0.5 unidades');editor.append(plus);
+     const minus=button('−',()=>setAmount(m.id,j,Math.max(0,amount-0.5/(A.mlDose(m)||1))),'qtyBtn','Restar 0.5');minus.setAttribute('aria-label','Restar 0.5 unidades');editor.append(minus);
+     const n=el('input');n.type='number';n.step='any';n.min='0';n.max='20';n.value=cantidad(m,amount);n.setAttribute('aria-label','Unidades en '+SLOT_NAMES[j]);
+     n.addEventListener('change',()=>setAmount(m.id,j,Number(String(n.value).replace(',','.'))/(A.mlDose(m)||1)));editor.append(n);
+     const plus=button('+',()=>setAmount(m.id,j,amount+0.5/(A.mlDose(m)||1)),'qtyBtn','Añadir 0.5');plus.setAttribute('aria-label','Añadir 0.5 unidades');editor.append(plus);
      extra.append(editor);
     }
    }
@@ -418,8 +435,11 @@ function tarjetaEquivalente(p,nombres,TOMAS){
 }
 function renderPolypills(dest){
  const P=(window as any).TreatmentPolypills;if(!P){dest.append(el('p','hint','No disponible.'));return {n:0,text:'—'};}
- const props=P.evaluar(items,{unitsPerDose:A.unitsPerDose,isInhaler:A.isInhaler,displayName:A.displayName});
- const equiv=P.equivalentes(items,{unitsPerDose:A.unitsPerDose,isInhaler:A.isInhaler,displayName:A.displayName});
+ // Cantidades cambiadas a mano: cuenta lo marcado; si las tomas son distintas entre sí, la dosis queda sin calcular.
+ const lista=items.map(m=>{if(!m.amountEdited)return m;const q=activeAmounts(m).filter(x=>x>0),igual=q.length&&q.every(x=>x===q[0]);return {...m,interval:igual?String(24/q.length):'',_u:q[0]};});
+ const unidades=m=>m._u??A.unitsPerDose(m);
+ const props=P.evaluar(lista,{unitsPerDose:unidades,isInhaler:A.isInhaler,displayName:A.displayName});
+ const equiv=P.equivalentes(lista,{unitsPerDose:unidades,isInhaler:A.isInhaler,displayName:A.displayName});
  const ahorran=equiv.filter((p:any)=>p.despues<p.antes),resto=equiv.filter((p:any)=>p.despues>=p.antes);
  if(ahorran.length)dest.append(el('p','poliHead','Con los fármacos que ya toma'));
  if(!props.length)dest.append(el('p','hint',ahorran.length?'Ninguna combinación financiada.':'No hay fármacos tomados por separado que existan juntos en una presentación financiada.'));

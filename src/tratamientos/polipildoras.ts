@@ -79,7 +79,7 @@ function dosisPorToma(m: Medicamento, ks: string[], ayudas: Ayudas): Map<string,
   const r = new Map<string, number | null>(ks.map((k) => [k, null]));
   // «(PITAVASTATINA) VO,2 MG,C24H»: sin concentración, la dosis por toma es la escrita.
   const sola = !m.strength && ks.length === 1 && String(m.dose || '').match(/^(\d+(?:[.,]\d+)?)\s*mg$/i);
-  if (sola) { r.set(ks[0], numero(sola[1])); return r; }
+  if (sola) { r.set(ks[0], numero(sola[1]) * ((ayudas.unitsPerDose && ayudas.unitsPerDose(m)) || 1)); return r; }
   const nums = numerosDosis(m);
   const u = ayudas.unitsPerDose ? ayudas.unitsPerDose(m) : 1;
   if (!u || !nums.length) return r;

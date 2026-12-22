@@ -30,3 +30,28 @@ test('Apartado 4: orden, equivalentes, suspendidos, protector gástrico y biblio
   assert.deepEqual(errores || [], []);
   await page.close();
 });
+
+test('Apartado 2: «− cantidad +» debajo al tocar una toma (pastillas y ml, no inhaladores ni insulina)', async () => {
+  const { page, errores } = await abrir('analizador_tratamientos.html');
+  await page.fill('#rawInput', 'Enalapril 20 mg: 1-0-0\n(LACTULOSA) VO,15 ML,C12H\n(BISOPROLOL) VO,5 MG,C24H\nSpiriva 18 mcg inhalado 1-0-0\nLantus 10 UI 0-0-1');
+  await page.click('#parseButton');
+  await page.selectOption('#copyMode', 'compact', { force: true });
+  const med = (n) => page.locator('.medRow').filter({ hasText: n }), toma = (n, i) => med(n).locator('.slotPill').nth(i).click();
+  const copia = () => page.inputValue('#outputText'), caja = page.locator('.tomaAjuste');
+  assert.equal(await caja.count(), 0);
+  // Marcada: el primer toque abre el ajuste; el segundo la quita.
+  await toma('Enalapril', 0); assert.equal(await caja.count(), 1); assert.match(await copia(), /Enalapril 20 mg: 1-0-0/);
+  await caja.getByRole('button', { name: /Restar/ }).click(); assert.match(await copia(), /Enalapril 20 mg: 0\.5-0-0/);
+  await caja.locator('input').fill('0,25'); await caja.locator('input').press('Enter'); assert.match(await copia(), /Enalapril 20 mg: 0\.25-0-0/);
+  await caja.locator('input').fill('x'); await caja.locator('input').press('Enter'); assert.match(await copia(), /Enalapril 20 mg: 0\.25-0-0/);
+  await toma('Enalapril', 0); assert.equal(await caja.count(), 0);
+  // Sin marcar: se marca y sale ya el ajuste.
+  await toma('Enalapril', 3); assert.equal(await caja.count(), 1); assert.match(await copia(), /Enalapril 20 mg: 0-0-1/);
+  await toma('Lactulosa', 0); await caja.getByRole('button', { name: /Añadir/ }).click();
+  assert.equal(await caja.locator('input').inputValue(), '15,5'); assert.match(await copia(), /Lactulosa: 15\.5-0-15 mL/);
+  // Sin concentración no se pierden los mg.
+  await toma('Bisoprolol', 0); await caja.getByRole('button', { name: /Añadir/ }).click(); assert.match(await copia(), /Bisoprolol 5 mg: 1\.5-0-0/);
+  for (const n of ['Spiriva', 'Lantus']) { await toma(n, 1); assert.equal(await caja.count(), 0, n); }
+  assert.deepEqual(errores, []);
+  await page.close();
+});

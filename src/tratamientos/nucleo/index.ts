@@ -190,6 +190,9 @@ function effectiveDose(item){
 function chosenAmounts(item){
  return Array.isArray(item.slotAmounts)?item.slotAmounts.slice(0,5).map(n=>Number.isFinite(n)&&n>0?n:0):[0,0,0,0,0];
 }
+// Jarabes y soluciones («VO,15 ML»): las franjas guardan tomas; al mostrarlas se pasan a mL.
+function mlDose(item){const m=(!item.route||item.route==='VO')&&String(item.dose||'').trim().match(/^(\d+(?:[.,]\d+)?)\s*ml$/i);const n=m?Number(m[1].replace(',','.')):0;return n>0?n:null;}
+function mlString(item,n){return numberString(Math.round(n*mlDose(item)*100)/100);}
 function selectedNames(item){return TIME_SLOTS.filter((_,i)=>chosenAmounts(item)[i]>0);}
 function numberString(n){return String(Number(n.toFixed(3)));}
 function unitName(item,n){
@@ -202,6 +205,7 @@ function unitName(item,n){
  return n===1?'unidad':'unidades';
 }
 function patientQuantity(item,n){
+ if(mlDose(item))return mlString(item,n)+' mL';
  if(doseOnly(item))return n===1?String(item.dose).trim():numberString(n)+' tomas de '+String(item.dose).trim();
  const unit=unitName(item,n),tablet=/comprimido/.test(unit);
  // Presentación desconocida (pedido por Javier): «uno», «medio», «dos»… en vez de «una unidad».
@@ -223,12 +227,13 @@ function scheduleInfo(item){
  if(isPrn(item)||isAvk(item))return null;
  const values=chosenAmounts(item),active=values.some(x=>x>0);
  if(!active)return null;
- let compact=null,legend='';
+ let compact=null,legend='';const enMl=!!mlDose(item)&&(item.amountEdited||!doseOnly(item)),cifra=n=>enMl?mlString(item,n):numberString(n);
  const [des,com,mer,cena,dorm]=values;
  if(mer&&dorm){compact=null;}
- else if(mer){compact=[des,com,mer,cena].map(numberString).join('-');legend='desayuno-comida-merienda-cena';}
- else if(dorm){compact=[des,com,cena,dorm].map(numberString).join('-');legend='desayuno-comida-cena-antes de dormir';}
- else compact=[des,com,cena].map(numberString).join('-');
+ else if(mer){compact=[des,com,mer,cena].map(cifra).join('-');legend='desayuno-comida-merienda-cena';}
+ else if(dorm){compact=[des,com,cena,dorm].map(cifra).join('-');legend='desayuno-comida-cena-antes de dormir';}
+ else compact=[des,com,cena].map(cifra).join('-');
+ if(enMl&&compact)compact+=' mL';
  return {values,active,compact,legend,patient:joinWords(values.map((n,i)=>n>0?slotText(item,i,n):null).filter(Boolean))};
 }
 function weeklyData(item){
@@ -251,6 +256,8 @@ function literalPauta(item){
 function formatted(item,mode='literal'){
  const base=baseText(item);if(item.route==='TD'&&item.drugKey==='Fentanilo'&&item.interval==='72')return base+': '+(normalizedDoseText(item)?normalizedDoseText(item)+'; ':'')+'cambiar el parche cada 72 h (3 días), retirar el anterior.';if(item.route==='TD'&&item.drugKey==='Nitroglicerina'&&item.interval==='24')return base+': '+(normalizedDoseText(item)?normalizedDoseText(item)+'; ':'')+'colocar el parche a las 9:00 y retirar a las 23:00.';if(mode==='patient'&&item.drugKey==='Levotiroxina'&&item.interval==='24')return base+': '+(unitsPerDose(item)!==null?patientQuantity(item,unitsPerDose(item)):item.dose)+' en ayunas, al menos 30 minutos antes del desayuno.';
  const output=x=>{const d=normalizedDoseText(item);
+  // Cantidad cambiada a mano sin concentración: no perder los mg («Enalapril 5 mg: 1.5-0-0»).
+  if(doseOnly(item)&&item.amountEdited&&!mlDose(item)&&d)return base+' '+d+': '+x;
   // Dosis sin concentración: «Pitavastatina 2 mg: 0-0-1», «Metamizol 575 mg: en el desayuno y en la cena».
   if(doseOnly(item)&&d&&!item.amountEdited&&!item.verified48){const dd=String(item.dose).trim(),esc=dd.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const rest=x.split(dd+' ').join('').replace(new RegExp('^'+esc+'\\s*'),'').replace(/\s{2,}/g,' ').trim();return base+' '+dd+': '+(rest||'pauta no disponible');}if(!item.strength&&d&&!isAvk(item)&&!isInhaler(item)&&!item.verified48&&!item.amountEdited&&/^\d+(?:[.,]\d+)?\s*(?:mg|µg|mcg|g|UI)\b/i.test(d)&&(x===d||x.startsWith(d+' ')))return base+' '+d+': '+(x.slice(d.length).trim()||'pauta no disponible');return base+': '+x;};
  if(isAvk(item)){const time=Number.isInteger(item.avkSlot)?TIME_SLOTS[item.avkSlot]:null;const where=time?(time==='antes de dormir'?'antes de dormir':`en ${time==='desayuno'?'el':'la'} ${time}`):'';return output(mode==='patient'&&where?where+', según pauta':'según pauta');}
@@ -294,5 +301,5 @@ const interactions=[
  {a:'Rivaroxabán',b:'Ibuprofeno',level:'Importante',desc:'Aumento del riesgo hemorrágico por anticoagulante y AINE.'}
 ];
 function review(items){const drugs=items.filter(x=>x.kind==='drug');const found=new Set(drugs.flatMap(x=>x.components?.length?x.components:[x.drugKey]).filter(Boolean));const alerts=interactions.filter(a=>found.has(a.a)&&found.has(a.b));const duplicates=[];const seen=new Set();for(const i of drugs){for(const ingredient of (i.components?.length?i.components:[i.drugKey]).filter(Boolean)){const k=normal(ingredient);if(seen.has(k))duplicates.push(`Se repite ${ingredient}; revisar si son pautas complementarias.`);seen.add(k);}}for(const family of ['aine','ieca','ara2','avk','acod','ibp']){const items=drugs.filter(x=>x.family===family);if(new Set(items.map(x=>x.drugKey)).size>1)duplicates.push(`Posible duplicidad de familia (${family}): ${items.map(x=>x.drugKey).join(', ')}.`);}return{alerts,duplicates,unknown:drugs.filter(x=>!x.drugKey).length,recognized:drugs.filter(x=>x.drugKey).length};}
-const api={periodKind,parse,sort,exportText,formatted,review,warnings,status,displayName,setNameMode,nutritionSummary,getFrequency,optionsFor,unitsPerDose,suggestedSchedule,isAvk,isInhaler,normal,lookup,selectedNames,scheduleInfo,chosenAmounts,weeklyData,unitName,TIME_SLOTS,DAYS,GROUPS,catalogue:meds};root.TreatmentAnalyzer=api;
+const api={periodKind,parse,sort,exportText,formatted,review,warnings,status,displayName,setNameMode,nutritionSummary,getFrequency,optionsFor,unitsPerDose,mlDose,suggestedSchedule,isAvk,isInhaler,normal,lookup,selectedNames,scheduleInfo,chosenAmounts,weeklyData,unitName,TIME_SLOTS,DAYS,GROUPS,catalogue:meds};root.TreatmentAnalyzer=api;
 export {};
