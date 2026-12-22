@@ -107,3 +107,9 @@ test('ACOD: página', async () => {
     assert.deepEqual(c.errores, []);
   });
 });
+
+test('ACOD: los enlaces antiguos del vademécum llevan a la página', async () => {
+  await con('vademecum_clinico.html#dabigatran', async (c) => {
+    await c.page.waitForURL(/acod\.html/);
+  });
+});
