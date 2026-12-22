@@ -110,6 +110,37 @@ test('Bandeja: el móvil envía solo el texto marcado y frena si hay datos de un
   assert.deepEqual(pedidos.map((p) => [p.m, p.body, p.auth]), [['POST', '{"texto":"Enalapril 20 mg 1-0-0"}', 'Bearer prueba']]);
 }));
 
+test('Bandeja: las tomas marcadas en el móvil llegan iguales al ordenador', async () => {
+  const filas = [], leerTomas = (page) => page.$$eval('.medRow', (r) => r.map((x) => [x.querySelector('strong').textContent.replace(/\u200b/g, ''), [...x.querySelectorAll('.slotPill.selected')].map((b) => b.textContent).join(' ')]));
+  await conBandeja(true, [], async (page, pedidos) => {
+    await page.click('#photoButton');
+    const png = await page.evaluate(() => {
+      const c = document.createElement('canvas'); c.width = 1000; c.height = 900; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1000, 900); x.fillStyle = '#123'; x.font = 'bold 44px sans-serif';
+      ['Enalapril 20 mg cada 12 horas', 'Lorazepam 1 mg cada 24 horas', 'Omeprazol 20 mg en la cena', 'Sintrom 4 mg cada 24 horas', 'Metformina 850 mg 1-0-1'].forEach((t, i) => x.fillText(t, 60, 120 + i * 150)); return c.toDataURL('image/png').split(',')[1];
+    });
+    await page.locator('.fotoVentana input[type=file]').last().setInputFiles({ name: 'lista.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+    await page.waitForSelector('.fotoLectura', { timeout: 60000 });
+    const fila = (n) => page.locator('.fotoMed').nth(n), toma = (n, nombre) => fila(n).getByRole('button', { name: nombre }), texto = (n) => fila(n).locator('.fotoTexto').inputValue();
+    const puestas = (n) => fila(n).locator('.fotoToma.puesta').allTextContents();
+    assert.equal(await page.locator('.fotoMed').count(), 5);
+    assert.deepEqual([await puestas(0), await puestas(2), await puestas(4)], [['Des', 'Cena'], ['Cena'], ['Des', 'Cena']]);
+    await toma(0, /^Desayuno/).click(); await toma(0, /^Comida/).click(); assert.match(await texto(0), / 0-1-1$/);
+    await fila(1).locator('.fotoToma.puesta').first().click(); await toma(1, /^Antes de dormir/).click(); await fila(1).locator('select').selectOption('0.5'); assert.match(await texto(1), / 0-0-0-0-½$/);
+    await toma(2, /^Cena/).click(); await toma(2, /^Desayuno/).click(); assert.match(await texto(2), /mg 1-0-0$/i);
+    await toma(3, /^Comida/).click(); assert.equal(await fila(3).locator('select').count(), 0);
+    await toma(4, /^Merienda/).click(); await toma(4, /^Cena/).click(); assert.match(await texto(4), / 1-0-1-0-0$/);
+    assert.ok(await page.evaluate(() => { const d = document.querySelector('.fotoVentana'); return d.scrollWidth <= d.clientWidth; }));
+    if (process.env.CAPTURA) await page.screenshot({ path: process.env.CAPTURA });
+    await page.getByRole('button', { name: /al ordenador/ }).click(); await page.getByRole('button', { name: 'Enviado ✓' }).waitFor();
+    filas.push({ id: 'b1', texto: JSON.parse(pedidos[0].body).texto, created_at: new Date().toISOString() });
+  });
+  await conBandeja(false, filas, async (page) => {
+    await page.getByRole('button', { name: 'Cargar' }).click(); await page.waitForSelector('.medRow');
+    const r = Object.fromEntries((await leerTomas(page)).map(([n, t]) => [n.split(' ')[0], t]));
+    assert.deepEqual(r, { Enalapril: 'Com 1 Cena 1', Lorazepam: 'Dorm 0.5', Omeprazol: 'Des 1', Sintrom: 'Com', Metformina: 'Des 1 Mer 1' });
+  });
+});
+
 test('Bandeja: el ordenador avisa, carga la lectura y la borra', () => conBandeja(false, [{ id: 'a1', texto: 'Enalapril 20 mg 1-0-0\nOmeprazol 20 mg 1-0-0', created_at: new Date().toISOString() }], async (page, pedidos) => {
   await page.getByText('Lectura del móvil: 2 fármacos').waitFor();
   await page.getByRole('button', { name: 'Cargar' }).click();

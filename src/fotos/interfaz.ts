@@ -5,6 +5,7 @@ import { PERSONAL, type Lectura, type Medicamento } from './farmacos';
 import { enviar, vigilar } from './bandeja';
 
 const LADO_MAX = 2600, VERSION = '1';
+const A = (globalThis as any).TreatmentAnalyzer; // núcleo de la página: interpreta las pautas igual que al cargar
 const el = (t: string, c = '', x?: string): any => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; };
 const boton = (x: string, c: string, f: () => void) => { const b = el('button', c, x); b.type = 'button'; b.addEventListener('click', f); return b; };
 
@@ -47,26 +48,69 @@ function leer(c: HTMLCanvasElement, avance: (t: string) => void): Promise<{ line
   });
 }
 
+// Tomas de cada medicamento. La pauta vive en el propio texto («1-0-1»; con merienda o dormir,
+// las cinco franjas «1-0-0-0-1»), así el ordenador lee exactamente lo marcado en el móvil.
+const FRANJAS = [['Des', 'Desayuno'], ['Com', 'Comida'], ['Mer', 'Merienda'], ['Cena', 'Cena'], ['Dorm', 'Antes de dormir']];
+const N = '(?:\\d+(?:[.,]\\d+)?(?:\\/\\d)?|[½¼¾])', PAUTA_NUM = new RegExp(`(?:^|\\s+)${N}(?:\\s*-\\s*${N}){2,4}(?![\\d/-])`);
+const MOMENTO = /\s+(?:(?:en|con)\s+(?:el\s+|la\s+)?(?:desayuno|comida|merienda|cena)|por\s+la\s+(?:mañana|noche)|antes\s+de\s+(?:dormir|acostarse))(?=$|[\s,.;])/gi;
+const cifra = (n: number) => (n === .5 ? '½' : n === .25 ? '¼' : n === .75 ? '¾' : String(n).replace('.', ','));
+function ponerPauta(texto: string, v: number[]): string {
+  const p = v.some((x) => x > 0) ? ' ' + (v[2] || v[4] ? v : [v[0], v[1], v[3]]).map(cifra).join('-') : '';
+  texto = texto.replace(MOMENTO, ''); // «en la cena» contradiría las franjas marcadas
+  return (PAUTA_NUM.test(texto) ? texto.replace(PAUTA_NUM, () => p) : texto.trimEnd() + p).trim();
+}
+/** Lo que entenderá la página con ese texto: tomas marcadas, o null si no procede elegirlas (a demanda). */
+function tomasDe(texto: string): { v: number[]; avk: boolean } | null {
+  const m = A?.parse(texto).items?.[0]; if (!m || m.kind !== 'drug') return { v: [0, 0, 0, 0, 0], avk: false };
+  if (/a demanda|si precisa|\bprn\b|s\s*\/\s*p/i.test(A.getFrequency(m))) return null;
+  if (A.isAvk(m)) return { v: FRANJAS.map((_, j) => (m.avkSlot === j ? 1 : 0)), avk: true };
+  return { v: A.chosenAmounts(m), avk: false };
+}
+function tomas(campo: HTMLInputElement, alTocar: () => void) {
+  const caja = el('div', 'fotoTomas'); let v = [0, 0, 0, 0, 0], avk = false; caja.setAttribute('role', 'group'); caja.setAttribute('aria-label', 'Tomas');
+  const guardar = () => { campo.value = ponerPauta(campo.value, v); pintar(); alTocar(); };
+  const pintar = () => {
+    const puestas = v.filter((x) => x > 0), igual = puestas.every((x) => x === puestas[0]) ? puestas[0] : 0;
+    caja.replaceChildren(...FRANJAS.map(([corto, largo], j) => {
+      const b = boton(corto + (v[j] && !avk && v[j] !== 1 ? ' ' + cifra(v[j]) : ''), 'fotoToma' + (v[j] ? ' puesta' : ''), () => {
+        const nueva = v[j] ? 0 : igual || 1; if (avk) v = v.map(() => 0); v[j] = nueva; guardar(); caja.children[j].focus();
+      });
+      b.setAttribute('aria-pressed', String(v[j] > 0)); b.setAttribute('aria-label', largo + (v[j] && !avk ? ', ' + cifra(v[j]) : '')); return b;
+    }));
+    if (!puestas.length || avk) return;
+    const s = el('select', 'fotoCantidad'); s.setAttribute('aria-label', 'Cantidad en cada toma');
+    const op = [...new Set([.25, .5, 1, 1.5, 2, 3, ...(igual ? [igual] : [])])].sort((a, b) => a - b);
+    if (!igual) s.append(new Option('Distintas', '', true, true));
+    for (const n of op) s.append(new Option('× ' + cifra(n), String(n), n === igual, n === igual));
+    s.addEventListener('change', () => { const n = Number(s.value); if (n) { v = v.map((x) => (x > 0 ? n : 0)); guardar(); (caja.lastChild as HTMLElement).focus(); } }); caja.append(s);
+  };
+  const leerTexto = () => { const t = tomasDe(campo.value); caja.hidden = !t; if (t) { v = t.v; avk = t.avk; pintar(); } };
+  leerTexto(); return { caja, leerTexto };
+}
+
 function filaMedicamento(m: Medicamento, foto: HTMLCanvasElement, ls: Linea[], porSeparado = false) {
   const li = el('li', 'fotoMed' + (m.seguro ? '' : ' dudoso')), marca = el('input'), campo = el('input', 'fotoTexto');
   marca.type = 'checkbox'; marca.checked = m.seguro; marca.setAttribute('aria-label', 'Incluir ' + m.texto);
   campo.type = 'text'; campo.value = m.texto; campo.spellcheck = false; campo.setAttribute('aria-label', 'Medicamento leído');
-  campo.addEventListener('input', () => { marca.checked = true; li.classList.remove('dudoso'); });
+  const dudas = el('small', 'fotoDudas'), pintarDudas = (d: string[]) => { dudas.textContent = d.length ? '⚠ ' + d.join(' · ') : ''; dudas.hidden = !d.length; };
+  // Al marcar las tomas a mano sobran los avisos sobre la pauta leída.
+  const franjas = tomas(campo, () => { marca.checked = true; li.classList.remove('dudoso'); pintarDudas(m.dudas.filter((x) => !/pauta|en qué toma|^¿½|^Cantidad en/.test(x))); });
+  campo.addEventListener('input', () => { marca.checked = true; li.classList.remove('dudoso'); franjas.leerTexto(); });
   marca.addEventListener('change', () => li.classList.toggle('dudoso', !marca.checked && !m.seguro));
   // En las listas por tomas el mismo fármaco sale en varias columnas: un recorte por cada una.
   const img = el('div', 'fotoRecortes');
   for (const g of porSeparado ? m.lineas.map((i) => [ls[i]]) : [m.lineas.map((i) => ls[i])]) { const c = recorte(foto, g); c.className = 'fotoRecorte'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Recorte de la foto'); img.append(c); }
-  const cuerpo = el('div', 'fotoCuerpo'); cuerpo.append(campo);
+  const cuerpo = el('div', 'fotoCuerpo'); cuerpo.append(campo, franjas.caja);
   if (!m.seguro && m.opciones?.length) {
     const o = el('div', 'fotoOpciones'); o.append(el('span', '', m.opciones.length > 1 ? '¿Es alguno de estos?' : '¿Es este?'));
     for (const n of m.opciones) o.append(boton(n, 'quiet', () => {
       const yaPuesto = campo.value.toLowerCase().includes(n.toLowerCase());
       if (!yaPuesto) campo.value = n + (campo.value.match(/\s[\d½][\d½,./ mgcuiMGCUI-]*$/)?.[0] || '');
-      marca.checked = true; li.classList.remove('dudoso'); o.remove();
+      marca.checked = true; li.classList.remove('dudoso'); franjas.leerTexto(); o.remove();
     }));
     cuerpo.append(o);
   }
-  if (m.dudas.length) cuerpo.append(el('small', 'fotoDudas', '⚠ ' + m.dudas.join(' · ')));
+  pintarDudas(m.dudas); cuerpo.append(dudas);
   li.append(marca, img, cuerpo);
   return { li, texto: () => (marca.checked ? campo.value.trim() : '') };
 }
@@ -119,7 +163,7 @@ export function abrir(usar: (texto: string) => void) {
         caja.append(s);
       }
       zona.append(caja); pie.hidden = false; contar();
-      estado.textContent = n ? 'Comprueba cada línea con su recorte antes de pasarla. Puedes añadir más fotos.' : 'No se han reconocido medicamentos. Prueba más cerca, con luz y sin reflejos.';
+      estado.textContent = n ? 'Comprueba cada línea con su recorte y marca las tomas. Puedes añadir más fotos.' : 'No se han reconocido medicamentos. Prueba más cerca, con luz y sin reflejos.';
     } catch (e: any) { estado.className = 'fotoEstado mal'; estado.textContent = 'No se ha podido leer la foto. ' + (e?.message || ''); }
   }
   zona.addEventListener('input', contar); zona.addEventListener('change', contar); zona.addEventListener('click', () => setTimeout(contar));
