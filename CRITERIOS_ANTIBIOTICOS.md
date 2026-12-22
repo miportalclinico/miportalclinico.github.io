@@ -93,5 +93,6 @@ Una entrada por antibiótico dentro de `window.ANTIBIOTICOS = [ … ]`, en este 
 - [ ] Todos los campos obligatorios; tramos de la ficha técnica; habitual, alta y vía oral si existe.
 - [ ] Pautas para copiar solo en perfusiones IV y con tiempo.
 - [ ] Ninguna guía o sociedad fuera de `fuentes`.
+- [ ] Fila de la tabla de espectro (`espectro_datos.js`) añadida o revisada, coherente con `cubre` y `noCubre`.
 - [ ] Dudas en `pendiente` y anotadas en ESTADO.md.
 - [ ] `node --test tests/antibioticos.test.js` en verde y `?v=` subido.

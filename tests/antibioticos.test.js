@@ -146,8 +146,7 @@ test('Antibióticos: página, tramo por filtrado y copia', async () => {
 test('Antimicrobianos: pantalla de inicio con enlaces, y familias en desplegable', async () => {
   await con('antibioticos.html', async (c) => {
     const p = c.page;
-    assert.deepEqual(await p.$$eval('.inicioTarjetas a', (l) => l.map((a) => a.getAttribute('href'))), ['eucast.html', 'shorter_is_better.html']);
-    assert.match(await p.locator('.inicioTarjetas .pronto').innerText(), /Espectro de antimicrobianos\s+Próximamente/);
+    assert.deepEqual(await p.$$eval('.inicioTarjetas a', (l) => l.map((a) => a.getAttribute('href'))), ['eucast.html', 'shorter_is_better.html', 'espectro.html']);
     assert.equal(await p.locator('#cgBox').evaluate((d) => d.open), false);
     // Calcular el filtrado sin ficha abierta no rompe el inicio.
     await p.click('#cgBox>summary'); await p.fill('#creat', '1.4'); await p.fill('#edad', '82'); await p.click('[data-sexo=f]');

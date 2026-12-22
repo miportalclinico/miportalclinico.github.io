@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 22/12/2026 (Claude, Espectro de antimicrobianos).
 > Última actualización: 22/12/2026 (Claude, Antimicrobianos: revisión de las 65 fichas).
 > Última actualización: 22/12/2026 (Claude, Vademécum: revisión de las 88 fichas).
 > Última actualización: 22/12/2026 (Claude, Antimicrobianos: cuarta tanda de fichas).
@@ -40,6 +41,13 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 22/12/2026 · Claude · Espectro de antimicrobianos (pedido por Javier)
+
+- Página nueva `espectro.html` (motor `espectro.js`, datos `espectro_datos.js`): tabla antimicrobiano × microorganismo con barras, en tres pestañas (bacterias, hongos, virus). Barra llena = cubre; rayada = variable, escasa o solo combinado; punto = no cubre. Al tocar una fila sale el «cubre / no cubre» de su ficha y el enlace; al elegir un microorganismo quedan solo los activos.
+- Se entra desde el inicio de Antimicrobianos y desde el apartado «Espectro» de cada ficha. Las tablas de referencia que envió Javier se citan en las fuentes; el diseño es propio.
+- **Al añadir una ficha o cambiar su espectro, revisar su fila en `espectro_datos.js`**: `tests/espectro.test.js` falla si falta o si contradice a la ficha.
+- **Pendiente de Javier:** casillas que su ficha no menciona y se han completado aparte.
 
 ## 22/12/2026 · Claude · Antimicrobianos: revisión de las 65 fichas (pedido por Javier)
 
