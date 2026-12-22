@@ -3,6 +3,120 @@
    La página (antibioticos.html + antibioticos.js) dibuja la ficha y tests/antibioticos.test.js comprueba los datos. */
 window.ANTIBIOTICOS = [
   {
+    id: 'amoxicilina',
+    nombre: 'Amoxicilina',
+    marca: 'Clamoxyl y EFG',
+    vias: 'IV, VO',
+    familia: 'Penicilinas',
+    grupo: 'Aminopenicilina',
+    eucast: 'Amoxicilina',
+    clave: ['Tiempo-dependiente', 'VO: buena absorción', 'Embarazo: puede usarse'],
+    actua: 'Aminopenicilina: bloquea la síntesis de la pared bacteriana. Sin protección frente a betalactamasas.',
+    tramos: [
+      { id: 'n', etq: '>30', min: 30, estricto: true },
+      { id: 'm', etq: '10–30', min: 10 },
+      { id: 'g', etq: '<10', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        por: {
+          n: [
+            '1 g cada 8 h, en 100 ml SF 0,9 % en 30 min',
+            'Amoxicilina 1 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'
+          ],
+          m: ['1 g cada 12 h', 'Amoxicilina 1 g en 100 ml SF 0,9 % IV en 30 min cada 12 h.'],
+          g: ['1 g cada 24 h', 'Amoxicilina 1 g en 100 ml SF 0,9 % IV en 30 min cada 24 h.'],
+          hd: [
+            '1 g cada 24 h y otra dosis al acabar cada sesión',
+            'Amoxicilina 1 g en 100 ml SF 0,9 % IV en 30 min cada 24 h y tras cada hemodiálisis.'
+          ]
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Endocarditis o bacteriemia por enterococo o estreptococo, meningitis por Listeria, sensibilidad «I».',
+        por: {
+          n: [
+            '2 g cada 4 h, en 100 ml SF 0,9 % en 30 min',
+            'Amoxicilina 2 g en 100 ml SF 0,9 % IV en 30 min cada 4 h.'
+          ],
+          m: ['2 g cada 8 h', 'Amoxicilina 2 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          g: ['2 g cada 12 h', 'Amoxicilina 2 g en 100 ml SF 0,9 % IV en 30 min cada 12 h.'],
+          hd: [
+            '2 g cada 12–24 h; una dosis al acabar la sesión',
+            'Amoxicilina 2 g en 100 ml SF 0,9 % IV en 30 min cada 12 h (una tras la hemodiálisis).'
+          ]
+        }
+      },
+      {
+        id: 'vo',
+        etq: 'Vía oral',
+        via: 'VO',
+        cuando: '1 g cada 8 h en neumonía o si se busca dosis alta.',
+        por: {
+          n: ['500 mg cada 8 h (alta: 1 g cada 8 h)'],
+          m: ['500 mg cada 12 h'],
+          g: ['500 mg cada 24 h'],
+          hd: ['500 mg cada 24 h y otra dosis al acabar cada sesión']
+        }
+      }
+    ],
+    notaDosis: 'De elección cuando el germen es sensible: neumococo, estreptococo, E. faecalis, Listeria.',
+    especiales: [['Obesidad', 'Usar la dosis alta.']],
+    pasoVO: 'Misma molécula: 1 g cada 8 h VO en neumonía; 500 mg cada 8 h en el resto.',
+    presentacion: 'Vial IV 1 g y 2 g. Cápsulas y comprimidos 500 mg y 1 g. Suspensión.',
+    diluyentes: ['SF 0,9 %'],
+    diluNota: 'En SG 5 % pierde estabilidad: usar SF. Administrar en cuanto se prepare.',
+    administracion: 'Perfusión IV en 30 min; 1 g admite IV directa lenta en 3–4 min. Oral con o sin comida.',
+    cubre: [
+      'Estreptococos y neumococo',
+      'Enterococcus faecalis',
+      'Listeria monocytogenes',
+      'H. influenzae sin betalactamasa',
+      'E. coli y P. mirabilis sensibles (resistencia frecuente)',
+      'Borrelia, Leptospira'
+    ],
+    noCubre: [
+      'S. aureus (casi siempre productor de penicilinasa)',
+      'Productores de betalactamasa (H. influenzae, M. catarrhalis, muchas E. coli)',
+      'Klebsiella (resistencia natural)',
+      'Pseudomonas',
+      'Anaerobios (B. fragilis)',
+      'Atípicos'
+    ],
+    espectroNota: 'Si puede haber betalactamasa, usar amoxicilina-clavulánico.',
+    contra: 'Alergia a penicilinas.',
+    adversos: [
+      'Exantema (más con mononucleosis o alopurinol).',
+      'Diarrea y colitis por C. difficile.',
+      'Convulsiones con dosis altas e insuficiencia renal.',
+      'Nefritis intersticial (rara).'
+    ],
+    interacciones: [
+      'Metotrexato: menor eliminación y más toxicidad.',
+      'Alopurinol: más exantema.',
+      'Acenocumarol o warfarina: puede subir el INR.'
+    ],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: 3 o más dosis al día.'],
+      ['Vida media', 'Alrededor de 1 h; eliminación renal.'],
+      ['Vía oral', 'Absorción 80–90 %, también con comida.'],
+      ['Difusión', 'Buena en pulmón, oído, orina y LCR con meninges inflamadas (dosis alta).'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h.']
+    ],
+    fuentes: [
+      'Ficha técnica de amoxicilina (CIMA, AEMPS), apartados 4.2 y 4.4.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: IV estándar 1 g × 3–4, alta 2 g × 6; oral 0,5 g × 3, alta 0,75–1 g × 3.'
+    ],
+    pendiente: ['Presentación IV disponible en el hospital.', 'Dosis por tramo renal.']
+  },
+  {
     id: 'amoxiclav',
     nombre: 'Amoxicilina-clavulánico',
     marca: 'Augmentine y EFG',
@@ -80,6 +194,107 @@ window.ANTIBIOTICOS = [
     ],
     fuentes: ['Ficha técnica de Augmentine IV y comprimidos (CIMA, AEMPS), apartados 4.2–4.5 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar (1 g + 0,2 g) × 3–4 IV; alta (2 g + 0,2 g) × 3 IV; oral (0,5 + 0,125) × 3 y (0,875 + 0,125) × 3.'],
     pendiente: ['Pauta IV con ClCr ≤30: 500 mg/100 mg (¿hay presentación o es medio vial de 1 g/200 mg?) y no usar 2 g/200 mg.', 'Obesidad: dosis alta.']
+  },
+  {
+    id: 'ampicilina',
+    nombre: 'Ampicilina',
+    marca: 'Gobemicina y EFG',
+    vias: 'IV',
+    familia: 'Penicilinas',
+    grupo: 'Aminopenicilina',
+    eucast: 'Ampicilina',
+    clave: ['Tiempo-dependiente', 'Solo IV', 'Embarazo: puede usarse'],
+    actua: 'Aminopenicilina: bloquea la síntesis de la pared bacteriana. Mismo espectro que amoxicilina.',
+    tramos: [
+      { id: 'n', etq: '>50', min: 50, estricto: true },
+      { id: 'm', etq: '10–50', min: 10 },
+      { id: 'g', etq: '<10', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        por: {
+          n: [
+            '2 g cada 8 h, en 100 ml SF 0,9 % en 30 min',
+            'Ampicilina 2 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'
+          ],
+          m: ['2 g cada 12 h', 'Ampicilina 2 g en 100 ml SF 0,9 % IV en 30 min cada 12 h.'],
+          g: ['2 g cada 24 h', 'Ampicilina 2 g en 100 ml SF 0,9 % IV en 30 min cada 24 h.'],
+          hd: [
+            '2 g cada 24 h, después de la sesión los días de diálisis',
+            'Ampicilina 2 g en 100 ml SF 0,9 % IV en 30 min cada 24 h (tras la hemodiálisis).'
+          ]
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Meningitis por Listeria, endocarditis por enterococo (con ceftriaxona o gentamicina), sensibilidad «I».',
+        por: {
+          n: [
+            '2 g cada 4 h, en 100 ml SF 0,9 % en 30 min',
+            'Ampicilina 2 g en 100 ml SF 0,9 % IV en 30 min cada 4 h.'
+          ],
+          m: ['2 g cada 6–8 h', 'Ampicilina 2 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          g: ['2 g cada 12 h', 'Ampicilina 2 g en 100 ml SF 0,9 % IV en 30 min cada 12 h.'],
+          hd: [
+            '2 g cada 12 h; una dosis al acabar la sesión',
+            'Ampicilina 2 g en 100 ml SF 0,9 % IV en 30 min cada 12 h (una tras la hemodiálisis).'
+          ]
+        }
+      }
+    ],
+    notaDosis: 'Preparar justo antes: en solución pierde actividad en pocas horas.',
+    especiales: [['Obesidad', 'Usar la dosis alta.']],
+    pasoVO: 'Amoxicilina oral (mejor absorción que ampicilina oral): 1 g cada 8 h.',
+    presentacion: 'Vial 1 g (polvo).',
+    diluyentes: ['SF 0,9 %'],
+    diluNota: 'Solo SF: en SG 5 % se degrada. Usar en 4 h como máximo.',
+    administracion: 'Perfusión IV en 15–30 min. Admite IV directa lenta en 3–5 min.',
+    cubre: [
+      'Enterococcus faecalis',
+      'Listeria monocytogenes',
+      'Estreptococos y neumococo',
+      'H. influenzae sin betalactamasa',
+      'E. coli y P. mirabilis sensibles'
+    ],
+    noCubre: [
+      'S. aureus productor de penicilinasa',
+      'Productores de betalactamasa',
+      'Klebsiella',
+      'Pseudomonas',
+      'Anaerobios (B. fragilis)',
+      'Atípicos'
+    ],
+    espectroNota: 'En meningitis de riesgo (>50 años, inmunodepresión) se añade a la ceftriaxona para cubrir Listeria.',
+    contra: 'Alergia a penicilinas.',
+    adversos: [
+      'Exantema (frecuente con mononucleosis o alopurinol).',
+      'Diarrea y colitis por C. difficile.',
+      'Convulsiones con dosis altas e insuficiencia renal.',
+      'Nefritis intersticial (rara).'
+    ],
+    interacciones: [
+      'Aminoglucósidos: no mezclar en la misma bolsa (se inactivan).',
+      'Metotrexato: más toxicidad.',
+      'Alopurinol: más exantema.'
+    ],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: dosis frecuentes.'],
+      ['Vida media', 'Alrededor de 1 h; eliminación renal.'],
+      ['Vía oral', 'La ampicilina oral se absorbe mal: usar amoxicilina.'],
+      ['Difusión', 'Buena en LCR con meninges inflamadas, bilis, orina y pulmón.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h.']
+    ],
+    fuentes: [
+      'Ficha técnica de Gobemicina (CIMA, AEMPS), apartado 4.2.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 2 g × 3 IV; alta 2 g × 4 IV; meningitis 2 g × 6 IV.'
+    ],
+    pendiente: ['Dosis por tramo renal (la ficha técnica da intervalos amplios).']
   },
   {
     id: 'piptazo',
@@ -217,6 +432,240 @@ window.ANTIBIOTICOS = [
     ],
     fuentes: ['Ficha técnica de Orbenin (CIMA, AEMPS), apartados 4.2, 4.4 y 4.8.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 1 g × 4 IV o 0,5 g × 4 VO; meningitis 2 g × 6 IV.'],
     pendiente: ['Dosis alta: 2 g cada 4 h (también 12 g en perfusión continua de 24 h).', 'Dosis habitual 1 g cada 6 h.']
+  },
+  {
+    id: 'penicilinag',
+    nombre: 'Penicilina G',
+    marca: 'Bencilpenicilina sódica EFG',
+    vias: 'IV',
+    familia: 'Penicilinas',
+    grupo: 'Bencilpenicilina',
+    eucast: 'Bencilpenicilina',
+    clave: ['Tiempo-dependiente', 'Solo IV', 'Embarazo: puede usarse'],
+    actua: 'Penicilina natural: bloquea la síntesis de la pared bacteriana. Muy activa frente a estreptococo y Treponema.',
+    tramos: [
+      { id: 'n', etq: '>50', min: 50, estricto: true },
+      { id: 'm', etq: '10–50', min: 10 },
+      { id: 'g', etq: '<10', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        cuando: 'Dosis en millones de unidades (MUI); 1 MUI = 0,6 g.',
+        por: {
+          n: [
+            '2 MUI cada 6 h, en 100 ml SF 0,9 % en 30 min',
+            'Penicilina G 2 MUI en 100 ml SF 0,9 % IV en 30 min cada 6 h.'
+          ],
+          m: ['2 MUI cada 8 h', 'Penicilina G 2 MUI en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          g: ['1 MUI cada 8 h', 'Penicilina G 1 MUI en 100 ml SF 0,9 % IV en 30 min cada 8 h.'],
+          hd: [
+            '1 MUI cada 8 h; una dosis al acabar la sesión',
+            'Penicilina G 1 MUI en 100 ml SF 0,9 % IV en 30 min cada 8 h (una tras la hemodiálisis).'
+          ]
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Endocarditis estreptocócica, meningitis, neurosífilis, infección grave: 18–24 MUI al día.',
+        por: {
+          n: [
+            '4 MUI cada 4 h, en 100 ml SF 0,9 % en 30 min',
+            'Penicilina G 4 MUI en 100 ml SF 0,9 % IV en 30 min cada 4 h.'
+          ],
+          m: ['3 MUI cada 4 h (75 %)', 'Penicilina G 3 MUI en 100 ml SF 0,9 % IV en 30 min cada 4 h.'],
+          g: [
+            '2 MUI cada 6 h (máximo 10 MUI al día)',
+            'Penicilina G 2 MUI en 100 ml SF 0,9 % IV en 30 min cada 6 h.',
+            'aviso'
+          ],
+          hd: [
+            '2 MUI cada 6 h; una dosis al acabar la sesión',
+            'Penicilina G 2 MUI en 100 ml SF 0,9 % IV en 30 min cada 6 h (una tras la hemodiálisis).',
+            'aviso'
+          ]
+        }
+      }
+    ],
+    notaDosis: 'Con dosis altas e insuficiencia renal, riesgo de convulsiones. La sal potásica aporta 1,7 mEq de K por MUI: vigilar potasio.',
+    especiales: [
+      ['Sífilis precoz', 'Otro preparado: penicilina G benzatina 2,4 MUI IM en dosis única.'],
+      [
+        'Sífilis o neurosífilis',
+        'Primera dosis: avisar de la reacción de Jarisch-Herxheimer (fiebre, mal estado en las primeras horas).'
+      ]
+    ],
+    pasoVO: 'Amoxicilina 1 g cada 8 h si el foco lo permite (no en endocarditis ni meningitis).',
+    presentacion: 'Vial 1, 2 y 5 MUI (sal sódica o potásica).',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Diluir en 100 ml. Usar en 12 h; también en perfusión continua de 24 h.',
+    administracion: 'Perfusión IV en 30–60 min, o perfusión continua (dosis diaria en 24 h).',
+    cubre: [
+      'Estreptococos (S. pyogenes, S. agalactiae, viridans)',
+      'Neumococo sensible a penicilina',
+      'N. meningitidis',
+      'Treponema pallidum',
+      'Clostridium (salvo C. difficile), Actinomyces',
+      'Leptospira, Pasteurella'
+    ],
+    noCubre: [
+      'S. aureus (productor de penicilinasa en >90 %)',
+      'Enterobacterias y Pseudomonas',
+      'H. influenzae y M. catarrhalis',
+      'B. fragilis',
+      'Atípicos'
+    ],
+    espectroNota: 'De elección en sífilis, estreptococo con CIM baja y actinomicosis.',
+    contra: 'Alergia a penicilinas.',
+    adversos: [
+      'Reacciones alérgicas, incluida anafilaxia.',
+      'Convulsiones con dosis altas e insuficiencia renal.',
+      'Hiperpotasemia (sal potásica) o sobrecarga de sodio (sal sódica).',
+      'Reacción de Jarisch-Herxheimer en sífilis.'
+    ],
+    interacciones: ['Probenecid: sube sus niveles (se usa a propósito en neurosífilis).', 'Metotrexato: más toxicidad.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: dosis cada 4 h o perfusión continua.'],
+      ['Vida media', '30–40 min; eliminación renal.'],
+      ['Vía oral', 'Se destruye en el estómago; la oral es la penicilina V.'],
+      ['Difusión', 'Buena en LCR solo con meninges inflamadas y dosis alta.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h.']
+    ],
+    fuentes: [
+      'Ficha técnica de bencilpenicilina sódica (CIMA, AEMPS), apartado 4.2.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 0,6 g (1 MUI) × 4 IV; alta 1,2 g (2 MUI) × 6 IV; meningitis 2,4 g (4 MUI) × 6 IV.'
+    ],
+    pendiente: [
+      'Dosis habitual: 2 MUI cada 6 h (la tabla de dosis da 1 MUI cada 6 h).',
+      'Dosis por tramo renal.',
+      'Presentación (sódica o potásica) disponible.'
+    ]
+  },
+  {
+    id: 'penicilinav',
+    nombre: 'Penicilina V',
+    marca: 'Fenoximetilpenicilina EFG',
+    vias: 'VO',
+    familia: 'Penicilinas',
+    grupo: 'Penicilina oral',
+    eucast: 'Fenoximetilpenicilina',
+    clave: ['Tiempo-dependiente', 'Solo VO', 'Embarazo: puede usarse'],
+    actua: 'Penicilina natural resistente al ácido gástrico: bloquea la síntesis de la pared bacteriana.',
+    tramos: [
+      { id: 'n', etq: '≥10', min: 10 },
+      { id: 'g', etq: '<10', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'VO',
+        cuando: 'Faringoamigdalitis estreptocócica: 10 días. Profilaxis tras esplenectomía o fiebre reumática: 250 mg cada 12 h.',
+        por: {
+          n: ['500 mg (800.000 UI) cada 6–8 h, 1 h antes de comer'],
+          g: ['500 mg cada 12 h'],
+          hd: ['500 mg cada 12 h; una dosis tras la sesión']
+        }
+      }
+    ],
+    notaDosis: 'En ayunas: la comida baja su absorción.',
+    especiales: [],
+    pasoVO: 'Es oral. En infección grave no basta: amoxicilina oral.',
+    presentacion: 'Sobres y comprimidos (dosis en mg o en UI según la presentación).',
+    diluyentes: [],
+    administracion: 'Oral, 1 h antes o 2 h después de comer.',
+    cubre: ['S. pyogenes y otros estreptococos', 'Neumococo sensible a penicilina', 'Anaerobios de la boca'],
+    noCubre: ['S. aureus', 'H. influenzae y M. catarrhalis', 'Enterobacterias', 'Atípicos'],
+    contra: 'Alergia a penicilinas.',
+    adversos: ['Náuseas y diarrea.', 'Exantema y reacciones alérgicas.'],
+    interacciones: ['Metotrexato: más toxicidad.', 'Neomicina oral: baja su absorción.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: 3–4 dosis al día.'],
+      ['Vida media', '30–60 min; eliminación renal.'],
+      ['Vía oral', 'Absorción 60 % en ayunas.'],
+      ['Difusión', 'Buena en amígdala y tejidos blandos. No para infección grave.'],
+      ['Respuesta esperable', 'En faringoamigdalitis, mejoría en 24–48 h; completar 10 días.']
+    ],
+    fuentes: [
+      'Ficha técnica de fenoximetilpenicilina (CIMA, AEMPS), apartado 4.2.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 0,5–2 g × 3–4 VO.'
+    ],
+    pendiente: ['Marca y presentación disponible en España.']
+  },
+  {
+    id: 'cefalexina',
+    nombre: 'Cefalexina',
+    marca: 'Kefloridina y EFG',
+    vias: 'VO',
+    familia: 'Cefalosporinas',
+    grupo: 'Cefalosporina oral de 1.ª generación',
+    eucast: 'Cefalexina',
+    clave: ['Tiempo-dependiente', 'Solo VO', 'Embarazo: puede usarse'],
+    actua: 'Cefalosporina oral de 1.ª generación: bloquea la síntesis de la pared bacteriana. Buena para estafilococo y estreptococo.',
+    tramos: [
+      { id: 'n', etq: '≥30', min: 30 },
+      { id: 'm', etq: '15–29', min: 15 },
+      { id: 'g', etq: '<15', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'VO',
+        por: {
+          n: ['500 mg cada 6–8 h'],
+          m: ['500 mg cada 12 h'],
+          g: ['500 mg cada 24 h'],
+          hd: ['500 mg cada 24 h, después de la sesión']
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'VO',
+        cuando: 'Paso a VO tras cefazolina en infección de piel, hueso o articulación por S. aureus sensible.',
+        por: {
+          n: ['1 g cada 6–8 h'],
+          m: ['1 g cada 12 h'],
+          g: ['500 mg cada 12 h', '', 'aviso'],
+          hd: ['500 mg cada 12 h; una dosis tras la sesión', '', 'aviso']
+        }
+      }
+    ],
+    notaDosis: 'Se puede tomar con o sin comida.',
+    especiales: [],
+    pasoVO: 'Es oral. Sirve como paso a VO tras cefazolina o cloxacilina.',
+    presentacion: 'Cápsulas 500 mg. Suspensión.',
+    diluyentes: [],
+    administracion: 'Oral, con o sin comida.',
+    cubre: [
+      'S. aureus sensible a meticilina',
+      'Estreptococos',
+      'E. coli, Klebsiella y P. mirabilis sensibles (ITU baja)'
+    ],
+    noCubre: ['SARM', 'Enterococcus', 'H. influenzae', 'Pseudomonas', 'Anaerobios', 'Enterobacterias con BLEE o AmpC'],
+    contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico.',
+    adversos: ['Diarrea y náuseas.', 'Exantema.', 'Colitis por C. difficile.'],
+    interacciones: ['Metformina: puede subir su nivel.', 'Probenecid: sube la cefalexina.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: 3–4 dosis al día.'],
+      ['Vida media', 'Alrededor de 1 h; eliminación renal.'],
+      ['Vía oral', 'Absorción >90 %.'],
+      ['Difusión', 'Buena en piel, hueso, sinovial y orina. No pasa al LCR.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h.']
+    ],
+    fuentes: [
+      'Ficha técnica de cefalexina (CIMA, AEMPS), apartado 4.2.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 0,25–1 g × 2–3 VO.'
+    ],
+    pendiente: ['Dosis alta 1 g cada 6–8 h en infección osteoarticular.']
   },
   {
     id: 'cefazolina',
@@ -1287,6 +1736,264 @@ window.ANTIBIOTICOS = [
     pendiente: ['Dosis alta (1 g cada 12 h, fuera de ficha técnica).']
   },
   {
+    id: 'merovabor',
+    nombre: 'Meropenem-vaborbactam',
+    marca: 'Vaborem',
+    vias: 'IV',
+    familia: 'Carbapenémicos',
+    grupo: 'Carbapenémico con inhibidor de betalactamasa',
+    eucast: 'Meropenem-vaborbactam',
+    clave: ['Tiempo-dependiente', 'Solo IV', 'Reservar'],
+    actua: 'Meropenem con vaborbactam, que inhibe la carbapenemasa KPC (no OXA-48 ni metalobetalactamasas).',
+    usoRestringido: 'Uso restringido: enterobacterias con carbapenemasa KPC, con antibiograma. Consultar con el equipo de antimicrobianos.',
+    tramos: [
+      { id: 'n', etq: '≥40', min: 40 },
+      { id: 'm', etq: '20–39', min: 20 },
+      { id: 'l', etq: '10–19', min: 10 },
+      { id: 'g', etq: '<10', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        por: {
+          n: [
+            '2 g/2 g cada 8 h, en 250 ml SF 0,9 % en 3 h',
+            'Meropenem-vaborbactam 2 g/2 g en 250 ml SF 0,9 % IV en 3 h cada 8 h.'
+          ],
+          m: [
+            '2 g/2 g cada 12 h, en 3 h',
+            'Meropenem-vaborbactam 2 g/2 g en 250 ml SF 0,9 % IV en 3 h cada 12 h.'
+          ],
+          l: [
+            '1 g/1 g cada 12 h, en 3 h',
+            'Meropenem-vaborbactam 1 g/1 g en 250 ml SF 0,9 % IV en 3 h cada 12 h.'
+          ],
+          g: [
+            '0,5 g/0,5 g cada 12 h, en 3 h',
+            'Meropenem-vaborbactam 0,5 g/0,5 g en 250 ml SF 0,9 % IV en 3 h cada 12 h.'
+          ],
+          hd: [
+            '0,5 g/0,5 g cada 12 h; los días de diálisis, una dosis al acabar la sesión',
+            'Meropenem-vaborbactam 0,5 g/0,5 g en 250 ml SF 0,9 % IV en 3 h cada 12 h (tras la hemodiálisis).'
+          ]
+        }
+      }
+    ],
+    notaDosis: 'Revisar el tramo renal cada día en el paciente grave.',
+    especiales: [],
+    pasoVO: 'Sin equivalente oral: desescalar según antibiograma.',
+    presentacion: 'Vial 1 g/1 g (polvo).',
+    diluyentes: ['SF 0,9 %'],
+    diluNota: 'Reconstituir cada vial con 20 ml de SF y diluir en una bolsa de SF hasta 250 ml. Usar en 4 h a temperatura ambiente.',
+    administracion: 'Perfusión IV en 3 h.',
+    cubre: [
+      'Enterobacterias con carbapenemasa KPC',
+      'Enterobacterias con BLEE o AmpC',
+      'Pseudomonas (como meropenem, sin ganancia)',
+      'Anaerobios'
+    ],
+    noCubre: [
+      'Carbapenemasas OXA-48 y metalobetalactamasas',
+      'Acinetobacter y Pseudomonas resistentes a meropenem',
+      'SARM y E. faecium'
+    ],
+    contra: 'Alergia a carbapenémicos. Reacción grave (anafilaxia) a otro betalactámico.',
+    adversos: ['Cefalea, diarrea, flebitis.', 'Hipopotasemia.', 'Convulsiones (raras).', 'Colitis por C. difficile.'],
+    interacciones: ['Ácido valproico: sus niveles caen y puede convulsionar; no juntar.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: perfusión de 3 h.'],
+      ['Vida media', 'Alrededor de 2 h; eliminación renal.'],
+      ['Vía oral', 'No existe.'],
+      ['Difusión', 'Como meropenem: pulmón, orina, peritoneo.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h; si no, controlar foco y repetir cultivos.']
+    ],
+    fuentes: ['Ficha técnica de Vaborem (CIMA, AEMPS), apartados 4.2 y 6.6.'],
+    pendiente: ['Uso restringido: adaptar al circuito del hospital.']
+  },
+  {
+    id: 'aztreonam',
+    nombre: 'Aztreonam',
+    marca: 'Azactam y EFG',
+    vias: 'IV, inhalada',
+    familia: 'Monobactámicos',
+    grupo: 'Monobactámico',
+    eucast: 'Aztreonam',
+    clave: ['Tiempo-dependiente', 'Solo IV', 'Alergia a penicilina: puede usarse'],
+    actua: 'Monobactámico: bloquea la síntesis de la pared de los gramnegativos. Casi sin alergia cruzada con otros betalactámicos (salvo ceftazidima).',
+    tramos: [
+      { id: 'n', etq: '>30', min: 30, estricto: true },
+      { id: 'm', etq: '10–30', min: 10 },
+      { id: 'g', etq: '<10', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        por: {
+          n: [
+            '1 g cada 8 h, en 100 ml SF 0,9 % en 30 min',
+            'Aztreonam 1 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'
+          ],
+          m: [
+            'Primera dosis 1 g; después 500 mg cada 8 h',
+            'Aztreonam 500 mg en 100 ml SF 0,9 % IV en 30 min cada 8 h (primera dosis 1 g).'
+          ],
+          g: [
+            'Primera dosis 1 g; después 250 mg cada 8 h',
+            'Aztreonam 250 mg en 100 ml SF 0,9 % IV en 30 min cada 8 h (primera dosis 1 g).'
+          ],
+          hd: [
+            'Primera dosis 1 g; después 250 mg cada 8 h y 125 mg extra tras cada sesión',
+            'Aztreonam 250 mg en 100 ml SF 0,9 % IV en 30 min cada 8 h (primera dosis 1 g).'
+          ]
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Pseudomonas, infección grave, sensibilidad «I», o combinado con ceftazidima-avibactam frente a metalobetalactamasa.',
+        por: {
+          n: [
+            '2 g cada 6–8 h, en 100 ml SF 0,9 % en 30 min',
+            'Aztreonam 2 g en 100 ml SF 0,9 % IV en 30 min cada 8 h.'
+          ],
+          m: [
+            'Primera dosis 2 g; después 1 g cada 6–8 h',
+            'Aztreonam 1 g en 100 ml SF 0,9 % IV en 30 min cada 8 h (primera dosis 2 g).'
+          ],
+          g: [
+            'Primera dosis 2 g; después 500 mg cada 6–8 h',
+            'Aztreonam 500 mg en 100 ml SF 0,9 % IV en 30 min cada 8 h (primera dosis 2 g).'
+          ],
+          hd: [
+            'Primera dosis 2 g; después 500 mg cada 8 h y 250 mg extra tras cada sesión',
+            'Aztreonam 500 mg en 100 ml SF 0,9 % IV en 30 min cada 8 h (primera dosis 2 g).'
+          ]
+        }
+      }
+    ],
+    notaDosis: 'Útil en alergia grave a penicilina con infección por gramnegativos. No cubre grampositivos ni anaerobios: asociar si hace falta.',
+    especiales: [
+      ['Alergia a ceftazidima', 'Evitar: comparten cadena lateral.'],
+      [
+        'Inhalada (Pseudomonas en bronquiectasias o fibrosis quística)',
+        '75 mg cada 8 h en ciclos de 28 días.'
+      ]
+    ],
+    pasoVO: 'Sin equivalente oral: según antibiograma (ciprofloxacino, cotrimoxazol).',
+    presentacion: 'Vial 1 g (polvo). Inhalado 75 mg.',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir y diluir en 50–100 ml.',
+    administracion: 'Perfusión IV en 20–60 min. Admite IV directa lenta en 3–5 min.',
+    cubre: [
+      'Enterobacterias sin BLEE ni AmpC',
+      'Pseudomonas aeruginosa',
+      'H. influenzae, N. meningitidis',
+      'Estable frente a metalobetalactamasas (no frente a BLEE)'
+    ],
+    noCubre: ['Grampositivos', 'Anaerobios', 'Acinetobacter', 'Enterobacterias con BLEE, AmpC o KPC'],
+    contra: 'Alergia a aztreonam. Alergia grave a ceftazidima.',
+    adversos: ['Flebitis y exantema.', 'Diarrea y colitis por C. difficile.', 'Elevación de transaminasas.'],
+    interacciones: ['Sin interacciones relevantes conocidas.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: 3–4 dosis al día.'],
+      ['Vida media', '1,7 h; eliminación renal.'],
+      ['Vía oral', 'No existe.'],
+      ['Difusión', 'Buena en pulmón, orina, bilis y LCR con meninges inflamadas.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h.']
+    ],
+    fuentes: [
+      'Ficha técnica de Azactam (CIMA, AEMPS), apartado 4.2.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis.'
+    ],
+    pendiente: ['Dosis por tramo renal (carga y porcentaje de la ficha técnica).']
+  },
+  {
+    id: 'aztavi',
+    nombre: 'Aztreonam-avibactam',
+    marca: 'Emblaveo',
+    vias: 'IV',
+    familia: 'Monobactámicos',
+    grupo: 'Monobactámico con inhibidor de betalactamasa',
+    eucast: 'Aztreonam-avibactam',
+    clave: ['Tiempo-dependiente', 'Solo IV', 'Reservar'],
+    actua: 'Aztreonam (estable frente a metalobetalactamasas) con avibactam (frente a BLEE, AmpC, KPC y OXA-48).',
+    usoRestringido: 'Uso restringido: gramnegativos con metalobetalactamasa (NDM, VIM) sin otra opción. Consultar con el equipo de antimicrobianos.',
+    tramos: [
+      { id: 'n', etq: '>50', min: 50, estricto: true },
+      { id: 'm', etq: '31–50', min: 31 },
+      { id: 'l', etq: '16–30', min: 16 },
+      { id: 'g', etq: '≤15', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        cuando: 'Carga en 3 h y después mantenimiento en 3 h.',
+        por: {
+          n: [
+            'Carga 2 g/0,67 g; después 1,5 g/0,5 g cada 6 h',
+            'Aztreonam-avibactam 1,5 g/0,5 g en 100 ml SF 0,9 % IV en 3 h cada 6 h (carga 2 g/0,67 g).'
+          ],
+          m: [
+            'Carga 2 g/0,67 g; después 0,75 g/0,25 g cada 6 h',
+            'Aztreonam-avibactam 0,75 g/0,25 g en 100 ml SF 0,9 % IV en 3 h cada 6 h (carga 2 g/0,67 g).'
+          ],
+          l: [
+            'Carga 1,35 g/0,45 g; después 0,675 g/0,225 g cada 8 h',
+            'Aztreonam-avibactam 0,675 g/0,225 g en 100 ml SF 0,9 % IV en 3 h cada 8 h (carga 1,35 g/0,45 g).'
+          ],
+          g: [
+            'Carga 1 g/0,33 g; después 0,675 g/0,225 g cada 12 h',
+            'Aztreonam-avibactam 0,675 g/0,225 g en 100 ml SF 0,9 % IV en 3 h cada 12 h (carga 1 g/0,33 g).'
+          ],
+          hd: [
+            'Como ≤15; los días de diálisis, la dosis después de la sesión',
+            'Aztreonam-avibactam 0,675 g/0,225 g en 100 ml SF 0,9 % IV en 3 h cada 12 h (carga 1 g/0,33 g).'
+          ]
+        }
+      }
+    ],
+    notaDosis: 'En infección intraabdominal, añadir metronidazol.',
+    especiales: [],
+    pasoVO: 'Sin equivalente oral.',
+    presentacion: 'Vial 1,5 g/0,5 g (polvo).',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir y diluir en 100 ml; retirar el volumen correspondiente para dosis menores.',
+    administracion: 'Perfusión IV en 3 h.',
+    cubre: [
+      'Enterobacterias con metalobetalactamasa (NDM, VIM, IMP)',
+      'Enterobacterias con BLEE, AmpC, KPC u OXA-48',
+      'Stenotrophomonas maltophilia'
+    ],
+    noCubre: [
+      'Grampositivos',
+      'Anaerobios',
+      'Acinetobacter',
+      'Pseudomonas resistente (poca ganancia sobre aztreonam)'
+    ],
+    contra: 'Alergia a aztreonam o avibactam. Alergia grave a ceftazidima.',
+    adversos: ['Elevación de transaminasas.', 'Diarrea, anemia.', 'Colitis por C. difficile.'],
+    interacciones: ['Probenecid: no recomendado.'],
+    farma: [
+      ['Objetivo', 'Tiempo por encima de la CIM: perfusión de 3 h.'],
+      ['Vida media', 'Alrededor de 2–3 h; eliminación renal.'],
+      ['Vía oral', 'No existe.'],
+      ['Difusión', 'Pulmón, orina y peritoneo.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h.']
+    ],
+    fuentes: ['Ficha técnica de Emblaveo (CIMA, AEMPS), apartados 4.2 y 6.6.'],
+    pendiente: ['Dosis por tramo renal y volumen de dilución.', 'Uso restringido: adaptar al circuito del hospital.']
+  },
+  {
     id: 'levofloxacino',
     nombre: 'Levofloxacino',
     marca: 'Tavanic y EFG',
@@ -1448,6 +2155,513 @@ window.ANTIBIOTICOS = [
     ],
     fuentes: ['Ficha técnica de ciprofloxacino (CIMA, AEMPS), apartados 4.2, 4.3, 4.4 y 4.5.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 0,5 g × 2 VO o 0,4 g × 2 IV; alta 0,75 g × 2 VO o 0,4 g × 3 IV.', 'Nota de seguridad AEMPS 2018 sobre restricciones de uso de quinolonas.'],
     pendiente: ['Dosis alta con ClCr 30–60: no pasar de 400 mg cada 12 h.']
+  },
+  {
+    id: 'moxifloxacino',
+    nombre: 'Moxifloxacino',
+    marca: 'Actira y EFG',
+    vias: 'IV, VO',
+    familia: 'Quinolonas',
+    grupo: 'Fluoroquinolona respiratoria',
+    eucast: 'Moxifloxacino',
+    clave: ['Concentración-dependiente', 'VO = IV', 'Embarazo: evitar'],
+    actua: 'Fluoroquinolona: bloquea la ADN-girasa y la topoisomerasa IV. Cubre neumococo, atípicos y anaerobios; no Pseudomonas.',
+    usoRestringido: 'Efectos adversos graves y duraderos (tendones, nervios, aorta, QT): no usar en infecciones leves si hay alternativa.',
+    tramos: [{ id: 'n', etq: 'Todos', min: 0 }, { id: 'hd', etq: 'Hemodiálisis', hd: true }],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        por: {
+          n: [
+            '400 mg cada 24 h en 60 min (bolsa lista para usar)',
+            'Moxifloxacino 400 mg (250 ml, 1,6 mg/ml) IV en 60 min cada 24 h.'
+          ],
+          hd: [
+            '400 mg cada 24 h; sin ajuste',
+            'Moxifloxacino 400 mg (250 ml, 1,6 mg/ml) IV en 60 min cada 24 h.'
+          ]
+        }
+      },
+      {
+        id: 'vo',
+        etq: 'Vía oral',
+        via: 'VO',
+        por: { n: ['400 mg cada 24 h'], hd: ['400 mg cada 24 h; sin ajuste'] }
+      }
+    ],
+    notaDosis: 'Sin ajuste renal. ECG antes de empezar si hay riesgo de QT largo. Pasar a VO en cuanto tolere.',
+    especiales: [['Insuficiencia hepática grave', 'Evitar.']],
+    pasoVO: 'Misma molécula: 400 mg cada 24 h VO, separado de calcio, hierro, magnesio y antiácidos.',
+    presentacion: 'Bolsa IV 400 mg/250 ml. Comprimidos 400 mg.',
+    diluyentes: ['Sin diluir'],
+    diluNota: 'Bolsa lista para usar.',
+    administracion: 'Perfusión IV en 60 min. VO separado 4 h antes o 8 h después de calcio, hierro, magnesio o antiácidos.',
+    cubre: [
+      'Neumococo, también resistente a penicilina',
+      'Atípicos: Mycoplasma, Chlamydophila, Legionella',
+      'H. influenzae y M. catarrhalis',
+      'Enterobacterias sensibles',
+      'Anaerobios (B. fragilis variable)',
+      'M. tuberculosis (en pautas de segunda línea)'
+    ],
+    noCubre: ['Pseudomonas aeruginosa', 'SARM (poco fiable)', 'Enterococcus', 'Enterobacterias con BLEE'],
+    espectroNota: 'Poca eliminación urinaria: no usar en ITU.',
+    contra: 'Alergia a quinolonas. Tendinopatía previa con quinolona. QT largo, hipopotasemia no corregida, bradicardia o insuficiencia cardiaca con arritmias. Insuficiencia hepática grave. Embarazo y lactancia.',
+    adversos: [
+      'Prolongación del QT (más que otras quinolonas).',
+      'Tendinitis y rotura tendinosa.',
+      'Hepatitis (rara pero grave).',
+      'Delirio, convulsiones, neuropatía.',
+      'Disglucemia.',
+      'Aneurisma y disección aórtica.'
+    ],
+    interacciones: [
+      'Fármacos que alargan el QT (antiarrítmicos, antipsicóticos, macrólidos, ondansetrón): evitar o vigilar ECG.',
+      'Calcio, hierro, magnesio, antiácidos: separar la toma.',
+      'Corticoides: más rotura tendinosa.',
+      'Acenocumarol o warfarina: sube el INR.'
+    ],
+    farma: [
+      ['Objetivo', 'Área bajo la curva respecto a la CIM: una dosis al día.'],
+      ['Vida media', '12 h; metabolismo hepático.'],
+      ['Vía oral', 'Absorción 90 %: la VO equivale a la IV.'],
+      ['Difusión', 'Muy buena en pulmón, senos y tejidos. Escasa en orina.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h.']
+    ],
+    fuentes: [
+      'Ficha técnica de Actira (CIMA, AEMPS), apartados 4.2, 4.3 y 4.4.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 0,4 g × 1 VO o IV.'
+    ],
+    pendiente: ['Revisión general de la ficha.']
+  },
+  {
+    id: 'norfloxacino',
+    nombre: 'Norfloxacino',
+    marca: 'EFG',
+    vias: 'VO',
+    familia: 'Quinolonas',
+    grupo: 'Fluoroquinolona',
+    eucast: 'Norfloxacino',
+    clave: ['Concentración-dependiente', 'Solo VO', 'Embarazo: evitar'],
+    actua: 'Fluoroquinolona de espectro limitado, con niveles útiles solo en orina e intestino.',
+    usoRestringido: 'Efectos adversos graves y duraderos: hoy se reserva sobre todo para la profilaxis de la peritonitis bacteriana espontánea.',
+    tramos: [
+      { id: 'n', etq: '>30', min: 30, estricto: true },
+      { id: 'g', etq: '≤30', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Profilaxis de peritonitis bacteriana',
+        via: 'VO',
+        cuando: 'Cirrosis con PBE previa (indefinida) o con ascitis y proteínas bajas según riesgo. En hemorragia digestiva se prefiere ceftriaxona.',
+        por: {
+          n: ['400 mg cada 24 h'],
+          g: ['400 mg cada 24 h'],
+          hd: ['400 mg cada 24 h, después de la sesión']
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'ITU por germen sensible',
+        via: 'VO',
+        por: {
+          n: ['400 mg cada 12 h'],
+          g: ['400 mg cada 24 h'],
+          hd: ['400 mg cada 24 h, después de la sesión']
+        }
+      }
+    ],
+    notaDosis: 'Tomar en ayunas, separado de calcio, hierro, magnesio, antiácidos y lácteos.',
+    especiales: [],
+    pasoVO: 'Es oral.',
+    presentacion: 'Comprimidos 400 mg.',
+    diluyentes: [],
+    administracion: 'Oral, 1 h antes o 2 h después de comer.',
+    cubre: ['Enterobacterias sensibles (gramnegativos intestinales)', 'Pseudomonas en orina (moderada)'],
+    noCubre: [
+      'Neumococo y estreptococos',
+      'S. aureus',
+      'Enterococcus',
+      'Anaerobios',
+      'Atípicos',
+      'Infecciones fuera de orina e intestino'
+    ],
+    contra: 'Alergia a quinolonas. Tendinopatía previa con quinolona. Embarazo, lactancia y menores de 18 años.',
+    adversos: ['Tendinitis y rotura tendinosa.', 'Prolongación del QT.', 'Náuseas, mareo.', 'Neuropatía periférica.'],
+    interacciones: [
+      'Calcio, hierro, magnesio, antiácidos, sucralfato: separar 2 h.',
+      'Teofilina, tizanidina: suben sus niveles.',
+      'Acenocumarol o warfarina: sube el INR.'
+    ],
+    farma: [
+      ['Objetivo', 'Área bajo la curva respecto a la CIM.'],
+      ['Vida media', '3–4 h; eliminación renal y fecal.'],
+      ['Vía oral', 'Absorción 30–40 %: concentraciones útiles solo en orina e intestino.'],
+      ['Difusión', 'Orina e intestino; escasa en el resto.'],
+      ['Respuesta esperable', 'En ITU, mejoría en 48–72 h.']
+    ],
+    fuentes: [
+      'Ficha técnica de norfloxacino (CIMA, AEMPS), apartado 4.2.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 0,4 g × 2 VO (ITU no complicada).',
+      'Guía EASL 2018 de cirrosis descompensada.'
+    ],
+    pendiente: ['Comercialización actual en España.', 'Profilaxis de PBE: indicación y duración.']
+  },
+  {
+    id: 'gentamicina',
+    nombre: 'Gentamicina',
+    marca: 'EFG',
+    vias: 'IV',
+    familia: 'Aminoglucósidos',
+    grupo: 'Aminoglucósido',
+    eucast: 'Gentamicina',
+    clave: ['Concentración-dependiente', 'Nefrotóxico y ototóxico', 'Embarazo: evitar'],
+    actua: 'Aminoglucósido: se une al ribosoma (30S) y produce proteínas erróneas; bactericida rápido.',
+    tramos: [
+      { id: 'n', etq: '≥60', min: 60 },
+      { id: 'm', etq: '40–59', min: 40 },
+      { id: 'l', etq: '20–39', min: 20 },
+      { id: 'g', etq: '<20', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis única diaria',
+        via: 'IV',
+        cuando: 'Peso real; en obesidad, peso ajustado. Ajustar después con niveles.',
+        por: {
+          n: [
+            '5–7 mg/kg cada 24 h, en 100 ml SF 0,9 % en 30 min',
+            'Gentamicina 5 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 24 h.'
+          ],
+          m: ['5–7 mg/kg cada 36 h', 'Gentamicina 5 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 36 h.'],
+          l: ['5–7 mg/kg cada 48 h', 'Gentamicina 5 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 48 h.'],
+          g: ['Una dosis y repetir solo cuando el valle baje del objetivo', '', 'aviso'],
+          hd: ['Carga 2–3 mg/kg; después 1,5–2 mg/kg tras cada sesión según niveles', '', 'aviso']
+        }
+      }
+    ],
+    notaDosis: 'Mejor una dosis al día que repartida (más eficaz, menos tóxica). Tratamientos cortos (≤5–7 días) siempre que se pueda. Evitar con otros nefrotóxicos.',
+    especiales: [
+      ['Obesidad (>120 % del peso ideal)', 'Calcular con peso ajustado = ideal + 0,4 × (real − ideal).'],
+      ['Ascitis, quemados, embarazo', 'Volumen de distribución mayor: niveles obligados.'],
+      [
+        'Endocarditis por enterococo o estreptococo (sinergia)',
+        '3 mg/kg cada 24 h, con niveles valle <1 mg/l.'
+      ]
+    ],
+    pasoVO: 'Sin equivalente oral (no se absorbe).',
+    presentacion: 'Ampolla 80 mg/2 ml y 240 mg/80 ml. Bolsa lista 80, 160, 240 mg.',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Diluir en 100 ml.',
+    administracion: 'Perfusión IV en 30–60 min.',
+    cubre: [
+      'Enterobacterias (también muchas con BLEE)',
+      'Pseudomonas aeruginosa',
+      'S. aureus (en combinación)',
+      'Enterococcus (solo sinergia con ampicilina, si no hay resistencia de alto nivel)'
+    ],
+    noCubre: ['Anaerobios', 'Estreptococos y neumococo (solos)', 'Atípicos', 'Stenotrophomonas, Burkholderia'],
+    espectroNota: 'En ITU puede usarse solo; en el resto, combinado con un betalactámico.',
+    contra: 'Alergia a aminoglucósidos. Miastenia gravis. Evitar en embarazo (ototoxicidad fetal).',
+    adversos: [
+      'Nefrotoxicidad (tubular, suele revertir).',
+      'Ototoxicidad coclear y vestibular (irreversible).',
+      'Bloqueo neuromuscular con relajantes o en miastenia.',
+      'Hipomagnesemia e hipopotasemia.'
+    ],
+    interacciones: [
+      'Vancomicina, colistina, anfotericina B, contraste, AINE, ciclosporina: más nefrotoxicidad.',
+      'Furosemida a dosis altas: más ototoxicidad.',
+      'Relajantes neuromusculares: potencia el bloqueo.',
+      'Betalactámicos: no mezclar en la misma bolsa.'
+    ],
+    farma: [
+      [
+        'Objetivo',
+        'Pico alto respecto a la CIM (pico/CIM ≥8–10) y efecto postantibiótico largo: una dosis al día.'
+      ],
+      ['Vida media', '2–3 h; eliminación renal (mucho más larga con insuficiencia renal).'],
+      ['Vía oral', 'No se absorbe.'],
+      [
+        'Difusión',
+        'Buena en orina y líquido extracelular. Escasa en pulmón, LCR, bilis y abscesos (pH ácido).'
+      ],
+      ['Respuesta esperable', 'Mejoría en 48–72 h; reevaluar a las 72 h para retirarlo.'],
+      [
+        'Niveles',
+        'Pico 30 min tras acabar la perfusión: 15–20 mg/l con 5–7 mg/kg. Valle antes de la siguiente dosis: <1 mg/l. Con insuficiencia renal o tratamiento >3 días, valle obligado.'
+      ]
+    ],
+    fuentes: [
+      'Ficha técnica de gentamicina (CIMA, AEMPS), apartados 4.2 y 4.4.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 6–7 mg/kg × 1 IV.',
+      'Nomograma de Hartford (dosis única diaria) y guía ESC 2023 de endocarditis.'
+    ],
+    pendiente: ['Intervalos por tramo renal (dosis única diaria con intervalo ampliado).', 'Objetivo de niveles.']
+  },
+  {
+    id: 'tobramicina',
+    nombre: 'Tobramicina',
+    marca: 'EFG; inhalada: Tobi, Bramitob',
+    vias: 'IV, inhalada',
+    familia: 'Aminoglucósidos',
+    grupo: 'Aminoglucósido',
+    eucast: 'Tobramicina',
+    clave: ['Concentración-dependiente', 'Nefrotóxico y ototóxico', 'Embarazo: evitar'],
+    actua: 'Aminoglucósido: se une al ribosoma (30S); algo más activa que gentamicina frente a Pseudomonas.',
+    tramos: [
+      { id: 'n', etq: '≥60', min: 60 },
+      { id: 'm', etq: '40–59', min: 40 },
+      { id: 'l', etq: '20–39', min: 20 },
+      { id: 'g', etq: '<20', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis única diaria',
+        via: 'IV',
+        cuando: 'Peso real; en obesidad, peso ajustado. Ajustar después con niveles.',
+        por: {
+          n: [
+            '5–7 mg/kg cada 24 h, en 100 ml SF 0,9 % en 30 min',
+            'Tobramicina 5 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 24 h.'
+          ],
+          m: ['5–7 mg/kg cada 36 h', 'Tobramicina 5 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 36 h.'],
+          l: ['5–7 mg/kg cada 48 h', 'Tobramicina 5 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 48 h.'],
+          g: ['Una dosis y repetir solo cuando el valle baje del objetivo', '', 'aviso'],
+          hd: ['Carga 2–3 mg/kg; después 1,5–2 mg/kg tras cada sesión según niveles', '', 'aviso']
+        }
+      }
+    ],
+    notaDosis: 'Mejor una dosis al día que repartida (más eficaz, menos tóxica). Tratamientos cortos (≤5–7 días) siempre que se pueda. Evitar con otros nefrotóxicos.',
+    especiales: [
+      ['Obesidad (>120 % del peso ideal)', 'Calcular con peso ajustado = ideal + 0,4 × (real − ideal).'],
+      ['Ascitis, quemados, embarazo', 'Volumen de distribución mayor: niveles obligados.'],
+      [
+        'Inhalada (Pseudomonas en bronquiectasias o fibrosis quística)',
+        '300 mg cada 12 h en ciclos de 28 días.'
+      ]
+    ],
+    pasoVO: 'Sin equivalente oral (no se absorbe).',
+    presentacion: 'Vial 100 mg/2 ml. Inhalada 300 mg/5 ml.',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Diluir en 100 ml.',
+    administracion: 'Perfusión IV en 30–60 min.',
+    cubre: ['Enterobacterias (también muchas con BLEE)', 'Pseudomonas aeruginosa', 'S. aureus (en combinación)'],
+    noCubre: ['Anaerobios', 'Estreptococos y neumococo (solos)', 'Atípicos', 'Stenotrophomonas, Burkholderia'],
+    espectroNota: 'En ITU puede usarse solo; en el resto, combinado con un betalactámico.',
+    contra: 'Alergia a aminoglucósidos. Miastenia gravis. Evitar en embarazo (ototoxicidad fetal).',
+    adversos: [
+      'Nefrotoxicidad (tubular, suele revertir).',
+      'Ototoxicidad coclear y vestibular (irreversible).',
+      'Bloqueo neuromuscular con relajantes o en miastenia.',
+      'Hipomagnesemia e hipopotasemia.'
+    ],
+    interacciones: [
+      'Vancomicina, colistina, anfotericina B, contraste, AINE, ciclosporina: más nefrotoxicidad.',
+      'Furosemida a dosis altas: más ototoxicidad.',
+      'Relajantes neuromusculares: potencia el bloqueo.',
+      'Betalactámicos: no mezclar en la misma bolsa.'
+    ],
+    farma: [
+      [
+        'Objetivo',
+        'Pico alto respecto a la CIM (pico/CIM ≥8–10) y efecto postantibiótico largo: una dosis al día.'
+      ],
+      ['Vida media', '2–3 h; eliminación renal (mucho más larga con insuficiencia renal).'],
+      ['Vía oral', 'No se absorbe.'],
+      [
+        'Difusión',
+        'Buena en orina y líquido extracelular. Escasa en pulmón, LCR, bilis y abscesos (pH ácido).'
+      ],
+      ['Respuesta esperable', 'Mejoría en 48–72 h; reevaluar a las 72 h para retirarlo.'],
+      [
+        'Niveles',
+        'Pico 30 min tras acabar la perfusión: 15–20 mg/l con 5–7 mg/kg. Valle antes de la siguiente dosis: <1 mg/l. Con insuficiencia renal o tratamiento >3 días, valle obligado.'
+      ]
+    ],
+    fuentes: [
+      'Ficha técnica de tobramicina (CIMA, AEMPS), apartados 4.2 y 4.4.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 6–7 mg/kg × 1 IV.'
+    ],
+    pendiente: ['Intervalos por tramo renal (dosis única diaria con intervalo ampliado).', 'Objetivo de niveles.']
+  },
+  {
+    id: 'amikacina',
+    nombre: 'Amikacina',
+    marca: 'EFG',
+    vias: 'IV',
+    familia: 'Aminoglucósidos',
+    grupo: 'Aminoglucósido',
+    eucast: 'Amikacina',
+    clave: ['Concentración-dependiente', 'Nefrotóxico y ototóxico', 'Embarazo: evitar'],
+    actua: 'Aminoglucósido: se une al ribosoma (30S). Resiste más enzimas que gentamicina: útil frente a gramnegativos resistentes.',
+    tramos: [
+      { id: 'n', etq: '≥60', min: 60 },
+      { id: 'm', etq: '40–59', min: 40 },
+      { id: 'l', etq: '20–39', min: 20 },
+      { id: 'g', etq: '<20', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis única diaria',
+        via: 'IV',
+        cuando: 'Peso real; en obesidad, peso ajustado. Ajustar después con niveles.',
+        por: {
+          n: [
+            '15–20 mg/kg cada 24 h, en 100 ml SF 0,9 % en 30 min',
+            'Amikacina 20 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 24 h.'
+          ],
+          m: ['15–20 mg/kg cada 36 h', 'Amikacina 20 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 36 h.'],
+          l: ['15–20 mg/kg cada 48 h', 'Amikacina 20 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 48 h.'],
+          g: ['Una dosis y repetir solo cuando el valle baje del objetivo', '', 'aviso'],
+          hd: ['Carga 7,5–10 mg/kg; después 5–7,5 mg/kg tras cada sesión según niveles', '', 'aviso']
+        }
+      }
+    ],
+    notaDosis: 'Mejor una dosis al día que repartida (más eficaz, menos tóxica). Tratamientos cortos (≤5–7 días) siempre que se pueda. Evitar con otros nefrotóxicos.',
+    especiales: [
+      ['Obesidad (>120 % del peso ideal)', 'Calcular con peso ajustado = ideal + 0,4 × (real − ideal).'],
+      ['Ascitis, quemados, embarazo', 'Volumen de distribución mayor: niveles obligados.'],
+      ['Sepsis grave o shock', '25–30 mg/kg en la primera dosis.']
+    ],
+    pasoVO: 'Sin equivalente oral (no se absorbe).',
+    presentacion: 'Vial 500 mg/2 ml (y otras).',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Diluir en 100 ml.',
+    administracion: 'Perfusión IV en 30–60 min.',
+    cubre: [
+      'Enterobacterias (también muchas con BLEE)',
+      'Pseudomonas aeruginosa',
+      'Micobacterias atípicas y Nocardia (combinada)'
+    ],
+    noCubre: ['Anaerobios', 'Estreptococos y neumococo (solos)', 'Atípicos', 'Stenotrophomonas, Burkholderia'],
+    espectroNota: 'En ITU puede usarse solo; en el resto, combinado con un betalactámico.',
+    contra: 'Alergia a aminoglucósidos. Miastenia gravis. Evitar en embarazo (ototoxicidad fetal).',
+    adversos: [
+      'Nefrotoxicidad (tubular, suele revertir).',
+      'Ototoxicidad coclear y vestibular (irreversible).',
+      'Bloqueo neuromuscular con relajantes o en miastenia.',
+      'Hipomagnesemia e hipopotasemia.'
+    ],
+    interacciones: [
+      'Vancomicina, colistina, anfotericina B, contraste, AINE, ciclosporina: más nefrotoxicidad.',
+      'Furosemida a dosis altas: más ototoxicidad.',
+      'Relajantes neuromusculares: potencia el bloqueo.',
+      'Betalactámicos: no mezclar en la misma bolsa.'
+    ],
+    farma: [
+      [
+        'Objetivo',
+        'Pico alto respecto a la CIM (pico/CIM ≥8–10) y efecto postantibiótico largo: una dosis al día.'
+      ],
+      ['Vida media', '2–3 h; eliminación renal (mucho más larga con insuficiencia renal).'],
+      ['Vía oral', 'No se absorbe.'],
+      [
+        'Difusión',
+        'Buena en orina y líquido extracelular. Escasa en pulmón, LCR, bilis y abscesos (pH ácido).'
+      ],
+      ['Respuesta esperable', 'Mejoría en 48–72 h; reevaluar a las 72 h para retirarlo.'],
+      [
+        'Niveles',
+        'Pico 30 min tras acabar la perfusión: 50–64 mg/l con 20 mg/kg. Valle antes de la siguiente dosis: <2,5 mg/l. Con insuficiencia renal o tratamiento >3 días, valle obligado.'
+      ]
+    ],
+    fuentes: [
+      'Ficha técnica de amikacina (CIMA, AEMPS), apartados 4.2 y 4.4.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 25–30 mg/kg × 1 IV.'
+    ],
+    pendiente: ['Intervalos por tramo renal (dosis única diaria con intervalo ampliado).', 'Objetivo de niveles.']
+  },
+  {
+    id: 'azitromicina',
+    nombre: 'Azitromicina',
+    marca: 'Zitromax y EFG',
+    vias: 'IV, VO',
+    familia: 'Macrólidos',
+    grupo: 'Macrólido (azálida)',
+    eucast: 'Azitromicina',
+    clave: ['Una dosis al día', 'Alarga el QT', 'Embarazo: puede usarse'],
+    actua: 'Macrólido: frena la síntesis de proteínas (50S). Vida media muy larga y gran concentración en tejidos.',
+    tramos: [{ id: 'n', etq: 'Todos', min: 0 }, { id: 'hd', etq: 'Hemodiálisis', hd: true }],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis IV',
+        via: 'IV',
+        cuando: 'Neumonía que ingresa (con un betalactámico, para cubrir atípicos). Pasar a VO en cuanto se pueda.',
+        por: {
+          n: [
+            '500 mg cada 24 h, en 250 ml SF 0,9 % en 60 min',
+            'Azitromicina 500 mg en 250 ml SF 0,9 % IV en 60 min cada 24 h.'
+          ],
+          hd: ['500 mg cada 24 h; sin ajuste', 'Azitromicina 500 mg en 250 ml SF 0,9 % IV en 60 min cada 24 h.']
+        }
+      },
+      {
+        id: 'vo',
+        etq: 'Vía oral',
+        via: 'VO',
+        cuando: 'Neumonía o reagudización de EPOC: 3 días (5 si se empieza con 500 mg y sigue 250 mg). Uretritis o cervicitis: 1 g dosis única. Diarrea por Campylobacter: 500 mg, 3 días.',
+        por: { n: ['500 mg cada 24 h, 3 días'], hd: ['500 mg cada 24 h, 3 días; sin ajuste'] }
+      }
+    ],
+    notaDosis: 'Sin ajuste renal. Profilaxis de reagudizaciones en EPOC o bronquiectasias: 250 mg al día o 500 mg tres días por semana (ECG antes).',
+    especiales: [['Insuficiencia hepática grave', 'Evitar.']],
+    pasoVO: 'Misma molécula: 500 mg cada 24 h VO hasta completar.',
+    presentacion: 'Vial 500 mg (polvo). Comprimidos 250 y 500 mg. Suspensión 200 mg/5 ml.',
+    diluyentes: ['SF 0,9 %', 'SG 5 %', 'Ringer lactato'],
+    diluNota: 'Reconstituir con 4,8 ml de agua para inyección (100 mg/ml) y diluir a 1–2 mg/ml (500 mg en 250–500 ml).',
+    administracion: 'Perfusión IV en 1–3 h según la dilución (2 mg/ml en 60 min). Nunca en bolo ni IM.',
+    cubre: [
+      'Atípicos: Mycoplasma, Chlamydophila, Legionella',
+      'H. influenzae y Moraxella',
+      'Neumococo (resistencia 20–30 % en España)',
+      'Chlamydia trachomatis',
+      'Campylobacter, Salmonella typhi, Shigella',
+      'Bordetella pertussis'
+    ],
+    noCubre: [
+      'Enterobacterias (salvo intestinales citadas)',
+      'Pseudomonas',
+      'S. aureus (resistencia frecuente)',
+      'Anaerobios'
+    ],
+    espectroNota: 'En neumonía por neumococo, no usar sola: combinar con un betalactámico.',
+    contra: 'Alergia a macrólidos. Hepatotoxicidad previa por azitromicina.',
+    adversos: [
+      'Diarrea, náuseas, dolor abdominal.',
+      'Prolongación del QT y arritmias (menos que claritromicina).',
+      'Hepatotoxicidad colestásica.',
+      'Hipoacusia en tratamientos largos.'
+    ],
+    interacciones: [
+      'Fármacos que alargan el QT (quinolonas, antipsicóticos, ondansetrón, amiodarona): vigilar ECG.',
+      'Digoxina: puede subir.',
+      'Acenocumarol o warfarina: vigilar INR.',
+      'Interacción por CYP3A4 escasa (a diferencia de claritromicina).'
+    ],
+    farma: [
+      ['Objetivo', 'Área bajo la curva respecto a la CIM.'],
+      ['Vida media', '68 h; eliminación biliar.'],
+      ['Vía oral', 'Absorción 37 %, pero con concentración alta en tejidos: la VO sirve.'],
+      ['Difusión', 'Muy alta en pulmón, macrófagos y tejidos; baja en sangre y LCR.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h.']
+    ],
+    fuentes: [
+      'Ficha técnica de Zitromax (CIMA, AEMPS), apartados 4.2, 4.4 y 6.6.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 0,5 g × 1 VO o IV.'
+    ],
+    pendiente: ['Duración en neumonía.']
   },
   {
     id: 'claritromicina',
@@ -1783,6 +2997,207 @@ window.ANTIBIOTICOS = [
     pendiente: ['Dosis por tramo: punto medio del intervalo de la ficha técnica.', 'Hemodiálisis.', 'Uso restringido: adaptar al circuito del hospital.']
   },
   {
+    id: 'vancomicina',
+    nombre: 'Vancomicina',
+    marca: 'EFG',
+    vias: 'IV, VO',
+    familia: 'Glucopéptidos',
+    grupo: 'Glucopéptido',
+    eucast: 'Vancomicina',
+    clave: ['Vigilar niveles', 'Nefrotóxica', 'Embarazo: puede usarse'],
+    actua: 'Glucopéptido: bloquea la síntesis de la pared de los grampositivos. Bactericida lento.',
+    tramos: [
+      { id: 'n', etq: '≥90', min: 90 },
+      { id: 'm', etq: '50–89', min: 50 },
+      { id: 'l', etq: '30–49', min: 30 },
+      { id: 'k', etq: '15–29', min: 15 },
+      { id: 'g', etq: '<15', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis IV',
+        via: 'IV',
+        cuando: 'Infección grave: carga de 25–30 mg/kg (máximo 3 g) en todos los tramos. Peso real. Ajustar después con niveles.',
+        por: {
+          n: [
+            '15–20 mg/kg cada 12 h (cada 8 h si ClCr >120)',
+            'Vancomicina 15 mg/kg en 250 ml SF 0,9 % IV en 2 h cada 12 h.'
+          ],
+          m: ['15 mg/kg cada 12 h', 'Vancomicina 15 mg/kg en 250 ml SF 0,9 % IV en 2 h cada 12 h.'],
+          l: ['15 mg/kg cada 24 h', 'Vancomicina 15 mg/kg en 250 ml SF 0,9 % IV en 2 h cada 24 h.'],
+          k: ['15 mg/kg cada 48 h', 'Vancomicina 15 mg/kg en 250 ml SF 0,9 % IV en 2 h cada 48 h.'],
+          g: ['Carga y después según niveles', '', 'aviso'],
+          hd: ['Carga 25 mg/kg; después 500–1.000 mg tras cada sesión según niveles', '', 'aviso']
+        }
+      },
+      {
+        id: 'vo',
+        etq: 'Vía oral (C. difficile)',
+        via: 'VO',
+        cuando: 'Colitis fulminante: 500 mg cada 6 h VO o por sonda, con metronidazol IV.',
+        por: {
+          n: ['125 mg cada 6 h, 10 días'],
+          hd: ['125 mg cada 6 h, 10 días; sin ajuste (no se absorbe)']
+        }
+      }
+    ],
+    notaDosis: 'Perfundir a ≤10 mg/min (1 g en ≥100 min): más rápido da síndrome del hombre rojo. Niveles antes de la 4.ª dosis.',
+    especiales: [['Obesidad', 'Carga con peso real (máximo 3 g); mantenimiento con niveles o área bajo la curva.']],
+    pasoVO: 'La vía oral no se absorbe (solo para C. difficile). Para grampositivos sistémicos, según antibiograma: linezolid, cotrimoxazol, amoxicilina.',
+    presentacion: 'Vial 500 mg y 1 g (polvo). Cápsulas 125 y 250 mg (C. difficile).',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Concentración máxima 5 mg/ml: 1 g en 200–250 ml.',
+    administracion: 'Perfusión IV a 10 mg/min como máximo (1 g en 100–120 min). Nunca en bolo ni IM.',
+    cubre: [
+      'S. aureus, también SARM',
+      'Estafilococo coagulasa negativo',
+      'Estreptococos y neumococo',
+      'Enterococcus (salvo resistente a vancomicina)',
+      'Clostridioides difficile (vía oral)',
+      'Corynebacterium, C. acnes, Listeria'
+    ],
+    noCubre: ['Gramnegativos', 'Enterococcus resistente a vancomicina (VanA, VanB)'],
+    espectroNota: 'En S. aureus sensible a meticilina es peor que cloxacilina o cefazolina: cambiar en cuanto se sepa.',
+    contra: 'Alergia a vancomicina.',
+    adversos: [
+      'Nefrotoxicidad (más con niveles altos, piperacilina-tazobactam y otros nefrotóxicos).',
+      'Síndrome del hombre rojo si se pasa rápido (no es alergia: enlentecer).',
+      'Ototoxicidad (rara).',
+      'Neutropenia y trombopenia en tratamientos largos.',
+      'DRESS y exantemas graves (raros).'
+    ],
+    interacciones: [
+      'Aminoglucósidos, colistina, anfotericina B, AINE, contraste: más nefrotoxicidad.',
+      'Piperacilina-tazobactam: más fracaso renal agudo; vigilar creatinina.',
+      'Relajantes neuromusculares: potencia el bloqueo.'
+    ],
+    farma: [
+      ['Objetivo', 'Área bajo la curva respecto a la CIM 400–600 (o valle como aproximación).'],
+      ['Vida media', '6–8 h (días en insuficiencia renal); eliminación renal.'],
+      ['Vía oral', 'No se absorbe: solo actúa en el intestino.'],
+      ['Difusión', 'Moderada en pulmón y hueso; LCR solo con meninges inflamadas.'],
+      ['Respuesta esperable', 'Lenta: en bacteriemia, hemocultivos negativos en 3–5 días.'],
+      [
+        'Niveles',
+        'Valle 15–20 mg/l en infección grave (10–15 en el resto), o área bajo la curva 400–600 con dos niveles.'
+      ]
+    ],
+    fuentes: [
+      'Ficha técnica de vancomicina (CIMA, AEMPS), apartados 4.2 y 4.4.',
+      'Consenso ASHP/IDSA/PIDS/SIDP 2020 de monitorización de vancomicina.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis.'
+    ],
+    pendiente: ['Dosis de mantenimiento por tramo renal.', 'Objetivo: valle o área bajo la curva según el hospital.']
+  },
+  {
+    id: 'teicoplanina',
+    nombre: 'Teicoplanina',
+    marca: 'Targocid y EFG',
+    vias: 'IV, IM',
+    familia: 'Glucopéptidos',
+    grupo: 'Glucopéptido',
+    eucast: 'Teicoplanina',
+    clave: ['Una dosis al día', 'Vigilar niveles', 'Embarazo: evitar'],
+    actua: 'Glucopéptido: bloquea la síntesis de la pared de los grampositivos. Vida media larga y menos nefrotóxica que vancomicina.',
+    tramos: [
+      { id: 'n', etq: '>80', min: 80, estricto: true },
+      { id: 'm', etq: '30–80', min: 30 },
+      { id: 'g', etq: '<30', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        cuando: 'Carga los 3 primeros días sin ajuste; el ajuste renal empieza el 4.º día.',
+        por: {
+          n: [
+            'Carga 6 mg/kg cada 12 h, 3 dosis; después 6 mg/kg cada 24 h',
+            'Teicoplanina 6 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 24 h (carga cada 12 h, 3 dosis).'
+          ],
+          m: [
+            'Carga igual; desde el 4.º día, 6 mg/kg cada 48 h (o mitad cada 24 h)',
+            'Teicoplanina 6 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 48 h (tras la carga).'
+          ],
+          g: [
+            'Carga igual; desde el 4.º día, 6 mg/kg cada 72 h (o un tercio cada 24 h)',
+            'Teicoplanina 6 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 72 h (tras la carga).'
+          ],
+          hd: [
+            'Carga igual; después 6 mg/kg cada 72 h, tras la sesión',
+            'Teicoplanina 6 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 72 h (tras la hemodiálisis).'
+          ]
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Infección osteoarticular, endocarditis o bacteriemia por S. aureus.',
+        por: {
+          n: [
+            'Carga 12 mg/kg cada 12 h, 3–5 dosis; después 12 mg/kg cada 24 h',
+            'Teicoplanina 12 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 24 h (carga cada 12 h, 3–5 dosis).'
+          ],
+          m: [
+            'Carga igual; desde el 4.º día, 12 mg/kg cada 48 h',
+            'Teicoplanina 12 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 48 h (tras la carga).'
+          ],
+          g: [
+            'Carga igual; desde el 4.º día, 12 mg/kg cada 72 h',
+            'Teicoplanina 12 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 72 h (tras la carga).'
+          ],
+          hd: [
+            'Carga igual; después 12 mg/kg cada 72 h, tras la sesión',
+            'Teicoplanina 12 mg/kg en 100 ml SF 0,9 % IV en 30 min cada 72 h (tras la hemodiálisis).'
+          ]
+        }
+      }
+    ],
+    notaDosis: 'Peso real. Útil en hospitalización a domicilio: una dosis al día, IV directa o IM.',
+    especiales: [],
+    pasoVO: 'Sin equivalente oral: según antibiograma (linezolid, cotrimoxazol, amoxicilina).',
+    presentacion: 'Vial 200 mg y 400 mg (polvo con disolvente).',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir sin agitar (espuma). Puede darse sin diluir en bolo o diluido en 100 ml.',
+    administracion: 'IV directa en 3–5 min o perfusión en 30 min. Admite IM (hasta 400 mg).',
+    cubre: [
+      'S. aureus, también SARM',
+      'Estafilococo coagulasa negativo (algunos resistentes)',
+      'Estreptococos',
+      'Enterococcus (también VanB)',
+      'C. difficile (oral, fuera de España)'
+    ],
+    noCubre: ['Gramnegativos', 'Enterococcus VanA'],
+    contra: 'Alergia a teicoplanina. Precaución si hubo alergia a vancomicina.',
+    adversos: [
+      'Exantema, fiebre.',
+      'Trombopenia con dosis altas.',
+      'Nefrotoxicidad y ototoxicidad (menos que vancomicina).',
+      'Elevación de transaminasas.'
+    ],
+    interacciones: ['Aminoglucósidos, colistina, anfotericina B, ciclosporina, furosemida: más nefro y ototoxicidad.'],
+    farma: [
+      ['Objetivo', 'Área bajo la curva respecto a la CIM: carga y una dosis al día.'],
+      ['Vida media', '80–160 h; eliminación renal.'],
+      ['Vía oral', 'No se absorbe.'],
+      ['Difusión', 'Buena en hueso, piel y tejidos. No pasa al LCR.'],
+      ['Respuesta esperable', 'Lenta: 3–5 días.'],
+      [
+        'Niveles',
+        'Valle ≥15 mg/l (≥20 en infección grave; 30–40 en endocarditis u osteoarticular), al 3.º–5.º día.'
+      ]
+    ],
+    fuentes: [
+      'Ficha técnica de Targocid (CIMA, AEMPS), apartados 4.2 y 4.4.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 0,4 g × 1 IV; alta según indicación.'
+    ],
+    pendiente: ['Objetivo de niveles.', 'Ajuste renal: intervalo frente a dosis reducida.']
+  },
+  {
     id: 'dalbavancina',
     nombre: 'Dalbavancina',
     marca: 'Xydalba',
@@ -1843,6 +3258,70 @@ window.ANTIBIOTICOS = [
     ],
     fuentes: ['Ficha técnica de Xydalba (CIMA, AEMPS), apartados 4.2 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 1 g IV día 1 y 0,5 g día 8 si precisa.', 'Dosis de 1.500 mg días 1 y 8 en osteomielitis: ensayo de Rappo et al., Open Forum Infect Dis 2019.'],
     pendiente: ['Dosis alta (fuera de ficha técnica) y ajuste con ClCr <30.', 'Uso restringido: adaptar al circuito del hospital.']
+  },
+  {
+    id: 'oritavancina',
+    nombre: 'Oritavancina',
+    marca: 'Tenkasi',
+    vias: 'IV',
+    familia: 'Glucopéptidos',
+    grupo: 'Lipoglucopéptido',
+    eucast: 'Oritavancina',
+    clave: ['Dosis única', 'Solo IV', 'Reservar'],
+    actua: 'Lipoglucopéptido: bloquea la síntesis de la pared y rompe la membrana de los grampositivos. Una sola dosis cubre el tratamiento.',
+    usoRestringido: 'Uso restringido: infección de piel por grampositivos para alta precoz. Consultar con el equipo de antimicrobianos.',
+    tramos: [{ id: 'n', etq: 'Todos', min: 0 }, { id: 'hd', etq: 'Hemodiálisis', hd: true }],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        por: {
+          n: [
+            '1.200 mg en dosis única, en 1.000 ml SG 5 % en 3 h',
+            'Oritavancina 1.200 mg en 1.000 ml SG 5 % IV en 3 h (dosis única).'
+          ],
+          hd: [
+            '1.200 mg en dosis única; sin ajuste (poca experiencia)',
+            'Oritavancina 1.200 mg en 1.000 ml SG 5 % IV en 3 h (dosis única).'
+          ]
+        }
+      }
+    ],
+    notaDosis: 'Falsea las pruebas de coagulación (TTPa hasta 5 días, TP/INR 12–24 h). Heparina sódica IV contraindicada 5 días.',
+    especiales: [
+      [
+        'Anticoagulación',
+        'Con acenocumarol o warfarina, vigilar sangrado (sube su efecto). Con heparina IV, usar otra opción.'
+      ]
+    ],
+    pasoVO: 'Sin equivalente oral; una dosis cubre todo el tratamiento.',
+    presentacion: 'Vial 400 mg (polvo); 3 viales por dosis.',
+    diluyentes: ['SG 5 %'],
+    diluNota: 'Solo SG 5 %: con SF precipita. Reconstituir cada vial con 40 ml de agua para inyección y diluir en 1.000 ml.',
+    administracion: 'Perfusión IV en 3 h.',
+    cubre: ['S. aureus, también SARM', 'Estreptococos', 'E. faecalis, también resistente a vancomicina (algunos)'],
+    noCubre: ['Gramnegativos', 'Anaerobios gramnegativos'],
+    contra: 'Alergia a glucopéptidos. Heparina sódica IV en los 5 días siguientes.',
+    adversos: [
+      'Náuseas, cefalea, diarrea.',
+      'Reacción infusional.',
+      'Osteomielitis: más fracasos en ensayos (no usar fuera de piel).',
+      'Abscesos en el lugar de infección.'
+    ],
+    interacciones: ['Acenocumarol o warfarina: sube su efecto.', 'Heparina IV: contraindicada (falsea el TTPa).'],
+    farma: [
+      ['Objetivo', 'Concentración y área bajo la curva altas con una sola dosis.'],
+      ['Vida media', 'Alrededor de 245 h (10 días).'],
+      ['Vía oral', 'No existe.'],
+      ['Difusión', 'Buena en piel y tejidos blandos.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h.']
+    ],
+    fuentes: [
+      'Ficha técnica de Tenkasi (CIMA, AEMPS), apartados 4.2, 4.4 y 4.5.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 1,2 g IV dosis única en 3 h.'
+    ],
+    pendiente: ['Disponibilidad en el hospital.', 'Uso restringido: adaptar al circuito del hospital.']
   },
   {
     id: 'daptomicina',
@@ -1967,6 +3446,67 @@ window.ANTIBIOTICOS = [
     ],
     fuentes: ['Ficha técnica de Zyvoxid (CIMA, AEMPS), apartados 4.2, 4.3, 4.4 y 4.5.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 0,6 g × 2 VO o IV.'],
     pendiente: ['Hemodiálisis: dosis tras la sesión.']
+  },
+  {
+    id: 'tedizolid',
+    nombre: 'Tedizolid',
+    marca: 'Sivextro',
+    vias: 'IV, VO',
+    familia: 'Oxazolidinonas',
+    grupo: 'Oxazolidinona',
+    eucast: 'Tedizolid',
+    clave: ['VO = IV', 'Una dosis al día', 'Reservar'],
+    actua: 'Oxazolidinona: frena la síntesis de proteínas de los grampositivos. Menos mielotóxica que linezolid en tratamientos cortos.',
+    usoRestringido: 'Uso restringido: infección de piel por grampositivos (6 días) cuando linezolid no es adecuado. Consultar con el equipo de antimicrobianos.',
+    tramos: [{ id: 'n', etq: 'Todos', min: 0 }, { id: 'hd', etq: 'Hemodiálisis', hd: true }],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        cuando: '6 días en infección de piel y partes blandas.',
+        por: {
+          n: [
+            '200 mg cada 24 h, en 250 ml SF 0,9 % en 60 min',
+            'Tedizolid 200 mg en 250 ml SF 0,9 % IV en 60 min cada 24 h.'
+          ],
+          hd: ['200 mg cada 24 h; sin ajuste', 'Tedizolid 200 mg en 250 ml SF 0,9 % IV en 60 min cada 24 h.']
+        }
+      },
+      {
+        id: 'vo',
+        etq: 'Vía oral',
+        via: 'VO',
+        por: { n: ['200 mg cada 24 h, con o sin comida'], hd: ['200 mg cada 24 h'] }
+      }
+    ],
+    notaDosis: 'Sin ajuste renal ni hepático. Menos interacción con antidepresivos que linezolid.',
+    especiales: [['Neutropenia', 'Poca experiencia: preferir otra opción.']],
+    pasoVO: 'Misma molécula: 200 mg cada 24 h VO.',
+    presentacion: 'Vial 200 mg (polvo). Comprimidos 200 mg.',
+    diluyentes: ['SF 0,9 %'],
+    diluNota: 'Reconstituir con 4 ml de agua para inyección y diluir en 250 ml de SF. No compatible con Ringer lactato.',
+    administracion: 'Perfusión IV en 60 min.',
+    cubre: ['S. aureus, también SARM', 'Estreptococos', 'E. faecalis (también resistente a vancomicina)'],
+    noCubre: ['Gramnegativos', 'Anaerobios gramnegativos'],
+    contra: 'Alergia a tedizolid.',
+    adversos: ['Náuseas, cefalea, diarrea.', 'Trombopenia y neuropatía en tratamientos largos (menos datos).'],
+    interacciones: [
+      'Sustratos de BCRP (rosuvastatina, metotrexato): pueden subir con la vía oral.',
+      'ISRS e IMAO: menor riesgo serotoninérgico que linezolid, vigilar.'
+    ],
+    farma: [
+      ['Objetivo', 'Área bajo la curva respecto a la CIM: una dosis al día.'],
+      ['Vida media', '12 h; metabolismo hepático.'],
+      ['Vía oral', 'Absorción 90 %: la VO equivale a la IV.'],
+      ['Difusión', 'Buena en piel, tejidos blandos y pulmón.'],
+      ['Respuesta esperable', 'Mejoría de la lesión en 48–72 h.']
+    ],
+    fuentes: [
+      'Ficha técnica de Sivextro (CIMA, AEMPS), apartados 4.2 y 6.6.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 0,2 g × 1 VO o IV.'
+    ],
+    pendiente: ['Uso restringido: adaptar al circuito del hospital.']
   },
   {
     id: 'fosfomicina',
@@ -2105,6 +3645,392 @@ window.ANTIBIOTICOS = [
     pendiente: ['Doxiciclina IV: ¿disponible en el hospital?', 'Dosis de 200 mg cada 12 h en infección grave (S. aureus, brucelosis).']
   },
   {
+    id: 'tigeciclina',
+    nombre: 'Tigeciclina',
+    marca: 'Tygacil y EFG',
+    vias: 'IV',
+    familia: 'Tetraciclinas',
+    grupo: 'Glicilciclina',
+    eucast: 'Tigeciclina',
+    clave: ['Solo IV', 'Niveles bajos en sangre', 'Reservar'],
+    actua: 'Derivado de tetraciclina: frena la síntesis de proteínas (30S); escapa a los mecanismos de resistencia de las tetraciclinas.',
+    usoRestringido: 'Uso restringido: más mortalidad que otros antibióticos en ensayos. Solo sin alternativa (multirresistentes), y no en bacteriemia ni neumonía. Consultar con el equipo de antimicrobianos.',
+    tramos: [{ id: 'n', etq: 'Todos', min: 0 }, { id: 'hd', etq: 'Hemodiálisis', hd: true }],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        cuando: 'Infección intraabdominal o de piel complicadas.',
+        por: {
+          n: [
+            'Carga 100 mg; después 50 mg cada 12 h, en 100 ml SF 0,9 % en 30–60 min',
+            'Tigeciclina 50 mg en 100 ml SF 0,9 % IV en 30 min cada 12 h (carga 100 mg).'
+          ],
+          hd: [
+            'Sin ajuste: carga 100 mg; después 50 mg cada 12 h',
+            'Tigeciclina 50 mg en 100 ml SF 0,9 % IV en 30 min cada 12 h (carga 100 mg).'
+          ]
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Fuera de ficha técnica: multirresistentes graves, en combinación.',
+        por: {
+          n: [
+            'Carga 200 mg; después 100 mg cada 12 h',
+            'Tigeciclina 100 mg en 100 ml SF 0,9 % IV en 60 min cada 12 h (carga 200 mg).'
+          ],
+          hd: [
+            'Carga 200 mg; después 100 mg cada 12 h',
+            'Tigeciclina 100 mg en 100 ml SF 0,9 % IV en 60 min cada 12 h (carga 200 mg).'
+          ]
+        }
+      }
+    ],
+    notaDosis: 'Sin ajuste renal. Fibrinógeno y transaminasas al empezar y semanal.',
+    especiales: [['Insuficiencia hepática grave (Child-Pugh C)', 'Carga 100 mg; después 25 mg cada 12 h.']],
+    pasoVO: 'Sin equivalente oral: según antibiograma (doxiciclina o minociclina si son sensibles).',
+    presentacion: 'Vial 50 mg (polvo).',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir con 5,3 ml y diluir en 100 ml. Se vuelve anaranjada; si es verde o negra, desechar.',
+    administracion: 'Perfusión IV en 30–60 min.',
+    cubre: [
+      'S. aureus, también SARM',
+      'Enterococcus, también resistente a vancomicina',
+      'Enterobacterias con BLEE o carbapenemasa',
+      'Acinetobacter baumannii',
+      'Anaerobios',
+      'Atípicos, Stenotrophomonas'
+    ],
+    noCubre: ['Pseudomonas aeruginosa', 'Proteus, Morganella y Providencia'],
+    espectroNota: 'Niveles en sangre y orina bajos: mala opción en bacteriemia e ITU.',
+    contra: 'Alergia a tetraciclinas. Embarazo y menores de 8 años.',
+    adversos: [
+      'Náuseas y vómitos (muy frecuentes).',
+      'Hipofibrinogenemia y alargamiento del TP (sangrado).',
+      'Pancreatitis aguda.',
+      'Hepatotoxicidad.',
+      'Fotosensibilidad.'
+    ],
+    interacciones: [
+      'Acenocumarol o warfarina: vigilar INR.',
+      'Tacrolimus, ciclosporina: pueden subir; niveles.',
+      'Anticonceptivos orales: pueden perder eficacia.'
+    ],
+    farma: [
+      ['Objetivo', 'Área bajo la curva respecto a la CIM.'],
+      ['Vida media', 'Alrededor de 40 h; eliminación biliar.'],
+      ['Vía oral', 'No existe.'],
+      ['Difusión', 'Muy alta en tejidos y bilis; baja en sangre, orina y LCR.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h; si no, cambiar.']
+    ],
+    fuentes: [
+      'Ficha técnica de Tygacil (CIMA, AEMPS), apartados 4.2, 4.4 y 4.8.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: carga 0,1 g; después 50 mg × 2 IV.'
+    ],
+    pendiente: ['Dosis alta (fuera de ficha técnica).', 'Uso restringido: adaptar al circuito del hospital.']
+  },
+  {
+    id: 'metronidazol',
+    nombre: 'Metronidazol',
+    marca: 'Flagyl y EFG',
+    vias: 'IV, VO',
+    familia: 'Nitroimidazoles',
+    grupo: 'Nitroimidazol',
+    eucast: 'Metronidazol',
+    clave: ['VO = IV', 'Anaerobios', 'Sin alcohol'],
+    actua: 'Nitroimidazol: dentro de anaerobios y protozoos forma radicales que rompen el ADN. Bactericida.',
+    tramos: [{ id: 'n', etq: 'Todos', min: 0 }, { id: 'hd', etq: 'Hemodiálisis', hd: true }],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis IV',
+        via: 'IV',
+        cuando: 'Infección intraabdominal, absceso, pie diabético (con otro antibiótico que cubra aerobios).',
+        por: {
+          n: [
+            '500 mg cada 8 h, bolsa lista de 100 ml en 30–60 min',
+            'Metronidazol 500 mg en 100 ml (bolsa lista) IV en 30 min cada 8 h.'
+          ],
+          hd: [
+            '500 mg cada 8 h; dar tras la sesión',
+            'Metronidazol 500 mg en 100 ml (bolsa lista) IV en 30 min cada 8 h.'
+          ]
+        }
+      },
+      {
+        id: 'vo',
+        etq: 'Vía oral',
+        via: 'VO',
+        cuando: 'C. difficile leve sin acceso a vancomicina o fidaxomicina: 500 mg cada 8 h, 10 días. Vaginosis o tricomonas: 500 mg cada 12 h, 7 días (tricomonas, 2 g dosis única). Giardia: 500 mg cada 8 h, 5–7 días.',
+        por: { n: ['500 mg cada 8 h'], hd: ['500 mg cada 8 h; dar tras la sesión'] }
+      }
+    ],
+    notaDosis: 'Sin ajuste renal. En absceso hepático amebiano: 750 mg cada 8 h, 7–10 días, y después un amebicida intraluminal.',
+    especiales: [
+      ['Insuficiencia hepática grave (Child-Pugh C)', 'Reducir a la mitad (500 mg cada 12 h).'],
+      ['Tratamientos >10 días', 'Vigilar neuropatía y síntomas neurológicos.']
+    ],
+    pasoVO: 'Misma molécula: 500 mg cada 8 h VO (absorción completa).',
+    presentacion: 'Bolsa 500 mg/100 ml (5 mg/ml). Comprimidos 250 mg. Óvulos y gel vaginal.',
+    diluyentes: ['Sin diluir'],
+    diluNota: 'La bolsa viene lista: no diluir ni refrigerar (precipita).',
+    administracion: 'Perfusión IV en 30–60 min (5 ml/min como máximo).',
+    cubre: [
+      'Anaerobios gramnegativos (Bacteroides, Prevotella, Fusobacterium)',
+      'Clostridium y C. difficile',
+      'Trichomonas, Giardia, Entamoeba histolytica',
+      'Gardnerella (vaginosis)',
+      'H. pylori (en combinación)'
+    ],
+    noCubre: ['Aerobios grampositivos y gramnegativos', 'Cutibacterium acnes, Actinomyces', 'Lactobacillus'],
+    espectroNota: 'Innecesario si ya se usa piperacilina-tazobactam, amoxicilina-clavulánico o un carbapenémico (cubren anaerobios).',
+    contra: 'Alergia a nitroimidazoles. Primer trimestre del embarazo (evitar si hay alternativa).',
+    adversos: [
+      'Sabor metálico, náuseas.',
+      'Efecto antabús con alcohol (hasta 48 h después).',
+      'Neuropatía periférica y encefalopatía (cerebelosa) en tratamientos largos.',
+      'Orina oscura.'
+    ],
+    interacciones: [
+      'Acenocumarol o warfarina: sube mucho el INR; vigilar.',
+      'Alcohol: reacción tipo disulfiram.',
+      'Litio, busulfán, fenitoína: pueden subir.',
+      'Fármacos que alargan el QT: vigilar.'
+    ],
+    farma: [
+      ['Objetivo', 'Concentración máxima respecto a la CIM.'],
+      ['Vida media', '8 h; metabolismo hepático.'],
+      ['Vía oral', 'Absorción casi completa: la VO equivale a la IV.'],
+      ['Difusión', 'Excelente: abscesos, cerebro, LCR, hueso, bilis.'],
+      ['Respuesta esperable', 'Mejoría en 48–72 h.']
+    ],
+    fuentes: [
+      'Ficha técnica de metronidazol (CIMA, AEMPS), apartados 4.2, 4.4 y 4.5.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 0,5 g × 3 IV o VO.'
+    ],
+    pendiente: ['Dosis en insuficiencia hepática grave.']
+  },
+  {
+    id: 'rifampicina',
+    nombre: 'Rifampicina',
+    marca: 'Rifaldin y EFG',
+    vias: 'IV, VO',
+    familia: 'Rifamicinas',
+    grupo: 'Rifamicina',
+    eucast: 'Rifampicina',
+    clave: ['Nunca sola', 'Muchas interacciones', 'Orina naranja'],
+    actua: 'Rifamicina: bloquea la ARN polimerasa bacteriana. Penetra en biopelículas: útil en infecciones de prótesis.',
+    tramos: [{ id: 'n', etq: 'Todos', min: 0 }, { id: 'hd', etq: 'Hemodiálisis', hd: true }],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Vía oral',
+        via: 'VO',
+        cuando: 'Infección de prótesis articular o valvular por estafilococo, brucelosis, siempre combinada. En ayunas (1 h antes o 2 h después de comer).',
+        por: {
+          n: ['600 mg cada 24 h (o 300–450 mg cada 12 h)'],
+          hd: ['600 mg cada 24 h; sin ajuste']
+        }
+      },
+      {
+        id: 'iv',
+        etq: 'Dosis IV',
+        via: 'IV',
+        cuando: 'Si no puede tomar por boca.',
+        por: {
+          n: [
+            '600 mg cada 24 h, en 500 ml SG 5 % en 3 h',
+            'Rifampicina 600 mg en 500 ml SG 5 % IV en 3 h cada 24 h.'
+          ],
+          hd: ['600 mg cada 24 h; sin ajuste', 'Rifampicina 600 mg en 500 ml SG 5 % IV en 3 h cada 24 h.']
+        }
+      }
+    ],
+    notaDosis: 'Nunca en monoterapia (resistencia rápida). En prótesis, empezar cuando la bacteriemia se haya negativizado y el foco esté drenado. Transaminasas y hemograma al inicio y cada 2–4 semanas.',
+    especiales: [
+      [
+        'Insuficiencia hepática',
+        'Evitar en la grave; en la leve o moderada, vigilar transaminasas y bilirrubina.'
+      ]
+    ],
+    pasoVO: 'Misma molécula: 600 mg cada 24 h VO.',
+    presentacion: 'Vial 600 mg (polvo con disolvente). Cápsulas 300 mg. Suspensión 100 mg/5 ml.',
+    diluyentes: ['SG 5 %', 'SF 0,9 %'],
+    diluNota: 'Reconstituir con el disolvente (10 ml) y diluir en 500 ml.',
+    administracion: 'Perfusión IV en 2–3 h.',
+    cubre: [
+      'S. aureus y estafilococo coagulasa negativo (en biopelícula)',
+      'Brucella',
+      'Legionella',
+      'Neisseria meningitidis (profilaxis de contactos)',
+      'Micobacterias'
+    ],
+    noCubre: ['Enterobacterias y Pseudomonas', 'Enterococcus (en general)'],
+    contra: 'Alergia a rifamicinas. Ictericia. Con inhibidores de la proteasa del VIH, lurasidona, voriconazol y otros sustratos clave.',
+    adversos: [
+      'Coloración naranja de orina, lágrimas y lentes de contacto.',
+      'Hepatotoxicidad (más con isoniazida o alcohol).',
+      'Síndrome pseudogripal, trombopenia y fracaso renal con dosis intermitentes.',
+      'Náuseas, exantema.'
+    ],
+    interacciones: [
+      'Inductor potente (CYP3A4, 2C9, P-gp): baja muchos fármacos hasta 2 semanas después de retirarla.',
+      'ACOD, acenocumarol, tacrolimus, ciclosporina, corticoides, anticonceptivos, azoles, opioides, antirretrovirales: bajan; revisar toda la medicación.',
+      'Pedir ayuda a farmacia antes de empezar.'
+    ],
+    farma: [
+      ['Objetivo', 'Área bajo la curva respecto a la CIM.'],
+      ['Vida media', '2–5 h; metabolismo hepático y eliminación biliar.'],
+      ['Vía oral', 'Absorción alta en ayunas.'],
+      ['Difusión', 'Excelente: hueso, biopelícula, abscesos, LCR, dentro de las células.'],
+      ['Respuesta esperable', 'Contribuye a la curación de la infección protésica a semanas.']
+    ],
+    fuentes: [
+      'Ficha técnica de Rifaldin (CIMA, AEMPS), apartados 4.2, 4.3 y 4.5.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 0,6 g × 1 VO o IV.',
+      'Guía IDSA 2013 de infección de prótesis articular.'
+    ],
+    pendiente: [
+      'Dosis en prótesis (600 mg al día frente a 450 mg cada 12 h).',
+      'Revisión de contraindicaciones por interacción.'
+    ]
+  },
+  {
+    id: 'rifaximina',
+    nombre: 'Rifaximina',
+    marca: 'Spiraxin, Zaxine',
+    vias: 'VO',
+    familia: 'Rifamicinas',
+    grupo: 'Rifamicina no absorbible',
+    eucast: 'Rifaximina',
+    clave: ['Solo VO', 'No se absorbe', 'Embarazo: evitar'],
+    actua: 'Rifamicina que no se absorbe: actúa solo en la luz intestinal y reduce las bacterias productoras de amonio.',
+    tramos: [{ id: 'n', etq: 'Todos', min: 0 }, { id: 'hd', etq: 'Hemodiálisis', hd: true }],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Encefalopatía hepática',
+        via: 'VO',
+        cuando: 'Prevención de recurrencias, añadida a lactulosa.',
+        por: { n: ['550 mg cada 12 h, mantenido'], hd: ['550 mg cada 12 h; sin ajuste'] }
+      },
+      {
+        id: 'vo',
+        etq: 'Diarrea del viajero',
+        via: 'VO',
+        cuando: 'Sin fiebre ni sangre en heces.',
+        por: { n: ['200 mg cada 8 h, 3 días'], hd: ['200 mg cada 8 h, 3 días'] }
+      }
+    ],
+    notaDosis: 'Sin ajuste renal ni hepático. También usada en sobrecrecimiento bacteriano (400 mg cada 8 h, 10–14 días).',
+    especiales: [],
+    pasoVO: 'Es oral.',
+    presentacion: 'Comprimidos 200 mg (Spiraxin) y 550 mg (Zaxine).',
+    diluyentes: [],
+    administracion: 'Oral, con o sin comida.',
+    cubre: ['Bacterias intestinales productoras de amonio', 'E. coli enterotoxigénica (diarrea del viajero)'],
+    noCubre: ['Infecciones sistémicas', 'Campylobacter, Shigella, Salmonella invasivas (diarrea con fiebre o sangre)'],
+    contra: 'Alergia a rifamicinas. Obstrucción intestinal.',
+    adversos: ['Náuseas, flatulencia.', 'Edema periférico y ascitis en cirróticos (raro).', 'C. difficile (raro).'],
+    interacciones: ['Mínimas (no se absorbe). En insuficiencia hepática grave, vigilar ciclosporina y acenocumarol.'],
+    farma: [
+      ['Objetivo', 'Concentración alta en la luz intestinal.'],
+      ['Vida media', 'No relevante (absorción <1 %).'],
+      ['Vía oral', 'No se absorbe: actúa solo en el intestino.'],
+      ['Difusión', 'Solo luz intestinal.'],
+      ['Respuesta esperable', 'Menos ingresos por encefalopatía a meses.']
+    ],
+    fuentes: [
+      'Fichas técnicas de Spiraxin y Zaxine (CIMA, AEMPS), apartados 4.1 y 4.2.',
+      'Guía EASL 2022 de encefalopatía hepática.'
+    ],
+    pendiente: ['Revisión general de la ficha.']
+  },
+  {
+    id: 'nitrofurantoina',
+    nombre: 'Nitrofurantoína',
+    marca: 'Furantoína',
+    vias: 'VO',
+    familia: 'Nitrofuranos',
+    grupo: 'Nitrofurano',
+    eucast: 'Nitrofurantoína',
+    clave: ['Solo cistitis', 'Solo VO', 'Evitar con FG <45'],
+    actua: 'Nitrofurano: las bacterias lo convierten en compuestos que dañan su ADN y ribosomas. Solo alcanza niveles útiles en orina.',
+    tramos: [
+      { id: 'n', etq: '≥45', min: 45 },
+      { id: 'm', etq: '30–44', min: 30 },
+      { id: 'g', etq: '<30', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Cistitis no complicada',
+        via: 'VO',
+        cuando: 'Con comida (mejor absorción y menos náuseas).',
+        por: {
+          n: ['50–100 mg cada 6–8 h, 5 días'],
+          m: ['Solo tratamiento corto (5 días) si no hay alternativa', '', 'aviso'],
+          g: ['Contraindicada (no llega a la orina y es más tóxica)', '', 'aviso'],
+          hd: ['Contraindicada', '', 'aviso']
+        }
+      },
+      {
+        id: 'vo',
+        etq: 'Profilaxis de ITU recurrente',
+        via: 'VO',
+        cuando: 'Tras descartar causa corregible. Revisar a los 6 meses.',
+        por: {
+          n: ['50–100 mg al acostarse'],
+          m: ['Evitar (tratamiento largo)', '', 'aviso'],
+          g: ['Contraindicada', '', 'aviso'],
+          hd: ['Contraindicada', '', 'aviso']
+        }
+      }
+    ],
+    notaDosis: 'Solo cistitis: no sirve en pielonefritis, prostatitis ni bacteriemia.',
+    especiales: [
+      ['Tratamientos largos', 'Vigilar tos, disnea (fibrosis pulmonar), transaminasas y neuropatía.'],
+      ['Embarazo', 'Evitar a término (hemólisis en el recién nacido).']
+    ],
+    pasoVO: 'Es oral.',
+    presentacion: 'Comprimidos 50 mg.',
+    diluyentes: [],
+    administracion: 'Oral, con comida.',
+    cubre: [
+      'E. coli (resistencia baja)',
+      'Enterococcus faecalis y faecium (también resistentes a vancomicina)',
+      'S. saprophyticus',
+      'Citrobacter, algunas Klebsiella y Enterobacter'
+    ],
+    noCubre: ['Proteus, Morganella, Providencia, Serratia', 'Pseudomonas', 'Infecciones fuera de la vejiga'],
+    contra: 'Alergia a nitrofuranos. FG <45 ml/min (salvo curso corto con 30–44). Déficit de G6PD. Embarazo a término.',
+    adversos: [
+      'Náuseas, cefalea.',
+      'Reacción pulmonar aguda (fiebre, disnea, infiltrados) o crónica (fibrosis).',
+      'Hepatitis crónica en tratamientos largos.',
+      'Neuropatía periférica.',
+      'Orina de color pardo.'
+    ],
+    interacciones: ['Antiácidos con magnesio: bajan la absorción.', 'Probenecid: baja la concentración en orina.'],
+    farma: [
+      ['Objetivo', 'Concentración alta en orina.'],
+      ['Vida media', 'Alrededor de 20 min; eliminación renal.'],
+      ['Vía oral', 'Buena absorción, mejor con comida.'],
+      ['Difusión', 'Solo orina: niveles en sangre y tejidos insuficientes.'],
+      ['Respuesta esperable', 'Menos síntomas en 48 h.']
+    ],
+    fuentes: [
+      'Ficha técnica de Furantoína (CIMA, AEMPS), apartados 4.2 y 4.3.',
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 50–100 mg × 3–4 VO.'
+    ],
+    pendiente: ['Uso con FG 30–44.']
+  },
+  {
     id: 'fluconazol',
     nombre: 'Fluconazol',
     marca: 'Diflucan y EFG',
@@ -2232,6 +4158,90 @@ window.ANTIBIOTICOS = [
     pendiente: ['Objetivo de niveles.', 'Presentaciones comercializadas.']
   },
   {
+    id: 'voriconazol',
+    nombre: 'Voriconazol',
+    marca: 'Vfend y EFG',
+    vias: 'IV, VO',
+    familia: 'Antifúngicos',
+    grupo: 'Azol (triazol)',
+    eucast: 'Voriconazol',
+    clave: ['Vigilar niveles', 'Muchas interacciones', 'Embarazo: evitar'],
+    actua: 'Azol de amplio espectro: bloquea la síntesis de ergosterol. De elección en aspergilosis invasiva.',
+    tramos: [
+      { id: 'n', etq: '≥50', min: 50 },
+      { id: 'g', etq: '<50', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis IV',
+        via: 'IV',
+        cuando: 'Carga 6 mg/kg cada 12 h el primer día. Peso real (en obesidad, ajustado).',
+        por: {
+          n: [
+            'Carga 6 mg/kg cada 12 h, 2 dosis; después 4 mg/kg cada 12 h',
+            'Voriconazol 4 mg/kg en 100 ml SF 0,9 % IV en 2 h cada 12 h (carga 6 mg/kg cada 12 h, 2 dosis).'
+          ],
+          g: ['IV no recomendada (se acumula el excipiente): usar la VO', '', 'aviso'],
+          hd: ['IV no recomendada: usar la VO', '', 'aviso']
+        }
+      },
+      {
+        id: 'vo',
+        etq: 'Vía oral',
+        via: 'VO',
+        cuando: '<40 kg: carga 200 mg cada 12 h; después 100 mg cada 12 h.',
+        por: {
+          n: ['Carga 400 mg cada 12 h, 2 dosis; después 200 mg cada 12 h (300 mg si no responde)'],
+          g: ['Sin ajuste: carga 400 mg cada 12 h; después 200 mg cada 12 h'],
+          hd: ['Sin ajuste']
+        }
+      }
+    ],
+    notaDosis: 'Niveles valle al 5.º día. Comprimidos 1 h antes o después de comer.',
+    especiales: [['Insuficiencia hepática leve o moderada (Child-Pugh A–B)', 'Carga igual; mantenimiento a la mitad.']],
+    pasoVO: 'Misma molécula: 200 mg cada 12 h VO (absorción 96 %).',
+    presentacion: 'Vial 200 mg (polvo). Comprimidos 50 y 200 mg. Suspensión 40 mg/ml.',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir con 19 ml de agua para inyección (10 mg/ml) y diluir a 0,5–5 mg/ml.',
+    administracion: 'Perfusión IV a 3 mg/kg/h como máximo (1–2 h).',
+    cubre: [
+      'Aspergillus',
+      'Candida, también C. krusei y muchas C. glabrata',
+      'Scedosporium, Fusarium',
+      'Cryptococcus, hongos dimórficos'
+    ],
+    noCubre: ['Mucorales'],
+    espectroNota: 'Si puede haber mucorales (sinusitis en diabético, profilaxis previa con voriconazol), usar anfotericina B o isavuconazol.',
+    contra: 'Alergia a azoles. Con rifampicina, rifabutina, carbamazepina, fenobarbital, hipérico, efavirenz a dosis altas, ritonavir a dosis altas, sirolimus, ergotamínicos, pimozida, quinidina, ivabradina, naloxegol o tolvaptán.',
+    adversos: [
+      'Alteraciones visuales transitorias (30 %).',
+      'Alucinaciones y confusión con niveles altos.',
+      'Hepatotoxicidad.',
+      'Fotosensibilidad y cáncer de piel en tratamientos largos.',
+      'Prolongación del QT.',
+      'Periostitis por flúor (tratamientos largos).'
+    ],
+    interacciones: [
+      'Inhibe CYP2C19, 2C9 y 3A4: revisar toda la medicación.',
+      'Tacrolimus, ciclosporina: bajar la dosis (tacrolimus a un tercio) y niveles.',
+      'Acenocumarol, sulfonilureas, estatinas, benzodiacepinas, opioides: suben.',
+      'Omeprazol: suben los dos.',
+      'Fármacos que alargan el QT: vigilar ECG.'
+    ],
+    farma: [
+      ['Objetivo', 'Área bajo la curva respecto a la CIM.'],
+      ['Vida media', 'Dosis-dependiente (6 h o más); metabolismo hepático muy variable (CYP2C19).'],
+      ['Vía oral', 'Absorción 96 %: la VO equivale a la IV.'],
+      ['Difusión', 'Muy buena en pulmón, cerebro, LCR y ojo. Poca en orina.'],
+      ['Respuesta esperable', 'Clínica y radiológica en 1–2 semanas.'],
+      ['Niveles', 'Valle 1–5,5 mg/l (2–5,5 en infección grave o del SNC).']
+    ],
+    fuentes: ['Ficha técnica de Vfend (CIMA, AEMPS), apartados 4.2, 4.3 y 4.5.', 'Guía IDSA 2016 de aspergilosis.'],
+    pendiente: ['IV con ClCr <50 (excipiente ciclodextrina).', 'Objetivo de niveles.']
+  },
+  {
     id: 'isavuconazol',
     nombre: 'Isavuconazol',
     marca: 'Cresemba',
@@ -2290,6 +4300,459 @@ window.ANTIBIOTICOS = [
     ],
     fuentes: ['Ficha técnica de Cresemba (CIMA, AEMPS), apartados 4.2, 4.3, 4.5 y 6.6.', 'Guía ESCMID/ECMM 2019 de mucormicosis y guía IDSA 2016 de aspergilosis.'],
     pendiente: ['Uso restringido: adaptar al circuito del hospital.']
+  },
+  {
+    id: 'caspofungina',
+    nombre: 'Caspofungina',
+    marca: 'Cancidas y EFG',
+    vias: 'IV',
+    familia: 'Antifúngicos',
+    grupo: 'Equinocandina',
+    eucast: 'Caspofungina',
+    clave: ['Una dosis al día', 'Solo IV', 'Embarazo: evitar'],
+    actua: 'Equinocandina: bloquea la síntesis de glucano de la pared del hongo. Fungicida frente a Candida.',
+    tramos: [{ id: 'n', etq: 'Todos', min: 0 }, { id: 'hd', etq: 'Hemodiálisis', hd: true }],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        cuando: 'Candidemia o candidiasis invasiva, sobre todo en paciente inestable. >80 kg: 70 mg al día.',
+        por: {
+          n: [
+            'Carga 70 mg; después 50 mg cada 24 h, en 250 ml SF 0,9 % en 60 min',
+            'Caspofungina 50 mg en 250 ml SF 0,9 % IV en 60 min cada 24 h (primera dosis 70 mg).'
+          ],
+          hd: [
+            'Sin ajuste: carga 70 mg; después 50 mg cada 24 h',
+            'Caspofungina 50 mg en 250 ml SF 0,9 % IV en 60 min cada 24 h (primera dosis 70 mg).'
+          ]
+        }
+      }
+    ],
+    notaDosis: 'Sin ajuste renal. Cuando el paciente esté estable, hemocultivos negativos y Candida sensible, pasar a fluconazol (a los 5–7 días).',
+    especiales: [
+      ['Insuficiencia hepática moderada (Child-Pugh B)', 'Carga 70 mg; después 35 mg cada 24 h.'],
+      ['Con rifampicina, carbamazepina, fenitoína o dexametasona', '70 mg cada 24 h.']
+    ],
+    pasoVO: 'Sin equivalente oral: fluconazol si la especie es sensible.',
+    presentacion: 'Vial 50 mg y 70 mg (polvo). Conservar en nevera.',
+    diluyentes: ['SF 0,9 %', 'Ringer lactato'],
+    diluNota: 'Solo SF o Ringer lactato: no compatible con soluciones glucosadas. Reconstituir con 10,5 ml y diluir en 250 ml.',
+    administracion: 'Perfusión IV en 60 min.',
+    cubre: ['Candida, también C. glabrata y C. krusei', 'Aspergillus (rescate)'],
+    noCubre: ['Cryptococcus', 'Mucorales', 'Fusarium, Trichosporon'],
+    espectroNota: 'C. parapsilosis: CIM más altas, pero suele responder. Mala difusión a ojo, LCR y orina.',
+    contra: 'Alergia a caspofungina.',
+    adversos: [
+      'Flebitis, fiebre.',
+      'Elevación de transaminasas.',
+      'Hipopotasemia.',
+      'Reacción por liberación de histamina (rara).'
+    ],
+    interacciones: [
+      'Ciclosporina: sube la caspofungina y las transaminasas; vigilar.',
+      'Tacrolimus: baja su nivel; vigilar.',
+      'Inductores (rifampicina y otros): subir a 70 mg.'
+    ],
+    farma: [
+      ['Objetivo', 'Área bajo la curva respecto a la CIM: una dosis al día con carga.'],
+      ['Vida media', '9–11 h; degradación hepática.'],
+      ['Vía oral', 'No existe.'],
+      ['Difusión', 'Buena en sangre, hígado, bazo y pulmón. Escasa en ojo, LCR y orina.'],
+      [
+        'Respuesta esperable',
+        'Hemocultivos negativos en pocos días; mantener 14 días tras el primero negativo.'
+      ]
+    ],
+    fuentes: ['Ficha técnica de Cancidas (CIMA, AEMPS), apartados 4.2, 4.5 y 6.6.', 'Guía IDSA 2016 de candidiasis.'],
+    pendiente: ['Revisión general de la ficha.']
+  },
+  {
+    id: 'micafungina',
+    nombre: 'Micafungina',
+    marca: 'Mycamine y EFG',
+    vias: 'IV',
+    familia: 'Antifúngicos',
+    grupo: 'Equinocandina',
+    eucast: 'Micafungina',
+    clave: ['Una dosis al día', 'Solo IV', 'Embarazo: evitar'],
+    actua: 'Equinocandina: bloquea la síntesis de glucano de la pared del hongo. Sin dosis de carga.',
+    tramos: [{ id: 'n', etq: 'Todos', min: 0 }, { id: 'hd', etq: 'Hemodiálisis', hd: true }],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        cuando: 'Candidemia o candidiasis invasiva. Esofágica: 150 mg. Profilaxis: 50 mg.',
+        por: {
+          n: [
+            '100 mg cada 24 h, en 100 ml SF 0,9 % en 60 min',
+            'Micafungina 100 mg en 100 ml SF 0,9 % IV en 60 min cada 24 h.'
+          ],
+          hd: ['Sin ajuste: 100 mg cada 24 h', 'Micafungina 100 mg en 100 ml SF 0,9 % IV en 60 min cada 24 h.']
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Respuesta insuficiente u obesidad.',
+        por: {
+          n: ['200 mg cada 24 h', 'Micafungina 200 mg en 100 ml SF 0,9 % IV en 60 min cada 24 h.'],
+          hd: ['200 mg cada 24 h', 'Micafungina 200 mg en 100 ml SF 0,9 % IV en 60 min cada 24 h.']
+        }
+      }
+    ],
+    notaDosis: 'Sin ajuste renal ni en insuficiencia hepática leve o moderada. Pasar a fluconazol cuando esté estable y la especie sea sensible.',
+    especiales: [],
+    pasoVO: 'Sin equivalente oral: fluconazol si la especie es sensible.',
+    presentacion: 'Vial 50 mg y 100 mg (polvo).',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Reconstituir sin agitar y diluir en 100 ml. Proteger la bolsa de la luz.',
+    administracion: 'Perfusión IV en 60 min.',
+    cubre: ['Candida, también C. glabrata y C. krusei', 'Aspergillus (rescate o combinada)'],
+    noCubre: ['Cryptococcus', 'Mucorales', 'Fusarium, Trichosporon'],
+    espectroNota: 'C. parapsilosis: CIM más altas. Mala difusión a ojo, LCR y orina.',
+    contra: 'Alergia a micafungina u otras equinocandinas.',
+    adversos: [
+      'Elevación de transaminasas (en animales, tumores hepáticos con uso prolongado).',
+      'Hemólisis (rara).',
+      'Flebitis, náuseas, hipopotasemia.'
+    ],
+    interacciones: ['Sirolimus, nifedipino, itraconazol: pueden subir; vigilar.'],
+    farma: [
+      ['Objetivo', 'Área bajo la curva respecto a la CIM: una dosis al día.'],
+      ['Vida media', '13–17 h; degradación hepática.'],
+      ['Vía oral', 'No existe.'],
+      ['Difusión', 'Buena en sangre, hígado, bazo y pulmón. Escasa en ojo, LCR y orina.'],
+      [
+        'Respuesta esperable',
+        'Hemocultivos negativos en pocos días; mantener 14 días tras el primero negativo.'
+      ]
+    ],
+    fuentes: ['Ficha técnica de Mycamine (CIMA, AEMPS), apartados 4.2, 4.4 y 6.6.', 'Guía IDSA 2016 de candidiasis.'],
+    pendiente: ['Revisión general de la ficha.']
+  },
+  {
+    id: 'anfotericina',
+    nombre: 'Anfotericina B liposomal',
+    marca: 'AmBisome',
+    vias: 'IV',
+    familia: 'Antifúngicos',
+    grupo: 'Polieno',
+    eucast: 'Anfotericina B',
+    clave: ['Concentración-dependiente', 'Nefrotóxica', 'Embarazo: puede usarse'],
+    actua: 'Polieno: se une al ergosterol y abre poros en la membrana del hongo. El liposoma reduce la toxicidad renal.',
+    tramos: [{ id: 'n', etq: 'Todos', min: 0 }, { id: 'hd', etq: 'Hemodiálisis', hd: true }],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis habitual',
+        via: 'IV',
+        cuando: 'Candidiasis invasiva, aspergilosis, criptococosis (3–4 mg/kg con flucitosina), leishmaniasis visceral.',
+        por: {
+          n: [
+            '3 mg/kg cada 24 h, en 250 ml SG 5 % en 60 min',
+            'Anfotericina B liposomal 3 mg/kg en 250 ml SG 5 % IV en 60 min cada 24 h.'
+          ],
+          hd: [
+            '3 mg/kg cada 24 h; sin ajuste',
+            'Anfotericina B liposomal 3 mg/kg en 250 ml SG 5 % IV en 60 min cada 24 h.'
+          ]
+        }
+      },
+      {
+        id: 'alta',
+        etq: 'Dosis alta',
+        via: 'IV',
+        cuando: 'Mucormicosis (5–10 mg/kg) o infección del SNC.',
+        por: {
+          n: [
+            '5 mg/kg cada 24 h (hasta 10 mg/kg en mucormicosis del SNC)',
+            'Anfotericina B liposomal 5 mg/kg en 250 ml SG 5 % IV en 2 h cada 24 h.'
+          ],
+          hd: [
+            '5 mg/kg cada 24 h; sin ajuste',
+            'Anfotericina B liposomal 5 mg/kg en 250 ml SG 5 % IV en 2 h cada 24 h.'
+          ]
+        }
+      }
+    ],
+    notaDosis: 'Sin ajuste renal, pero si la creatinina sube, valorar otra opción. Antes de cada dosis, 500 ml de SF ayudan a proteger el riñón. Potasio y magnesio diarios.',
+    especiales: [
+      [
+        'Reacción a la perfusión (fiebre, escalofríos)',
+        'Enlentecer a 2 h; paracetamol o antihistamínico antes de la siguiente.'
+      ]
+    ],
+    pasoVO: 'Sin equivalente oral: según especie (fluconazol, voriconazol, isavuconazol o posaconazol).',
+    presentacion: 'Vial 50 mg (polvo).',
+    diluyentes: ['SG 5 %'],
+    diluNota: 'Solo SG 5 % (con SF precipita). Reconstituir con 12 ml de agua para inyección (4 mg/ml) y diluir a 0,2–2 mg/ml con filtro de 5 µm. Lavar la vía con SG 5 %.',
+    administracion: 'Perfusión IV en 30–60 min (2 h si hay reacción o dosis >5 mg/kg).',
+    cubre: [
+      'Candida (también C. glabrata y C. krusei)',
+      'Aspergillus',
+      'Mucorales',
+      'Cryptococcus',
+      'Histoplasma y otros dimórficos',
+      'Leishmania'
+    ],
+    noCubre: ['Aspergillus terreus', 'Candida lusitaniae', 'Scedosporium y Fusarium (variable)'],
+    contra: 'Alergia a anfotericina B.',
+    adversos: [
+      'Nefrotoxicidad (menos que la convencional).',
+      'Hipopotasemia e hipomagnesemia.',
+      'Fiebre y escalofríos con la perfusión.',
+      'Dolor torácico o lumbar al inicio de la perfusión.',
+      'Anemia.'
+    ],
+    interacciones: [
+      'Aminoglucósidos, vancomicina, ciclosporina, tacrolimus, cisplatino, contraste: más nefrotoxicidad.',
+      'Corticoides y diuréticos: más hipopotasemia.',
+      'Digoxina: la hipopotasemia aumenta su toxicidad.'
+    ],
+    farma: [
+      ['Objetivo', 'Concentración máxima respecto a la CIM: una dosis al día.'],
+      ['Vida media', 'Muy larga (días); eliminación lenta.'],
+      ['Vía oral', 'No se absorbe.'],
+      ['Difusión', 'Buena en hígado, bazo, pulmón y cerebro (la liposomal). Escasa en orina.'],
+      ['Respuesta esperable', 'Clínica en 1–2 semanas.']
+    ],
+    fuentes: [
+      'Ficha técnica de AmBisome (CIMA, AEMPS), apartados 4.2, 4.4 y 6.6.',
+      'Guías IDSA 2016 de candidiasis y aspergilosis y guía ECMM/MSG 2019 de mucormicosis.'
+    ],
+    pendiente: ['Prehidratación con SF y premedicación.']
+  },
+  {
+    id: 'aciclovir',
+    nombre: 'Aciclovir',
+    marca: 'Zovirax y EFG',
+    vias: 'IV, VO',
+    familia: 'Antivirales',
+    grupo: 'Análogo de la guanosina',
+    eucast: 'Aciclovir',
+    clave: ['Hidratar', 'VO: absorción baja', 'Embarazo: puede usarse'],
+    actua: 'Análogo de nucleósido: frena la ADN polimerasa del herpes simple y varicela-zóster tras activarse en la célula infectada.',
+    tramos: [
+      { id: 'n', etq: '>50', min: 50, estricto: true },
+      { id: 'm', etq: '25–50', min: 25 },
+      { id: 'l', etq: '10–24', min: 10 },
+      { id: 'g', etq: '<10', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Dosis IV',
+        via: 'IV',
+        cuando: 'Encefalitis herpética, zóster diseminado o en inmunodeprimido: 10 mg/kg. Herpes mucocutáneo grave: 5 mg/kg. Peso ideal o ajustado.',
+        por: {
+          n: [
+            '10 mg/kg cada 8 h, en 250 ml SF 0,9 % en 60 min',
+            'Aciclovir 10 mg/kg en 250 ml SF 0,9 % IV en 60 min cada 8 h.'
+          ],
+          m: ['10 mg/kg cada 12 h', 'Aciclovir 10 mg/kg en 250 ml SF 0,9 % IV en 60 min cada 12 h.'],
+          l: ['10 mg/kg cada 24 h', 'Aciclovir 10 mg/kg en 250 ml SF 0,9 % IV en 60 min cada 24 h.'],
+          g: ['5 mg/kg cada 24 h', 'Aciclovir 5 mg/kg en 250 ml SF 0,9 % IV en 60 min cada 24 h.'],
+          hd: [
+            '5 mg/kg cada 24 h, después de la sesión los días de diálisis',
+            'Aciclovir 5 mg/kg en 250 ml SF 0,9 % IV en 60 min cada 24 h (tras la hemodiálisis).'
+          ]
+        }
+      },
+      {
+        id: 'vo',
+        etq: 'Vía oral',
+        via: 'VO',
+        cuando: 'Herpes simple: 400 mg cada 8 h. Mejor valaciclovir (menos tomas).',
+        por: {
+          n: ['Herpes zóster: 800 mg 5 veces al día, 7 días'],
+          m: ['800 mg 5 veces al día'],
+          l: ['800 mg cada 8 h'],
+          g: ['800 mg cada 12 h'],
+          hd: ['800 mg cada 12 h; una dosis tras la sesión']
+        }
+      }
+    ],
+    notaDosis: 'Hidratar bien (riesgo de cristales en el riñón) y creatinina cada 48 h. En obesidad, peso ideal o ajustado.',
+    especiales: [
+      [
+        'Insuficiencia renal o anciano',
+        'Más neurotoxicidad (confusión, alucinaciones, mioclonías): ajustar bien y vigilar.'
+      ]
+    ],
+    pasoVO: 'Valaciclovir 1 g cada 8 h cuando mejore (en encefalitis, completar 14–21 días, la mayor parte IV).',
+    presentacion: 'Vial 250 mg (polvo o solución). Comprimidos 200 y 800 mg.',
+    diluyentes: ['SF 0,9 %', 'SG 5 %'],
+    diluNota: 'Diluir a ≤5 mg/ml (hasta 500 mg en 100 ml; más dosis en 250 ml).',
+    administracion: 'Perfusión IV en 60 min. Muy irritante si se extravasa.',
+    cubre: ['Herpes simple 1 y 2', 'Varicela-zóster'],
+    noCubre: ['Citomegalovirus (actividad escasa)', 'Herpes resistente (mutación de timidina cinasa)'],
+    contra: 'Alergia a aciclovir o valaciclovir.',
+    adversos: [
+      'Nefropatía por cristales y fracaso renal (dosis altas, deshidratación).',
+      'Neurotoxicidad: confusión, temblor, alucinaciones.',
+      'Flebitis.',
+      'Náuseas.'
+    ],
+    interacciones: [
+      'Nefrotóxicos (aminoglucósidos, AINE, ciclosporina, tacrolimus): más fracaso renal.',
+      'Micofenolato: suben ambos.',
+      'Probenecid: sube el aciclovir.'
+    ],
+    farma: [
+      ['Objetivo', 'Tiempo con niveles por encima de la concentración inhibitoria: 3 dosis al día.'],
+      ['Vida media', '2–3 h (hasta 20 h en insuficiencia renal grave); eliminación renal.'],
+      ['Vía oral', 'Absorción 15–30 %: por eso se usa valaciclovir.'],
+      ['Difusión', 'Buena en LCR (50 % del plasma), piel y vesículas.'],
+      ['Respuesta esperable', 'Zóster: menos dolor y lesiones nuevas en 3 días. Encefalitis: mejoría lenta.']
+    ],
+    fuentes: ['Ficha técnica de Zovirax IV y comprimidos (CIMA, AEMPS), apartados 4.2 y 4.4.'],
+    pendiente: ['Dosis por tramo renal y peso en obesidad.']
+  },
+  {
+    id: 'valaciclovir',
+    nombre: 'Valaciclovir',
+    marca: 'Valtrex y EFG',
+    vias: 'VO',
+    familia: 'Antivirales',
+    grupo: 'Profármaco de aciclovir',
+    eucast: 'Valaciclovir',
+    clave: ['Solo VO', 'Buena absorción', 'Embarazo: puede usarse'],
+    actua: 'Profármaco de aciclovir: tras absorberse se convierte en aciclovir, con niveles mucho más altos que aciclovir oral.',
+    tramos: [
+      { id: 'n', etq: '≥50', min: 50 },
+      { id: 'm', etq: '30–49', min: 30 },
+      { id: 'l', etq: '10–29', min: 10 },
+      { id: 'g', etq: '<10', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Herpes zóster',
+        via: 'VO',
+        cuando: 'Empezar en las primeras 72 h; 7 días.',
+        por: {
+          n: ['1 g cada 8 h'],
+          m: ['1 g cada 12 h'],
+          l: ['1 g cada 24 h'],
+          g: ['500 mg cada 24 h'],
+          hd: ['500 mg cada 24 h, después de la sesión']
+        }
+      },
+      {
+        id: 'vo',
+        etq: 'Herpes simple',
+        via: 'VO',
+        cuando: 'Primer episodio genital: 1 g cada 12 h, 7–10 días. Recurrencia: 500 mg cada 12 h, 3–5 días.',
+        por: {
+          n: ['500 mg–1 g cada 12 h'],
+          m: ['500 mg–1 g cada 12 h'],
+          l: ['500 mg–1 g cada 24 h'],
+          g: ['500 mg cada 24 h'],
+          hd: ['500 mg cada 24 h, después de la sesión']
+        }
+      }
+    ],
+    notaDosis: 'Hidratar. En ancianos con insuficiencia renal, ajustar bien: la neurotoxicidad es frecuente.',
+    especiales: [],
+    pasoVO: 'Es oral. Sirve como paso a VO tras aciclovir IV: 1 g cada 8 h.',
+    presentacion: 'Comprimidos 500 mg y 1 g.',
+    diluyentes: [],
+    administracion: 'Oral, con o sin comida.',
+    cubre: ['Herpes simple 1 y 2', 'Varicela-zóster', 'Citomegalovirus (profilaxis a dosis altas en trasplante)'],
+    noCubre: ['Herpes resistente a aciclovir'],
+    contra: 'Alergia a valaciclovir o aciclovir.',
+    adversos: [
+      'Neurotoxicidad en ancianos o con insuficiencia renal (confusión, alucinaciones).',
+      'Cefalea, náuseas.',
+      'Fracaso renal (raro, con deshidratación).'
+    ],
+    interacciones: ['Nefrotóxicos: más fracaso renal.', 'Micofenolato: suben ambos.'],
+    farma: [
+      ['Objetivo', 'Tiempo con niveles por encima de la concentración inhibitoria.'],
+      ['Vida media', 'Aciclovir: 2–3 h; eliminación renal.'],
+      ['Vía oral', 'Biodisponibilidad de aciclovir 55 % (3–5 veces la de aciclovir oral).'],
+      ['Difusión', 'Como aciclovir.'],
+      ['Respuesta esperable', 'Zóster: menos dolor y lesiones nuevas en 3 días.']
+    ],
+    fuentes: ['Ficha técnica de Valtrex (CIMA, AEMPS), apartados 4.2 y 4.4.'],
+    pendiente: ['Revisión general de la ficha.']
+  },
+  {
+    id: 'oseltamivir',
+    nombre: 'Oseltamivir',
+    marca: 'Tamiflu y EFG',
+    vias: 'VO',
+    familia: 'Antivirales',
+    grupo: 'Inhibidor de la neuraminidasa',
+    eucast: 'Oseltamivir',
+    clave: ['Solo VO', 'Empezar pronto', 'Embarazo: puede usarse'],
+    actua: 'Inhibe la neuraminidasa del virus de la gripe A y B e impide que salga de la célula infectada.',
+    tramos: [
+      { id: 'n', etq: '>60', min: 60, estricto: true },
+      { id: 'm', etq: '31–60', min: 31 },
+      { id: 'l', etq: '11–30', min: 11 },
+      { id: 'g', etq: '≤10', min: 0 },
+      { id: 'hd', etq: 'Hemodiálisis', hd: true }
+    ],
+    pautas: [
+      {
+        id: 'hab',
+        etq: 'Tratamiento',
+        via: 'VO',
+        cuando: '5 días. En paciente hospitalizado o de riesgo, empezar aunque hayan pasado más de 48 h.',
+        por: {
+          n: ['75 mg cada 12 h'],
+          m: ['30 mg cada 12 h'],
+          l: ['30 mg cada 24 h'],
+          g: ['No recomendado sin diálisis', '', 'aviso'],
+          hd: ['30 mg tras cada sesión']
+        }
+      },
+      {
+        id: 'vo',
+        etq: 'Profilaxis tras contacto',
+        via: 'VO',
+        cuando: '10 días, en las primeras 48 h tras el contacto (brote en planta o residencia).',
+        por: {
+          n: ['75 mg cada 24 h'],
+          m: ['30 mg cada 24 h'],
+          l: ['30 mg cada 48 h'],
+          g: ['No recomendado sin diálisis', '', 'aviso'],
+          hd: ['30 mg tras sesiones alternas']
+        }
+      }
+    ],
+    notaDosis: 'Por sonda: abrir la cápsula o usar la suspensión. En gripe grave o inmunodeprimido, valorar alargar más de 5 días.',
+    especiales: [],
+    pasoVO: 'Es oral.',
+    presentacion: 'Cápsulas 30, 45 y 75 mg. Suspensión 6 mg/ml.',
+    diluyentes: [],
+    administracion: 'Oral, mejor con comida (menos náuseas).',
+    cubre: ['Gripe A y B'],
+    noCubre: ['Otros virus respiratorios (VRS, SARS-CoV-2)', 'Gripe resistente (rara)'],
+    contra: 'Alergia a oseltamivir.',
+    adversos: ['Náuseas y vómitos.', 'Cefalea.', 'Alteraciones neuropsiquiátricas (raras, sobre todo en niños).'],
+    interacciones: [
+      'Vacuna antigripal atenuada (intranasal): no dar en las 2 semanas siguientes; la inactivada no interfiere.'
+    ],
+    farma: [
+      ['Objetivo', 'Niveles por encima de la concentración inhibitoria durante toda la replicación viral.'],
+      ['Vida media', '6–10 h (metabolito activo); eliminación renal.'],
+      ['Vía oral', 'Absorción 80 %.'],
+      ['Difusión', 'Buena en vía respiratoria.'],
+      [
+        'Respuesta esperable',
+        'Acorta la fiebre 1 día en el paciente sano; en hospitalizados, menos complicaciones si se empieza pronto.'
+      ]
+    ],
+    fuentes: ['Ficha técnica de Tamiflu (CIMA, AEMPS), apartados 4.2 y 4.5.', 'Guía IDSA 2018 de gripe estacional.'],
+    pendiente: ['Hemodiálisis: 30 mg tras cada sesión.']
   },
   {
     id: 'ganciclovir',
