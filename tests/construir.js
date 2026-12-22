@@ -19,6 +19,10 @@ const OBJETIVOS = [
    cabecera: '/* Analizador de tratamientos (núcleo, window.TreatmentAnalyzer) · GENERADO desde src/tratamientos/nucleo/ con node tests/construir.js: no editar a mano. */'},
   {entrada: 'src/tratamientos/interfaz/index.ts', salida: 'analizador_tratamientos_ui.js', compacto: true,
    cabecera: '/* Analizador de tratamientos (interfaz) · GENERADO desde src/tratamientos/interfaz/ con node tests/construir.js: no editar a mano. */'},
+  {entrada: 'src/fotos/interfaz.ts', salida: 'fotos.js', compacto: true,
+   cabecera: '/* Leer medicamentos de una foto (ventana) · GENERADO desde src/fotos/ con node tests/construir.js: no editar a mano. */'},
+  {entrada: 'src/fotos/trabajador.ts', salida: 'fotos_trabajador.js', compacto: true,
+   cabecera: '/* Leer medicamentos de una foto (lector en segundo plano) · GENERADO desde src/fotos/ con node tests/construir.js: no editar a mano. */'},
 ];
 
 function generar(o) {

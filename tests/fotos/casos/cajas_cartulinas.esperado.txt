@@ -1,0 +1,12 @@
+cajas
+✓ Eliquis (apixaban) | No se ha leído la dosis
+✓ Lormetazepam 2 mg
+✓ Omeprazol 20 mg
+✓ Lyrica 25 mg (pregabalina)
+✓ Aciclovir 800 mg
+✓ Eliquis 2,5 mg (apixaban)
+✓ Medebiotin Fuerte 5 mg (biotina) | Dosis no leída: es la única presentación (5 mg) · Leído «medebiotinfuerte»
+✓ Ferbisol 100 mg (ferroglicina) | Leído «ferbisolborea»
+✓ Megestrol | Solo se ha leído el principio activo · No se ha leído la dosis
+✓ Monoprost 50 mcg/ml (latanoprost)
+✓ Dimaz 20 mg/ml (dorzolamida)

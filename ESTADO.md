@@ -5,6 +5,7 @@
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
 > Última actualización: 21/12/2026 (ChatGPT, revisión de fármacos y PWA; rama desarrollo/chatgpt-vademecum-reversores-pwa).
+> Última actualización: 22/12/2026 (Claude, Revisión de tratamientos: leer fotos de cajas y listas).
 > Última actualización: 22/12/2026 (Claude, Antibióticos: tanda de cefalosporinas).
 > Última actualización: 21/12/2026 (Claude, Vademécum: tablas dosis → ml/h en rejilla de casillas).
 > Última actualización: 21/12/2026 (Claude, Vademécum: recuadro «Dosis» como chuleta corta, selector de indicaciones, ritmos a un decimal, inicio/rango en tablas).
@@ -40,6 +41,15 @@
 - Pruebas: añadidas regresiones estáticas de preparación, no copia, selección de presentación y opacidad PNG; actualización de caso matemático de insulina. El navegador Chromium del entorno no tiene binario ejecutable, por lo que las pruebas Playwright (incluida revisión de interfaz, criterios y copia) quedan pendientes de CI. No declarar validación visual de fichas. Pendientes: habilitar cálculos específicos solo tras validación y revisión de interfaz.
 - CI PR #94, primera ejecución: 377/379. Corregidos los encabezados de flecainida/dronedarona y la separación de presentación/preparación del Prothromplex, sin cambiar posología; actualizado el test offline para comprobar las versiones reales de HTML frente a la lista de caché en vez de fijar números que caducan. Datos v124. Segunda ejecución pendiente.
 
+
+## 22/12/2026 · Claude · Revisión de tratamientos: «📷 Foto» (pedido por Javier)
+
+- Botón «📷 Foto» en el apartado 1 de `analizador_tratamientos.html`, solo con la sesión del área privada iniciada. Hace o elige fotos de cajas y listas, las lee **en el propio dispositivo** (la foto no se envía ni se guarda) y enseña cada medicamento junto a su recorte antes de pasarlo al cuadro de texto. En el ordenador también se puede pegar una imagen.
+- Código en `src/fotos/`: `motor.ts` (lectura), `farmacos.ts` (de líneas a medicamentos), `trabajador.ts` y `interfaz.ts` → `fotos_trabajador.js` y `fotos.js`, generados con `cd tests && node construir.js`. Estilos en `fotos.css`. Se cargan al pulsar el botón; el lector (`vendor/ocr`, `vendor/ort`, unos 15 MB comprimido) se descarga la primera vez.
+- `fotos_medicamentos.json`: nombres, dosis y códigos nacionales del Nomenclátor de facturación. Se rehace con `tests/fotos/catalogo.js` (instrucciones dentro). No incluye medicamentos sin receta no financiados.
+- Tres formatos: cajas, lista con pautas y lista por tomas (desayuno/comida/cena, en columnas o apartados). Reglas de seguridad: no se inventan dosis; un nombre solo parecido queda sin marcar y con propuesta; se avisa si la dosis no existe en el catálogo; las líneas con datos de personas no se proponen.
+- Pruebas: `tests/fotos.test.js`. Los casos de `tests/fotos/casos` son solo el texto leído, sin fotos ni datos de personas: **no subir nunca fotos al repositorio**.
+- Pendiente (a decidir por Javier): envío del texto del móvil al ordenador.
 
 ## 22/12/2026 · Claude · Antibióticos: tanda de cefalosporinas (pedido por Javier)
 
