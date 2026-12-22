@@ -1101,6 +1101,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 22/12/2026 · Claude · rama `claude/project-thread-1zvc8g` (poner la polipíldora en el tratamiento)
+- Apartado 4, Polipíldoras: cada sugerencia (y cada «Otra dosis») lleva un botón que la pone en el apartado 2 y en la copia en lugar de los fármacos correspondientes; el mismo botón, o «↶ Deshacer» en la tarjeta nueva, lo deja como estaba. Sin botón: inhaladores (la dosis hay que elegirla) y asociaciones sin dosis en los datos.
+- Los sustituidos siguen en `items` marcados con `sustituido` y no cuentan para nada mientras tanto (`medicines()` y `activos()` los quitan). Interacciones, duplicidades y anticolinérgicos se recalculan con el fármaco nuevo. Los avisos de la propuesta pasan a «Revisar antes de copiar».
+- «Enviar al ordenador» lleva también las polipíldoras puestas (campo `p`).
+- `analizador_tratamientos_core.js` se genera con nombres internos cortos (límite de 200 KB al abrir).
+
 ### 22/12/2026 · Claude · Revisión de tratamientos: polipíldoras con un equivalente (pedido por Javier)
 
 - «⊕ Polipíldoras» propone también asociaciones financiadas que obligan a cambiar un fármaco por otro de su clase a dosis comparable (atorvastatina 40 + AAS → rosuvastatina/AAS 10/100), con los comprimidos al día antes y después. Las que no ahorran comprimidos quedan plegadas en «Otras opciones» (decisión de Javier).

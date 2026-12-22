@@ -11,8 +11,9 @@ function el(tag:string,className='',text?:any):any{const n=document.createElemen
 function button(text:any,cb:(e?:any)=>void,cls='',title=''):any{const b=el('button',cls,text);b.type='button';if(title)b.title=title;b.addEventListener('click',cb);return b;}
 function isPrn(m){return /a demanda|si precisa|\bprn\b|s\s*\/\s*p/i.test(A.getFrequency(m));}
 // Lo suspendido («SUSPENDER X») no cuenta para interacciones ni duplicidades, salvo que se vuelva a incluir.
-function activos(){return items.filter(x=>!(x.suspended&&x.excluded));}
-function medicines(){return items.filter(x=>x.kind==='drug');}
+// Tampoco lo sustituido por una polipíldora, que además desaparece del apartado 2 mientras esté aplicada.
+function activos(){return items.filter(x=>!(x.suspended&&x.excluded)&&!x.sustituido);}
+function medicines(){return items.filter(x=>x.kind==='drug'&&!x.sustituido);}
 function getItem(id){return items.find(x=>x.id===id);}
 function orderedReview(){const idx=new Map(order.map((id,i)=>[id,i]));const list=medicines().slice().sort((a,b)=>(idx.get(a.id)??999)-(idx.get(b.id)??999));const block=a=>[...a.filter(x=>!x.acute),...a.filter(x=>x.acute)];return [...block(list.filter(x=>!isPrn(x))),...block(list.filter(isPrn))];}
 function orderedCopy(){return orderedReview().filter(x=>!x.excluded);}
@@ -126,6 +127,8 @@ function renderReview(){
   if(m.verified48==='half')freq='0.5 comprimido cada 24 h · confirmado';
   if(m.verified48==='alternate')freq='cada 48 h · confirmado';
   ident.append(el('div','detail',freq+(!A.isAvk(m)&&m.dose&&A.normal(m.dose)!==A.normal(displayStrength)?' · Dosis: '+m.dose:'')));
+  const cambio=aplicadas.find(a=>a.nuevos.some(n=>n.id===m.id));
+  if(cambio){const x=el('small','poliOrigen','Sustituye a '+nombresDe(cambio.ids)+'. ');x.append(button('↶ Deshacer',()=>deshacerPoli(cambio),'miniLinkButton','Volver a los fármacos de antes'));ident.append(x);}
   // Día de la semana (semanales) o del mes (mensuales, semestrales…), pedido por Javier.
   const period=A.periodKind(m);
   if(period==='week'){const w=el('div','dayPick');w.append(el('span','dayPickLabel','Día'));for(let j=0;j<7;j++){const on=m.weekDay===j;const b=button(DAYS_SHORT[j],()=>{m.weekDay=on?null:j;renderAll();},'dayChip'+(on?' active':''),A.DAYS[j]);b.setAttribute('aria-pressed',String(on));w.append(b);}ident.append(w);}
@@ -392,7 +395,7 @@ function renderClinical(){
 // Carga anticolinérgica: clasificación alta/baja con comentario y alternativa; total con la escala ACB.
 function renderAnticholinergic(dest){
  const ac=(window as any).TreatmentAnticholinergic;if(!ac){dest.append(el('p','hint','No disponible.'));return {n:0,alarm:false,text:'—'};}
- const r=ac.evaluar(items);
+ const r=ac.evaluar(activos());
  if(!r.hallazgos.length){dest.append(el('p','hint','Ningún fármaco reconocido con actividad anticolinérgica.'));}
  else{
   const txt={alta:'Carga anticolinérgica alta',moderada:'Carga anticolinérgica moderada',baja:'Carga anticolinérgica baja',nula:'Sin carga anticolinérgica sistémica'}[r.carga];
@@ -423,6 +426,64 @@ function dosisTexto(pa:string[],d:(number|null)[]){
  return d.map(v=>v==null?'?':fmtNum(v)).join('/')+' mg';
 }
 function marcasTexto(p){const m=p.m.slice();if(p.efg)m.push('genérico (EFG)');return m.join(', ');}
+// ---- Poner una sugerencia en el tratamiento y deshacerla (pedido por Javier) ----
+// Los fármacos sustituidos siguen en «items» sin tocar, marcados con «sustituido»: deshacer es quitar la marca.
+interface Nuevo{id:string;texto:string;base:any}
+interface Aplicada{ids:string[];nuevos:Nuevo[];alerta:string;notas:string[]}
+let aplicadas:Aplicada[]=[];
+function etiqueta(m){return A.displayName(m)+(m.strength||m.dose?' '+(m.strength||m.dose):'');}
+function nombresDe(ids:string[]){return ids.map(getItem).filter(Boolean).map(etiqueta).join(' + ');}
+function crearNuevo(n:Nuevo){const m=prepararItems(A.parse(n.texto).items)[0];return Object.assign(m,{captureSlots:null,dose:'1 unidad',route:'VO'},JSON.parse(JSON.stringify(n.base)),{id:n.id});}
+// Tomas: las que ya tenían si coinciden; si no, la habitual del fármaco o la del primero que encaje.
+function tomasNuevas(n:number,antes:number[][],m):number[]{
+ const cuenta=(q:number[])=>q.filter(x=>x>0).length,q=Math.max(1,n),encajan=antes.filter(x=>cuenta(x)===q);
+ if(antes.every(x=>!cuenta(x)))return [0,0,0,0,0];
+ if(encajan.length===antes.length&&new Set(encajan.map(String)).size===1)return encajan[0];
+ const s=q===1?A.suggestedSchedule(m):null;
+ if(s&&cuenta(s)===1)return s.map((x:number)=>x>0?1:0);
+ return encajan[0]||[[1,0,0,0,0],[1,0,0,1,0],[1,1,0,1,0],[1,1,1,1,0]][q-1]||[0,0,0,0,0];
+}
+function aplicarPoli(o:{nombres:string[];pa:string[];d:number[];tomas:number;ids:string[];alerta?:string;notas?:string[];avisos?:string[];aparte?:{id:string;nombre:string;dosis:number}[]}){
+ const orig=o.ids.map(getItem).filter(Boolean);if(orig.length<2)return;
+ const antes=orig.map(m=>activeAmounts(m).map(x=>x>0?1:0)),avisos=(o.avisos||[]).slice();if(o.alerta)avisos.unshift(o.alerta);
+ if(new Set(antes.map(String)).size>1)avisos.push('Antes en momentos distintos: comprobar la toma elegida.');
+ let k=1;const id=()=>{while(getItem('poli-'+k)||nuevos.some(n=>n.id==='poli-'+k))k++;return 'poli-'+k;};
+ const nuevos:Nuevo[]=[];
+ const base:any={interval:({1:'24',2:'12',3:'8',4:'6'} as any)[o.tomas]||orig[0].interval,otherInterval:'',captureNotes:avisos};
+ if(o.tomas<1)Object.assign(base,{interval:'other',otherInterval:'semanal'});
+ const n:Nuevo={id:id(),texto:o.nombres.join('/')+' '+dosisTexto(o.pa,o.d).replace(/ \/ /g,'/').replace(/\./g,','),base};
+ base.slotAmounts=tomasNuevas(o.tomas,antes,crearNuevo(n));nuevos.push(n);
+ // Lo que no entra en la polipíldora (metformina de una asociación) queda como estaba, suelto.
+ for(const x of o.aparte||[]){const m=getItem(x.id),q=activeAmounts(m),u=Math.max(...q)||1;nuevos.push({id:id(),texto:x.nombre+' '+String(Math.round(x.dosis/u*1000)/1000).replace('.',',')+' mg',base:{interval:m.interval,otherInterval:m.otherInterval,slotAmounts:q,captureNotes:[]}});}
+ const a:Aplicada={ids:orig.map(m=>m.id),nuevos,alerta:o.alerta||'',notas:o.notas||[]};
+ ponerAplicada(a);
+ const pos=Math.min(...a.ids.map(x=>order.indexOf(x)).filter(x=>x>=0),order.length);order.splice(pos,0,...nuevos.map(x=>x.id));
+ renderAll();renderClinical();$('reviewStatus').textContent=nombresDe([n.id])+' sustituye a '+nombresDe(a.ids)+'.';
+ $('aplicada-'+n.id)?.scrollIntoView({block:'nearest'});
+}
+function ponerAplicada(a:Aplicada){for(const x of a.ids)getItem(x).sustituido=a.nuevos[0].id;items.push(...a.nuevos.map(crearNuevo));aplicadas.push(a);}
+function deshacerPoli(a:Aplicada){
+ const fuera=a.nuevos.map(n=>n.id),pos=Math.max(0,order.findIndex(x=>fuera.includes(x)));
+ for(const x of a.ids)delete getItem(x).sustituido;
+ items=items.filter(m=>!fuera.includes(m.id));aplicadas=aplicadas.filter(x=>x!==a);
+ // Si se reordenó la lista mientras tanto, vuelven al sitio de la polipíldora.
+ order.splice(pos,0,...a.ids.filter(x=>!order.includes(x)));order=order.filter(x=>!fuera.includes(x));
+ renderAll();renderClinical();$('reviewStatus').textContent='Cambio deshecho: vuelve '+nombresDe(a.ids)+'.';
+}
+function botonPoner(o,texto='Poner en el tratamiento'){return button(texto,()=>aplicarPoli(o),'quiet poliPoner');}
+// Las aplicadas, arriba. Si otra polipíldora la ha sustituido después, solo se puede deshacer la última.
+function renderAplicadas(dest){
+ const l=aplicadas.filter(a=>!a.nuevos.some(n=>getItem(n.id)?.sustituido));if(!l.length)return 0;
+ dest.append(el('p','poliHead','En el tratamiento'));
+ for(const a of l){
+  const node=el('div','poliAplicada');node.id='aplicada-'+a.nuevos[0].id;
+  node.append(el('strong','',nombresDe(a.nuevos.map(n=>n.id))),el('p','','Sustituye a '+nombresDe(a.ids)+'.'));
+  if(a.alerta){const x=el('p','poliAlerta');x.append(el('strong','','⚠ '+a.alerta));node.append(x);}
+  if(a.notas.length)node.append(el('p','docFoot',a.notas.join(' ')));
+  const b=button('✓ Puesta · deshacer',()=>deshacerPoli(a),'quiet poliPoner on');b.setAttribute('aria-pressed','true');node.append(b);dest.append(node);
+ }
+ return l.length;
+}
 function tarjetaEquivalente(p,nombres,TOMAS){
  const node=el('details','docInteraction '+(p.despues<p.antes?'doc-poli':'doc-poliotra')),summary=el('summary');
  const t=p.nombres.join(' + ')+' '+dosisTexto(p.pa,p.presentacion.d);
@@ -432,7 +493,10 @@ function tarjetaEquivalente(p,nombres,TOMAS){
  linea('Ahora',p.ahora.map((x:any)=>x.nombre+' '+(x.concentracion||dosisTexto(x.pa,x.dosis))+(x.tomas>1?' ('+fmtNum(x.tomas)+' al día)':'')).join(' + ')+'.');
  linea('Cambio',p.cambios.map((c:any)=>nombres[c.de]+' '+fmtNum(c.dosisDe)+' mg → '+nombres[c.a]+' '+fmtNum(c.dosisA)+' mg al día'+(c.ldl?' (ambas bajan el cLDL en torno a un '+c.ldl+' %)':'')+(c.rango.length?' (rango equivalente: '+fmtNum(c.rango[0])+'–'+fmtNum(c.rango[1])+' mg)':'')).join('; ')+'.');
  linea('Presentación',marcasTexto(p.presentacion)+' · '+TOMAS(p.presentacion.tomas)+'.'+(p.aparte.length?' Sigue aparte: '+p.aparte.map((k:string)=>nombres[k]).join(', ')+'.':''));
- for(const o of p.otras)linea('Otra dosis',dosisTexto(p.pa,o.d)+' · '+marcasTexto(o)+' · '+TOMAS(o.tomas)+'.');
+ const aparte=p.aparte.map((k:string)=>{const i=p.ahora.findIndex((x:any)=>x.pa.includes(k)),x=p.ahora[i];return {id:p.ids[i],nombre:nombres[k],dosis:x.dosis[x.pa.indexOf(k)]};});
+ const poner=(o:any,texto?:string)=>botonPoner({nombres:p.nombres,pa:p.pa,d:o.d,tomas:o.tomas,ids:p.ids,alerta:p.alerta,notas:p.notas,aparte},texto);
+ inner.append(poner(p.presentacion));
+ for(const o of p.otras){linea('Otra dosis',dosisTexto(p.pa,o.d)+' · '+marcasTexto(o)+' · '+TOMAS(o.tomas)+'.');inner.append(poner(o,'Poner '+dosisTexto(p.pa,o.d)));}
  if(p.alerta){const x=el('p','poliAlerta');x.append(el('strong','','⚠ '+p.alerta));inner.append(x);}
  const notas=p.notas.slice();if(p.franjasDistintas)notas.push('Ahora se toman en momentos distintos.');
  if(notas.length)inner.append(el('p','docFoot',notas.join(' ')));
@@ -441,13 +505,14 @@ function tarjetaEquivalente(p,nombres,TOMAS){
 function renderPolypills(dest){
  const P=(window as any).TreatmentPolypills;if(!P){dest.append(el('p','hint','No disponible.'));return {n:0,text:'—'};}
  // Cantidades cambiadas a mano: cuenta lo marcado; si las tomas son distintas entre sí, la dosis queda sin calcular.
- const lista=items.map(m=>{if(!m.amountEdited)return m;const q=activeAmounts(m).filter(x=>x>0),igual=q.length&&q.every(x=>x===q[0]);return {...m,interval:igual?String(24/q.length):'',_u:q[0]};});
+ const lista=items.filter(m=>!m.sustituido).map(m=>{if(!m.amountEdited)return m;const q=activeAmounts(m).filter(x=>x>0),igual=q.length&&q.every(x=>x===q[0]);return {...m,interval:igual?String(24/q.length):'',_u:q[0]};});
  const unidades=m=>m._u??A.unitsPerDose(m);
  const props=P.evaluar(lista,{unitsPerDose:unidades,isInhaler:A.isInhaler,displayName:A.displayName});
  const equiv=P.equivalentes(lista,{unitsPerDose:unidades,isInhaler:A.isInhaler,displayName:A.displayName});
  const ahorran=equiv.filter((p:any)=>p.despues<p.antes),resto=equiv.filter((p:any)=>p.despues>=p.antes);
- if(ahorran.length)dest.append(el('p','poliHead','Con los fármacos que ya toma'));
- if(!props.length)dest.append(el('p','hint',ahorran.length?'Ninguna combinación financiada.':'No hay fármacos tomados por separado que existan juntos en una presentación financiada.'));
+ const puestas=renderAplicadas(dest);
+ if(ahorran.length||puestas&&props.length)dest.append(el('p','poliHead','Con los fármacos que ya toma'));
+ if(!props.length&&(ahorran.length||!puestas))dest.append(el('p','hint',ahorran.length?'Ninguna combinación financiada.':'No hay fármacos tomados por separado que existan juntos en una presentación financiada.'));
  const TOMAS=(t:number)=>t===1?'1 al día':t===2?'1 cada 12 h':Math.abs(t-1/7)<1e-9?'1 a la semana':fmtNum(t)+' al día';
  // Inhalados: una sola tarjeta con todos los dispositivos que juntan esas clases.
  const inh=props.filter((p:any)=>p.tipo==='inhalado');let inhNode=null;
@@ -474,6 +539,7 @@ function renderPolypills(dest){
   }
   if(p.coincide){
    const c=el('p');c.append(el('strong','','Con la misma dosis: '),document.createTextNode(dosisTexto(p.pa,p.coincide.d)+', '+(p.porToma?'en las mismas tomas':TOMAS(p.coincide.tomas))+' · '+marcasTexto(p.coincide)+'.'));inner.append(c);
+   inner.append(botonPoner({nombres:p.nombres,pa:p.pa,d:p.coincide.d,tomas:p.coincide.tomas,ids:p.ids}));
   }
   if(p.tipo==='inhalado'){
    const lista=el('ul','poliList');for(const pr of p.presentaciones){const li=el('li');li.append(el('strong','',pr.disp||'Inhalador'),document.createTextNode(': '+marcasTexto(pr)));lista.append(li);}inner.append(lista);
@@ -482,7 +548,9 @@ function renderPolypills(dest){
    const otras=p.presentaciones.filter((x:any)=>!p.coincide||x!==p.presentaciones.find((y:any)=>y.d&&p.coincide.d&&y.d.join()===p.coincide.d.join()));
    if(otras.length){
     inner.append(el('p','',p.coincide?'Otras presentaciones ('+p.nombres.join(' / ')+'):':'Presentaciones ('+p.nombres.join(' / ')+'):'));
-    const lista=el('ul','poliList');for(const pr of otras){const li=el('li');li.append(el('strong','',pr.d?dosisTexto(p.pa,pr.d):'Varias dosis'),document.createTextNode(': '+marcasTexto(pr)));lista.append(li);}inner.append(lista);
+    const lista=el('ul','poliList');for(const pr of otras){const li=el('li');li.append(el('strong','',pr.d?dosisTexto(p.pa,pr.d):'Varias dosis'),document.createTextNode(': '+marcasTexto(pr)));
+     if(!p.coincide&&pr.d&&p.tomas)li.append(' ',botonPoner({nombres:p.nombres,pa:p.pa,d:pr.d,tomas:p.tomas,ids:p.ids,avisos:['Polipíldora con otra dosis: comprobar.']},'Poner'));
+     lista.append(li);}inner.append(lista);
    }
    if(p.franjasDistintas)inner.append(el('p','docFoot','Ahora se toman en momentos distintos: con la polipíldora, todo en la misma toma.'));
   }
@@ -505,8 +573,8 @@ function renderPolypills(dest){
  if(equiv.some((p:any)=>/ticagrelor/.test(p.alerta)))citar('Polipíldoras','Ficha técnica de Brilique (ticagrelor), interacción con rosuvastatina','https://www.ema.europa.eu/es/documents/product-information/brilique-epar-product-information_es.pdf');
  const exactas=props.filter((p:any)=>p.coincide).length;
  const total=props.length-inh.length+(inh.length?1:0);
- const texto=[total?(exactas?exactas+' con la misma dosis':String(total)):'',ahorran.length?ahorran.length+' con un equivalente':''].filter(Boolean).join(' · ');
- return {n:total+ahorran.length,text:texto||(resto.length?'Otras opciones':'Sin propuestas')};
+ const texto=[puestas?puestas+(puestas===1?' puesta':' puestas'):'',total?(exactas?exactas+' con la misma dosis':String(total)):'',ahorran.length?ahorran.length+' con un equivalente':''].filter(Boolean).join(' · ');
+ return {n:puestas+total+ahorran.length,text:texto||(resto.length?'Otras opciones':'Sin propuestas')};
 }
 // Apartado 4 compacto: cada bloque plegado; 🔔 y número si hay algo que mirar (pedido por Javier).
 const openFolds=new Set<string>();
@@ -529,9 +597,11 @@ let textoLeido='',lineasIgnoradas=0;
 const REVISION='PC-REVISION-1\n',CAMPOS_REVISION=[...EDITABLES,'interval','otherInterval'];
 function huella(l){let h=5381;for(const c of l.filter(x=>x.kind==='drug').map(prescriptionKey).join('|'))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36);}
 function empaquetar():string{
- const base=prepararItems(A.parse(textoLeido).items),cambios={};
+ const base=prepararItems(A.parse(textoLeido).items),cambios={},firma=huella(base)+(aplicadas.length?'p':'');
+ // Las polipíldoras puestas van detrás de los medicamentos leídos, en el mismo orden que en «items».
+ base.push(...aplicadas.flatMap(a=>a.nuevos.map(crearNuevo)));
  base.forEach((b,i)=>{const m=items[i];if(!m||b.kind!=='drug')return;const d={};for(const f of CAMPOS_REVISION)if(m[f]!==undefined&&JSON.stringify(m[f])!==JSON.stringify(b[f]))d[f]=m[f];if(Object.keys(d).length)cambios[i]=d;});
- return REVISION+JSON.stringify({n:medicines().length,f:orderedReview().slice(0,3).map(m=>A.displayName(m).replace(/\s*\(.*/,'').slice(0,24)),h:huella(base),t:textoLeido,c:cambios,o:orderedReview().map(m=>items.indexOf(m))});
+ return REVISION+JSON.stringify({n:medicines().length,f:orderedReview().slice(0,3).map(m=>A.displayName(m).replace(/\s*\(.*/,'').slice(0,24)),h:firma,...(aplicadas.length?{p:aplicadas}:{}),t:textoLeido,c:cambios,o:orderedReview().map(m=>items.indexOf(m))});
 }
 /** Abre una revisión del móvil. Devuelve false si se cancela. */
 function abrirRevision(texto:string,letra=''):boolean{
@@ -539,16 +609,17 @@ function abrirRevision(texto:string,letra=''):boolean{
  if(typeof r?.t!=='string'){$('parseStatus').textContent='No se ha podido abrir la revisión del móvil.';return false;}
  if((items.length||$('rawInput').value.trim())&&!window.confirm('Ya hay un tratamiento en esta página. ¿Sustituirlo por el revisado en el móvil?'))return false;
  $('rawInput').value=r.t;reset();parse(false);
- if(huella(items)!==r.h){$('reviewStatus').textContent='⚠ Se ha cargado el tratamiento, pero no los cambios hechos en el móvil: recarga la página en los dos y vuelve a enviarlo.';return true;}
+ if(huella(items)+(r.p?'p':'')!==r.h){$('reviewStatus').textContent='⚠ Se ha cargado el tratamiento, pero no los cambios hechos en el móvil: recarga la página en los dos y vuelve a enviarlo.';return true;}
+ for(const a of r.p||[])ponerAplicada(a);
  for(const [i,d] of Object.entries(r.c||{}) as [string,any][]){const m=items[Number(i)];if(m?.kind==='drug')for(const f of CAMPOS_REVISION)if(d[f]!==undefined)m[f]=d[f];}
  const ids=(r.o||[]).map(i=>items[i]).filter(m=>m?.kind==='drug').map(m=>m.id);order=[...ids,...order.filter(x=>!ids.includes(x))];
  renderAll();renderClinical();$('reviewStatus').textContent=(letra?letra+': cargado':'Cargado')+' tal como se revisó en el móvil.';return true;
 }
-function parse(preserve=false){if(!preserve){$('suspendOthers').setAttribute('aria-pressed','false');$('suspendOthers').textContent='+ Resto de su medicación suspendida';}const prev=preserve===true?medicines().slice():[],prevOrder=order.slice(),prevPpi=ppiDecisions;const raw=$('rawInput').value;if(!raw.trim()){$('parseStatus').textContent='Introduce un tratamiento.';return;}const result=A.parse(raw);if(result.blocked){reset();$('parseStatus').classList.add('bad');$('parseStatus').textContent='Posible dato identificativo detectado: anonimiza el texto antes de procesarlo.';return;}
- $('parseStatus').classList.remove('bad');items=result.items;ppiDecisions=new Map();prepararItems(items);textoLeido=raw;lineasIgnoradas=result.ignored||0;
+function parse(preserve=false){if(!preserve){$('suspendOthers').setAttribute('aria-pressed','false');$('suspendOthers').textContent='+ Resto de su medicación suspendida';}const habia=aplicadas.length,prev=preserve===true?items.filter(x=>x.kind==='drug'&&!aplicadas.some(a=>a.nuevos.some(n=>n.id===x.id))):[],prevOrder=order.slice(),prevPpi=ppiDecisions;const raw=$('rawInput').value;if(!raw.trim()){$('parseStatus').textContent='Introduce un tratamiento.';return;}const result=A.parse(raw);if(result.blocked){reset();$('parseStatus').classList.add('bad');$('parseStatus').textContent='Posible dato identificativo detectado: anonimiza el texto antes de procesarlo.';return;}
+ $('parseStatus').classList.remove('bad');items=result.items;aplicadas=[];ppiDecisions=new Map();prepararItems(items);textoLeido=raw;lineasIgnoradas=result.ignored||0;
  const meds=medicines(),others=items.filter(x=>x.kind!=='drug');const doubtful=meds.filter(m=>(m.captureNotes||[]).length).length;$('parseStatus').textContent=`Formato ${result.format}: ${meds.length} medicamentos y ${others.length} productos no farmacológicos.`+(doubtful?` ${doubtful} con dudas marcadas con ⚠.`:'')+(result.ignored?` Se ${result.ignored===1?'ha ignorado 1 línea':'han ignorado '+result.ignored+' líneas'} con datos del paciente.`:'')+' Revisa el texto antes de copiar.';
- $('otherList').replaceChildren();$('additionalProducts').hidden=!others.length;$('otherCount').textContent=String(others.length);for(const other of others)$('otherList').append(el('span','other-chip',other.name));$('reviewStatus').textContent='';$('copyStatus').textContent='';if(preserve===true){const kept=preserveEdits(prev,prevOrder,prevPpi);renderAll();$('reviewStatus').textContent=kept+' prescripciones idénticas conservadas. Revisa las nuevas, modificadas o duplicadas.';}else{generatedOutput='';$('outputText').value='';chooseSort();}renderClinical();collapseInput(meds.length>0);}
-function reset(){$('sendReview').hidden=true;$('sendReviewStatus').textContent='';$('suspendOthers').setAttribute('aria-pressed','false');$('suspendOthers').textContent='+ Resto de su medicación suspendida';items=[];order=[];ppiDecisions=new Map();$('medList').replaceChildren(el('p','muted','Introduce un tratamiento para empezar.'));$('medCount').replaceChildren();$('otherList').replaceChildren();$('additionalProducts').hidden=true;$('outputText').value='';generatedOutput='';$('manualEditWarning').hidden=true;$('clinicalReview').replaceChildren(el('p','muted','Reconoce un tratamiento para consultar las comprobaciones disponibles.'));$('optimizationReview').replaceChildren();$('copyStatus').textContent='';$('reviewStatus').textContent='';$('parseStatus').textContent='';collapseInput(false);}
+ $('otherList').replaceChildren();$('additionalProducts').hidden=!others.length;$('otherCount').textContent=String(others.length);for(const other of others)$('otherList').append(el('span','other-chip',other.name));$('reviewStatus').textContent='';$('copyStatus').textContent='';if(preserve===true){const kept=preserveEdits(prev,prevOrder,prevPpi);renderAll();$('reviewStatus').textContent=kept+' prescripciones idénticas conservadas. Revisa las nuevas, modificadas o duplicadas.'+(habia?' Las polipíldoras puestas se han quitado: vuelve a ponerlas si siguen valiendo.':'');}else{generatedOutput='';$('outputText').value='';chooseSort();}renderClinical();collapseInput(meds.length>0);}
+function reset(){$('sendReview').hidden=true;$('sendReviewStatus').textContent='';$('suspendOthers').setAttribute('aria-pressed','false');$('suspendOthers').textContent='+ Resto de su medicación suspendida';items=[];order=[];aplicadas=[];ppiDecisions=new Map();$('medList').replaceChildren(el('p','muted','Introduce un tratamiento para empezar.'));$('medCount').replaceChildren();$('otherList').replaceChildren();$('additionalProducts').hidden=true;$('outputText').value='';generatedOutput='';$('manualEditWarning').hidden=true;$('clinicalReview').replaceChildren(el('p','muted','Reconoce un tratamiento para consultar las comprobaciones disponibles.'));$('optimizationReview').replaceChildren();$('copyStatus').textContent='';$('reviewStatus').textContent='';$('parseStatus').textContent='';collapseInput(false);}
 async function copy(){if(orderedCopy().some(m=>m.prnSuggested&&m.interval==='other')&&!window.confirm('Hay analgésicos agudos sugeridos a demanda. Confirma que has revisado la pauta antes de copiar.'))return;const txt=$('outputText').value;if(!txt.trim()){$('copyStatus').textContent='No hay medicamentos para copiar.';return;}try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{$('outputText').focus();$('outputText').select();if(!document.execCommand('copy'))throw Error('no disponible');}$('copyStatus').textContent='Texto copiado. Los productos sanitarios y los espesantes no se incluyen.';}catch(e){$('outputText').focus();$('outputText').select();$('copyStatus').textContent='Selecciona el texto y pulsa Ctrl+C.';}}
 $('parseButton').addEventListener('click',()=>parse(false));$('updateSameTreatment').addEventListener('click',()=>{if(items.length&&confirm('¿Confirmas que es el mismo paciente? Solo se conservarán decisiones de prescripciones idénticas y no duplicadas.'))parse(true);else if(!items.length)parse(false);});
 // Foto de cajas o listas (solo con la sesión del área privada iniciada). El lector se carga al pulsar.

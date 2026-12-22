@@ -150,6 +150,27 @@ test('Bandeja: el apartado 2 revisado en el móvil se abre igual en el ordenador
   });
 });
 
+test('Bandeja: las polipíldoras puestas en el móvil llegan al ordenador y allí se pueden deshacer', async () => {
+  const filas = []; let copia, sinPoner;
+  await conBandeja(true, [], async (page, pedidos) => {
+    await page.fill('#rawInput', 'Furosemida 40 mg 1-0-0\nAdiro 100 mg 0-1-0\nAtorvastatina 40 mg 0-0-1\nBisoprolol 5 mg 1-0-0'); await page.click('#parseButton');
+    sinPoner = await page.inputValue('#outputText');
+    const poli = page.locator('.reviewFold', { hasText: 'Polipíldoras' }).first(); await poli.locator('summary').first().click();
+    await poli.locator('details.docInteraction', { hasText: 'Rosuvastatina + ' }).first().locator('summary').click(); await poli.getByRole('button', { name: 'Poner en el tratamiento' }).first().click();
+    await page.locator('.medRow', { hasText: 'Rosuvastatina' }).locator('.slotPill').nth(1).click(); // y además un cambio en la nueva
+    copia = await page.inputValue('#outputText'); assert.match(copia, /Rosuvastatina/); assert.ok(!/Atorvastatina/.test(copia));
+    await page.click('#sendReview'); await page.getByText('Enviado como A ✓').waitFor();
+    const { texto } = JSON.parse(pedidos.find((p) => p.m === 'POST').body); assert.ok(texto.length < 2500, String(texto.length));
+    filas.push({ id: 'r0', texto, created_at: new Date().toISOString() });
+  });
+  await conBandeja(false, filas, async (page) => {
+    await page.getByRole('button', { name: 'Cargar' }).first().click(); await page.getByText('A: cargado tal como se revisó en el móvil').waitFor();
+    assert.equal(await page.inputValue('#outputText'), copia);
+    await page.locator('.medRow').getByRole('button', { name: /Deshacer/ }).click();
+    assert.equal((await page.inputValue('#outputText')).split('\n').sort().join('\n'), sinPoner.split('\n').sort().join('\n'));
+  });
+});
+
 test('Bandeja: el ordenador avisa, carga la lectura y la borra', () => conBandeja(false, [{ id: 'a1', texto: 'Enalapril 20 mg 1-0-0\nOmeprazol 20 mg 1-0-0', created_at: new Date().toISOString() }], async (page, pedidos) => {
   await page.getByText('2 fármacos: Enalapril, Omeprazol (').waitFor();
   await page.getByRole('button', { name: 'Cargar' }).click();

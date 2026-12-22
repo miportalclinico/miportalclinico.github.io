@@ -83,3 +83,78 @@ test('Apartado 2: «−» y «+» en el botón al tocar una toma (pastillas y ml
   assert.deepEqual(errores, []);
   await page.close();
 });
+
+// ---------- Poner la polipíldora en el tratamiento y deshacerla ----------
+async function conTratamiento(texto, opciones) {
+  const { page, errores } = await abrir('analizador_tratamientos.html', opciones);
+  await page.fill('#rawInput', texto); await page.click('#parseButton');
+  await page.waitForFunction(() => window.DocumentalInteractionEngine && document.querySelectorAll('.reviewFold').length >= 6);
+  await page.selectOption('#copyMode', 'compact', { force: true });
+  const poli = page.locator('.reviewFold', { hasText: 'Polipíldoras' }).first();
+  await poli.locator('summary').first().click();
+  return { page, errores, poli, copia: () => page.inputValue('#outputText'), nombres: () => page.locator('.medRow .medIdentity > strong').allTextContents(),
+    abrirTarjeta: (t) => poli.locator('details.docInteraction', { hasText: t }).first().locator('summary').first().click() };
+}
+
+test('Polipíldora con un equivalente: se pone, sustituye y se deshace como estaba', async () => {
+  const { page, errores, poli, copia, abrirTarjeta } = await conTratamiento('Omeprazol 20 mg: 1-0-0\nAdiro 100 mg: 0-1-0\nAtorvastatina 40 mg: 0-0-1\nTicagrelor 90 mg: 1-0-1\nItraconazol 100 mg: 1-0-0');
+  const interacciones = page.locator('.reviewFold', { hasText: 'Interacciones' }).first();
+  await page.locator('.medRow', { hasText: 'Atorvastatina' }).locator('.moreBtn').click(); // un cambio de vista, no de datos
+  const antes = await copia(), orden = await page.locator('.medRow').evaluateAll((l) => l.map((x) => x.dataset.id)), avisos = await interacciones.textContent();
+  await abrirTarjeta('Rosuvastatina');
+  await poli.getByRole('button', { name: 'Poner en el tratamiento' }).first().click();
+  const despues = await copia();
+  assert.match(despues, /Rosuvastatina\/ácido acetilsalicílico 10\/100 mg/i);
+  assert.ok(!/Adiro|Atorvastatina/i.test(despues), despues);
+  const nueva = page.locator('.medRow', { hasText: 'Rosuvastatina' });
+  assert.match(limpio(await nueva.textContent()), /Sustituye a Atorvastatina 40 mg \+ Adiro.*100 mg/);
+  assert.match(await nueva.textContent(), /Toma ticagrelor/);
+  assert.equal(await page.locator('.medRow').count(), 4);
+  assert.notEqual(await interacciones.textContent(), avisos);
+  const boton = poli.getByRole('button', { name: /deshacer/ });
+  assert.equal(await boton.getAttribute('aria-pressed'), 'true');
+  await boton.click();
+  assert.equal(await copia(), antes); assert.equal(await interacciones.textContent(), avisos);
+  assert.deepEqual(await page.locator('.medRow').evaluateAll((l) => l.map((x) => x.dataset.id)), orden);
+  assert.equal(await poli.getByRole('button', { name: /deshacer/ }).count(), 0);
+  // También desde la tarjeta del apartado 2, y tras reordenar la lista.
+  await abrirTarjeta('Rosuvastatina'); await poli.getByRole('button', { name: 'Poner en el tratamiento' }).first().click();
+  await page.click('#resetOrder'); await nueva.getByRole('button', { name: /Deshacer/ }).click();
+  assert.equal(await page.locator('.medRow').count(), 5); assert.match(await copia(), /Adiro[\s\S]*Atorvastatina|Atorvastatina[\s\S]*Adiro/);
+  assert.deepEqual(errores, []); await page.close();
+});
+
+test('Polipíldora con los mismos fármacos, otra dosis del rango, metformina aparte y encadenadas', async () => {
+  let t = await conTratamiento('Dapagliflozina 10 mg: 1-0-0\nMetformina 1000 mg: 1-0-1');
+  await t.abrirTarjeta('Dapagliflozina'); await t.poli.getByRole('button', { name: 'Poner en el tratamiento' }).first().click();
+  assert.match(await t.copia(), /Dapagliflozina\/metformina 5\/1000 mg: 1-0-1/i);
+  assert.deepEqual(t.errores, []); await t.page.close();
+
+  t = await conTratamiento('Losartán 100 mg: 1-0-0\nAmlodipino 5 mg: 1-0-0\nHidroclorotiazida 12,5 mg: 1-0-0');
+  // Primero el doble con otra dosis; luego el triple encima. Se deshacen de la última a la primera.
+  await t.poli.locator('details.docInteraction').evaluateAll((l) => l.forEach((d) => { d.open = true; }));
+  const inicio = await t.copia(), quitar = t.poli.getByRole('button', { name: /deshacer/ });
+  const poner = async () => { await t.poli.locator('details').evaluateAll((l) => l.forEach((d) => { d.open = true; })); await t.poli.locator('.poliPoner:not(.on)').first().click(); };
+  await poner(); const uno = await t.copia(); assert.notEqual(uno, inicio); assert.equal(await quitar.count(), 1);
+  if (await t.poli.locator('.poliPoner:not(.on)').count()) {
+    await poner(); assert.notEqual(await t.copia(), uno); assert.equal(await quitar.count(), 1);
+    await quitar.click(); assert.equal(await t.copia(), uno);
+  }
+  await quitar.click(); assert.equal(await t.copia(), inicio);
+  assert.deepEqual(t.errores, []); await t.page.close();
+
+  t = await conTratamiento('Dapagliflozina 10 mg: 1-0-0\nJanumet 50/1000 mg: 1-0-1');
+  await t.poli.locator('details').evaluateAll((l) => l.forEach((d) => { d.open = true; }));
+  await t.poli.getByRole('button', { name: 'Poner en el tratamiento' }).first().click();
+  const c = await t.copia();
+  assert.match(c, /Empagliflozina\/linagliptina 10\/5 mg: 1-0-0/i); assert.match(c, /Metformina 1000 mg: 1-0-1/i); assert.ok(!/Janumet|Dapagliflozina/i.test(c));
+  assert.deepEqual(t.errores, []); await t.page.close();
+});
+
+test('Una polipíldora con otra dosis avisa en su tarjeta', async () => {
+  const t = await conTratamiento('Olmesartán 20 mg: 1-0-0\nHidroclorotiazida 50 mg: 1-0-0');
+  await t.poli.locator('details').evaluateAll((l) => l.forEach((d) => { d.open = true; }));
+  await t.poli.getByRole('button', { name: 'Poner', exact: true }).first().click();
+  assert.match(await t.page.locator('.medRow', { hasText: 'Olmesartán/' }).first().textContent(), /otra dosis: comprobar/);
+  assert.deepEqual(t.errores, []); await t.page.close();
+});

@@ -29,6 +29,7 @@ export interface Propuesta {
   clases?: string[];
   franjasDistintas: boolean;
   sinDosis: boolean;
+  tomas: number | null;         // tomas al día para ponerla en el tratamiento (null si no se sabe)
 }
 
 const normal = (s: string) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -139,6 +140,7 @@ export function evaluar(items: Medicamento[], ayudas: Ayudas = {}): Propuesta[] 
       tipo: 'oral', pa: a.pa, nombres: a.pa.map((k) => NOMBRES[k]), medicamentos: cubren.map((x) => nombre(x.m)), ids: cubren.map((x) => x.m.id || ''),
       grupo: a.grupo, coincide, dosisActual: actual, porToma: !!a.porToma, presentaciones: a.pres,
       franjasDistintas: new Set(cubren.map((x) => franjas(x.m))).size > 1, sinDosis: a.pres.every((p) => !p.d),
+      tomas: coincide ? coincide.tomas : a.porToma ? (mismasTomas ? tomas[0] : null) : (a.tomas || [1])[0],
     });
   }
   // Inhalados de mantenimiento: por clases.
@@ -156,7 +158,7 @@ export function evaluar(items: Medicamento[], ayudas: Ayudas = {}): Propuesta[] 
         out.push({
           tipo: 'inhalado', pa: a.pa, nombres: a.pa.map((k) => NOMBRES[k]), medicamentos: inhalados.map((x) => nombre(x.m)), ids: inhalados.map((x) => x.m.id || ''),
           grupo: 'inh', coincide: null, dosisActual: null, porToma: false, presentaciones: a.pres, clases: [...clases].sort(),
-          franjasDistintas: false, sinDosis: true,
+          franjasDistintas: false, sinDosis: true, tomas: null,
         });
       }
     }
