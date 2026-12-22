@@ -92,7 +92,7 @@ test('Antibióticos: página, tramo por filtrado y copia', async () => {
     assert.equal(await p.locator('#items [data-id]').count(), D.length);
     await p.click('#items [data-id=meropenem]');
     assert.match(await p.locator('#ficha h2').innerText(), /Meropenem/);
-    await p.fill('#creat', '1.4'); await p.fill('#edad', '82'); await p.click('[data-sexo=f]');
+    await p.click('#cgBox>summary'); await p.fill('#creat', '1.4'); await p.fill('#edad', '82'); await p.click('[data-sexo=f]');
     assert.match(await p.locator('.renal small').innerText(), /CKD-EPI: 38/);
     assert.equal(await p.locator('input[name=tramo]:checked').inputValue(), 'm');
     await p.click('#cgAlt summary'); await p.fill('#peso', '60');
@@ -104,6 +104,24 @@ test('Antibióticos: página, tramo por filtrado y copia', async () => {
     assert.match(await p.locator('#dosis').innerText(), /Hemodiálisis/);
     assert.equal(await p.locator('.sitD dt').last().innerText(), 'Paso a vía oral');
     assert.deepEqual(await p.locator('.fold summary b').allInnerTexts(), ['Espectro', 'Contraindicaciones', 'Efectos adversos', 'Interacciones', 'Farmacología práctica', 'Fuentes']);
+    assert.deepEqual(c.errores, []);
+  });
+});
+
+test('Antimicrobianos: pantalla de inicio con enlaces, y familias en desplegable', async () => {
+  await con('antibioticos.html', async (c) => {
+    const p = c.page;
+    assert.deepEqual(await p.$$eval('.inicioTarjetas a', (l) => l.map((a) => a.getAttribute('href'))), ['eucast.html', 'shorter_is_better.html']);
+    assert.match(await p.locator('.inicioTarjetas .pronto').innerText(), /Espectro de antimicrobianos\s+Próximamente/);
+    assert.equal(await p.locator('#cgBox').evaluate((d) => d.open), false);
+    // Calcular el filtrado sin ficha abierta no rompe el inicio.
+    await p.click('#cgBox>summary'); await p.fill('#creat', '1.4'); await p.fill('#edad', '82'); await p.click('[data-sexo=f]');
+    assert.equal(await p.locator('.inicioTarjetas').count(), 1);
+    await p.selectOption('#famSel', 'Carbapenémicos');
+    assert.deepEqual(await p.$$eval('#items [data-id]', (l) => l.map((x) => x.dataset.id).sort()), D.filter((a) => a.familia === 'Carbapenémicos').map((a) => a.id).sort());
+    await p.click('#items [data-id=meropenem]');
+    assert.match(await p.locator('.renal small').innerText(), /CKD-EPI: 38/);
+    assert.equal(await p.locator('.inicioTarjetas').count(), 0);
     assert.deepEqual(c.errores, []);
   });
 });
