@@ -42,6 +42,6 @@ test('Una escala abierta desde la consulta vuelve a la consulta; abierta sola, a
 
 test('Todos los enlaces de la consulta de ETEV existen', () => con('etv_largo_plazo.html', async (c) => {
   const enlaces = await c.page.locator('#relacionadas a').evaluateAll((a) => a.map((x) => x.href));
-  assert.equal(enlaces.length, 10);
+  assert.equal(enlaces.length, 11);
   for (const e of enlaces) assert.equal((await c.page.request.get(e)).status(), 200, e);
 }));

@@ -12,8 +12,7 @@ vm.runInNewContext(read('vademecum_datos.js'), ctx);
 vm.runInNewContext(read('vademecum_indice.js'), ctx);
 const drugs = ctx.window.VADE_DRUGS;
 const drug = (id) => drugs.find((x) => x.id === id);
-const acod = ['apixaban', 'rivaroxaban', 'edoxaban', 'dabigatran'];
-const simple = ['fondaparinux', ...acod, 'aas', 'triflusal'];
+const simple = ['fondaparinux', 'aas', 'triflusal'];
 const ids = ['heparina_sodica', ...simple];
 
 test('Anticoagulantes: fichas e índice coherentes; consulta sin órdenes automáticas', () => {
@@ -32,8 +31,8 @@ test('Anticoagulantes: fichas e índice coherentes; consulta sin órdenes autom�
     }
   }
   assert.equal(drug('acenocumarol'), undefined);
-  // Las HBPM tienen página propia (hbpm.html, pruebas en hbpm.test.js).
-  for (const id of ['enoxaparina', 'bemiparina', 'tinzaparina']) assert.equal(drug(id), undefined, id);
+  // HBPM y ACOD tienen página propia (hbpm.html y acod.html, con sus pruebas).
+  for (const id of ['enoxaparina', 'bemiparina', 'tinzaparina', 'apixaban', 'rivaroxaban', 'edoxaban', 'dabigatran']) assert.equal(drug(id), undefined, id);
   const hnf = drug('heparina_sodica');
   assert.equal(hnf.reviewed, false);
   assert.match(hnf.preparationDetail, /250 ml de volumen final de SG 5 % \(100 UI\/ml\)/);
@@ -54,11 +53,6 @@ test('Anticoagulantes: bandas terapéuticas, concentración y límites por indic
   assert.match(f.dosing, /IAMCEST con fibrinólisis o sin reperfusión inicial/);
   assert.match(f.dosing, /No utilizar en ICP primaria/);
   assert.doesNotMatch(f.contraindication, /antecedente.*TIH|antecedente.*heparina/i);
-  assert.match(drug('apixaban').dosing, /al menos 2 de 3 criterios/);
-  assert.match(drug('rivaroxaban').dosing, /modelo farmacocinético, dosis no estudiada clínicamente/);
-  assert.match(drug('edoxaban').dosing, /ClCr 15–50 ml\/min, peso ≤60 kg/);
-  assert.match(drug('dabigatran').contraindication, /ClCr <30 ml\/min/);
-  assert.match(drug('dabigatran').administration, /no abrir ni triturar/);
   assert.match(drug('aas').preparationDetail, /180 mg\/ml de acetilsalicilato de lisina, equivalentes a 100 mg\/ml de AAS/);
   assert.match(drug('aas').preparationDetail, /2,5 ml.*450 mg de sal y 250 mg de AAS/);
 });

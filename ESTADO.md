@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 22/12/2026 (Claude, página ACOD y retirada de sus fichas del vademécum).
 > Última actualización: 22/12/2026 (Claude, buscador de la portada).
 > Última actualización: 22/12/2026 (Claude, CHA₂DS₂-VA sustituye a CHA₂DS₂-VASc).
 > Última actualización: 22/12/2026 (Claude, página de antitrombóticos y procedimientos).
@@ -31,6 +32,13 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 22/12/2026 · Claude · ACOD con página propia en Farmacología clínica (pedido por Javier)
+
+- Página nueva `acod.html` (motor `acod.js`, pruebas `tests/acod.test.js`), junto a HBPM. Pestañas «Calcular dosis», «Tablas» y «Cambios»: apixabán, rivaroxabán, edoxabán y dabigatrán en fibrilación auricular, TVP/TEP (tratamiento y a partir de 6 meses) y prótesis de cadera o rodilla.
+- Dosis, ajustes, interacciones y cambios según ficha técnica (CIMA). Lo que no sale de la ficha lleva su fuente en Referencias. No se nombran sociedades en pantalla. Las tablas de TVP/TEP y FA se comprueban en las pruebas contra el motor: si cambia una dosis, cambiarla en `calcular()` y en `ETV_SITUA` / `FA_SITUA`.
+- **Vademécum:** Javier decide quitar las 4 fichas de ACOD (datos v126, índice v9, sinónimos v8). Buscar ACOD, Eliquis… enseña un enlace a `acod.html`, y `vademecum_clinico.html#apixaban` (y las otras tres) redirige. Las páginas propias se declaran en `PAGINAS_PROPIAS` (`vademecum_app.js`, v121). **ChatGPT:** no volver a crear fichas de ACOD; los cambios van en `acod.js` y `acod.html`.
+- Enlazada desde HBPM, Antitrombóticos y procedimientos y Consulta de ETEV (apartado 05).
 
 ## 22/12/2026 · Claude · Buscador de la portada (pedido por Javier)
 

@@ -46,6 +46,8 @@ test('Vademécum: el buscador entiende siglas y sinónimos', async () => {
     assert.equal((await buscar('HBPM'))[0], 'HBPM');
     assert.equal(await c.page.locator('#drugList a[href="hbpm.html"]').count(), 1);
     assert.equal((await buscar('enoxaparina'))[0], 'HBPM');
+    for (const q of ['ACOD', 'Eliquis', 'dabigatrán']) assert.equal((await buscar(q))[0], 'ACOD', q);
+    assert.equal(await c.page.locator('#drugList a[href="acod.html"]').count(), 1);
     assert.deepEqual(await buscar('NTG'), ['Nitroglicerina']);
     assert.deepEqual(await buscar('rt-PA'), ['Alteplasa']);
     assert.deepEqual(await buscar('TNK'), ['Tenecteplasa']);
