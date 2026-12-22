@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 22/12/2026 (Claude, buscador de la portada).
 > Última actualización: 22/12/2026 (Claude, CHA₂DS₂-VA sustituye a CHA₂DS₂-VASc).
 > Última actualización: 22/12/2026 (Claude, página de antitrombóticos y procedimientos).
 > Última actualización: 22/12/2026 (ChatGPT, presentaciones y calculadoras de reversores; rama desarrollo/chatgpt-presentaciones-reversores).
@@ -30,6 +31,14 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 22/12/2026 · Claude · Buscador de la portada (pedido por Javier)
+
+- Motor en `portal_buscador.js` (antes dentro de `index.html`). Usa las siglas, equivalencias y erratas de `vademecum_sinonimos.js` (v7), además de sus propias listas `PAGINAS`, `NOMBRES` y `EXTRA`.
+- Fichas del vademécum, antibióticos, documentos y diccionario entran solos desde `portal_buscador_datos.js`, GENERADO. **ChatGPT:** tras añadir, renombrar o retirar una ficha, ejecutar `node tests/construir.js` (como ya se hace con `vademecum_indice.js`); no hace falta tocar `portal_index_v70.js`. Las demás páginas nuevas sí se añaden ahí a mano.
+- Orden: nombre > siglas y sinónimos > marca y descripción > sección. Las siglas de 1–2 letras solo valen como palabra entera; las erratas se prueban solo si no hay nada. El significado del diccionario sale al final y abre `diccionario_siglas.html?q=`.
+- «Buscar … en el DTME» (`dtme.js`), en la portada y en el diccionario: solo un enlace a dtme.ranm.es con el término. No copiar sus definiciones (obra protegida de la RANM).
+- Pruebas: `tests/buscador.test.js` (avisa si una ficha, documento o calculadora no se encuentra).
 
 ## 22/12/2026 · Claude · CHA₂DS₂-VA sustituye a CHA₂DS₂-VASc (pedido por Javier)
 
