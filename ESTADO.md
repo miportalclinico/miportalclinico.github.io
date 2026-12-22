@@ -5,6 +5,7 @@
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
 > Última actualización: 22/12/2026 (Claude, buscador de la portada).
+> Última actualización: 22/12/2026 (Claude, CHA₂DS₂-VA sustituye a CHA₂DS₂-VASc).
 > Última actualización: 22/12/2026 (Claude, página de antitrombóticos y procedimientos).
 > Última actualización: 22/12/2026 (ChatGPT, presentaciones y calculadoras de reversores; rama desarrollo/chatgpt-presentaciones-reversores).
 > Última actualización: 21/12/2026 (ChatGPT, revisión de fármacos y PWA; rama desarrollo/chatgpt-vademecum-reversores-pwa).
@@ -38,6 +39,12 @@
 - Orden: nombre > siglas y sinónimos > marca y descripción > sección. Las siglas de 1–2 letras solo valen como palabra entera; las erratas se prueban solo si no hay nada. El significado del diccionario sale al final y abre `diccionario_siglas.html?q=`.
 - «Buscar … en el DTME» (`dtme.js`), en la portada y en el diccionario: solo un enlace a dtme.ranm.es con el término. No copiar sus definiciones (obra protegida de la RANM).
 - Pruebas: `tests/buscador.test.js` (avisa si una ficha, documento o calculadora no se encuentra).
+
+## 22/12/2026 · Claude · CHA₂DS₂-VA sustituye a CHA₂DS₂-VASc (pedido por Javier)
+
+- Queda una sola calculadora, `cha2ds2_va.html` (ESC 2024, sin sexo, 0–8 puntos): 0 no se recomienda anticoagulación, 1 considerar, ≥2 recomendada. Definiciones de cada criterio actualizadas y aviso de las situaciones en las que se anticoagula sin mirar la puntuación.
+- `cha2ds2_vasc.html` se conserva solo como redirección. Sale del menú y del buscador («chadsvasc» encuentra la nueva). Los favoritos y recientes guardados pasan solos a la nueva (`moved` en `portal_preferences_v70.js`).
+- Para enlazar, usar siempre `cha2ds2_va.html`.
 
 ## 22/12/2026 · Claude · Consultas monográficas y consulta de ETEV (pedido por Javier)
 
