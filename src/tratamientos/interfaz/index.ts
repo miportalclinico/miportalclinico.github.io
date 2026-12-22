@@ -16,6 +16,7 @@ function orderedCopy(){return orderedReview().filter(x=>!x.excluded);}
 function chooseSort(){const drugs=medicines();const incl=A.sort(drugs.map(x=>({...x,excluded:false})),$('sortSelect').value);order=incl.map(x=>x.id);renderAll();}
 function normalUnitCount(m){const n=A.unitsPerDose(m);return n!==null&&Number.isFinite(n)&&n>0?n:null;}
 // Orden de las tomas: desayuno, comida, merienda, cena y antes de dormir.
+const TACTIL=matchMedia('(pointer:coarse)').matches;
 const SLOT_NAMES=['Desayuno','Comida','Merienda','Cena','Antes de dormir'];
 const SLOT_SHORT=['Des','Com','Mer','Cena','Dorm'];
 const DAYS_SHORT=['L','M','X','J','V','S','D'];
@@ -470,24 +471,60 @@ function fold(dest,key:string,icon:string,title:string){
  return {body,set(n:number,alarm:boolean,text?:string){badge.className='foldBadge'+(alarm?' alarm':n?' info':' ok');badge.textContent=text||(alarm?'🔔 '+n:n?String(n):'Sin avisos');badge.title=alarm?'Hay avisos que revisar':'';}};
 }
 function addAlert(target,title,text){const row=el('div','alertLine');row.append(el('strong','',title),el('span','',text));target.append(row);}
-function renderAll(){renderReview();renderOrder();renderFractionWarnings();}
+function renderAll(){$('sendReview').hidden=!TACTIL||!medicines().length;$('sendReviewStatus').textContent='';renderReview();renderOrder();renderFractionWarnings();}
 function prescriptionKey(m){return JSON.stringify([m.rawName,m.rawPauta,m.drugKey,m.strength,m.dose,m.route,m.interval,m.otherInterval,m.components]);}
-function preserveEdits(previous,previousOrder,previousPpi){const old=new Map(),fresh=new Map();for(const m of previous){const k=prescriptionKey(m);if(!old.has(k))old.set(k,[]);old.get(k).push(m);}for(const m of medicines()){const k=prescriptionKey(m);if(!fresh.has(k))fresh.set(k,[]);fresh.get(k).push(m);}const idMap=new Map();for(const [k,newItems] of fresh){const oldItems=old.get(k);if(newItems.length!==1||oldItems?.length!==1)continue;const a=oldItems[0],b=newItems[0];for(const field of ['excluded','confirmed','manualOrder','schedule','extraSlot','avkText','verified48','timeSlots','slotTouched','slotAmounts','amountEdited','irregular','avkSlot','inhalerDevice','chamber','weekDay','monthDay'])if(a[field]!==undefined)b[field]=JSON.parse(JSON.stringify(a[field]));idMap.set(a.id,b.id);if(previousPpi.has(a.id))ppiDecisions.set(b.id,JSON.parse(JSON.stringify(previousPpi.get(a.id))));}const retained=previousOrder.map(x=>idMap.get(x)).filter(Boolean);const sorted=A.sort(medicines().map(x=>({...x,excluded:false})),$('sortSelect').value).map(x=>x.id);order=[...retained,...sorted.filter(x=>!retained.includes(x))];return retained.length;}
+const EDITABLES=['excluded','confirmed','manualOrder','schedule','extraSlot','avkText','verified48','timeSlots','slotTouched','slotAmounts','amountEdited','irregular','avkSlot','inhalerDevice','chamber','weekDay','monthDay'];
+function preserveEdits(previous,previousOrder,previousPpi){const old=new Map(),fresh=new Map();for(const m of previous){const k=prescriptionKey(m);if(!old.has(k))old.set(k,[]);old.get(k).push(m);}for(const m of medicines()){const k=prescriptionKey(m);if(!fresh.has(k))fresh.set(k,[]);fresh.get(k).push(m);}const idMap=new Map();for(const [k,newItems] of fresh){const oldItems=old.get(k);if(newItems.length!==1||oldItems?.length!==1)continue;const a=oldItems[0],b=newItems[0];for(const field of EDITABLES)if(a[field]!==undefined)b[field]=JSON.parse(JSON.stringify(a[field]));idMap.set(a.id,b.id);if(previousPpi.has(a.id))ppiDecisions.set(b.id,JSON.parse(JSON.stringify(previousPpi.get(a.id))));}const retained=previousOrder.map(x=>idMap.get(x)).filter(Boolean);const sorted=A.sort(medicines().map(x=>({...x,excluded:false})),$('sortSelect').value).map(x=>x.id);order=[...retained,...sorted.filter(x=>!retained.includes(x))];return retained.length;}
+// Estado inicial de cada medicamento, antes de los cambios hechos en el apartado 2.
+function prepararItems(l){for(const m of l)if(m.kind==='drug'){m.verified48='';m.slotAmounts=A.suggestedSchedule(m)||[0,0,0,0,0];m._choose48=false;m._confirmHalfPending=false;m.avkSlot=null;m.irregularOpen=false;m.editSlot=null;m.amountEdited=false;}return l;}
+let textoLeido='',lineasIgnoradas=0;
+// ---- Pasar el apartado 2 del móvil al ordenador ----
+// Viaja el texto reconocido y solo lo que se ha cambiado sobre él; el ordenador lo vuelve a leer y aplica los cambios.
+const REVISION='PC-REVISION-1\n',CAMPOS_REVISION=[...EDITABLES,'interval','otherInterval'];
+function huella(l){let h=5381;for(const c of l.filter(x=>x.kind==='drug').map(prescriptionKey).join('|'))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36);}
+function empaquetar():string{
+ const base=prepararItems(A.parse(textoLeido).items),cambios={};
+ base.forEach((b,i)=>{const m=items[i];if(!m||b.kind!=='drug')return;const d={};for(const f of CAMPOS_REVISION)if(m[f]!==undefined&&JSON.stringify(m[f])!==JSON.stringify(b[f]))d[f]=m[f];if(Object.keys(d).length)cambios[i]=d;});
+ return REVISION+JSON.stringify({n:medicines().length,h:huella(base),t:textoLeido,c:cambios,o:orderedReview().map(m=>items.indexOf(m))});
+}
+/** Abre una revisión del móvil. Devuelve false si se cancela. */
+function abrirRevision(texto:string):boolean{
+ let r:any;try{r=JSON.parse(texto.slice(REVISION.length));}catch(e){}
+ if(typeof r?.t!=='string'){$('parseStatus').textContent='No se ha podido abrir la revisión del móvil.';return false;}
+ if((items.length||$('rawInput').value.trim())&&!window.confirm('Ya hay un tratamiento en esta página. ¿Sustituirlo por el revisado en el móvil?'))return false;
+ $('rawInput').value=r.t;reset();parse(false);
+ if(huella(items)!==r.h){$('reviewStatus').textContent='⚠ Se ha cargado el tratamiento, pero no los cambios hechos en el móvil: recarga la página en los dos y vuelve a enviarlo.';return true;}
+ for(const [i,d] of Object.entries(r.c||{}) as [string,any][]){const m=items[Number(i)];if(m?.kind==='drug')for(const f of CAMPOS_REVISION)if(d[f]!==undefined)m[f]=d[f];}
+ const ids=(r.o||[]).map(i=>items[i]).filter(m=>m?.kind==='drug').map(m=>m.id);order=[...ids,...order.filter(x=>!ids.includes(x))];
+ renderAll();renderClinical();$('reviewStatus').textContent='Cargado tal como se revisó en el móvil.';return true;
+}
 function parse(preserve=false){if(!preserve){$('suspendOthers').setAttribute('aria-pressed','false');$('suspendOthers').textContent='+ Resto de su medicación suspendida';}const prev=preserve===true?medicines().slice():[],prevOrder=order.slice(),prevPpi=ppiDecisions;const raw=$('rawInput').value;if(!raw.trim()){$('parseStatus').textContent='Introduce un tratamiento.';return;}const result=A.parse(raw);if(result.blocked){reset();$('parseStatus').classList.add('bad');$('parseStatus').textContent='Posible dato identificativo detectado: anonimiza el texto antes de procesarlo.';return;}
- $('parseStatus').classList.remove('bad');items=result.items;ppiDecisions=new Map();for(const m of medicines()){m.verified48='';m.slotAmounts=A.suggestedSchedule(m)||[0,0,0,0,0];m._choose48=false;m._confirmHalfPending=false;m.avkSlot=null;m.irregularOpen=false;m.editSlot=null;m.amountEdited=false;}
+ $('parseStatus').classList.remove('bad');items=result.items;ppiDecisions=new Map();prepararItems(items);textoLeido=raw;lineasIgnoradas=result.ignored||0;
  const meds=medicines(),others=items.filter(x=>x.kind!=='drug');const doubtful=meds.filter(m=>(m.captureNotes||[]).length).length;$('parseStatus').textContent=`Formato ${result.format}: ${meds.length} medicamentos y ${others.length} productos no farmacológicos.`+(doubtful?` ${doubtful} con dudas marcadas con ⚠.`:'')+(result.ignored?` Se ${result.ignored===1?'ha ignorado 1 línea':'han ignorado '+result.ignored+' líneas'} con datos del paciente.`:'')+' Revisa el texto antes de copiar.';
  $('otherList').replaceChildren();$('additionalProducts').hidden=!others.length;$('otherCount').textContent=String(others.length);for(const other of others)$('otherList').append(el('span','other-chip',other.name));$('reviewStatus').textContent='';$('copyStatus').textContent='';if(preserve===true){const kept=preserveEdits(prev,prevOrder,prevPpi);renderAll();$('reviewStatus').textContent=kept+' prescripciones idénticas conservadas. Revisa las nuevas, modificadas o duplicadas.';}else{generatedOutput='';$('outputText').value='';chooseSort();}renderClinical();collapseInput(meds.length>0);}
-function reset(){$('suspendOthers').setAttribute('aria-pressed','false');$('suspendOthers').textContent='+ Resto de su medicación suspendida';items=[];order=[];ppiDecisions=new Map();$('medList').replaceChildren(el('p','muted','Introduce un tratamiento para empezar.'));$('medCount').replaceChildren();$('otherList').replaceChildren();$('additionalProducts').hidden=true;$('outputText').value='';generatedOutput='';$('manualEditWarning').hidden=true;$('clinicalReview').replaceChildren(el('p','muted','Reconoce un tratamiento para consultar las comprobaciones disponibles.'));$('optimizationReview').replaceChildren();$('copyStatus').textContent='';$('reviewStatus').textContent='';$('parseStatus').textContent='';collapseInput(false);}
+function reset(){$('sendReview').hidden=true;$('sendReviewStatus').textContent='';$('suspendOthers').setAttribute('aria-pressed','false');$('suspendOthers').textContent='+ Resto de su medicación suspendida';items=[];order=[];ppiDecisions=new Map();$('medList').replaceChildren(el('p','muted','Introduce un tratamiento para empezar.'));$('medCount').replaceChildren();$('otherList').replaceChildren();$('additionalProducts').hidden=true;$('outputText').value='';generatedOutput='';$('manualEditWarning').hidden=true;$('clinicalReview').replaceChildren(el('p','muted','Reconoce un tratamiento para consultar las comprobaciones disponibles.'));$('optimizationReview').replaceChildren();$('copyStatus').textContent='';$('reviewStatus').textContent='';$('parseStatus').textContent='';collapseInput(false);}
 async function copy(){if(orderedCopy().some(m=>m.prnSuggested&&m.interval==='other')&&!window.confirm('Hay analgésicos agudos sugeridos a demanda. Confirma que has revisado la pauta antes de copiar.'))return;const txt=$('outputText').value;if(!txt.trim()){$('copyStatus').textContent='No hay medicamentos para copiar.';return;}try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{$('outputText').focus();$('outputText').select();if(!document.execCommand('copy'))throw Error('no disponible');}$('copyStatus').textContent='Texto copiado. Los productos sanitarios y los espesantes no se incluyen.';}catch(e){$('outputText').focus();$('outputText').select();$('copyStatus').textContent='Selecciona el texto y pulsa Ctrl+C.';}}
 $('parseButton').addEventListener('click',()=>parse(false));$('updateSameTreatment').addEventListener('click',()=>{if(items.length&&confirm('¿Confirmas que es el mismo paciente? Solo se conservarán decisiones de prescripciones idénticas y no duplicadas.'))parse(true);else if(!items.length)parse(false);});
 // Foto de cajas o listas (solo con la sesión del área privada iniciada). El lector se carga al pulsar.
 function conSesion(){for(const [a,k,fija] of [[sessionStorage,'miportal.session.v67',false],[localStorage,'miportal.rememberedSession.v72',true]] as [Storage,string,boolean][]){try{const x=JSON.parse(a.getItem(k)||'null');if(x?.token&&(fija?(x.rememberUntil||x.expiry)>Date.now():x.expiry>Date.now()&&Date.now()-x.idle<900000))return true;}catch(e){}}return false;}
 let fotos:Promise<any>|null=null;
 function cargarFotos(){return fotos=fotos||new Promise((ok,mal)=>{const t=($('fotosDiferidas') as unknown as HTMLTemplateElement).content,n=document.createElement('script');n.src=t.querySelector('script')!.getAttribute('src')!;n.onload=()=>ok((window as any).PCFotos);n.onerror=()=>{fotos=null;mal(Error('sin conexión'));};document.head.append(n);});}
-function usarLectura(texto:string){const r=$('rawInput');r.value=(r.value.trim()?r.value.trimEnd()+'\n':'')+texto;parse(false);}
+function usarLectura(texto:string){if(texto.startsWith(REVISION))return abrirRevision(texto);const r=$('rawInput');r.value=(r.value.trim()?r.value.trimEnd()+'\n':'')+texto;parse(false);}
 // En el ordenador, con sesión: avisa si hay una lectura enviada desde el móvil.
-document.addEventListener('DOMContentLoaded',()=>{if(conSesion()&&!matchMedia('(pointer:coarse)').matches)cargarFotos().then(f=>f.vigilar($('mobileInbox'),usarLectura)).catch(()=>{});});
-$('photoButton').addEventListener('click',async()=>{const st=$('parseStatus');if(!conSesion()){st.classList.remove('bad');st.replaceChildren('Para leer fotos, ',Object.assign(document.createElement('a'),{href:'acceso.html',textContent:'inicia sesión en el área privada'}),' y vuelve a esta página.');return;}
+document.addEventListener('DOMContentLoaded',()=>{if(conSesion()&&!TACTIL)cargarFotos().then(f=>f.vigilar($('mobileInbox'),usarLectura)).catch(()=>{});});
+function pedirSesion(st,para:string){st.classList.remove('bad');st.replaceChildren(para+', ',Object.assign(document.createElement('a'),{href:'acceso.html',textContent:'inicia sesión en el área privada'}),' y vuelve a esta página.');}
+$('sendReview').addEventListener('click',async()=>{
+ const st=$('sendReviewStatus'),b=$('sendReview');if(!conSesion()){pedirSesion(st,'Para enviarlo');return;}
+ b.disabled=true;st.textContent='Enviando…';
+ try{
+  const f=await cargarFotos(),texto=empaquetar();
+  if(lineasIgnoradas||f.esPersonal(textoLeido)||medicines().some(m=>f.esPersonal(m.irregular?.text||'')))throw Error('El texto parece llevar datos de una persona. Quítalos con «Editar texto pegado» y vuelve a reconocerlo antes de enviar.');
+  if(texto.length>6000)throw Error('El tratamiento es demasiado largo para enviarlo.');
+  await f.enviar(texto);st.textContent='Enviado ✓ En el ordenador, abre esta página con tu cuenta y pulsa «Cargar». Se borra al cargarlo o a las 8 horas.';
+ }catch(e){st.textContent=e.message==='sin conexión'?'No hay conexión.':e.message;}
+ b.disabled=false;
+});
+$('photoButton').addEventListener('click',async()=>{const st=$('parseStatus');if(!conSesion()){pedirSesion(st,'Para leer fotos');return;}
  try{(await cargarFotos()).abrir(usarLectura);}catch(e){st.textContent='No se ha podido abrir el lector de fotos. Comprueba la conexión.';}});
 $('clearButton').addEventListener('click',()=>{$('rawInput').value='';reset();});
 // Tras reconocer, el cuadro de texto pegado se pliega a una línea para dejar sitio a la revisión.

@@ -139,7 +139,7 @@ function frecuenciaEstructurada(f: string, dosis: string, e: Entrada) {
 
 // ---------- texto libre: «Enalapril 10 mg 1-0-1», «cada 8 horas si dolor» ----------
 const FRACCION = '(?:\\d+(?:[.,]\\d+)?(?:\\/\\d)?|½|¼|¾)';
-const FRANJAS_LIBRE = new RegExp('(?:^|[\\s:(])(' + FRACCION + '(?:\\s*-\\s*' + FRACCION + '){2,4})(?=$|[\\s,.;)])');
+const FRANJAS_LIBRE = new RegExp('(?:^|[\\s:(])(' + FRACCION + '(?:\\s*-\\s*' + FRACCION + '){2,3})(?=$|[\\s,.;)])');
 const CANTIDAD = new RegExp('(?:^|[\\s:(])(' + NUM + '|medio|media|una?|dos|tres|cuatro)\\s*(comprimidos?|comp\\.?|cps?\\.?|c[aá]psulas?|caps?\\.?|pastillas?|sobres?|inhalaciones?|inh\\.?|pulsaciones?|puffs?|gotas?|ui|unidades?|ampollas?|vial(?:es)?|parches?|aplicaciones?|plumas?|mg|mcg|µg|g|ml)(?=$|[\\s,.;)])', 'i');
 const PISTA_PAUTA = new RegExp('(?:'
   + ':'
@@ -214,8 +214,7 @@ function leerPautaLibre(p: string, concentracion: string, e: Entrada, nombre = '
     if (v.some((x) => !Number.isFinite(x) || x > 20)) {
       e.doubts.push('Pauta con números no reconocidos: revisar.');
     } else {
-      // Con cinco números van todas las franjas: desayuno, comida, merienda, cena y antes de dormir.
-      slots = v.length === 5 ? v : v.length === 3 ? [v[0], v[1], 0, v[2], 0] : [v[0], v[1], 0, v[2], v[3]];
+      slots = v.length === 3 ? [v[0], v[1], 0, v[2], 0] : [v[0], v[1], 0, v[2], v[3]];
       if (v.length === 4 && v[3] > 0) e.doubts.push('Pauta de 4 tomas: confirmar si la última es merienda o al acostarse.');
     }
   }

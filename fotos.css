@@ -19,11 +19,6 @@
 .fotoRecorte{max-width:100%;max-height:110px;border-radius:6px;border:1px solid #d4dce6}
 .fotoTexto{width:100%;min-height:42px;padding:6px 10px;font:inherit;font-size:16px;border:1px solid #c8d0db;border-radius:8px;box-sizing:border-box;background:#fff;color:#22313f}
 .fotoMed.dudoso .fotoTexto{color:#5f6b7a;border-style:dashed}
-.fotoTomas{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.fotoTomas[hidden],.fotoDudas[hidden]{display:none}
-.fotoToma,.fotoCantidad{min-height:40px;min-width:46px;padding:0 8px;border:1px solid #c8d0db;border-radius:8px;background:#fff;color:#46566c;font:inherit;font-size:14px;font-weight:600}
-.fotoToma{cursor:pointer}
-.fotoToma.puesta{background:#e5f4e9;border-color:#4d9b68;color:#075d32}
 .fotoDudas{display:block;margin-top:4px;color:#8a5200}
 .fotoOpciones{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:14px}
 .fotoOpciones button{min-height:36px}

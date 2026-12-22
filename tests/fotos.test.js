@@ -110,34 +110,37 @@ test('Bandeja: el móvil envía solo el texto marcado y frena si hay datos de un
   assert.deepEqual(pedidos.map((p) => [p.m, p.body, p.auth]), [['POST', '{"texto":"Enalapril 20 mg 1-0-0"}', 'Bearer prueba']]);
 }));
 
-test('Bandeja: las tomas marcadas en el móvil llegan iguales al ordenador', async () => {
-  const filas = [], leerTomas = (page) => page.$$eval('.medRow', (r) => r.map((x) => [x.querySelector('strong').textContent.replace(/\u200b/g, ''), [...x.querySelectorAll('.slotPill.selected')].map((b) => b.textContent).join(' ')]));
+test('Bandeja: el apartado 2 revisado en el móvil se abre igual en el ordenador', async () => {
+  const filas = [], TEXTO = 'Enalapril 20 mg cada 12 horas\nLorazepam 1 mg cada 24 horas\nSintrom 4 mg cada 24 horas\nMetformina 850 mg 1-0-1\nAlendronato 70 mg semanal\nParacetamol 1 g cada 8 horas si dolor';
+  const estado = (page) => page.$$eval('.medRow', (r) => r.map((x) => [x.querySelector('strong').textContent, x.classList.contains('excluded'), [...x.querySelectorAll('.slotPill.selected')].map((b) => b.textContent).join(' '), [...x.querySelectorAll('.dayChip.active')].map((b) => b.textContent).join('')].join('|')));
+  let movil, copia;
   await conBandeja(true, [], async (page, pedidos) => {
-    await page.click('#photoButton');
-    const png = await page.evaluate(() => {
-      const c = document.createElement('canvas'); c.width = 1000; c.height = 900; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1000, 900); x.fillStyle = '#123'; x.font = 'bold 44px sans-serif';
-      ['Enalapril 20 mg cada 12 horas', 'Lorazepam 1 mg cada 24 horas', 'Omeprazol 20 mg en la cena', 'Sintrom 4 mg cada 24 horas', 'Metformina 850 mg 1-0-1'].forEach((t, i) => x.fillText(t, 60, 120 + i * 150)); return c.toDataURL('image/png').split(',')[1];
-    });
-    await page.locator('.fotoVentana input[type=file]').last().setInputFiles({ name: 'lista.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
-    await page.waitForSelector('.fotoLectura', { timeout: 60000 });
-    const fila = (n) => page.locator('.fotoMed').nth(n), toma = (n, nombre) => fila(n).getByRole('button', { name: nombre }), texto = (n) => fila(n).locator('.fotoTexto').inputValue();
-    const puestas = (n) => fila(n).locator('.fotoToma.puesta').allTextContents();
-    assert.equal(await page.locator('.fotoMed').count(), 5);
-    assert.deepEqual([await puestas(0), await puestas(2), await puestas(4)], [['Des', 'Cena'], ['Cena'], ['Des', 'Cena']]);
-    await toma(0, /^Desayuno/).click(); await toma(0, /^Comida/).click(); assert.match(await texto(0), / 0-1-1$/);
-    await fila(1).locator('.fotoToma.puesta').first().click(); await toma(1, /^Antes de dormir/).click(); await fila(1).locator('select').selectOption('0.5'); assert.match(await texto(1), / 0-0-0-0-½$/);
-    await toma(2, /^Cena/).click(); await toma(2, /^Desayuno/).click(); assert.match(await texto(2), /mg 1-0-0$/i);
-    await toma(3, /^Comida/).click(); assert.equal(await fila(3).locator('select').count(), 0);
-    await toma(4, /^Merienda/).click(); await toma(4, /^Cena/).click(); assert.match(await texto(4), / 1-0-1-0-0$/);
-    assert.ok(await page.evaluate(() => { const d = document.querySelector('.fotoVentana'); return d.scrollWidth <= d.clientWidth; }));
-    if (process.env.CAPTURA) await page.screenshot({ path: process.env.CAPTURA });
-    await page.getByRole('button', { name: /al ordenador/ }).click(); await page.getByRole('button', { name: 'Enviado ✓' }).waitFor();
-    filas.push({ id: 'b1', texto: JSON.parse(pedidos[0].body).texto, created_at: new Date().toISOString() });
+    assert.ok(await page.locator('#sendReview').isHidden());
+    await page.fill('#rawInput', TEXTO + '\nPaciente: Nombre Inventado'); await page.click('#parseButton');
+    await page.click('#sendReview'); await page.getByText('parece llevar datos de una persona').waitFor(); assert.equal(pedidos.length, 0);
+    await page.click('#editInput'); await page.fill('#rawInput', TEXTO); await page.click('#parseButton');
+    const med = (n) => page.locator('.medRow').filter({ hasText: n }), toma = (n, i) => med(n).locator('.slotPill').nth(i).click();
+    await toma('Enalapril', 0); await toma('Enalapril', 1); // comida y cena
+    await med('Lorazepam').locator('.moreBtn').click(); await med('Lorazepam').getByText('± Ajustar cantidades').click(); await med('Lorazepam').getByRole('button', { name: 'Restar 0.5 unidades' }).click();
+    await toma('Sintrom', 1); await med('Alendr').locator('.dayChip').nth(2).click(); await med('Metformina').locator('.omit').click(); await med('Metformina').getByRole('button', { name: '▲' }).click();
+    movil = await estado(page); copia = await page.inputValue('#outputText');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.click('#sendReview'); await page.getByText('Enviado ✓').waitFor();
+    if (process.env.CAPTURA) { await page.locator('#sendReview').scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.CAPTURA + 'movil.png' }); }
+    assert.deepEqual([pedidos.length, pedidos[0].m], [1, 'POST']); filas.push({ id: 'r1', texto: JSON.parse(pedidos[0].body).texto, created_at: new Date().toISOString() });
   });
-  await conBandeja(false, filas, async (page) => {
-    await page.getByRole('button', { name: 'Cargar' }).click(); await page.waitForSelector('.medRow');
-    const r = Object.fromEntries((await leerTomas(page)).map(([n, t]) => [n.split(' ')[0], t]));
-    assert.deepEqual(r, { Enalapril: 'Com 1 Cena 1', Lorazepam: 'Dorm 0.5', Omeprazol: 'Des 1', Sintrom: 'Com', Metformina: 'Des 1 Mer 1' });
+  assert.ok(movil.some((x) => /Enalapril.*\|Com 1 Cena 1/.test(x)) && movil.some((x) => /Sintrom.*\|Com\|/.test(x)) && movil.some((x) => /Metformina.*\|true/.test(x)) && movil.some((x) => /\|X$/.test(x)), movil.join('\n'));
+  await conBandeja(false, filas, async (page, pedidos) => {
+    await page.fill('#rawInput', 'Omeprazol 20 mg 1-0-0'); await page.click('#parseButton');
+    await page.getByText('Tratamiento revisado en el móvil: 6 fármacos').waitFor();
+    page.once('dialog', (d) => d.dismiss()); await page.getByRole('button', { name: 'Cargar' }).click(); // cancelar no borra ni sustituye
+    await page.waitForFunction(() => !document.querySelector('#mobileInbox button:disabled'));
+    assert.ok(!pedidos.some((p) => p.m === 'DELETE')); assert.match(await page.inputValue('#rawInput'), /Omeprazol/);
+    page.once('dialog', (d) => d.accept()); await page.getByRole('button', { name: 'Cargar' }).click();
+    await page.getByText('Cargado tal como se revisó en el móvil').waitFor(); await page.waitForFunction(() => document.getElementById('mobileInbox').hidden);
+    if (process.env.CAPTURA) await page.screenshot({ path: process.env.CAPTURA + 'ordenador.png', fullPage: true });
+    assert.deepEqual(await estado(page), movil); assert.equal(await page.inputValue('#outputText'), copia);
+    assert.ok(await page.locator('#sendReview').isHidden());
   });
 });
 

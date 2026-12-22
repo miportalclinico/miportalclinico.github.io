@@ -48,15 +48,15 @@ export const borrar = (id: string) => api('?id=eq.' + encodeURIComponent(id), 'D
 const hace = (f: string) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(f)) / 60000)); return m < 1 ? 'ahora mismo' : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h`; };
 
 /** Aviso en el ordenador: mira la bandeja al abrir, al volver a la pestaña y cada 15 s mientras se ve. */
-export function vigilar(caja: HTMLElement, usar: (texto: string) => void) {
+export function vigilar(caja: HTMLElement, usar: (texto: string) => boolean | void) {
   let reloj = 0, parado = false, ultima: string | null = null;
   const pintar = (l: Envio[]) => {
     const firma = l.map((x) => x.id + hace(x.created_at)).join(); if (firma === ultima) return; ultima = firma;
     caja.replaceChildren(); caja.hidden = !l.length;
     for (const x of l) {
-      const n = x.texto.split('\n').filter((t) => t.trim()).length, f = document.createElement('div'); f.className = 'bandejaFila';
-      const t = document.createElement('span'); t.textContent = `📱 Lectura del móvil: ${n} ${n === 1 ? 'fármaco' : 'fármacos'} (${hace(x.created_at)})`;
-      const b = (texto: string, clase: string, hacer: () => void) => { const e = document.createElement('button'); e.type = 'button'; e.className = clase; e.textContent = texto; e.addEventListener('click', async () => { f.querySelectorAll('button').forEach((q) => { q.disabled = true; }); hacer(); try { await borrar(x.id); } catch { /* caduca sola a las 8 h */ } ultima = null; mirar(); }); return e; };
+      const revision = x.texto.startsWith('PC-REVISION-1\n'), n = revision ? Number(/"n":(\d+)/.exec(x.texto)?.[1] || 0) : x.texto.split('\n').filter((t) => t.trim()).length, f = document.createElement('div'); f.className = 'bandejaFila';
+      const t = document.createElement('span'); t.textContent = `📱 ${revision ? 'Tratamiento revisado en el móvil' : 'Lectura del móvil'}: ${n} ${n === 1 ? 'fármaco' : 'fármacos'} (${hace(x.created_at)})`;
+      const b = (texto: string, clase: string, hacer: () => boolean | void) => { const e = document.createElement('button'); e.type = 'button'; e.className = clase; e.textContent = texto; e.addEventListener('click', async () => { f.querySelectorAll('button').forEach((q) => { q.disabled = true; }); if (hacer() !== false) try { await borrar(x.id); } catch { /* caduca sola a las 8 h */ } ultima = null; mirar(); }); return e; };
       f.append(t, b('Cargar', 'primary', () => usar(x.texto)), b('Descartar', 'quiet', () => {})); caja.append(f);
     }
   };
