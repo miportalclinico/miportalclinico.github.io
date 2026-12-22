@@ -180,6 +180,37 @@
     });
   }
 
+  /* Escala visual: franjas de ClCr de cada fármaco (filas 0: >95, 1: 50–95, 2: 30–50, 3: 15–29, 4: <15).
+     Las dosis salen de tabla(); aquí solo se añaden los matices que no dependen del ClCr. */
+  const MATIZ = {
+    fa: { api: { alto: '2,5 mg si ≥2 criterios', medio: '2,5 mg si ≥2 criterios' }, edo: { alto: '30 mg si ≤60 kg o inhibidor' }, dab: { alto: '110 mg si ≥80 años o verapamilo', medio: 'Valorar 110 mg' } },
+    tx: { riv: { medio: 'Valorar 15 mg desde el día 22', bajo: 'Valorar 15 mg desde el día 22' }, edo: { alto: '30 mg si ≤60 kg o inhibidor' }, dab: { alto: '110 mg si ≥80 años o verapamilo', medio: 'Valorar 110 mg' } },
+    ext: { riv: { alto: '20 mg si alto riesgo de recurrencia' }, edo: { alto: '30 mg si ≤60 kg o inhibidor' }, dab: { alto: '110 mg si ≥80 años o verapamilo', medio: 'Valorar 110 mg' } },
+    px: { dab: { alto: '150 mg si ≥75 años o interacción' } }
+  };
+  function escala(ind) {
+    const t = tabla(ind), r = {};
+    Object.keys(FARMACOS).forEach((k, i) => {
+      const b = [];
+      t.forEach((f, n) => {
+        const c = f.celdas[i], x = { desde: n ? n + 1 : 0, hasta: n + 1, tramo: f.clave, estado: c.estado, texto: c.texto, matiz: ((MATIZ[ind] || {})[k] || {})[f.clave] || '' }, u = b[b.length - 1];
+        if (u && u.texto === x.texto && u.estado === x.estado && u.matiz === x.matiz) u.hasta = x.hasta; else b.push(x);
+      });
+      // Edoxabán en FA: con ClCr muy alto la ficha pide cautela sin dar cifra; 95 es orientativo
+      if (k === 'edo' && ind === 'fa') { b[0].desde = 1; b.unshift({ desde: 0, hasta: 0, tramo: 'alto', estado: 'aviso', texto: b[0].texto, matiz: 'Puede ser menos eficaz' }); }
+      r[k] = b;
+    });
+    return r;
+  }
+
+  /* Esquema de decisión: se lee de arriba abajo y vale la primera condición que se cumpla */
+  const ESQUEMA = {
+    api: [['ClCr <15', 'No usar', 'no'], ['ClCr 15–29', '2,5 mg c/12 h', 'ajuste'], ['2 o 3 de estos: ≥80 años, ≤60 kg, creatinina ≥1,5', '2,5 mg c/12 h', 'ajuste'], ['Ninguno o solo 1', '5 mg c/12 h', 'ok']],
+    riv: [['ClCr <15', 'No usar', 'no'], ['ClCr 15–49', '15 mg c/24 h', 'ajuste'], ['ClCr ≥50', '20 mg c/24 h', 'ok']],
+    edo: [['ClCr <15', 'No usar', 'no'], ['ClCr 15–50', '30 mg c/24 h', 'ajuste'], ['≤60 kg, o toma ciclosporina, dronedarona, eritromicina o ketoconazol', '30 mg c/24 h', 'ajuste'], ['Nada de lo anterior', '60 mg c/24 h', 'ok']],
+    dab: [['ClCr <30', 'No usar', 'no'], ['≥80 años o toma verapamilo', '110 mg c/12 h', 'ajuste'], ['75–79 años, ClCr 30–50, gastritis, esofagitis, reflujo o riesgo de sangrado', 'Valorar 110 mg c/12 h', 'valorar'], ['Nada de lo anterior', '150 mg c/12 h', 'ok']]
+  };
+
   function cockcroftGault(edad, sexo, peso, creat) {
     if (!(edad >= 18 && edad <= 120) || !['m', 'f'].includes(sexo) || !(peso >= 20 && peso <= 300) || !(creat >= 0.1 && creat <= 20)) return NaN;
     return ((140 - edad) * peso) / (72 * creat) * (sexo === 'f' ? 0.85 : 1);
@@ -213,6 +244,6 @@
     };
   }
 
-  const api = { FARMACOS, RENAL, EDAD, PESO, CREAT, IND, ASOC, SITUA, necesita, calcular, tabla, cockcroftGault, tramos, cambios };
+  const api = { FARMACOS, RENAL, EDAD, PESO, CREAT, IND, ASOC, SITUA, necesita, calcular, tabla, escala, ESQUEMA, cockcroftGault, tramos, cambios };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ACOD = api;
 })(this);

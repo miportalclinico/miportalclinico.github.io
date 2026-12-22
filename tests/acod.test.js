@@ -55,6 +55,20 @@ test('ACOD: interacciones y situaciones que los descartan', () => {
   assert.deepEqual(dosis(calc({ situa: ['childb'] })), ['5 mg', 'no', '60 mg', 'no']);
 });
 
+test('ACOD: la escala y el esquema coinciden con el cálculo', () => {
+  for (const ind of Object.keys(A.IND)) for (const [k, b] of Object.entries(A.escala(ind))) {
+    assert.equal(b[0].desde, 0); assert.equal(b[b.length - 1].hasta, 4);
+    for (let i = 1; i < b.length; i++) assert.equal(b[i].desde, b[i - 1].hasta + 1, ind + ' ' + k);
+  }
+  const f = A.escala('fa');
+  assert.deepEqual(f.riv.map((x) => x.texto), ['20 mg c/24 h', '15 mg c/24 h', '15 mg c/24 h', 'No recomendado']);
+  assert.deepEqual(f.edo.map((x) => x.estado), ['aviso', 'ok', 'ajuste', 'aviso', 'no']);
+  assert.equal(f.dab[f.dab.length - 1].desde, 3);                          // contraindicado desde <30
+  // Última línea de cada esquema = dosis sin criterios de reducción
+  const r = calc({});
+  for (const k of Object.keys(A.ESQUEMA)) assert.ok(A.ESQUEMA[k].at(-1)[1].startsWith(r[k].dosis + ' '), k);
+});
+
 test('ACOD: tramos de Cockcroft-Gault y cambios', () => {
   assert.equal(A.tramos(80, 60, 1.5, 50).renal, 'medio');
   assert.deepEqual(A.tramos(80, 60, 1.5, 29.9), { edad: 'e80', peso: 'p0', creat: 'c1', renal: 'bajo' });
@@ -80,6 +94,9 @@ test('ACOD: página', async () => {
     assert.equal(await p.locator('#tarjetas article').count(), 0);
     await clic('vista', 'tablas');
     assert.equal(await p.locator('#vistaCalc').isVisible(), false);
+    assert.equal(await p.locator('.escala h3').count(), 4);
+    await clic('eind', 'px');
+    assert.match(await p.locator('#escala').innerText(), /220 mg/);
     await clic('vista', 'cambios');
     await clic('cambio', 'dab');
     assert.match(await p.locator('#cambios').innerText(), /3 días antes/);

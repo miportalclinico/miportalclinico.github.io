@@ -12,10 +12,19 @@
 .copiar{margin-top:9px;font-size:12px;font-weight:700;padding:7px 10px;border-radius:8px;border:1px solid #cfe0d8;background:#fff;color:#1d6a50}.copiar:hover{background:var(--cat-pale)}
 .tablaSeccion{margin:16px auto 24px}.tablas{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.tablas .card{min-width:0;padding:16px 18px}.tablas h2,.infoAcod h2{font-size:17px;margin:0 0 2px}.tablas .card>p{font-size:12.5px;color:#53657b;margin:3px 0 0}.tablaWrap{overflow-x:auto;margin-top:10px}.tabla{width:100%;min-width:620px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.tabla th,.tabla td{border-bottom:1px solid #e3eae7;padding:7px 8px;text-align:left;vertical-align:top}.tabla thead th{background:#f3f8f5;font-weight:750}.tabla th[scope=row]{font-weight:700;position:sticky;left:0;background:#fff;max-width:190px}.tabla td.no{color:#9b2c2c}.tabla td.aviso,.tabla td.valorar{color:#8a5a12}.tabla td.ajuste{color:#245b8f;font-weight:650}.tablaPie{font-size:12px;color:#607184;margin:10px 0 0}
 .tablas.interior{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:20px}.cambio{margin:6px 0 0}.cambio>div{border-top:1px solid #e3eae7;padding:10px 0}.cambio dt{font-weight:750;font-size:13.5px}.cambio dd{margin:3px 0 0;font-size:13.5px;color:#3b4b5c}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#g-eind{margin-top:12px}
+.escala{position:relative;display:grid;grid-template-columns:44px repeat(4,minmax(0,1fr));grid-template-rows:auto 92px 120px 118px 104px 58px;column-gap:14px;margin-top:18px}.escala.sin95{grid-template-rows:auto 40px 92px 118px 104px 58px}.escala h3{grid-row:1;margin:0 0 8px;font-size:14.5px;text-align:center}.ejeT{grid-row:1;grid-column:1;font-size:12px;font-weight:750;color:#607184}
+.corte{grid-column:1/-1;align-self:start;border-top:1px dashed #b9c6d2;height:0;position:relative;z-index:0}.corte b{position:absolute;left:0;top:-10px;background:#fff;padding-right:7px;font-size:13px;font-variant-numeric:tabular-nums;color:#3b4b5c}
+.franja{position:relative;z-index:1;margin:3px 0;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:12.5px;line-height:1.3;border:1px solid transparent}.franja strong{font-size:19px;line-height:1.15}.franja strong.t{font-size:13px}.franja small{font-size:11.5px;margin-top:5px;line-height:1.25}
+.franja.ok,.ley .ok::before{background:#dcf0e7;color:#174f3c;border-color:#a9d6c2}.franja.ajuste,.ley .ajuste::before{background:#e0ebf8;color:#1f4f80;border-color:#aec9e6}.franja.aviso,.franja.valorar,.ley .aviso::before{background:#fdeccb;color:#6f460b;border-color:#e8c88c}.franja.no,.ley .no::before{background:#fae0e0;color:#8c2525;border-color:#e6b1b1}
+.tuyo{grid-column:1;justify-self:end;width:6px;margin:9px 0;border-radius:4px;background:var(--cat);z-index:2}.ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px!important;margin:14px 0 0!important}.ley span::before{content:'';display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid;margin-right:6px;vertical-align:-2px}.ley .tu::before{background:var(--cat);border-color:var(--cat);width:6px;border-radius:3px}
+.esquemas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 26px;margin-top:14px}.esq h3{margin:0 0 6px;font-size:15px}.esq ol{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid #cfe0d8}.esq li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px;align-items:center;padding:6px 0;font-size:13px}.esq li::before{content:'';position:absolute;left:-24px;width:10px;height:10px;border-radius:50%;background:#1f7359;top:50%;margin-top:-5px}.esq strong{border-radius:9px;padding:7px 8px;text-align:center;font-size:13px;line-height:1.25}.esq .ok strong{background:#dcf0e7;color:#174f3c}.esq .ajuste strong{background:#e0ebf8;color:#1f4f80}.esq .valorar strong{background:#fdeccb;color:#6f460b}.esq .no strong{background:#fae0e0;color:#8c2525}
 .infoAcod{margin-bottom:24px}.infoAcod h2{margin-bottom:8px}.infoAcod details{border-top:1px solid #e3eae7;padding:10px 0}.infoAcod summary{cursor:pointer;font-weight:700;font-size:14px}.infoAcod li{font-size:13px;margin:4px 0;color:#3b4b5c}
 #vistaCalc{margin-bottom:24px}.verPlan{display:none}
 @media(max-width:840px){.tablas.interior{grid-template-columns:minmax(0,1fr)}.verPlan.on{display:block;position:fixed;z-index:20;left:14px;right:14px;bottom:12px;background:var(--cat);color:#fff;border:0;border-radius:12px;padding:13px;font-weight:750;font-size:14px;box-shadow:0 6px 20px #0005}}
-@media(max-width:600px){.fields4{grid-template-columns:1fr 1fr}.sub,.fhint,.plegado{margin-left:0}.pestanas .choice{padding:8px 6px;font-size:13px}.tabla,.tabla tbody{display:block;min-width:0}.tabla thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tabla tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;border-bottom:1px solid #e3eae7;padding:10px 0}.tabla.dos tr{grid-template-columns:1fr}.tabla th[scope=row]{grid-column:1/-1;position:static;max-width:none;border:0!important;padding:0;font-size:13.5px}.tabla td{border:0!important;padding:0;font-size:13px}.tabla td::before{content:attr(data-l);display:block;font-size:11px;font-weight:650;color:#607184}}</style><link href="favicon.ico" rel="icon" sizes="any"/>
+@media(max-width:600px){.fields4{grid-template-columns:1fr 1fr}.sub,.fhint,.plegado{margin-left:0}.pestanas .choice{padding:8px 6px;font-size:13px}.tabla,.tabla tbody{display:block;min-width:0}.tabla thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tabla tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;border-bottom:1px solid #e3eae7;padding:10px 0}.tabla.dos tr{grid-template-columns:1fr}.tabla th[scope=row]{grid-column:1/-1;position:static;max-width:none;border:0!important;padding:0;font-size:13.5px}.tabla td{border:0!important;padding:0;font-size:13px}.tabla td::before{content:attr(data-l);display:block;font-size:11px;font-weight:650;color:#607184}}
+@media(max-width:840px){.esquemas{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tablas .card{padding:15px 12px}.escala{grid-template-columns:24px repeat(4,minmax(0,1fr));column-gap:5px;grid-template-rows:auto 112px 150px 150px 150px 62px}.escala.sin95{grid-template-rows:auto 30px 160px 190px 190px 62px}.escala h3{font-size:11.5px}.ejeT{font-size:10.5px}.corte b{font-size:12px;padding-right:2px}.franja{padding:4px 3px;font-size:11.5px}.franja strong{font-size:16px}.franja strong.t{font-size:11px;overflow-wrap:anywhere;hyphens:auto}.franja small{font-size:10.5px}.tuyo{width:4px}.esq li{grid-template-columns:minmax(0,1fr) 112px}}</style><link href="favicon.ico" rel="icon" sizes="any"/>
 <link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
 <link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
 <link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
@@ -96,7 +105,7 @@
 (() => {
   const A = ACOD, $ = (id) => document.getElementById(id), KS = Object.keys(A.FARMACOS);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const e = { ind: '', renal: '', edad: '', peso: '', creat: '', asoc: [], situa: [], cambio: 'api' };
+  const e = { ind: '', renal: '', edad: '', peso: '', creat: '', asoc: [], situa: [], cambio: 'api', eind: 'fa' };
   const MARCAS = { api: 'Eliquis y genéricos', riv: 'Xarelto y genéricos', edo: 'Lixiana y genéricos', dab: 'Pradaxa y genéricos' };
   const ETIQ = { ok: 'Dosis habitual', ajuste: 'Dosis reducida', valorar: 'Valorar reducir', aviso: 'Precaución', no: 'No usar' };
   const DATOS = { renal: ['Aclaramiento de creatinina (ml/min)', A.RENAL], edad: ['Edad (años)', A.EDAD], peso: ['Peso (kg)', A.PESO], creat: ['Creatinina (mg/dl)', A.CREAT] };
@@ -129,24 +138,17 @@
     $('pendiente').hidden = !!r;
     $('resSub').textContent = r ? A.IND[e.ind] + (e.renal ? ' · ClCr ' + A.RENAL[e.renal] : '') : 'Elige la indicación y el aclaramiento';
     $('tarjetas').innerHTML = r ? KS.map((k) => tarjeta(k, r[k])).join('') : '';
+    renderEscala();
     $('verPlan').classList.toggle('on', !!r && !!e.renal && !$('vistaCalc').hidden);
   }
 
   const filas = (cab, fs) => '<div class="tablaWrap"><table class="tabla' + (cab.length < 5 ? ' dos' : '') + '"><thead><tr>' + cab.map((c) => '<th scope="col">' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' + fs.map((f) => '<tr><th scope="row">' + esc(f[0]) + '</th>' + f.slice(1).map((c, i) => { const [t, s] = Array.isArray(c) ? c : [c, '']; return '<td data-l="' + esc(cab[i + 1]) + '"' + (s ? ' class="' + s + '"' : '') + '>' + esc(t) + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table></div>';
   const bloque = (t, sub, cuerpo, pie, x) => '<section class="card ' + (x || 'ancha') + '"><h2>' + t + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + cuerpo + (pie ? '<p class="tablaPie">' + pie + '</p>' : '') + '</section>';
   const cabF = (x) => [x].concat(KS.map((k) => A.FARMACOS[k]));
-  const dosis = (i) => filas(cabF('ml/min'), A.tabla(i).map((f) => ['ClCr ' + f.etiqueta].concat(f.celdas.map((c) => [c.texto, c.estado]))));
   const no = (t) => [t, 'no'], av = (t) => [t, 'aviso'], aj = (t) => [t, 'ajuste'];
   $('tablas').innerHTML =
-    bloque('Fibrilación auricular', 'Dosis según el aclaramiento (ml/min), sin otros criterios de reducción.', dosis('fa'), 'En todas las tablas: azul, dosis reducida; ámbar, precaución o valorar reducir; rojo, no usar.') +
-    bloque('Otros criterios de reducción en fibrilación auricular', '', filas(['Fármaco', 'Cuándo', 'Dosis'], [
-      ['Apixabán', '2 de 3: ≥80 años, ≤60 kg, creatinina ≥1,5 mg/dl', '2,5 mg c/12 h'], ['Rivaroxabán', 'Solo el aclaramiento', '—'],
-      ['Edoxabán', '≤60 kg, o con ciclosporina, dronedarona, eritromicina o ketoconazol', '30 mg c/24 h'],
-      ['Dabigatrán', '≥80 años o verapamilo', '110 mg c/12 h'], ['Dabigatrán', 'Valorar: 75–79 años, ClCr 30–50, gastritis, esofagitis, reflujo o riesgo de sangrado', '110 mg c/12 h']]), 'Los de edoxabán y dabigatrán valen también para TVP/TEP. Los de apixabán, no.') +
-    bloque('TVP / TEP: tratamiento', 'Edoxabán y dabigatrán necesitan antes al menos 5 días de heparina.', dosis('tx'), 'Rivaroxabán con ClCr 15–49: desde el día 22 valorar 15 mg c/24 h si pesa más el sangrado.') +
-    bloque('TVP / TEP: a partir de 6 meses', '', dosis('ext'), 'Rivaroxabán: 20 mg c/24 h si el riesgo de recurrencia es alto.') +
-    bloque('Prótesis programada de cadera o rodilla', '', dosis('px') + filas(cabF('Pauta'), [
-      ['Primera dosis', '12–24 h', '6–10 h', '—', '1–4 h, media dosis (110 o 75 mg)'], ['Cadera', '32–38 días', '5 semanas', '—', '28–35 días'], ['Rodilla', '10–14 días', '2 semanas', '—', '10 días']]), 'Dabigatrán: 150 mg c/24 h también si ≥75 años, verapamilo, amiodarona o quinidina.') +
+    '<section class="card"><h2>Dosis según el aclaramiento</h2><p>Aclaramiento de creatinina en ml/min, Cockcroft-Gault.</p><div class="choices sinMargen" role="group" aria-label="Indicación de la escala" id="g-eind">' + Object.keys(A.IND).map((k) => boton('radio', 'eind', k, A.IND[k], k === 'fa')).join('') + '</div><div id="escala"></div></section>' +
+    bloque('Cómo elegir la dosis en fibrilación auricular', 'En cada fármaco, de arriba abajo: vale la primera condición que se cumpla.', '<div class="esquemas">' + KS.map((k) => '<section class="esq"><h3>' + A.FARMACOS[k] + '</h3><ol>' + A.ESQUEMA[k].map(([c, d, x]) => '<li class="' + x + '"><span>' + esc(c) + '</span><strong>' + esc(d) + '</strong></li>').join('') + '</ol></section>').join('') + '</div>', 'En TVP/TEP, edoxabán y dabigatrán se reducen con estos mismos criterios. Apixabán no se reduce, y con rivaroxabán solo se valora desde el día 22 si ClCr &lt;50.') +
     bloque('Interacciones', '', filas(cabF('Con'), [
       ['Verapamilo', 'Sin ajuste', 'Sin ajuste', 'Sin ajuste', aj('Reducir')], ['Amiodarona', 'Sin ajuste', 'Sin ajuste', 'Sin ajuste', 'Sin ajuste (en prótesis, reducir)'],
       ['Dronedarona', '—', no('Evitar'), aj('30 mg'), no('Contraindicado')], ['Eritromicina', '—', av('Precaución si ClCr bajo'), aj('30 mg'), '—'], ['Claritromicina', 'Sin ajuste', av('Precaución si ClCr bajo'), 'Sin ajuste', 'Vigilar'],
@@ -158,6 +160,22 @@
       ['Tomas al día', '2', '1 (2 los primeros 21 días de TVP/TEP)', '1', '2 (1 en prótesis)'], ['Con comida', 'Indiferente', 'Sí, 15 y 20 mg', 'Indiferente', 'Indiferente'],
       ['Triturar o sonda', 'Sí', 'Sí, solo con la punta en el estómago', 'Sí', no('No abrir la cápsula')], ['Eliminación renal', '≈27 %', '≈33 % activo', '≈50 %', '≈85 %'],
       ['Heparina previa en TVP/TEP', 'No', 'No', '≥5 días', '≥5 días'], ['Child-Pugh B', 'Precaución', no('Contraindicado'), 'Precaución', no('Contraindicado')]]), '');
+
+  const PIE = {
+    fa: 'Criterios de apixabán: ≥80 años, ≤60 kg y creatinina ≥1,5 mg/dl. Inhibidor: ciclosporina, dronedarona, eritromicina o ketoconazol. Edoxabán con ClCr muy alto: la ficha pide cautela sin dar cifra; 95 es orientativo.',
+    tx: 'Edoxabán y dabigatrán necesitan antes al menos 5 días de heparina. Inhibidor: ciclosporina, dronedarona, eritromicina o ketoconazol.',
+    ext: 'Inhibidor: ciclosporina, dronedarona, eritromicina o ketoconazol.', px: 'Dabigatrán, dosis menor también con verapamilo, amiodarona o quinidina. Edoxabán no tiene esta indicación.'
+  };
+  function renderEscala() {
+    const i = e.eind, b = A.escala(i), corte = { alto: [1, 2], medio: [3, 3], bajo: [4, 4], min: [5, 5] }[e.renal];
+    const marca = corte ? '<div class="tuyo" style="grid-row:' + (corte[0] + 1) + '/' + (corte[1] + 2) + '"></div>' : '';
+    const eje = [['95', 2], ['50', 3], ['30', 4], ['15', 5]].filter(([n]) => n !== '95' || i === 'fa').map(([n, r]) => '<span class="corte" style="grid-row:' + (r + 1) + '"><b>' + n + '</b></span>').join('');
+    $('escala').innerHTML = '<div class="escala' + (i === 'fa' ? '' : ' sin95') + '" role="group" aria-label="Escala de aclaramiento">' + marca + '<span class="ejeT">ClCr</span>' + KS.map((k, c) => '<h3 style="grid-column:' + (c + 2) + '">' + A.FARMACOS[k] + '</h3>').join('') + eje +
+      KS.map((k, c) => b[k].map((x) => { const [d, s] = x.texto.split(' → '), m = d.match(/^([\d,]+ mg) (.*)$/), rg = x.desde === 0 && x.hasta === 0 ? '>95' : (x.hasta === 4 ? '<' + [0, 95, 50, 30, 15][x.desde] : x.desde <= 1 ? '>' + [0, 50, 30, 15][x.hasta] : [0, 50, 30, 15][x.hasta] + '–' + [0, 95, 50, 29][x.desde]);
+        return '<div class="franja ' + x.estado + '" style="grid-column:' + (c + 2) + ';grid-row:' + (x.desde + 2) + '/' + (x.hasta + 3) + '"><span class="oculto">ClCr ' + rg + ': </span>' + (m ? '<strong>' + m[1] + '</strong><span>' + esc(m[2]) + '</span>' + (s ? '<span>después <b>' + esc(s) + '</b></span>' : '') : '<strong class="t">' + esc(x.texto) + '</strong>') + (x.matiz ? '<small>' + esc(x.matiz) + '</small>' : '') + '</div>'; }).join('')).join('') + '</div>' +
+      '<p class="ley"><span class="ok">Dosis habitual</span><span class="ajuste">Dosis reducida</span><span class="aviso">Precaución o valorar reducir</span><span class="no">No usar</span>' + (corte ? '<span class="tu">Tu paciente</span>' : '') + '</p><p class="tablaPie">' + PIE[i] + '</p>' +
+      (i === 'px' ? filas(cabF('Pauta'), [['Primera dosis', '12–24 h', '6–10 h', '—', '1–4 h, media dosis (110 o 75 mg)'], ['Cadera', '32–38 días', '5 semanas', '—', '28–35 días'], ['Rodilla', '10–14 días', '2 semanas', '—', '10 días']]) : '');
+  }
 
   function renderCambios() {
     const c = A.cambios(e.cambio), n = A.FARMACOS[e.cambio].toLowerCase();
@@ -181,6 +199,7 @@
     else if (t.name === 'cambio') { e.cambio = t.value; renderCambios(); }
     else if (t.name === 'sexo' || ['edad', 'peso', 'creat'].includes(t.id)) cg();
     else if (t.name in e) e[t.name] = t.value;
+    if (t.name === 'ind') { e.eind = t.value; document.querySelector('input[name=eind][value=' + t.value + ']').checked = true; }
     render();
   });
   $('tarjetas').addEventListener('click', async (ev) => {
