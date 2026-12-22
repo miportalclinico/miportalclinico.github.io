@@ -65,3 +65,26 @@ test('sin conexión: el portal y todas las calculadoras abren y calculan', async
     await contexto.close();
   }
 });
+
+test('el lector de fotos se descarga una sola vez y después sirve sin conexión', async () => {
+  const { navegador, base } = navegadorYBase();
+  const contexto = await navegador.newContext({ locale: 'es-ES' });
+  try {
+    const page = await contexto.newPage(), pedidos = [];
+    contexto.on('request', (q) => { if (q.serviceWorker() && /vendor\/o/.test(q.url())) pedidos.push(q.url().slice(base.length)); });
+    await page.goto(base + 'imc.html');
+    await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30000 });
+    const archivos = ['vendor/ocr/deteccion.onnx', 'vendor/ocr/lectura.onnx', 'vendor/ort/ort-wasm-simd-threaded.wasm'];
+    const bajar = () => page.evaluate((l) => Promise.all(l.map(async (f) => (await (await fetch(f)).arrayBuffer()).byteLength)), archivos);
+    const pesos = archivos.map((f) => fs.statSync(path.join(RAIZ, f)).size);
+    assert.deepEqual(await bajar(), pesos);
+    await page.waitForFunction(async (l) => (await Promise.all(l.map((f) => caches.match(f)))).every(Boolean), archivos, { timeout: 15000 });
+    assert.deepEqual([...pedidos].sort(), archivos, 'la primera vez se piden');
+    assert.deepEqual(await bajar(), pesos);
+    assert.equal(pedidos.length, archivos.length, 'la segunda vez no se vuelven a pedir');
+    await contexto.setOffline(true);
+    assert.deepEqual(await bajar(), pesos);
+  } finally {
+    await contexto.close();
+  }
+});

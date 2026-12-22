@@ -6,5 +6,8 @@
 - `letras.json`: letras que reconoce el modelo, en su orden.
 - `../ort/`: ONNX Runtime Web 1.31.1 (Microsoft, licencia MIT).
 
+Los archivos de esta carpeta y de `../ort/` se guardan en cada dispositivo la primera vez y `sw.js` no los vuelve a pedir.
+Para cambiarlos, usar una carpeta con otro nombre (y ponerla en `FIJOS` de `sw.js` y en `src/fotos/trabajador.ts`).
+
 Licencias: https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE ·
 https://github.com/RapidAI/RapidOCR/blob/main/LICENSE · https://github.com/microsoft/onnxruntime/blob/main/LICENSE

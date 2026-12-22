@@ -4,7 +4,7 @@ import type { Linea } from './motor';
 import { PERSONAL, type Lectura, type Medicamento } from './farmacos';
 import { enviar, vigilar } from './bandeja';
 
-const LADO_MAX = 2600, VERSION = '1';
+const LADO_MAX = 2600, VERSION = '2';
 const el = (t: string, c = '', x?: string): any => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; };
 const boton = (x: string, c: string, f: () => void) => { const b = el('button', c, x); b.type = 'button'; b.addEventListener('click', f); return b; };
 
@@ -38,7 +38,7 @@ function leer(c: HTMLCanvasElement, avance: (t: string) => void): Promise<{ line
     const caer = () => { fin(); trabajador = null; mal(Error('El lector no ha podido arrancar en este navegador.')); };
     const oir = (e: MessageEvent) => {
       const x = e.data; if (x.id && x.id !== id) return;
-      if (x.paso === 'descarga') avance('Preparando el lector (la primera vez descarga unos 15 MB)…');
+      if (x.paso === 'descarga') avance(x.guardado ? 'Preparando el lector…' : 'Descargando el lector (unos 15 MB, solo la primera vez)…');
       else if (x.paso === 'lectura') avance(`Leyendo la foto… ${x.hechas} de ${x.total} líneas`);
       else if (x.paso === 'fin') { fin(); ok(x); } else if (x.paso === 'error') { fin(); mal(Error(x.mensaje)); }
     };
