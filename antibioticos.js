@@ -15,10 +15,20 @@
     return pauta.por[ids[0]];
   }
   // Tramo que corresponde a un filtrado o aclaramiento (ml/min). La hemodiálisis solo se elige a mano.
+  // Se redondea a entero, como se enseña en pantalla y como van los cortes: 34,6 es 35.
   function tramoDe(ab, v) {
     if (!Number.isFinite(v)) return null;
+    v = Math.round(v);
     const t = ab.tramos.find((x) => !x.hd && (x.estricto ? v > x.min : v >= x.min));
     return (t || ab.tramos.filter((x) => !x.hd).pop()).id;
+  }
+  // Tramo de función renal normal: el que tiene id «n» (cefiderocol lleva delante el de hiperfiltración).
+  function tramoNormal(ab) { return (ab.tramos.find((x) => x.id === 'n') || ab.tramos[0]).id; }
+  // ¿Cambia alguna dosis respecto a la función renal normal?
+  function ajustada(ab, t) {
+    const n = tramoNormal(ab);
+    if (t === n || ab.tramos[0].etq === 'Todos') return false;
+    return ab.pautas.some((p) => { const x = porTramo(ab, p, t)[0]; return x !== porTramo(ab, p, n)[0] && !/sin ajuste/i.test(x); });
   }
   // CKD-EPI 2021 sin raza (ml/min/1,73 m²). sexo: 'm' o 'f'; creatinina en mg/dl.
   function ckdEpi(edad, sexo, creat) {
@@ -38,7 +48,7 @@
     const ico = (n) => '<span class="pcIc pcIc-' + n + '" aria-hidden="true"></span>';
     const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const estado = { actual: '', fam: 'Todas', tramo: {}, clcr: NaN, metodo: '', sexo: '' };
-    const tramoActual = (ab) => estado.tramo[ab.id] || tramoDe(ab, estado.clcr) || ab.tramos[0].id;
+    const tramoActual = (ab) => estado.tramo[ab.id] || tramoDe(ab, estado.clcr) || tramoNormal(ab);
 
     function lista() {
       const fams = ['Todas', ...new Set(D.map((a) => a.familia))];
@@ -67,7 +77,7 @@
       if (!a) { inicio(); return; }
       const t = tramoActual(a);
       const tr = a.tramos.find((x) => x.id === t);
-      const normal = t === a.tramos[0].id;
+      const cambia = ajustada(a, t);
       const auto = Number.isFinite(estado.clcr) && !estado.tramo[a.id];
       const dil = (d) => '<span class="dil ' + (d.startsWith('SF') ? 'sf' : d.startsWith('SG') ? 'sg' : 'sd') + '">' + esc(d) + '</span>';
       const li = (xs) => '<ul>' + xs.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>';
@@ -81,7 +91,7 @@
         (a.usoRestringido ? '<p class="restr">' + ico('aviso') + esc(a.usoRestringido) + '</p>' : '');
 
       // 1. Dosis, con la función renal arriba y las situaciones especiales al final.
-      h += '<section class="dosis" id="dosis"><div class="tit"><b>' + ico('farma') + 'Dosis</b><span class="' + (normal ? '' : 'aj') + '">' + (tr.hd ? 'Hemodiálisis' : 'ClCr ' + esc(tr.etq) + ' ml/min') + (normal ? ' · sin ajuste' : ' · ajustada') + '</span></div>' +
+      h += '<section class="dosis" id="dosis"><div class="tit"><b>' + ico('farma') + 'Dosis</b><span class="' + (cambia ? 'aj' : '') + '">' + (tr.hd ? 'Hemodiálisis' : tr.etq === 'Todos' ? 'Cualquier función renal' : 'ClCr ' + esc(tr.etq) + ' ml/min') + (cambia ? ' · ajustada' : ' · sin ajuste') + '</span></div>' +
         '<div class="renal"><div class="renalT">Función renal: filtrado o aclaramiento (ml/min)</div><div class="choices" role="group" aria-label="Función renal">' +
         a.tramos.map((x) => '<label class="choice' + (x.hd ? ' hd' : '') + '"><input type="radio" name="tramo" value="' + esc(x.id) + '"' + (x.id === t ? ' checked' : '') + '><span>' + esc(x.etq) + '</span></label>').join('') + '</div>' +
         '<small>' + (auto ? 'Marcado con ' + estado.metodo + ': ' + Math.round(estado.clcr) + (estado.metodo === 'CKD-EPI' ? ' ml/min/1,73 m².' : ' ml/min.') : 'Tramos de la ficha técnica de este antibiótico.') + '</small></div>';
@@ -93,7 +103,7 @@
           (p.cuando ? '<p class="cuando">' + esc(p.cuando) + '</p>' : '') + '</div>';
       });
       h += '<p class="nota">' + esc(a.notaDosis) + '</p>' +
-        '<div class="sitD"><h3>Situaciones especiales</h3><dl>' + (a.especiales || []).concat([['Paso a vía oral', a.pasoVO]]).map((x) => '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>').join('') + '</dl></div>' +
+        '<div class="sitD"><h3>Situaciones especiales</h3><dl>' + (a.especiales || []).concat([['Paso a vía oral', a.pasoVO]]).map((x) => '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>').join('') + '</dl>' + (cambia ? '<p class="cuando">Las dosis de este apartado son para función renal normal: adaptarlas al tramo elegido.</p>' : '') + '</div>' +
         '<div class="status" id="status" role="status"></div></section>';
 
       // 2. Preparación.
@@ -109,7 +119,7 @@
         '<details class="fold far" id="fuentes"' + (a.pendiente && a.pendiente.length ? ' open' : '') + '><summary><b>Fuentes</b><span class="pre">' + esc(a.fuentes[0]) + '</span></summary><div class="cuerpo">' + li(a.fuentes) +
         (a.pendiente && a.pendiente.length ? '<p class="pendT">Pendiente de validar:</p>' + li(a.pendiente) : '') + '</div></details>' +
         '</div>';
-      h += '<nav class="enl" aria-label="Enlaces"><a href="shorter_is_better.html"><b>Duración del tratamiento</b><span>Shorter is better: días por infección</span></a><a href="eucast.html?q=' + encodeURIComponent(a.eucast) + '"><b>Dosificación EUCAST</b><span>Dosis estándar (S) y alta (I) de ' + esc(a.nombre.toLowerCase()) + '</span></a></nav>';
+      h += '<nav class="enl" aria-label="Enlaces"><a href="shorter_is_better.html"><b>Duración del tratamiento</b><span>Shorter is better: días por infección</span></a>' + (a.eucast ? '<a href="eucast.html?q=' + encodeURIComponent(a.eucast) + '"><b>Dosificación EUCAST</b><span>Dosis estándar (S) y alta (I) de ' + esc(a.nombre.toLowerCase()) + '</span></a>' : '') + '</nav>';
       $('ficha').innerHTML = h;
     }
 
@@ -149,5 +159,5 @@
     lista(); ficha();
   }
 
-  return { porTramo, tramoDe, ckdEpi, cockcroftGault, iniciar };
+  return { porTramo, tramoDe, tramoNormal, ajustada, ckdEpi, cockcroftGault, iniciar };
 }));

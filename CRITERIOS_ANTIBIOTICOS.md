@@ -40,7 +40,11 @@
 ## 4. Función renal
 
 - La barra lateral calcula **CKD-EPI 2021 sin raza** (creatinina, edad, sexo) y marca el tramo en todas las fichas. Si se escribe el peso, marca con **Cockcroft-Gault** (preferible en ancianos frágiles, obesidad, bajo peso, aminoglucósidos y vancomicina).
-- Cada ficha usa los cortes de **su** ficha técnica. El primer tramo es la función normal; de mayor a menor; el último llega a 0; «Hemodiálisis» al final.
+- Cada ficha usa los cortes de **su** ficha técnica. El tramo de función normal lleva siempre `id: 'n'` (es el que sale marcado al abrir) y va el primero, salvo que haya uno de hiperfiltración (cefiderocol); de mayor a menor; el último llega a 0; «Hemodiálisis» al final.
+
+- El filtrado se redondea a entero antes de elegir el tramo.
+- `cuando` y `especiales` se ven en todos los tramos: si `cuando` lleva una dosis que solo vale sin insuficiencia renal, escribir «Con función renal normal: …».
+- La pauta para copiar de hemodiálisis lleva lo mismo que la visible: primera dosis y dosis extra tras la sesión.
 
 ## 5. Formato de los datos (`antibioticos_datos.js`)
 
@@ -52,7 +56,7 @@ Una entrada por antibiótico dentro de `window.ANTIBIOTICOS = [ … ]`, en este 
 | `nombre`, `marca`, `vias` | «Meropenem», «Meronem y EFG», «IV». |
 | `familia` | agrupa la lista: Penicilinas, Cefalosporinas, Carbapenémicos, Quinolonas, Aminoglucósidos, Glucopéptidos, Macrólidos… |
 | `grupo` | distintivo principal («Carbapenémico»). |
-| `eucast` | nombre tal como aparece en `eucast_datos.js` (para el enlace `eucast.html?q=`). |
+| `eucast` | nombre tal como aparece en `eucast_datos.js` (para el enlace `eucast.html?q=`). Si no está en esa página (antifúngicos, antivirales…), `null` y no sale el enlace. |
 | `clave` | 2–3 distintivos: tiempo o concentración-dependiente, vía oral («VO = IV», «Solo IV»), embarazo («Embarazo: puede usarse/evitar») o «Reservar». |
 | `actua` | una línea: qué es y cómo actúa. |
 | `usoRestringido` | opcional, aviso ámbar. |
