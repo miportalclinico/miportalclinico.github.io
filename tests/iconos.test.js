@@ -1,0 +1,50 @@
+// Iconos propios (css/iconos.css) en lugar de emojis y color de cabecera de cada sección.
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { navegadorYBase } = require('./ayudas');
+
+const RAIZ = path.resolve(__dirname, '..');
+const leer = (f) => fs.readFileSync(path.join(RAIZ, f), 'utf8');
+const css = leer('css/iconos.css');
+const GRUPOS = {
+  'index.html': [],
+  'antibioticos.html': ['antibioticos.js'], 'vademecum_clinico.html': ['vademecum_app.js'], 'etv_largo_plazo.html': [],
+  'editor_analiticas.html': ['editor_ui.js', 'evolucionador_v76.js'], 'analizador_tratamientos.html': ['analizador_tratamientos_ui.js', 'fotos.js'],
+};
+
+test('las páginas con iconos cargan css/iconos.css, usan iconos que existen y no llevan emojis', () => {
+  for (const [pagina, guiones] of Object.entries(GRUPOS)) {
+    assert.match(leer(pagina), /href="css\/iconos\.css\?v=\d+"/, pagina);
+    for (const f of [pagina, ...guiones]) {
+      const t = leer(f);
+      assert.doesNotMatch(t, /📷|📱|🔒|⇩|⚙|⚖|💊|☀|🔔|⚠|📚|⛔/u, f);
+      for (const m of t.matchAll(/pcIc-([a-z]+)|\b(?:con)?[iI]cono?\('([a-z]+)'/g)) assert.ok(css.includes(`.pcIc-${m[1] || m[2]}{`), `${f}: falta el icono ${m[1] || m[2]}`);
+    }
+  }
+});
+
+test('los iconos se dibujan (tamaño y máscara) en Tratamientos y Analíticas', async () => {
+  const { navegador, base } = navegadorYBase();
+  const page = await navegador.newPage();
+  for (const [p, sel] of [['analizador_tratamientos.html', '#photoButton .pcIc'], ['editor_analiticas.html', '.secureInfo .pcIc'], ['editor_analiticas.html', '.dropIcon']]) {
+    await page.goto(base + p);
+    const r = await page.locator(sel).first().evaluate((e) => { const c = getComputedStyle(e); return { w: e.getBoundingClientRect().width, m: c.maskImage || c.webkitMaskImage }; });
+    assert.ok(r.w >= 12, `${p} ${sel}: ${r.w}px`); assert.match(r.m, /data:image\/svg/);
+  }
+  await page.close();
+});
+
+test('cada cabecera lleva el color de su sección', async () => {
+  const { navegador, base } = navegadorYBase();
+  const page = await navegador.newPage({ colorScheme: 'light' });
+  const FARMA = 'rgb(53, 119, 123)', CONSULTAS = 'rgb(148, 96, 79)', PRIVADA = 'rgb(74, 117, 86)';
+  for (const [p, color] of [...['hbpm', 'acod', 'antitromboticos', 'eucast', 'antibioticos', 'shorter_is_better', 'terapia_inhalada', 'vademecum_clinico', 'equivalencias'].map((x) => [x, FARMA]), ['etv_largo_plazo', CONSULTAS], ['recursos_clinicos', CONSULTAS], ['acceso', PRIVADA], ['servicio', PRIVADA]]) {
+    await page.goto(base + p + '.html');
+    const f = await page.locator('body>header').first().evaluate((e) => getComputedStyle(e).backgroundImage);
+    assert.ok(f.includes(color), `${p}: ${f}`);
+  }
+  await page.close();
+});

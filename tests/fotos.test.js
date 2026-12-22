@@ -1,4 +1,4 @@
-/* Lectura de medicamentos en fotos (Revisión de tratamientos → «📷 Foto»).
+/* Lectura de medicamentos en fotos (Revisión de tratamientos → «Foto»).
  * - Casos de tests/fotos/casos: líneas leídas en fotos reales, SIN la foto y sin datos de personas.
  * - Una prueba completa en el navegador con una imagen fabricada (lector, modelos y ventana).
  * Para aceptar un cambio en los casos: node tests/fotos.test.js --actualizar */

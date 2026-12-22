@@ -147,7 +147,7 @@ test('Cuenta: en el móvil el botón cabe en la cabecera y «Foto» sigue tras e
 const enLocal = (page, k) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), k);
 const PUBLICAS = 'miportal.publicTools.v1', COPIA = 'miportal.preferencias.v1';
 const ponerLocal = (page, favorites, recent = []) => page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [PUBLICAS, { favorites, recent }]);
-const favoritos = async (page) => { await page.locator('#pc-favorites').click(); return page.$$eval('#pc-saved-panel a', (l) => l.map((a) => a.getAttribute('href'))); };
+const favoritos = async (page) => { await page.locator('#pc-fav .guardadosCab').waitFor(); return page.$$eval('#pc-fav .pastilla a', (l) => l.map((a) => a.getAttribute('href'))); };
 const salir = async (page) => { await page.click('.pcCuenta'); await page.getByRole('button', { name: 'Cerrar sesión' }).click(); };
 
 test('Preferencias: sin sesión todo sigue en el navegador y no se envía nada', () => con({}, async (page, { base, pedidos, server }) => {
@@ -173,7 +173,7 @@ test('Preferencias: en otro dispositivo salen los de la cuenta y se ofrece añad
   if (process.env.CAPTURA) await page.screenshot({ path: process.env.CAPTURA + 'favoritos.png' });
   const b = page.getByRole('button', { name: 'Añadir a mi cuenta el favorito guardado en este dispositivo' }); await b.click(); await hasta(() => server.prefs.favoritos.length === 2);
   assert.deepEqual(server.prefs.favoritos, ['imc.html', 'grace.html']); assert.equal(await b.count(), 0);
-  assert.deepEqual(await page.$$eval('#pc-saved-panel a', (l) => l.map((a) => a.getAttribute('href'))), ['imc.html', 'grace.html']);
+  assert.deepEqual(await page.$$eval('#pc-fav .pastilla a', (l) => l.map((a) => a.getAttribute('href'))), ['imc.html', 'grace.html']);
 }));
 
 test('Preferencias: lo cambiado sin conexión se une con lo cambiado en otro dispositivo', () => con({}, async (page, { base, server }) => {

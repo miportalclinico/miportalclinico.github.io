@@ -54,7 +54,8 @@ export function vigilar(caja: HTMLElement, usar: (texto: string, letra: string) 
     for (const x of l) {
       const { letra, texto } = abrirEnvio(x.texto), { n, nombres } = resumen(texto), f = document.createElement('div'); f.className = 'bandejaFila';
       const t = document.createElement('span'); if (letra) { const s = document.createElement('strong'); s.className = 'bandejaLetra'; s.textContent = letra; t.append(s); }
-      t.append(`📱 ${n} ${n === 1 ? 'fármaco' : 'fármacos'}${nombres.length ? ': ' + nombres.join(', ') + (n > nombres.length ? '…' : '') : ''} (${hace(x.created_at)})`);
+      { const i = document.createElement('span'); i.className = 'pcIc pcIc-movil'; i.setAttribute('aria-hidden', 'true'); t.append(i); }
+      t.append(`${n} ${n === 1 ? 'fármaco' : 'fármacos'}${nombres.length ? ': ' + nombres.join(', ') + (n > nombres.length ? '…' : '') : ''} (${hace(x.created_at)})`);
       const b = (texto: string, clase: string, hacer: () => boolean | void) => { const e = document.createElement('button'); e.type = 'button'; e.className = clase; e.textContent = texto; e.addEventListener('click', async () => { f.querySelectorAll('button').forEach((q) => { q.disabled = true; }); if (hacer() !== false) try { await borrar(x.id); } catch { /* caduca sola a las 8 h */ } ultima = null; mirar(); }); return e; };
       f.append(t, b('Cargar', 'primary', () => usar(texto, letra)), b('Descartar', 'quiet', () => {})); caja.append(f);
     }

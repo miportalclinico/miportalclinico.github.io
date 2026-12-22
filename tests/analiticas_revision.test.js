@@ -39,7 +39,7 @@ test('Revisión: neutrófilos % y absolutos no son «dos valores para la misma d
 
 test('Revisión: lo dudoso o pendiente sale en «Revisa en el original»; los datos del paciente, como nota', () => con('editor_analiticas.html', async (c) => {
   await procesar(c, caso('varias_fechas'));
-  assert.match(await c.texto('readCheck'), /^⚠ Revisa en el original \(2\) Pendiente: Creatinina 1,2 1,6 2,1 — Varios resultados/);
+  assert.match(await c.texto('readCheck'), /^Revisa en el original \(2\) Pendiente: Creatinina 1,2 1,6 2,1 — Varios resultados/);
   await procesar(c, caso('datos_personales'));
   assert.match(await c.texto('readCheck'), /^✓ Lectura sin dudas.*Se han ignorado 2 líneas con datos del paciente/);
   await c.pulsar('#newInputBtn');

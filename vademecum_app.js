@@ -19,8 +19,8 @@ const aprox=res.length&&res[0].aproximado;$('drugCount').textContent=aprox?'Sin 
 const marcar=(texto)=>{const t=norm(raw);const k=t&&!aprox?norm(texto).indexOf(t):-1;const strong=element('strong','');if(k<0||t.length<2){strong.textContent=texto;return strong}strong.append(texto.slice(0,k),element('mark','',texto.slice(k,k+t.length)),texto.slice(k+t.length));return strong};
 // HBPM y ACOD tienen página propia (hbpm.html, acod.html): el buscador lleva a ella.
 const propias=term?PAGINAS_PROPIAS.filter(x=>x.busca.test(term)):[];for(const x of propias){const row=element('div','drugRow');const a=element('a','drugBtn');a.href=x.href;a.append(element('strong','',x.nombre),element('small','',x.texto));row.append(a);host.append(row)}
-for(const {d,motivo} of res){const row=element('div','drugRow');const btn=element('button','drugBtn'+(d.id===current?' active':''));btn.type='button';const name=marcar(d.name);if(d.sigla)name.append(element('span','sigla',' – '+d.sigla));if(d.reviewed)name.append(element('span','dot','●'));btn.append(name,element('small','',d.brand+(d.reviewed?'':' · ⚠ Ficha en revisión')));if(motivo&&norm(motivo)!==term)btn.append(element('small','searchReason','Coincide: '+motivo));btn.onclick=()=>{if(!document.body.classList.contains('vadeFicha'))scrollLista=scrollY;show(d.id,true)};row.append(btn,makeStar(d.id));host.append(row)}if(!res.length&&!propias.length)host.append(element('p','blank','Sin coincidencias.'))}
-function emptyDetail(){const e=$('drugDetail');e.replaceChildren();const b=element('div','emptyDetail');b.append(element('div','', '💊'),element('h2','','Selecciona un medicamento'),element('p','','Elige una ficha en la lista de la izquierda o utiliza el buscador. No se carga ningún fármaco de inicio.'));e.append(b)}
+for(const {d,motivo} of res){const row=element('div','drugRow');const btn=element('button','drugBtn'+(d.id===current?' active':''));btn.type='button';const name=marcar(d.name);if(d.sigla)name.append(element('span','sigla',' – '+d.sigla));if(d.reviewed)name.append(element('span','dot','●'));btn.append(name,element('small','',d.brand+(d.reviewed?'':' · Ficha en revisión')));if(motivo&&norm(motivo)!==term)btn.append(element('small','searchReason','Coincide: '+motivo));btn.onclick=()=>{if(!document.body.classList.contains('vadeFicha'))scrollLista=scrollY;show(d.id,true)};row.append(btn,makeStar(d.id));host.append(row)}if(!res.length&&!propias.length)host.append(element('p','blank','Sin coincidencias.'))}
+function emptyDetail(){const e=$('drugDetail');e.replaceChildren();const b=element('div','emptyDetail');b.append(element('div','pcIc pcIc-farma'),element('h2','','Selecciona un medicamento'),element('p','','Elige una ficha en la lista de la izquierda o utiliza el buscador. No se carga ningún fármaco de inicio.'));e.append(b)}
 // v35 · Fichas de perfusión de consulta rápida.
 function specialDisclosure(title,content,cls=''){
   const wrap=element('details','specialDisclosure '+cls);
@@ -338,12 +338,15 @@ function situarPauta(box,a){
  const fila=a.closest('.copyPautaRow,.doseRow');if(fila){fila.after(box);return}
  const sec=a.closest('.specialInfusion,section');if(sec&&sec.id!=='drugDetail')sec.append(box);
 }
+// Iconos propios (css/iconos.css) en lugar de emojis.
+function icono(n){const s=element('span','pcIc pcIc-'+n);s.setAttribute('aria-hidden','true');return s}
+function conIcono(n,nodo){nodo.prepend(icono(n));return nodo}
 function crearPautaFicha(){
  const box=element('div','pautaCopiar'),fila=element('div','pautaTitulo'),txt=element('p','pautaTexto',''),b=element('button','action pautaBoton','⧉ Copiar'),av=element('p','pautaAvisos');
  b.type='button';av.hidden=true;box.hidden=true;box.setAttribute('aria-live','polite');box.setAttribute('aria-label','Pauta para copiar');fila.append(txt,b);box.append(fila,av);
  b.onclick=()=>copyClinical(box.dataset.copy||'',b);
  const api={el:box,flag:false,posible(){api.flag=true},
-  poner(texto,avisos=[]){const c=pautaCorta(texto||'');if(!c.texto){api.limpiar();return}colocarPauta(box);box.hidden=false;box.classList.add('lleno');txt.textContent='💊 '+c.texto;box.dataset.copy=c.texto;const a=[...c.avisos,...avisos].filter(Boolean);av.textContent=a.length?'⚠ '+a.join(' '):'';av.hidden=!a.length},
+  poner(texto,avisos=[]){const c=pautaCorta(texto||'');if(!c.texto){api.limpiar();return}colocarPauta(box);box.hidden=false;box.classList.add('lleno');txt.replaceChildren(icono('farma'),c.texto);box.dataset.copy=c.texto;const a=[...c.avisos,...avisos].filter(Boolean);av.replaceChildren(...(a.length?[icono('aviso'),a.join(' ')]:[]));av.hidden=!a.length},
   limpiar(){box.classList.remove('lleno');box.hidden=true;txt.textContent='';box.dataset.copy='';av.textContent='';av.hidden=true}};
  pautaActual=api;return api}
 // Ritmos en ml/h (tablas, botones y texto copiado): redondeados a un decimal (Javier, 21/12/2026).
@@ -384,19 +387,19 @@ function clinicalField(title,value,extra='',fold=false){
 function notaInfo(...textos){const d=element('details','notaInfo'),s=document.createElement('summary');s.textContent='ⓘ Notas de cálculo';const b=element('div','');for(const t of textos.filter(Boolean))b.append(element('p','',t));d.append(s,b);return d}
 function distintivos(d){
  const b=element('div','distintivos');
- b.append(d.reviewed?element('span','distintivo ok','✓ Revisada'):element('span','distintivo pendiente status','⚠ En revisión'));
+ b.append(d.reviewed?element('span','distintivo ok','✓ Revisada'):conIcono('aviso',element('span','distintivo pendiente status','En revisión')));
  if(d.access){const a=element('span','distintivo via '+d.access.level);a.append(element('span','v81AccessDot'),document.createTextNode(d.access.text));b.append(a)}
- if(d.lightProtection)b.append(element('span','distintivo','☀ Fotoproteger'));
+ if(d.lightProtection)b.append(conIcono('sol',element('span','distintivo','Fotoproteger')));
  return b;
 }
 // Indicaciones, precauciones y contraindicaciones plegadas, con el comienzo del texto a la vista.
-function plegableClinico(title,value,cls,icono){
+function plegableClinico(title,value,cls,ico){
  const f=element('details','field clinPlegable '+cls),s=document.createElement('summary');
- s.append(element('span','clinTitulo',(icono?icono+' ':'')+title),element('span','clinAvance',value||'—'));f.append(s,element('p','',value||'—'));return f;
+ const t=element('span','clinTitulo',title);if(ico)conIcono(ico,t);s.append(t,element('span','clinAvance',value||'—'));f.append(s,element('p','',value||'—'));return f;
 }
 function renderIndications(d){
  const e=element('div','clinicalEssentials');
- const ind=plegableClinico('Indicaciones',d.indication,'ind',''),prec=plegableClinico('Precauciones',d.precautions,'pre','⚠'),contra=plegableClinico('Contraindicaciones',d.contraindication,'ci','⛔');
+ const ind=plegableClinico('Indicaciones',d.indication,'ind',''),prec=plegableClinico('Precauciones',d.precautions,'pre','aviso'),contra=plegableClinico('Contraindicaciones',d.contraindication,'ci','contra');
  const extra=sectionGroup(d,t=>/^precauciones$|^indicaciones y seguridad|precauciones y contraindicaciones|contraindicaciones y precauciones/.test(t));
  if(extra.length)prec.append(infoItems(extra));
  if(d.extravasationRisk)prec.append(element('p','v82Risk','Extravasación: '+d.extravasationRisk));
@@ -918,7 +921,7 @@ function show(id,scroll){if(!completo){pendiente=[id,scroll];const e=$('drugDeta
 const hd=element('div','drugHead'),hwrap=element('div','');const h2=element('h2','',d.name);if(d.sigla)h2.append(element('span','sigla',' – '+d.sigla));hwrap.append(h2,element('div','subdrug',d.brand+' · '+d.routes),distintivos(d));
 if(d.briefMechanism||(['adrenalina','dopamina','dobutamina','levosimendan','isoprenalina'].includes(d.id)&&d.mechanism))hwrap.append(element('div','mechanismBrief',d.briefMechanism||d.mechanism));const star=makeStar(id);star.id='detailStar';hd.append(hwrap,star);e.append(hd);/* Vasoactivos y antiHTA: sin enlace repetido al comparador; ya está en los accesos de arriba (Javier, 21/12/2026). */if(id==='furosemida'||id==='ssh_ic'){const a=element('a','v83CompareLink','↔ Protocolo de descongestión y resistencia diurética');a.href='#protocolo-diuresis';e.append(a)}
 if(STATUS_IDS.has(id)){const a=element('a','v83CompareLink','↔ Algoritmo de estatus epiléptico');a.href='#estatus-epileptico';e.append(a)}
-const present=element('div','v38PresentationHeader v81Presentation');for(const [title,value] of [['Presentación',d.presentation],['Diluyentes',d.diluent],['Administración',d.administration]]){if(title==='Diluyentes'){const cell=renderDiluentCell(d);if(cell)present.append(cell);continue}if(value||(title==='Administración'&&d.lightProtection)){const cell=element('div','v81PresentCell');cell.append(element('b','',title));if(title==='Administración'&&d.lightProtection){cell.append(element('span','lightProtectionTag','☀ Fotoproteger'));if(!/^proteger\b.*\bluz\b/i.test(d.lightProtection))cell.append(element('p','small',d.lightProtection))};if(value)cell.append(element('p','',value));present.append(cell)}}if(present.children.length)e.append(present);
+const present=element('div','v38PresentationHeader v81Presentation');for(const [title,value] of [['Presentación',d.presentation],['Diluyentes',d.diluent],['Administración',d.administration]]){if(title==='Diluyentes'){const cell=renderDiluentCell(d);if(cell)present.append(cell);continue}if(value||(title==='Administración'&&d.lightProtection)){const cell=element('div','v81PresentCell');cell.append(element('b','',title));if(title==='Administración'&&d.lightProtection){cell.append(conIcono('sol',element('span','lightProtectionTag','Fotoproteger')));if(!/^proteger\b.*\bluz\b/i.test(d.lightProtection))cell.append(element('p','small',d.lightProtection))};if(value)cell.append(element('p','',value));present.append(cell)}}if(present.children.length)e.append(present);
 if(d.notes){e.append(specialDisclosure(d.noteTitle||'Nota importante',d.notes,'v81Note v83Note'))}
 const doseCard=element('section','dosePanel'+(d.reviewed?'':' pending')+(['aas','clopidogrel','prasugrel','ticagrelor','triflusal'].includes(d.id)?' antiagDose':''));doseCard.append(element('h3','','Dosis'));
 const resumen=d.referenceShort||d.dosingBrief||d.dosing,remite=d.doseRows?.length&&(!resumen||/consultar|según el escenario/i.test(resumen));if(resumen&&!remite)doseCard.append(selectorIndicaciones(posologyText(resumen,d.id,true)));if(remite)showDoseRows(d,doseCard);e.append(doseCard);
@@ -999,7 +1002,7 @@ renderList();if(scroll&&window.innerWidth<801)e.scrollIntoView({behavior:'smooth
 let pesoFicha='70';
 function camposPeso(e){return [...e.querySelectorAll('input[type=number]')].filter(i=>!i.closest('.fichaIndice')&&/peso|weight/i.test([...(i.labels||[])].map(l=>l.textContent).join(' ')+' '+(i.placeholder||'')+' '+i.id))}
 function pesoUnico(e){const campos=camposPeso(e);if(!campos.length)return null;
- const lab=element('label','pesoFicha'),inp=element('input','');inp.type='number';inp.min='20';inp.max='250';inp.step='0.1';inp.inputMode='decimal';inp.value=pesoFicha;inp.id='pesoFicha';inp.setAttribute('aria-label','Peso del paciente (kg)');lab.append('⚖ ',inp,' kg');
+ const lab=element('label','pesoFicha'),inp=element('input','');inp.type='number';inp.min='20';inp.max='250';inp.step='0.1';inp.inputMode='decimal';inp.value=pesoFicha;inp.id='pesoFicha';inp.setAttribute('aria-label','Peso del paciente (kg)');lab.append(icono('peso'),inp,' kg');
  for(const c of campos){c.classList.add('pesoOculto');for(const l of c.labels||[])l.classList.add('pesoOculto');const g=c.closest('.weightInputGroup');if(g)g.classList.add('pesoOculto')}
  const aplicar=()=>{pesoFicha=inp.value;for(const c of camposPeso(e))if(c.value!==inp.value){c.value=inp.value;c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}))}};
  inp.addEventListener('input',aplicar);aplicar();return lab}
