@@ -15,7 +15,7 @@ const OBJETIVOS = [
    cabecera: '/* Interacciones por grupos de riesgo · GENERADO desde src/interacciones/ con node tests/construir.js: no editar a mano. */'},
   {entrada: 'src/tratamientos/index.ts', salida: 'analizador_tratamientos_captador.js', compacto: true, nombresCortos: true,
    cabecera: '/* Captador de tratamientos · GENERADO desde src/tratamientos/ con node tests/construir.js: no editar a mano. */'},
-  {entrada: 'src/tratamientos/nucleo/index.ts', salida: 'analizador_tratamientos_core.js', compacto: true,
+  {entrada: 'src/tratamientos/nucleo/index.ts', salida: 'analizador_tratamientos_core.js', compacto: true, nombresCortos: true,
    cabecera: '/* Analizador de tratamientos (núcleo, window.TreatmentAnalyzer) · GENERADO desde src/tratamientos/nucleo/ con node tests/construir.js: no editar a mano. */'},
   {entrada: 'src/tratamientos/interfaz/index.ts', salida: 'analizador_tratamientos_ui.js', compacto: true, nombresCortos: true,
    cabecera: '/* Analizador de tratamientos (interfaz) · GENERADO desde src/tratamientos/interfaz/ con node tests/construir.js: no editar a mano. */'},

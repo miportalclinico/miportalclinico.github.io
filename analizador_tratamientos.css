@@ -322,3 +322,11 @@ footer{font-size:11px;color:#677d7a;padding-top:10px;padding-bottom:28px;line-he
 .burbuja::before{content:"";position:absolute;top:-6px;left:var(--pico,50%);width:10px;height:10px;margin-left:-5px;background:inherit;border:solid #9cc7ad;border-width:1px 0 0 1px;transform:rotate(45deg)}
 .burbuja .tomaPaso{width:52px;min-height:44px;font-size:22px;border-radius:12px;touch-action:manipulation}
 .burbuja input{width:52px;min-height:36px;padding:0;border:0;background:none;text-align:center;font-size:16px;font-weight:700}
+/* Poner una polipíldora en el tratamiento (apartado 4) y deshacerlo. */
+.poliPoner{font-size:12px;font-weight:650;padding:7px 12px;min-height:34px;margin:2px 0 6px}
+.poliPoner.on,.poliPoner.on:hover{background:#218568;border-color:#218568;color:#fff}
+.poliList .poliPoner{padding:3px 9px;min-height:28px;margin:2px 0}
+.poliAplicada{border:1px solid #9cc7ad;border-left:4px solid #218568;border-radius:9px;background:#f1f9f4;padding:9px 12px;margin:6px 0;font-size:.82rem;line-height:1.4}
+.poliAplicada p{margin:4px 0}
+.poliOrigen{display:block;font-size:11px;color:#44765c;margin-top:2px}
+@media(pointer:coarse){.poliPoner{min-height:42px}.poliList .poliPoner{min-height:38px;padding:5px 14px}.poliOrigen .miniLinkButton{padding:6px 4px;font-size:12px}}
