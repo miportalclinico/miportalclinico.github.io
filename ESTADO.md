@@ -9,7 +9,7 @@
 > Última actualización: 21/12/2026 (ChatGPT, revisión de fármacos y PWA; rama desarrollo/chatgpt-vademecum-reversores-pwa).
 > Última actualización: 22/12/2026 (Claude, Analíticas: autoanticuerpos en «Revisión»).
 > Última actualización: 22/12/2026 (Claude, Revisión de tratamientos: leer fotos de cajas y listas).
-> Última actualización: 22/12/2026 (Claude, Antibióticos: tanda de cefalosporinas).
+> Última actualización: 22/12/2026 (Claude, Antibióticos: segunda tanda).
 > Última actualización: 21/12/2026 (Claude, Vademécum: tablas dosis → ml/h en rejilla de casillas).
 > Última actualización: 21/12/2026 (Claude, Vademécum: recuadro «Dosis» como chuleta corta, selector de indicaciones, ritmos a un decimal, inicio/rango en tablas).
 > Última actualización: 21/12/2026 (Claude, Analíticas: factor R, GASA, Mentzer; GOT/AST y GPT/ALT en toda la web).
@@ -80,6 +80,12 @@
 - Quitado el aviso inicial de la página (Javier): «La revisión no es exhaustiva» pasa al pie y desaparece la mención a STOPP/START.
 - **Apartado 2 del móvil al ordenador** (Javier): en pantallas táctiles, «Enviar al ordenador» bajo «Revisar medicamentos» manda por la misma bandeja el texto y los cambios hechos (tomas, cantidades, días, orden, excluidos). Formato `PC-REVISION-1` en `src/tratamientos/interfaz/index.ts` (`empaquetar`/`abrirRevision`): el ordenador vuelve a leer el texto y aplica los cambios solo si la lectura coincide. Si se añade un campo editable a las tarjetas, incluirlo en `EDITABLES`.
 - Cada envío del móvil lleva una letra automática (A, B, C…; primera línea «#B», `enviar` en `src/fotos/bandeja.ts`) y el ordenador muestra letra y tres primeros fármacos. Nunca datos del paciente.
+
+## 22/12/2026 · Claude · Antibióticos: segunda tanda (pedido por Javier)
+
+- 7 fichas nuevas (datos v3): cloxacilina, ciprofloxacino, claritromicina, clindamicina, cotrimoxazol, colistina y dalbavancina. Familias nuevas en la lista: Macrólidos, Lincosamidas, Sulfamidas, Polimixinas y Glucopéptidos.
+- Fuera por ahora: clotrimazol (solo tópico), cloroquina/hidroxicloroquina (antipalúdicos) y cloranfenicol (sin uso sistémico habitual): Javier no las quiere (22/12).
+- Todas con «Pendiente de validar». ChatGPT: no tocar estas fichas hasta que Javier las valide.
 
 ## 22/12/2026 · Claude · Antibióticos: tanda de cefalosporinas (pedido por Javier)
 
