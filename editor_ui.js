@@ -65,8 +65,14 @@ function updateAddedResults(){
 }
 function settingStatus(msg){$('prefsStatus').textContent=msg;}
 function outputStatus(msg){$('outputStatus').textContent=msg;}
-function savePrefs(){const c=readOpts();if(c.profile==='evolutivo')c.profile=lastNormalProfile;delete c.gasType;try{localStorage.setItem('editor_analiticas_prefs_v27',JSON.stringify(c));settingStatus('Preferencias guardadas en este navegador.')}catch(e){settingStatus('No se ha podido guardar en el navegador; puedes exportar el archivo.')}}
-function loadPrefs(){try{const data=JSON.parse(localStorage.getItem('editor_analiticas_prefs_v27')||localStorage.getItem('editor_analiticas_prefs_v26')||localStorage.getItem('editor_analiticas_prefs_v25')||localStorage.getItem('editor_analiticas_prefs_v24')||'null');if(data&&typeof data==='object')writeOpts({...L.defaults,...data})}catch(e){}}
+// Con sesión, las preferencias se guardan en la cuenta (cuenta.js); sin ella, en este navegador.
+let prefsPuestas='';
+function currentPrefs(){const c=readOpts();if(c.profile==='evolutivo')c.profile=lastNormalProfile;delete c.gasType;return c;}
+function savePrefs(){const c=currentPrefs(),P=window.PCPreferencias;let ok;if(P)ok=P.guardar('analiticas',c);else try{localStorage.setItem('editor_analiticas_prefs_v27',JSON.stringify(c));ok=true}catch(e){ok=false}
+ if(ok)prefsPuestas=JSON.stringify(c);settingStatus(!ok?'No se ha podido guardar en el navegador; puedes exportar el archivo.':P?.enCuenta()?'Preferencias guardadas en tu cuenta.':'Preferencias guardadas en este navegador.');}
+function loadPrefs(){try{const P=window.PCPreferencias,data=P?.enCuenta()?P.leer('analiticas'):JSON.parse(localStorage.getItem('editor_analiticas_prefs_v27')||localStorage.getItem('editor_analiticas_prefs_v26')||localStorage.getItem('editor_analiticas_prefs_v25')||localStorage.getItem('editor_analiticas_prefs_v24')||'null');if(data&&typeof data==='object')writeOpts({...L.defaults,...data});else if(P)writeOpts(L.defaults)}catch(e){}prefsPuestas=JSON.stringify(currentPrefs());}
+// Al entrar, salir o cambiarlas en otro dispositivo se aplican, salvo que haya opciones tocadas sin guardar.
+document.addEventListener('pc-preferencias',()=>{if(JSON.stringify(currentPrefs())!==prefsPuestas)return;const antes=prefsPuestas;loadPrefs();if(prefsPuestas!==antes)markStale();});
 function downloadFile(name,body){const blob=new Blob([body],{type:'application/json;charset=utf-8'});const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function visibleSections(){
  if(!parsed)return[];

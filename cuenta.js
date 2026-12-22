@@ -2,7 +2,8 @@
    Botón en la cabecera: «Entrar» (recuadro para iniciar sesión sin cambiar de página) o, con sesión, las
    iniciales y un menú con las partes del área privada a las que da acceso la cuenta.
    Usa la misma sesión que acceso.html (mismas claves, 15 min de inactividad u opción de mantenerla 7 días).
-   La contraseña solo se envía a Supabase y nunca se guarda. Avisa a la página con el evento «pc-sesion». */
+   La contraseña solo se envía a Supabase y nunca se guarda. Avisa a la página con el evento «pc-sesion».
+   También guarda en la cuenta los favoritos y las preferencias (window.PCPreferencias, evento «pc-preferencias»). */
 (() => {
   'use strict';
   const API = 'https://vgshuxqhvyrogjskucnh.supabase.co', KEY = 'sb_publishable__w3JofN92bZaNwiYB3dW_w_XeEbcTv_';
@@ -20,10 +21,10 @@
   }
   const olvidar = () => { try { sessionStorage.removeItem(SESION); localStorage.removeItem(RECORDADA); } catch { /* sin almacenamiento */ } };
 
-  async function pedir(ruta, body, token) {
+  async function pedir(ruta, body, token, extra) {
     let r;
     try {
-      r = await fetch(API + ruta, { method: body === undefined ? 'GET' : 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: AbortSignal.timeout(20000) });
+      r = await fetch(API + ruta, { method: body === undefined ? 'GET' : 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...extra }, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: AbortSignal.timeout(20000) });
     } catch { throw Error('No se ha podido conectar. Comprueba la conexión.'); }
     if (!r.ok) throw Error(r.status === 429 ? 'Demasiados intentos. Inténtalo más tarde.' : r.status >= 500 ? 'Servicio temporalmente no disponible.' : 'Usuario o contraseña incorrectos.');
     const t = await r.text(); return t ? JSON.parse(t) : null;
@@ -63,6 +64,87 @@
     if (s) try { await fetch(API + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + s.token }, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: AbortSignal.timeout(5000) }); } catch { /* ya no queda sesión en este dispositivo */ }
   }
 
+  // ---- Favoritos y preferencias (tabla portal_preferences, supabase/preferencias_2026-12-22.sql) ----
+  // Sin sesión se guardan en este navegador, como siempre. Con sesión se usa una copia de lo de la cuenta, que
+  // vive junto a la sesión y se borra con ella: en un ordenador compartido no se mezcla con lo de otra persona.
+  // La copia recuerda lo último recibido (b) para enviar los cambios hechos sin conexión sin pisar los de otro dispositivo.
+  // Solo nombres de herramientas y opciones de formato: nunca datos de pacientes.
+  const COPIA = 'miportal.preferencias.v1', PUBLICAS = 'miportal.publicTools.v1', PASADOS = 'miportal.favoritosPasados';
+  const LOCALES = { favoritos: [PUBLICAS, 'favorites'], recientes: [PUBLICAS, 'recent'], analiticas: ['editor_analiticas_prefs_v27'], vademecum: ['vademecum_favoritos_v1'], inhaladores: ['inhFavorites'] };
+  const CLAVES = Object.keys(LOCALES), ESTRELLAS = ['favoritos', 'vademecum', 'inhaladores'], TOPE = { recientes: 12, favoritos: 100, vademecum: 300, inhaladores: 300 };
+  const json = (a, k) => { try { return JSON.parse(a.getItem(k) || 'null'); } catch { return null; } };
+  const firmaDe = (x) => JSON.stringify(x && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x ?? null);
+  const valido = (k, x) => (k === 'analiticas' ? !!x && typeof x === 'object' && !Array.isArray(x) : Array.isArray(x));
+  const idDe = (s) => (s ? datos(s.token).sub || '' : '');
+  const almacen = (s) => (leer(localStorage, RECORDADA)?.token === s.token ? localStorage : sessionStorage);
+  function local(k) { const [clave, campo] = LOCALES[k]; let x = json(localStorage, clave); if (campo) x = x?.[campo]; return valido(k, x) ? x : null; }
+  function copia() { const s = sesion(), c = s && json(almacen(s), COPIA); return c && c.u === idDe(s) && c.v && c.b ? c : null; }
+  function ponerCopia(c) { const s = sesion(); if (!s || idDe(s) !== c.u) return false; try { almacen(s).setItem(COPIA, JSON.stringify(c)); return true; } catch { return false; } }
+  function leerPreferencia(k) { const c = copia(); return c ? c.v[k] ?? null : local(k); }
+  function guardarPreferencia(k, valor) {
+    const c = copia(); let bien;
+    if (c) { c.v[k] = valor; bien = ponerCopia(c); if (bien) sincronizar(); }
+    else try { const [clave, campo] = LOCALES[k]; localStorage.setItem(clave, JSON.stringify(campo ? { ...json(localStorage, clave), [campo]: valor } : valor)); bien = true; } catch { bien = false; }
+    vista = foto(); return bien;
+  }
+  // Lo que ve la página; si cambia sin que lo haya hecho ella (otro dispositivo, entrar, salir), se le avisa.
+  const foto = () => CLAVES.map((k) => firmaDe(leerPreferencia(k))).join('|');
+  let vista = '';
+  function avisar() { const n = foto(); if (n === vista) return; vista = n; document.dispatchEvent(new CustomEvent('pc-preferencias')); }
+  /** Une lo de aquí (v) con lo de la cuenta (r) a partir de lo último común (b). */
+  function unir(k, v, b, r) {
+    if (r === undefined || firmaDe(r) === firmaDe(b)) return v;
+    if (firmaDe(v) === firmaDe(b)) return r;
+    if (!Array.isArray(v)) return v;
+    const antes = b || [], nuevos = v.filter((x) => !antes.includes(x)), quedan = r.filter((x) => !nuevos.includes(x) && (v.includes(x) || !antes.includes(x)));
+    return (k === 'recientes' ? [...nuevos, ...quedan] : [...quedan, ...nuevos]).slice(0, TOPE[k]);
+  }
+  let enCurso = false, repetir = false, usuario = '';
+  async function sincronizar() {
+    if (enCurso) { repetir = true; return; }
+    enCurso = true;
+    try { do { repetir = false; await ronda(); } while (repetir); } catch { /* sin conexión: se enviará la próxima vez */ } finally { enCurso = false; }
+  }
+  async function ronda() {
+    const t = await llave(), id = t && datos(t).sub; if (!id) return;
+    const filas = await pedir('/rest/v1/portal_preferences?select=clave,valor', undefined, t); if (!Array.isArray(filas) || idDe(sesion()) !== id) return;
+    const r = {}, c = copia() || { u: id, v: {}, b: {} }, enviar = [];
+    for (const f of filas) if (CLAVES.includes(f.clave) && valido(f.clave, f.valor)) r[f.clave] = f.valor;
+    for (const k of CLAVES) {
+      let v = c.v[k];
+      if (v === undefined && r[k] === undefined) { // la cuenta aún no tiene nada: empieza con lo de este dispositivo
+        v = local(k); if (!v || v.length === 0) continue;
+        v = Array.isArray(v) ? v.slice(0, TOPE[k]) : v; if (k === 'favoritos') marcarPasados(id);
+      }
+      c.v[k] = v === undefined ? r[k] : unir(k, v, c.b[k], r[k]);
+      if (r[k] === undefined) delete c.b[k]; else c.b[k] = r[k];
+      if (firmaDe(c.v[k]) !== firmaDe(r[k])) enviar.push({ clave: k, valor: c.v[k] });
+    }
+    if (!ponerCopia(c)) return;
+    avisar();
+    if (!enviar.length) return;
+    await pedir('/rest/v1/portal_preferences?on_conflict=user_id,clave', enviar, t, { Prefer: 'resolution=merge-duplicates,return=minimal' });
+    const d = copia(); if (d?.u === id) { for (const e of enviar) d.b[e.clave] = e.valor; ponerCopia(d); }
+  }
+  const marcarPasados = (id) => { try { localStorage.setItem(PASADOS, id); } catch { /* se volverá a ofrecer */ } };
+  /** Favoritos de este navegador que no están en la cuenta, para ofrecer añadirlos. */
+  function sueltos() {
+    const c = copia(), l = {}; let n = 0; let pasados = null; try { pasados = localStorage.getItem(PASADOS); } catch { /* sin almacenamiento */ }
+    if (c && pasados !== c.u) for (const k of ESTRELLAS) { l[k] = (local(k) || []).filter((x) => !(c.v[k] || []).includes(x)); n += l[k].length; }
+    return { n, l };
+  }
+  function pasar() {
+    const { n, l } = sueltos(), c = copia(); if (!n || !c) return;
+    for (const k of ESTRELLAS) if (l[k].length) c.v[k] = [...(c.v[k] || []), ...l[k]].slice(0, TOPE[k]);
+    if (ponerCopia(c)) { marcarPasados(c.u); avisar(); sincronizar(); }
+  }
+  function revisarUsuario(s) {
+    const id = idDe(s); if (id === usuario && id) return;
+    if (!id) { try { sessionStorage.removeItem(COPIA); if (!leer(localStorage, RECORDADA)) localStorage.removeItem(COPIA); } catch { /* sin almacenamiento */ } }
+    usuario = id; avisar(); if (id) sincronizar();
+  }
+  window.PCPreferencias = { leer: leerPreferencia, guardar: guardarPreferencia, enCuenta: () => !!copia(), sueltos: () => sueltos().n, pasar };
+
   // ---- Botón de la cabecera ----
   let boton = null, estado = null, antes = '';
   /** Iniciales a partir del correo: «ana.perez@…» → AP; si es una sola palabra, sus dos primeras letras. */
@@ -76,7 +158,7 @@
       antes = firma;
     }
     if (estado !== null && estado !== dentro) document.dispatchEvent(new CustomEvent('pc-sesion', { detail: { dentro } }));
-    estado = dentro;
+    estado = dentro; revisarUsuario(s);
   }
   const cambio = () => pintar();
 
@@ -150,14 +232,15 @@
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu) cerrarMenu(true); }); window.addEventListener('resize', () => cerrarMenu());
       document.addEventListener('focusin', (e) => { if (menu && !menu.contains(e.target) && e.target !== boton) cerrarMenu(); });
     }
+    vista = CLAVES.map((k) => firmaDe(local(k))).join('|'); // lo que han leído las páginas que cargan antes que este archivo
     pintar();
     // Usar la página cuenta como actividad, igual que en el área privada.
     for (const t of ['pointerdown', 'keydown']) document.addEventListener(t, () => {
       const s = leer(sessionStorage, SESION), ahora = Date.now();
       if (s && s.expiry > ahora && ahora - s.idle < INACTIVIDAD && ahora - s.idle > 30000) try { sessionStorage.setItem(SESION, JSON.stringify({ ...s, idle: ahora })); } catch { /* seguirá hasta caducar */ }
     }, { passive: true });
-    setInterval(pintar, 30000); window.addEventListener('storage', (e) => { if (e.key === RECORDADA || e.key === null) pintar(); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) pintar(); }); window.addEventListener('pageshow', pintar);
+    setInterval(pintar, 30000); window.addEventListener('storage', (e) => { if (e.key === RECORDADA || e.key === null) pintar(); if (e.key === COPIA || CLAVES.some((k) => LOCALES[k][0] === e.key)) avisar(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { pintar(); if (sesion()) sincronizar(); } }); window.addEventListener('pageshow', pintar);
     document.addEventListener('pc-cuenta', pintar); // acceso.js avisa al entrar o salir allí
   }
   window.PCCuenta = { entrar, llave, sesion: () => !!sesion() };
