@@ -6,6 +6,7 @@
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
 > Última actualización: 22/12/2026 (ChatGPT, presentaciones y calculadoras de reversores; rama desarrollo/chatgpt-presentaciones-reversores).
 > Última actualización: 21/12/2026 (ChatGPT, revisión de fármacos y PWA; rama desarrollo/chatgpt-vademecum-reversores-pwa).
+> Última actualización: 22/12/2026 (Claude, Analíticas: autoanticuerpos en «Revisión»).
 > Última actualización: 22/12/2026 (Claude, Revisión de tratamientos: leer fotos de cajas y listas).
 > Última actualización: 22/12/2026 (Claude, Antibióticos: tanda de cefalosporinas).
 > Última actualización: 21/12/2026 (Claude, Vademécum: tablas dosis → ml/h en rejilla de casillas).
@@ -27,6 +28,14 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 22/12/2026 · Claude · Analíticas: autoanticuerpos en «Revisión» (pedido por Javier)
+
+- Bloque «Autoanticuerpos positivos» con dos vistas: por anticuerpo (enfermedades, frecuencia y aviso práctico) y por enfermedad (a favor, negativos, no consta). Solo en pantalla: no entra en el informe.
+- Datos y fuentes en `src/analiticas/autoinmunidad.ts` (sustituye a `AUTO_ASSOC`). El % es «pacientes con la enfermedad que tienen el anticuerpo»; sin fuente comprobada se deja vacío («asociado»).
+- Cuenta como positivo el texto («Positivo»), el valor por encima del intervalo o el título (corte del laboratorio o, si no lo da, el orientativo de `TITER_CUT`; ANA ≥ 1/80). Sin referencia no se valora y se avisa.
+- `LabEditor.autoReview()` es nuevo; `autoAssociations()` conserva su forma para el evolucionador, que ahora también muestra los positivos por valor o título.
+- El lector reconoce más formas de escribir cada anticuerpo y conserva isotipo (IgG/IgM/IgA) y título en el informe. Pruebas: `tests/analiticas_autoinmunidad.test.js`.
 
 ## 22/12/2026 · ChatGPT — presentaciones y calculadoras de reversores
 

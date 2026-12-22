@@ -7,15 +7,17 @@
  *   valor.ts     valor, unidad, intervalo, banderas, miles y valores inverosímiles
  *   micro.ts     cultivos, antibiogramas y serologías
  *   lector.ts    parse(): de texto a resultados
+ *   autoinmunidad.ts  autoanticuerpos: enfermedades asociadas y positivo/negativo
  *   informe.ts   format(): de resultados al texto del informe */
 import {ORDER, TITLES} from './catalogo';
 import {parse} from './lector';
-import {format, urineGap, autoAssociations} from './informe';
+import {format, urineGap} from './informe';
+import {autoAssociations, autoReview} from './autoinmunidad';
 import {clean, numberOf, asCells} from './texto';
 import type {FormatOptions} from './tipos';
 
 export const defaults: FormatOptions={profile:'completo',normal:false,inferUnits:true,units:true,omitPending:false,rnl:false,nonhdl:false,retic:false,sodiumCorr:false,fena:false,feurea:false,ureaRatio:false,crRatio:false,rfi:false,anionGap:false,deltaRatio:false,tibc:false,cmi:false,microDetail:false,vpm:true,differentialPct:false,gasFormat:'barras',includeStandard:false,hemogramShort:false,gasType:'',light:true,lightMod:true};
 
-const LabEditor = {parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, asCells};
+const LabEditor = {parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, autoReview, asCells};
 (globalThis as any).LabEditor = LabEditor;
 export default LabEditor;

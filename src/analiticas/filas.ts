@@ -1,10 +1,17 @@
 import type {Alias} from './tipos';
-import {ALIASES} from './catalogo';
+import {ALIASES, NOT_AUTO, matchAuto} from './catalogo';
 import {clean} from './texto';
 import {explicitPending, numericOrQualitative} from './valor';
 import {FLUID_TEXT_KEYS, fluidHeader, splitFluidLine} from './liquidos';
 
-export function matchEntry(line: string): Alias|null{const norm=clean(line).replace(/^[\-•\s]+/,'');for(const a of ALIASES){if(norm.startsWith(a.alias)){const next=norm[a.alias.length]||'';if(next&&!/[^\p{L}\p{N}]/u.test(next))continue;return a;}}return null;}
+export function matchEntry(line: string): Alias|null{
+ const norm=clean(line).replace(/^[\-•\s]+/,'');let found: Alias|null=null;
+ for(const a of ALIASES){if(norm.startsWith(a.alias)){const next=norm[a.alias.length]||'';if(next&&!/[^\p{L}\p{N}]/u.test(next))continue;found=a;break;}}
+ // Anticuerpos: gana la coincidencia más larga («Anti-SSA/Ro60» no es «Anti-SSA»).
+ if(!found||found.section==='autoinmunidad'){const auto=matchAuto(norm);if(auto&&(!found||auto.alias.length>found.alias.length))found=auto;}
+ if(found&&found.section==='autoinmunidad'&&NOT_AUTO.test(norm.slice(found.alias.length)))return null;
+ return found;
+}
 export function stripReferencePrefix(line){
  const m=line.match(/^\s*(\(\s*[<>]?\s*[-\d.,]+\s*[-–]\s*[-\d.,]+\s*\)|\(?\s*<\s*[\d.,]+\s*\)?)\s+(.*)$/);
  return m?{reference:m[1].replace(/^\(|\)$/g,'').trim(),rest:m[2]}:{reference:'',rest:line};
