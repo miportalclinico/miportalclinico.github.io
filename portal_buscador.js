@@ -78,7 +78,7 @@
         (V.sinonimos[d.id]||[]).concat(d.sigla||[]));
     });
     DATOS.antibioticos.forEach(function(d){
-      poner({title:d.nombre,desc:d.familia,href:'antibioticos.html?ab='+d.id,cat:'Antibióticos',group:'Farmacología clínica',aliases:d.marca+' antibiótico'},[d.id],2);
+      poner({title:d.nombre,desc:d.familia,href:'antibioticos.html?ab='+d.id,cat:'Antimicrobianos',group:'Farmacología clínica',aliases:d.marca+' antibiótico antimicrobiano'},[d.id],2);
     });
     DATOS.documentos.forEach(function(d){
       poner({title:d.titulo,desc:d.fuente,href:'documentos.html?doc='+d.id,cat:'Documentos',group:'Documentos',aliases:d.categoria+' PDF'},[],/anterior|alternativo/.test(d.titulo)?-2:0);
