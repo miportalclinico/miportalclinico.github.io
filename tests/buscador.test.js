@@ -71,8 +71,12 @@ test('en la página: diccionario al final, Intro abre el primero y Escape borra'
   await con('index.html', async ({ page }) => {
     const q = page.locator('#globalSearch');
     await q.fill('EPOC');
-    const filas = page.locator('#globalResults a');
+    const filas = page.locator('#globalResults a.resultItem');
     assert.match(await filas.first().innerText(), /Terapia inhalada/);
+    // El enlace al DTME va al final, en otra pestaña y con el término escrito.
+    const dtme = page.locator('#dtme a[href^="https://dtme.ranm.es/"]');
+    assert.match(await dtme.getAttribute('href'), /=EPOC$/);
+    assert.equal(await dtme.getAttribute('target'), '_blank');
     assert.match(await filas.last().innerText(), /EPOC: Enfermedad pulmonar obstructiva crónica/);
     assert.match(await page.locator('#resultCount').innerText(), /^3 resultados/);
     await q.press('Escape');
@@ -85,6 +89,7 @@ test('en la página: diccionario al final, Intro abre el primero y Escape borra'
   });
   await con('diccionario_siglas.html?q=EPOC', async ({ page }) => {
     assert.equal(await page.locator('#q').inputValue(), 'EPOC');
+    assert.match(await page.locator('#dtme a').getAttribute('href'), /=EPOC$/);
     assert.match(await page.locator('#results').innerText(), /Enfermedad pulmonar obstructiva crónica/);
   });
 });

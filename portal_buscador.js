@@ -201,6 +201,9 @@
   if(!entrada)return;
   var caja=document.getElementById('globalResults'),cuenta=document.getElementById('resultCount'),borrar=document.getElementById('searchClear');
 
+  // Debajo de la lista (que tiene su propio desplazamiento), siempre a la vista.
+  var dtme=nodo('p','resultCount');dtme.id='dtme';dtme.hidden=true;caja.after(dtme);
+
   function nodo(etiqueta,clase,texto){var n=document.createElement(etiqueta);if(clase)n.className=clase;if(texto)n.textContent=texto;return n;}
   function fila(href,titulo,nota){
     var a=nodo('a','resultItem');a.href=href;
@@ -213,7 +216,7 @@
     caja.replaceChildren();
     borrar.hidden=!escrito;
     entrada.setAttribute('aria-expanded',escrito?'true':'false');
-    caja.hidden=cuenta.hidden=!escrito;
+    caja.hidden=cuenta.hidden=dtme.hidden=!escrito;
     if(!escrito)return;
     var r=buscar(escrito),n=r.resultados.length+r.siglas.length;
     cuenta.textContent=n+' resultado'+(n===1?'':'s')+' para «'+escrito+'»';
@@ -232,12 +235,13 @@
       r.siglas.forEach(function(s){caja.append(fila('diccionario_siglas.html?q='+encodeURIComponent(s[0]),s[0]+': '+s[1],'Diccionario de siglas · '+s[2]));});
     }
     if(!n)caja.append(nodo('p','muted','Sin coincidencias. Prueba otro término o abre una de las secciones.'));
+    dtme.replaceChildren(window.enlaceDTME(escrito));
   }
 
   entrada.addEventListener('input',dibujar);
   entrada.addEventListener('keydown',function(ev){
     if(ev.key==='Escape'){entrada.value='';dibujar();}
-    if(ev.key==='Enter'){var a=caja.querySelector('a');if(a){ev.preventDefault();window.location.href=a.href;}}
+    if(ev.key==='Enter'){var a=caja.querySelector('a.resultItem');if(a){ev.preventDefault();window.location.href=a.href;}}
   });
   borrar.addEventListener('click',function(){entrada.value='';dibujar();entrada.focus();});
   // Por si se ha escrito algo antes de que cargue este archivo o se vuelve atrás en el navegador.

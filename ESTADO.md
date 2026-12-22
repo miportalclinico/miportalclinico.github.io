@@ -36,6 +36,7 @@
 - Motor en `portal_buscador.js` (antes dentro de `index.html`). Usa las siglas, equivalencias y erratas de `vademecum_sinonimos.js` (v7), además de sus propias listas `PAGINAS`, `NOMBRES` y `EXTRA`.
 - Fichas del vademécum, antibióticos, documentos y diccionario entran solos desde `portal_buscador_datos.js`, GENERADO. **ChatGPT:** tras añadir, renombrar o retirar una ficha, ejecutar `node tests/construir.js` (como ya se hace con `vademecum_indice.js`); no hace falta tocar `portal_index_v70.js`. Las demás páginas nuevas sí se añaden ahí a mano.
 - Orden: nombre > siglas y sinónimos > marca y descripción > sección. Las siglas de 1–2 letras solo valen como palabra entera; las erratas se prueban solo si no hay nada. El significado del diccionario sale al final y abre `diccionario_siglas.html?q=`.
+- «Buscar … en el DTME» (`dtme.js`), en la portada y en el diccionario: solo un enlace a dtme.ranm.es con el término. No copiar sus definiciones (obra protegida de la RANM).
 - Pruebas: `tests/buscador.test.js` (avisa si una ficha, documento o calculadora no se encuentra).
 
 ## 22/12/2026 · Claude · Antitrombóticos y procedimientos (pedido por Javier)
