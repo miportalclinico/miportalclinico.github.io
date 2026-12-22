@@ -50,6 +50,7 @@
 <li>Embarazo y lactancia: HBPM.</li>
 <li>TEP con inestabilidad hemodinámica o candidato a fibrinólisis: heparina sódica.</li>
 <li>Sangrado activo relevante, lesión con riesgo alto de sangrado o hepatopatía con coagulopatía.</li>
+<li>Dabigatrán, además: hepatopatía que pueda afectar a la supervivencia. No recomendado si GOT/AST o GPT/ALT superan 2 veces el límite alto.</li>
 </ul></details>
 <details><summary>Controles</summary><ul>
 <li>Antes de empezar: hemograma, creatinina con aclaramiento, función hepática e interacciones.</li>
@@ -64,7 +65,7 @@
 </ul></details>
 <details><summary>TVP o TEP con cáncer activo</summary><ul>
 <li>Apixabán, rivaroxabán y edoxabán son alternativa a la HBPM, a las dosis habituales de TVP/TEP.</li>
-<li>Mejor HBPM si el tumor es digestivo o genitourinario sin resecar, hay plaquetas bajas, vómitos o interacciones con el tratamiento oncológico.</li>
+<li>Mejor HBPM si el tumor es del tubo digestivo (esófago, estómago, intestino, colon o recto) o urotelial: con ACOD sangran más.</li>
 <li>A partir de 6 meses, si el cáncer sigue activo, apixabán 2,5 mg cada 12 h no fue inferior a 5 mg cada 12 h y sangró menos.</li>
 <li>Dosis de heparina: <a href="hbpm.html">HBPM</a>.</li>
 </ul></details>
@@ -85,8 +86,9 @@
 <li>Dosis, ajustes, interacciones y cambios: fichas técnicas de la AEMPS (CIMA), revisadas el 22/12/2026. Apixabán: <a href="https://cima.aemps.es/cima/dochtml/ft/111691009/FT_111691009.html" target="_blank" rel="noopener noreferrer">Eliquis 5 mg</a> y <a href="https://cima.aemps.es/cima/dochtml/ft/11691002/FT_11691002.html" target="_blank" rel="noopener noreferrer">2,5 mg</a>. Rivaroxabán: <a href="https://cima.aemps.es/cima/dochtml/ft/08472018/FT_08472018.html" target="_blank" rel="noopener noreferrer">Xarelto 20 mg</a>, <a href="https://cima.aemps.es/cima/dochtml/ft/08472007/FT_08472007.html" target="_blank" rel="noopener noreferrer">10 mg</a> y <a href="https://cima.aemps.es/cima/dochtml/ft/108472027/FT_108472027.html" target="_blank" rel="noopener noreferrer">2,5 mg</a>. Edoxabán: <a href="https://cima.aemps.es/cima/dochtml/ft/115993018/FT_115993018.html" target="_blank" rel="noopener noreferrer">Lixiana 60 mg</a>. Dabigatrán: <a href="https://cima.aemps.es/cima/dochtml/ft/08442011/FT_08442011.html" target="_blank" rel="noopener noreferrer">Pradaxa 150 mg</a> y <a href="https://cima.aemps.es/cima/dochtml/ft/08442005/FT_08442005.html" target="_blank" rel="noopener noreferrer">110 mg</a>.</li>
 <li>Fibrilación auricular: ESC 2024. <a href="https://academic.oup.com/eurheartj/article/45/36/3314/7738779" target="_blank" rel="noopener noreferrer">Eur Heart J 2024;45:3314–414</a>.</li>
 <li>Controles y olvidos: guía práctica EHRA 2021. <a href="https://doi.org/10.1093/europace/euab065" target="_blank" rel="noopener noreferrer">Europace 2021;23:1612–76</a>.</li>
+<li>Cáncer, elección entre HBPM y ACOD: guía europea ESMO 2023. <a href="https://pubmed.ncbi.nlm.nih.gov/36638869/" target="_blank" rel="noopener noreferrer">Ann Oncol 2023;34:452–67</a>.</li>
 <li>Cáncer, dosis reducida desde los 6 meses: API-CAT. <a href="https://doi.org/10.1056/NEJMoa2416112" target="_blank" rel="noopener noreferrer">N Engl J Med 2025;392:1363–73</a>.</li>
-<li>Criterios prácticos: los tramos de ClCr son comunes a los cuatro. Con ClCr de 50 exacto, rivaroxabán no se reduce (su corte es &lt;50) y edoxabán sí. La ficha de edoxabán no establece su eficacia y seguridad en cáncer activo.</li>
+<li>Criterios prácticos: los tramos de ClCr son comunes a los cuatro. Con ClCr de 50 exacto, rivaroxabán no se reduce (su corte es &lt;50) y edoxabán sí. La ficha de dabigatrán no usa Child-Pugh: su contraindicación por hepatopatía que pueda afectar a la supervivencia se aplica aquí a Child-Pugh B y C. La ficha de edoxabán no establece su eficacia y seguridad en cáncer activo.</li>
 </ul></details></section>
 <script src="acod.js"></script>
 <script>
@@ -155,7 +157,7 @@
     bloque('Diferencias prácticas', '', filas(cabF(''), [
       ['Tomas al día', '2', '1 (2 los primeros 21 días de TVP/TEP)', '1', '2 (1 en prótesis)'], ['Con comida', 'Indiferente', 'Sí, 15 y 20 mg', 'Indiferente', 'Indiferente'],
       ['Triturar o sonda', 'Sí', 'Sí, solo con la punta en el estómago', 'Sí', no('No abrir la cápsula')], ['Eliminación renal', '≈27 %', '≈33 % activo', '≈50 %', '≈85 %'],
-      ['Heparina previa en TVP/TEP', 'No', 'No', '≥5 días', '≥5 días'], ['Child-Pugh B', 'Precaución', no('Contraindicado'), 'Precaución', 'Individualizar']]), '');
+      ['Heparina previa en TVP/TEP', 'No', 'No', '≥5 días', '≥5 días'], ['Child-Pugh B', 'Precaución', no('Contraindicado'), 'Precaución', no('Contraindicado')]]), '');
 
   function renderCambios() {
     const c = A.cambios(e.cambio), n = A.FARMACOS[e.cambio].toLowerCase();

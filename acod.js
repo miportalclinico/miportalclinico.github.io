@@ -4,7 +4,8 @@
    Fuente: fichas técnicas AEMPS-CIMA (apartados 4.2 a 4.6), revisadas el 22/12/2026.
    Criterios prácticos (no literales de ficha, acordar con Javier):
    - Tramo único 30–50. Con ClCr de 50 exacto, rivaroxabán no se reduce (su corte es <50).
-   - Child-Pugh B: apixabán y edoxabán con precaución (ficha); dabigatrán, individualizar.
+   - Child-Pugh B: apixabán y edoxabán con precaución (ficha). Dabigatrán: su ficha no usa Child-Pugh, lo
+     contraindica en hepatopatía que pueda afectar a la supervivencia; aquí se aplica a Child-Pugh B y C.
    - «Riesgo alto de sangrado» solo cambia dabigatrán y el mantenimiento de rivaroxabán con ClCr ≤50. */
 (function (root) {
   'use strict';
@@ -46,7 +47,8 @@
     if (s('valv')) m.push('Prótesis mecánica o estenosis mitral moderada-grave: usar un antivitamina K.');
     if (s('saf')) m.push('Síndrome antifosfolipídico con trombosis: usar un antivitamina K, sobre todo si es triple positivo.');
     if (s('emb')) m.push('Embarazo o lactancia: usar HBPM.');
-    if (s('childc')) m.push('Hepatopatía grave o con coagulopatía.');
+    if (k === 'dab' && (s('childb') || s('childc'))) m.push('Contraindicado en hepatopatía que pueda afectar a la supervivencia.');
+    else if (s('childc')) m.push('Hepatopatía grave o con coagulopatía.');
     if (s('childb') && k === 'riv') m.push('Contraindicado en Child-Pugh B.');
     if (k === 'dab' && (p.renal === 'bajo' || p.renal === 'min')) m.push('Contraindicado con ClCr <30.');
     else if (p.renal === 'min') m.push('No recomendado con ClCr <15 ni en diálisis.');
@@ -67,7 +69,7 @@
   function precauciones(k, p, notas) {
     const a = (x) => p.asoc.includes(x), s = (x) => p.situa.includes(x), n = [];
     if (p.renal === 'bajo') n.push('ClCr 15–29: poca experiencia, vigilar sangrado.');
-    if (s('childb')) n.push(k === 'dab' ? 'Child-Pugh B: individualizar.' : 'Child-Pugh B: con precaución, sin ajuste de dosis.');
+    if (s('childb')) n.push('Child-Pugh B: con precaución, sin ajuste de dosis.');
     if (k === 'api' && a('induc')) n.push('Inductor potente: puede perder eficacia.');
     if (k === 'edo') {
       if (a('induc')) n.push('Inductor potente: puede perder eficacia.');

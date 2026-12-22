@@ -52,7 +52,7 @@ test('ACOD: interacciones y situaciones que los descartan', () => {
   assert.equal(calc({ asoc: ['induc'] }).api.estado, 'aviso');
   assert.equal(calc({ ind: 'tx', asoc: ['induc'] }).api.estado, 'no');
   for (const s of ['valv', 'saf', 'emb', 'childc']) assert.deepEqual(dosis(calc({ situa: [s] })), ['no', 'no', 'no', 'no']);
-  assert.deepEqual(dosis(calc({ situa: ['childb'] })), ['5 mg', 'no', '60 mg', '150 mg']);
+  assert.deepEqual(dosis(calc({ situa: ['childb'] })), ['5 mg', 'no', '60 mg', 'no']);
 });
 
 test('ACOD: tramos de Cockcroft-Gault y cambios', () => {
