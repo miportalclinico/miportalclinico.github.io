@@ -35,6 +35,7 @@
   function iniciar(D) {
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const ico = (n) => '<span class="pcIc pcIc-' + n + '" aria-hidden="true"></span>';
     const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const estado = { actual: D[0].id, fam: 'Todas', tramo: {}, clcr: NaN, metodo: '', sexo: '' };
     const tramoActual = (ab) => estado.tramo[ab.id] || tramoDe(ab, estado.clcr) || ab.tramos[0].id;
@@ -65,10 +66,10 @@
         '<div class="bdgs"><span class="bdg">' + esc(a.grupo) + '</span>' + (a.clave || []).map((c) => '<span class="bdg clave' + claseClave(c) + '">' + esc(c) + '</span>').join('') +
         (a.pendiente && a.pendiente.length ? '<a class="bdg val" href="#fuentes">Pendiente de validar</a>' : '') + '</div>' +
         '<p class="actua">' + esc(a.actua) + '</p>' +
-        (a.usoRestringido ? '<p class="restr">⚠ ' + esc(a.usoRestringido) + '</p>' : '');
+        (a.usoRestringido ? '<p class="restr">' + ico('aviso') + esc(a.usoRestringido) + '</p>' : '');
 
       // 1. Dosis, con la función renal arriba y las situaciones especiales al final.
-      h += '<section class="dosis" id="dosis"><div class="tit"><b>💊 Dosis</b><span class="' + (normal ? '' : 'aj') + '">' + (tr.hd ? 'Hemodiálisis' : 'ClCr ' + esc(tr.etq) + ' ml/min') + (normal ? ' · sin ajuste' : ' · ajustada') + '</span></div>' +
+      h += '<section class="dosis" id="dosis"><div class="tit"><b>' + ico('farma') + 'Dosis</b><span class="' + (normal ? '' : 'aj') + '">' + (tr.hd ? 'Hemodiálisis' : 'ClCr ' + esc(tr.etq) + ' ml/min') + (normal ? ' · sin ajuste' : ' · ajustada') + '</span></div>' +
         '<div class="renal"><div class="renalT">Función renal: filtrado o aclaramiento (ml/min)</div><div class="choices" role="group" aria-label="Función renal">' +
         a.tramos.map((x) => '<label class="choice' + (x.hd ? ' hd' : '') + '"><input type="radio" name="tramo" value="' + esc(x.id) + '"' + (x.id === t ? ' checked' : '') + '><span>' + esc(x.etq) + '</span></label>').join('') + '</div>' +
         '<small>' + (auto ? 'Marcado con ' + estado.metodo + ': ' + Math.round(estado.clcr) + (estado.metodo === 'CKD-EPI' ? ' ml/min/1,73 m².' : ' ml/min.') : 'Tramos de la ficha técnica de este antibiótico.') + '</small></div>';
@@ -89,9 +90,9 @@
       // 3–8. Espectro, contraindicaciones, efectos adversos, interacciones, farmacología práctica y fuentes.
       h += '<div class="folds">' +
         fold('esp', 'Espectro', 'Cubre: ' + a.cubre.slice(0, 3).join(', ') + '…', '<div class="espG"><div class="si"><h4>✓ Cubre</h4>' + li(a.cubre) + '</div><div class="no"><h4>✕ No cubre</h4>' + li(a.noCubre) + '</div></div>' + (a.espectroNota ? '<p class="espN">' + esc(a.espectroNota) + '</p>' : ''), true) +
-        fold('contra', '⛔ Contraindicaciones', a.contra, '<p>' + esc(a.contra) + '</p>') +
-        fold('ady', '⚠ Efectos adversos', a.adversos.join(' '), li(a.adversos)) +
-        fold('int', '⇄ Interacciones', a.interacciones.join(' '), li(a.interacciones)) +
+        fold('contra', ico('contra') + 'Contraindicaciones', a.contra, '<p>' + esc(a.contra) + '</p>') +
+        fold('ady', ico('aviso') + 'Efectos adversos', a.adversos.join(' '), li(a.adversos)) +
+        fold('int', ico('inter') + 'Interacciones', a.interacciones.join(' '), li(a.interacciones)) +
         fold('far', 'Farmacología práctica', a.farma[0][1], '<table class="sitT farT"><tbody>' + a.farma.map((x) => '<tr><th scope="row">' + esc(x[0]) + '</th><td>' + esc(x[1]) + '</td></tr>').join('') + '</tbody></table>') +
         '<details class="fold far" id="fuentes"' + (a.pendiente && a.pendiente.length ? ' open' : '') + '><summary><b>Fuentes</b><span class="pre">' + esc(a.fuentes[0]) + '</span></summary><div class="cuerpo">' + li(a.fuentes) +
         (a.pendiente && a.pendiente.length ? '<p class="pendT">Pendiente de validar:</p>' + li(a.pendiente) : '') + '</div></details>' +
@@ -117,7 +118,7 @@
       const a = D.find((x) => x.id === estado.actual);
       const texto = porTramo(a, a.pautas[i], tramoActual(a))[1];
       document.querySelectorAll('.linea').forEach((l) => { l.hidden = true; });
-      const l = $('linea' + i); l.querySelector('span').textContent = '💊 ' + texto; l.hidden = false;
+      const l = $('linea' + i); l.querySelector('span').innerHTML = ico('farma') + esc(texto); l.hidden = false;
       try { await navigator.clipboard.writeText(texto); $('status').textContent = 'Copiado.'; } catch (_) { $('status').textContent = 'Selecciona el texto para copiarlo.'; }
     }
 

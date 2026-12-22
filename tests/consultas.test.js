@@ -5,9 +5,9 @@ const assert = require('node:assert/strict');
 const { con } = require('./ayudas');
 
 test('Portada: «Consultas» en tarjeta y el diccionario como enlace discreto', () => con('index.html', async (c) => {
-  assert.equal(await c.page.locator('.grid a.card.resources .name').textContent(), 'Consultas');
-  assert.equal(await c.page.locator('.grid a[href="diccionario_siglas.html"]').count(), 0);
-  assert.equal(await c.page.locator('.pc-links a[href="diccionario_siglas.html"]').count(), 1);
+  assert.equal(await c.page.locator('.secs a.sec.consultas strong').textContent(), 'Consultas');
+  assert.equal(await c.page.locator('.secs a[href="diccionario_siglas.html"]').count(), 0);
+  assert.equal(await c.page.locator('.mas a[href="diccionario_siglas.html"]').count(), 1);
 }));
 
 test('Portada: el buscador encuentra la consulta de ETEV y el diccionario', () => con('index.html', async (c) => {

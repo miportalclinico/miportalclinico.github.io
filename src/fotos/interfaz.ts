@@ -66,7 +66,7 @@ function filaMedicamento(m: Medicamento, foto: HTMLCanvasElement, ls: Linea[], p
     }));
     cuerpo.append(o);
   }
-  if (m.dudas.length) cuerpo.append(el('small', 'fotoDudas', '⚠ ' + m.dudas.join(' · ')));
+  if (m.dudas.length) { const s = el('small', 'fotoDudas', m.dudas.join(' · ')); s.prepend(el('span', 'pcIc pcIc-aviso')); cuerpo.append(s); }
   li.append(marca, img, cuerpo);
   return { li, texto: () => (marca.checked ? campo.value.trim() : '') };
 }
@@ -83,7 +83,7 @@ export function abrir(usar: (texto: string) => void) {
     if (camara) i.setAttribute('capture', 'environment'); else i.multiple = true;
     i.addEventListener('change', () => { const f = [...i.files]; i.value = ''; procesar(f); }); l.append(i); return l;
   };
-  const botones = el('div', 'fotoBotones'); botones.append(entrada('📷 Hacer foto', true), entrada('Elegir imagen', false));
+  const botones = el('div', 'fotoBotones'); botones.append(entrada('Hacer foto', true), entrada('Elegir imagen', false)); botones.firstChild.prepend(el('span', 'pcIc pcIc-camara'));
   const usarBoton = boton('Pasar al tratamiento', 'primary', () => { const t = filas.map((f) => f.texto()).filter(Boolean); if (t.length) { usar(t.join('\n')); d.close(); } }); usarBoton.disabled = true;
   // En el móvil, además, se puede mandar el texto (nunca la foto) al ordenador con la misma cuenta.
   const tactil = matchMedia('(pointer:coarse)').matches;

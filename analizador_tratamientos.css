@@ -9,8 +9,8 @@ main{padding-top:18px;padding-bottom:23px}
 .layout{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:start}
 .panel{border:1px solid #dae7e2;border-radius:14px;background:#fff;padding:17px;box-shadow:0 4px 16px rgba(8,65,46,.045);margin-bottom:15px}
 .sectionTitle{display:flex;align-items:center;gap:9px;margin-bottom:12px}
-.sectionTitle h2{font-size:17px;line-height:1.2;margin:0;color:#18543d}
-.step{display:inline-flex;align-items:center;justify-content:center;background:#e8f6ed;color:#126d3a;border-radius:8px;width:28px;height:28px;font-weight:800;font-size:13px}
+.sectionTitle h2{font-size:17px;line-height:1.2;margin:0;color:#3f3350}
+.step{display:inline-flex;align-items:center;justify-content:center;background:#F4F1F7;color:#584869;border-radius:8px;width:28px;height:28px;font-weight:800;font-size:13px}
 .callout,.warning{background:#f0f7f2;border:1px solid #cce6d5;border-radius:10px;padding:12px 13px;font-size:12px;line-height:1.55;margin-bottom:16px}
 .warning{background:#fff8eb;border-color:#f3dcbc;color:#694b17}
 .fieldLabel{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#435e62}
@@ -22,8 +22,8 @@ button,select,input,textarea{font:inherit}
 button{border:1px solid #c6d9d2;color:#285748;background:#f1f8f4;padding:8px 11px;border-radius:9px;font-size:12px;font-weight:680;cursor:pointer;white-space:normal}
 button:hover{background:#e6f3eb}
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #89c8a2;outline-offset:1px}
-.primary{background:#08723b;color:#fff;border-color:#08723b}
-.primary:hover{background:#065d30}
+.primary{background:#6E5A80;color:#fff;border-color:#6E5A80}
+.primary:hover{background:#584869}
 .quiet{background:#fff;border-color:#e2e9e5;color:#66797b}
 .buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
 .buttons.end{justify-content:flex-end}
@@ -263,14 +263,14 @@ footer{font-size:11px;color:#677d7a;padding-top:10px;padding-bottom:28px;line-he
 .optRow{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 8px}
 .optRow[hidden],.foodNotesControl[hidden]{display:none}
 .optRow>.fieldLabel{margin:0;min-width:68px}
-.segGroup{display:inline-flex;flex-wrap:wrap;border:1px solid #c6d9d2;border-radius:9px;overflow:hidden}
+.segGroup{display:inline-flex;flex-wrap:wrap;border:1px solid #d3cadd;border-radius:9px;overflow:hidden}
 .segBtn{border:0;border-radius:0;background:#fff;color:#4b6266;padding:6px 10px;font-size:12px;font-weight:650}
-.segBtn+.segBtn{border-left:1px solid #c6d9d2}
-.segBtn[aria-pressed="true"]{background:#08723b;color:#fff}
+.segBtn+.segBtn{border-left:1px solid #d3cadd}
+.segBtn[aria-pressed="true"]{background:#6E5A80;color:#fff}
 .chipRow{display:flex;flex-wrap:wrap;gap:6px}
 .chipToggle{position:relative;display:inline-flex;align-items:center;border:1px solid #c6d9d2;border-radius:999px;padding:5px 11px;background:#fff;color:#4b6266;font-weight:650;cursor:pointer}
 .chipToggle input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-.chipToggle:has(input:checked){background:#e5f4e9;border-color:#4d9b68;color:#075d32}
+.chipToggle:has(input:checked){background:#F4F1F7;border-color:#8d7a9e;color:#4d3f5c}
 .chipToggle:has(input:checked)::before{content:"✓ "}
 .chipToggle:has(input:focus-visible){outline:3px solid #89c8a2}
 .review-tools #clearSchedules{padding:8px 9px}

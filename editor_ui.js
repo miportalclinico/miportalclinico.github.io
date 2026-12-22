@@ -158,7 +158,7 @@ function renderReadCheck(res,doubts){
  const n=parsed.items.length+parsed.cultures.length;
  if(!rows.length){box.className='readCheck ok';box.textContent='✓ Lectura sin dudas: '+n+(n===1?' valor leído.':' valores leídos.');}
  else{
-  box.className='readCheck check';const t=document.createElement('strong');t.textContent='⚠ Revisa en el original ('+rows.length+')';
+  box.className='readCheck check';const t=document.createElement('strong');t.textContent='Revisa en el original ('+rows.length+')';const ic=document.createElement('span');ic.className='pcIc pcIc-aviso';ic.setAttribute('aria-hidden','true');t.prepend(ic);
   const ul=document.createElement('ul');
   for(const [kind,x] of rows){const li=document.createElement('li');const b=document.createElement('b');b.textContent=kind+': ';li.append(b,document.createTextNode((x.line||'')+(x.reason?' — '+x.reason:'')));ul.append(li);}
   box.append(t,ul);

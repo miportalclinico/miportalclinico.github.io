@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { con } = require('./ayudas');
 
 test('Portada: acceso a Formación en «Otros accesos»', () => con('index.html', async (c) => {
-  assert.equal(await c.page.locator('.secondaryLinks a[href="formacion.html"]').count(), 1);
+  assert.equal(await c.page.locator('.mas a[href="formacion.html"]').count(), 1);
 }));
 
 test('Formación: cinco apartados y Anamnesis enlazada', () => con('formacion.html', async (c) => {

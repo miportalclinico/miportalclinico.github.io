@@ -98,12 +98,12 @@ test('Antibióticos: página, tramo por filtrado y copia', async () => {
     await p.click('#cgAlt summary'); await p.fill('#peso', '60');
     assert.match(await p.locator('.renal small').innerText(), /Cockcroft-Gault: 29/);
     await p.click('.cp[data-i="1"]');
-    assert.equal(await p.locator('#linea1 span').innerText(), '💊 Meropenem 2 g en 100 ml SF 0,9 % IV en 3 h cada 12 h.');
+    assert.equal(await p.locator('#linea1>span').innerText(), 'Meropenem 2 g en 100 ml SF 0,9 % IV en 3 h cada 12 h.');
     await p.click('#items [data-id=levofloxacino]');
     await p.click('label:has(input[name=tramo][value=hd])');
     assert.match(await p.locator('#dosis').innerText(), /Hemodiálisis/);
     assert.equal(await p.locator('.sitD dt').last().innerText(), 'Paso a vía oral');
-    assert.deepEqual(await p.locator('.fold summary b').allInnerTexts(), ['Espectro', '⛔ Contraindicaciones', '⚠ Efectos adversos', '⇄ Interacciones', 'Farmacología práctica', 'Fuentes']);
+    assert.deepEqual(await p.locator('.fold summary b').allInnerTexts(), ['Espectro', 'Contraindicaciones', 'Efectos adversos', 'Interacciones', 'Farmacología práctica', 'Fuentes']);
     assert.deepEqual(c.errores, []);
   });
 });
