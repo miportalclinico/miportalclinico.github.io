@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 23/12/2026 (Claude, Evolucionador: marcar urgencias, ingreso, evolución o alta).
 > Última actualización: 23/12/2026 (Claude, Analíticas: perfil lipídico, calprotectina y HbA1c solo en %).
 > Última actualización: 23/12/2026 (Claude, Analíticas: iones con o sin símbolos).
 > Última actualización: 22/12/2026 (Claude, Antimicrobianos: revisión de las 65 fichas).
@@ -42,6 +43,15 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 23/12/2026 · Claude · Evolucionador: momento de cada analítica (pedido por Javier)
+
+- «Analíticas cargadas» (antes «Archivos cargados», ahora abierto al cargar) tiene en cada analítica cuatro botones: Urgencias, Ingreso, Evolución y Alta. Sale marcado lo que deduce `classify()`; al cambiarlo se rehace el informe, salvo que haya cambios manuales. Sin marcas, el informe es el de antes, con la excepción de abajo.
+- `f.mark` = lo que marca el usuario; `f.role` = lo que se muestra; `f.phase` = bloque del informe (`ingreso` y `evol` van a Hospitalización; la de ingreso es la base). Varias con la misma marca se unen: la base y lo que solo traen las demás. Lo posterior al alta sin marcar sale como «Control posterior».
+- Una analítica sin fecha entra en la evolución si se marca (`timeline()` la coloca según su momento); no sale en la gráfica, sí en la tabla.
+- Si solo hay analíticas de un momento, PCR, gasometría y cultivos salen en ese bloque y no en uno de Hospitalización vacío.
+- **Fallo corregido:** al pegar varias seguidas con resultados del tipo «Hemoglobina: 10,1 g/dL», `splitReports()` los tomaba por encabezado y los pasaba a la analítica siguiente, con otra fecha.
+- Pruebas en `tests/evolucionador.test.js`.
 
 ## 23/12/2026 · Claude · Analíticas: perfil lipídico, calprotectina y HbA1c (pedido por Javier)
 - Los límites sin paréntesis («132 mg/dL  <170») se tomaban por otra columna de resultados y se perdían colesterol total, LDL y triglicéridos. Ya se leen como límite (`valor.ts`, `BARE_LIMIT`), y salen el perfil y los cocientes.
