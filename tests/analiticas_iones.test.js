@@ -1,4 +1,4 @@
-// Analíticas · preferencia «Iones»: con símbolos, sin símbolos o mixto (por defecto).
+// Analíticas · preferencia «Iones»: con símbolos (por defecto) o con su nombre.
 // node --test tests/analiticas_iones.test.js
 'use strict';
 const { test } = require('node:test');
@@ -20,18 +20,18 @@ Sodio en orina: 30 mmol/L`;
 const L = cargar();
 const informe = (o) => L.format(L.parse(TEXTO), { ...L.defaults, units: false, ...o }).output;
 
-test('Iones: por defecto, igual que siempre', () => {
-  const mixto = /Na 131, K 5,6, Cl 99, calcio 9, calcio corregido 9,4, magnesio 1,2, fosfato 3/;
-  assert.match(informe({}), mixto);
-  assert.match(informe({ ionFormat: undefined }), mixto); // preferencias guardadas antes de existir la opción
+test('Iones: con símbolos por defecto, también con preferencias guardadas antes de existir la opción', () => {
+  const simbolos = /Na 131, K 5,6, Cl 99, Ca 9, Ca corregido 9,4, Mg 1,2, P 3/;
+  assert.match(informe({}), simbolos);
+  assert.match(informe({ ionSymbols: undefined }), simbolos);
 });
 
 test('Iones: con símbolos y sin símbolos', () => {
-  assert.match(informe({ ionFormat: 'simbolos' }), /Na 131, K 5,6, Cl 99, Ca 9, Ca corregido 9,4, Mg 1,2, P 3/);
-  assert.match(informe({ ionFormat: 'nombres' }), /sodio 131, potasio 5,6, cloro 99, calcio 9, calcio corregido 9,4, magnesio 1,2, fosfato 3/);
+  assert.match(informe({ ionSymbols: true }), /Na 131, K 5,6, Cl 99, Ca 9, Ca corregido 9,4, Mg 1,2, P 3/);
+  assert.match(informe({ ionSymbols: false }), /sodio 131, potasio 5,6, cloro 99, calcio 9, calcio corregido 9,4, magnesio 1,2, fosfato 3/);
 });
 
-const salida = (texto, ionFormat) => L.format(L.parse(texto), { ...L.defaults, units: false, ionFormat }).output;
+const salida = (texto, f) => L.format(L.parse(texto), { ...L.defaults, units: false, ionSymbols: f === 'simbolos' }).output;
 const IONES = 'Sodio 130 mmol/L\nPotasio 4 mmol/L\nCloro 100 mmol/L\nCalcio 10 mg/dL\nMagnesio 5 mg/dL\nFósforo 20 mg/dL\nZinc 80 µg/dL\nCobre 100 µg/dL\nSelenio 90 µg/L\nPlomo 3 µg/dL';
 const ESPERADO = {
   simbolos: 'Na 130, K 4, Cl 100, Ca 10, Mg 5, P 20, Zn 80, Cu 100, Se 90, Pb 3.',
@@ -53,25 +53,24 @@ test('Iones: «Se reciben 2 tubos» no es selenio', () => {
 });
 
 test('Iones: también en alterados, en evolutivo y con el sodio corregido', () => {
-  assert.match(informe({ ionFormat: 'nombres', profile: 'alterados' }), /sodio 131, potasio 5,6, magnesio 1,2, resto normal/);
-  assert.match(informe({ ionFormat: 'nombres', profile: 'evolutivo' }), /sodio 131, potasio 5,6, magnesio 1,2, resto de iones/);
-  assert.match(informe({ ionFormat: 'simbolos', profile: 'evolutivo' }), /Na 131, K 5,6, Mg 1,2, resto de iones/);
-  const corregido = L.format(L.parse(TEXTO), { ...L.defaults, ionFormat: 'nombres' }, {}, { sodiumCorrection: '138,2' }).output;
+  assert.match(informe({ ionSymbols: false, profile: 'alterados' }), /sodio 131, potasio 5,6, magnesio 1,2, resto normal/);
+  assert.match(informe({ ionSymbols: false, profile: 'evolutivo' }), /sodio 131, potasio 5,6, magnesio 1,2, resto de iones/);
+  assert.match(informe({ ionSymbols: true, profile: 'evolutivo' }), /Na 131, K 5,6, Mg 1,2, resto de iones/);
+  const corregido = L.format(L.parse(TEXTO), { ...L.defaults, ionSymbols: false }, {}, { sodiumCorrection: '138,2' }).output;
   assert.match(corregido, /sodio 131 \(sodio corregido 138,2\) mmol\/L, potasio/);
   assert.equal(corregido.match(/sodio 131/g).length, 1);
 });
 
 test('Iones en la página: el informe cambia al elegir y la preferencia se guarda', () => con('editor_analiticas.html', async (c) => {
+  assert.equal(await c.page.isChecked('#optIonSymbols'), true);
   await c.escribir('rawInput', TEXTO);
   await c.pulsar('#processBtn');
-  assert.match(await c.texto('outputText'), /Na 131 mmol\/L.*calcio 9 mg/);
-  await c.page.selectOption('#ionFormat', 'nombres', { force: true });
+  assert.match(await c.texto('outputText'), /Na 131 mmol\/L.*Ca 9 mg/);
+  await c.page.evaluate(() => { const e = document.getElementById('optIonSymbols'); if (e.checked) e.click(); });
   assert.match(await c.texto('outputText'), /sodio 131 mmol\/L, potasio 5,6/);
-  await c.page.selectOption('#ionFormat', 'simbolos', { force: true });
-  assert.match(await c.texto('outputText'), /Na 131 mmol\/L.*Ca 9 mg\/dL.*Mg 1,2/);
   await c.page.evaluate(() => document.getElementById('savePrefs').click());
   await c.page.reload();
-  assert.equal(await c.page.inputValue('#ionFormat'), 'simbolos');
+  assert.equal(await c.page.isChecked('#optIonSymbols'), false);
 }));
 
 test('Iones en el evolucionador: el informe usa la misma opción', () => con('editor_analiticas.html', async (c) => {
@@ -83,7 +82,7 @@ test('Iones en el evolucionador: el informe usa la misma opción', () => con('ed
     { name: 'b.txt', mimeType: 'text/plain', buffer: Buffer.from(dia('03/12/2026', 138)) },
   ]);
   await zona.getByText('b.txt').waitFor({ state: 'attached' });
-  await c.page.selectOption('#ionFormat', 'nombres', { force: true });
+  await c.page.evaluate(() => { const e = document.getElementById('optIonSymbols'); if (e.checked) e.click(); });
   await zona.getByRole('button', { name: 'Procesar analíticas' }).first().click();
   const t = await c.page.getByLabel('Informe evolutivo editable').inputValue();
   assert.match(t, /sodio 131 mmol/);

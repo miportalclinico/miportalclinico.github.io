@@ -71,14 +71,13 @@ export function makeBio(items,opts,profile,needsReview){const arr=[];const norma
  if(normal.length&&profile!=='completo')arr.push(normal.join(', ')+' '+(normal.length===1?'normal':'normales'));
  return arr;
 }
-// Iones de sangre, orina y líquidos biológicos: «mixto» (Na, K, Cl y el resto con su nombre), «simbolos» o «nombres».
+// Iones de sangre, orina y líquidos biológicos: con símbolos (por defecto) o con su nombre.
 const ION_LABELS: Record<string, Record<string, string>>={
  simbolos:{sodio:'Na',potasio:'K',cloro:'Cl',calcio:'Ca',calcio_corr:'Ca corregido',magnesio:'Mg',fosforo:'P',zinc:'Zn',cobre:'Cu',selenio:'Se',plomo:'Pb'},
  nombres:{sodio:'sodio',potasio:'potasio',cloro:'cloro',calcio:'calcio',calcio_corr:'calcio corregido',magnesio:'magnesio',fosforo:'fosfato',zinc:'zinc',cobre:'cobre',selenio:'selenio',plomo:'plomo'},
 };
-export function labelIons(items: Item[],format: unknown): Item[]{
- const labels=ION_LABELS[String(format)];
- if(!labels)return items;
+export function labelIons(items: Item[],symbols: unknown): Item[]{
+ const labels=symbols===false?ION_LABELS.nombres:ION_LABELS.simbolos;
  return items.map(e=>{
   // sodio, sodio_orina, sodio_creat_orina (cociente) y liq_pleural_sodio son el mismo ion.
   const m=e.key.match(/^(?:liq_[a-z]+_)?(sodio|potasio|cloro|calcio_corr|calcio|magnesio|fosforo|zinc|cobre|selenio|plomo)(_creat)?(?:_orina)?$/);
@@ -348,7 +347,7 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
  const currentForCalculations=(extras.calculationItems||processedItems).filter(e=>!e.historical);
  const urinaryDerived=derivedUrine(currentForCalculations,opts),gasDerived=derivedGas(currentForCalculations,opts),tibcDerived=derivedTibc(currentForCalculations,opts);
  for(const sec of ORDER){
-  const elems=labelIons(sorted(bySec[sec]||[],sec),opts.ionFormat);let parts=[];
+  const elems=labelIons(sorted(bySec[sec]||[],sec),opts.ionSymbols);let parts=[];
   const summary=opts.profile==='evolutivo'?summaryParts(elems,sec):null;if(summary!==null){parts=summary;}else if(sec==='hemograma')parts=makeHemogram(elems,opts,opts.profile);
   else if(sec==='bioquimica')parts=makeBio(elems,opts,opts.profile,pending);
   else if(sec==='ferrico')parts=elems.map(e=>fullValue(e,opts));
@@ -420,5 +419,5 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
  for(const sec of ORDER){if(!sections[sec]||selected?.[sec]===false)continue;if(sec==='microbiologia'&&sections.cultivos&&selected?.cultivos!==false){out[out.length-1]+='\n'+sections[sec].split('\n').slice(1).join('\n');}else out.push(sections[sec]);}
  return{output:out.join('\n'),sections,pending,ignored,inferred,processedItems,blocked:''};
 }
-export const defaults={profile:'completo',normal:false,inferUnits:true,units:true,omitPending:false,rnl:false,nonhdl:false,retic:false,sodiumCorr:false,fena:false,feurea:false,ureaRatio:false,crRatio:false,rfi:false,anionGap:false,deltaRatio:false,tibc:false,cmi:false,microDetail:false,vpm:true,differentialPct:false,gasFormat:'barras',ionFormat:'mixto',includeStandard:false,hemogramShort:false,gasType:'',light:true,lightMod:true};
+export const defaults={profile:'completo',normal:false,inferUnits:true,units:true,omitPending:false,rnl:false,nonhdl:false,retic:false,sodiumCorr:false,fena:false,feurea:false,ureaRatio:false,crRatio:false,rfi:false,anionGap:false,deltaRatio:false,tibc:false,cmi:false,microDetail:false,vpm:true,differentialPct:false,gasFormat:'barras',ionSymbols:true,includeStandard:false,hemogramShort:false,gasType:'',light:true,lightMod:true};
 

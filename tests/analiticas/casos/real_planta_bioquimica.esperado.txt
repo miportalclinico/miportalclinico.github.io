@@ -1,6 +1,6 @@
 # Informe
 - Hemograma: Hb 12,30 g/dL, Hto 37,30 %, VCM 92,30 fL, HCM 30,40 pg, CHCM 33,00 g/dL, ADE 14,60 %, Leucocitos 9.990/mm3 (neutrófilos 8.810/mm3, linfocitos 830/mm3, monocitos 330/mm3, eosinófilos 10/mm3, basófilos 10/mm3), Plaquetas 213.000/mm3, VPM 11,7 fL.
-- Bioquímica: glucosa 83 mg/dL, urea 25 mg/dL, creatinina 0,33 mg/dL, proteínas 5,6 g/dL, albúmina 2,4 g/dL, Na 136 mmol/L, K 4,0 mmol/L, calcio 7,8 mg/dL, calcio corregido 9,1 mg/dL, osmolalidad calculada 270,7 mOsm/kg, CPK 58 UI/L, LDH 242 UI/L, GOT 30 UI/L, GPT 27 UI/L, bilirrubina total 0,7 mg/dL.
+- Bioquímica: glucosa 83 mg/dL, urea 25 mg/dL, creatinina 0,33 mg/dL, proteínas 5,6 g/dL, albúmina 2,4 g/dL, Na 136 mmol/L, K 4,0 mmol/L, Ca 7,8 mg/dL, Ca corregido 9,1 mg/dL, osmolalidad calculada 270,7 mOsm/kg, CPK 58 UI/L, LDH 242 UI/L, GOT 30 UI/L, GPT 27 UI/L, bilirrubina total 0,7 mg/dL.
 - PCR: 68,0 mg/L.
 
 # Valores leídos

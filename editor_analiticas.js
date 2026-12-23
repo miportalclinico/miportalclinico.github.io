@@ -1066,9 +1066,8 @@
     simbolos: { sodio: "Na", potasio: "K", cloro: "Cl", calcio: "Ca", calcio_corr: "Ca corregido", magnesio: "Mg", fosforo: "P", zinc: "Zn", cobre: "Cu", selenio: "Se", plomo: "Pb" },
     nombres: { sodio: "sodio", potasio: "potasio", cloro: "cloro", calcio: "calcio", calcio_corr: "calcio corregido", magnesio: "magnesio", fosforo: "fosfato", zinc: "zinc", cobre: "cobre", selenio: "selenio", plomo: "plomo" }
   };
-  function labelIons(items, format2) {
-    const labels = ION_LABELS[String(format2)];
-    if (!labels) return items;
+  function labelIons(items, symbols) {
+    const labels = symbols === false ? ION_LABELS.nombres : ION_LABELS.simbolos;
     return items.map((e) => {
       const m = e.key.match(/^(?:liq_[a-z]+_)?(sodio|potasio|cloro|calcio_corr|calcio|magnesio|fosforo|zinc|cobre|selenio|plomo)(_creat)?(?:_orina)?$/);
       return m ? { ...e, short: labels[m[1]] + (m[2] ? "/creatinina" : "") } : e;
@@ -1494,7 +1493,7 @@
     const currentForCalculations = (extras.calculationItems || processedItems).filter((e) => !e.historical);
     const urinaryDerived = derivedUrine(currentForCalculations, opts), gasDerived = derivedGas(currentForCalculations, opts), tibcDerived = derivedTibc(currentForCalculations, opts);
     for (const sec of ORDER) {
-      const elems = labelIons(sorted(bySec[sec] || [], sec), opts.ionFormat);
+      const elems = labelIons(sorted(bySec[sec] || [], sec), opts.ionSymbols);
       let parts = [];
       const summary = opts.profile === "evolutivo" ? summaryParts(elems, sec) : null;
       if (summary !== null) {

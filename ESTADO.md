@@ -44,7 +44,7 @@
 
 ## 23/12/2026 · Claude · Analíticas: iones con o sin símbolos (pedido por Javier)
 
-- Mis preferencias → Bioquímica → «Iones» (`#ionFormat`, opción `ionFormat` de `format()`): `mixto` (por defecto, igual que antes), `simbolos` (Na, K, Cl, Ca, Mg, P, Zn, Cu, Se, Pb) o `nombres` (sodio, potasio, cloro, calcio, magnesio, fosfato, zinc, cobre, selenio, plomo). Vale para sangre, orina y líquidos biológicos, en todos los perfiles y en el evolucionador (`labelIons()` en `informe.ts`).
+- Mis preferencias → Bioquímica → casilla «Iones con símbolos» (`#optIonSymbols`, opción `ionSymbols` de `format()`), marcada por defecto: Na, K, Cl, Ca, Mg, P, Zn, Cu, Se, Pb. Desmarcada: sodio, potasio, cloro, calcio, magnesio, fosfato, zinc, cobre, selenio, plomo. Vale para sangre, orina y líquidos biológicos, en todos los perfiles y en el evolucionador (`labelIons()` en `informe.ts`). Javier descartó el desplegable y la opción «Mixto».
 - El lector reconoce ahora zinc, cobre, selenio y plomo (antes quedaban como «no catalogada»). «Se» suelto no se lee como selenio, por frases como «Se reciben 2 tubos».
 - **Fallo corregido:** calcio, magnesio y fosfato de orina, y todos los iones bajo un encabezado de líquido («LÍQUIDO ASCÍTICO»), salían en la bioquímica de sangre. Claves nuevas `calcio_orina`, `magnesio_orina`, `fosforo_orina`… y `liq_<líquido>_sodio`…
 - Pruebas: `tests/analiticas_iones.test.js`.
