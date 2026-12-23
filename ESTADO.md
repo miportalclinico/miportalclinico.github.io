@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 23/12/2026 (Claude, Analíticas: orina solo con lo alterado y sedimento al final).
 > Última actualización: 23/12/2026 (Claude, Evolucionador: marcar urgencias, ingreso, evolución o alta).
 > Última actualización: 23/12/2026 (Claude, Analíticas: perfil lipídico, calprotectina y HbA1c solo en %).
 > Última actualización: 23/12/2026 (Claude, Analíticas: iones con o sin símbolos).
@@ -43,6 +44,13 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 23/12/2026 · Claude · analíticas: orina más corta y sedimento al final (pedido por Javier)
+- **Regla del informe:** del sistemático, glucosa, proteínas, cetonas, bilirrubina, urobilinógeno, hematíes y leucocitos solo se escriben si están alterados (`urineForReport` en `src/analiticas/informe.ts`). Densidad, pH, nitritos y la bioquímica de orina se escriben siempre. «No procede» nunca se escribe.
+- Glucosa medida y de la tira a la vez: se deja la alterada; si lo están las dos, la medida. La de la tira tiene ahora `section:'orina_sistema'`.
+- El sedimento se lee también con el texto en la misma fila (`joinSediment` en `filas.ts`) y va siempre al final de la orina, detrás de los cálculos.
+- Arreglado: con el asterisco pegado al valor («*5,43 mg/dL») se perdía el resultado; también el filtrado con la nota «Indicador ERC…» en la misma fila.
+- Pruebas: `tests/analiticas_orina.test.js` y el caso `real_orina_glucosa_y_sedimento`.
 
 ## 23/12/2026 · Claude · Evolucionador: momento de cada analítica (pedido por Javier)
 

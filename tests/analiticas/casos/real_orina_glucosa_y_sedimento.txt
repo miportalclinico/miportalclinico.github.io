@@ -1,0 +1,82 @@
+HEMATIMETRÍA
+  HEMOGRAMA
+    Hematíes                                     *3,32 x10^12/L       (3,9 - 5,5)
+    Hemoglobina                                  *9,90 g/dL           (12,00 - 16,00)
+    Hematocrito                                  *30,60 %             (36,00 - 48,00)
+    Volumen corpuscular medio                     92,20 fL            (80 - 96)
+    Hemoglobina corpuscular media eritrocitaria   29,80 pg            (26 - 33)
+    Concentración de hemoglobina corpuscular
+media eritrocitaria 32,40 g/dL          (31 - 36)
+    Amplitud de distribución eritrocitaria       *17,00 %             (11 - 15,5)
+    Leucocitos                                    7,53 x10^9/L        (4 - 12)
+    Neutrófilos %                                 65,80 %             (45 - 75)
+    Neutrófilos absolutos                         4,96 x10^9/L        (1,8 - 7,5)
+    Linfocitos %                                 *9,30 %              (22 - 50)
+    Linfocitos absolutos                         *0,70 x10^9/L        (1 - 4,5)
+    Monocitos %                                  *11,30 %             (3,40 - 10,00)
+    Monocitos absolutos                           0,85 x10^9/L        (0,20 - 1,00)
+    Eosinófilos %                                *13,30 %             (0 - 7)
+    Eosinófilos absolutos                        *1,00 x10^9/L        (0 - 0,60)
+    Basófilos %                                   0,30 %              (0 - 1,5)
+    Basófilos absolutos                           0,02 x10^9/L        (0 - 0,2)
+    Plaquetas                                     190 x10^9/L         (150 - 450)
+    Volumen plaquetar medio                      *13,1 fL             (8 - 13)
+BIOQUÍMICA
+  BIOQUÍMICA EN SANGRE
+    Albúmina                                     *2,9 g/dL            (3,4 - 4,8)
+    Sodio                                         145 mmol/L          (135 - 145)
+    Potasio                                       4,8 mmol/L          (3,5 - 5,1)
+    Glucosa                                       90 mg/dL            (65 - 110)
+    Urea                                         *194 mg/dL           (12 - 50)
+    Creatinina                                   *5,43 mg/dL          (0,50 - 1,10)
+    Proteínas totales                            *5,6 g/dL            (6,6 - 8,7)
+    Filtrado glomerular estimado (CKD-EPI)        6 mL/min/1,73 m²    Indicador ERC estadio 5 si persiste mas de 3 meses.
+    Bilirrubina total                             0,3 mg/dL           (0,2 - 1,2)
+    Calcio                                        8,4 mg/dL           (8.2 - 9.6)
+    Osmolalidad calculada                        *316,1 mOsm/kg       (275 - 301)
+    Calcio corregido en función de la albúmina    9,3 mg/dL           (8.2 - 9.6)
+    GOT                                           16 UI/L             (5 - 32)
+    GPT                                           14 UI/L             (5 - 31)
+    LDH                                           145 UI/L            (135 - 214)
+    Creatinquinasa (CK)                           39 UI/L             (26 - 170)
+  MARCADORES CARDIACOS
+    NT-proBNP                                    *10.242,00 pg/mL     (0 - 300)
+              Un valor de NT-proBNP <300ng/ml permite excluir la presencia de IC independientemente de la edad con una elevada probabilidad (valor predictivo negativo del 98%) Por otra parte los valores ajustados por edad, NT-proBNP >450ng/ml (<50 añis), >900ng/ml (50-75 años), y >1800pg/ml (>75 años) permiten identificar la presencia de IC con una elevada probabilidad (valor predictivo positivo del 88%). Un valor de NT-proBNP >5000pg/ml indica mayor riesgo de complicaciones graves.
+  GASOMETRÍA
+  Gasometria venosa
+    pH sangre venosa                              7,347               (7,330 - 7,430)
+    pCO2 sangre venosa                           *53,7 mmHg           (38,0 - 50,0)
+    pO2 sangre venosa                            *23,6 mmHg           (30,0 - 50,0)
+    Bicarbonato estándar sangre venosa            25,4 mmol/L         (22,0 - 26,0)
+    Bicarbonato sangre venosa                    *28,8 mmol/L         (23,0 - 27,0)
+    Dioxido de carbono total sangre venosa       *30,4 mmol/L         (22,0 - 26,0)
+    Exceso de bases estándar sangre venosa       *3,1 mmol/L          (-2,0 - 2,0)
+    Exceso de bases sangre venosa                 2,3 mmol/L          (-3,0 - 3,0)
+    Saturación de oxígeno sangre venosa          *39,0 %              (40,0 - 70,0)
+    Lactato sangre venosa                         2,2 mmol/L          (0,5 - 2,2)
+  BIOQUÍMICA EN ORINA AISLADA
+    Glucosa orina                                 19 mg/dL            (0 - 50)
+    Urea orina                                    512,0 mg/dL
+    Nitrógeno ureico/Creatinina                   20,48 g/g creatinina(10,3 - 30,6)
+    Creatinina Orina                             *25,00 mg/dL         (80 - 150)
+    Proteínas totales                            *144,0 mg/dL         (0 - 20)
+    Proteínas/Creatinina                         *5.760,0 mg/g creatinina(0,0 - 150,0)
+    Sodio orina                                   97 mmol/L
+    Sodio/Creatinina                             *388,00 mmol/g creatinina(26 - 297)
+    Potasio orina                                 21,1 mmol/L
+    Potasio/Creatinina                            84,4 mmol/g creatinina(8 - 129)
+    Osmolalidad orina                             325 mOsm/kg         (38 - 1400)
+  Sistematico Orina
+    Densidad                                      1.010               (1005 - 1030)
+    pH orina                                      7,0                 (5 - 7)
+    Hematíes orina                               *50                  (0 - 49)
+    Leucocitos orina                               Negativo           (0 - 49)
+    Nitrito                                        Negativo           NEG
+    Glucosa orina                                 Normal              NEG
+    Proteínas orina                               150 mg/dL           NEG
+    Cetonas                                        Negativo           NEG
+    Urobilinógeno                                 Normal              (0 - 1)
+    Bilirrubina orina                              Negativo
+    Sedimento urinario                            De 11 a 20 hematies/campo.
+
+De 4 a 10 leucocitos/campo
