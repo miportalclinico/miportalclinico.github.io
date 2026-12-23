@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 23/12/2026 (Claude, Analíticas: iones con o sin símbolos).
 > Última actualización: 22/12/2026 (Claude, Antimicrobianos: revisión de las 65 fichas).
 > Última actualización: 22/12/2026 (Claude, Vademécum: revisión de las 88 fichas).
 > Última actualización: 22/12/2026 (Claude, Antimicrobianos: cuarta tanda de fichas).
@@ -40,6 +41,13 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 23/12/2026 · Claude · Analíticas: iones con o sin símbolos (pedido por Javier)
+
+- Mis preferencias → Bioquímica → «Iones» (`#ionFormat`, opción `ionFormat` de `format()`): `mixto` (por defecto, igual que antes), `simbolos` (Na, K, Cl, Ca, Mg, P, Zn, Cu, Se, Pb) o `nombres` (sodio, potasio, cloro, calcio, magnesio, fosfato, zinc, cobre, selenio, plomo). Vale para sangre, orina y líquidos biológicos, en todos los perfiles y en el evolucionador (`labelIons()` en `informe.ts`).
+- El lector reconoce ahora zinc, cobre, selenio y plomo (antes quedaban como «no catalogada»). «Se» suelto no se lee como selenio, por frases como «Se reciben 2 tubos».
+- **Fallo corregido:** calcio, magnesio y fosfato de orina, y todos los iones bajo un encabezado de líquido («LÍQUIDO ASCÍTICO»), salían en la bioquímica de sangre. Claves nuevas `calcio_orina`, `magnesio_orina`, `fosforo_orina`… y `liq_<líquido>_sodio`…
+- Pruebas: `tests/analiticas_iones.test.js`.
 
 ## 22/12/2026 · Claude · Antimicrobianos: revisión de las 65 fichas (pedido por Javier)
 

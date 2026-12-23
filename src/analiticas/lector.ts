@@ -310,19 +310,20 @@ export function parse(source: string): Parsed{
      if(key==='upcr'||key==='prot_orina'){section='orina_bioq';}
      else if(key==='uacr'){section='orina_bioq';}
      else if(['sodio_creat_orina','potasio_creat_orina','bun_creat_orina'].includes(key)){section='orina_bioq';}
-     else if(['creatinina','urea','albumina','sodio','potasio','cloro','glucosa','osmol'].includes(key)){
+     else if(['creatinina','urea','albumina','sodio','potasio','cloro','calcio','magnesio','fosforo','zinc','cobre','selenio','plomo','glucosa','osmol'].includes(key)){
        section='orina_bioq';key=key+'_orina';
      }else if(['ph','hematíes','leucocitos','glucosa','proteinas','bili_total','nitrito_orina','cetonas_orina','urobilinogeno_orina'].includes(key)||['leuc_orina','hem_orina','proteinuria','densidad'].includes(key)){
        section='orina_sistema';if(key==='ph')key='ph_orina';if(key==='hematíes')key='hematíes_orina';if(key==='leucocitos')key='leucocitos_orina';if(key==='bili_total'){key='bili_orina';mapped={...mapped,name:'Bilirrubina en orina',short:'bilirrubina'};};
      }
    }
    // El catálogo local puede asignar IDs genéricos a analitos urinarios.
-   // Canonizar los tres utilizados por FeNa/FeUrea sin inferir otras muestras.
+   // Canonizar los utilizados por FeNa/FeUrea y los iones sin inferir otras muestras.
    if(section==='orina_bioq'&&key.startsWith('catalogo_')){
     const label=clean(mapped.name);
     if(/^sodio (?:en )?orina$/.test(label))key='sodio_orina';
     else if(/^creatinina (?:en )?orina$/.test(label))key='creatinina_orina';
     else if(/^urea (?:en )?orina$/.test(label))key='urea_orina';
+    else{const ion=label.match(/^(potasio|cloro|calcio|magnesio|fosforo) (?:en )?orina$/);if(ion)key=ion[1]+'_orina';}
    }
    if(key==='uacr')section='orina_bioq';
    if((key==='ph'||key==='hco3'||key==='pco2'||key==='po2')&&sectionHint==='gasometria'){section='gasometria';seenGas=true;}
