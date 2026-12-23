@@ -255,6 +255,7 @@
   var ORDER = ["hemograma", "vsg", "frotis", "coagulacion", "bioquimica", "tumorales", "pcr", "pct", "cardiacos", "gasometria", "orina", "liquidos", "diabetico", "lipidico", "ferrico", "vitaminas", "hormonas", "proteinograma", "autoinmunidad", "cultivos", "microbiologia", "serologias", "otros"];
   var TITLES = { hemograma: "Hemograma", vsg: "VSG", frotis: "Frotis de sangre periférica", coagulacion: "Coagulación", bioquimica: "Bioquímica", tumorales: "CEA, CA 19-9 y otros", pcr: "PCR", pct: "Procalcitonina", cardiacos: "Marcadores cardíacos", gasometria: "Gasometría", orina: "Orina", liquidos: "Líquidos biológicos", orina_bioq: "Orina", orina_sistema: "Orina", indices_renales: "Orina", diabetico: "Perfil diabético", lipidico: "Perfil lipídico", ferrico: "Perfil férrico", vitaminas: "Vitaminas", hormonas: "Hormonas", proteinograma: "Proteinograma", autoinmunidad: "Autoinmunidad", cultivos: "Cultivos", microbiologia: "Microbiología", serologias: "Serología", otros: "Otros resultados" };
   var DEF = [
+    ["calprotectina", "Calprotectina fecal", "calprotectina fecal", "otros", "calprotectina en heces|calprotectina fecal|calprotectina"],
     ["soh", "Sangre oculta en heces", "SOH", "otros", "sangre oculta en heces|sangre oculta heces|test de sangre oculta en heces|sangre oculta"],
     ["hb", "Hemoglobina", "Hb", "hemograma", "hemoglobina|hgb|hb"],
     ["hematocrito", "Hematocrito", "Hto", "hemograma", "hematocrito|hct|hto"],
@@ -332,8 +333,9 @@
     ["sat_trans", "Índice de saturación de transferrina", "IST", "ferrico", "indice de saturacion de la transferrina|indice de saturacion de transferrina|saturacion de transferrina|saturacion transferrina|ist"],
     ["hierro", "Hierro", "hierro", "ferrico", "hierro serico|sideremia|hierro"],
     ["col_total", "Colesterol total", "colesterol total", "lipidico", "colesterol total|colesterol"],
-    ["col_hdl", "Colesterol HDL", "HDL", "lipidico", "colesterol hdl|hdl-colesterol|hdl colesterol|hdl"],
-    ["col_ldl", "Colesterol LDL", "LDL", "lipidico", "colesterol ldl|ldl-colesterol|ldl colesterol|ldl"],
+    ["col_hdl", "Colesterol HDL", "HDL", "lipidico", "colesterol hdl|colesterol de hdl|colesterol-hdl|hdl-colesterol|hdl colesterol|c-hdl|chdl|hdl"],
+    ["col_ldl", "Colesterol LDL", "LDL", "lipidico", "colesterol ldl calculado|colesterol ldl directo|colesterol ldl|colesterol de ldl|colesterol-ldl|ldl-colesterol|ldl colesterol|ldl calculado|ldl directo|c-ldl|cldl|ldl"],
+    ["col_vldl", "Colesterol VLDL", "VLDL", "lipidico", "colesterol vldl calculado|colesterol vldl|colesterol de vldl|vldl-colesterol|vldl colesterol|c-vldl|vldl"],
     ["col_non_hdl", "Colesterol no-HDL", "no-HDL", "lipidico", "colesterol no-hdl|colesterol no hdl|non-hdl|no-hdl"],
     ["tg", "Triglicéridos", "triglicéridos", "lipidico", "trigliceridos|triglicéridos|tg"],
     ["lpa", "Lipoproteína (a)", "Lp(a)", "lipidico", "lipoproteina (a)|lipoproteina a|lp(a)"],
@@ -429,7 +431,7 @@
   }
   var NEVER = /* @__PURE__ */ new Set(["hematíes"]);
   var ENZYMES = /* @__PURE__ */ new Set(["cpk", "ldh", "ast", "alt", "ggt", "alp", "amilasa", "lipasa"]);
-  var FIELD_ORDER = { bioquimica: ["glucosa", "urea", "creatinina", "fg", "urato", "proteinas", "albumina", "sodio", "potasio", "cloro", "calcio", "calcio_corr", "magnesio", "fosforo", "zinc", "cobre", "selenio", "plomo", "osmol", "osmol_calc", "cpk", "ldh", "ast", "alt", "bili_total", "bili_directa", "bili_indirecta", "ggt", "alp", "amilasa", "lipasa"], ferrico: ["hierro", "ferritina", "transferrina", "sat_trans"], lipidico: ["col_total", "col_hdl", "col_ldl", "col_non_hdl", "tg", "lpa", "apoa", "apob"], diabetico: ["hba1c", "cpeptido"], orina: ["densidad", "ph_orina", "leucocitos_orina", "hematíes_orina", "nitrito_orina", "glucosa", "glucosa_orina", "proteinas", "cetonas_orina", "urobilinogeno_orina", "bili_orina", "creatinina_orina", "prot_orina", "upcr", "urea_orina", "albumina_orina", "uacr", "sodio_orina", "sodio_creat_orina", "potasio_orina", "potasio_creat_orina", "cloro_orina", "calcio_orina", "magnesio_orina", "fosforo_orina", "zinc_orina", "cobre_orina", "selenio_orina", "plomo_orina", "bun_creat_orina"], coagulacion: ["tp", "tp_ratio", "tp_act", "inr", "tpta", "tpta_ratio", "fibrinogeno", "dimero_d"], hormonas: ["tsh", "ft4", "ft3", "cortisol"], vitaminas: ["b12", "folato", "vitd"], cardiacos: ["troponina", "ntprobnp", "bnp"], tumorales: ["cea", "ca199", "ca125", "ca153", "afp", "psa_total", "psa_libre", "bhcg", "nse", "cyfra211", "cromogranina_a", "calcitonina", "scc"] };
+  var FIELD_ORDER = { bioquimica: ["glucosa", "urea", "creatinina", "fg", "urato", "proteinas", "albumina", "sodio", "potasio", "cloro", "calcio", "calcio_corr", "magnesio", "fosforo", "zinc", "cobre", "selenio", "plomo", "osmol", "osmol_calc", "cpk", "ldh", "ast", "alt", "bili_total", "bili_directa", "bili_indirecta", "ggt", "alp", "amilasa", "lipasa"], ferrico: ["hierro", "ferritina", "transferrina", "sat_trans"], lipidico: ["col_total", "col_hdl", "col_ldl", "col_non_hdl", "col_vldl", "tg", "lpa", "apoa", "apob", "ratio_ct_hdl", "ratio_ldl_hdl"], diabetico: ["hba1c", "cpeptido"], orina: ["densidad", "ph_orina", "leucocitos_orina", "hematíes_orina", "nitrito_orina", "glucosa", "glucosa_orina", "proteinas", "cetonas_orina", "urobilinogeno_orina", "bili_orina", "creatinina_orina", "prot_orina", "upcr", "urea_orina", "albumina_orina", "uacr", "sodio_orina", "sodio_creat_orina", "potasio_orina", "potasio_creat_orina", "cloro_orina", "calcio_orina", "magnesio_orina", "fosforo_orina", "zinc_orina", "cobre_orina", "selenio_orina", "plomo_orina", "bun_creat_orina"], coagulacion: ["tp", "tp_ratio", "tp_act", "inr", "tpta", "tpta_ratio", "fibrinogeno", "dimero_d"], hormonas: ["tsh", "ft4", "ft3", "cortisol"], vitaminas: ["b12", "folato", "vitd"], cardiacos: ["troponina", "ntprobnp", "bnp"], tumorales: ["cea", "ca199", "ca125", "ca153", "afp", "psa_total", "psa_libre", "bhcg", "nse", "cyfra211", "cromogranina_a", "calcitonina", "scc"] };
   function sorted(items, section) {
     const order = FIELD_ORDER[section];
     if (!order) return items;
@@ -449,6 +451,7 @@
   }
   var BARE_RANGE = /(?:^|\s)(-?\d+(?:[.,]\d+)?)\s*[-–—]\s*(-?\d+(?:[.,]\d+)?)(?=\s|$)(?![-\/]\d)/;
   var LIMIT_RANGE = /(?:[(\[]\s*|\bref(?:erencia)?\s*[:=]?\s*)([<>≤≥])\s*=?\s*(\d+(?:[.,]\d+)*)\s*[)\]]?/i;
+  var BARE_LIMIT = /^([a-zµμ%°][^\s<>≤≥]*(?:\s+[a-z*][^\s<>≤≥]*)*\s+)([<>≤≥])\s*=?\s*(\d+(?:[.,]\d+)*)\s*$/i;
   var FLAG_RE = /(?:^|\s)(HH|LL|H|L|\*{1,3})(?=\s|$)/;
   function extractValue(line) {
     const m = line.match(/(?:^|\s|[:=\[])([<>]?\s*-?\d+(?:[.,]\d+)*)(?=\s|$|[%µuUI/\(\[*])/);
@@ -475,6 +478,10 @@
     if (!ref) {
       const l = after.match(LIMIT_RANGE);
       if (l && Number.isFinite(numberOf(l[2]))) limit = { op: /[<≤]/.test(l[1]) ? "<" : ">", value: numberOf(l[2]), text: l[0] };
+    }
+    if (!ref && !limit) {
+      const b = after.match(BARE_LIMIT);
+      if (b && !/\d\s*$/.test(b[1]) && Number.isFinite(numberOf(b[3]))) limit = { op: /[<≤]/.test(b[2]) ? "<" : ">", value: numberOf(b[3]), text: after.slice(b[1].length) };
     }
     let rest = after;
     if (ref && ref.text) rest = rest.replace(ref.text, " ");
@@ -1748,6 +1755,13 @@
     const v = numericOrQualitative(rest);
     return v ? { ...base, ...v } : null;
   }
+  var COMMENTED_KEYS = /* @__PURE__ */ new Set(["col_total", "col_hdl", "col_ldl", "col_non_hdl", "col_vldl", "calprotectina"]);
+  function isThresholdComment(tail, val) {
+    const t = clean(tail);
+    if (/^(?:en|es|entre|para|si|de|del|menor|mayor|inferior|superior|segun|debe|recomendad[oa]|deseable|optimo|objetivo)\b/.test(t)) return true;
+    if (/\b(?:pacientes?|riesgo|rcv|objetivos?|recomendad[oa]s?|anos|prevencion|interpretacion)\b/.test(t)) return true;
+    return val.num >= 40 && /^[<>]/.test(val.raw) && !val.range && !val.limit;
+  }
   function parse(source) {
     const text = normalizeSource(source).replace(/(\d)\s+OQU[IÍ]MICA EN SANGRE(?:\s+BIOQU[IÍ]MICA EN SANGRE)?/gi, "$1)\nBIOQUÍMICA EN SANGRE").replace(/\b(BIOQU[IÍ]MICA EN SANGRE)\s+\1/gi, "$1");
     let personalLines = 0;
@@ -1765,7 +1779,7 @@
         }
       }
     }
-    const items = [], unrecognized = [], skipped = [], dates = /* @__PURE__ */ new Set(), cultures = [], texts = {};
+    const lipidRatios = [], items = [], unrecognized = [], skipped = [], dates = /* @__PURE__ */ new Set(), cultures = [], texts = {};
     const gas = { sourceType: "", suppliedType: false, comment: "" };
     let respiratoryPanel = null, respiratoryBoilerplate = false, currentCulture = null, seenGas = false, sectionHint = "", pendingAdministrative = false, microGroup = "", microTable = false, microPending = "", coagAnnulledCount = 0, narrative = "", captureNarrative = false;
     let fluidCtx = null, fluidItems = 0;
@@ -2156,8 +2170,17 @@
         currentCulture = null;
       }
       const gn = clean(line), hdr = isHeader(gn);
-      if (/^(?:[ií]ndice\s+colesterol\s+total\s*\/|colesterol\s+ldl\s*\/|[ií]ndice\s+colesterol\s+ldl\s*\/)/i.test(gn)) {
-        continue;
+      {
+        const ratio = gn.match(/^(?:indice\s+|cociente\s+|relacion\s+)?(?:colesterol\s+(total|ldl)|(ldl))\s*\/\s*(?:colesterol\s+)?hdl\b/);
+        if (ratio) {
+          const total = ratio[1] === "total", val = extractValue(gn.slice(ratio[0].length));
+          if (val && !val.columns) {
+            delete val.previous;
+            lipidRatios.push({ key: total ? "ratio_ct_hdl" : "ratio_ldl_hdl", name: total ? "Colesterol total/HDL" : "LDL/HDL", short: total ? "colesterol total/HDL" : "LDL/HDL", section: "lipidico", ...val, unit: "", line });
+          }
+          continue;
+        }
+        if (/^(?:indice\s+colesterol\s+(?:total|ldl)\s*\/|colesterol\s+ldl\s*\/)/.test(gn)) continue;
       }
       {
         const sm = line.match(/^\s*sedimento(?:\s+urinario)?\s*:\s*(.+)$/i);
@@ -2244,6 +2267,14 @@
           }
           val.unit = String(val.unit || "").replace(/\s*(?:\(?\s*(?:ref(?:erencia)?\s*:?\s*)?[<>≤≥]\s*175\s*(?:mg\s*\/\s*dL)?\s*(?:en\s*ayunas)?\s*\)?)\s*$/i, "").trim();
           val.unit = val.unit.replace(/\s+en\s+ayunas\s*$/i, "").trim();
+        }
+        if (mapped.key === "hba1c" && (/mmol\s*\/\s*mol/i.test(line) || /\bifcc\b/i.test(line) && val.unit !== "%")) {
+          skipped.push({ line, reason: "HbA1c en mmol/mol: se informa solo en %" });
+          continue;
+        }
+        if (COMMENTED_KEYS.has(mapped.key) && !val.qualitative && isThresholdComment(tail, val)) {
+          skipped.push({ line, reason: "Umbral u objetivo del laboratorio, no resultado del paciente" });
+          continue;
         }
         let key = mapped.key, section = mapped.section;
         if (key === "neutro" || key === "linfo" || key === "retic") {
@@ -2350,6 +2381,10 @@
           items.splice(i, 1);
         }
       }
+    }
+    for (const e of lipidRatios) {
+      const has = (k) => items.some((x) => x.key === k && Number.isFinite(x.num));
+      if (!(has("col_hdl") && has(e.key === "ratio_ct_hdl" ? "col_total" : "col_ldl"))) items.push(e);
     }
     if (gas.comment) {
       gas.sourceType = "";

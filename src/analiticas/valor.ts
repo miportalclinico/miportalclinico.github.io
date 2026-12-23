@@ -6,6 +6,7 @@ export function detectRange(rest: string): {low: number; high: number; text: str
 export const BARE_RANGE=/(?:^|\s)(-?\d+(?:[.,]\d+)?)\s*[-–—]\s*(-?\d+(?:[.,]\d+)?)(?=\s|$)(?![-\/]\d)/;
 // Límite único: «(< 5)», «[<0,5]», «ref: <125», «(>60)».
 export const LIMIT_RANGE=/(?:[(\[]\s*|\bref(?:erencia)?\s*[:=]?\s*)([<>≤≥])\s*=?\s*(\d+(?:[.,]\d+)*)\s*[)\]]?/i;
+export const BARE_LIMIT=/^([a-zµμ%°][^\s<>≤≥]*(?:\s+[a-z*][^\s<>≤≥]*)*\s+)([<>≤≥])\s*=?\s*(\d+(?:[.,]\d+)*)\s*$/i;
 // Banderas del laboratorio: H/L (alto/bajo) o asterisco, sueltas.
 export const FLAG_RE=/(?:^|\s)(HH|LL|H|L|\*{1,3})(?=\s|$)/;
 export function extractValue(line: string): Value|null{const m=line.match(/(?:^|\s|[:=\[])([<>]?\s*-?\d+(?:[.,]\d+)*)(?=\s|$|[%µuUI/\(\[*])/);
@@ -16,6 +17,8 @@ export function extractValue(line: string): Value|null{const m=line.match(/(?:^|
  if(!ref){const pr=prefix.match(/[(\[]\s*(-?\d+(?:[.,]\d+)?)\s*[-–—]\s*(-?\d+(?:[.,]\d+)?)\s*[)\]]\s*$/);if(pr){const low=numberOf(pr[1]),high=numberOf(pr[2]);if(Number.isFinite(low)&&Number.isFinite(high)&&low<=high)ref={low,high,text:''};}}
  if(!ref){const b=after.match(BARE_RANGE);if(b){const low=numberOf(b[1]),high=numberOf(b[2]);if(Number.isFinite(low)&&Number.isFinite(high)&&low<=high)ref={low,high,text:b[0].trim()};}}
  if(!ref){const l=after.match(LIMIT_RANGE);if(l&&Number.isFinite(numberOf(l[2])))limit={op:/[<≤]/.test(l[1])?'<':'>',value:numberOf(l[2]),text:l[0]};}
+ // Límite sin paréntesis al final de la fila, tras la unidad: «132 mg/dL   <170». No es otra columna.
+ if(!ref&&!limit){const b=after.match(BARE_LIMIT);if(b&&!/\d\s*$/.test(b[1])&&Number.isFinite(numberOf(b[3])))limit={op:/[<≤]/.test(b[2])?'<':'>',value:numberOf(b[3]),text:after.slice(b[1].length)};}
  let rest=after;if(ref&&ref.text)rest=rest.replace(ref.text,' ');if(limit)rest=rest.replace(limit.text,' ');
  let flag=null;const fm=rest.match(FLAG_RE);if(fm){flag=fm[1];rest=rest.replace(FLAG_RE,' ');}
  let unit=rest.replace(/(?:\b(?:alto|bajo|elevado|disminuido|normal|anormal|critico|crítico)\b|[↑↓!])/gi,'').trim();
