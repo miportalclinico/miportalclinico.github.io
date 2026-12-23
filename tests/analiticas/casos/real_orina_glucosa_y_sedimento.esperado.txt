@@ -1,0 +1,77 @@
+# Informe
+- Hemograma: Hb 9,90 g/dL, Hto 30,60 %, VCM 92,20 fL, HCM 29,80 pg, CHCM 32,40 g/dL, ADE 17,00 %, Leucocitos 7.530/mm3 (neutrófilos 4.960/mm3, linfocitos 700/mm3, monocitos 850/mm3, eosinófilos 1.000/mm3, basófilos 20/mm3), Plaquetas 190.000/mm3, VPM 13,1 fL.
+- Bioquímica: glucosa 90 mg/dL, urea 194 mg/dL, creatinina 5,43 mg/dL, FGe 6 mL/min/1,73 m2, proteínas 5,6 g/dL, albúmina 2,9 g/dL, Na 145 mmol/L, K 4,8 mmol/L, Ca 8,4 mg/dL, Ca corregido 9,3 mg/dL, osmolalidad calculada 316,1 mOsm/kg, CPK 39 UI/L, LDH 145 UI/L, GOT 16 UI/L, GPT 14 UI/L, bilirrubina total 0,3 mg/dL.
+- Marcadores cardíacos: NT-proBNP 10.242,00 pg/mL.
+- Gasometría: 7,35/53,7/23,6/28,8, lactato 2,2 mmol/L.
+- Orina: densidad 1.010, pH 7,0, Hematíes 50, nitritos: Negativo, Glucosa urinaria 19 mg/dL, proteínas 150 mg/dL, creatinina 25,00 mg/dL, proteínas totales 144,0 mg/dL, proteínas/creatinina 5.760,0 mg/g creatinina, Urea urinaria 512,0 mg/dL, Na 97 mmol/L, Na/creatinina 388,00 mmol/g creatinina, K 21,1 mmol/L, K/creatinina 84,4 mmol/g creatinina, nitrógeno ureico/creatinina 20,48 g/g creatinina, Osmolalidad urinaria 325 mOsm/kg, sedimento: de 11 a 20 hematies/campo, de 4 a 10 leucocitos/campo.
+
+# Valores leídos
+hematíes = 3,32 x10^12/L [3.9-5.5] (bajo)
+hb = 9,90 g/dL [12-16] (bajo)
+hematocrito = 30,60 % [36-48] (bajo)
+vcm = 92,20 fL [80-96] (normal)
+hcm = 29,80 pg [26-33] (normal)
+chcm = 32,40 g/dL [31-36] (normal)
+ade = 17,00 % [11-15.5] (alto)
+leucocitos = 7,53 x10^9/L [4-12] (normal)
+neutro = 65,80 % [45-75] (normal)
+neutro = 4,96 x10^9/L [1.8-7.5] (normal)
+linfo = 9,30 % [22-50] (bajo)
+linfo = 0,70 x10^9/L [1-4.5] (bajo)
+mono = 11,30 % [3.4-10] (alto)
+mono = 0,85 x10^9/L [0.2-1] (normal)
+eos = 13,30 % [0-7] (alto)
+eos = 1,00 x10^9/L [0-0.6] (alto)
+baso = 0,30 % [0-1.5] (normal)
+baso = 0,02 x10^9/L [0-0.2] (normal)
+plaquetas = 190 x10^9/L [150-450] (normal)
+vpm = 13,1 fL [8-13] (alto)
+albumina = 2,9 g/dL [3.4-4.8] (bajo)
+sodio = 145 mmol/L [135-145] (normal)
+potasio = 4,8 mmol/L [3.5-5.1] (normal)
+glucosa = 90 mg/dL [65-110] (normal)
+urea = 194 mg/dL [12-50] (alto)
+creatinina = 5,43 mg/dL [0.5-1.1] (alto)
+proteinas = 5,6 g/dL [6.6-8.7] (bajo)
+fg = 6 mL/min/1,73 m²
+bili_total = 0,3 mg/dL [0.2-1.2] (normal)
+calcio = 8,4 mg/dL [8.2-9.6] (normal)
+osmol_calc = 316,1 mOsm/kg [275-301] (alto)
+calcio_corr = 9,3 mg/dL [8.2-9.6] (normal)
+ast = 16 UI/L [5-32] (normal)
+alt = 14 UI/L [5-31] (normal)
+ldh = 145 UI/L [135-214] (normal)
+cpk = 39 UI/L [26-170] (normal)
+ntprobnp = 10.242,00 pg/mL [0-300] (alto)
+ph = 7,347 [7.33-7.43] (normal)
+pco2 = 53,7 mmHg [38-50] (alto)
+po2 = 23,6 mmHg [30-50] (bajo)
+hco3_std = 25,4 mmol/L [22-26] (normal)
+hco3 = 28,8 mmol/L [23-27] (alto)
+co2_total = 30,4 mmol/L [22-26] (alto)
+be_std = 3,1 mmol/L [-2-2] (alto)
+be = 2,3 mmol/L [-3-3] (normal)
+so2 = 39,0 % [40-70] (bajo)
+lactato = 2,2 mmol/L [0.5-2.2] (normal)
+glucosa_orina = 19 mg/dL [0-50] (normal)
+urea_orina = 512,0 mg/dL
+bun_creat_orina = 20,48 g/g creatinina [10.3-30.6] (normal)
+creatinina_orina = 25,00 mg/dL [80-150] (bajo)
+prot_orina = 144,0 mg/dL [0-20] (alto)
+upcr = 5.760,0 mg/g creatinina [0-150] (alto)
+sodio_orina = 97 mmol/L
+sodio_creat_orina = 388,00 mmol/g creatinina [26-297] (alto)
+potasio_orina = 21,1 mmol/L
+potasio_creat_orina = 84,4 mmol/g creatinina [8-129] (normal)
+osmol_orina = 325 mOsm/kg [38-1400] (normal)
+densidad = 1.010 [1005-1030] (normal)
+ph_orina = 7,0 [5-7] (normal)
+hematíes_orina = 50 [0-49] (alto)
+leucocitos_orina = Negativo
+nitrito_orina = Negativo
+glucosa_orina = Normal
+proteinas = 150 mg/dL
+cetonas_orina = Negativo
+urobilinogeno_orina = Normal
+bili_orina = Negativo
+sedimento_68 = de 11 a 20 hematies/campo, de 4 a 10 leucocitos/campo

@@ -201,9 +201,9 @@ export function inUnit(e,kind){if(!e||!Number.isFinite(e.num)||!e.unit||/[<>≤�
  return null;
 }
 export function urineGap(items){
- const pick=k=>{const a=items.filter(x=>x.key===k&&x.section==='orina_bioq'&&!x.historical);return a.length===1&&Number.isFinite(a[0].num)&&!/[<>≤≥]/.test(a[0].raw)&&!a[0].unitInferred?a[0]:null;};
- const conv=(k,type)=>{const e=pick(k);if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');if(type==='osm')return ['mosm/kg','mosm/kg h2o','mosm/kgh2o','mosmol/kg'].includes(u)?e.num:null;if(['mmol/l','meq/l'].includes(u)&&type==='ion')return e.num;if(u==='mmol/l'&&type!=='ion')return e.num;if(u==='mg/dl')return e.num/({urea:6,uun:2.8,glucose:18}[type]||NaN);if(u==='mg/l')return e.num/10/({urea:6,uun:2.8,glucose:18}[type]||NaN);return null;};
- const os=conv('osmol_orina','osm'),na=conv('sodio_orina','ion'),k=conv('potasio_orina','ion'),ur=conv('urea_orina','urea')??conv('uun_orina','uun'),g=conv('glucosa_orina','glucose');if(![os,na,k,ur,g].every(v=>v!==null&&Number.isFinite(v)&&v>=0))return null;const calc=2*(na+k)+ur+g,gap=os-calc;return {gap,calc,ammonium:gap>=0?gap/2:null};
+ const pick=(k,section='orina_bioq')=>{const a=items.filter(x=>x.key===k&&x.section===section&&!x.historical);return a.length===1&&Number.isFinite(a[0].num)&&!/[<>≤≥]/.test(a[0].raw)&&!a[0].unitInferred?a[0]:null;};
+ const conv=(k,type,section?)=>{const e=pick(k,section);if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');if(type==='osm')return ['mosm/kg','mosm/kg h2o','mosm/kgh2o','mosmol/kg'].includes(u)?e.num:null;if(['mmol/l','meq/l'].includes(u)&&type==='ion')return e.num;if(u==='mmol/l'&&type!=='ion')return e.num;if(u==='mg/dl')return e.num/({urea:6,uun:2.8,glucose:18}[type]||NaN);if(u==='mg/l')return e.num/10/({urea:6,uun:2.8,glucose:18}[type]||NaN);return null;};
+ const os=conv('osmol_orina','osm'),na=conv('sodio_orina','ion'),k=conv('potasio_orina','ion'),ur=conv('urea_orina','urea')??conv('uun_orina','uun'),g=conv('glucosa_orina','glucose')??conv('glucosa_orina','glucose','orina_sistema');if(![os,na,k,ur,g].every(v=>v!==null&&Number.isFinite(v)&&v>=0))return null;const calc=2*(na+k)+ur+g,gap=os-calc;return {gap,calc,ammonium:gap>=0?gap/2:null};
 }
 export function summaryParts(elems,sec){const e=k=>elems.find(x=>x.key===k&&!x.historical),val=x=>x.short+' '+x.raw+historicalLabel(x),out=[];const normal=x=>x.abnormal==='normal'&&!x.rangeInferred;const cells=k=>elems.find(x=>x.key===k&&asCells(x)!==null&&!x.historical);if(sec==='hemograma'){const hb=e('hb');if(hb){const morph=[];if(e('vcm')?.abnormal==='low')morph.push('microcítica');else if(e('vcm')?.abnormal==='high')morph.push('macrocítica');if(e('hcm')?.abnormal==='low')morph.push('hipocrómica');out.push('Hb '+hb.raw+(morph.length?' ('+morph.join(' e ')+')':''));}const w=cells('leucocitos'),n=cells('neutro'),pl=cells('plaquetas');if(w)out.push('Leucocitos '+formattedCell(asCells(w),false)+(n?' (neutrófilos '+formattedCell(asCells(n),false)+')':''));else if(n)out.push('Neutrófilos '+formattedCell(asCells(n),false));if(pl)out.push('Plaquetas '+formattedCell(asCells(pl),false));return out;}
  if(sec==='coagulacion'){const relevant=elems.filter(x=>!x.historical),ab=relevant.filter(x=>!normal(x));return [...ab.map(val),...(relevant.some(normal)?[ab.length?'resto normal':'normal']:[])];}
@@ -244,6 +244,29 @@ export function derivedTibc(items,opts){if(!opts.tibc)return'';
  if(tf===null||tf<=0)return'';
  // The multiplier depends on laboratory assay. Explicit label as an estimate, not a measured value.
  return 'TIBC '+displayNum(tf*1.4,1)+' µg/dL';
+}
+
+// Sistemático (tira) de orina: estas pruebas solo se escriben si están alteradas.
+// Densidad, pH y nitritos se escriben siempre; la bioquímica de orina, también.
+const STRIP_ONLY_ALTERED=new Set(['glucosa_orina','proteinas','proteinuria','cetonas_orina','bili_orina','urobilinogeno_orina','hematíes_orina','hem_orina','leucocitos_orina','leuc_orina']);
+const isSediment=(e: Item)=>e.key.startsWith('sedimento_');
+function stripNormal(e: Item): boolean{
+ if(e.qualitative)return /^(?:negativo|normal|no detectado)$/i.test(e.raw.trim());
+ if(e.flag||e.abnormal==='high'||e.abnormal==='low')return false;
+ return e.abnormal==='normal'||e.num===0||/^\s*[<≤]/.test(e.raw);
+}
+export function urineForReport(elems: Item[]): Item[]{
+ const kept=elems.filter(e=>!(e.section!=='orina_bioq'&&STRIP_ONLY_ALTERED.has(e.key)&&stripNormal(e)));
+ // Glucosa medida y de la tira: se deja la alterada; si lo están las dos, la medida.
+ const strip=kept.find(e=>e.key==='glucosa_orina'&&e.section==='orina_sistema'&&!e.historical&&!/^pendiente/i.test(e.raw));
+ const measured=kept.find(e=>e.key==='glucosa_orina'&&e.section==='orina_bioq'&&!e.historical&&Number.isFinite(e.num));
+ const drop=!strip||!measured?null:measured.abnormal==='high'?strip:measured.abnormal==='normal'?measured:null;
+ return kept.filter(e=>e!==drop&&!isSediment(e));
+}
+// Texto del sedimento, en una sola frase: va siempre al final de la orina.
+function sedimentText(elems: Item[]): string{
+ const list=elems.filter(isSediment);
+ return list.length?'sedimento: '+list.map(e=>e.raw+historicalLabel(e)).join(', '):'';
 }
 
 // Unificamos resultados y cálculos de orina bajo un solo encabezado de informe.
@@ -347,7 +370,7 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
  const currentForCalculations=(extras.calculationItems||processedItems).filter(e=>!e.historical);
  const urinaryDerived=derivedUrine(currentForCalculations,opts),gasDerived=derivedGas(currentForCalculations,opts),tibcDerived=derivedTibc(currentForCalculations,opts);
  for(const sec of ORDER){
-  const elems=labelIons(sorted(bySec[sec]||[],sec),opts.ionSymbols);let parts=[];
+  const all=labelIons(sorted(bySec[sec]||[],sec),opts.ionSymbols),elems=sec==='orina'?urineForReport(all):all;let parts=[];
   const summary=opts.profile==='evolutivo'?summaryParts(elems,sec):null;if(summary!==null){parts=summary;}else if(sec==='hemograma')parts=makeHemogram(elems,opts,opts.profile);
   else if(sec==='bioquimica')parts=makeBio(elems,opts,opts.profile,pending);
   else if(sec==='ferrico')parts=elems.map(e=>fullValue(e,opts));
@@ -406,6 +429,7 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
    }
   }
   if(opts.profile!=='evolutivo'&&extras.bySection&&Array.isArray(extras.bySection[sec]))parts.push(...extras.bySection[sec]);
+  if(sec==='orina'){const sediment=sedimentText(all);if(sediment)parts.push(sediment);}
   if(!parts.length)continue;
   const title=sec==='gasometria'?'Gasometría'+(opts.gasType?' '+opts.gasType:''):opts.profile==='evolutivo'&&sec==='cardiacos'?'NT-proBNP':TITLES[sec];
   sections[sec]=['serologias','autoinmunidad','cultivos','microbiologia'].includes(sec)?'- '+(sec==='cultivos'?'Microbiología':title)+':\n    '+parts.map(v=>'• '+v).join('\n    '):

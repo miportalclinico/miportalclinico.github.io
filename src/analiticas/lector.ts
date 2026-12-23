@@ -49,6 +49,8 @@ export function parse(source: string): Parsed{
  const gas={sourceType:'',suppliedType:false,comment:''};let respiratoryPanel=null,respiratoryBoilerplate=false,currentCulture=null,seenGas=false,sectionHint='',pendingAdministrative=false,microGroup='',microTable=false,microPending='',coagAnnulledCount=0,narrative='',captureNarrative=false;
  // Apartado de un líquido biológico abierto («LÍQUIDO PLEURAL»): sus filas no son de sangre.
  let fluidCtx: {id: string; title: string}|null=null,fluidItems=0;
+ // Dentro del sistemático (tira) de orina, no de la bioquímica de orina.
+ let urineStrip=false;
  // Ya no se detiene la lectura por datos personales: se han quitado arriba.
  const personal=false;
  if(personalLines)unrecognized.push({line:'[Datos del paciente]',reason:'Se '+(personalLines===1?'ha ignorado 1 línea':'han ignorado '+personalLines+' líneas')+' con datos del paciente: no se usan ni aparecen en el informe'});
@@ -271,7 +273,7 @@ export function parse(source: string): Parsed{
   // Reconocer el tipo de muestra antes de consumir la línea como encabezado.
   // Nunca deducir arterial/venosa por los valores analíticos.
   if(/\bgasometria\s+(?:arterial|venosa)\b|\b(?:sangre|muestra)\s+(?:arterial|venosa)\b/.test(gn)){gas.sourceType=/\barterial\b/.test(gn)?'arterial':'venosa';gas.suppliedType=true;seenGas=true;}
-  if(hdr){sectionHint=hdr;if(hdr==='gasometria')seenGas=true;pendingAdministrative=false;continue;}
+  if(hdr){sectionHint=hdr;if(hdr==='orina')urineStrip=!/bioquimica|orina aislada/.test(gn);if(hdr==='gasometria')seenGas=true;pendingAdministrative=false;continue;}
   // Solo fechas de la MUESTRA; no nacimientos, firmas, impresión ni notas históricas.
   const dated=/\b(?:extracci[oó]n|toma de muestra|fecha de realizaci[oó]n)\b/i.test(line)?line.match(DATE_RE):null;
   if(dated)for(const d of dated)dates.add(d);
@@ -340,7 +342,7 @@ export function parse(source: string): Parsed{
      else if(['creatinina','urea','albumina','sodio','potasio','cloro','calcio','magnesio','fosforo','zinc','cobre','selenio','plomo','glucosa','osmol'].includes(key)){
        section='orina_bioq';key=key+'_orina';
      }else if(['ph','hematíes','leucocitos','glucosa','proteinas','bili_total','nitrito_orina','cetonas_orina','urobilinogeno_orina'].includes(key)||['leuc_orina','hem_orina','proteinuria','densidad'].includes(key)){
-       section='orina_sistema';if(key==='ph')key='ph_orina';if(key==='hematíes')key='hematíes_orina';if(key==='leucocitos')key='leucocitos_orina';if(key==='bili_total'){key='bili_orina';mapped={...mapped,name:'Bilirrubina en orina',short:'bilirrubina'};};
+       section='orina_sistema';urineStrip=true;if(key==='ph')key='ph_orina';if(key==='hematíes')key='hematíes_orina';if(key==='leucocitos')key='leucocitos_orina';if(key==='bili_total'){key='bili_orina';mapped={...mapped,name:'Bilirrubina en orina',short:'bilirrubina'};};
      }
    }
    // El catálogo local puede asignar IDs genéricos a analitos urinarios.
@@ -353,6 +355,8 @@ export function parse(source: string): Parsed{
     else{const ion=label.match(/^(potasio|cloro|calcio|magnesio|fosforo) (?:en )?orina$/);if(ion)key=ion[1]+'_orina';}
    }
    if(key==='uacr')section='orina_bioq';
+   // Glucosa de la tira (sistemático): aparte de la glucosa medida en la bioquímica de orina.
+   if(key==='glucosa_orina'&&(urineStrip||val.qualitative&&!explicitPending(val.raw)))section='orina_sistema';
    if((key==='ph'||key==='hco3'||key==='pco2'||key==='po2')&&sectionHint==='gasometria'){section='gasometria';seenGas=true;}
    if(key==='calcio'&&/calcio corregido/i.test(line)){key='calcio_corr';}
    if(section==='gasometria')seenGas=true;

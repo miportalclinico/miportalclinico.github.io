@@ -48,7 +48,7 @@ export function extractValue(line: string): Value|null{const m=line.match(/(?:^|
  return out;
 }
 export function numericOrQualitative(tail: string): Value|null{
- const qual=tail.match(/^\s*(Negativo|Positivo|Normal|Trazas|Indicios|No detectado|Detectado)\b/i)||tail.match(/^\s*(\+{1,4})(?=\s|$)/);
+ const qual=tail.match(/^\s*\*{0,3}\s*(Negativo|Positivo|Normal|Trazas|Indicios|No detectado|Detectado)\b/i)||tail.match(/^\s*\*{0,3}\s*(\+{1,4})(?=\s|$)/);
  if(qual)return {num:NaN,raw:qual[1],unit:'',range:null,abnormal:null,qualitative:true};
  return extractValue(tail);
 }
