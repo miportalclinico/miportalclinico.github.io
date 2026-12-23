@@ -308,6 +308,11 @@
     ["calcio_corr", "Calcio corregido", "calcio corregido", "bioquimica", "calcio corregido"],
     ["magnesio", "Magnesio", "magnesio", "bioquimica", "magnesio"],
     ["fosforo", "Fosfato", "fosfato", "bioquimica", "fosforo|fosfato"],
+    // «Se» no es alias del selenio: se confundiría con frases como «Se reciben 2 tubos».
+    ["zinc", "Zinc", "zinc", "bioquimica", "zinc en suero|zinc serico|zinc plasmatico|zinc|cinc|zn"],
+    ["cobre", "Cobre", "cobre", "bioquimica", "cobre en suero|cobre serico|cobre plasmatico|cobre|cu"],
+    ["selenio", "Selenio", "selenio", "bioquimica", "selenio en suero|selenio serico|selenio plasmatico|selenio"],
+    ["plomo", "Plomo", "plomo", "bioquimica", "plomo en sangre total|plomo en sangre|plomo|pb"],
     ["proteinas", "Proteínas totales", "proteínas", "bioquimica", "proteinas totales|proteinas sericas totales|proteinas"],
     ["albumina", "Albúmina", "albúmina", "bioquimica", "albumina serica|albumina"],
     ["urato", "Urato", "urato", "bioquimica", "acido urico|urato|uricemia"],
@@ -424,7 +429,7 @@
   }
   var NEVER = /* @__PURE__ */ new Set(["hematíes"]);
   var ENZYMES = /* @__PURE__ */ new Set(["cpk", "ldh", "ast", "alt", "ggt", "alp", "amilasa", "lipasa"]);
-  var FIELD_ORDER = { bioquimica: ["glucosa", "urea", "creatinina", "fg", "urato", "proteinas", "albumina", "sodio", "potasio", "cloro", "calcio", "calcio_corr", "magnesio", "fosforo", "osmol", "osmol_calc", "cpk", "ldh", "ast", "alt", "bili_total", "bili_directa", "bili_indirecta", "ggt", "alp", "amilasa", "lipasa"], ferrico: ["hierro", "ferritina", "transferrina", "sat_trans"], lipidico: ["col_total", "col_hdl", "col_ldl", "col_non_hdl", "tg", "lpa", "apoa", "apob"], diabetico: ["hba1c", "cpeptido"], orina: ["densidad", "ph_orina", "leucocitos_orina", "hematíes_orina", "nitrito_orina", "glucosa", "glucosa_orina", "proteinas", "cetonas_orina", "urobilinogeno_orina", "bili_orina", "creatinina_orina", "prot_orina", "upcr", "urea_orina", "albumina_orina", "uacr", "sodio_orina", "sodio_creat_orina", "potasio_orina", "potasio_creat_orina", "cloro_orina", "bun_creat_orina"], coagulacion: ["tp", "tp_ratio", "tp_act", "inr", "tpta", "tpta_ratio", "fibrinogeno", "dimero_d"], hormonas: ["tsh", "ft4", "ft3", "cortisol"], vitaminas: ["b12", "folato", "vitd"], cardiacos: ["troponina", "ntprobnp", "bnp"], tumorales: ["cea", "ca199", "ca125", "ca153", "afp", "psa_total", "psa_libre", "bhcg", "nse", "cyfra211", "cromogranina_a", "calcitonina", "scc"] };
+  var FIELD_ORDER = { bioquimica: ["glucosa", "urea", "creatinina", "fg", "urato", "proteinas", "albumina", "sodio", "potasio", "cloro", "calcio", "calcio_corr", "magnesio", "fosforo", "zinc", "cobre", "selenio", "plomo", "osmol", "osmol_calc", "cpk", "ldh", "ast", "alt", "bili_total", "bili_directa", "bili_indirecta", "ggt", "alp", "amilasa", "lipasa"], ferrico: ["hierro", "ferritina", "transferrina", "sat_trans"], lipidico: ["col_total", "col_hdl", "col_ldl", "col_non_hdl", "tg", "lpa", "apoa", "apob"], diabetico: ["hba1c", "cpeptido"], orina: ["densidad", "ph_orina", "leucocitos_orina", "hematíes_orina", "nitrito_orina", "glucosa", "glucosa_orina", "proteinas", "cetonas_orina", "urobilinogeno_orina", "bili_orina", "creatinina_orina", "prot_orina", "upcr", "urea_orina", "albumina_orina", "uacr", "sodio_orina", "sodio_creat_orina", "potasio_orina", "potasio_creat_orina", "cloro_orina", "calcio_orina", "magnesio_orina", "fosforo_orina", "zinc_orina", "cobre_orina", "selenio_orina", "plomo_orina", "bun_creat_orina"], coagulacion: ["tp", "tp_ratio", "tp_act", "inr", "tpta", "tpta_ratio", "fibrinogeno", "dimero_d"], hormonas: ["tsh", "ft4", "ft3", "cortisol"], vitaminas: ["b12", "folato", "vitd"], cardiacos: ["troponina", "ntprobnp", "bnp"], tumorales: ["cea", "ca199", "ca125", "ca153", "afp", "psa_total", "psa_libre", "bhcg", "nse", "cyfra211", "cromogranina_a", "calcitonina", "scc"] };
   function sorted(items, section) {
     const order = FIELD_ORDER[section];
     if (!order) return items;
@@ -608,6 +613,16 @@
     ["creatinina", "creatinina", "creatinina"],
     ["bilirrubina", "bilirrubina", "bilirrubina total|bilirrubina"],
     ["lactato", "lactato", "acido lactico|lactato"],
+    ["sodio", "Na", "sodio|na+|na"],
+    ["potasio", "K", "potasio|k+|k"],
+    ["cloro", "Cl", "cloruro|cloro|cl-|cl"],
+    ["calcio", "calcio", "calcio total|calcio"],
+    ["magnesio", "magnesio", "magnesio"],
+    ["fosforo", "fosfato", "fosforo|fosfato"],
+    ["zinc", "zinc", "zinc|cinc|zn"],
+    ["cobre", "cobre", "cobre|cu"],
+    ["selenio", "selenio", "selenio"],
+    ["plomo", "plomo", "plomo|pb"],
     ["ntprobnp", "NT-proBNP", "nt-probnp|ntprobnp"],
     ["cea", "CEA", "antigeno carcinoembrionario|cea"]
   ];
@@ -1047,6 +1062,18 @@
     if (normal.length && profile !== "completo") arr.push(normal.join(", ") + " " + (normal.length === 1 ? "normal" : "normales"));
     return arr;
   }
+  var ION_LABELS = {
+    simbolos: { sodio: "Na", potasio: "K", cloro: "Cl", calcio: "Ca", calcio_corr: "Ca corregido", magnesio: "Mg", fosforo: "P", zinc: "Zn", cobre: "Cu", selenio: "Se", plomo: "Pb" },
+    nombres: { sodio: "sodio", potasio: "potasio", cloro: "cloro", calcio: "calcio", calcio_corr: "calcio corregido", magnesio: "magnesio", fosforo: "fosfato", zinc: "zinc", cobre: "cobre", selenio: "selenio", plomo: "plomo" }
+  };
+  function labelIons(items, format2) {
+    const labels = ION_LABELS[String(format2)];
+    if (!labels) return items;
+    return items.map((e) => {
+      const m = e.key.match(/^(?:liq_[a-z]+_)?(sodio|potasio|cloro|calcio_corr|calcio|magnesio|fosforo|zinc|cobre|selenio|plomo)(_creat)?(?:_orina)?$/);
+      return m ? { ...e, short: labels[m[1]] + (m[2] ? "/creatinina" : "") } : e;
+    });
+  }
   function makeLipid(items, opts) {
     const arr = [];
     for (const e of items) arr.push(fullValue(e, opts));
@@ -1260,7 +1287,7 @@
         const x = e(k);
         if (x && (k !== "urea" || !normal(x))) out.push(k === "fg" && (x.num > 60 || x.num === 60 && /^>/.test(x.raw)) && !/^</.test(x.raw) ? "FG normal" : val(x));
       }
-      const ions = ["sodio", "potasio", "cloro", "calcio", "calcio_corr", "magnesio", "fosforo"].map(e).filter(Boolean);
+      const ions = ["sodio", "potasio", "cloro", "calcio", "calcio_corr", "magnesio", "fosforo", "zinc", "cobre", "selenio", "plomo"].map(e).filter(Boolean);
       out.push(...ions.filter((x) => !normal(x)).map(val));
       if (ions.some(normal)) out.push(ions.some((x) => !normal(x)) ? "resto de iones determinados normales" : "iones determinados normales");
       const enz = ["ast", "alt", "ggt", "alp", "ldh", "cpk", "bili_total", "bili_directa", "bili_indirecta"].map(e).filter(Boolean);
@@ -1467,7 +1494,7 @@
     const currentForCalculations = (extras.calculationItems || processedItems).filter((e) => !e.historical);
     const urinaryDerived = derivedUrine(currentForCalculations, opts), gasDerived = derivedGas(currentForCalculations, opts), tibcDerived = derivedTibc(currentForCalculations, opts);
     for (const sec of ORDER) {
-      const elems = sorted(bySec[sec] || [], sec);
+      const elems = labelIons(sorted(bySec[sec] || [], sec), opts.ionFormat);
       let parts = [];
       const summary = opts.profile === "evolutivo" ? summaryParts(elems, sec) : null;
       if (summary !== null) {
@@ -2238,7 +2265,7 @@
             section = "orina_bioq";
           } else if (["sodio_creat_orina", "potasio_creat_orina", "bun_creat_orina"].includes(key)) {
             section = "orina_bioq";
-          } else if (["creatinina", "urea", "albumina", "sodio", "potasio", "cloro", "glucosa", "osmol"].includes(key)) {
+          } else if (["creatinina", "urea", "albumina", "sodio", "potasio", "cloro", "calcio", "magnesio", "fosforo", "zinc", "cobre", "selenio", "plomo", "glucosa", "osmol"].includes(key)) {
             section = "orina_bioq";
             key = key + "_orina";
           } else if (["ph", "hematíes", "leucocitos", "glucosa", "proteinas", "bili_total", "nitrito_orina", "cetonas_orina", "urobilinogeno_orina"].includes(key) || ["leuc_orina", "hem_orina", "proteinuria", "densidad"].includes(key)) {
@@ -2258,6 +2285,10 @@
           if (/^sodio (?:en )?orina$/.test(label)) key = "sodio_orina";
           else if (/^creatinina (?:en )?orina$/.test(label)) key = "creatinina_orina";
           else if (/^urea (?:en )?orina$/.test(label)) key = "urea_orina";
+          else {
+            const ion = label.match(/^(potasio|cloro|calcio|magnesio|fosforo) (?:en )?orina$/);
+            if (ion) key = ion[1] + "_orina";
+          }
         }
         if (key === "uacr") section = "orina_bioq";
         if ((key === "ph" || key === "hco3" || key === "pco2" || key === "po2") && sectionHint === "gasometria") {
