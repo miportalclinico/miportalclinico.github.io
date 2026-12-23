@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 23/12/2026 (Claude, Analíticas: perfil lipídico, calprotectina y HbA1c solo en %).
 > Última actualización: 23/12/2026 (Claude, Analíticas: iones con o sin símbolos).
 > Última actualización: 22/12/2026 (Claude, Antimicrobianos: revisión de las 65 fichas).
 > Última actualización: 22/12/2026 (Claude, Vademécum: revisión de las 88 fichas).
@@ -41,6 +42,12 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 23/12/2026 · Claude · Analíticas: perfil lipídico, calprotectina y HbA1c (pedido por Javier)
+- Los límites sin paréntesis («132 mg/dL  <170») se tomaban por otra columna de resultados y se perdían colesterol total, LDL y triglicéridos. Ya se leen como límite (`valor.ts`, `BARE_LIMIT`), y salen el perfil y los cocientes.
+- LDL «calculado» y «directo» son LDL; el VLDL ya no se lee como colesterol total; los objetivos de los comentarios («c-LDL <130 mg/dL») no son resultados.
+- El cociente colesterol total/HDL (o LDL/HDL) del laboratorio solo sale si no están los valores para calcularlo.
+- HbA1c solo en %: la cifra en mmol/mol (IFCC) se descarta siempre. Calprotectina fecal, en «Otros resultados».
 
 ## 23/12/2026 · Claude · Analíticas: iones con o sin símbolos (pedido por Javier)
 
