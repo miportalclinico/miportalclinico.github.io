@@ -2,7 +2,7 @@
 - Hemograma: Hb 10,40 g/dL, Hto 32,10 %, VCM 82,10 fL, HCM 26,60 pg, CHCM 32,40 g/dL, ADE 15,20 %, Leucocitos 15.730/mm3 (neutrófilos 12.450/mm3, linfocitos 2.220/mm3, monocitos 850/mm3, eosinófilos 170/mm3, basófilos 40/mm3), Plaquetas 402.000/mm3, VPM 9,1 fL.
 - VSG: 35 mm/h.
 - Coagulación: TP 11 seg, actividad de protrombina 107,0 %, INR 0,94, TTPA 25 seg, ratio TTPA 0,79, Fibrinógeno derivado 490 mg/dL.
-- Bioquímica: glucosa 95 mg/dL, urea 41 mg/dL, creatinina 0,80 mg/dL, FGe 88 mL/min/1,73 m2, proteínas 6,2 g/dL, albúmina 3,6 g/dL, Na 139 mmol/L, K 3,4 mmol/L, calcio 8,8 mg/dL, CPK 35 UI/L, LDH 186 UI/L, GOT 18 UI/L, GPT 22 UI/L, bilirrubina total 0,2 mg/dL, GGT 34 UI/L, FA 48 UI/L, amilasa 177 UI/L.
+- Bioquímica: glucosa 95 mg/dL, urea 41 mg/dL, creatinina 0,80 mg/dL, FGe 88 mL/min/1,73 m2, proteínas 6,2 g/dL, albúmina 3,6 g/dL, Na 139 mmol/L, K 3,4 mmol/L, Ca 8,8 mg/dL, CPK 35 UI/L, LDH 186 UI/L, GOT 18 UI/L, GPT 22 UI/L, bilirrubina total 0,2 mg/dL, GGT 34 UI/L, FA 48 UI/L, amilasa 177 UI/L.
 - PCR: 12,9 mg/L.
 - Gasometría: 7,42/43,6/81,7/27,5, lactato 1,7 mmol/L.
 - Perfil lipídico: colesterol total 196 mg/dL, HDL 57 mg/dL, LDL 118 mg/dL, triglicéridos 107 mg/dL.
