@@ -13,7 +13,7 @@
   const guion = (a) => a.map((x) => Math.round(x || 0)).join('-');
   const suma = (a) => a.reduce((t, x) => t + (x || 0), 0);
   const TITULOS = { planta: 'Pauta en planta', ajustar: 'Pauta ajustada', casa: 'Para casa', cambio: 'Cambio de insulina', iv: 'Insulina IV' };
-  const DESTINO = { g100: 'Glargina U100', g300: 'Glargina U300', degludec: 'Degludec', nph1: 'NPH, 1 dosis al día', nph2: 'NPH, 2 dosis al día', plus: 'Añadir 1 rápida en la comida principal', bolo: 'Lenta + 3 rápidas', mezcla: 'Mezcla 30/70 o 25/75, 2 dosis', solo: 'Solo lenta (simplificar)' };
+  const DESTINO = { g100: 'Glargina U100', g300: 'Glargina U300', degludec: 'Degludec', nph1: 'NPH, 1 dosis al día', nph2: 'NPH, 2 dosis al día', plus: 'Basal plus (1 bolo en la comida principal)', bolo: 'Basal-bolo', mezcla: 'Mezcla 30/70 o 25/75, 2 dosis', solo: 'Solo basal (simplificar)' };
   let avisoNph = 0; // NPH por corticoide que no entra en la hoja para casa
   let actual = null; // pauta que se puede pasar a «Ajustar» o «Para casa»: {basal, tomas, mezcla}
 
@@ -47,7 +47,7 @@
   const signo = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
 
   function tablaEscala(col) {
-    let h = '<table class="tablaIns"><caption>Escalas de corrección (UI)</caption><thead><tr><th scope="col">Glucemia</th>' + P.COLUMNAS.map((c, i) => `<th scope="col"${i === col ? ' class="sel"' : ''}>${esc(c)}</th>`).join('') + '</tr></thead><tbody><tr><th scope="row">70–79</th><td colspan="3">Mitad de la rápida pautada</td></tr>';
+    let h = '<table class="tablaIns"><caption>Escalas de corrección (UI)</caption><thead><tr><th scope="col">Glucemia</th>' + P.COLUMNAS.map((c, i) => `<th scope="col"${i === col ? ' class="sel"' : ''}>${esc(c)}</th>`).join('') + '</tr></thead><tbody><tr><th scope="row">70–79</th><td colspan="3">Mitad de el bolo pautado</td></tr>';
     for (const [a, b, u] of P.ESCALA) h += `<tr><th scope="row">${b === Infinity ? '&gt;400' : a + '–' + b}</th>` + u.map((x, i) => `<td${i === col ? ' class="sel"' : ''}>${signo(x)}</td>`).join('') + '</tr>';
     return h + '</tbody></table>';
   }
@@ -75,15 +75,15 @@
     if (b) lineas.push(b.calculo);
     if (c) {
       if (c.perfil === 'A') { nph = c.basal; lineas.push(`Corticoide por la mañana: ${f(c.ukg, 1)} UI/kg → NPH ${nph} UI antes del desayuno.`); }
-      else { basal += c.basal; lineas.push(`Corticoide (dexametasona o varias dosis): ${f(c.ukg, 1)} UI/kg → ${c.basal} UI más de lenta.`); }
+      else { basal += c.basal; lineas.push(`Corticoide (dexametasona o varias dosis): ${f(c.ukg, 1)} UI/kg → ${c.basal} UI más de basal.`); }
       lineas.push(...c.notas);
-      if (soloCort) lineas.push(`Si la glucemia tras las comidas pasa de 200 mg/dl, añadir ${c.pmin}–${c.pmax} UI de rápida en ${c.comidas}.`);
+      if (soloCort) lineas.push(`Si la glucemia tras las comidas pasa de 200 mg/dl, añadir ${c.pmin}–${c.pmax} UI de bolo en ${c.comidas}.`);
       lineas.push('Bajar esta insulina en la misma proporción que el corticoide.');
     }
     const boxes = [];
-    if (basal) boxes.push(['Lenta', basal + ' UI', i.basalNombre + ', una vez al día']);
+    if (basal) boxes.push(['Basal', basal + ' UI', i.basalNombre + ', una vez al día']);
     if (nph) boxes.push(['NPH por corticoide', nph + ' UI', 'antes del desayuno']);
-    boxes.push(['Rápida', p ? `${p}-${p}-${p} UI` : 'Corrección', p ? 'antes de desayuno, comida y cena' : 'según glucemia capilar']);
+    boxes.push(p ? ['Bolos', `${p}-${p}-${p} UI`, i.rapida + ', antes de desayuno, comida y cena'] : ['Corrección', 'Según glucemia', i.rapida]);
     if (b) {
       $('regla').hidden = false;
       const x = Math.min(P.REGLA.max, Math.max(P.REGLA.min, b.ukg));
@@ -93,7 +93,7 @@
     }
     const dtd = basal + p * 3 + nph;
     lineas.push('Objetivo: ayunas <140 y resto del día 140–180 mg/dl. Revisar a las 48 h en «Ajustar pauta».');
-    mostrar({ boxes, titulo: (b ? (p ? 'Basal-bolo' : 'Lenta') : 'Insulina por corticoides') + (b && c ? ' + corticoides' : '') + ' + corrección', lineas, orden: orden({ basal, nph: [nph, 0], prandial: [p, p, p], come }), tabla: tablaEscala(P.columnaCorreccion(dtd)), pauta: { basal, nph, tomas: [p, p, p] } });
+    mostrar({ boxes, titulo: (b ? (p ? 'Basal-bolo' : 'Basal') : 'Insulina por corticoides') + (b && c ? ' + corticoides' : '') + ' + corrección', lineas, orden: orden({ basal, nph: [nph, 0], prandial: [p, p, p], come }), tabla: tablaEscala(P.columnaCorreccion(dtd)), pauta: { basal, nph, tomas: [p, p, p] } });
   }
 
   /* ---------- Ajustar ---------- */
@@ -127,16 +127,16 @@
       return `${x.txt}: ${x.antes} → ${x.despues} UI (${signo(x.despues - x.antes)}), por la glucemia ${x.mira === 'ayunas' ? 'en ayunas' : x.mira === 'madrugada' ? 'de madrugada' : x.mira}.`;
     };
     const lineas = r.filas.map(frase);
-    if (r.sinRapida.length) lineas.push(`Glucemia alta después ${r.sinRapida.map((c) => (c === 'desayuno' ? 'del desayuno' : 'de la ' + c)).join(' y ')}, donde no lleva rápida: valorar añadir 4 UI o el 10 % de la lenta en esa comida.`);
+    if (r.sinRapida.length) lineas.push(`Glucemia alta después ${r.sinRapida.map((c) => (c === 'desayuno' ? 'del desayuno' : 'de la ' + c)).join(' y ')}, donde no lleva bolo: valorar añadir 4 UI o el 10 % de la basal en esa comida.`);
     const grande = r.filas.find((x) => x.clave === 'basal' && x.cambio > 0 && x.cambio / x.antes > 0.3);
-    if (grande) lineas.push(`La lenta sube un ${Math.round(grande.cambio / grande.antes * 100)} %: con dosis bajas, valorar un cambio menor.`);
+    if (grande) lineas.push(`La basal sube un ${Math.round(grande.cambio / grande.antes * 100)} %: con dosis bajas, valorar un cambio menor.`);
     const antes = (basal || 0) + suma(tomas), sube = Math.round((r.basal + suma(r.tomas) - antes) / antes * 100);
-    if (!grande && sube > 20) lineas.push(`En conjunto sube un ${sube} %: valorar empezar solo por la lenta.`);
+    if (!grande && sube > 20) lineas.push(`En conjunto sube un ${sube} %: valorar empezar solo por la basal.`);
     if (nph) lineas.push(`NPH de la mañana (corticoide): ${nph} UI, sin cambios aquí. Se ajusta un 20 % cada 48–72 h según la glucemia de la tarde y baja con el corticoide.`);
     lineas.push(casa ? 'Repetir cada 3 días.' : 'Repetir cada 48 h.');
     const boxes = [];
-    if (basal) boxes.push(['Lenta', r.basal + ' UI', r.basal === basal ? 'sin cambios' : `antes ${basal} UI`]);
-    if (suma(tomas)) boxes.push(['Rápida', guion(r.tomas) + ' UI', guion(r.tomas) === guion(tomas) ? 'sin cambios' : `antes ${guion(tomas)}`]);
+    if (basal) boxes.push(['Basal', r.basal + ' UI', r.basal === basal ? 'sin cambios' : `antes ${basal} UI`]);
+    if (suma(tomas)) boxes.push(['Bolos', guion(r.tomas) + ' UI', guion(r.tomas) === guion(tomas) ? 'sin cambios' : `antes ${guion(tomas)}`]);
     mostrar({ boxes, titulo: r.hayBaja ? 'Primero, resolver la glucemia baja' : 'Nueva pauta', lineas, orden: casa ? P.ordenPauta({ basal: r.basal, basalNombre: ins().basalNombre, prandial: r.tomas, rapida: ins().rapida }).concat(nph ? [`Insulina NPH ${nph} UI s.c. antes del desayuno.`] : []).join('\n') : orden({ basal: r.basal, nph: [nph, 0], prandial: r.tomas }), pauta: { basal: r.basal, nph, tomas: r.tomas } });
   }
 
@@ -152,17 +152,17 @@
     $('caBB').hidden = mz; $('caMZ').hidden = !mz; $('caTomaZ').hidden = tipo !== 'plus'; $('caHoraZ').hidden = mz; $('caCorrZ').hidden = mz || tipo === 'basal';
     ['caD', 'caC', 'caCe'].forEach((id, k) => { $(id).closest('.field').hidden = tipo === 'basal' || (tipo === 'plus' && k !== toma); });
     const a = sugerenciaAlta();
-    $('alSal').textContent = a ? a.txt : 'Escribe la lenta que lleva en planta.';
+    $('alSal').textContent = a ? a.txt : 'Escribe la basal que lleva en planta.';
     $('alUsar').disabled = !a || a.basal === null;
     const t = tipo === 'basal' ? [0, 0, 0] : ['caD', 'caC', 'caCe'].map((id, k) => (tipo === 'plus' && k !== toma ? 0 : v(id) || 0));
     const m = [v('caMD') || 0, v('caMC') || 0], basal = v('caB') || 0;
-    if (mz ? !(suma(m) > 0) : !(basal > 0)) return pendiente(mz ? 'Escribe las dosis de la mezcla.' : 'Escribe la dosis de lenta. Sale una hoja para el paciente con dosis, controles y cómo ajustarla.');
-    if (!mz && tipo !== 'basal' && !(suma(t) > 0)) return pendiente('Escribe la dosis de rápida.');
+    if (mz ? !(suma(m) > 0) : !(basal > 0)) return pendiente(mz ? 'Escribe las dosis de la mezcla.' : 'Escribe la dosis de basal. Sale una hoja para el paciente con dosis, controles y cómo ajustarla.');
+    if (!mz && tipo !== 'basal' && !(suma(t) > 0)) return pendiente('Escribe la dosis de los bolos.');
     const l = P.hojaCasa({ tipo, basal, basalNombre: i.basalNombre, hora: radio('caHora'), tomas: t, rapida: i.rapida, mezcla: m, mezclaNombre: $('caMN').value, fragil: $('caFragil').checked, correccion: $('caCorr').checked });
-    const boxes = mz ? [['Mezcla', `${m[0]}-0-${m[1]} UI`, 'desayuno y cena']] : [['Lenta', basal + ' UI', i.basalNombre]];
-    if (!mz && suma(t)) boxes.push(['Rápida', guion(t) + ' UI', i.rapida + ', desayuno-comida-cena']);
+    const boxes = mz ? [['Mezcla', `${m[0]}-0-${m[1]} UI`, 'desayuno y cena']] : [['Basal', basal + ' UI', i.basalNombre]];
+    if (!mz && suma(t)) boxes.push(['Bolos', guion(t) + ' UI', i.rapida + ', desayuno-comida-cena']);
     const lineas = [];
-    if (suma(t) && $('caCorr').checked) lineas.push(`Cada unidad de rápida baja unos ${P.factorSensibilidad(basal + suma(t), i.rapida)} mg/dl: de ahí sale la tabla de la hoja.`);
+    if (suma(t) && $('caCorr').checked) lineas.push(`Cada unidad de bolo baja unos ${P.factorSensibilidad(basal + suma(t), i.rapida)} mg/dl: de ahí sale la tabla de la hoja.`);
     if (avisoNph) lineas.push(`La NPH por corticoide (${avisoNph} UI) no está en la hoja: si se va con corticoide, añadirla y explicar cómo bajarla.`);
     lineas.push('Revisión en 1–2 semanas. Comprobar que sabe pincharse, medirse y tratar una hipoglucemia.');
     mostrar({ boxes, titulo: 'Hoja lista', lineas, orden: l.join('\n'), ordenT: 'Hoja para el paciente', pauta: mz ? { mezcla: m } : { basal, tomas: t } });
@@ -175,7 +175,7 @@
     if (ops.includes(prev)) sel.value = prev;
     const mez = !!P.MEZCLAS[o], bolo = o === 'bolo';
     $('cvDosis').closest('.field').hidden = mez;
-    $('cvDosisT').textContent = bolo ? 'Lenta (UI)' : 'Total al día (UI)';
+    $('cvDosisT').textContent = bolo ? 'Basal (UI)' : 'Total al día (UI)';
     document.querySelectorAll('[data-cv]').forEach((e) => { e.hidden = !mez && !bolo; });
   }
   function calcCambio() {
@@ -184,13 +184,13 @@
     const fijo = (o === 'g300' && !['mezcla', 'plus', 'bolo'].includes(dst)) || (/2$/.test(o) && !['mezcla', 'plus', 'bolo'].includes(dst)) || (o === 'nph1' && ['g100', 'g300', 'degludec', 'nph2'].includes(dst)) || (o === 'g300' && dst === 'mezcla') || dst === 'plus' || dst === 'bolo' || (o === 'bolo' && dst === 'solo');
     $('cvPrudZ').hidden = fijo;
     const r = P.cambiar({ origen: o, destino: dst, dosis: v('cvDosis'), tomas: [v('cvD'), v('cvC'), v('cvCe')], reparto: radio('cvReparto'), prudente: !fijo && $('cvPrud').checked });
-    if (!r) return pendiente(P.MEZCLAS[o] ? 'Escribe las dosis de la mezcla.' : o === 'bolo' ? 'Escribe la lenta y las rápidas.' : 'Escribe la dosis total al día.');
+    if (!r) return pendiente(P.MEZCLAS[o] ? 'Escribe las dosis de la mezcla.' : o === 'bolo' ? 'Escribe la basal y los bolos.' : 'Escribe la dosis total al día.');
     const nombre = r.basalId ? P.INSULINAS[r.basalId] : r.mismaBasal ? (P.INSULINAS[o] || '').replace(/ en \d dosis/, '') : i.basalNombre;
     const boxes = [];
-    if (r.basal) boxes.push(['Lenta', r.basal + ' UI', nombre + (r.mismaBasal ? ', igual que ahora' : r.manana ? ', por la mañana' : ', una vez al día')]);
+    if (r.basal) boxes.push(['Basal', r.basal + ' UI', nombre + (r.mismaBasal ? ', igual que ahora' : r.manana ? ', por la mañana' : ', una vez al día')]);
     if (r.nph) boxes.push(['NPH', r.nph[0] ? `${r.nph[0]} + ${r.nph[1]} UI` : r.nph[1] + ' UI', r.nph[0] ? 'desayuno y al acostarse' : 'al acostarse']);
     if (r.mezcla) boxes.push(['Mezcla', `${r.mezcla[0]}-0-${r.mezcla[1]} UI`, 'desayuno y cena']);
-    if (r.prandial && suma(r.prandial)) boxes.push(['Rápida', r.plus ? suma(r.prandial) + ' UI' : guion(r.prandial) + ' UI', r.plus ? 'en la comida principal' : 'desayuno-comida-cena']);
+    if (r.prandial && suma(r.prandial)) boxes.push([r.plus ? 'Bolo' : 'Bolos', r.plus ? suma(r.prandial) + ' UI' : guion(r.prandial) + ' UI', r.plus ? 'en la comida principal' : 'desayuno-comida-cena']);
     let txt;
     if (r.mezcla) txt = `Insulina mezcla 30/70 o 25/75: ${r.mezcla[0]}-0-${r.mezcla[1]} UI s.c. antes del desayuno y de la cena.\nGlucemia capilar en ayunas y antes de la cena.`;
     else if (r.mismaBasal && /2$/.test(o)) txt = orden({ basal: r.basal, basalNombre: nombre, basalHora: 'al día, repartidas en 2 dosis como hasta ahora', prandial: r.prandial });
@@ -218,8 +218,8 @@
     }
     let txt = P.ordenPerfusion({ dilucion: dil, suero: radio('ivSuero'), sf }).join('\n');
     if (t) {
-      boxes.push(['Lenta subcutánea', t.basal + ' UI', '2 h antes de parar la perfusión']);
-      if (t.prandial) boxes.push(['Rápida', guion([t.prandial, t.prandial, t.prandial]) + ' UI', 'antes de las comidas']);
+      boxes.push(['Basal subcutánea', t.basal + ' UI', '2 h antes de parar la perfusión']);
+      if (t.prandial) boxes.push(['Bolos', guion([t.prandial, t.prandial, t.prandial]) + ' UI', 'antes de las comidas']);
       lineas.push(`Paso a subcutánea (${t.origen}): ${t.txt}`);
       txt = 'PASO A INSULINA SUBCUTÁNEA\n' + orden({ basal: t.basal, basalHora: 'al menos 2 h antes de parar la perfusión y después cada 24 h', prandial: [t.prandial, t.prandial, t.prandial], come });
     }
