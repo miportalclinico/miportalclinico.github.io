@@ -1,5 +1,6 @@
 import type {Alias, Item, Parsed, Culture, Note, SampleIssue, Value} from './tipos';
 import {sampleIssue} from './muestra';
+import {isCastLine, castContinues, castText} from './sedimento';
 import {ADMIN_LINE, LAB_CANCELLED, LAB_NOTES, PERSONAL_LINE, isHeader, matchEntry, normalizeSESLine, normalizeSource, splitAnalytes} from './filas';
 import {addSusceptibility, emptyCulture, microAdd, microDrugName, microOrganism, serologyResult} from './micro';
 import {CULTURE_RE, DATE_RE, clean} from './texto';
@@ -271,7 +272,16 @@ export function parse(source: string): Parsed{
    if(/^(?:indice\s+colesterol\s+(?:total|ldl)\s*\/|colesterol\s+ldl\s*\/)/.test(gn))continue;
   }
   // «Sedimento urinario: De 11 a 20 leucocitos/campo, Moderada bacteriuria, …» (texto del laboratorio, sin interpretar).
-  {const sm=line.match(/^\s*sedimento(?:\s+urinario)?\s*:\s*(.+)$/i);if(sm&&!/^\s*$/.test(sm[1])){const txt=sm[1].split(/\s*,\s*/).map(x=>/^[A-ZÁÉÍÓÚ][a-záéíóúñ]/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x).join(', ');items.push({key:'sedimento_'+items.length,name:'Sedimento urinario',short:'sedimento',section:'orina_sistema',num:NaN,raw:txt,unit:'',range:null,abnormal:null,line,qualitative:true});sectionHint='orina';continue;}}
+  {const sm=line.match(/^\s*sedimento(?:\s+urinario)?\s*:\s*(.+)$/i);if(sm&&!/^\s*$/.test(sm[1])){const txt=sm[1].replace(/\s*\.\s*$/,'').split(/\s*,\s*/).map(x=>isCastLine(x)?castText(x):/^[A-ZÁÉÍÓÚ][a-záéíóúñ]/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x).join(', ');items.push({key:'sedimento_'+items.length,name:'Sedimento urinario',short:'sedimento',section:'orina_sistema',num:NaN,raw:txt,unit:'',range:null,abnormal:null,line,qualitative:true});sectionHint='orina';continue;}}
+  // Cilindros en su propia línea: texto del laboratorio, junto al resto del sedimento. Antes se perdían sin avisar.
+  if(isCastLine(line)){
+   let full=line.trim();
+   if(castContinues(full,lines[lineIndex+1]||''))full+=' '+lines[++lineIndex].trim();
+   const prev=items.find(e=>/^sedimento_/.test(e.key)&&!e.historical),txt=castText(full);
+   if(prev){prev.raw=prev.raw.replace(/\.$/,'')+', '+txt;prev.line+='; '+full;}
+   else items.push({key:'sedimento_'+items.length,name:'Sedimento urinario',short:'sedimento',section:'orina_sistema',num:NaN,raw:txt,unit:'',range:null,abnormal:null,line:full,qualitative:true});
+   continue;
+  }
   if(sectionHint==='orina'&&/^(?:leucocitos|hemat[ií]es)\s+aislados?$/i.test(gn)){items.push({key:'sedimento_'+items.length,name:'Sedimento urinario',short:'Sedimento',section:'orina_sistema',num:NaN,raw:line.toLowerCase(),unit:'',range:null,abnormal:null,line,qualitative:true});continue;}
   // Reconocer el tipo de muestra antes de consumir la línea como encabezado.
   // Nunca deducir arterial/venosa por los valores analíticos.

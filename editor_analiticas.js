@@ -473,6 +473,135 @@
     return { kind, sections };
   }
 
+  // ../src/analiticas/sedimento.ts
+  var CASTS = [
+    {
+      re: /hem[aá]tic|eritrocit|(?:de|con) (?:hemat[ií]es|eritrocitos)/i,
+      name: "Hemáticos",
+      main: "Hematuria de origen glomerular: sugiere glomerulonefritis",
+      what: "Hematíes atrapados en el cilindro: el sangrado viene de la nefrona, no de la vía urinaria.",
+      causes: ["Glomerulonefritis, nefritis lúpica, vasculitis", "Raro: nefritis intersticial, lesión tubular aguda, necrosis cortical"]
+    },
+    {
+      re: /leucocit/i,
+      name: "Leucocitarios",
+      main: "Inflamación renal: pielonefritis o nefritis intersticial",
+      what: "Leucocitos atrapados en el cilindro: la inflamación está en el riñón, no solo en la vía urinaria baja.",
+      causes: ["Pielonefritis aguda", "Nefritis intersticial aguda", "Glomerulonefritis proliferativa, sobre todo si hay también cilindros hemáticos"]
+    },
+    {
+      re: /marr[oó]n|pardo|parduzc|fangos/i,
+      name: "Granulosos marrones",
+      main: "Muy a favor de necrosis tubular aguda",
+      what: "Restos de células tubulares necróticas, densos y pigmentados.",
+      causes: ["Necrosis tubular aguda, isquémica o por tóxicos"]
+    },
+    {
+      re: /granul/i,
+      name: "Granulosos",
+      main: "Daño tubular: sobre todo necrosis tubular aguda",
+      what: "Restos de células degeneradas y proteínas. En el fracaso renal agudo, cuantos más hay, más probable es la necrosis tubular frente a la causa prerrenal.",
+      causes: ["Necrosis tubular aguda", "Otras enfermedades renales", "Pocos y con función renal normal: ejercicio o deshidratación"]
+    },
+    {
+      re: /epiteli|tubular/i,
+      name: "Epiteliales (células tubulares)",
+      main: "Lesión tubular aguda",
+      what: "Células del túbulo renal desprendidas.",
+      causes: ["Necrosis tubular aguda", "Nefritis intersticial aguda", "Glomerulonefritis, síndrome nefrótico"]
+    },
+    {
+      re: /c[eé]re[oa]|\banchos?\b/i,
+      name: "Céreos",
+      main: "Insuficiencia renal, a menudo avanzada",
+      what: "Cilindros degradados por permanecer mucho tiempo en túbulos con poco flujo.",
+      causes: ["Enfermedad renal crónica avanzada", "Glomerulonefritis", "También en fracaso renal agudo"]
+    },
+    {
+      re: /gras[oa]|lip[ií]dic/i,
+      name: "Grasos",
+      main: "Proteinuria intensa: sugiere síndrome nefrótico",
+      what: "Gotas de grasa o cuerpos ovales grasos.",
+      causes: ["Síndrome nefrótico o proteinuria en rango nefrótico", "Otras enfermedades tubulointersticiales"]
+    },
+    { re: /mioglob/i, name: "De mioglobina", main: "Rabdomiólisis", what: "Pigmento muscular filtrado.", causes: ["Fracaso renal agudo por rabdomiólisis"] },
+    { re: /hemoglob/i, name: "De hemoglobina", main: "Hemólisis intravascular o hematuria glomerular", what: "Hemoglobina libre filtrada o procedente de cilindros hemáticos degradados.", causes: ["Hemólisis intravascular", "Glomerulonefritis, si acompañan a cilindros hemáticos"] },
+    { re: /bilirrub|biliar/i, name: "De bilirrubina", main: "Ictericia con bilirrubina directa alta", what: "Cilindros teñidos por la bilirrubina.", causes: ["Hepatopatía grave", "Colestasis"] },
+    { re: /pigment/i, name: "Pigmentados", main: "Hemólisis, rabdomiólisis o necrosis tubular", what: "Cilindros teñidos por un pigmento; el informe no aclara cuál.", causes: ["Hemólisis", "Rabdomiólisis", "Necrosis tubular aguda", "Bilirrubina, en hepatopatías"] },
+    { re: /bacterian|(?:de|con) bacterias/i, name: "Bacterianos", main: "Pielonefritis", what: "Bacterias dentro del cilindro: la infección está en el riñón.", causes: ["Pielonefritis bacteriana"] },
+    { re: /cristalin|(?:de|con) (?:cristales|oxalato|urato|[aá]cido [uú]rico)/i, name: "De cristales", main: "Nefropatía por cristales", what: "Cristales precipitados dentro del túbulo.", causes: ["Fármacos: aciclovir, metotrexato, sulfadiazina, ciprofloxacino, amoxicilina", "Litiasis, precipitación de oxalato o ácido úrico"] },
+    { re: /mixt|celular/i, name: "Mixtos o celulares", main: "Enfermedad renal activa: depende de las células que contengan", what: "Contienen hematíes, leucocitos o células tubulares.", causes: ["Glomerulonefritis proliferativa, sobre todo"] },
+    {
+      re: /hialin/i,
+      name: "Hialinos",
+      mild: true,
+      main: "Inespecíficos: pueden verse en personas sanas",
+      what: "Proteína normal del túbulo (uromodulina), sin células. Aislados y sin otras alteraciones tienen poco valor.",
+      causes: ["Orina concentrada: deshidratación, diuréticos", "Ejercicio intenso, fiebre", "Fracaso renal agudo prerrenal", "Enfermedad renal crónica"]
+    }
+  ];
+  var UNKNOWN = { name: "Tipo no indicado", main: "El significado depende del tipo de cilindro", what: "Los hialinos pueden ser normales; los hemáticos, leucocitarios o granulosos orientan a enfermedad renal.", causes: [] };
+  var CAST_SOURCES = [
+    ["Cilindros urinarios. Manual MSD, versión para profesionales", "https://www.msdmanuals.com/es/professional/multimedia/table/cilindros-urinarios"],
+    ["Gaggar P, Raju SB. Diagnostic utility of urine microscopy in kidney diseases. Indian J Nephrol 2024", "https://pmc.ncbi.nlm.nih.gov/articles/PMC11303840/"],
+    ["Cavanaugh C. Urine sediment exam in AKI. Kidney360 2021 (cocientes de probabilidad)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC9136907"],
+    ["Xu D, et al. Waxy casts in urine sediment, 2022 (cilindros céreos y biopsia)", "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9246008/"]
+  ];
+  var CAST = /\bcilindr(?:os?\b|uria)/i;
+  var NEGATIVE = /\bno (?:se|hay|contiene|presenta)\b|\bausen|\bausentes?\b|\bnegativ|\bsin\b|\bning[uú]n|\bpendiente\b|:\s*no\b|\s0(?:[.,]0+)?\s*(?:$|[\/(]|por\b)/i;
+  function isCastLine(line) {
+    return line.length <= 160 && CAST.test(line);
+  }
+  function castContinues(line, next) {
+    if (!next || CAST.test(next) || next.length > 60) return false;
+    if (/\bcilindros?\s*:?\s*$/i.test(line) && CASTS.some((c) => new RegExp("^(?:" + c.re.source + ")", "i").test(next.trim()))) return true;
+    return /^\s*cilindros?(?:\s+[a-záéíóú]+)?\s*:?\s*$/i.test(line) && /^\s*(?:no se|negativ|ausen|escas|aislad|algun|moderad|abundant|\d)/i.test(next);
+  }
+  function castText(line) {
+    const x = line.replace(/\([^()]*\d\s*[-–]\s*\d[^()]*\)|\(\s*[<≤][^()]*\)/g, " ").replace(/\*/g, " ").replace(/\s+/g, " ").replace(/\s*[.;,]\s*$/, "").trim();
+    return x.replace(/(^|\s)([A-ZÁÉÍÓÚÑ])(?=[a-záéíóúñ])/g, (_, s, c) => s + c.toLowerCase());
+  }
+  function withinRange(p) {
+    const m = p.match(/(\d+(?:[.,]\d+)?)[^()\d]*\(\s*(?:(\d+(?:[.,]\d+)?)\s*[-–]|[<≤])\s*(\d+(?:[.,]\d+)?)/);
+    if (!m) return false;
+    const n = (s) => Number(s.replace(",", "."));
+    return n(m[1]) <= n(m[3]);
+  }
+  function castPhrases(text) {
+    const parts = text.split(/;|\n|[,.](?!\d)|\s(?=(?:(?:y|e|pero)\s+)?(?:sin|no se \S+|ausencia de)\s+(?:\S+\s+)?cilindr)|\s[ye]\s+(?=(?:\S+\s+)?(?:c[eé]lulas|cristales|leucocitos|hemat[ií]es|bacterias|bacteriuria|levaduras|moco|filamentos|cilindr))/i);
+    const out = [];
+    let open = false, negative = false;
+    for (const raw of parts) {
+      const p = (raw || "").trim();
+      if (!p) continue;
+      const at = p.search(CAST);
+      if (at >= 0) {
+        const kept = p.match(/\b(?:salvo|excepto)\b(.*)$/i);
+        negative = !kept && (NEGATIVE.test(p) || withinRange(p));
+        open = true;
+        if (!negative) out.push(kept ? kept[1] : p.slice(at));
+      } else if (open && /^(?:(?:y|e)\s+)?(?:escasos|aislados|algunos|moderados|abundantes)?\s*[a-záéíóú-]+(?:\s+(?:y|e)\s+[a-záéíóú-]+)?(?:\s+(?:escasos|aislados))?$/i.test(p) && CASTS.some((c) => c.re.test(p)) && !/leucocitos|hemat[ií]es|celulas|células|uria\b/i.test(p)) {
+        if (!negative) out.push(p);
+      } else open = false;
+    }
+    return out;
+  }
+  function castReview(items) {
+    const found = /* @__PURE__ */ new Set();
+    let unknown = false;
+    for (const e of items) {
+      if (!/^sedimento_/.test(e.key) || e.historical) continue;
+      for (const p of castPhrases(e.line)) {
+        const hits = CASTS.filter((c) => c.re.test(p)).filter((c, _, all) => !(c.name === "Granulosos" && all.some((o) => o.name === "Granulosos marrones")) && !(c.name === "Hialinos" && /hialino\s*-?\s*granul/i.test(p)) && !(c.name === "Mixtos o celulares" && all.length > 1) && !(c.name === "Pigmentados" && all.length > 1));
+        if (hits.length) hits.forEach((c) => found.add(c));
+        else unknown = true;
+      }
+    }
+    const casts = CASTS.filter((c) => found.has(c)).map(({ name, main, what, causes, mild }) => ({ name, main, what, causes, mild: !!mild }));
+    if (unknown && !casts.length) casts.push({ ...UNKNOWN, mild: true });
+    return { casts, sources: CAST_SOURCES };
+  }
+
   // ../src/analiticas/valor.ts
   function detectRange(rest) {
     const reg = /(?:\(|\[|\bref(?:erencia)?\s*[:=]?\s*|\brango\s*[:=]?\s*)(-?\d+(?:[.,]\d+)?)\s*(?:-|–|—|\ba\b)\s*(-?\d+(?:[.,]\d+)?)(?:\)|\])?/i;
@@ -2283,11 +2412,21 @@
       {
         const sm = line.match(/^\s*sedimento(?:\s+urinario)?\s*:\s*(.+)$/i);
         if (sm && !/^\s*$/.test(sm[1])) {
-          const txt = sm[1].split(/\s*,\s*/).map((x) => /^[A-ZÁÉÍÓÚ][a-záéíóúñ]/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x).join(", ");
+          const txt = sm[1].replace(/\s*\.\s*$/, "").split(/\s*,\s*/).map((x) => isCastLine(x) ? castText(x) : /^[A-ZÁÉÍÓÚ][a-záéíóúñ]/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x).join(", ");
           items.push({ key: "sedimento_" + items.length, name: "Sedimento urinario", short: "sedimento", section: "orina_sistema", num: NaN, raw: txt, unit: "", range: null, abnormal: null, line, qualitative: true });
           sectionHint = "orina";
           continue;
         }
+      }
+      if (isCastLine(line)) {
+        let full = line.trim();
+        if (castContinues(full, lines[lineIndex + 1] || "")) full += " " + lines[++lineIndex].trim();
+        const prev = items.find((e) => /^sedimento_/.test(e.key) && !e.historical), txt = castText(full);
+        if (prev) {
+          prev.raw = prev.raw.replace(/\.$/, "") + ", " + txt;
+          prev.line += "; " + full;
+        } else items.push({ key: "sedimento_" + items.length, name: "Sedimento urinario", short: "sedimento", section: "orina_sistema", num: NaN, raw: txt, unit: "", range: null, abnormal: null, line: full, qualitative: true });
+        continue;
       }
       if (sectionHint === "orina" && /^(?:leucocitos|hemat[ií]es)\s+aislados?$/i.test(gn)) {
         items.push({ key: "sedimento_" + items.length, name: "Sedimento urinario", short: "Sedimento", section: "orina_sistema", num: NaN, raw: line.toLowerCase(), unit: "", range: null, abnormal: null, line, qualitative: true });
@@ -2496,7 +2635,7 @@
 
   // ../src/analiticas/index.ts
   var defaults = { profile: "completo", normal: false, inferUnits: true, units: true, omitPending: false, rnl: false, nonhdl: false, retic: false, sodiumCorr: false, fena: false, feurea: false, ureaRatio: false, crRatio: false, rfi: false, anionGap: false, deltaRatio: false, tibc: false, cmi: false, microDetail: false, vpm: true, differentialPct: false, gasFormat: "barras", includeStandard: false, hemogramShort: false, gasType: "", light: true, lightMod: true };
-  var LabEditor = { parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, autoReview, asCells };
+  var LabEditor = { parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, autoReview, castReview, asCells };
   globalThis.LabEditor = LabEditor;
   var index_default = LabEditor;
 })();
