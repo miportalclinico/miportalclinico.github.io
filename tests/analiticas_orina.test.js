@@ -20,9 +20,9 @@ Cetonas Negativo NEG
 Urobilinógeno Normal (0 - 1)
 Bilirrubina orina Negativo`;
 
-test('Sistemático normal: solo densidad, pH y nitritos', () => {
-  for (const profile of ['completo', 'evolutivo']) {
-    assert.equal(orina(TIRA_NORMAL, { profile }), '- Orina: densidad 1.010, pH 6,0, nitritos: Negativo.');
+test('Sistemático normal: densidad, pH y «sistemático normal»', () => {
+  for (const profile of ['completo', 'evolutivo', 'alterados']) {
+    assert.equal(orina(TIRA_NORMAL, { profile }), '- Orina: densidad 1.010, pH 6,0, sistemático normal.');
   }
 });
 
@@ -77,4 +77,12 @@ test('Asterisco pegado y nota del filtrado: no se pierde el resultado', () => {
   const t = L.format(L.parse('BIOQUÍMICA EN SANGRE\nCreatinina      *5,43 mg/dL    (0,50 - 1,10)\nFiltrado glomerular estimado (CKD-EPI)   6 mL/min/1,73 m²    Indicador ERC estadio 5 si persiste mas de 3 meses.'), L.defaults).output;
   assert.match(t, /creatinina 5,43 mg\/dL/);
   assert.match(t, /FGe 6 mL\/min/);
+});
+
+test('«Sistemático normal» no sale si algo está alterado o pendiente, y el sedimento se mantiene', () => {
+  const cambia = (de, a) => TIRA_NORMAL.replace(de, a);
+  assert.equal(orina(cambia('Nitrito Negativo NEG', 'Nitrito *Positivo NEG')), '- Orina: densidad 1.010, pH 6,0, nitritos: Positivo.');
+  for (const omitPending of [false, true]) assert.doesNotMatch(orina(cambia('Cetonas Negativo NEG', 'Cetonas PENDIENTE'), { omitPending }), /sistemático normal/);
+  assert.equal(orina(TIRA_NORMAL + '\nSedimento urinario: Escasas células'), '- Orina: densidad 1.010, pH 6,0, sistemático normal, sedimento: escasas células.');
+  assert.equal(orina(TIRA_NORMAL + '\nSedimento urinario: No procede'), '- Orina: densidad 1.010, pH 6,0, sistemático normal.');
 });
