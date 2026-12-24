@@ -46,7 +46,7 @@
 
 
 ## 23/12/2026 · Claude · analíticas: orina más corta y sedimento al final (pedido por Javier)
-- **Regla del informe:** del sistemático, glucosa, proteínas, cetonas, bilirrubina, urobilinógeno, hematíes, leucocitos y nitritos solo se escriben si están alterados (`urineForReport` en `src/analiticas/informe.ts`). Densidad, pH y la bioquímica de orina se escriben siempre. «No procede» nunca se escribe.
+- **Regla del informe:** del sistemático, glucosa, proteínas, cetonas, bilirrubina, urobilinógeno, hematíes y leucocitos solo se escriben si están alterados (`urineForReport` en `src/analiticas/informe.ts`). Densidad, pH, nitritos y la bioquímica de orina se escriben siempre. «No procede» nunca se escribe.
 - Glucosa medida y de la tira a la vez: se deja la alterada; si lo están las dos, la medida. La de la tira tiene ahora `section:'orina_sistema'`.
 - El sedimento se lee también con el texto en la misma fila (`joinSediment` en `filas.ts`) y va siempre al final de la orina, detrás de los cálculos.
 - Arreglado: con el asterisco pegado al valor («*5,43 mg/dL») se perdía el resultado; también el filtrado con la nota «Indicador ERC…» en la misma fila.
@@ -1198,7 +1198,6 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 - «Revisión»: bloque «Cilindros en el sedimento» con el significado de cada tipo, con qué puede relacionarse, sin sugerencias de manejo (así lo quiere Javier) (`src/analiticas/sedimento.ts`, `LabEditor.castReview()`). No entra en el informe. Los hialinos no cuentan como alterados.
 - Lector: los cilindros escritos en línea propia, fuera del bloque del sedimento, se descartaban sin avisar; ahora van con el sedimento, sin asterisco ni intervalo.
-- Orina: los nitritos negativos ya no se escriben, solo los positivos (pedido por Javier el 23/12).
 - Pruebas: `tests/analiticas_cilindros.test.js`. Corpus de 1.546 textos sin diferencias frente a `main`.
 
 ### 22/12/2026 · Claude · rama `claude/project-thread-1zvc8g` (poner la polipíldora en el tratamiento)

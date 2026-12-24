@@ -5,7 +5,7 @@
 - PCR: 205,0 mg/L.
 - Marcadores cardíacos: NT-proBNP 2883,00 pg/mL.
 - Gasometría: 7,51/38,5/51/30,1, lactato 1,8 mmol/L. El laboratorio advierte que el tipo de muestra podría no corresponder al solicitado.
-- Orina: densidad 1015, pH 7,0, proteínas 25 mg/dL, urobilinógeno 8 mg/dL.
+- Orina: densidad 1015, pH 7,0, nitritos: Negativo, proteínas 25 mg/dL, urobilinógeno 8 mg/dL.
 
 # Valores leídos
 hematíes = 3,95 x10^12/L [4.3-5.8] (bajo)

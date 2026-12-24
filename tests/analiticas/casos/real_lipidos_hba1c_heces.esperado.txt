@@ -2,7 +2,7 @@
 - Hemograma: Hb 15,70 g/dL, Hto 45,50 %, VCM 86,30 fL, HCM 29,80 pg, CHCM 34,50 g/dL, ADE 11,70 %, Leucocitos 5.210/mm3 (neutrófilos 2.950/mm3, linfocitos 1.450/mm3, monocitos 280/mm3, eosinófilos 500/mm3, basófilos 30/mm3), Plaquetas 241.000/mm3, VPM 9,6 fL.
 - Bioquímica: glucosa 91 mg/dL, urea 46 mg/dL, creatinina 0,97 mg/dL, urato 4,4 mg/dL, proteínas 6,7 g/dL, albúmina 4,4 g/dL, Na 140 mmol/L, K 4,4 mmol/L, Ca 9,6 mg/dL, P 2,90 mg/dL, CPK 46 UI/L, LDH 118 UI/L, GOT 12 UI/L, GPT 7 UI/L, bilirrubina total 0,5 mg/dL, GGT 14 UI/L, FA 72 UI/L.
 - PCR: 2,0 mg/L.
-- Orina: densidad 1.024, pH 7,0, creatinina 148,00 mg/dL, albúmina 3,3 mg/L, cociente albúmina/creatinina 2,24 mg/g creatinina.
+- Orina: densidad 1.024, pH 7,0, nitritos: Negativo, creatinina 148,00 mg/dL, albúmina 3,3 mg/L, cociente albúmina/creatinina 2,24 mg/g creatinina.
 - Perfil diabético: HbA1c 4,7 %.
 - Perfil lipídico: colesterol total 132 mg/dL, HDL 62 mg/dL, LDL 65 mg/dL, triglicéridos 31 mg/dL.
 - Perfil férrico: hierro 95 µg/dL, ferritina 122 ng/mL, transferrina 205 mg/dL, IST 36 %.

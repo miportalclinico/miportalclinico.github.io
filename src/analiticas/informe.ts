@@ -247,8 +247,8 @@ export function derivedTibc(items,opts){if(!opts.tibc)return'';
 }
 
 // Sistemático (tira) de orina: estas pruebas solo se escriben si están alteradas.
-// Densidad y pH se escriben siempre; la bioquímica de orina, también.
-const STRIP_ONLY_ALTERED=new Set(['glucosa_orina','proteinas','proteinuria','cetonas_orina','bili_orina','urobilinogeno_orina','hematíes_orina','hem_orina','leucocitos_orina','leuc_orina','nitrito_orina']);
+// Densidad, pH y nitritos se escriben siempre; la bioquímica de orina, también.
+const STRIP_ONLY_ALTERED=new Set(['glucosa_orina','proteinas','proteinuria','cetonas_orina','bili_orina','urobilinogeno_orina','hematíes_orina','hem_orina','leucocitos_orina','leuc_orina']);
 const isSediment=(e: Item)=>e.key.startsWith('sedimento_');
 function stripNormal(e: Item): boolean{
  if(e.qualitative)return /^(?:negativo|normal|no detectado)$/i.test(e.raw.trim());
