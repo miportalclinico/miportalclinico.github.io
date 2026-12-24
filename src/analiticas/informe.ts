@@ -247,16 +247,25 @@ export function derivedTibc(items,opts){if(!opts.tibc)return'';
 }
 
 // Sistemático (tira) de orina: estas pruebas solo se escriben si están alteradas.
-// Densidad, pH y nitritos se escriben siempre; la bioquímica de orina, también.
-const STRIP_ONLY_ALTERED=new Set(['glucosa_orina','proteinas','proteinuria','cetonas_orina','bili_orina','urobilinogeno_orina','hematíes_orina','hem_orina','leucocitos_orina','leuc_orina']);
+// Densidad y pH se escriben siempre; la bioquímica de orina, también. Si no hay nada alterado, «sistemático normal».
+const STRIP_ALWAYS=new Set(['densidad','ph_orina']);
+const STRIP_ONLY_ALTERED=new Set(['nitrito_orina','glucosa_orina','proteinas','proteinuria','cetonas_orina','bili_orina','urobilinogeno_orina','hematíes_orina','hem_orina','leucocitos_orina','leuc_orina']);
 const isSediment=(e: Item)=>e.key.startsWith('sedimento_');
 function stripNormal(e: Item): boolean{
  if(e.qualitative)return /^(?:negativo|normal|no detectado)$/i.test(e.raw.trim());
  if(e.flag||e.abnormal==='high'||e.abnormal==='low')return false;
  return e.abnormal==='normal'||e.num===0||/^\s*[<≤]/.test(e.raw);
 }
-export function urineForReport(elems: Item[]): Item[]{
- const kept=elems.filter(e=>!(e.section!=='orina_bioq'&&STRIP_ONLY_ALTERED.has(e.key)&&stripNormal(e)));
+const isPending=(e: Item)=>/^\s*PENDIENTE\b/i.test(String(e.raw||''));
+export function urineForReport(elems: Item[],pendingStrip=false): Item[]{
+ const isStrip=(e: Item)=>e.section!=='orina_bioq'&&STRIP_ONLY_ALTERED.has(e.key);
+ const kept=elems.filter(e=>!(isStrip(e)&&stripNormal(e)));
+ // Con dos o más pruebas de la tira y ninguna alterada ni pendiente, se resume en una frase tras la densidad y el pH.
+ const current=elems.filter(e=>isStrip(e)&&!e.historical);
+ if(current.length>1&&current.every(stripNormal)&&!pendingStrip){
+  const at=kept.reduce((n,e,i)=>STRIP_ALWAYS.has(e.key)?i+1:n,0);
+  kept.splice(at,0,{key:'sistematico_normal',name:'Sistemático de orina',short:'sistemático normal',section:'orina_sistema',num:NaN,raw:'',unit:'',range:null,abnormal:null,line:'',qualitative:true});
+ }
  // Glucosa medida y de la tira: se deja la alterada; si lo están las dos, la medida.
  const strip=kept.find(e=>e.key==='glucosa_orina'&&e.section==='orina_sistema'&&!e.historical&&!/^pendiente/i.test(e.raw));
  const measured=kept.find(e=>e.key==='glucosa_orina'&&e.section==='orina_bioq'&&!e.historical&&Number.isFinite(e.num));
@@ -363,14 +372,13 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
  }}
  // Omitir pendientes afecta exclusivamente al informe exportado. Se mantienen
  // en los datos procesados y en la tabla de revisión, sin crear resultados ficticios.
- const isPending=e=>/^\s*PENDIENTE\b/i.test(String(e.raw||''));
  const reportItems=opts.omitPending?processedItems.filter(e=>!isPending(e)):processedItems;
  const bySec={};for(const e of reportItems){(bySec[reportSection(e.section)]??=[]).push(e);}
  // Nunca combinar resultados históricos y actuales para cálculos derivados.
  const currentForCalculations=(extras.calculationItems||processedItems).filter(e=>!e.historical);
  const urinaryDerived=derivedUrine(currentForCalculations,opts),gasDerived=derivedGas(currentForCalculations,opts),tibcDerived=derivedTibc(currentForCalculations,opts);
  for(const sec of ORDER){
-  const all=labelIons(sorted(bySec[sec]||[],sec),opts.ionSymbols),elems=sec==='orina'?urineForReport(all):all;let parts=[];
+  const all=labelIons(sorted(bySec[sec]||[],sec),opts.ionSymbols),elems=sec==='orina'?urineForReport(all,processedItems.some(e=>e.section!=='orina_bioq'&&STRIP_ONLY_ALTERED.has(e.key)&&isPending(e))):all;let parts=[];
   const summary=opts.profile==='evolutivo'?summaryParts(elems,sec):null;if(summary!==null){parts=summary;}else if(sec==='hemograma')parts=makeHemogram(elems,opts,opts.profile);
   else if(sec==='bioquimica')parts=makeBio(elems,opts,opts.profile,pending);
   else if(sec==='ferrico')parts=elems.map(e=>fullValue(e,opts));
@@ -393,14 +401,17 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
   // No se recortan gasometrías, cultivos, microbiología, serologías ni textos descriptivos.
   if(opts.profile==='alterados'&&!(sec==='hemograma'&&opts.hemogramShort)&&!['cultivos','microbiologia','serologias','gasometria','frotis','proteinograma'].includes(sec)){
    const eligible=elems.filter(e=>!NEVER.has(e.key)&&!(sec==='hemograma'&&['neutro','linfo','mono','eos','baso'].includes(e.key)&&e.unit.includes('%')));
-   const altered=eligible.filter(e=>e.historical||e.abnormal==='high'||e.abnormal==='low');
-   const normalCount=eligible.filter(e=>!e.historical&&e.abnormal==='normal').length;
-   const unknown=eligible.filter(e=>!e.abnormal);
+   // En la orina, densidad, pH y «sistemático normal» salen también en este perfil.
+   const always=eligible.filter(e=>sec==='orina'&&(STRIP_ALWAYS.has(e.key)||e.key==='sistematico_normal'));
+   const rest=eligible.filter(e=>!always.includes(e));
+   const altered=rest.filter(e=>e.historical||e.abnormal==='high'||e.abnormal==='low');
+   const normalCount=rest.filter(e=>!e.historical&&e.abnormal==='normal').length;
+   const unknown=rest.filter(e=>!e.abnormal);
    if(sec==='hemograma'){
     const keep=[...altered,...unknown];
     if(opts.differentialPct){for(const e of elems){if(['neutro','linfo','mono','eos','baso'].includes(e.key)&&e.unit.includes('%')&&keep.some(a=>a.key===e.key&&!a.unit.includes('%')))keep.push(e);}}
     parts=makeHemogram(keep,{...opts,normal:false,rnl:false,retic:false},'alterados');
-   }else parts=[...altered,...unknown].map(e=>fullValue(e,{...opts,normal:false}));
+   }else parts=[...always,...altered,...unknown].map(e=>fullValue(e,{...opts,normal:false}));
    for(const e of unknown)if(!e.qualitative)pending.push({line:e.line,reason:'Sin rango de referencia: se conserva el valor numérico; no se presume normalidad'});
    if(normalCount>0&&!unknown.length)parts.push('resto normal');
   }

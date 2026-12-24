@@ -1,4 +1,4 @@
-// Evolucionador · marcar cada analítica como urgencias, ingreso, evolución o alta.
+// Evolucionador · Urgencias, Hospitalización y Al alta, unión sin duplicar y seguimiento de valores.
 // Datos inventados: node --test tests/evolucionador.test.js
 'use strict';
 const { test } = require('node:test');
@@ -28,78 +28,131 @@ async function cargar({ page }, ...textos) {
 }
 const informe = ({ page }) => page.getByLabel('Informe evolutivo editable').inputValue();
 const marcar = ({ page }, n, nombre) => page.locator('.evoItem').nth(n).getByRole('radio', { name: nombre }).check();
-const marcas = ({ page }) => page.locator('.evoItem').evaluateAll((x) => x.map((i) => i.querySelector('input:checked')?.value || ''));
+const marcas = ({ page }) => page.locator('.evoItem').evaluateAll((x) => x.map((i) => i.querySelector('.evoMarks input:checked')?.value || ''));
+const seguir = async ({ page }, ...nombres) => { if (!await page.locator('.evoTrack').evaluate((d) => d.open)) await page.locator('.evoTrack summary').click(); for (const n of nombres) await page.locator('.evoTrack').getByRole('checkbox', { name: n, exact: true }).check(); };
+const avisos = ({ page }) => page.locator('.evoNote').allInnerTexts();
+const usar = ({ page }, n, si) => page.locator('.evoItem').nth(n).getByRole('checkbox').setChecked(si);
 /** Texto de un bloque del informe, desde su título hasta el siguiente. */
 const bloque = (txt, titulo) => txt.split('\n\n').find((b) => b.startsWith(titulo)) || '';
 
-test('Sin marcar nada, propone ingreso, evolución y alta', () => con('editor_analiticas.html', async (c) => {
-  await cargar(c, A, B, C);
-  assert.deepEqual(await marcas(c), ['ingreso', 'evol', 'alta']);
+const gaso = (fecha, hora, ph, pco2, tipo = 'VENOSA', servicio = 'MEDICINA INTERNA') => `Fecha orden: ${fecha} ${hora}
+Servicio: ${servicio}
+GASOMETRÍA ${tipo}
+pH ${ph} (7,31-7,41)
+pCO2 ${pco2} mmHg (41-51)
+pO2 40 mmHg
+Bicarbonato actual 24 mmol/L (22-29)`;
+const U = analitica('28/02/2026', '9,9', 150, '', 'URGENCIAS');
+
+test('Reparte sola en Urgencias, Hospitalización y Al alta, sin fechas ni flechas dentro', () => con('editor_analiticas.html', async (c) => {
+  await cargar(c, U, A, B, C);
+  assert.deepEqual(await marcas(c), ['urg', 'hospital', 'hospital', 'alta']);
   const t = await informe(c);
-  assert.match(bloque(t, 'Analítica de Hospitalización (01/03/2026)'), /Hb 10,1[\s\S]*120 → 80 → 12/);
-  assert.match(bloque(t, 'Analítica al alta (05/03/2026)'), /Hb 10,3/);
+  assert.match(bloque(t, 'Urgencias (28/02):\n'), /Hb 9,9[\s\S]*PCR: 150/);
+  assert.match(bloque(t, 'Hospitalización:\n'), /Hb 10,1[\s\S]*PCR: 120/);
+  assert.match(bloque(t, 'Al alta (05/03):\n'), /Hb 10,3[\s\S]*PCR: 12 /);
+  assert.equal((t.match(/\d\d\/\d\d/g) || []).length, 2);
+  assert.doesNotMatch(t, /→|->|10,2/); // sin seguimiento marcado, la intermedia no repite rutina
 }));
 
-test('Al marcar urgencias e ingreso, el informe se rehace con esas analíticas', () => con('editor_analiticas.html', async (c) => {
+test('Se puede cambiar el momento a mano; lo posterior a un alta marcada queda fuera', () => con('editor_analiticas.html', async (c) => {
   await cargar(c, A, B, C);
+  assert.deepEqual(await marcas(c), ['hospital', 'hospital', 'alta']);
   await marcar(c, 0, 'Urgencias');
-  assert.deepEqual(await marcas(c), ['urg', 'ingreso', 'alta']);
-  const t = await informe(c);
-  assert.match(bloque(t, 'Analítica de Urgencias (01/03/2026)'), /Hb 10,1/);
-  assert.match(bloque(t, 'Analítica de Hospitalización (02/03/2026)'), /Hb 10,2/);
-  assert.match(bloque(t, 'Analítica al alta (05/03/2026)'), /Hb 10,3/);
+  assert.match(await informe(c), /^Urgencias \(01\/03\)[\s\S]*Hospitalización:\n- Hemograma: Hb 10,2[\s\S]*Al alta \(05\/03\)/);
+  await marcar(c, 1, 'Al alta');
+  assert.deepEqual(await marcas(c), ['urg', 'alta', '']);
+  assert.match(await c.page.locator('.evoItem').nth(2).innerText(), /Posterior al alta/);
+  assert.doesNotMatch(await informe(c), /10,3/);
 }));
 
-test('Marcar la última como evolución quita el alta; marcar otra como alta deja la siguiente como control posterior', () => con('editor_analiticas.html', async (c) => {
+test('La casilla quita una analítica del informe y del seguimiento', () => con('editor_analiticas.html', async (c) => {
   await cargar(c, A, B, C);
-  await marcar(c, 2, 'Evolución');
-  assert.deepEqual(await marcas(c), ['ingreso', 'evol', 'evol']);
-  assert.doesNotMatch(await informe(c), /al alta/);
+  await seguir(c, 'PCR');
+  assert.match(await informe(c), /PCR: 120 -> 80 -> 12 mg\/L/);
+  await usar(c, 1, false);
+  assert.match(await informe(c), /PCR: 120 -> 12 mg\/L/);
+  await usar(c, 2, false);
+  assert.doesNotMatch(await informe(c), /Al alta|->/);
 }));
 
-test('Alta marcada antes de la última: la posterior sale como control', () => con('editor_analiticas.html', async (c) => {
-  await cargar(c, A, B, C);
-  await marcar(c, 1, 'Alta');
-  assert.deepEqual(await marcas(c), ['ingreso', 'alta', '']);
-  assert.match(await c.page.locator('.evoItem').nth(2).innerText(), /Control posterior al alta/);
-  assert.match(bloque(await informe(c), 'Analítica al alta (02/03/2026)'), /Hb 10,2[\s\S]*Control posterior \(05\/03\/2026\)[\s\S]*Hb 10,3/);
+test('Urgencias: a la primera se le añade solo lo nuevo de la segunda', () => con('editor_analiticas.html', async (c) => {
+  await cargar(c, 'Fecha orden: 01/03/2026 08:00\nServicio: URGENCIAS\nHEMOGRAMA\nHemoglobina: 11,1 g/dL (12-16)', `${gaso('01/03/2026', '10:00', '7,28', 52, 'VENOSA', 'URGENCIAS')}\nHEMOGRAMA\nHemoglobina: 11,9 g/dL (12-16)`);
+  assert.deepEqual(await marcas(c), ['urg', 'urg']);
+  assert.equal(await informe(c), 'Urgencias (01/03):\n- Hemograma: Hb 11,1 g/dL.\n- Gasometría venosa: 7,28/52/40/24.');
 }));
 
-test('Dos de urgencias se unen y no se pierde lo que solo trae la segunda', () => con('editor_analiticas.html', async (c) => {
-  await cargar(c, A, 'Fecha orden: 01/03/2026\nServicio: MEDICINA INTERNA\nBIOQUÍMICA\nLipasa: 45 U/L (13-60)');
-  await marcar(c, 0, 'Urgencias'); await marcar(c, 1, 'Urgencias');
+test('Hospitalización: la primera más lo no hecho antes, con el resultado y no el pendiente', () => con('editor_analiticas.html', async (c) => {
+  await cargar(c, `${A}\nHORMONAS\nTSH: PENDIENTE`, 'Fecha orden: 03/03/2026\nServicio: MEDICINA INTERNA\nHORMONAS\nTSH: 2,1 mUI/L (0,4-4)\nBIOQUÍMICA\nLipasa: 45 U/L (13-60)\nPotasio: 3,9 mmol/L (3,5-5,1)');
   const t = await informe(c);
-  assert.match(bloque(t, 'Analítica de Urgencias'), /Hb 10,1[\s\S]*lipasa 45/i);
-  assert.match(bloque(t, 'Analítica de Urgencias'), /PCR: 120/);
-  assert.doesNotMatch(t, /Hospitalización/);
+  assert.match(t, /^Hospitalización:\n/);
+  assert.match(t, /K 4,2[^\n]*lipasa 45/);
+  assert.match(t, /TSH 2,1/);
+  assert.doesNotMatch(t, /3,9|PENDIENTE/);
 }));
 
-test('Analíticas sin fecha: al marcarlas entran en la evolución en su orden', () => con('editor_analiticas.html', async (c) => {
+test('Muestra hemolizada: usa la cercana sin incidencia y avisa si no la hay, fuera del texto', () => con('editor_analiticas.html', async (c) => {
+  const k = (fecha, v, nota = '') => `Fecha orden: ${fecha}\nServicio: MEDICINA INTERNA\nBIOQUÍMICA\nPotasio: ${v} mmol/L (3,5-5,1)\n${nota}`;
+  await cargar(c, k('01/03/2026', '6,8', 'Muestra hemolizada'), k('02/03/2026', '4,1'));
+  assert.equal(await informe(c), 'Hospitalización:\n- Bioquímica: K 4,1 mmol/L.');
+  assert.match(await c.page.locator('.evoItem').nth(0).innerText(), /Muestra hemolizada/);
+  assert.deepEqual(await avisos(c), []);
+  await usar(c, 1, false);
+  assert.equal(await informe(c), 'Hospitalización:\n- Bioquímica: K 6,8 mmol/L.');
+  assert.match((await avisos(c)).join(), /muestra hemolizada/);
+}));
+
+test('Seguimiento: nada marcado al empezar; con sangría tras su apartado y donde se elija', () => con('editor_analiticas.html', async (c) => {
+  await cargar(c, U, A, B, C);
+  assert.equal(await c.page.locator('.evoTrack input[type=checkbox]:checked').count(), 0);
+  assert.equal(await c.page.locator('.evoTrack').getByText(/glucosa|alb[úu]mina/i).count(), 0);
+  await seguir(c, 'Hb', 'PCR', 'Leucocitos');
+  let t = await informe(c), h = bloque(t, 'Hospitalización:');
+  assert.match(h, /\n- Hemograma: [^\n]*\n {4}Hb: 9,9 -> 10,1 -> 10,2 -> 10,3 g\/dL\.\n {4}Leucocitos: 9\.500 -> 9\.500 -> 9\.500 -> 9\.500\/mm3\.\n- Bioquímica: [^\n]*\n {4}PCR: 150 -> 120 -> 80 -> 12 mg\/L\.$/);
+  assert.doesNotMatch(bloque(t, 'Al alta'), /->/);
+  await c.page.locator('.evoPlace').getByRole('radio', { name: 'Urgencias' }).check();
+  t = await informe(c);
+  assert.match(bloque(t, 'Urgencias'), / {4}PCR: 150 -> 120 -> 80 -> 12/);
+  assert.match(bloque(t, 'Hospitalización'), /\n- PCR: 120 mg\/L\./);
+}));
+
+test('Gasometrías enteras: una por renglón con día y hora, sin repetir la de Urgencias', () => con('editor_analiticas.html', async (c) => {
+  await cargar(c, gaso('24/12/2026', '08:30', '7,28', 52, 'VENOSA', 'URGENCIAS'), gaso('24/12/2026', '14:00', '7,32', 48), gaso('25/12/2026', '09:15', '7,38', 43));
+  await seguir(c, 'Gasometrías enteras');
+  await c.page.locator('.evoPlace').getByRole('radio', { name: 'Urgencias' }).check();
+  assert.equal(await informe(c), 'Urgencias (24/12):\n- Gasometría venosa: 7,28/52/40/24.\n    Gasometría venosa (24/12 14:00): 7,32/48/40/24.\n    Gasometría venosa (25/12 09:15): 7,38/43/40/24.');
+  await c.page.locator('.evoPlace').getByRole('radio', { name: 'Hospitalización' }).check();
+  assert.match(await informe(c), /\n\nHospitalización:\n- Gasometría venosa \(24\/12 14:00\): 7,32\/48\/40\/24\.\n- Gasometría venosa \(25\/12 09:15\)/);
+  await seguir(c, 'pH');
+  assert.match(await informe(c), /pH venosa: 7,28 -> 7,32 -> 7,38/);
+}));
+
+test('Analíticas sin fecha: al marcarlas entran en su orden', () => con('editor_analiticas.html', async (c) => {
   await cargar(c, analitica('', '11,3', 7), analitica('', '11,1', 150), analitica('', '11,2', 60));
   assert.deepEqual(await marcas(c), ['', '', '']);
-  await marcar(c, 0, 'Alta');
+  await marcar(c, 0, 'Al alta');
   await marcar(c, 1, 'Urgencias');
-  await marcar(c, 2, 'Ingreso');
-  assert.deepEqual(await marcas(c), ['alta', 'urg', 'ingreso']); // la lista no se mueve; el informe sí se ordena
+  await marcar(c, 2, 'Hospitalización');
+  await seguir(c, 'PCR');
   const t = await informe(c);
-  assert.match(bloque(t, 'Analítica de Urgencias:'), /Hb 11,1/);
-  assert.match(bloque(t, 'Analítica de Hospitalización:'), /Hb 11,2[\s\S]*150 → 60 → 7/);
-  assert.match(bloque(t, 'Analítica al alta:'), /Hb 11,3/);
-  assert.doesNotMatch(t, /sin fecha/i);
+  assert.match(bloque(t, 'Urgencias:'), /Hb 11,1/);
+  assert.match(bloque(t, 'Hospitalización:'), /Hb 11,2[\s\S]*150 -> 60 -> 7/);
+  assert.match(bloque(t, 'Al alta:'), /Hb 11,3/);
 }));
 
 test('Varias pegadas seguidas con resultados «Nombre: valor»: cada resultado se queda en su fecha', () => con('editor_analiticas.html', async (c) => {
   await cargar(c, [A, B, C].join('\n'));
-  assert.deepEqual(await marcas(c), ['ingreso', 'evol', 'alta']);
+  assert.deepEqual(await marcas(c), ['hospital', 'hospital', 'alta']);
   const t = await informe(c);
-  assert.match(bloque(t, 'Analítica de Hospitalización (01/03/2026)'), /Hb 10,1[\s\S]*120 → 80 → 12/);
-  assert.match(bloque(t, 'Analítica al alta (05/03/2026)'), /Hb 10,3/);
+  assert.match(bloque(t, 'Hospitalización:'), /Hb 10,1/);
+  assert.match(bloque(t, 'Al alta (05/03)'), /Hb 10,3/);
 }));
 
 test('Los cambios escritos a mano no se pierden al cambiar una marca', () => con('editor_analiticas.html', async (c) => {
   await cargar(c, A, B, C);
   await c.page.getByLabel('Informe evolutivo editable').fill('Texto mío');
   await marcar(c, 0, 'Urgencias');
+  await seguir(c, 'PCR');
   assert.equal(await informe(c), 'Texto mío');
   assert.match(await c.page.locator('#evolucionador .status').innerText(), /Regenerar/);
 }));

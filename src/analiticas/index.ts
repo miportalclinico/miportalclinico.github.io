@@ -6,6 +6,7 @@
  *   filas.ts     limpieza del texto pegado, cabeceras y separación de filas
  *   valor.ts     valor, unidad, intervalo, banderas, miles y valores inverosímiles
  *   micro.ts     cultivos, antibiogramas y serologías
+ *   muestra.ts   incidencias de la muestra (hemólisis, coágulo, error de extracción)
  *   lector.ts    parse(): de texto a resultados
  *   autoinmunidad.ts  autoanticuerpos: enfermedades asociadas y positivo/negativo
  *   informe.ts   format(): de resultados al texto del informe */

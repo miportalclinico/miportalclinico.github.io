@@ -1,4 +1,5 @@
-import type {Alias, Item, Parsed, Culture, Note, Value} from './tipos';
+import type {Alias, Item, Parsed, Culture, Note, SampleIssue, Value} from './tipos';
+import {sampleIssue} from './muestra';
 import {ADMIN_LINE, LAB_CANCELLED, LAB_NOTES, PERSONAL_LINE, isHeader, matchEntry, normalizeSESLine, normalizeSource, splitAnalytes} from './filas';
 import {addSusceptibility, emptyCulture, microAdd, microDrugName, microOrganism, serologyResult} from './micro';
 import {CULTURE_RE, DATE_RE, clean} from './texto';
@@ -45,7 +46,7 @@ export function parse(source: string): Parsed{
  // y no llegan ni al informe ni a los listados de revisión. Solo se cuenta cuántas.
  let personalLines=0;
  const segments=text.split(/(\n|;(?=\s*[A-Za-zÁÉÍÓÚáéíóú]))/),lines=[],lineSeparators=[];for(let i=0;i<segments.length;i+=2){const l=segments[i].trim();if(l&&PERSONAL_LINE.test(l)){personalLines++;continue;}if(l){for(const part of splitAnalytes(l)){lines.push(part);lineSeparators.push(i?segments[i-1]:'');}}}
- const lipidRatios: Item[]=[],items: Item[]=[],unrecognized: Note[]=[],skipped: Note[]=[],dates=new Set<string>(),cultures: Culture[]=[],texts: Record<string, string>={};
+ const issues: SampleIssue[]=[],lipidRatios: Item[]=[],items: Item[]=[],unrecognized: Note[]=[],skipped: Note[]=[],dates=new Set<string>(),cultures: Culture[]=[],texts: Record<string, string>={};
  const gas={sourceType:'',suppliedType:false,comment:''};let respiratoryPanel=null,respiratoryBoilerplate=false,currentCulture=null,seenGas=false,sectionHint='',pendingAdministrative=false,microGroup='',microTable=false,microPending='',coagAnnulledCount=0,narrative='',captureNarrative=false;
  // Apartado de un líquido biológico abierto («LÍQUIDO PLEURAL»): sus filas no son de sangre.
  let fluidCtx: {id: string; title: string}|null=null,fluidItems=0;
@@ -75,6 +76,8 @@ export function parse(source: string): Parsed{
    if(previous&&lines.slice(Math.max(0,lineIndex-3),lineIndex).includes(previous.line))previous.historical=true;
    continue;
   }
+  // Hemólisis, coágulo, error de extracción…: se anota sin alterar la lectura de la línea.
+  if(narrative!=='frotis'){const issue=sampleIssue(line,currentCulture?'cultivos':fluidCtx?'liquidos':sectionHint);if(issue&&!issues.some(x=>x.kind===issue.kind&&x.sections.join()===issue.sections.join()))issues.push(issue);}
   if(LAB_CANCELLED.test(line)){if(sectionHint==='coagulacion'&&/prueba\s+anulada|anulada\s+por\s+regla/i.test(line))coagAnnulledCount++;skipped.push({line:'Incidencia o prueba no realizada',reason:'Excluido por estado del laboratorio'});continue;}
   // Imagen del proteinograma u otras rutas de archivo: nunca al informe (pueden llevar fechas).
   if(/^imagen\b/i.test(line)||/\.(?:jpe?g|png|bmp|gif|tiff?)\s*$/i.test(line)){skipped.push({line:'Imagen o archivo adjunto',reason:'Ruta de archivo excluida'});continue;}
@@ -400,5 +403,5 @@ export function parse(source: string): Parsed{
  // Cociente del laboratorio: solo si no se puede calcular con los valores del propio informe.
  for(const e of lipidRatios){const has=(k: string)=>items.some(x=>x.key===k&&Number.isFinite(x.num));if(!(has('col_hdl')&&has(e.key==='ratio_ct_hdl'?'col_total':'col_ldl')))items.push(e);}
  if(gas.comment){gas.sourceType='';gas.suppliedType=false;}
- return{items,cultures,unrecognized,skipped,dates:[...dates],multipleDates:dates.size>1,gas,seenGas,texts,personal};
+ return{items,cultures,unrecognized,skipped,dates:[...dates],multipleDates:dates.size>1,gas,seenGas,texts,personal,issues};
 }

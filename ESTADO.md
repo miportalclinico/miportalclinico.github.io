@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 24/12/2026 (Claude, Evolucionador rehecho y «sistemático normal» en la orina).
 > Última actualización: 23/12/2026 (Claude, Analíticas: orina solo con lo alterado y sedimento al final).
 > Última actualización: 23/12/2026 (Claude, Evolucionador: marcar urgencias, ingreso, evolución o alta).
 > Última actualización: 23/12/2026 (Claude, Analíticas: perfil lipídico, calprotectina y HbA1c solo en %).
@@ -44,6 +45,17 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 24/12/2026 · Claude · Evolucionador rehecho (pedido por Javier)
+
+- Sustituye al comportamiento descrito el 23/12. Tres bloques: «Urgencias (dd/mm)», «Hospitalización» (sin fecha) y «Al alta (dd/mm)». Cada analítica tiene casilla para incluirla (`f.use`) y tres botones (`f.mark`; lo deducido queda en `f.phase`). Desaparecen «Ingreso», «Evolución» y el desplegable «Seleccionar analíticas».
+- **Deducción (`classify()`):** Urgencias = las primeras del episodio con servicio Urgencias; Al alta = la última analítica general de la hospitalización en un día posterior a la primera, y lo que venga después. Lo posterior a un alta marcada a mano queda fuera si no se marca.
+- **Unión (`mergeGroup()`):** de cada prueba, un solo resultado: el primero (al alta, el último). La gasometría, la tira de orina y cada líquido van enteros, sin mezclar muestras. Un «pendiente» cede ante el resultado. Los cálculos usan solo una muestra.
+- **Incidencias de muestra:** `parse()` devuelve ahora `issues: [{kind, sections}]` (`src/analiticas/muestra.ts`: hemolizada, coagulada, lipémica, contaminada, diluida, error de extracción). Se prefiere otra muestra sin incidencia del mismo día o del contiguo; si no la hay, aviso en pantalla, nunca en el texto.
+- **Seguimiento (`TRACK`):** casillas sin marcar al empezar y sin guardar, en Urgencias o en Hospitalización, nunca en Al alta. Todos los valores incluidos, con «->» (no flechas Unicode), sin fechas, con sangría tras su apartado. Sin glucosa ni albúmina (Javier). «Gasometrías enteras»: una por renglón con día y hora; la de Urgencias y la del alta no se repiten.
+- El cuadro de texto desactiva las ligaduras: la letra Inter dibujaba «->» como una flecha.
+- **Orina (lector e informe):** densidad y pH siempre, también en «Resultados alterados»; el resto de la tira, nitritos incluidos, solo si está alterado; si todo es normal, «sistemático normal». El sedimento sale siempre, salvo «No procede».
+- Pruebas: `tests/evolucionador.test.js`, `tests/analiticas_muestra.test.js`, `tests/analiticas_orina.test.js`.
 
 ## 23/12/2026 · Claude · analíticas: orina más corta y sedimento al final (pedido por Javier)
 - **Regla del informe:** del sistemático, glucosa, proteínas, cetonas, bilirrubina, urobilinógeno, hematíes y leucocitos solo se escriben si están alterados (`urineForReport` en `src/analiticas/informe.ts`). Densidad, pH, nitritos y la bioquímica de orina se escriben siempre. «No procede» nunca se escribe.
