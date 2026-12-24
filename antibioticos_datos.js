@@ -180,7 +180,7 @@ window.ANTIBIOTICOS = [
     diluNota: 'No diluir en SG 5 %: la amoxicilina pierde estabilidad. Administrar en cuanto se prepare.',
     administracion: 'Perfusión IV en 30 min. El vial de 1 g/200 mg admite también IV directa lenta en 3–4 min; el de 2 g/200 mg, solo perfusión.',
     cubre: ['Estreptococos y neumococo', 'Enterococcus faecalis', 'S. aureus sensible a meticilina', 'H. influenzae y M. catarrhalis, también productores de betalactamasa', 'E. coli, Klebsiella y Proteus sin BLEE', 'Anaerobios, incluido B. fragilis'],
-    noCubre: ['Pseudomonas', 'SARM', 'Enterobacterias con BLEE o AmpC (Enterobacter, C. freundii, Serratia, Morganella)', 'Atípicos (Legionella, Mycoplasma)'],
+    noCubre: ['Pseudomonas', 'SARM', 'Enterobacterias con BLEE o AmpC (Enterobacter, K. aerogenes, C. freundii, Serratia, Morganella)', 'Atípicos (Legionella, Mycoplasma)'],
     espectroNota: 'E. coli: resistencia frecuente; guiarse por el antibiograma local.',
     contra: 'Alergia a penicilinas. Antecedente de ictericia o hepatitis con amoxicilina-clavulánico.',
     adversos: ['Diarrea y colitis por C. difficile.', 'Hepatitis colestásica por el clavulánico, a veces semanas después; más en >65 años y tratamientos de más de 14 días.', 'Exantema; más frecuente con alopurinol o en mononucleosis.', 'Convulsiones con dosis altas e insuficiencia renal.'],
@@ -348,7 +348,8 @@ window.ANTIBIOTICOS = [
     diluNota: 'No mezclar en la misma vía con aminoglucósidos (los inactiva).',
     administracion: 'Perfusión IV en 30 min o perfusión extendida en 3–4 h con bomba.',
     cubre: ['Estreptococos', 'Enterococcus faecalis', 'S. aureus sensible a meticilina', 'Enterobacterias sin BLEE ni AmpC', 'Pseudomonas aeruginosa', 'Anaerobios, incluido B. fragilis'],
-    noCubre: ['SARM', 'Enterococcus faecium', 'Bacteriemia por enterobacterias con BLEE (no fiable)', 'Enterobacterias con AmpC (Enterobacter, C. freundii, Serratia): no fiable', 'Carbapenemasas y Stenotrophomonas', 'Atípicos'],
+    noCubre: ['SARM', 'Enterococcus faecium', 'Bacteriemia por enterobacterias con BLEE (no fiable)', 'Enterobacterias con AmpC de riesgo alto (Enterobacter, K. aerogenes, C. freundii): no fiable', 'Carbapenemasas y Stenotrophomonas', 'Atípicos'],
+    espectroNota: 'Serratia, Morganella y Providencia (AmpC de riesgo bajo): válida si es sensible en el antibiograma. En las de riesgo alto, evitarla en infección invasiva aunque salga sensible: puede aparecer resistencia durante el tratamiento.',
     contra: 'Alergia a penicilinas o reacción grave a cualquier betalactámico.',
     adversos: ['Diarrea y colitis por C. difficile.', 'Neutropenia y trombopenia en tratamientos de más de 10–14 días: hemograma semanal.', 'Hipopotasemia; aporte de sodio relevante en insuficiencia cardiaca.', 'Más nefrotoxicidad junto con vancomicina.'],
     interacciones: ['Vancomicina: más fracaso renal agudo; vigilar creatinina.', 'Aminoglucósidos: no mezclar en la misma vía ni en la misma bolsa.', 'Metotrexato: menor eliminación.', 'Anticoagulantes: más riesgo de sangrado; controlar coagulación.'],
@@ -359,7 +360,7 @@ window.ANTIBIOTICOS = [
       ['Difusión', 'Buena en abdomen, bilis, pulmón y partes blandas. Escasa en LCR.'],
       ['Respuesta esperable', 'Mejoría en 48–72 h; a las 48–72 h, desescalar con el antibiograma.']
     ],
-    fuentes: ['Ficha técnica de Tazocel (CIMA, AEMPS), apartados 4.2, 4.4, 4.5 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar (4 g + 0,5 g) × 4 IV en 30 min o × 3 IV en 4 h; alta (4 g + 0,5 g) × 4 IV en 3 h.'],
+    fuentes: ['Ficha técnica de Tazocel (CIMA, AEMPS), apartados 4.2, 4.4, 4.5 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar (4 g + 0,5 g) × 4 IV en 30 min o × 3 IV en 4 h; alta (4 g + 0,5 g) × 4 IV en 3 h.', 'IDSA 2024 Guidance on the Treatment of Antimicrobial-Resistant Gram-Negative Infections (AmpC).', 'EUCAST Expert Rules v3.2, Enterobacterales (AmpC).'],
     pendiente: ['Dosis habitual: cada 8 h en perfusión de 4 h frente a cada 6 h en 30 min.', 'Obesidad: dosis alta en perfusión extendida.']
   },
   {
@@ -875,7 +876,7 @@ window.ANTIBIOTICOS = [
     diluNota: 'Reconstituir con agua para inyección y diluir en 50–100 ml.',
     administracion: 'Perfusión IV en 30 min. Admite IV directa lenta en 3–5 min.',
     cubre: ['Anaerobios, incluido B. fragilis (resistencia creciente)', 'E. coli, Klebsiella y P. mirabilis, también muchas con BLEE', 'S. aureus sensible a meticilina y estreptococos (menos que cefazolina)', 'N. gonorrhoeae', 'Micobacterias de crecimiento rápido (M. abscessus)'],
-    noCubre: ['Enterococcus', 'SARM', 'Listeria', 'Pseudomonas y Acinetobacter', 'Enterobacterias con AmpC (Enterobacter, C. freundii, Serratia)', 'Atípicos'],
+    noCubre: ['Enterococcus', 'SARM', 'Listeria', 'Pseudomonas y Acinetobacter', 'Enterobacterias con AmpC (Enterobacter, K. aerogenes, C. freundii, Serratia)', 'Atípicos'],
     espectroNota: 'Activa frente a BLEE en el laboratorio, pero con poca experiencia clínica en infección grave por BLEE.',
     contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico.',
     adversos: ['Flebitis en el punto de infusión.', 'Diarrea y colitis por C. difficile.', 'Exantema y eosinofilia.', 'Falsa elevación de creatinina con el método de Jaffé.'],
@@ -940,8 +941,8 @@ window.ANTIBIOTICOS = [
     diluNota: 'Nunca con soluciones que lleven calcio (Ringer lactato, Hartmann, nutrición parenteral) en la misma vía: precipita.',
     administracion: 'Perfusión IV en 30 min (obligada con 2 g). 1 g admite IV directa lenta en 5 min.',
     cubre: ['Neumococo, también con sensibilidad disminuida a penicilina', 'Estreptococos', 'H. influenzae y M. catarrhalis', 'N. meningitidis y N. gonorrhoeae', 'Enterobacterias sin BLEE ni AmpC'],
-    noCubre: ['Enterococcus (resistencia natural)', 'Listeria', 'Pseudomonas', 'SARM', 'Anaerobios (B. fragilis)', 'Atípicos', 'Enterobacterias con BLEE o AmpC'],
-    espectroNota: 'S. aureus sensible a meticilina: actividad limitada; si se usa, dosis alta.',
+    noCubre: ['Enterococcus (resistencia natural)', 'Listeria', 'Pseudomonas', 'SARM', 'Anaerobios (B. fragilis)', 'Atípicos', 'Enterobacterias con BLEE o con AmpC de riesgo alto (Enterobacter, K. aerogenes, C. freundii)'],
+    espectroNota: 'S. aureus sensible a meticilina: actividad limitada; si se usa, dosis alta. Serratia, Morganella y Providencia (AmpC de riesgo bajo): válida si es sensible en el antibiograma. En las de riesgo alto, evitarla en infección invasiva aunque salga sensible: puede aparecer resistencia durante el tratamiento.',
     contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico.',
     adversos: ['Barro biliar o pseudolitiasis (reversible).', 'Diarrea y colitis por C. difficile.', 'Encefalopatía y convulsiones con dosis altas en insuficiencia renal.', 'Neutropenia en tratamientos largos; anemia hemolítica inmune (rara).'],
     interacciones: ['Calcio IV: precipitados; no en la misma vía (en neonatos, contraindicado).', 'Acenocumarol o warfarina: puede subir el INR.', 'Aminoglucósidos: no mezclar en la misma bolsa.'],
@@ -952,7 +953,7 @@ window.ANTIBIOTICOS = [
       ['Difusión', 'Buena en LCR con meninges inflamadas, pulmón, orina y hueso. Muy alta en bilis (barro biliar).'],
       ['Respuesta esperable', 'Mejoría en 48–72 h; en neumonía, la imagen radiológica tarda semanas y no indica fracaso.']
     ],
-    fuentes: ['Ficha técnica de ceftriaxona (CIMA, AEMPS), apartados 4.2, 4.3, 4.4 y 6.2.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 2 g × 1 IV; alta 2 g × 2 IV o 4 g × 1 IV.'],
+    fuentes: ['Ficha técnica de ceftriaxona (CIMA, AEMPS), apartados 4.2, 4.3, 4.4 y 6.2.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 2 g × 1 IV; alta 2 g × 2 IV o 4 g × 1 IV.', 'IDSA 2024 Guidance on the Treatment of Antimicrobial-Resistant Gram-Negative Infections (AmpC).', 'EUCAST Expert Rules v3.2, Enterobacterales (AmpC).'],
     pendiente: ['Dosis habitual: 2 g frente a 1 g cada 24 h.', 'Obesidad: 2 g cada 12 h con más de 120 kg.']
   },
   {
@@ -1004,8 +1005,8 @@ window.ANTIBIOTICOS = [
     diluNota: 'Reconstituir con agua para inyección y diluir en 50–100 ml.',
     administracion: 'Perfusión IV en 20–60 min. Admite IV directa lenta en 3–5 min (más rápida puede dar arritmias).',
     cubre: ['Neumococo, también con sensibilidad disminuida a penicilina', 'Estreptococos', 'H. influenzae y M. catarrhalis', 'N. meningitidis y N. gonorrhoeae', 'Enterobacterias sin BLEE ni AmpC'],
-    noCubre: ['Enterococcus', 'Listeria', 'Pseudomonas', 'SARM', 'Anaerobios (B. fragilis)', 'Atípicos', 'Enterobacterias con BLEE o AmpC'],
-    espectroNota: 'S. aureus sensible a meticilina: actividad limitada; si se usa, dosis alta.',
+    noCubre: ['Enterococcus', 'Listeria', 'Pseudomonas', 'SARM', 'Anaerobios (B. fragilis)', 'Atípicos', 'Enterobacterias con BLEE o con AmpC de riesgo alto (Enterobacter, K. aerogenes, C. freundii)'],
+    espectroNota: 'S. aureus sensible a meticilina: actividad limitada; si se usa, dosis alta. Serratia, Morganella y Providencia (AmpC de riesgo bajo): válida si es sensible en el antibiograma. En las de riesgo alto, evitarla en infección invasiva aunque salga sensible: puede aparecer resistencia durante el tratamiento.',
     contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico.',
     adversos: ['Diarrea y colitis por C. difficile.', 'Exantema y reacciones alérgicas.', 'Arritmias si se inyecta en menos de 1 min por vía central.', 'Encefalopatía y convulsiones con dosis altas en insuficiencia renal.', 'Neutropenia en tratamientos largos.'],
     interacciones: ['Aminoglucósidos: más nefrotoxicidad; no mezclar en la misma bolsa.', 'Probenecid: sube los niveles.'],
@@ -1016,7 +1017,7 @@ window.ANTIBIOTICOS = [
       ['Difusión', 'Buena en LCR con meninges inflamadas, pulmón, orina y hueso. Menos biliar que ceftriaxona.'],
       ['Respuesta esperable', 'Mejoría en 48–72 h.']
     ],
-    fuentes: ['Ficha técnica de cefotaxima (CIMA, AEMPS), apartados 4.2 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 1 g × 3 IV; alta 2 g × 3 IV; meningitis 2 g × 4 IV.'],
+    fuentes: ['Ficha técnica de cefotaxima (CIMA, AEMPS), apartados 4.2 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 1 g × 3 IV; alta 2 g × 3 IV; meningitis 2 g × 4 IV.', 'IDSA 2024 Guidance on the Treatment of Antimicrobial-Resistant Gram-Negative Infections (AmpC).', 'EUCAST Expert Rules v3.2, Enterobacterales (AmpC).'],
     pendiente: ['La ficha técnica reduce a la mitad con ClCr <10; aquí, desde ≤20.', 'Hemodiálisis: 1–2 g cada 24 h tras la sesión.']
   },
   {
@@ -1076,8 +1077,8 @@ window.ANTIBIOTICOS = [
     diluNota: 'Reconstituir con agua para inyección, esperar a que salga el gas y diluir en 50–100 ml.',
     administracion: 'Perfusión IV en 30 min. Admite IV directa lenta en 3–5 min.',
     cubre: ['Pseudomonas aeruginosa', 'Enterobacterias sin BLEE ni AmpC', 'H. influenzae y M. catarrhalis', 'N. meningitidis', 'Burkholderia pseudomallei'],
-    noCubre: ['S. aureus (actividad pobre)', 'Neumococo y estreptococos (poco fiable)', 'Enterococcus', 'Listeria', 'Anaerobios', 'Enterobacterias con BLEE o AmpC', 'Acinetobacter (variable)', 'Atípicos'],
-    espectroNota: 'En neumonía comunitaria o infección de piel no sirve sola: cubre mal neumococo y S. aureus.',
+    noCubre: ['S. aureus (actividad pobre)', 'Neumococo y estreptococos (poco fiable)', 'Enterococcus', 'Listeria', 'Anaerobios', 'Enterobacterias con BLEE o con AmpC de riesgo alto (Enterobacter, K. aerogenes, C. freundii)', 'Acinetobacter (variable)', 'Atípicos'],
+    espectroNota: 'En neumonía comunitaria o infección de piel no sirve sola: cubre mal neumococo y S. aureus. Serratia, Morganella y Providencia (AmpC de riesgo bajo): válida si es sensible en el antibiograma. En las de riesgo alto, evitarla en infección invasiva aunque salga sensible: puede aparecer resistencia durante el tratamiento.',
     contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico. Alergia a aztreonam: comparten cadena lateral (reacción cruzada).',
     adversos: ['Diarrea y colitis por C. difficile.', 'Encefalopatía, mioclonías y convulsiones si no se ajusta a la función renal.', 'Flebitis y exantema.', 'Selecciona enterobacterias con AmpC o BLEE.'],
     interacciones: ['Aminoglucósidos: más nefrotoxicidad; no mezclar en la misma bolsa.', 'Cloranfenicol: antagonismo; evitar juntos.'],
@@ -1088,7 +1089,7 @@ window.ANTIBIOTICOS = [
       ['Difusión', 'Buena en LCR con meninges inflamadas, pulmón, orina, hueso y peritoneo.'],
       ['Respuesta esperable', 'Mejoría en 48–72 h; en neutropenia febril, la fiebre puede tardar 3–5 días en ceder.']
     ],
-    fuentes: ['Ficha técnica de Fortam (CIMA, AEMPS), apartados 4.2, 4.3 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 1 g × 3 IV; alta 2 g × 3 IV o 1 g × 6 IV.'],
+    fuentes: ['Ficha técnica de Fortam (CIMA, AEMPS), apartados 4.2, 4.3 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 1 g × 3 IV; alta 2 g × 3 IV o 1 g × 6 IV.', 'IDSA 2024 Guidance on the Treatment of Antimicrobial-Resistant Gram-Negative Infections (AmpC).', 'EUCAST Expert Rules v3.2, Enterobacterales (AmpC).'],
     pendiente: ['Dosis alta con insuficiencia renal: 2 g por dosis con el intervalo de la ficha técnica.', 'Hemodiálisis dosis alta: 1–2 g tras cada sesión.']
   },
   {
@@ -1258,9 +1259,9 @@ window.ANTIBIOTICOS = [
     diluyentes: ['SF 0,9 %', 'SG 5 %'],
     diluNota: 'Reconstituir con agua para inyección y diluir en 50–100 ml.',
     administracion: 'Perfusión IV en 30 min. Admite IV directa lenta en 3–5 min.',
-    cubre: ['Pseudomonas aeruginosa', 'Enterobacterias, también con AmpC (Enterobacter, C. freundii, Serratia, Morganella)', 'Neumococo y estreptococos', 'S. aureus sensible a meticilina', 'H. influenzae y M. catarrhalis', 'N. meningitidis'],
+    cubre: ['Pseudomonas aeruginosa', 'Enterobacterias, también con AmpC (Enterobacter, K. aerogenes, C. freundii, Serratia, Morganella)', 'Neumococo y estreptococos', 'S. aureus sensible a meticilina', 'H. influenzae y M. catarrhalis', 'N. meningitidis'],
     noCubre: ['Enterococcus', 'Listeria', 'SARM', 'Anaerobios (B. fragilis)', 'Enterobacterias con BLEE (poco fiable) o carbapenemasa', 'Atípicos'],
-    espectroNota: 'Buena opción en Enterobacter y otras enterobacterias con AmpC sensibles.',
+    espectroNota: 'De elección en infección invasiva por enterobacterias con AmpC de riesgo alto (Enterobacter, K. aerogenes, C. freundii), a dosis alta, si es sensible y no hay BLEE.',
     contra: 'Alergia a cefalosporinas o reacción grave (anafilaxia) a otro betalactámico.',
     adversos: ['Neurotoxicidad: confusión, mioclonías, estatus no convulsivo; más con insuficiencia renal.', 'Diarrea y colitis por C. difficile.', 'Exantema y flebitis.', 'Coombs positivo; neutropenia en tratamientos largos.'],
     interacciones: ['Aminoglucósidos y diuréticos de asa: más nefrotoxicidad.', 'Metronidazol, vancomicina, aminoglucósidos: no mezclar en la misma bolsa.'],
@@ -1271,7 +1272,7 @@ window.ANTIBIOTICOS = [
       ['Difusión', 'Buena en LCR con meninges inflamadas, pulmón, orina, bilis y peritoneo.'],
       ['Respuesta esperable', 'Mejoría en 48–72 h. Confusión o mioclonías nuevas: pensar en toxicidad antes que en fracaso.']
     ],
-    fuentes: ['Ficha técnica de cefepima (CIMA, AEMPS), apartados 4.2 y 4.4.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 1 g × 3 IV o 2 g × 2 IV; alta 2 g × 3 IV.'],
+    fuentes: ['Ficha técnica de cefepima (CIMA, AEMPS), apartados 4.2 y 4.4.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 1 g × 3 IV o 2 g × 2 IV; alta 2 g × 3 IV.', 'IDSA 2024 Guidance on the Treatment of Antimicrobial-Resistant Gram-Negative Infections (AmpC).', 'EUCAST Expert Rules v3.2, Enterobacterales (AmpC).'],
     pendiente: ['Dosis habitual: 2 g cada 12 h (también vale 1 g cada 8 h).', 'Hemodiálisis: 500 mg cada 24 h (habitual) y 1 g cada 24 h (alta).']
   },
   {
