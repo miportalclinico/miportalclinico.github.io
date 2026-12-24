@@ -25,6 +25,17 @@ function autoValue(a: Alias,line: string){
  return v?{...base,...v}:null;
 }
 
+// Pruebas que el laboratorio acompaña de comentarios con cifras («LDL en pacientes <18 años
+// es c-LDL <130 mg/dL», «Calprotectina entre 80 y 160 µg/g»): son objetivos, no resultados.
+const COMMENTED_KEYS=new Set(['col_total','col_hdl','col_ldl','col_non_hdl','col_vldl','calprotectina']);
+function isThresholdComment(tail: string,val: Value): boolean{
+ const t=clean(tail);
+ if(/^(?:en|es|entre|para|si|de|del|menor|mayor|inferior|superior|segun|debe|recomendad[oa]|deseable|optimo|objetivo)\b/.test(t))return true;
+ if(/\b(?:pacientes?|riesgo|rcv|objetivos?|recomendad[oa]s?|anos|prevencion|interpretacion)\b/.test(t))return true;
+ // «LDL <130 mg/dL» sin intervalo: es un umbral. Un «<10» del límite de detección sí es resultado.
+ return val.num>=40&&/^[<>]/.test(val.raw)&&!val.range&&!val.limit;
+}
+
 export function parse(source: string): Parsed{
  const text=normalizeSource(source)
  // A copied PDF/table may join the chemistry heading to the end of a previous range.
@@ -34,10 +45,12 @@ export function parse(source: string): Parsed{
  // y no llegan ni al informe ni a los listados de revisión. Solo se cuenta cuántas.
  let personalLines=0;
  const segments=text.split(/(\n|;(?=\s*[A-Za-zÁÉÍÓÚáéíóú]))/),lines=[],lineSeparators=[];for(let i=0;i<segments.length;i+=2){const l=segments[i].trim();if(l&&PERSONAL_LINE.test(l)){personalLines++;continue;}if(l){for(const part of splitAnalytes(l)){lines.push(part);lineSeparators.push(i?segments[i-1]:'');}}}
- const items: Item[]=[],unrecognized: Note[]=[],skipped: Note[]=[],dates=new Set<string>(),cultures: Culture[]=[],texts: Record<string, string>={};
+ const lipidRatios: Item[]=[],items: Item[]=[],unrecognized: Note[]=[],skipped: Note[]=[],dates=new Set<string>(),cultures: Culture[]=[],texts: Record<string, string>={};
  const gas={sourceType:'',suppliedType:false,comment:''};let respiratoryPanel=null,respiratoryBoilerplate=false,currentCulture=null,seenGas=false,sectionHint='',pendingAdministrative=false,microGroup='',microTable=false,microPending='',coagAnnulledCount=0,narrative='',captureNarrative=false;
  // Apartado de un líquido biológico abierto («LÍQUIDO PLEURAL»): sus filas no son de sangre.
  let fluidCtx: {id: string; title: string}|null=null,fluidItems=0;
+ // Dentro del sistemático (tira) de orina, no de la bioquímica de orina.
+ let urineStrip=false;
  // Ya no se detiene la lectura por datos personales: se han quitado arriba.
  const personal=false;
  if(personalLines)unrecognized.push({line:'[Datos del paciente]',reason:'Se '+(personalLines===1?'ha ignorado 1 línea':'han ignorado '+personalLines+' líneas')+' con datos del paciente: no se usan ni aparecen en el informe'});
@@ -243,15 +256,24 @@ export function parse(source: string): Parsed{
    currentCulture=null;
   }
   const gn=clean(line),hdr=isHeader(gn);
-  // Cocientes y mensajes del sedimento: no confundir con colesterol LDL medido.
-  if(/^(?:[ií]ndice\s+colesterol\s+total\s*\/|colesterol\s+ldl\s*\/|[ií]ndice\s+colesterol\s+ldl\s*\/)/i.test(gn)){continue;}
+  // Cocientes lipídicos del laboratorio: no confundir con el colesterol medido. Se guardan
+  // aparte y solo se usan si faltan los valores con los que se calculan (ver el final).
+  {
+   const ratio=gn.match(/^(?:indice\s+|cociente\s+|relacion\s+)?(?:colesterol\s+(total|ldl)|(ldl))\s*\/\s*(?:colesterol\s+)?hdl\b/);
+   if(ratio){
+    const total=ratio[1]==='total',val=extractValue(gn.slice(ratio[0].length));
+    if(val&&!val.columns){delete val.previous;lipidRatios.push({key:total?'ratio_ct_hdl':'ratio_ldl_hdl',name:total?'Colesterol total/HDL':'LDL/HDL',short:total?'colesterol total/HDL':'LDL/HDL',section:'lipidico',...val,unit:'',line});}
+    continue;
+   }
+   if(/^(?:indice\s+colesterol\s+(?:total|ldl)\s*\/|colesterol\s+ldl\s*\/)/.test(gn))continue;
+  }
   // «Sedimento urinario: De 11 a 20 leucocitos/campo, Moderada bacteriuria, …» (texto del laboratorio, sin interpretar).
   {const sm=line.match(/^\s*sedimento(?:\s+urinario)?\s*:\s*(.+)$/i);if(sm&&!/^\s*$/.test(sm[1])){const txt=sm[1].split(/\s*,\s*/).map(x=>/^[A-ZÁÉÍÓÚ][a-záéíóúñ]/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x).join(', ');items.push({key:'sedimento_'+items.length,name:'Sedimento urinario',short:'sedimento',section:'orina_sistema',num:NaN,raw:txt,unit:'',range:null,abnormal:null,line,qualitative:true});sectionHint='orina';continue;}}
   if(sectionHint==='orina'&&/^(?:leucocitos|hemat[ií]es)\s+aislados?$/i.test(gn)){items.push({key:'sedimento_'+items.length,name:'Sedimento urinario',short:'Sedimento',section:'orina_sistema',num:NaN,raw:line.toLowerCase(),unit:'',range:null,abnormal:null,line,qualitative:true});continue;}
   // Reconocer el tipo de muestra antes de consumir la línea como encabezado.
   // Nunca deducir arterial/venosa por los valores analíticos.
   if(/\bgasometria\s+(?:arterial|venosa)\b|\b(?:sangre|muestra)\s+(?:arterial|venosa)\b/.test(gn)){gas.sourceType=/\barterial\b/.test(gn)?'arterial':'venosa';gas.suppliedType=true;seenGas=true;}
-  if(hdr){sectionHint=hdr;if(hdr==='gasometria')seenGas=true;pendingAdministrative=false;continue;}
+  if(hdr){sectionHint=hdr;if(hdr==='orina')urineStrip=!/bioquimica|orina aislada/.test(gn);if(hdr==='gasometria')seenGas=true;pendingAdministrative=false;continue;}
   // Solo fechas de la MUESTRA; no nacimientos, firmas, impresión ni notas históricas.
   const dated=/\b(?:extracci[oó]n|toma de muestra|fecha de realizaci[oó]n)\b/i.test(line)?line.match(DATE_RE):null;
   if(dated)for(const d of dated)dates.add(d);
@@ -298,6 +320,13 @@ export function parse(source: string): Parsed{
     // La anotación 'en ayunas' acompaña al umbral del laboratorio, no a la unidad del resultado.
     val.unit=val.unit.replace(/\s+en\s+ayunas\s*$/i,'').trim();
    }
+   // La HbA1c se informa solo en % (NGSP): la misma cifra en mmol/mol (IFCC) se descarta.
+   if(mapped.key==='hba1c'&&(/mmol\s*\/\s*mol/i.test(line)||/\bifcc\b/i.test(line)&&val.unit!=='%')){
+    skipped.push({line,reason:'HbA1c en mmol/mol: se informa solo en %'});continue;
+   }
+   if(COMMENTED_KEYS.has(mapped.key)&&!val.qualitative&&isThresholdComment(tail,val)){
+    skipped.push({line,reason:'Umbral u objetivo del laboratorio, no resultado del paciente'});continue;
+   }
    let key=mapped.key,section=mapped.section;
    if(key==='neutro'||key==='linfo'||key==='retic'){
     if(key==='retic'&&/\b(?:abs|absolutos?)\b/i.test(line))key='retic_abs';
@@ -310,21 +339,24 @@ export function parse(source: string): Parsed{
      if(key==='upcr'||key==='prot_orina'){section='orina_bioq';}
      else if(key==='uacr'){section='orina_bioq';}
      else if(['sodio_creat_orina','potasio_creat_orina','bun_creat_orina'].includes(key)){section='orina_bioq';}
-     else if(['creatinina','urea','albumina','sodio','potasio','cloro','glucosa','osmol'].includes(key)){
+     else if(['creatinina','urea','albumina','sodio','potasio','cloro','calcio','magnesio','fosforo','zinc','cobre','selenio','plomo','glucosa','osmol'].includes(key)){
        section='orina_bioq';key=key+'_orina';
      }else if(['ph','hematíes','leucocitos','glucosa','proteinas','bili_total','nitrito_orina','cetonas_orina','urobilinogeno_orina'].includes(key)||['leuc_orina','hem_orina','proteinuria','densidad'].includes(key)){
-       section='orina_sistema';if(key==='ph')key='ph_orina';if(key==='hematíes')key='hematíes_orina';if(key==='leucocitos')key='leucocitos_orina';if(key==='bili_total'){key='bili_orina';mapped={...mapped,name:'Bilirrubina en orina',short:'bilirrubina'};};
+       section='orina_sistema';urineStrip=true;if(key==='ph')key='ph_orina';if(key==='hematíes')key='hematíes_orina';if(key==='leucocitos')key='leucocitos_orina';if(key==='bili_total'){key='bili_orina';mapped={...mapped,name:'Bilirrubina en orina',short:'bilirrubina'};};
      }
    }
    // El catálogo local puede asignar IDs genéricos a analitos urinarios.
-   // Canonizar los tres utilizados por FeNa/FeUrea sin inferir otras muestras.
+   // Canonizar los utilizados por FeNa/FeUrea y los iones sin inferir otras muestras.
    if(section==='orina_bioq'&&key.startsWith('catalogo_')){
     const label=clean(mapped.name);
     if(/^sodio (?:en )?orina$/.test(label))key='sodio_orina';
     else if(/^creatinina (?:en )?orina$/.test(label))key='creatinina_orina';
     else if(/^urea (?:en )?orina$/.test(label))key='urea_orina';
+    else{const ion=label.match(/^(potasio|cloro|calcio|magnesio|fosforo) (?:en )?orina$/);if(ion)key=ion[1]+'_orina';}
    }
    if(key==='uacr')section='orina_bioq';
+   // Glucosa de la tira (sistemático): aparte de la glucosa medida en la bioquímica de orina.
+   if(key==='glucosa_orina'&&(urineStrip||val.qualitative&&!explicitPending(val.raw)))section='orina_sistema';
    if((key==='ph'||key==='hco3'||key==='pco2'||key==='po2')&&sectionHint==='gasometria'){section='gasometria';seenGas=true;}
    if(key==='calcio'&&/calcio corregido/i.test(line)){key='calcio_corr';}
    if(section==='gasometria')seenGas=true;
@@ -365,6 +397,8 @@ export function parse(source: string): Parsed{
    }
   }
  }
+ // Cociente del laboratorio: solo si no se puede calcular con los valores del propio informe.
+ for(const e of lipidRatios){const has=(k: string)=>items.some(x=>x.key===k&&Number.isFinite(x.num));if(!(has('col_hdl')&&has(e.key==='ratio_ct_hdl'?'col_total':'col_ldl')))items.push(e);}
  if(gas.comment){gas.sourceType='';gas.suppliedType=false;}
  return{items,cultures,unrecognized,skipped,dates:[...dates],multipleDates:dates.size>1,gas,seenGas,texts,personal};
 }

@@ -5,6 +5,10 @@
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
 > Última actualización: 22/12/2026 (Claude, Espectro de antimicrobianos).
+> Última actualización: 23/12/2026 (Claude, Analíticas: orina solo con lo alterado y sedimento al final).
+> Última actualización: 23/12/2026 (Claude, Evolucionador: marcar urgencias, ingreso, evolución o alta).
+> Última actualización: 23/12/2026 (Claude, Analíticas: perfil lipídico, calprotectina y HbA1c solo en %).
+> Última actualización: 23/12/2026 (Claude, Analíticas: iones con o sin símbolos).
 > Última actualización: 22/12/2026 (Claude, Antimicrobianos: revisión de las 65 fichas).
 > Última actualización: 22/12/2026 (Claude, Vademécum: revisión de las 88 fichas).
 > Última actualización: 22/12/2026 (Claude, Antimicrobianos: cuarta tanda de fichas).
@@ -48,6 +52,34 @@
 - Se entra desde el inicio de Antimicrobianos y desde el apartado «Espectro» de cada ficha. Las tablas de referencia que envió Javier se citan en las fuentes; el diseño es propio.
 - **Al añadir una ficha o cambiar su espectro, revisar su fila en `espectro_datos.js`**: `tests/espectro.test.js` falla si falta o si contradice a la ficha.
 - **Pendiente de Javier:** casillas que su ficha no menciona y se han completado aparte.
+## 23/12/2026 · Claude · analíticas: orina más corta y sedimento al final (pedido por Javier)
+- **Regla del informe:** del sistemático, glucosa, proteínas, cetonas, bilirrubina, urobilinógeno, hematíes y leucocitos solo se escriben si están alterados (`urineForReport` en `src/analiticas/informe.ts`). Densidad, pH, nitritos y la bioquímica de orina se escriben siempre. «No procede» nunca se escribe.
+- Glucosa medida y de la tira a la vez: se deja la alterada; si lo están las dos, la medida. La de la tira tiene ahora `section:'orina_sistema'`.
+- El sedimento se lee también con el texto en la misma fila (`joinSediment` en `filas.ts`) y va siempre al final de la orina, detrás de los cálculos.
+- Arreglado: con el asterisco pegado al valor («*5,43 mg/dL») se perdía el resultado; también el filtrado con la nota «Indicador ERC…» en la misma fila.
+- Pruebas: `tests/analiticas_orina.test.js` y el caso `real_orina_glucosa_y_sedimento`.
+
+## 23/12/2026 · Claude · Evolucionador: momento de cada analítica (pedido por Javier)
+
+- «Analíticas cargadas» (antes «Archivos cargados», ahora abierto al cargar) tiene en cada analítica cuatro botones: Urgencias, Ingreso, Evolución y Alta. Sale marcado lo que deduce `classify()`; al cambiarlo se rehace el informe, salvo que haya cambios manuales. Sin marcas, el informe es el de antes, con la excepción de abajo.
+- `f.mark` = lo que marca el usuario; `f.role` = lo que se muestra; `f.phase` = bloque del informe (`ingreso` y `evol` van a Hospitalización; la de ingreso es la base). Varias con la misma marca se unen: la base y lo que solo traen las demás. Lo posterior al alta sin marcar sale como «Control posterior».
+- Una analítica sin fecha entra en la evolución si se marca (`timeline()` la coloca según su momento); no sale en la gráfica, sí en la tabla.
+- Si solo hay analíticas de un momento, PCR, gasometría y cultivos salen en ese bloque y no en uno de Hospitalización vacío.
+- **Fallo corregido:** al pegar varias seguidas con resultados del tipo «Hemoglobina: 10,1 g/dL», `splitReports()` los tomaba por encabezado y los pasaba a la analítica siguiente, con otra fecha.
+- Pruebas en `tests/evolucionador.test.js`.
+
+## 23/12/2026 · Claude · Analíticas: perfil lipídico, calprotectina y HbA1c (pedido por Javier)
+- Los límites sin paréntesis («132 mg/dL  <170») se tomaban por otra columna de resultados y se perdían colesterol total, LDL y triglicéridos. Ya se leen como límite (`valor.ts`, `BARE_LIMIT`), y salen el perfil y los cocientes.
+- LDL «calculado» y «directo» son LDL; el VLDL ya no se lee como colesterol total; los objetivos de los comentarios («c-LDL <130 mg/dL») no son resultados.
+- El cociente colesterol total/HDL (o LDL/HDL) del laboratorio solo sale si no están los valores para calcularlo.
+- HbA1c solo en %: la cifra en mmol/mol (IFCC) se descarta siempre. Calprotectina fecal, en «Otros resultados».
+
+## 23/12/2026 · Claude · Analíticas: iones con o sin símbolos (pedido por Javier)
+
+- Mis preferencias → Bioquímica → casilla «Iones con símbolos» (`#optIonSymbols`, opción `ionSymbols` de `format()`), marcada por defecto: Na, K, Cl, Ca, Mg, P, Zn, Cu, Se, Pb. Desmarcada: sodio, potasio, cloro, calcio, magnesio, fosfato, zinc, cobre, selenio, plomo. Vale para sangre, orina y líquidos biológicos, en todos los perfiles y en el evolucionador (`labelIons()` en `informe.ts`). Javier descartó el desplegable y la opción «Mixto».
+- El lector reconoce ahora zinc, cobre, selenio y plomo (antes quedaban como «no catalogada»). «Se» suelto no se lee como selenio, por frases como «Se reciben 2 tubos».
+- **Fallo corregido:** calcio, magnesio y fosfato de orina, y todos los iones bajo un encabezado de líquido («LÍQUIDO ASCÍTICO»), salían en la bioquímica de sangre. Claves nuevas `calcio_orina`, `magnesio_orina`, `fosforo_orina`… y `liq_<líquido>_sodio`…
+- Pruebas: `tests/analiticas_iones.test.js`.
 
 ## 22/12/2026 · Claude · Antimicrobianos: revisión de las 65 fichas (pedido por Javier)
 

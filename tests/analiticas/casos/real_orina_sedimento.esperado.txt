@@ -1,5 +1,5 @@
 # Informe
-- Orina: densidad 1.020, pH 5,0, Leucocitos 500, Hematíes 10, nitritos: Negativo, Glucosa urinaria: Normal, proteínas 25 mg/dL, cetonas: Negativo, urobilinógeno: Normal, bilirrubina 1, creatinina 100,00 mg/dL, proteínas totales 20,6 mg/dL, proteínas/creatinina 206,0 mg/g creatinina, Sodio urinario 46 mmol/L, Na/creatinina 46,00 mmol/g creatinina, Potasio urinario 64,9 mmol/L, K/creatinina 64,9 mmol/g creatinina, sedimento: de 11 a 20 leucocitos/campo, moderada bacteriuria, moderadas células de vías intermedias, escasas células de vías bajas, escasos cristales de oxalato cálcico monohidratados.
+- Orina: densidad 1.020, pH 5,0, Leucocitos 500, nitritos: Negativo, proteínas 25 mg/dL, bilirrubina 1, creatinina 100,00 mg/dL, proteínas totales 20,6 mg/dL, proteínas/creatinina 206,0 mg/g creatinina, Na 46 mmol/L, Na/creatinina 46,00 mmol/g creatinina, K 64,9 mmol/L, K/creatinina 64,9 mmol/g creatinina, sedimento: de 11 a 20 leucocitos/campo, moderada bacteriuria, moderadas células de vías intermedias, escasas células de vías bajas, escasos cristales de oxalato cálcico monohidratados.
 
 # Valores leídos
 creatinina_orina = 100,00 mg/dL [80-150] (normal)

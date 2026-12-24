@@ -55,7 +55,11 @@ export function normalizeSource(source: unknown): string{
  .replace(/\\\*/g,'*').replace(/\*\*/g,'').replace(/\\\|/g,'|')
  .replace(/\r/g,'').replace(/[\u00a0\u200b\u200c\u200d]/g,' ')
  // Puntos de relleno entre el nombre y el valor («Hemoglobina......10,2»).
- .replace(/([\p{L})\]])\s*\.{3,}\s*(?=[<>≤≥]?\s*-?\d)/gu,'$1 ');
+ .replace(/([\p{L})\]])\s*\.{3,}\s*(?=[<>≤≥]?\s*-?\d)/gu,'$1 ')
+ // Asterisco de alterado pegado al valor («Creatinina  *5,43 mg/dL»): se separa para no perder el resultado.
+ .replace(/(^|[ \t|])(\*{1,3})(?=[<>≤≥]?\s*-?\d)/gm,'$1$2 ')
+ // Nota del laboratorio detrás del filtrado, en la misma fila: se quita la nota, no el resultado.
+ .replace(/^(.*\bfiltrado glomerular\b.*\d.*?)\s+indicador\s+erc\b.*$/gim,'$1');
  // Copias del visor: determinación | vacío | valor | intervalo | técnico | muestra.
  // Nunca importar columnas de profesionales ni otras columnas no clínicas.
  const copiedViewer=/(?:\|[^\n]*\bTEL\s*:|\|\s*[-:]+\s*\|)/i.test(t);
@@ -82,6 +86,7 @@ export function normalizeSource(source: unknown): string{
  .replace(/(tiempo de tromboplastina parcial activada)\s*\n\s*(\(aPTT\))/gi,'$1 $2');
  t=joinFluidRows(t);
  t=joinViewerBlocks(t);
+ t=joinSediment(t);
  // Join split reference ranges, and vertical table rows only when the label is exact.
  t=t.replace(/(\(\s*[<>]?\s*[-\d.,]+\s*[-–])\s*\n\s*([-\d.,]+\s*\))/g,'$1 $2');
  // Tablas copiadas con una celda por línea: nombre / valor / unidad / intervalo.
@@ -205,9 +210,36 @@ function sedimentBlock(L: string[],nb: number[],cell: (k: number)=>string,repl: 
  }
 }
 
+// Sedimento con el texto en la misma fila («Sedimento urinario   De 11 a 20 hematies/campo.») y el
+// resto de frases debajo, con o sin líneas en blanco. Se deja igual que la copia del visor:
+// «Sedimento urinario: frase, frase». «No procede» no se toca: el lector lo descarta.
+const SED_START=/^(?:de\s+\d|m[aá]s\s+de|menos\s+de|[<>]?\s*\d+(?:\s*[-–]\s*\d+)?\s+\S+\s*\/\s*campo|escas|moderad|abundant|frecuent|numeros|algun|aislad|ocasional|presencia|ausencia|no\s+se\s+observ|se\s+observ|sin\s+(?:alterac|elementos)|bacteri|c[eé]lul|cilindr|cristal|levadur|hongo|moco|filament|tricomon|(?:leucocit|hemat[ií]e)\S*\s+(?:aislad|escas|abundant|moderad))/i;
+function joinSediment(t: string): string{
+ const L=t.split('\n'),out: string[]=[];
+ for(let i=0;i<L.length;i++){
+  const m=L[i].match(/^\s*(sedimento(?:\s+urinario)?)(?:\s*:\s*|\s+|$)[*]?\s*(.*)$/i);
+  if(!m||m[2]&&!SED_START.test(m[2])&&!SED_TEXT.test(m[2])||/^no\s+procede/i.test(m[2])){out.push(L[i]);continue;}
+  const phrases: string[]=m[2]?[m[2].trim()]:[];
+  let last=i;
+  for(let j=i+1;j<L.length;j++){
+   const c=L[j].trim();if(!c)continue;
+   const prev=phrases[phrases.length-1];
+   // Frase partida en dos líneas: sigue justo debajo, en minúscula y sin punto antes.
+   if(prev&&j===last+1&&!/\.$/.test(prev)&&/^[a-záéíóúñ(\/]/.test(c)&&!SED_START.test(c))phrases[phrases.length-1]+=' '+c;
+   else if(SED_START.test(c)&&SED_TEXT.test(c))phrases.push(c);
+   else break;
+   last=j;
+  }
+  if(!phrases.length){out.push(L[i]);continue;}
+  out.push(m[1]+': '+phrases.map(x=>x.replace(/\s+/g,' ').replace(/\s*\.$/,'').replace(/\.\s+/g,', ')).join(', '));
+  i=last;
+ }
+ return out.join('\n');
+}
+
 // Solo estados expresos del laboratorio; «PENDIENTE» nunca se infiere de un valor ausente.
 export const LAB_CANCELLED = /\b(?:prueba\s+anulad[ao]|anulad[ao]\s+por\s+regla|no\s+procede|muestra\s+(?:no\s+recibida|no\s+disponible|no\s+procesada|insuficiente|coagulada|hemolizada|hemol[ií]tica|contaminada|rechazada)|(?:tubo|muestra)\s+con\s+(?:hem[oó]lisis|co[aá]gulo)|error\s+(?:de\s+)?laboratorio|determinaci[oó]n\s+no\s+realizada|prueba\s+rechazada|no\s+se\s+realiza|no\s+se\s+ha\s+realizado|incidencias?|hem[oó]lisis|muestra\s+lip[eé]mica|interferencia\s+anal[ií]tica|sin\s+muestra)\b/i;
-export const LAB_NOTES = /^(?:servicio\s+extreme[nñ]o\s+de\s+salud|informe\s+(?:parcial|de\s+laboratorio)|(?:determinaci[oó]n|descripci[oó]n)\s+(?:resultado|valor)|(?:v\.?\s*referencia|rango|unidades)\s*$|hem[aá]timetri[aá]|hematolog[ií]a|bioqu[ií]mica|marcadores(?:\s+bioqu[ií]micos)?\s+de\s+anemia|marcadores\s+tumorales|metabolismo\s+lip[ií]dico|serolog[ií]a|microbiolog[ií]a|hormonas|sistem[aá]tico\s+orina|validado\s+por|validadores?\s+cl[ií]nicos?|validadores?\s+t[eé]cnicos?|f\.?\s*firma|n[º°]\s*(?:de\s*)?petici[oó]n|p[aá]gina\s+\d+|resultado\s+rescatado\s+de\s+hist[oó]rico|el\s+resultado\s+mostrado|valores\s+recomendados|riesgo\s+aterog[eé]nico|normal\s+o\s+indicador|cociente\s+no\s+calculable|prueba\s+trepon[eé]mica|determinaci[oó]n\s+cualitativa|no\s+procede\s+la\s+repetici[oó]n|seg[uú]n\s+las\s+recomendaciones)/i;
+export const LAB_NOTES = /^(?:servicio\s+extreme[nñ]o\s+de\s+salud|informe\s+(?:parcial|de\s+laboratorio)|(?:determinaci[oó]n|descripci[oó]n)\s+(?:resultado|valor)|(?:v\.?\s*referencia|rango|unidades)\s*$|hem[aá]timetri[aá]|hematolog[ií]a|bioqu[ií]mica|marcadores(?:\s+bioqu[ií]micos)?\s+de\s+anemia|marcadores\s+tumorales|metabolismo\s+lip[ií]dico|serolog[ií]a|microbiolog[ií]a|hormonas|sistem[aá]tico\s+orina|validado\s+por|validadores?\s+cl[ií]nicos?|validadores?\s+t[eé]cnicos?|f\.?\s*firma|n[º°]\s*(?:de\s*)?petici[oó]n|p[aá]gina\s+\d+|resultado\s+rescatado\s+de\s+hist[oó]rico|el\s+resultado\s+mostrado|valores\s+recomendados|riesgo\s+aterog[eé]nico|normal\s+o\s+indicador|cociente\s+no\s+calculable|prueba\s+trepon[eé]mica|determinaci[oó]n\s+cualitativa|un\s+valor\s+de\s+nt-?\s*probnp|no\s+procede\s+la\s+repetici[oó]n|seg[uú]n\s+las\s+recomendaciones)/i;
 export const ADMIN_LINE = /^(?:fecha(?:\s+de)?|f\.?(?:\s*ingr|\s*firma)|paciente|solicitante|solicitado\s+por|procedencia|petici[oó]n|n[º°uú]mero|laboratorio|hospital|servicio\s+(?:extreme[nñ]o|de)|muestra|sexo|edad|unidad|identificador|secci[oó]n|observaciones|comentarios\s+generales|nombre|apellidos|cip|dni|nss|domicilio|poblaci[oó]n|provincia|cama|centro\s+solicitante|diagn[oó]stico|categ\.?)\b/i;
 // No dejar pasar cabeceras personales ni a los resultados ni a los listados de revisión.
 // Línea con datos del paciente (pegada por descuido): se descarta entera, sin

@@ -1,6 +1,6 @@
 # Informe
 - Hemograma: Hb 12,20 g/dL, Hto 36,10 %, VCM 93,00 fL, HCM 31,40 pg, CHCM 33,80 g/dL, ADE 15,10 %, Leucocitos 7.730/mm3 (neutrófilos 6.970/mm3, linfocitos 560/mm3, monocitos 180/mm3, eosinófilos 0/mm3, basófilos 20/mm3), Plaquetas 195.000/mm3, VPM 11,9 fL.
-- Bioquímica: glucosa 143 mg/dL, urea 47 mg/dL, creatinina 0,36 mg/dL, FGe >90, urato 2,6 mg/dL, proteínas 5,3 g/dL, albúmina 2,5 g/dL, Na 144 mmol/L, K 3,3 mmol/L, Cl 104 mmol/L, calcio 7,7 mg/dL, calcio corregido 8,9 mg/dL, magnesio 2,0 mg/dL, fosfato 1,80 mg/dL, osmolalidad 306 mOsm/kg, CPK 52 UI/L, LDH 272 UI/L, GOT 25 UI/L, GPT 23 UI/L, bilirrubina total 0,6 mg/dL, GGT 41 UI/L, FA 81 UI/L.
+- Bioquímica: glucosa 143 mg/dL, urea 47 mg/dL, creatinina 0,36 mg/dL, FGe >90, urato 2,6 mg/dL, proteínas 5,3 g/dL, albúmina 2,5 g/dL, Na 144 mmol/L, K 3,3 mmol/L, Cl 104 mmol/L, Ca 7,7 mg/dL, Ca corregido 8,9 mg/dL, Mg 2,0 mg/dL, P 1,80 mg/dL, osmolalidad 306 mOsm/kg, CPK 52 UI/L, LDH 272 UI/L, GOT 25 UI/L, GPT 23 UI/L, bilirrubina total 0,6 mg/dL, GGT 41 UI/L, FA 81 UI/L.
 - PCR: 142,3 mg/L.
 - Perfil férrico: hierro 72 μg/dL, ferritina 4128 ng/mL, transferrina 112 mg/dL, IST 51 %.
 - Vitaminas: vitamina B12 742 pg/mL, folato <2,0 ng/mL.
