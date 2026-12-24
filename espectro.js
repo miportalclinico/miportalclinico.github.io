@@ -18,83 +18,137 @@
       return { v: vals[i], ini: !une(i - 1), fin: !une(i + 1) };
     });
   }
-  // Filas de una tabla, en el orden de `secciones`. Con microorganismo: solo las activas, primero las que cubren.
-  function filas(tabla, fichas, { col = '', texto = '' } = {}) {
-    const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const cols = columnas(tabla), i = cols.findIndex((c) => c.id === col), q = norm(texto.trim());
-    const r = tabla.secciones.flatMap(([seccion, color, ids]) => ids.map((id) => ({ seccion, color, f: fichas.find((f) => f.id === id) }))).filter((x) => x.f)
-      .map(({ seccion, color, f }) => ({ ficha: f, seccion, color, vals: valores(tabla.filas[f.id]), aviso: tabla.filas[f.id][1] || '', matiz: tabla.filas[f.id][2] || '' }))
-      .filter((x) => !q || norm(x.ficha.nombre + ' ' + x.ficha.marca + ' ' + x.ficha.familia + ' ' + x.ficha.grupo + ' ' + x.seccion).includes(q));
-    return i < 0 ? r : r.filter((x) => x.vals[i]).sort((a, b) => b.vals[i] - a.vals[i]);
+  // Filas de una tabla, en el orden de `secciones`.
+  function filas(tabla, fichas) {
+    return tabla.secciones.flatMap(([seccion, ids]) => ids.map((id) => {
+      const [, aviso = '', matiz = ''] = tabla.filas[id];
+      return { ficha: fichas.find((f) => f.id === id), seccion, vals: valores(tabla.filas[id]), aviso, matiz };
+    })).filter((x) => x.ficha);
   }
+  // Reparte columnas o filas según su cobertura: { 2: cubre, 1: variable, 0: no cubre }.
+  const reparto = (xs, valor) => ({ 2: xs.filter((x) => valor(x) === 2), 1: xs.filter((x) => valor(x) === 1), 0: xs.filter((x) => !valor(x)) });
 
   function iniciar(E, D) {
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const DICE = ['No cubre', 'Variable', 'Cubre'];
-    const estado = { tabla: 'bacterias', col: '', abierta: '' };
-    const tablaDe = (id) => Object.keys(E).find((k) => E[k].filas[id]);
+    const estado = { tabla: 'bacterias', col: '', fila: '' };
+    let cols = [], fs = [];
 
-    function selector() {
-      const t = E[estado.tabla];
-      $('micro').innerHTML = '<option value="">¿Qué cubre a…?</option>' + t.grupos.map((g) => '<optgroup label="' + esc(g.etq) + '">' +
-        g.cols.map((c) => '<option value="' + c[0] + '"' + (c[0] === estado.col ? ' selected' : '') + '>' + esc(c[2]) + '</option>').join('') + '</optgroup>').join('');
-      document.querySelectorAll('input[name=tabla]').forEach((r) => { r.checked = r.value === estado.tabla; });
-    }
-
-    function detalle(x, n) {
-      const a = x.ficha, li = (xs) => '<ul>' + xs.map((y) => '<li>' + esc(y) + '</li>').join('') + '</ul>';
-      return '<tr class="det" id="det-' + a.id + '"><td colspan="' + n + '"><div class="detC">' + (x.matiz ? '<p class="matiz">' + esc(x.matiz) + '</p>' : '') +
-        '<div class="espG"><div class="si"><h2>✓ Cubre</h2>' + li(a.cubre) + '</div><div class="no"><h2>✕ No cubre</h2>' + li(a.noCubre) + '</div></div>' +
-        '<a class="abrir" href="antibioticos.html?ab=' + a.id + '">Abrir la ficha de ' + esc(a.nombre) + ' →</a></div></td></tr>';
-    }
-
+    // Dibuja la tabla y los dos desplegables. Solo al empezar y al cambiar de pestaña.
     function pintar() {
-      const t = E[estado.tabla], cols = columnas(t), n = cols.length + 1;
-      const fs = filas(t, D, { col: estado.col, texto: $('q').value });
-      const marca = (c) => (c.primera ? ' g0' : '') + (c.id === estado.col ? ' sel' : '');
-      let h = '<colgroup><col class="cN">' + cols.map(() => '<col>').join('') + '</colgroup><thead><tr class="gr"><td></td>' +
-        t.grupos.map((g) => '<th scope="colgroup" colspan="' + g.cols.length + '"><span class="lg">' + esc(g.etq) + '</span><span class="ct" aria-hidden="true">' + esc(g.corto) + '</span></th>').join('') + '</tr><tr class="mi"><th scope="col" class="n">Antimicrobiano</th>' +
-        cols.map((c) => '<th scope="col" class="' + marca(c).trim() + '" title="' + esc(c.largo) + '"><button type="button" data-col="' + c.id + '" aria-pressed="' + (c.id === estado.col) + '" aria-label="' + esc(c.etq + ' (' + c.largo) + '): ver qué lo cubre"><span>' + esc(c.etq) + '</span></button></th>').join('') + '</tr></thead><tbody>';
-      let corte = '';
-      const isel = cols.findIndex((c) => c.id === estado.col);
+      const t = E[estado.tabla], n = columnas(t).length + 1;
+      cols = columnas(t); fs = filas(t, D);
+      const opcion = (v, x) => '<option value="' + v + '">' + esc(x) + '</option>';
+      $('micro').innerHTML = opcion('', 'Microorganismo…') + t.grupos.map((g) => '<optgroup label="' + esc(g.etq) + '">' + g.cols.map((c) => opcion(c[0], c[2])).join('') + '</optgroup>').join('');
+      $('farmaco').innerHTML = opcion('', estado.tabla === 'hongos' ? 'Antifúngico…' : 'Antibiótico…') + t.secciones.map(([s]) => '<optgroup label="' + esc(s) + '">' + fs.filter((x) => x.seccion === s).map((x) => opcion(x.ficha.id, x.ficha.nombre)).join('') + '</optgroup>').join('');
+      document.querySelectorAll('input[name=tabla]').forEach((r) => { r.checked = r.value === estado.tabla; });
+
+      const g0 = (c) => (c.primera ? ' g0' : '');
+      let h = '<caption class="oc">Espectro: ' + esc(t.etq) + '</caption><colgroup><col class="cN">' + cols.map(() => '<col>').join('') + '</colgroup><thead><tr class="gr"><td class="n"></td>' +
+        t.grupos.map((g) => '<th scope="colgroup" colspan="' + g.cols.length + '" class="b-' + g.id + '"><span>' + esc(g.etq) + '</span></th>').join('') + '</tr><tr class="mi"><th scope="col" class="n">Antimicrobiano</th>' +
+        cols.map((c) => '<th scope="col" class="b-' + c.grupo + g0(c) + '" data-c="' + c.id + '" title="' + esc(c.largo) + '"><button type="button" aria-pressed="false" aria-label="' + esc(c.etq + ' (' + c.largo) + '): resaltar"><span>' + esc(c.etq) + '</span></button></th>').join('') + '</tr></thead><tbody>';
+      let seccion = '';
       for (const x of fs) {
-        const a = x.ficha, ab = estado.abierta === a.id;
-        const titulo = isel < 0 ? x.seccion : x.vals[isel] === 2 ? 'Lo cubren' : 'Cobertura variable';
-        if (titulo !== corte) h += '<tr class="fam' + (isel < 0 ? ' s-' + x.color : '') + '"><th scope="rowgroup" colspan="' + n + '">' + esc(corte = titulo) + '</th></tr>';
-        h += '<tr class="f s-' + x.color + (ab ? ' ab' : '') + '" data-id="' + a.id + '"><th scope="row" class="n"><button type="button" aria-expanded="' + ab + '">' + esc(a.nombre) + (x.aviso ? '<small>' + esc(x.aviso) + '</small>' : '') + '</button></th>' +
-          tramos(cols, x.vals).map((c, i) => '<td class="' + marca(cols[i]).trim() + '" title="' + esc(cols[i].largo + ': ' + DICE[c.v].toLowerCase()) + '">' +
-            '<i class="v' + c.v + (c.ini ? ' ini' : '') + (c.fin ? ' fin' : '') + '"></i><span class="oc">' + DICE[c.v] + '</span></td>').join('') + '</tr>' + (ab ? detalle(x, n) : '');
+        if (x.seccion !== seccion) h += '<tr class="fam"><th scope="rowgroup" colspan="' + n + '"><span>' + esc(seccion = x.seccion) + '</span></th></tr>';
+        h += '<tr class="f" data-id="' + x.ficha.id + '"><th scope="row" class="n"><button type="button" aria-pressed="false">' + esc(x.ficha.nombre) + (x.aviso ? '<small>' + esc(x.aviso) + '</small>' : '') + '</button></th>' +
+          tramos(cols, x.vals).map((c, i) => '<td class="b-' + cols[i].grupo + g0(cols[i]) + '" data-c="' + cols[i].id + '" title="' + esc(x.ficha.nombre + ' · ' + cols[i].largo + ': ' + DICE[c.v].toLowerCase()) + '">' +
+            '<i class="v' + c.v + (c.ini ? ' ini' : '') + (c.fin ? ' fin' : '') + '"></i><span class="oc">' + DICE[c.v] + '</span></td>').join('') + '</tr>';
       }
       $('tabla').className = 'esp t-' + estado.tabla;
-      $('tabla').innerHTML = '<caption class="oc">Espectro: ' + esc(t.etq) + '</caption>' + h + (fs.length ? '' : '<tr><td class="vacio" colspan="' + n + '">Sin resultados.</td></tr>') + '</tbody>';
+      $('tabla').innerHTML = h + '</tbody>';
+      $('caja').scrollTo(0, 0);
+      marcar();
     }
 
-    function elegir(col) { estado.col = col; $('micro').value = col; pintar(); }
-    $('tabla').addEventListener('click', (ev) => {
-      const c = ev.target.closest('[data-col]');
-      if (c) { elegir(estado.col === c.dataset.col ? '' : c.dataset.col); const b = $('tabla').querySelector('[data-col="' + c.dataset.col + '"]'); if (b) b.focus({ preventScroll: true }); return; }
-      const f = ev.target.closest('tr.f'); if (!f) return;
-      estado.abierta = estado.abierta === f.dataset.id ? '' : f.dataset.id; pintar();
-      $('tabla').querySelector('tr[data-id="' + f.dataset.id + '"] button').focus({ preventScroll: true });
-    });
-    $('micro').addEventListener('change', (ev) => elegir(ev.target.value));
-    $('q').addEventListener('input', () => {
-      // Al buscar un antifúngico desde «Bacterias», se pasa solo a su tabla.
-      const op = { texto: $('q').value };
-      if (op.texto.trim() && !filas(E[estado.tabla], D, op).length) {
-        const otra = Object.keys(E).find((k) => filas(E[k], D, op).length);
-        if (otra) { estado.tabla = otra; estado.col = ''; selector(); }
-      }
-      pintar();
-    });
-    document.querySelectorAll('input[name=tabla]').forEach((r) => r.addEventListener('change', () => { estado.tabla = r.value; estado.col = ''; estado.abierta = ''; selector(); pintar(); }));
+    // Resalta la fila y la columna elegidas y apaga lo demás, sin mover la tabla.
+    function marcar() {
+      const ic = cols.findIndex((c) => c.id === estado.col), fila = fs.find((x) => x.ficha.id === estado.fila);
+      $('micro').value = estado.col; $('farmaco').value = estado.fila;
+      $('tabla').classList.toggle('conF', !!fila); $('tabla').classList.toggle('conC', ic >= 0);
+      $('tabla').querySelectorAll('.mi [data-c]').forEach((th, i) => {
+        const el = i === ic;
+        th.classList.toggle('sel', el);
+        th.classList.toggle('ap', !el && (fila ? !fila.vals[i] : ic >= 0));
+        th.firstChild.setAttribute('aria-pressed', el);
+      });
+      $('tabla').querySelectorAll('tr.f').forEach((tr, k) => {
+        const x = fs[k], el = x === fila;
+        tr.classList.toggle('sel', el);
+        tr.classList.toggle('ap', !el && (ic >= 0 ? !x.vals[ic] : !!fila));
+        tr.querySelector('button').setAttribute('aria-pressed', el);
+        tr.querySelectorAll('td').forEach((td, i) => td.classList.toggle('sel', i === ic));
+      });
+      panel(fila, ic);
+    }
 
-    const ini = new URLSearchParams(location.search).get('ab');
-    if (ini && tablaDe(ini)) { estado.tabla = tablaDe(ini); estado.abierta = ini; }
-    selector(); pintar();
-    if (estado.abierta) $('tabla').querySelector('tr.ab').scrollIntoView({ block: 'center' });
+    // Resumen de lo seleccionado, pegado al borde inferior de la pantalla.
+    function panel(fila, ic) {
+      const caja = $('panel'), c = cols[ic];
+      const linea = (v, xs) => (xs.length ? '<div class="pl"><dt><i class="v' + v + ' ini fin"></i>' + DICE[v] + '</dt><dd>' + xs.map((x, i) => '<span>' + x + (i < xs.length - 1 ? ',' : '') + '</span>').join(' ') + '</dd></div>' : '');
+      const ficha = fila ? '<a class="abrir" href="antibioticos.html?ab=' + fila.ficha.id + '">Abrir su ficha →</a>' : '';
+      let h = '';
+      if (fila && c) h = '<h2>' + esc(fila.ficha.nombre) + ' y ' + esc(c.largo) + '</h2>' + ficha + '<dl>' + linea(fila.vals[ic], [['Sin actividad útil.', 'Actividad variable, escasa o solo en combinación.', 'Actividad habitual.'][fila.vals[ic]]]) + '</dl>';
+      else if (fila) {
+        const r = reparto(cols, (x) => fila.vals[cols.indexOf(x)]);
+        h = '<h2>' + esc(fila.ficha.nombre) + '</h2>' + ficha + '<dl>' + [2, 1, 0].map((v) => linea(v, r[v].map((x) => '<button type="button" data-col="' + x.id + '">' + esc(x.etq) + '</button>'))).join('') + '</dl>';
+      } else if (c) {
+        const r = reparto(fs, (x) => x.vals[ic]);
+        h = '<h2>' + esc(c.largo) + '</h2><dl>' + [2, 1].map((v) => linea(v, r[v].map((x) => '<button type="button" data-fila="' + x.ficha.id + '">' + esc(x.ficha.nombre) + '</button>'))).join('') + '</dl>';
+      }
+      if (fila) h += (fila.matiz ? '<p class="matiz">' + esc(fila.matiz) + '</p>' : '');
+      caja.hidden = !h;
+      caja.innerHTML = h && '<button type="button" class="cerrar" aria-label="Quitar la selección">✕</button>' + h;
+      caja.scrollTop = 0;
+      // La tabla deslizable del móvil deja libre el alto del resumen.
+      $('caja').style.setProperty('--panel', (h ? caja.offsetHeight + 8 : 0) + 'px');
+    }
+
+    // Lleva a la vista lo elegido, si no lo está ya. Con un microorganismo, también el primer fármaco que lo cubre.
+    function mostrar(que) {
+      const z = $('caja'), cab = $('tabla').tHead, ancho = cab.querySelector('.mi .n').offsetWidth;
+      const izq = z.getBoundingClientRect().left + ancho, der = z.getBoundingClientRect().right;
+      const aLaVista = (el) => { const r = el.getBoundingClientRect(); return r.left >= izq - 1 && r.right <= der + 1; };
+      const centrar = (th) => { z.scrollLeft += th.getBoundingClientRect().left - (izq + der - th.offsetWidth) / 2; };
+      if (que === 'col' && estado.col) {
+        const th = cab.querySelector('.mi .sel');
+        if (!aLaVista(th)) centrar(th);
+      } else if (que === 'fila' && estado.fila && !estado.col) {
+        const activas = [...cab.querySelectorAll('.mi [data-c]:not(.ap)')];
+        if (activas.length && !activas.some(aLaVista)) centrar(activas[0]);
+      }
+      if (!estado[que]) return;
+      const fila = $('tabla').querySelector('tr.f.sel') || $('tabla').querySelector('tr.f:not(.ap)');
+      if (!fila) return;
+      const desliza = z.scrollHeight > z.clientHeight + 1 && getComputedStyle(z).overflowY === 'auto';
+      const arriba = cab.getBoundingClientRect().bottom, abajo = desliza ? z.getBoundingClientRect().bottom : $('panel').getBoundingClientRect().top;
+      const visibles = [...$('tabla').querySelectorAll(estado.fila ? 'tr.f.sel' : 'tr.f:not(.ap)')].some((tr) => { const r = tr.getBoundingClientRect(); return r.top >= arriba - 1 && r.bottom <= abajo + 1; });
+      if (visibles) return;
+      const salto = fila.getBoundingClientRect().top - arriba - 44;
+      if (desliza) z.scrollTop += salto; else window.scrollBy(0, salto);
+    }
+    function elegir(que, id) { estado[que] = id; marcar(); mostrar(que); }
+
+    $('tabla').addEventListener('click', (ev) => {
+      const th = ev.target.closest('.mi [data-c]'), tr = ev.target.closest('tr.f');
+      if (th) elegir('col', estado.col === th.dataset.c ? '' : th.dataset.c);
+      else if (tr) elegir('fila', estado.fila === tr.dataset.id ? '' : tr.dataset.id);
+    });
+    $('panel').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.col) elegir('col', b.dataset.col);
+      else if (b.dataset.fila) elegir('fila', b.dataset.fila);
+      else { estado.col = ''; estado.fila = ''; marcar(); }
+    });
+    $('micro').addEventListener('change', (ev) => elegir('col', ev.target.value));
+    $('farmaco').addEventListener('change', (ev) => elegir('fila', ev.target.value));
+    document.querySelectorAll('input[name=tabla]').forEach((r) => r.addEventListener('change', () => { estado.tabla = r.value; estado.col = ''; estado.fila = ''; pintar(); }));
+
+    const ini = new URLSearchParams(location.search).get('ab'), suya = Object.keys(E).find((k) => ini && E[k].filas[ini]);
+    if (suya) { estado.tabla = suya; estado.fila = ini; }
+    pintar();
+    if (suya) { $('caja').scrollIntoView({ block: 'start' }); mostrar('fila'); }
   }
 
-  return { columnas, valores, tramos, filas, iniciar };
+  return { columnas, valores, tramos, filas, reparto, iniciar };
 }));

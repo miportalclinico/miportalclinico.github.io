@@ -17,7 +17,7 @@ test('Espectro: cada ficha tiene una sola fila, con un valor por columna', () =>
   assert.deepEqual([...ids].sort(), D.filter((a) => a.familia !== 'Antivirales').map((a) => a.id).sort());
   for (const t of Object.values(E)) {
     const cols = M.columnas(t);
-    assert.deepEqual(t.secciones.flatMap((x) => x[2]).sort(), Object.keys(t.filas).sort(), 'cada fila está en una sección, una sola vez');
+    assert.deepEqual(t.secciones.flatMap((x) => x[1]).sort(), Object.keys(t.filas).sort(), 'cada fila está en una sección, una sola vez');
     for (const [id, f] of Object.entries(t.filas)) {
       assert.match(f[0], /^[012 ]+$/, id);
       assert.deepEqual(f[0].split(' ').map((x) => x.length), t.grupos.map((g) => g.cols.length), id + ': columnas por grupo');
@@ -57,45 +57,69 @@ test('Espectro: no contradice «cubre» ni «no cubre» de las fichas', () => {
   assert.deepEqual(fallos, []);
 });
 
-test('Espectro: barras y filtro por microorganismo', () => {
+test('Espectro: barras y reparto por microorganismo', () => {
   const b = E.bacterias, cols = M.columnas(b);
   const t = M.tramos(cols, M.valores(b.filas.amoxiclav));
   const i = (id) => cols.findIndex((c) => c.id === id);
   assert.deepEqual(t[i('sasm')], { v: 2, ini: true, fin: false });
   assert.deepEqual(t[i('faecalis')], { v: 2, ini: false, fin: true }, 'la barra se corta al cambiar de grupo');
   assert.deepEqual(t[i('pseudo')], { v: 0 });
-  const p = M.filas(b, D, { col: 'pseudo' });
-  assert.ok(p.every((x, k) => x.vals[i('pseudo')] && (!k || p[k - 1].vals[i('pseudo')] >= x.vals[i('pseudo')])));
-  assert.ok(p.some((x) => x.ficha.id === 'cefepima') && !p.some((x) => x.ficha.id === 'ertapenem'));
+  const r = M.reparto(M.filas(b, D), (x) => x.vals[i('pseudo')]);
+  assert.ok(r[2].some((x) => x.ficha.id === 'cefepima') && r[1].some((x) => x.ficha.id === 'levofloxacino') && r[0].some((x) => x.ficha.id === 'ertapenem'));
+  assert.equal(r[0].length + r[1].length + r[2].length, Object.keys(b.filas).length);
 });
 
 for (const [nombre, opciones] of [['escritorio', { viewport: { width: 1280, height: 900 } }], ['móvil', { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true }]]) {
-  test('Espectro: la página funciona en ' + nombre, async () => {
+  const movil = nombre === 'móvil';
+  test('Espectro: seleccionar y resaltar en ' + nombre, async () => {
     await con('espectro.html', async (c) => {
       const p = c.page;
       assert.equal(await p.locator('tr.f').count(), Object.keys(E.bacterias.filas).length);
-      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desplazamiento lateral');
-      await p.click('tr[data-id=meropenem] button');
-      assert.equal(await p.getAttribute('#det-meropenem .abrir', 'href'), 'antibioticos.html?ab=meropenem');
-      assert.equal(await p.getAttribute('tr[data-id=meropenem] button', 'aria-expanded'), 'true');
+      assert.ok(await p.evaluate((w) => document.documentElement.scrollWidth <= w, opciones.viewport.width), 'la página no se desplaza de lado');
+      assert.equal(await p.isVisible('#panel'), false);
+      // Fármaco: su fila queda resaltada y el resto apagado; se abre su ficha desde el resumen.
+      await p.selectOption('#farmaco', 'meropenem');
+      assert.match(await p.innerText('#panel'), /Meropenem[\s\S]*Cubre[\s\S]*BLEE[\s\S]*Variable[\s\S]*Acinetobacter[\s\S]*No cubre[\s\S]*SARM/);
+      assert.equal(await p.getAttribute('#panel .abrir', 'href'), 'antibioticos.html?ab=meropenem');
+      assert.equal(await p.locator('tr.f.sel').getAttribute('data-id'), 'meropenem');
+      assert.equal(await p.locator('tr.f:not(.ap)').count(), 1);
+      // Además un microorganismo: se lee el cruce.
       await p.selectOption('#micro', 'sarm');
-      assert.deepEqual(await p.locator('tr.fam').allInnerTexts(), ['Lo cubren', 'Cobertura variable']);
-      assert.equal(await p.locator('tr[data-id=meropenem]').count(), 0);
-      await p.click('[data-col=sarm]');
-      assert.equal(await p.inputValue('#micro'), '');
-      await p.fill('#q', 'caspo');
-      assert.equal(await p.isChecked('input[value=hongos]'), true);
-      assert.equal(await p.locator('tr.f').count(), 1);
+      assert.match(await p.innerText('#panel'), /Meropenem y S\. aureus resistente a meticilina[\s\S]*No cubre/);
+      await p.click('#panel .cerrar');
+      assert.equal(await p.locator('.sel, .ap').count(), 0);
+      // Microorganismo solo: quedan encendidos los que tienen actividad.
+      await p.selectOption('#micro', 'sarm');
+      const k = M.columnas(E.bacterias).findIndex((x) => x.id === 'sarm');
+      assert.equal(await p.locator('tr.f:not(.ap)').count(), Object.values(E.bacterias.filas).filter((f) => M.valores(f)[k]).length);
+      await p.click('#panel [data-fila=linezolid]');
+      assert.match(await p.innerText('#panel'), /Linezolid y S\. aureus[\s\S]*Cubre/);
+      await p.click('label:has(input[value=hongos])');
+      assert.equal(await p.locator('tr.f').count(), Object.keys(E.hongos.filas).length);
+      assert.equal(await p.isVisible('#panel'), false);
       assert.deepEqual(c.errores, []);
+    }, opciones);
+  });
+  test('Espectro: cabecera y nombres fijos en ' + nombre, async () => {
+    await con('espectro.html', async (c) => {
+      const p = c.page;
+      const donde = () => p.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); const z = r('#caja'); return { cab: r('.mi [data-c=pseudo]').top - Math.max(z.top, 0), nombre: r('tr[data-id=linezolid] .n').left - z.left, col: r('.mi [data-c=pseudo]').left }; });
+      const antes = await donde();
+      await p.evaluate((m) => { if (m) document.querySelector('#caja').scrollTo(200, 500); else scrollTo(0, 900); }, movil);
+      await p.waitForTimeout(700);
+      const luego = await donde();
+      assert.ok(luego.cab >= 0 && luego.cab < 60, 'la cabecera sigue a la vista: ' + luego.cab);
+      assert.ok(Math.abs(luego.nombre - antes.nombre) < 2, 'los nombres no se mueven');
+      if (movil) assert.ok(antes.col - luego.col > 150, 'las columnas se deslizan: ' + JSON.stringify([antes, luego]));
     }, opciones);
   });
 }
 
-test('Espectro: enlace desde la ficha y apertura directa de una fila', async () => {
+test('Espectro: enlace desde la ficha y fármaco ya seleccionado', async () => {
   await con('antibioticos.html?ab=fluconazol', async (c) => {
     await c.page.click('.espT');
     await c.page.waitForURL(/espectro\.html\?ab=fluconazol/);
-    assert.equal(await c.page.locator('#det-fluconazol').count(), 1);
+    assert.equal(await c.page.locator('tr.f.sel').getAttribute('data-id'), 'fluconazol');
     assert.deepEqual(c.errores, []);
   });
 });

@@ -2,9 +2,9 @@
    Resumen por grupos de microorganismos de «cubre» y «noCubre» de cada ficha de antibioticos_datos.js.
    Un dígito por columna, en el orden de `cols`; los espacios separan los grupos y no cuentan:
      2 = cubre · 1 = variable, escasa o solo combinado · 0 = no cubre.
-   `secciones`: orden de la tabla, [título, color de sus barras (clase en espectro.html), fichas de menor a mayor espectro].
+   `secciones`: orden de la tabla, [título, fichas de menor a mayor espectro].
    Los antivirales no van en esta tabla (decisión de Javier, 24/12/2026).
-   Cada fila: id de la ficha: [cobertura, aviso corto junto al nombre (opcional), matiz que se ve al abrir la fila (opcional)].
+   Cada fila: id de la ficha: [cobertura, aviso corto junto al nombre (opcional), matiz que se ve al seleccionar el fármaco (opcional)].
    Regla: si la ficha pone algo en «No cubre» sin matices, aquí va 0; lo comprueba tests/espectro.test.js.
    Al cambiar el espectro de una ficha o añadir una, revisar también su fila. */
 'use strict';
@@ -12,14 +12,14 @@ window.ESPECTRO = {
   bacterias: {
     etq: 'Bacterias',
     grupos: [
-      { id: 'gp', etq: 'Grampositivos', corto: 'Gram +', cols: [
+      { id: 'gp', etq: 'Grampositivos', cols: [
         ['erv', 'ERV', 'Enterococo resistente a vancomicina'],
         ['faecium', 'E. faecium', 'Enterococcus faecium'],
         ['sarm', 'SARM', 'S. aureus resistente a meticilina'],
         ['sasm', 'SASM', 'S. aureus sensible a meticilina'],
         ['strep', 'Estreptococos', 'Estreptococos y neumococo'],
         ['faecalis', 'E. faecalis', 'Enterococcus faecalis']] },
-      { id: 'gn', etq: 'Gramnegativos', corto: 'Gram −', cols: [
+      { id: 'gn', etq: 'Gramnegativos', cols: [
         ['hi', 'H. influenzae', 'H. influenzae y M. catarrhalis'],
         ['entero', 'Enterobacterias', 'Enterobacterias sin BLEE ni AmpC (E. coli, Klebsiella, Proteus)'],
         ['ampc', 'AmpC', 'Enterobacterias con AmpC (Enterobacter, C. freundii, Serratia, Morganella)'],
@@ -27,23 +27,23 @@ window.ESPECTRO = {
         ['carba', 'Carbapenemasa', 'Enterobacterias con carbapenemasa (KPC, OXA-48, NDM, VIM)'],
         ['pseudo', 'Pseudomonas', 'Pseudomonas aeruginosa'],
         ['acine', 'Acinetobacter', 'Acinetobacter baumannii']] },
-      { id: 'an', etq: 'Anaerobios', corto: 'Anaer.', cols: [
+      { id: 'an', etq: 'Anaerobios', cols: [
         ['boca', 'An. de la boca', 'Anaerobios de la boca'],
         ['frag', 'B. fragilis', 'Bacteroides fragilis'],
         ['cdiff', 'C. difficile', 'Clostridioides difficile']] },
-      { id: 'at', etq: 'Atípicos', corto: '', cols: [
+      { id: 'at', etq: 'Atípicos', cols: [
         ['atip', 'Atípicos', 'Atípicos (Legionella, Mycoplasma, Chlamydophila)']] }
     ],
     secciones: [
-      ['Penicilinas', 'azul', ['penicilinav', 'penicilinag', 'cloxacilina', 'ampicilina', 'amoxicilina', 'amoxiclav', 'piptazo']],
-      ['Cefalosporinas', 'turquesa', ['cefalexina', 'cefazolina', 'cefuroxima', 'cefoxitina', 'cefixima', 'cefditoreno', 'cefotaxima', 'ceftriaxona', 'ceftazidima', 'cefepima', 'ceftarolina', 'ceftotazo', 'cazavi', 'cefiderocol']],
-      ['Carbapenémicos y aztreonam', 'indigo', ['ertapenem', 'imipenem', 'meropenem', 'merovabor', 'aztreonam', 'aztavi']],
-      ['Grampositivos resistentes', 'violeta', ['vancomicina', 'teicoplanina', 'dalbavancina', 'oritavancina', 'daptomicina', 'linezolid', 'tedizolid']],
-      ['Aminoglucósidos y colistina', 'rosa', ['gentamicina', 'tobramicina', 'amikacina', 'colistina']],
-      ['Quinolonas', 'ocre', ['norfloxacino', 'ciprofloxacino', 'levofloxacino', 'moxifloxacino']],
-      ['Macrólidos, clindamicina y tetraciclinas', 'verde', ['azitromicina', 'claritromicina', 'clindamicina', 'doxiciclina', 'tigeciclina']],
-      ['Otros', 'gris', ['cotrimoxazol', 'fosfomicina', 'nitrofurantoina', 'rifampicina', 'metronidazol']],
-      ['Solo en el intestino', 'marron', ['fidaxomicina', 'rifaximina']]
+      ['Penicilinas', ['penicilinav', 'penicilinag', 'cloxacilina', 'ampicilina', 'amoxicilina', 'amoxiclav', 'piptazo']],
+      ['Cefalosporinas', ['cefalexina', 'cefazolina', 'cefuroxima', 'cefoxitina', 'cefixima', 'cefditoreno', 'cefotaxima', 'ceftriaxona', 'ceftazidima', 'cefepima', 'ceftarolina', 'ceftotazo', 'cazavi', 'cefiderocol']],
+      ['Carbapenémicos y aztreonam', ['ertapenem', 'imipenem', 'meropenem', 'merovabor', 'aztreonam', 'aztavi']],
+      ['Grampositivos resistentes', ['vancomicina', 'teicoplanina', 'dalbavancina', 'oritavancina', 'daptomicina', 'linezolid', 'tedizolid']],
+      ['Aminoglucósidos y colistina', ['gentamicina', 'tobramicina', 'amikacina', 'colistina']],
+      ['Quinolonas', ['norfloxacino', 'ciprofloxacino', 'levofloxacino', 'moxifloxacino']],
+      ['Macrólidos, clindamicina y tetraciclinas', ['azitromicina', 'claritromicina', 'clindamicina', 'doxiciclina', 'tigeciclina']],
+      ['Otros', ['cotrimoxazol', 'fosfomicina', 'nitrofurantoina', 'rifampicina', 'metronidazol']],
+      ['Solo en el intestino', ['fidaxomicina', 'rifaximina']]
     ],
     filas: {
       amoxicilina: ['000022 1100000 100 0'],
@@ -105,7 +105,7 @@ window.ESPECTRO = {
   hongos: {
     etq: 'Hongos',
     grupos: [
-      { id: 'lev', etq: 'Levaduras', corto: 'Levaduras', cols: [
+      { id: 'lev', etq: 'Levaduras', cols: [
         ['albicans', 'C. albicans', 'Candida albicans'],
         ['tropicalis', 'C. tropicalis', 'Candida tropicalis'],
         ['parapsilosis', 'C. parapsilosis', 'Candida parapsilosis'],
@@ -113,20 +113,20 @@ window.ESPECTRO = {
         ['glabrata', 'C. glabrata', 'Candida glabrata'],
         ['auris', 'C. auris', 'Candida auris'],
         ['crypto', 'Cryptococcus', 'Cryptococcus neoformans']] },
-      { id: 'fil', etq: 'Filamentosos', corto: 'Filament.', cols: [
+      { id: 'fil', etq: 'Filamentosos', cols: [
         ['fumigatus', 'A. fumigatus', 'Aspergillus fumigatus'],
         ['terreus', 'A. terreus', 'Aspergillus terreus'],
         ['muco', 'Mucorales', 'Mucorales'],
         ['fusa', 'Fusarium', 'Fusarium']] },
-      { id: 'dim', etq: 'Dimórficos', corto: 'Dimórf.', cols: [
+      { id: 'dim', etq: 'Dimórficos', cols: [
         ['histo', 'Histoplasma', 'Histoplasma capsulatum'],
         ['blasto', 'Blastomyces', 'Blastomyces dermatitidis'],
         ['cocci', 'Coccidioides', 'Coccidioides immitis']] }
     ],
     secciones: [
-      ['Polieno', 'azul', ['anfotericina']],
-      ['Azoles', 'azul', ['fluconazol', 'itraconazol', 'voriconazol', 'isavuconazol']],
-      ['Equinocandinas', 'azul', ['caspofungina', 'micafungina']]
+      ['Polieno', ['anfotericina']],
+      ['Azoles', ['fluconazol', 'itraconazol', 'voriconazol', 'isavuconazol']],
+      ['Equinocandinas', ['caspofungina', 'micafungina']]
     ],
     filas: {
       anfotericina: ['2222212 2021 222'],

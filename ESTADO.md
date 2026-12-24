@@ -48,9 +48,9 @@
 
 ## 22/12/2026 · Claude · Espectro de antimicrobianos (pedido por Javier)
 
-- Página nueva `espectro.html` (motor `espectro.js`, datos `espectro_datos.js`): tabla antimicrobiano × microorganismo con barras, en dos pestañas (bacterias y hongos; los antivirales no van, decisión de Javier del 24/12). Barra llena = cubre; clara con borde discontinuo = variable, escasa o solo combinado; punto = no cubre. Al tocar una fila sale el «cubre / no cubre» de su ficha y el enlace; al elegir un microorganismo quedan solo los activos.
+- Página nueva `espectro.html` (motor `espectro.js`, datos `espectro_datos.js`): tabla antimicrobiano × microorganismo con barras, en dos pestañas (bacterias y hongos; los antivirales no van, decisión de Javier del 24/12). Bloque lleno = cubre; claro con borde discontinuo = variable, escasa o solo combinado; punto = no cubre. Color por tipo de microorganismo. Al elegir un fármaco o un microorganismo se resalta su fila o columna y sale un resumen con el enlace a la ficha. En el móvil la tabla se desliza con la cabecera y los nombres fijos.
 - Se entra desde el inicio de Antimicrobianos y desde el apartado «Espectro» de cada ficha. Las tablas de referencia que envió Javier se citan en las fuentes; el diseño es propio.
-- Orden de la tabla en `secciones` (familias agrupadas, de menor a mayor espectro), con un color por familia.
+- Orden de la tabla en `secciones` (familias agrupadas, de menor a mayor espectro).
 - **Al añadir una ficha o cambiar su espectro, revisar su fila en `espectro_datos.js`**: `tests/espectro.test.js` falla si falta o si contradice a la ficha.
 - **Pendiente de Javier:** casillas que su ficha no menciona y se han completado aparte.
 ## 23/12/2026 · Claude · analíticas: orina más corta y sedimento al final (pedido por Javier)

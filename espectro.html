@@ -2,44 +2,61 @@
 .hero{background:linear-gradient(115deg,#285c5f,#35777b)}.hero p{color:#e4f0f0}
 main.es{margin-top:22px}
 .barra{display:grid;grid-template-columns:auto minmax(200px,1fr) minmax(200px,1fr);gap:10px;align-items:center}
-.barra input[type=search],.barra select{box-sizing:border-box;width:100%;min-height:44px;border:1px solid #cfd9e2;border-radius:10px;padding:9px 12px;background:#fff;color:#22364a;font:inherit;font-size:14px}
+.barra select{box-sizing:border-box;width:100%;min-height:44px;border:1px solid #cfd9e2;border-radius:10px;padding:9px 12px;background:#fff;color:#22364a;font:inherit;font-size:14px}
 .barra .choices{margin:0;flex-wrap:nowrap}.barra .choice{white-space:nowrap}
 .ley{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:14px 2px 10px;font-size:13px;color:#53657b}.ley span{display:inline-flex;gap:7px;align-items:center}.ley i{width:30px;height:14px;border-radius:4px;box-sizing:border-box;--c:#53657b}.ley i.v0{width:5px;height:5px;border-radius:50%;background:#8796a3}
-.caja{background:#fff;border:1px solid #e2e8ee;border-radius:15px;box-shadow:0 5px 20px #1a2e4410;padding:0 14px 10px}
-.esp{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}.esp .cN{width:212px}
+.b-gp{--c:#6f51a3}.b-gn{--c:#b5485c}.b-an{--c:#2b774d}.b-at{--c:#985c16}.b-lev,.b-fil,.b-dim{--c:#3768a8}
+.caja{position:relative;background:#fff;border:1px solid #e2e8ee;border-radius:15px;box-shadow:0 5px 20px #1a2e4410;padding-right:14px}
+.esp{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}.esp .cN{width:222px}
 .oc{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.esp thead{position:sticky;top:0;z-index:2;background:#fff}.esp thead td,.esp thead th{padding:0;background:#fff}
-.gr th{height:30px;font-size:12px;font-weight:800;color:var(--c);text-align:center;white-space:nowrap}.gr th span{display:block;height:27px;line-height:27px;border-bottom:3px solid var(--c)}.gr th .ct{display:none}.gr th+th{border-left:4px solid transparent}
-.mi th{height:112px;vertical-align:bottom;border-bottom:1px solid #d5dee6}.mi th.n{text-align:left;font-size:12px;color:#53657b;padding:0 0 8px}
+/* Cabecera fija arriba y nombres fijos a la izquierda */
+.esp thead{position:sticky;top:0;z-index:3}.esp thead td,.esp thead th{padding:0;background:#fff}
+.esp .n{position:sticky;left:0;z-index:1;background:#fff}.esp thead .n{z-index:2}
+.gr>:first-child{border-top-left-radius:15px}.gr>:last-child{border-top-right-radius:15px}
+.gr th{height:30px;font-size:12px;font-weight:800;color:var(--c);text-align:center;white-space:nowrap}.gr th span{display:block;height:27px;line-height:27px;border-bottom:3px solid var(--c)}.gr th+th{border-left:4px solid transparent}
+.mi th{height:112px;vertical-align:bottom;border-bottom:1px solid #d5dee6}.mi th.n{text-align:left;font-size:12px;color:#53657b;padding:0 0 8px 14px}
 .mi button{display:flex;align-items:center;justify-content:flex-start;width:100%;height:112px;border:0;background:transparent;padding:0 0 7px;cursor:pointer;color:#22364a;writing-mode:vertical-rl;transform:rotate(180deg);font:inherit;font-size:12.5px;font-weight:650;line-height:1.1}
-.mi button span{white-space:nowrap}.mi button:hover{color:var(--c)}.mi .sel button{background:var(--c);color:#fff;border-radius:0 0 7px 7px}
-.esp button:focus-visible{outline:3px solid #35777b;outline-offset:-2px}
-.fam th{text-align:left;font-size:12.5px;font-weight:800;color:var(--c,#1f6466);padding:13px 0 4px}
-.f{cursor:pointer}.f>*{border-bottom:1px solid #edf1f4;height:34px;padding:0}.f:hover>*,.f.ab>*{background:#f3f8f8}
-.f .n button{display:block;width:100%;min-height:34px;border:0;background:transparent;text-align:left;font:inherit;font-size:14px;font-weight:650;line-height:1.2;color:#22364a;padding:5px 8px 5px 0;cursor:pointer}.f .n small{display:block;font-size:11.5px;font-weight:600;color:#8a5a12;margin-top:1px}
-.f td{position:relative}.f td.g0,.mi .g0{border-left:4px solid transparent}
-.esp thead{--c:#53657b}.s-azul{--c:#3768a8}.s-turquesa{--c:#1d738b}.s-indigo{--c:#4b4fa3}.s-violeta{--c:#7a4fa0}.s-rosa{--c:#b04a7a}.s-ocre{--c:#985c16}.s-verde{--c:#2b774d}.s-gris{--c:#566573}.s-marron{--c:#8a5a3a}
+.mi button span{white-space:nowrap}.mi button:hover{color:var(--c)}
+.esp button:focus-visible,.panel button:focus-visible{outline:3px solid #35777b;outline-offset:-2px}
+.fam th{text-align:left;font-size:12.5px;font-weight:800;color:#1f6466;padding:13px 0 4px}.fam span{position:sticky;left:14px;margin-left:14px}
+.f{cursor:pointer}.f>*{border-bottom:1px solid #edf1f4;height:34px;padding:0}.f:hover>*{background:#f3f8f8}
+.f .n button{display:block;width:100%;min-height:34px;border:0;background:transparent;text-align:left;font:inherit;font-size:14px;font-weight:650;line-height:1.2;color:#22364a;padding:5px 8px 5px 14px;cursor:pointer}.f .n small{display:block;font-size:11.5px;font-weight:600;color:#8a5a12;margin-top:1px}
+.f td.g0,.mi .g0{border-left:4px solid transparent}
 .f i{display:block;height:20px;box-sizing:border-box}.f i.v0{width:4px;height:4px;margin:0 auto;border-radius:50%;background:#8796a3;opacity:.5}
 i.v2{background:var(--c)}
 i.v1{border:0 dashed var(--c);border-width:1.5px 0;background:color-mix(in srgb,var(--c) 20%,transparent)}
 i.ini{border-radius:4px 0 0 4px}i.fin{border-radius:0 4px 4px 0}i.ini.fin{border-radius:4px}i.v1.ini{border-left-width:1.5px}i.v1.fin{border-right-width:1.5px}
-.det td{padding:0;border-bottom:1px solid #edf1f4;background:#f3f8f8}.detC{padding:4px 2px 14px}.matiz{margin:0 0 10px;font-size:13.5px;color:#6d4a10}
-.espG{display:grid;grid-template-columns:1fr 1fr;gap:12px}.espG>div{border-radius:12px;padding:10px 14px}.espG h2{margin:0 0 4px;font-size:13px}.espG ul{margin:0;padding-left:17px}.espG li{font-size:13.5px;line-height:1.4;margin:3px 0;color:#2f4052}
-.si{background:#eef8f3;border:1px solid #cde8da}.no{background:#fdf0ef;border:1px solid #f1d3d0}.si h2{color:#1d6a50}.no h2{color:#9a3129}
-.abrir{display:inline-block;margin-top:11px;border-radius:9px;background:#1f6466;color:#fff;padding:9px 14px;font-size:13.5px;font-weight:700;text-decoration:none}.abrir:hover{background:#174e50}
-.vacio{padding:18px 0;color:#62758b;text-align:center}
-.sources{margin-top:10px;max-width:1132px}@media(max-width:700px){.sources{width:auto;margin-left:14px;margin-right:14px}}
-@media(max-width:860px){.barra{grid-template-columns:1.15fr 1fr}.barra .choices{grid-column:1/-1}.barra .choice{flex:1 1 0}}
-@media(max-width:700px){.caja{margin:0 -8px;padding:0 8px 8px}.esp .cN{width:112px}.gr th .lg{display:none}.gr th .ct{display:block}.gr th{font-size:11.5px}.gr th+th,.f td.g0,.mi .g0{border-left-width:3px}
-.mi button{font-size:11.5px;height:100px;padding-bottom:5px}.mi th{height:100px}.mi th.n{font-size:11.5px}.f .n button{font-size:12.5px;padding-right:5px;overflow-wrap:break-word;hyphens:auto}.f .n small{font-size:11px}
-.f i:not(.v0){height:18px}.espG{grid-template-columns:1fr;gap:8px}.barra input[type=search],.barra select{font-size:16px;padding:9px 10px}}
+/* Selección: lo elegido conserva el color; lo que no cubre se apaga (solo el contenido, para que lo fijo siga tapando lo que pasa por debajo) */
+.f i,.f .n button,.mi button{transition:opacity .15s}
+.mi .sel button{background:var(--c);color:#fff;border-radius:0 0 7px 7px}.mi .ap button{opacity:.45}
+.f.ap .n button{opacity:.45}.f.ap i{opacity:.14}
+.conC .f td:not(.sel) i{opacity:.14}.conC .f.sel td i{opacity:1}
+.conC .f td.sel{background:#e9f1f3}.f.sel>*,.f.sel:hover>*{background:#dfeceb}.f.sel .n button{color:#174e50;font-weight:800}
+.conF.conC .f:not(.sel) td.sel i{opacity:.35}.conF.conC .f.sel td.sel{box-shadow:inset 0 0 0 2px #1f6466}
+/* Resumen de la selección */
+.panel{position:sticky;bottom:8px;z-index:4;margin-top:8px;background:#fff;border:1px solid #bfd6d5;border-radius:14px;box-shadow:0 6px 26px #1a2e4433;padding:12px 16px 14px;max-height:44vh;overflow-y:auto;box-sizing:border-box}
+.panel h2{margin:0 40px 6px 0;font-size:16.5px;line-height:1.25;color:#173f4a}.panel dl{margin:0}.pl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;padding:4px 0;font-size:14px;line-height:1.55}
+.pl dt{display:flex;gap:7px;align-items:center;align-self:start;font-weight:750;color:#22364a}.pl i{flex:none;width:18px;height:12px;box-sizing:border-box;--c:#53657b}.pl i.v0{width:5px;height:5px;margin:0 6.5px;border-radius:50%;background:#8796a3}.pl dd{margin:0;color:#2f4052}.pl dd span{display:inline-block}
+.pl button{border:0;background:none;padding:0;font:inherit;color:#1f6466;text-decoration:underline;text-decoration-color:#a9ccca;text-underline-offset:3px;cursor:pointer}
+.panel .cerrar{position:sticky;top:0;float:right;width:34px;height:34px;margin:-4px -6px 0 6px;border:0;border-radius:9px;background:#eef3f5;color:#22364a;font-size:15px;cursor:pointer}
+.matiz{margin:6px 0 0;font-size:13.5px;color:#6d4a10}
+.abrir{display:inline-block;margin:0 0 5px;border-radius:8px;background:#1f6466;color:#fff;padding:6px 12px;font-size:13px;font-weight:700;text-decoration:none}.abrir:hover{background:#174e50}
+.sources{margin-top:12px;max-width:1132px}
+@media(max-width:860px){.barra{grid-template-columns:1fr 1fr}.barra .choices{grid-column:1/-1}.barra .choice{flex:1 1 0}.barra select{font-size:16px;padding:9px 8px}
+.sources{width:auto;margin-left:14px;margin-right:14px}}
+/* Pantallas donde no caben todas las columnas: la tabla se desliza dentro de su recuadro */
+@media(max-width:1000px){.caja{margin:0 -6px;padding:0;overflow:auto;max-height:calc(100vh - 16px - var(--panel,0px));max-height:calc(100dvh - 16px - var(--panel,0px));min-height:260px;overscroll-behavior-x:contain;scroll-margin-top:8px}
+.esp{width:max-content}.esp .cN{width:132px}.esp col{width:46px}.esp .n{border-right:1px solid #d5dee6}
+.mi th.n{padding-left:10px}.f .n button{font-size:13.5px;padding:6px 6px 6px 10px;overflow-wrap:break-word;hyphens:auto}.f>*{height:40px}.f i:not(.v0){height:22px}.fam span{left:10px;margin-left:10px}
+.gr th{font-size:11.5px}.mi button{font-size:13px}.panel{margin-left:-6px;margin-right:-6px;padding:10px 12px 12px;max-height:36vh}.pl{display:block;font-size:13.5px}.pl dt{display:inline-flex;margin-right:7px}.pl dd{display:inline}}
 </style><link rel="stylesheet" href="legal.css?v=71"><link rel="stylesheet" href="portal_v70.css?v=73"><link rel="stylesheet" href="css/navegacion.css?v=86"><link rel="stylesheet" href="css/cuenta.css?v=3"><script src="cuenta.js?v=4" defer></script><script src="tema_oscuro.js?v=3"></script></head><body>
-<header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="antibioticos.html">← Antimicrobianos</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">FARMACOLOGÍA CLÍNICA</div></div><h1>Espectro de antimicrobianos</h1><p>Qué cubre cada fármaco, de un vistazo. Toca una fila para ver el detalle o un microorganismo para ver qué lo cubre.</p></div></header>
+<header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcBack" href="antibioticos.html">← Antimicrobianos</a><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a></nav><div class="top"><div class="brand">FARMACOLOGÍA CLÍNICA</div></div><h1>Espectro de antimicrobianos</h1><p>Qué cubre cada fármaco, de un vistazo. Elige un fármaco o un microorganismo para resaltar su cobertura.</p></div></header>
 <main class="wrap es">
 <div class="barra"><div class="choices" role="group" aria-label="Tipo de microorganismo"><label class="choice"><input type="radio" name="tabla" value="bacterias" checked><span>Bacterias</span></label><label class="choice"><input type="radio" name="tabla" value="hongos"><span>Hongos</span></label></div>
-<select id="micro" aria-label="Ver qué cubre un microorganismo"></select><input id="q" type="search" placeholder="Buscar fármaco" aria-label="Buscar fármaco o familia" autocomplete="off"></div>
+<select id="farmaco" aria-label="Resaltar un fármaco"></select><select id="micro" aria-label="Resaltar un microorganismo"></select></div>
 <div class="ley"><span><i class="v2 ini fin"></i>Cubre</span><span><i class="v1 ini fin"></i>Variable, escasa o solo combinado</span><span class="pt"><i class="v0"></i>No cubre</span></div>
-<div class="caja"><table class="esp" id="tabla"></table></div>
+<div class="caja" id="caja" tabindex="0" role="region" aria-label="Tabla de espectro"><table class="esp" id="tabla"></table></div>
+<section class="panel" id="panel" aria-live="polite" aria-label="Selección" hidden></section>
 </main>
 <section class="wrap sources"><details><summary>Cómo se ha hecho y fuentes</summary><p>Actividad habitual en adultos, resumida por grupos a partir del apartado «Espectro» de cada ficha de Antimicrobianos. No sustituye al antibiograma ni a la resistencia local. Diseño propio, inspirado en las tablas citadas; no reproduce sus imágenes.</p><ul><li>U.S. Department of Veterans Affairs. General Spectrum of Antibiotics (tabla de espectro del programa de optimización de antimicrobianos, Salt Lake City).</li><li>Galicia P, Linares M. Microbiología clínica para no microbiólogos. Una guía práctica para el manejo de infecciones comunitarias. Fundación iO, 2023. Tabla «Espectro antibiótico de los antibacterianos», cortesía de Meiji Pharma Spain.</li><li>Lewis RE. Current concepts in antifungal pharmacology. Mayo Clin Proc. 2011;86(8):805-17. Figura 3 (espectro de los antifúngicos sistémicos).</li><li>Fichas técnicas de cada fármaco (CIMA, AEMPS), citadas en su ficha.</li></ul></details></section>
 <footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer>
