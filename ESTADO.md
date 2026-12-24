@@ -1194,6 +1194,12 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 22/12/2026 · Claude · Analíticas: comentario de los cilindros del sedimento (pedido por Javier)
+
+- «Revisión»: bloque «Cilindros en el sedimento» con el significado de cada tipo, con qué puede relacionarse, sin sugerencias de manejo (así lo quiere Javier) (`src/analiticas/sedimento.ts`, `LabEditor.castReview()`). No entra en el informe. Los hialinos no cuentan como alterados.
+- Lector: los cilindros escritos en línea propia, fuera del bloque del sedimento, se descartaban sin avisar; ahora van con el sedimento, sin asterisco ni intervalo.
+- Pruebas: `tests/analiticas_cilindros.test.js`. Corpus de 1.546 textos sin diferencias frente a `main`.
+
 ### 22/12/2026 · Claude · rama `claude/project-thread-1zvc8g` (poner la polipíldora en el tratamiento)
 - Apartado 4, Polipíldoras: cada sugerencia (y cada «Otra dosis») lleva un botón que la pone en el apartado 2 y en la copia en lugar de los fármacos correspondientes; el mismo botón, o «↶ Deshacer» en la tarjeta nueva, lo deja como estaba. Sin botón: inhaladores (la dosis hay que elegirla) y asociaciones sin dosis en los datos.
 - Los sustituidos siguen en `items` marcados con `sustituido` y no cuentan para nada mientras tanto (`medicines()` y `activos()` los quitan). Interacciones, duplicidades y anticolinérgicos se recalculan con el fármaco nuevo. Los avisos de la propuesta pasan a «Revisar antes de copiar».
