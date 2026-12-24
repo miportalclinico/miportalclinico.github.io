@@ -8,6 +8,8 @@
   if (typeof module === 'object' && module.exports) module.exports = M;
   else { raiz.AntibioticosMotor = M; if (raiz.document) M.iniciar(raiz.ANTIBIOTICOS || []); }
 }(typeof self !== 'undefined' ? self : this, () => {
+  // Fichas sin fila en la tabla de espectro, además de los antivirales: solo actúan en el intestino.
+  const SIN_ESPECTRO = ['fidaxomicina', 'rifaximina'];
   // Texto de una pauta en un tramo: [dosis visible, texto para copiar, marca]. Si el tramo falta, vale el anterior.
   function porTramo(ab, pauta, t) {
     const ids = ab.tramos.map((x) => x.id);
@@ -68,7 +70,8 @@
       $('ficha').innerHTML = '<div class="inicioFichas"><h2>Elige un fármaco de la lista</h2><p>' + D.length + ' fichas con dosis, ajuste renal, espectro y situaciones especiales.</p><h3>También te puede servir</h3><div class="inicioTarjetas">' +
         tarjeta('eucast.html', 'Dosificación EUCAST', 'Dosis estándar (S) y alta (I) por antimicrobiano') +
         tarjeta('shorter_is_better.html', 'Shorter is better', 'Días de tratamiento por infección') +
-        '<div class="pronto"><b>Espectro de antimicrobianos</b><span>Próximamente</span></div></div></div>';
+        tarjeta('espectro.html', 'Espectro de antimicrobianos', 'Qué cubre cada fármaco, en una tabla') +
+        '</div></div>';
     }
 
     function ficha() {
@@ -111,7 +114,7 @@
 
       // 3–8. Espectro, contraindicaciones, efectos adversos, interacciones, farmacología práctica y fuentes.
       h += '<div class="folds">' +
-        fold('esp', 'Espectro', 'Cubre: ' + a.cubre.slice(0, 3).join(', ') + '…', '<div class="espG"><div class="si"><h4>✓ Cubre</h4>' + li(a.cubre) + '</div><div class="no"><h4>✕ No cubre</h4>' + li(a.noCubre) + '</div></div>' + (a.espectroNota ? '<p class="espN">' + esc(a.espectroNota) + '</p>' : ''), true) +
+        fold('esp', 'Espectro', 'Cubre: ' + a.cubre.slice(0, 3).join(', ') + '…', '<div class="espG"><div class="si"><h4>✓ Cubre</h4>' + li(a.cubre) + '</div><div class="no"><h4>✕ No cubre</h4>' + li(a.noCubre) + '</div></div>' + (a.espectroNota ? '<p class="espN">' + esc(a.espectroNota) + '</p>' : '') + (a.familia === 'Antivirales' || SIN_ESPECTRO.includes(a.id) ? '' : '<a class="espT" href="espectro.html?ab=' + a.id + '">Comparar en la tabla de espectro →</a>'), true) +
         fold('contra', ico('contra') + 'Contraindicaciones', a.contra, '<p>' + esc(a.contra) + '</p>') +
         fold('ady', ico('aviso') + 'Efectos adversos', a.adversos.join(' '), li(a.adversos)) +
         fold('int', ico('inter') + 'Interacciones', a.interacciones.join(' '), li(a.interacciones)) +

@@ -113,8 +113,8 @@ async function abrir(pagina, opciones = {}) {
  * Atajo para una prueba: abre la página, ejecuta los pasos y cierra.
  * Comprueba también que la página no ha dado errores de JavaScript.
  */
-async function con(pagina, pasos) {
-  const c = await abrir(pagina);
+async function con(pagina, pasos, opciones = {}) {
+  const c = await abrir(pagina, opciones);
   try {
     await pasos(c);
     if (c.errores.length) throw new Error(`${pagina}: errores de JavaScript: ${c.errores.join(' | ')}`);

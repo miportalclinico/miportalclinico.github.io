@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 24/12/2026 (Claude, Espectro de antimicrobianos).
 > Última actualización: 24/12/2026 (Claude, Evolucionador rehecho y «sistemático normal» en la orina).
 > Última actualización: 23/12/2026 (Claude, Analíticas: orina solo con lo alterado y sedimento al final).
 > Última actualización: 23/12/2026 (Claude, Evolucionador: marcar urgencias, ingreso, evolución o alta).
@@ -45,6 +46,15 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 24/12/2026 · Claude · Espectro de antimicrobianos (pedido por Javier)
+
+- Página nueva `espectro.html` (motor `espectro.js`, datos `espectro_datos.js`): tabla antimicrobiano × microorganismo con barras, en dos pestañas (bacterias y hongos; los antivirales, C. difficile, fidaxomicina y rifaximina no van, decisión de Javier del 24/12). Bloque lleno = cubre; claro con borde discontinuo = variable, escasa o solo combinado; punto = no cubre. Color por tipo de microorganismo. Al elegir un fármaco o un microorganismo se resalta su fila o columna y sale un resumen con el enlace a la ficha. Se pueden elegir varios microorganismos a la vez: salen los fármacos que los cubren todos y, si no hay ninguno, los de cada uno. `esp` en una columna la destaca; `notas` añade texto a una columna (AmpC). En el móvil la tabla se desliza con la cabecera y los nombres fijos.
+- Se entra desde el inicio de Antimicrobianos y desde el apartado «Espectro» de cada ficha. Las tablas de referencia que envió Javier se citan en las fuentes; el diseño es propio.
+- Orden de la tabla en `secciones` (familias agrupadas, de menor a mayor espectro).
+- AmpC (24/12, aprobado por Javier): las fichas de ceftriaxona, cefotaxima, ceftazidima, piperacilina-tazobactam y cefepima separan riesgo alto (Enterobacter, K. aerogenes, C. freundii) y bajo (Serratia, Morganella, Providencia).
+- **Al añadir una ficha o cambiar su espectro, revisar su fila en `espectro_datos.js`**: `tests/espectro.test.js` falla si falta o si contradice a la ficha.
+- **Pendiente de Javier:** casillas que su ficha no menciona y se han completado aparte.
 
 ## 24/12/2026 · Claude · Evolucionador rehecho (pedido por Javier)
 
