@@ -55,7 +55,9 @@ test('Revisión: bloque de cilindros; no entra en el informe y se borra al empez
   assert.equal(await c.texto('countWarning'), '1 alterados');
   assert.doesNotMatch(await c.texto('issuesPreview'), /Sin valores alterados/);
   await c.page.locator('#castBlock summary', { hasText: 'Hemáticos' }).click();
-  assert.match(await c.page.$eval('#castBlock', (e) => e.innerText), /preferente por Nefrología/);
+  assert.match(await c.page.$eval('#castBlock', (e) => e.innerText), /Puede relacionarse con\s+Glomerulonefritis/);
+  // Javier: solo significado y relaciones, sin sugerencias de manejo.
+  assert.doesNotMatch(JSON.stringify(L.castReview(L.parse('ORINA\nCilindros hemáticos, leucocitarios, grasos y céreos').items).casts), /pedir|revisar|valorar|completar|preferente/i);
   assert.doesNotMatch(await c.page.$eval('#outputText', (e) => e.value), /glomerul|Inespec/i);
   await c.pulsar('#newInputBtn');
   assert.equal(await c.page.locator('#castBlock').isHidden(), true);

@@ -1,0 +1,77 @@
+# Informe
+- Hemograma: Hb 15,70 g/dL, Hto 45,50 %, VCM 86,30 fL, HCM 29,80 pg, CHCM 34,50 g/dL, ADE 11,70 %, Leucocitos 5.210/mm3 (neutrófilos 2.950/mm3, linfocitos 1.450/mm3, monocitos 280/mm3, eosinófilos 500/mm3, basófilos 30/mm3), Plaquetas 241.000/mm3, VPM 9,6 fL.
+- Bioquímica: glucosa 91 mg/dL, urea 46 mg/dL, creatinina 0,97 mg/dL, urato 4,4 mg/dL, proteínas 6,7 g/dL, albúmina 4,4 g/dL, Na 140 mmol/L, K 4,4 mmol/L, Ca 9,6 mg/dL, P 2,90 mg/dL, CPK 46 UI/L, LDH 118 UI/L, GOT 12 UI/L, GPT 7 UI/L, bilirrubina total 0,5 mg/dL, GGT 14 UI/L, FA 72 UI/L.
+- PCR: 2,0 mg/L.
+- Orina: densidad 1.024, pH 7,0, nitritos: Negativo, creatinina 148,00 mg/dL, albúmina 3,3 mg/L, cociente albúmina/creatinina 2,24 mg/g creatinina.
+- Perfil diabético: HbA1c 4,7 %.
+- Perfil lipídico: colesterol total 132 mg/dL, HDL 62 mg/dL, LDL 65 mg/dL, triglicéridos 31 mg/dL.
+- Perfil férrico: hierro 95 µg/dL, ferritina 122 ng/mL, transferrina 205 mg/dL, IST 36 %.
+- Vitaminas: vitamina B12 449 pg/mL, folato 2,5 ng/mL.
+- Hormonas: TSH 1,69 uUI/mL.
+- Otros resultados: calprotectina fecal < 0,0 mg/kg heces.
+
+# Valores leídos
+hematíes = 5,27 x10^12/L [4.3-5.8] (normal)
+hb = 15,70 g/dL [13-17.8] (normal)
+hematocrito = 45,50 % [37-48] (normal)
+vcm = 86,30 fL [80-96] (normal)
+hcm = 29,80 pg [26-33] (normal)
+chcm = 34,50 g/dL [31-36] (normal)
+ade = 11,70 % [11-15.5] (normal)
+leucocitos = 5,21 x10^9/L [4-12] (normal)
+neutro = 56,60 % [45-75] (normal)
+neutro = 2,95 x10^9/L [1.8-7.5] (normal)
+linfo = 27,80 % [22-50] (normal)
+linfo = 1,45 x10^9/L [1-4.5] (normal)
+mono = 5,40 % [3.4-10] (normal)
+mono = 0,28 x10^9/L [0.2-1] (normal)
+eos = 9,60 % [0-7] (alto)
+eos = 0,50 x10^9/L [0-0.6] (normal)
+baso = 0,60 % [0-1.5] (normal)
+baso = 0,03 x10^9/L [0-0.2] (normal)
+plaquetas = 241 x10^9/L [150-450] (normal)
+vpm = 9,6 fL [8-13] (normal)
+albumina = 4,4 g/dL [3.2-4.8] (normal)
+sodio = 140 mmol/L [135-145] (normal)
+potasio = 4,4 mmol/L [3.5-5.1] (normal)
+glucosa = 91 mg/dL [65-110] (normal)
+pcr = 2,0 mg/L [0.3-5] (normal)
+urea = 46 mg/dL [12-50] (normal)
+creatinina = 0,97 mg/dL [0.5-1.3] (normal)
+proteinas = 6,7 g/dL [6.6-8.7] (normal)
+bili_total = 0,5 mg/dL [0.2-1.2] (normal)
+urato = 4,4 mg/dL [3.5-7.2] (normal)
+calcio = 9,6 mg/dL [8.4-10.2] (normal)
+fosforo = 2,90 mg/dL [2.7-4.5] (normal)
+ast = 12 UI/L [5-38] (normal)
+alt = 7 UI/L [5-41] (normal)
+ggt = 14 UI/L [8-61] (normal)
+ldh = 118 UI/L [135-250] (bajo)
+cpk = 46 UI/L [38-190] (normal)
+alp = 72 UI/L [59-164] (normal)
+col_total = 132 mg/dL [0-170] (normal)
+col_hdl = 62 mg/dL [33-75] (normal)
+tg = 31 mg/dL [0-99] (normal)
+col_ldl = 65 mg/dL [0-110] (normal)
+hierro = 95 µg/dL [59-158] (normal)
+ferritina = 122 ng/mL [30-400] (normal)
+transferrina = 205 mg/dL [200-360] (normal)
+sat_trans = 36 % [20-50] (normal)
+creatinina_orina = 148,00 mg/dL [80-150] (normal)
+albumina_orina = 3,3 mg/L
+uacr = 2,24 mg/g creatinina [0-30] (normal)
+densidad = 1.024 [1005-1030] (normal)
+ph_orina = 7,0 [5-7] (normal)
+hematíes_orina = Negativo
+leucocitos_orina = Negativo
+nitrito_orina = Negativo
+glucosa_orina = Normal
+proteinas = Negativo
+cetonas_orina = Negativo
+urobilinogeno_orina = 1 mg/dL [0-1] (normal)
+bili_orina = Negativo
+calprotectina = < 0,0 mg/kg heces [0-80] (normal)
+hba1c = 4,7 % [3.9-5.8] (normal)
+tsh = 1,69 uUI/mL [0.51-5.3] (normal)
+b12 = 449 pg/mL [197-771] (normal)
+folato = 2,5 ng/mL [3-20] (bajo)

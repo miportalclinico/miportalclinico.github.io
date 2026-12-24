@@ -1,0 +1,88 @@
+HEMOGRAMA
+      Hematíes                                              5,27 x10^12/L           (4,3 - 5,8) 
+      Hemoglobina                                           15,70 g/dL              (13,00 - 17,80)   
+      Hematocrito                                           45,50 %                 (37,00 - 48,00)   
+      Volumen corpuscular medio                             86,30 fL                (80 - 96)   
+      Hemoglobina corpuscular media eritrocitaria           29,80 pg                (26 - 33)   
+      Concentración de hemoglobina corpuscular
+media eritrocitaria           34,50 g/dL              (31 - 36)   
+      Amplitud de distribución eritrocitaria                11,70 %                 (11 - 15,5) 
+      Leucocitos                                            5,21 x10^9/L            (4 - 12)    
+      Neutrófilos %                                         56,60 %                 (45 - 75)   
+      Neutrófilos absolutos                                 2,95 x10^9/L            (1,8 - 7,5) 
+      Linfocitos %                                          27,80 %                 (22 - 50)   
+      Linfocitos absolutos                                  1,45 x10^9/L            (1 - 4,5)   
+      Monocitos %                                           5,40 %                  (3,40 - 10,00)    
+      Monocitos absolutos                                   0,28 x10^9/L            (0,20 - 1,00)     
+      Eosinófilos %                                   *     9,60 %                  (0 - 7)     
+      Eosinófilos absolutos                                 0,50 x10^9/L            (0 - 0,60)  
+      Basófilos %                                           0,60 %                  (0 - 1,5)   
+      Basófilos absolutos                                   0,03 x10^9/L            (0 - 0,2)   
+      Plaquetas                                             241 x10^9/L             (150 - 450) 
+      Volumen plaquetar medio                               9,6 fL                  (8 - 13)    
+BIOQUÍMICA
+  BIOQUÍMICA EN SANGRE
+      Albúmina                                              4,4 g/dL                (3.2 - 4.8) 
+      Sodio                                                 140 mmol/L              (135 - 145) 
+      Potasio                                               4,4 mmol/L              (3,5 - 5,1) 
+      Glucosa                                               91 mg/dL                (65 - 110)  
+  PROTEÍNAS ESPECIALES
+      Proteína C reactiva                                   2,0 mg/L                (0,3 - 5,0) 
+  BIOQUÍMICA EN SANGRE
+      Urea                                                  46 mg/dL                (12 - 50)   
+      Creatinina                                            0,97 mg/dL              (0,50 - 1,30)     
+      Proteínas totales                                     6,7 g/dL                (6,6 - 8,7) 
+      Bilirrubina total                                     0,5 mg/dL               (0,2 - 1,2) 
+      Urato                                                 4,4 mg/dL               (3.5 - 7.2) 
+      Calcio                                                9,6 mg/dL               (8,4 - 10,2)      
+      Fosfato                                               2,90 mg/dL              (2.7 - 4.5) 
+      GOT                                                   12 UI/L                 (5 - 38)    
+      GPT                                                   7 UI/L                  (5 - 41)    
+      GGT                                                   14 UI/L                 (8 - 61)    
+      LDH                                             *     118 UI/L                (135 - 250) 
+      Creatinquinasa (CK)                                   46 UI/L                 (38 - 190)  
+      Fosfatasa alcalina (ALP)                              72 UI/L                 (59 - 164)  
+  METABOLISMO LIPÍDICO
+      Colesterol                                            132 mg/dL               <170  
+      Colesterol HDL                                        62 mg/dL                (33 - 75)   
+      Triglicéridos                                         31 mg/dL                <99   
+      Colesterol LDL DIRECTO                                65 mg/dL                <110  
+Según el consenso de expertos de la Sociedad Europea de Aterosclerosis, el objetivo terapéutico de c-LDL en pacientes <18 años es c-LDL <130 mg/dL
+      Indice colesterol total/colesterol HDL                2,1                     (<5,0)      
+  MARCADORES BIOQUÍMICOS DE ANEMIA
+      Hierro                                                95 µg/dL                (59 - 158)  
+      Ferritina                                             122 ng/mL               (30 - 400)  
+      Transferrina                                          205 mg/dL               (200 - 360) 
+      Indice de saturación de transferrina                  36 %                    (20 - 50)   
+  BIOQUÍMICA EN ORINA AISLADA
+      Creatinina Orina                                      148,00 mg/dL            (80 - 150)  
+      Albúmina orina                                        3,3 mg/L                      
+      Albúmina/Creatinina                                   2,24 mg/g creatinina    (0 - 30)    
+   Sistematico Orina
+      Densidad                                              1.024                   (1005 - 1030)     
+      pH orina                                              7,0                     (5 - 7)     
+      Hematíes orina                                         Negativo               (0 - 49)    
+      Leucocitos orina                                       Negativo               (0 - 49)    
+      Nitrito                                                Negativo               NEG   
+      Glucosa orina                                         Normal                  NEG   
+      Proteínas orina                                        Negativo               NEG   
+      Cetonas                                                Negativo               NEG   
+      Urobilinógeno                                         1 mg/dL                 (0 - 1)     
+      Bilirrubina orina                                      Negativo                     
+      Sedimento urinario                                    No procede.                   
+  ANÁLISIS DE HECES
+      Calprotectina                                         < 0,0 mg/kg heces (0 - 80)    
+La ingesta de antiinflamatorios no esteroideos (AINE) puede llevar a concentraciones elevadas de calprotectina fecal.
+
+Umbrales clínicos
+Concentración de calprotectina : < 80 µg/g Interpretación: Normal Seguimiento: Ninguno
+Concentración de calprotectina : < 80-160 µg/g Interpretación: Zona gris/valor limite Seguimiento: En un plazo de 4 a 6 semanas
+Concentración de calprotectina : >160 µg/g Interpretación: Elevado Seguimiento: Repetir según sea necesario
+  HEMOGLOBINA HPLC
+      Hemoglobina glicosilada (Hb A1c) IFCC                 27,9 mmol/mol           (15 - 36)   
+      Hemoglobina glicosilada (Hb A1c)                      4,7 %                   (3,9 - 5,8) 
+  HORMONAS
+      TSH                                                   1,69 uUI/mL             (0.51 - 5.3)      
+  MARCADORES BIOQUÍMICOS DE ANEMIA
+      Vitamina B12                                          449 pg/mL               (197 - 771) 
+      Ácido Fólico                                    *     2,5 ng/mL               (3 - 20)

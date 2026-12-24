@@ -1,0 +1,9 @@
+# Informe
+- Perfil lipídico: colesterol total 150 mg/dL, HDL 71 mg/dL, LDL 68 mg/dL, VLDL 11 mg/dL, triglicéridos 210 mg/dL.
+
+# Valores leídos
+col_total = 150 mg/dL [0-200] (normal)
+col_hdl = 71 mg/dL [> 40] (normal)
+col_ldl = 68 mg/dL [0-130] (normal)
+col_vldl = 11 mg/dL [0-30] (normal)
+tg = 210 mg/dL [0-150] (alto)
