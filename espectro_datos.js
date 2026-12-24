@@ -2,6 +2,8 @@
    Resumen por grupos de microorganismos de «cubre» y «noCubre» de cada ficha de antibioticos_datos.js.
    Un dígito por columna, en el orden de `cols`; los espacios separan los grupos y no cuentan:
      2 = cubre · 1 = variable, escasa o solo combinado · 0 = no cubre.
+   `secciones`: orden de la tabla, [título, color de sus barras (clase en espectro.html), fichas de menor a mayor espectro].
+   Los antivirales no van en esta tabla (decisión de Javier, 24/12/2026).
    Cada fila: id de la ficha: [cobertura, aviso corto junto al nombre (opcional), matiz que se ve al abrir la fila (opcional)].
    Regla: si la ficha pone algo en «No cubre» sin matices, aquí va 0; lo comprueba tests/espectro.test.js.
    Al cambiar el espectro de una ficha o añadir una, revisar también su fila. */
@@ -31,6 +33,17 @@ window.ESPECTRO = {
         ['cdiff', 'C. difficile', 'Clostridioides difficile']] },
       { id: 'at', etq: 'Atípicos', corto: '', cols: [
         ['atip', 'Atípicos', 'Atípicos (Legionella, Mycoplasma, Chlamydophila)']] }
+    ],
+    secciones: [
+      ['Penicilinas', 'azul', ['penicilinav', 'penicilinag', 'cloxacilina', 'ampicilina', 'amoxicilina', 'amoxiclav', 'piptazo']],
+      ['Cefalosporinas', 'turquesa', ['cefalexina', 'cefazolina', 'cefuroxima', 'cefoxitina', 'cefixima', 'cefditoreno', 'cefotaxima', 'ceftriaxona', 'ceftazidima', 'cefepima', 'ceftarolina', 'ceftotazo', 'cazavi', 'cefiderocol']],
+      ['Carbapenémicos y aztreonam', 'indigo', ['ertapenem', 'imipenem', 'meropenem', 'merovabor', 'aztreonam', 'aztavi']],
+      ['Grampositivos resistentes', 'violeta', ['vancomicina', 'teicoplanina', 'dalbavancina', 'oritavancina', 'daptomicina', 'linezolid', 'tedizolid']],
+      ['Aminoglucósidos y colistina', 'rosa', ['gentamicina', 'tobramicina', 'amikacina', 'colistina']],
+      ['Quinolonas', 'ocre', ['norfloxacino', 'ciprofloxacino', 'levofloxacino', 'moxifloxacino']],
+      ['Macrólidos, clindamicina y tetraciclinas', 'verde', ['azitromicina', 'claritromicina', 'clindamicina', 'doxiciclina', 'tigeciclina']],
+      ['Otros', 'gris', ['cotrimoxazol', 'fosfomicina', 'nitrofurantoina', 'rifampicina', 'metronidazol']],
+      ['Solo en el intestino', 'marron', ['fidaxomicina', 'rifaximina']]
     ],
     filas: {
       amoxicilina: ['000022 1100000 100 0'],
@@ -69,7 +82,7 @@ window.ESPECTRO = {
       amikacina: ['001100 0221121 000 0', '', 'S. aureus: solo combinada.'],
       azitromicina: ['000010 2000000 000 2', '', 'Entre las enterobacterias, solo las intestinales (Salmonella, Shigella).'],
       claritromicina: ['000110 1000000 000 2'],
-      fidaxomicina: ['000000 0000000 002 0', 'solo intestino'],
+      fidaxomicina: ['000000 0000000 002 0'],
       clindamicina: ['001220 0000000 200 0'],
       cotrimoxazol: ['002200 2111000 000 0'],
       colistina: ['000000 0112222 000 0', '', 'Proteus, Morganella, Providencia y Serratia son resistentes.'],
@@ -85,7 +98,7 @@ window.ESPECTRO = {
       tigeciclina: ['222222 2112202 221 2', '', 'Proteus, Morganella y Providencia son resistentes.'],
       metronidazol: ['000000 0000000 222 0'],
       rifampicina: ['001100 0000000 000 1', 'siempre combinada', 'Atípicos: Legionella.'],
-      rifaximina: ['000000 0100000 000 0', 'solo intestino', 'Solo E. coli enterotoxigénica, dentro del intestino.'],
+      rifaximina: ['000000 0100000 000 0', '', 'Solo E. coli enterotoxigénica, dentro del intestino.'],
       nitrofurantoina: ['220002 0111000 000 0', 'solo cistitis', 'E. coli sí; Proteus, Morganella, Providencia y Serratia son resistentes.']
     }
   },
@@ -93,44 +106,36 @@ window.ESPECTRO = {
     etq: 'Hongos',
     grupos: [
       { id: 'lev', etq: 'Levaduras', corto: 'Levaduras', cols: [
-        ['albicans', 'C. albicans', 'Candida albicans, C. parapsilosis y C. tropicalis'],
-        ['glabrata', 'C. glabrata', 'Candida glabrata'],
+        ['albicans', 'C. albicans', 'Candida albicans'],
+        ['tropicalis', 'C. tropicalis', 'Candida tropicalis'],
+        ['parapsilosis', 'C. parapsilosis', 'Candida parapsilosis'],
         ['krusei', 'C. krusei', 'Candida krusei'],
+        ['glabrata', 'C. glabrata', 'Candida glabrata'],
         ['auris', 'C. auris', 'Candida auris'],
-        ['crypto', 'Cryptococcus', 'Cryptococcus']] },
-      { id: 'fil', etq: 'Filamentosos', corto: 'Filamentosos', cols: [
-        ['asper', 'Aspergillus', 'Aspergillus'],
+        ['crypto', 'Cryptococcus', 'Cryptococcus neoformans']] },
+      { id: 'fil', etq: 'Filamentosos', corto: 'Filament.', cols: [
+        ['fumigatus', 'A. fumigatus', 'Aspergillus fumigatus'],
+        ['terreus', 'A. terreus', 'Aspergillus terreus'],
         ['muco', 'Mucorales', 'Mucorales'],
-        ['fusa', 'Fusarium', 'Fusarium y Scedosporium']] },
-      { id: 'dim', etq: 'Dimórficos', corto: 'Dim.', cols: [
-        ['dimor', 'Dimórficos', 'Hongos dimórficos (Histoplasma, Blastomyces, Coccidioides)']] }
+        ['fusa', 'Fusarium', 'Fusarium']] },
+      { id: 'dim', etq: 'Dimórficos', corto: 'Dimórf.', cols: [
+        ['histo', 'Histoplasma', 'Histoplasma capsulatum'],
+        ['blasto', 'Blastomyces', 'Blastomyces dermatitidis'],
+        ['cocci', 'Coccidioides', 'Coccidioides immitis']] }
+    ],
+    secciones: [
+      ['Polieno', 'azul', ['anfotericina']],
+      ['Azoles', 'azul', ['fluconazol', 'itraconazol', 'voriconazol', 'isavuconazol']],
+      ['Equinocandinas', 'azul', ['caspofungina', 'micafungina']]
     ],
     filas: {
-      fluconazol: ['21002 000 1'],
-      itraconazol: ['21101 200 2'],
-      voriconazol: ['21212 202 2'],
-      isavuconazol: ['21112 221 2'],
-      caspofungina: ['22220 100 0', '', 'Aspergillus: solo de rescate.'],
-      micafungina: ['22220 100 0', '', 'Aspergillus: solo de rescate o combinada.'],
-      anfotericina: ['22212 221 2', '', 'Aspergillus terreus y Candida lusitaniae son resistentes.']
-    }
-  },
-  virus: {
-    etq: 'Virus',
-    grupos: [
-      { id: 'her', etq: 'Herpesvirus', corto: 'Herpesvirus', cols: [
-        ['vhs', 'Herpes simple', 'Virus del herpes simple 1 y 2'],
-        ['vvz', 'Varicela-zóster', 'Virus varicela-zóster'],
-        ['cmv', 'CMV', 'Citomegalovirus'],
-        ['vhh6', 'VHH-6', 'Herpesvirus humano 6']] },
-      { id: 'res', etq: 'Respiratorios', corto: 'Resp.', cols: [
-        ['gripe', 'Gripe A y B', 'Virus de la gripe A y B']] }
-    ],
-    filas: {
-      aciclovir: ['2200 0'],
-      valaciclovir: ['2210 0', '', 'Citomegalovirus: solo profilaxis a dosis altas en trasplante.'],
-      ganciclovir: ['2222 0'],
-      oseltamivir: ['0000 2']
+      anfotericina: ['2222212 2021 222'],
+      fluconazol: ['2220102 0000 112'],
+      itraconazol: ['2221102 2200 222'],
+      voriconazol: ['2222112 2202 222'],
+      isavuconazol: ['2221112 2221 222'],
+      caspofungina: ['2222220 1100 000', '', 'Aspergillus: solo de rescate. C. parapsilosis: algo menos activa que en el resto de Candida.'],
+      micafungina: ['2222220 1100 000', '', 'Aspergillus: solo de rescate o combinada. C. parapsilosis: algo menos activa que en el resto de Candida.']
     }
   }
 };

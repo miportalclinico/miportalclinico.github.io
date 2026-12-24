@@ -14,9 +14,10 @@ const D = global.window.ANTIBIOTICOS, E = global.window.ESPECTRO;
 
 test('Espectro: cada ficha tiene una sola fila, con un valor por columna', () => {
   const ids = Object.values(E).flatMap((t) => Object.keys(t.filas));
-  assert.deepEqual([...ids].sort(), D.map((a) => a.id).sort());
+  assert.deepEqual([...ids].sort(), D.filter((a) => a.familia !== 'Antivirales').map((a) => a.id).sort());
   for (const t of Object.values(E)) {
     const cols = M.columnas(t);
+    assert.deepEqual(t.secciones.flatMap((x) => x[2]).sort(), Object.keys(t.filas).sort(), 'cada fila está en una sección, una sola vez');
     for (const [id, f] of Object.entries(t.filas)) {
       assert.match(f[0], /^[012 ]+$/, id);
       assert.deepEqual(f[0].split(' ').map((x) => x.length), t.grupos.map((g) => g.cols.length), id + ': columnas por grupo');
@@ -31,8 +32,8 @@ const NOMBRES = {
   faecium: /E(\.|nterococcus) faecium|Enterococcus( \(|$|, también)/, sarm: /SARM/, sasm: /sensibles? a meticilina|^S\. aureus(,| \(|$)/,
   strep: /[Ee]streptococos/, faecalis: /faecalis|Enterococcus( \(|$|, también)/, hi: /H\. influenzae/, entero: /^Enterobacterias( \(|$| sin BLEE| sensibles| y Pseudo)|^E\. coli/,
   ampc: /AmpC/, blee: /BLEE/, carba: /carbapenemasa|KPC/i, pseudo: /Pseudomonas/, acine: /Acinetobacter/, boca: /Anaerobios (de (la )?boca)|^Anaerobios$/, frag: /B\. fragilis|^Anaerobios$/,
-  cdiff: /difficile/, atip: /^Atípicos/, albicans: /^Candida( albicans|,| \(|$)/, glabrata: /glabrata/, krusei: /krusei/, auris: /auris/, crypto: /Cryptococcus/,
-  asper: /^Aspergillus( \(|$| y)/, muco: /[Mm]ucorales/, fusa: /Fusarium|Scedosporium/, dimor: /dimórficos|Histoplasma/, vhs: /[Hh]erpes simple/, vvz: /zóster/, cmv: /Citomegalovirus/, vhh6: /Herpesvirus humano 6/, gripe: /^Gripe A/
+  cdiff: /difficile/, atip: /^Atípicos/, albicans: /^Candida( albicans|,| \(|$)/, tropicalis: /tropicalis|^Candida(,| \(|$)/, parapsilosis: /parapsilosis|^Candida(,| \(|$)/, krusei: /krusei/, glabrata: /glabrata/, auris: /auris/,
+  crypto: /Cryptococcus/, fumigatus: /^Aspergillus( \(|$| y)/, terreus: /terreus/, muco: /[Mm]ucorales/, fusa: /Fusarium/, histo: /dimórficos|Histoplasma/, blasto: /dimórficos|Blastomyces/, cocci: /dimórficos|Coccidioides/
 };
 // La ficha nombra el grupo, pero la frase no habla de cobertura útil de esa columna.
 const EXCEPCIONES = new Set(['aztreonam/blee', 'clindamicina/frag', 'clindamicina/cdiff', 'penicilinag/cdiff']);
@@ -91,10 +92,10 @@ for (const [nombre, opciones] of [['escritorio', { viewport: { width: 1280, heig
 }
 
 test('Espectro: enlace desde la ficha y apertura directa de una fila', async () => {
-  await con('antibioticos.html?ab=aciclovir', async (c) => {
+  await con('antibioticos.html?ab=fluconazol', async (c) => {
     await c.page.click('.espT');
-    await c.page.waitForURL(/espectro\.html\?ab=aciclovir/);
-    assert.equal(await c.page.locator('#det-aciclovir').count(), 1);
+    await c.page.waitForURL(/espectro\.html\?ab=fluconazol/);
+    assert.equal(await c.page.locator('#det-fluconazol').count(), 1);
     assert.deepEqual(c.errores, []);
   });
 });

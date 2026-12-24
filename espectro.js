@@ -18,13 +18,13 @@
       return { v: vals[i], ini: !une(i - 1), fin: !une(i + 1) };
     });
   }
-  // Filas de una tabla, en el orden de las fichas. Con microorganismo: solo las activas, primero las que cubren.
+  // Filas de una tabla, en el orden de `secciones`. Con microorganismo: solo las activas, primero las que cubren.
   function filas(tabla, fichas, { col = '', texto = '' } = {}) {
     const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const cols = columnas(tabla), i = cols.findIndex((c) => c.id === col), q = norm(texto.trim());
-    const r = fichas.filter((f) => tabla.filas[f.id])
-      .map((f) => ({ ficha: f, vals: valores(tabla.filas[f.id]), aviso: tabla.filas[f.id][1] || '', matiz: tabla.filas[f.id][2] || '' }))
-      .filter((x) => !q || norm(x.ficha.nombre + ' ' + x.ficha.marca + ' ' + x.ficha.familia + ' ' + x.ficha.grupo).includes(q));
+    const r = tabla.secciones.flatMap(([seccion, color, ids]) => ids.map((id) => ({ seccion, color, f: fichas.find((f) => f.id === id) }))).filter((x) => x.f)
+      .map(({ seccion, color, f }) => ({ ficha: f, seccion, color, vals: valores(tabla.filas[f.id]), aviso: tabla.filas[f.id][1] || '', matiz: tabla.filas[f.id][2] || '' }))
+      .filter((x) => !q || norm(x.ficha.nombre + ' ' + x.ficha.marca + ' ' + x.ficha.familia + ' ' + x.ficha.grupo + ' ' + x.seccion).includes(q));
     return i < 0 ? r : r.filter((x) => x.vals[i]).sort((a, b) => b.vals[i] - a.vals[i]);
   }
 
@@ -54,16 +54,16 @@
       const fs = filas(t, D, { col: estado.col, texto: $('q').value });
       const marca = (c) => (c.primera ? ' g0' : '') + (c.id === estado.col ? ' sel' : '');
       let h = '<colgroup><col class="cN">' + cols.map(() => '<col>').join('') + '</colgroup><thead><tr class="gr"><td></td>' +
-        t.grupos.map((g) => '<th scope="colgroup" colspan="' + g.cols.length + '" class="b-' + g.id + '"><span class="lg">' + esc(g.etq) + '</span><span class="ct" aria-hidden="true">' + esc(g.corto) + '</span></th>').join('') + '</tr><tr class="mi"><th scope="col" class="n">Antimicrobiano</th>' +
-        cols.map((c) => '<th scope="col" class="b-' + c.grupo + marca(c) + '" title="' + esc(c.largo) + '"><button type="button" data-col="' + c.id + '" aria-pressed="' + (c.id === estado.col) + '" aria-label="' + esc(c.etq + ' (' + c.largo) + '): ver qué lo cubre"><span>' + esc(c.etq) + '</span></button></th>').join('') + '</tr></thead><tbody>';
+        t.grupos.map((g) => '<th scope="colgroup" colspan="' + g.cols.length + '"><span class="lg">' + esc(g.etq) + '</span><span class="ct" aria-hidden="true">' + esc(g.corto) + '</span></th>').join('') + '</tr><tr class="mi"><th scope="col" class="n">Antimicrobiano</th>' +
+        cols.map((c) => '<th scope="col" class="' + marca(c).trim() + '" title="' + esc(c.largo) + '"><button type="button" data-col="' + c.id + '" aria-pressed="' + (c.id === estado.col) + '" aria-label="' + esc(c.etq + ' (' + c.largo) + '): ver qué lo cubre"><span>' + esc(c.etq) + '</span></button></th>').join('') + '</tr></thead><tbody>';
       let corte = '';
       const isel = cols.findIndex((c) => c.id === estado.col);
       for (const x of fs) {
         const a = x.ficha, ab = estado.abierta === a.id;
-        const titulo = isel < 0 ? a.familia : x.vals[isel] === 2 ? 'Lo cubren' : 'Cobertura variable';
-        if (titulo !== corte) h += '<tr class="fam"><th scope="rowgroup" colspan="' + n + '">' + esc(corte = titulo) + '</th></tr>';
-        h += '<tr class="f' + (ab ? ' ab' : '') + '" data-id="' + a.id + '"><th scope="row" class="n"><button type="button" aria-expanded="' + ab + '">' + esc(a.nombre) + (x.aviso ? '<small>' + esc(x.aviso) + '</small>' : '') + '</button></th>' +
-          tramos(cols, x.vals).map((c, i) => '<td class="b-' + cols[i].grupo + marca(cols[i]) + '" title="' + esc(cols[i].largo + ': ' + DICE[c.v].toLowerCase()) + '">' +
+        const titulo = isel < 0 ? x.seccion : x.vals[isel] === 2 ? 'Lo cubren' : 'Cobertura variable';
+        if (titulo !== corte) h += '<tr class="fam' + (isel < 0 ? ' s-' + x.color : '') + '"><th scope="rowgroup" colspan="' + n + '">' + esc(corte = titulo) + '</th></tr>';
+        h += '<tr class="f s-' + x.color + (ab ? ' ab' : '') + '" data-id="' + a.id + '"><th scope="row" class="n"><button type="button" aria-expanded="' + ab + '">' + esc(a.nombre) + (x.aviso ? '<small>' + esc(x.aviso) + '</small>' : '') + '</button></th>' +
+          tramos(cols, x.vals).map((c, i) => '<td class="' + marca(cols[i]).trim() + '" title="' + esc(cols[i].largo + ': ' + DICE[c.v].toLowerCase()) + '">' +
             '<i class="v' + c.v + (c.ini ? ' ini' : '') + (c.fin ? ' fin' : '') + '"></i><span class="oc">' + DICE[c.v] + '</span></td>').join('') + '</tr>' + (ab ? detalle(x, n) : '');
       }
       $('tabla').className = 'esp t-' + estado.tabla;
@@ -80,7 +80,7 @@
     });
     $('micro').addEventListener('change', (ev) => elegir(ev.target.value));
     $('q').addEventListener('input', () => {
-      // Al buscar un antifúngico o antiviral desde «Bacterias», se pasa solo a su tabla.
+      // Al buscar un antifúngico desde «Bacterias», se pasa solo a su tabla.
       const op = { texto: $('q').value };
       if (op.texto.trim() && !filas(E[estado.tabla], D, op).length) {
         const otra = Object.keys(E).find((k) => filas(E[k], D, op).length);
