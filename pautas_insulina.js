@@ -218,16 +218,17 @@
     const k = dil.ml / dil.ui, sf = d.sf || 100;
     const ml = (u) => fmt(u * k, (u * k) % 1 ? 1 : 0);
     const suero = (hi, v) => (hi > 260 ? `SF 0,9 % ${sf} ml/h` : `glucosado 5 % ${v} ml/h`);
+    const sin = d.suero === 'no'; // come, o ya recibe glucosa por nutrición enteral, parenteral u otro suero
     const l = ['PERFUSIÓN DE INSULINA IV (objetivo 140–180 mg/dl)'];
     l.push('Potasio antes de empezar: no iniciar con K <3,3 mEq/l. Repetirlo durante la perfusión.');
     l.push(`Vía A: ${dil.txt}. Empezar con la pauta 1.`);
-    l.push('Vía B, en Y: suero según la glucemia.');
+    l.push(sin ? 'Sin suero añadido mientras coma o reciba nutrición enteral, parenteral o suero glucosado. Si se interrumpe, avisar para pautar glucosado.' : 'Vía B, en Y: suero según la glucemia.');
     l.push('Glucemia capilar cada hora hasta 140–180 mg/dl; después, cada 2–4 horas.');
     l.push('');
-    l.push('Glucemia (mg/dl): insulina pauta 1 / pauta 2; suero');
+    l.push('Glucemia (mg/dl): insulina pauta 1 / pauta 2' + (sin ? '' : '; suero'));
     l.push('- <70: parar la insulina, protocolo de hipoglucemia y avisar.');
     for (const [a, b, p1, p2, sg] of PERFUSION) {
-      l.push(`- ${b === Infinity ? '>350' : `${a}–${b}`}: ` + (p1 === 0 ? 'insulina parada' : `${ml(p1)} / ${ml(p2)} ml/h`) + `; ${suero(b, sg)}.`);
+      l.push(`- ${b === Infinity ? '>350' : `${a}–${b}`}: ` + (p1 === 0 ? 'insulina parada' : `${ml(p1)} / ${ml(p2)} ml/h`) + (sin ? '.' : `; ${suero(b, sg)}.`));
     }
     l.push('');
     l.push('Pasar a la pauta 2 si la glucemia no baja más de 60 mg/dl en 1 hora.');
