@@ -1515,7 +1515,7 @@
     if (tf === null || tf <= 0) return "";
     return "TIBC " + displayNum(tf * 1.4, 1) + " µg/dL";
   }
-  var STRIP_ONLY_ALTERED = /* @__PURE__ */ new Set(["glucosa_orina", "proteinas", "proteinuria", "cetonas_orina", "bili_orina", "urobilinogeno_orina", "hematíes_orina", "hem_orina", "leucocitos_orina", "leuc_orina"]);
+  var STRIP_ONLY_ALTERED = /* @__PURE__ */ new Set(["glucosa_orina", "proteinas", "proteinuria", "cetonas_orina", "bili_orina", "urobilinogeno_orina", "hematíes_orina", "hem_orina", "leucocitos_orina", "leuc_orina", "nitrito_orina"]);
   var isSediment = (e) => e.key.startsWith("sedimento_");
   function stripNormal(e) {
     if (e.qualitative) return /^(?:negativo|normal|no detectado)$/i.test(e.raw.trim());

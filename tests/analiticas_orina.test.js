@@ -20,9 +20,9 @@ Cetonas Negativo NEG
 Urobilinógeno Normal (0 - 1)
 Bilirrubina orina Negativo`;
 
-test('Sistemático normal: solo densidad, pH y nitritos', () => {
+test('Sistemático normal: solo densidad y pH', () => {
   for (const profile of ['completo', 'evolutivo']) {
-    assert.equal(orina(TIRA_NORMAL, { profile }), '- Orina: densidad 1.010, pH 6,0, nitritos: Negativo.');
+    assert.equal(orina(TIRA_NORMAL, { profile }), '- Orina: densidad 1.010, pH 6,0.');
   }
 });
 
