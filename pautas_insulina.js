@@ -210,6 +210,31 @@
   }
 
   /**
+   * Orden completa de la perfusión para copiar: insulina en ml/h por tramos de glucemia, sueros y controles.
+   * d: {dilucion, suero ('sg5' | 'sg10' = mismo aporte de glucosa con la mitad de volumen), sf (ml/h con glucemia >260)}
+   */
+  function ordenPerfusion(d) {
+    const dil = DILUCIONES[d.dilucion] || DILUCIONES['100/100'];
+    const k = dil.ml / dil.ui, sg10 = d.suero === 'sg10', sf = d.sf || 100;
+    const ml = (u) => fmt(u * k, (u * k) % 1 ? 1 : 0);
+    const suero = (hi, v) => (hi > 260 ? `SF 0,9 % ${sf} ml/h` : sg10 ? `glucosado 10 % ${fmt(v / 2, (v / 2) % 1 ? 1 : 0)} ml/h` : `glucosado 5 % ${v} ml/h`);
+    const l = ['PERFUSIÓN DE INSULINA IV (objetivo 140–180 mg/dl)'];
+    l.push('Potasio antes de empezar: no iniciar con K <3,3 mEq/l. Repetirlo durante la perfusión.');
+    l.push(`Vía A: ${dil.txt}. Empezar con la pauta 1.`);
+    l.push('Vía B, en Y: suero según la glucemia.');
+    l.push('Glucemia capilar cada hora hasta 140–180 mg/dl; después, cada 2–4 horas.');
+    l.push('');
+    l.push('Glucemia (mg/dl): insulina pauta 1 / pauta 2; suero');
+    l.push('- <70: parar la insulina, protocolo de hipoglucemia y avisar.');
+    for (const [a, b, p1, p2, sg] of PERFUSION) {
+      l.push(`- ${b === Infinity ? '>350' : `${a}–${b}`}: ` + (p1 === 0 ? 'insulina parada' : `${ml(p1)} / ${ml(p2)} ml/h`) + `; ${suero(b, sg)}.`);
+    }
+    l.push('');
+    l.push('Pasar a la pauta 2 si la glucemia no baja más de 60 mg/dl en 1 hora.');
+    return l;
+  }
+
+  /**
    * Paso a subcutánea. d: {iv24, ritmo (UI/h últimas 6-8 h), metodo ('semi'|'80'), come}
    * - SEMI 2023: basal = 50 % de la insulina IV estimada en 24 h (+ corrección; prandial según controles).
    * - 80 % (EMCrit IBCC, Endocrine Society): dosis total SC = 80 % de la IV de 24 h (rango 60–80 %);
@@ -235,37 +260,147 @@
   /* ---------- Conversión entre insulinas ---------- */
 
   const INSULINAS = {
-    g100: 'glargina U100', g300: 'glargina U300', detemir: 'detemir', degludec: 'degludec', nph: 'NPH/NPL',
+    g100: 'glargina U100', g300: 'glargina U300', degludec: 'degludec', nph1: 'NPH en 1 dosis', nph2: 'NPH en 2 dosis',
+    detemir1: 'detemir en 1 dosis', detemir2: 'detemir en 2 dosis',
   };
+  const MEZCLAS = {
+    mezcla30: { nombre: 'mezcla 30/70 o 25/75', basal: 0.7 },
+    mezcla50: { nombre: 'mezcla 50/50', basal: 0.5 },
+  };
+  const COMIDAS = ['desayuno', 'comida', 'cena'];
+  const suma = (a) => a.reduce((t, x) => t + (fin(x) ? x : 0), 0);
+  const guion = (a) => a.map((x) => R(x || 0)).join('-');
 
-  /** d: {origen ('mixta'|'nph'|'g100'|'g300'|'detemir'|'degludec'), destino, dosis, desayuno, comida, cena} */
-  function convertir(d) {
-    if (d.origen === 'mixta') {
-      const total = [d.desayuno, d.comida, d.cena].filter(fin).reduce((s, x) => s + x, 0);
+  /** Destinos posibles según lo que lleva ahora. */
+  function destinos(origen) {
+    if (origen === 'bolo') return ['mezcla', 'solo'];
+    if (MEZCLAS[origen]) return ['bolo', 'solo'];
+    const basales = { nph1: ['g100', 'g300', 'degludec', 'nph2'], nph2: ['g100', 'g300', 'degludec'] }[origen]
+      || ['g100', 'g300', 'degludec', 'nph1', 'nph2'].filter((x) => x !== origen);
+    return [...basales, 'plus', 'bolo', 'mezcla'];
+  }
+
+  /**
+   * Cambio entre insulinas y entre pautas.
+   * d: {origen, destino, dosis (basal, UI/día), tomas [D, C, Ce] (rápida o mezcla), reparto ('2/3'|'1/2'), prudente}
+   * Fichas técnicas (CIMA): U300 → otra basal −20 %; basal en 2 dosis → 1 dosis −20 %; una dosis → unidad por unidad.
+   * Desde NPH, siempre −20 % (ADA 2026: suele hacer falta reducir un 10–20 %).
+   * prudente: −20 % en los cambios unidad por unidad (ADA: 10–20 % si hay riesgo de hipoglucemia).
+   * Devuelve {basal, basalId, nph [mañana, noche], prandial [D, C, Ce], mezcla [D, Ce], pasos, avisos}.
+   */
+  function cambiar(d) {
+    const tomas = (d.tomas || []).map((x) => (fin(x) ? x : 0));
+    const pasos = [], avisos = [];
+    const deU300 = d.origen === 'g300' && d.destino === 'mezcla';
+    const f = d.prudente || deU300 ? 0.8 : 1;
+    const menos = deU300 ? ' −20 % al dejar glargina U300' : d.prudente ? ' −20 % por riesgo de hipoglucemia' : '';
+    const enMezcla = (total, de) => {
+      const t = total * f, m = R(t * (d.reparto === '1/2' ? 0.5 : 2 / 3));
+      pasos.push(`Dosis total ${de}: ${R(total)} UI/día${menos}${f < 1 ? ` = ${R(t)} UI/día` : ''}.`);
+      pasos.push(`Reparto ${d.reparto === '1/2' ? 'a partes iguales' : '2/3 en el desayuno y 1/3 en la cena'}.`);
+      avisos.push('La mezcla exige horarios y comidas regulares. No mezclarla con otra lenta.');
+      return { mezcla: [m, R(t) - m], pasos, avisos };
+    };
+    if (MEZCLAS[d.origen]) {
+      const total = suma(tomas);
       if (!(total > 0)) return null;
-      const dtd = total * 0.8;
-      const basal = R(dtd / 2), prandial = R(dtd / 2 / 3);
-      return { tipo: 'mixta', total: R(total), dtd: R(dtd), basal, prandial,
-        txt: `Dosis total de premezcla ${R(total)} UI/día − 20 % = ${R(dtd)} UI/día: 50 % basal (${basal} UI una vez al día) y 50 % prandial (${prandial} UI de análogo rápido en desayuno, comida y cena).` };
+      if (d.destino === 'bolo') {
+        const t = total * 0.8, basal = R(t / 2), p = R(t / 6);
+        pasos.push(`Mezcla ${R(total)} UI/día − 20 % = ${R(t)} UI/día.`, 'Mitad basal y mitad rápida, en las tres comidas.');
+        return { basal, prandial: [p, p, p], pasos, avisos };
+      }
+      if (d.destino !== 'solo') return null;
+      const c = MEZCLAS[d.origen].basal;
+      pasos.push(`Parte lenta de la mezcla: ${c * 100} % de ${R(total)} UI${menos} = ${R(total * c * f)} UI de basal, por la mañana.`);
+      avisos.push('Se pierde la rápida de las comidas: valorar otro antidiabético y vigilar las glucemias antes de comer.');
+      return { basal: R(total * c * f), manana: true, pasos, avisos };
     }
-    const dosis = d.dosis;
-    if (!fin(dosis) || dosis <= 0) return null;
-    if (d.destino === 'basalplus') {
-      const diez = R(dosis * 0.1);
-      return { tipo: 'basalplus', basal: R(dosis), prandial: 4, diez,
-        txt: `Mantener la basal (${R(dosis)} UI) y añadir 4 UI de análogo rápido (o el 10 % de la basal, ${diez} UI) en la comida principal. Ajustar según la glucemia antes de la siguiente comida.` };
+    if (!fin(d.dosis) || d.dosis <= 0) return null;
+    if (d.origen === 'bolo') {
+      if (!(suma(tomas) > 0)) return null;
+      if (d.destino === 'mezcla') return enMezcla(d.dosis + suma(tomas), 'de basal y rápida');
+      if (d.destino !== 'solo') return null;
+      const queda = tomas.map((x) => (x > 10 ? R(x / 2) : 0));
+      pasos.push(`Basal ${R(d.dosis)} UI, sin cambios; pasarla a la mañana.`);
+      tomas.forEach((x, i) => { if (x > 0) pasos.push(x > 10 ? `${cap(COMIDAS[i])}: ${R(x)} UI (>10) → la mitad, ${queda[i]} UI, y retirar después.` : `${cap(COMIDAS[i])}: ${R(x)} UI (≤10) → retirar.`); });
+      avisos.push('Al retirar la rápida, valorar otro antidiabético. No hacerlo en diabetes tipo 1 ni con déficit de insulina.');
+      return { basal: R(d.dosis), manana: true, prandial: queda, pasos, avisos };
     }
-    const de = INSULINAS[d.origen], a = INSULINAS[d.destino];
-    if (!de || !a || d.origen === d.destino || d.destino === 'nph') return null;
-    let f = 1, motivo = 'unidad por unidad';
-    if (d.origen === 'nph') { f = 0.8; motivo = 'reducir un 20 % la dosis total de NPH'; }
-    else if (d.origen === 'g300') { f = 0.8; motivo = 'reducir un 20 % al pasar desde glargina U300'; }
-    const nueva = R(dosis * f);
-    let aviso = '';
-    if (d.destino === 'g300' && d.origen !== 'nph') aviso = 'Con glargina U300 suele hacer falta un 10–18 % más de dosis: titular.';
-    if (d.destino === 'detemir') aviso = 'Detemir puede necesitar dos dosis al día.';
-    return { tipo: 'basal', nueva, f, de, a,
-      txt: `${cap(de)} ${R(dosis)} UI/día → ${a} ${nueva} UI una vez al día (${motivo}).` + (aviso ? ' ' + aviso : '') };
+    const de = INSULINAS[d.origen];
+    if (!de) return null;
+    if (d.destino === 'mezcla') return enMezcla(d.dosis, 'de basal');
+    if (d.destino === 'plus' || d.destino === 'bolo') {
+      const p = Math.max(4, R(d.dosis * 0.1));
+      pasos.push(`Basal ${R(d.dosis)} UI, sin cambios.`);
+      pasos.push(`Rápida: 4 UI o el 10 % de la basal, lo que sea mayor = ${p} UI ${d.destino === 'plus' ? 'en la comida principal' : 'en cada comida'}.`);
+      avisos.push('Si la HbA1c es <8 %, bajar la basal 4 UI o un 10 % al añadir la rápida.');
+      return { basal: R(d.dosis), mismaBasal: true, plus: d.destino === 'plus', prandial: d.destino === 'plus' ? [0, p, 0] : [p, p, p], pasos, avisos };
+    }
+    const a = INSULINAS[d.destino];
+    if (!a || !destinos(d.origen).includes(d.destino)) return null;
+    let k = f, motivo = d.prudente ? '−20 % por riesgo de hipoglucemia' : 'unidad por unidad';
+    if (d.origen === 'g300') { k = 0.8; motivo = '−20 % al dejar glargina U300'; }
+    else if (d.origen === 'nph1' && d.destino === 'nph2') { k = 0.8; motivo = '−20 % al repartir la NPH en 2 dosis'; }
+    else if (d.origen === 'nph1') { k = 0.8; motivo = '−20 % al dejar la NPH'; }
+    else if (/2$/.test(d.origen) && d.destino !== 'nph2') { k = 0.8; motivo = '−20 % al pasar de 2 dosis a 1'; }
+    const nueva = R(d.dosis * k);
+    pasos.push(`${cap(de)} ${R(d.dosis)} UI/día → ${a}: ${nueva} UI/día (${motivo}).`);
+    if (d.destino === 'g300' && k === 1) avisos.push('Con glargina U300 suele acabar haciendo falta un 10–18 % más: titular.');
+    if (d.destino === 'degludec') avisos.push('Degludec y glargina U300 tardan varios días en estabilizarse: no subir antes de 3 días.');
+    if (d.destino === 'nph2') { const m = R(nueva * 2 / 3); pasos.push('2/3 antes del desayuno y 1/3 al acostarse.'); return { nph: [m, nueva - m], pasos, avisos }; }
+    if (d.destino === 'nph1') return { nph: [0, nueva], pasos, avisos };
+    return { basal: nueva, basalId: d.destino, pasos, avisos };
+  }
+
+  /* ---------- Ajuste de una pauta ya puesta ---------- */
+
+  /** Qué dosis explica cada glucemia. */
+  const MIRA = {
+    ayunas: { txt: 'Ayunas', dosis: 'lenta' }, comida: { txt: 'Antes de la comida', dosis: 'rápida del desayuno' },
+    cena: { txt: 'Antes de la cena', dosis: 'rápida de la comida' }, noche: { txt: 'Al acostarse', dosis: 'rápida de la cena' },
+  };
+  /** Ajuste de la rápida: +1–2 UI o 10–15 %; −10–20 % si baja o hipoglucemia (ADA). */
+  function ajusteRapida(dosis, nivel) {
+    if (!(dosis > 0)) return 0;
+    if (nivel === 'hipo') return -Math.min(dosis, Math.max(1, R(dosis * 0.2)));
+    if (nivel === 'baja') return -Math.min(dosis, Math.max(1, R(dosis * 0.1)));
+    if (nivel === 'alta') return Math.max(1, R(dosis * 0.1));
+    if (nivel === 'muyalta') return Math.max(2, R(dosis * 0.15));
+    return 0;
+  }
+  /** Mezcla dos veces al día: tabla de la ficha técnica de NovoMix 30 (una vez por semana). */
+  const AJUSTE_MEZCLA = [['<80', -2], ['80–110', 0], ['111–140', 2], ['141–180', 4], ['>180', 6]];
+
+  /**
+   * d: {lugar ('planta'|'casa'), basal, tomas [D, C, Ce], ayunas (UI de la tabla de planta; en casa 'hipo'|'baja'|'ok'|'alta'),
+   *     nocturna (true si hipoglucemia de madrugada), comida, cena, noche ('hipo'|'baja'|'ok'|'alta'|'muyalta')}
+   * Si hay alguna glucemia baja, primero se baja esa dosis y no se sube ninguna otra.
+   */
+  function ajustar(d) {
+    const tomas = [0, 1, 2].map((i) => (fin((d.tomas || [])[i]) ? d.tomas[i] : 0));
+    const basal = fin(d.basal) ? d.basal : 0;
+    if (!(basal + suma(tomas) > 0)) return null;
+    let db = null;
+    if (basal > 0) {
+      if (d.lugar === 'planta') db = d.nocturna ? -6 : fin(d.ayunas) ? d.ayunas : null;
+      else {
+        const n = d.nocturna ? 'hipo' : d.ayunas;
+        db = n === 'hipo' ? -Math.max(2, R(basal * 0.2)) : n === 'baja' ? -Math.max(1, R(basal * 0.1)) : n === 'alta' ? 2 : n === 'ok' ? 0 : null;
+      }
+    }
+    const filas = [{ clave: 'basal', txt: 'Lenta', antes: basal, cambio: db, mira: d.nocturna ? 'madrugada' : 'ayunas' }];
+    ['comida', 'cena', 'noche'].forEach((k, i) => filas.push({ clave: COMIDAS[i], txt: 'Rápida ' + COMIDAS[i], antes: tomas[i], cambio: tomas[i] > 0 && d[k] ? ajusteRapida(tomas[i], d[k]) : null, mira: MIRA[k].txt.toLowerCase() }));
+    const datos = filas.filter((x) => x.antes > 0 && x.cambio !== null);
+    if (!datos.length) return { filas: filas.filter((x) => x.antes > 0), sinDatos: true, basal, tomas };
+    const hayBaja = datos.some((x) => x.cambio < 0) || d.ayunas === 'hipo';
+    const frenadas = [];
+    for (const x of filas) {
+      if (hayBaja && x.cambio > 0) { frenadas.push(x.txt.toLowerCase()); x.frenada = true; x.cambio = 0; }
+      x.despues = Math.max(0, x.antes + (x.cambio || 0));
+    }
+    // Tramos altos antes de una comida cuya dosis anterior no lleva rápida.
+    const sinRapida = ['comida', 'cena', 'noche'].map((k, i) => (!(tomas[i] > 0) && /alta/.test(d[k] || '') ? COMIDAS[i] : '')).filter(Boolean);
+    return { filas: filas.filter((x) => x.antes > 0), hayBaja, frenadas, sinRapida, basal: filas[0].despues, tomas: filas.slice(1).map((x) => x.despues) };
   }
 
   /* ---------- Pauta al alta (Umpierrez 2014; SEMI transición al alta) ---------- */
@@ -318,22 +453,31 @@
   };
 
   /**
-   * Pauta de corrección lista para copiar. col = columna SEMI; conPrandial = hay rápida pautada en las comidas.
-   * Sin rápida pautada, las filas que restan pasan a «no administrar».
+   * Pauta de corrección lista para copiar. col = columna de la escala; prandial = false (sin rápida pautada),
+   * true o las dosis [D, C, Ce]: entonces cada tramo lleva también la dosis total ya sumada.
+   * op: {noche: control al acostarse con la mitad de la corrección, linea: escala en una sola línea}
    */
-  function ordenCorreccion(col, rapida, controles, conPrandial) {
+  function ordenCorreccion(col, rapida, controles, prandial, op = {}) {
+    const p = Array.isArray(prandial) ? prandial : null;
+    const conPrandial = p ? p.some((x) => x > 0) : !!prandial;
     const l = [];
-    l.push(`Glucemia capilar ${CONTROLES[controles] || CONTROLES.dcc}.`);
-    l.push(`Pauta de corrección con insulina ${rapida} s.c.` + (conPrandial ? ' (sumar o restar a la dosis pautada):' : ':'));
-    l.push('- <70 mg/dl: no administrar; protocolo de hipoglucemia.');
-    if (conPrandial) l.push('- 70–79 mg/dl: restar el 50 % de la dosis pautada.');
-    else l.push('- 70–140 mg/dl: no administrar.');
+    l.push(`Glucemia capilar ${CONTROLES[controles] || CONTROLES.dcc}${op.noche ? ' y al acostarse' : ''}.`);
+    l.push(`Corrección con insulina ${rapida} s.c.` + (conPrandial ? (p ? ' (entre paréntesis, dosis total en desayuno-comida-cena):' : ' (sumar o restar a la dosis pautada):') : ':'));
+    const filas = [];
+    filas.push(['<70 mg/dl', 'no administrar; protocolo de hipoglucemia']);
+    if (conPrandial) filas.push(['70–79 mg/dl', 'mitad de la dosis pautada' + (p ? ` (${p.map((x) => Math.floor(x / 2)).join('-')})` : '')]);
+    else filas.push(['70–140 mg/dl', 'no administrar']);
     for (const [a, b, u] of ESCALA) {
       const ui = u[col];
       if (!conPrandial && ui <= 0) continue;
-      const rango = b === Infinity ? '>400' : `${a}–${b}`;
-      const txt = ui === 0 ? 'dosis pautada, sin cambios' : (ui > 0 ? '+' : '−') + Math.abs(ui) + ' UI';
-      l.push(`- ${rango} mg/dl: ${txt}` + (b === Infinity ? ' y avisar al médico.' : '.'));
+      const total = conPrandial && p ? ` (${p.map((x) => (x > 0 ? Math.max(0, x + ui) : Math.max(0, ui))).join('-')})` : '';
+      filas.push([(b === Infinity ? '>400' : `${a}–${b}`) + ' mg/dl', (ui === 0 ? 'dosis pautada' : (ui > 0 ? '+' : '−') + Math.abs(ui) + ' UI') + total + (b === Infinity ? ' y avisar al médico' : '')]);
+    }
+    if (op.linea) l.push(filas.map(([r, t]) => `${r.replace(' mg/dl', '')}: ${t}`).join(' | ') + '.');
+    else for (const [r, t] of filas) l.push(`- ${r}: ${t}.`);
+    if (op.noche) {
+      const n = ESCALA.filter(([a, , u]) => a >= 201 && u[col] > 0).map(([a, b, u]) => `${b === Infinity ? '>400' : `${a}–${b}`}: ${Math.max(1, Math.floor(u[col] / 2))} UI`);
+      l.push(`Al acostarse, solo la mitad de la corrección: ${n.join(' | ')}. Por debajo de 200 mg/dl, nada.`);
     }
     return l;
   }
@@ -343,13 +487,17 @@
     const l = [];
     if (basal) l.push(`Insulina ${basalNombre} ${basal} UI s.c. ${basalHora || 'una vez al día, siempre a la misma hora'}.`);
     const p = Array.isArray(prandial) ? prandial : prandial ? [prandial, prandial, prandial] : null;
-    if (p && p.some((x) => x > 0)) l.push(`Insulina ${rapida} ${p.join('-')} UI s.c. antes de desayuno, comida y cena (no administrar si no come).`);
+    if (p && p.some((x) => x > 0)) {
+      const una = p.filter((x) => x > 0).length === 1 ? COMIDAS[p.findIndex((x) => x > 0)] : '';
+      l.push(una ? `Insulina ${rapida} ${suma(p)} UI s.c. antes de ${una === 'desayuno' ? 'el desayuno' : 'la ' + una} (no administrar si no come).`.replace('de el', 'del')
+        : `Insulina ${rapida} ${p.join('-')} UI s.c. antes de desayuno, comida y cena (no administrar si no come).`);
+    }
     return l;
   }
 
   /* ---------- Instrucciones para el paciente al alta ---------- */
 
-  const HORAS = { noche: 'por la noche (por ejemplo, a las 22 h)', cena: 'con la cena', desayuno: 'con el desayuno' };
+  const HORAS = { noche: 'por la noche (por ejemplo, a las 22 h)', cena: 'con la cena', desayuno: 'por la mañana, con el desayuno' };
 
   /** Factor de sensibilidad (regla de 1800 para análogos, 1500 para regular), redondeado a 10 y entre 20 y 100 mg/dl. */
   function factorSensibilidad(dtd, rapida) {
@@ -358,48 +506,67 @@
   }
 
   /**
-   * Texto práctico para el informe de alta: dosis y hora de cada insulina, controles, ajuste de la lenta
-   * (ADA 2026, secc. 9: +2 UI cada 3 días hasta objetivo; −10–20 % si hipoglucemia) y de la rápida
-   * (mitad de dosis con <80, como en planta; corrección con la regla de 1800/1500 por encima de 150 mg/dl).
-   * Objetivo en ayunas 80–130 mg/dl, o 90–150 si es mayor frágil (ADA 2026, secc. 13).
+   * Hoja para el paciente: dosis y hora, controles, ajuste de la lenta y de la rápida (o de la mezcla) e hipoglucemia.
+   * d: {tipo ('basal'|'plus'|'bolo'|'mezcla'), basal, basalNombre, hora, tomas [D, C, Ce], rapida, mezcla [D, Ce], mezclaNombre,
+   *     fragil, correccion (tabla según la glucemia)}
+   * Lenta: +2 UI cada 3 días hasta objetivo; −10–20 % si hipoglucemia (ADA 2026, secc. 9). Objetivo 80–130, o 90–150 si frágil
+   * (ADA, secc. 13). Rápida: +1–2 UI (10–15 %); corrección con la regla de 1800/1500 por encima de 150 mg/dl.
    */
-  function instruccionesAlta({ basal, prandial, plus, basalNombre, rapida, hora, fragil }) {
-    const [lo, hi] = fragil ? [90, 150] : [80, 130];
-    const l = [];
+  function hojaCasa(d) {
+    const [lo, hi] = d.fragil ? [90, 150] : [80, 130];
+    const mez = d.tipo === 'mezcla', l = [];
+    const t = mez || d.tipo === 'basal' ? [0, 0, 0] : [0, 1, 2].map((i) => (fin((d.tomas || [])[i]) ? R(d.tomas[i]) : 0));
+    const hay = t.map((x, i) => (x > 0 ? i : -1)).filter((i) => i >= 0);
+    const basal = mez ? 0 : R(d.basal || 0), m = mez ? (d.mezcla || []).map((x) => R(x || 0)) : [];
+    if (!(basal + suma(t) + suma(m) > 0)) return null;
+    const articulo = (i) => (i === 0 ? 'del desayuno' : i === 1 ? 'de la comida' : 'de la cena');
+    const uds = (n) => `${n} ${n === 1 ? 'unidad' : 'unidades'}`;
+    const cuando = d.rapida === 'regular' ? '20–30 minutos antes de comer' : 'justo antes de comer (0–15 minutos)';
+
     l.push('TRATAMIENTO CON INSULINA');
-    if (basal) l.push(`- Insulina ${basalNombre} (lenta): ${basal} unidades ${HORAS[hora] || HORAS.noche}, todos los días a la misma hora.`);
-    const cuando = rapida === 'regular' ? ', 20–30 minutos antes de comer.' : ', justo antes de comer (0–15 minutos).';
-    if (prandial && plus) l.push(`- Insulina ${rapida} (rápida): ${prandial} unidades antes de la comida principal (la que más hidratos tenga, normalmente la comida)` + cuando + ' Si no va a comer, no se la ponga.');
-    else if (prandial) l.push(`- Insulina ${rapida} (rápida): ${prandial} unidades antes del desayuno, ${prandial} antes de la comida y ${prandial} antes de la cena` + cuando + ' Si no va a comer, no se la ponga.');
-    l.push('');
-    l.push('CONTROLES DE GLUCEMIA');
-    l.push(prandial && plus ? '- En ayunas todos los días y antes de la comida principal, y siempre que note síntomas de hipoglucemia.' : prandial ? '- Antes del desayuno, de la comida y de la cena, y siempre que note síntomas de hipoglucemia.'
-      : '- En ayunas todos los días mientras se ajusta la dosis (después, 2–3 días por semana), y siempre que note síntomas de hipoglucemia.');
+    if (basal) l.push(`- Insulina lenta (${d.basalNombre}): ${uds(basal)} ${HORAS[d.hora] || HORAS.noche}, todos los días a la misma hora, coma o no coma.`);
+    if (hay.length) l.push(`- Insulina rápida (${d.rapida}): ${hay.map((i) => `${uds(t[i])} antes ${articulo(i)}`).join(', ')}, ${cuando}. Si no va a comer, no se la ponga.`);
+    if (mez) {
+      l.push(`- Insulina mezcla (${d.mezclaNombre}): ${[[0, m[0]], [2, m[1]]].filter((x) => x[1] > 0).map(([i, x]) => `${uds(x)} antes ${articulo(i)}`).join(' y ')}.`);
+      l.push('- Mueva la pluma con suavidad hasta que el líquido quede blanco y uniforme. No se salte comidas.');
+    }
+    l.push('', 'CUÁNDO MIRARSE LA GLUCEMIA');
+    l.push(mez ? '- En ayunas y antes de la cena.' : hay.length ? `- En ayunas y antes de cada comida en la que se ponga rápida.${hay.includes(2) ? ' Algunos días, también al acostarse.' : ''}` : '- En ayunas todos los días mientras se ajusta la dosis; después, 2–3 días por semana.');
+    l.push('- Siempre que note síntomas de hipoglucemia.');
     l.push(`- Objetivo en ayunas y antes de las comidas: ${lo}–${hi} mg/dl.`);
     if (basal) {
       const b1 = Math.max(1, R(basal * 0.1)), b2 = Math.max(2, R(basal * 0.2));
-      l.push('');
-      l.push('AJUSTE DE LA INSULINA LENTA (cada 3 días, según la glucemia en ayunas)');
-      l.push(`- Si las glucemias en ayunas de los últimos 3 días están por encima de ${hi} mg/dl: subir 2 unidades.`);
-      l.push(`- Si alguna está por debajo de ${lo} mg/dl o ha tenido una hipoglucemia: bajar ${b1}–${b2} unidades.`);
-      l.push('- En los demás casos, mantener la misma dosis.');
+      l.push('', 'CÓMO AJUSTAR LA LENTA (cada 3 días, según la glucemia en ayunas)');
+      l.push(`- Más de ${hi} mg/dl los 3 días: suba 2 unidades.`);
+      l.push(`- Entre ${lo} y ${hi} mg/dl: siga igual.`);
+      l.push(`- Menos de ${lo} mg/dl algún día: baje ${uds(b1)}. Si ha bajado de 70 mg/dl: baje ${uds(b2)}.`);
     }
-    if (prandial) {
-      const dtd = (basal || 0) + prandial * (plus ? 1 : 3);
-      const fs = factorSensibilidad(dtd, rapida);
-      l.push('');
-      l.push(plus ? 'AJUSTE DE LA INSULINA RÁPIDA (antes de la comida principal, según la glucemia en ese momento)' : 'AJUSTE DE LA INSULINA RÁPIDA (antes de cada comida, según la glucemia en ese momento)');
-      l.push('- Menos de 70 mg/dl: no ponerse la rápida; tratar la hipoglucemia (ver abajo) y comer.');
-      l.push('- 70–79 mg/dl: ponerse la mitad de la dosis.');
-      l.push('- 80–150 mg/dl: la dosis habitual.');
-      for (let k = 1; k <= 4; k++) l.push(`- ${150 + (k - 1) * fs + 1}–${150 + k * fs} mg/dl: ${k} ${k === 1 ? 'unidad' : 'unidades'} más.`);
-      l.push(`- Más de ${150 + 4 * fs} mg/dl: 5 unidades más, y consultar si se repite.`);
-      l.push(plus ? '- Si la glucemia antes de la cena está por encima de 180 mg/dl varios días seguidos, subir 1–2 unidades la dosis de la comida principal.' : '- Si la glucemia antes de la comida siguiente está por encima de 180 mg/dl varios días seguidos, subir 1–2 unidades la dosis de la comida anterior.');
+    if (hay.length) {
+      const siguiente = ['antes de la comida', 'antes de la cena', 'al acostarse'];
+      if (d.correccion) {
+        const fs = factorSensibilidad(basal + suma(t), d.rapida);
+        const dosis = (g) => { const v = hay.map((i) => g(t[i])); return v.every((x) => x === v[0]) ? uds(v[0]) : hay.map((i, k) => `${COMIDAS[i]} ${v[k]}`).join(', '); };
+        l.push('', 'CUÁNTA RÁPIDA PONERSE (según la glucemia justo antes de comer)');
+        l.push('- Menos de 70 mg/dl: no se la ponga; trate la hipoglucemia y coma.');
+        l.push(`- 70–79 mg/dl: ${dosis((x) => Math.floor(x / 2))}.`);
+        l.push(`- 80–150 mg/dl: ${dosis((x) => x)} (dosis habitual).`);
+        for (let k = 1; k <= 4; k++) l.push(`- ${150 + (k - 1) * fs + 1}–${150 + k * fs} mg/dl: ${dosis((x) => x + k)}.`);
+        l.push(`- Más de ${150 + 4 * fs} mg/dl: ${dosis((x) => x + 5)}. Consulte si se repite.`);
+        l.push('- No se ponga otra dosis de rápida antes de que pasen 4 horas.');
+      }
+      l.push('', 'CÓMO AJUSTAR LA RÁPIDA (cada 3 días)');
+      for (const i of hay) l.push(`- Dosis ${articulo(i)}: fíjese en la glucemia ${siguiente[i]}. Más de 180 mg/dl los 3 días: suba ${uds(Math.max(1, R(t[i] * 0.1)))}. Menos de 70 algún día: baje ${uds(Math.min(t[i], Math.max(1, R(t[i] * 0.2))))}.`);
+      if (basal) l.push('- Cambie solo una insulina cada vez. Si hay hipoglucemias, lo primero es bajar la dosis que las causa.');
     }
-    l.push('');
-    l.push('HIPOGLUCEMIA (glucemia menor de 70 mg/dl, o sudor, temblor, hambre, mareo o confusión)');
-    l.push('- Tomar 15 g de azúcar (un vaso de zumo o 3 sobres de azúcar en agua), repetir la glucemia a los 15 minutos y repetir si sigue por debajo de 70. Después, comer algo.');
-    l.push('- Si las hipoglucemias se repiten, consultar con su médico.');
+    if (mez) {
+      l.push('', 'CÓMO AJUSTAR LA MEZCLA (una vez por semana)');
+      const linea = (n, donde, x) => `- Dosis ${n}: fíjese en la glucemia ${donde}. Más de ${hi} mg/dl los 3 últimos días: suba 2 unidades. Menos de ${lo} algún día: baje ${uds(Math.min(x, Math.max(2, R(x * 0.1))))}.`;
+      if (m[0] > 0) l.push(linea('del desayuno', 'antes de la cena', m[0]));
+      if (m[1] > 0) l.push(linea('de la cena', 'en ayunas', m[1]));
+    }
+    l.push('', 'HIPOGLUCEMIA (menos de 70 mg/dl, o sudor, temblor, hambre, mareo o confusión)');
+    l.push('- Tome 15 g de azúcar (un vaso de zumo o 3 sobres de azúcar en agua) y repita la glucemia a los 15 minutos. Si sigue por debajo de 70, repita. Después, coma algo.');
+    l.push('- Si se repiten, consulte con su médico.');
     return l;
   }
 
@@ -408,8 +575,8 @@
 
   const API = {
     factorRenal, ESCALA, COLUMNAS, columnaCorreccion, correccion, ajusteBasal,
-    planta, REGLA, corticoideRango, CORTICOIDES, ukgCorticoide, corticoides, PERFUSION, DILUCIONES, perfusion, transicion,
-    INSULINAS, convertir, alta, fmt, CONTROLES, ordenCorreccion, ordenPauta, HORAS, factorSensibilidad, instruccionesAlta,
+    planta, REGLA, corticoideRango, CORTICOIDES, ukgCorticoide, corticoides, PERFUSION, DILUCIONES, perfusion, ordenPerfusion, transicion,
+    INSULINAS, MEZCLAS, COMIDAS, destinos, cambiar, MIRA, AJUSTE_MEZCLA, ajusteRapida, ajustar, alta, fmt, CONTROLES, ordenCorreccion, ordenPauta, HORAS, factorSensibilidad, hojaCasa,
   };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else raiz.PautasInsulina = API;
