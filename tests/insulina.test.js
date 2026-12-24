@@ -76,6 +76,7 @@ test('Insulina · hoja para casa', () => {
   let t = P.hojaCasa({ tipo: 'bolo', basal: 18, basalNombre: 'glargina U100', hora: 'noche', tomas: [4, 6, 4], rapida: 'aspart', correccion: true }).join('\n');
   assert.match(t, /151–210 mg\/dl: desayuno 5, comida 7, cena 5/); assert.match(t, /Más de 130 mg\/dl los 3 días: suba 2 unidades/);
   assert.match(t, /baje 2 unidades. Si ha bajado de 70 mg\/dl: baje 4 unidades/);
+  assert.match(t, /Dosis del desayuno.*Más de 130 mg\/dl los 3 días: suba 1 unidad\./); assert.match(t, /Dosis de la cena.*al acostarse. Más de 180/);
   t = P.hojaCasa({ tipo: 'basal', basal: 10, basalNombre: 'degludec', hora: 'desayuno', fragil: true, tomas: [9, 9, 9] }).join('\n');
   assert.match(t, /90–150 mg\/dl/); assert.doesNotMatch(t, /DE LAS COMIDAS/);
   t = P.hojaCasa({ tipo: 'mezcla', mezcla: [20, 10], mezclaNombre: '30/70' }).join('\n');
@@ -84,8 +85,14 @@ test('Insulina · hoja para casa', () => {
 });
 
 test('Insulina · ajuste de basal y bolos', () => {
-  let r = P.ajustar({ lugar: 'planta', basal: 16, tomas: [5, 5, 5], ayunas: 4, comida: 'alta', cena: 'ok', noche: 'muyalta' });
-  assert.equal(r.basal, 20); assert.deepEqual(r.tomas, [6, 5, 7]);
+  let r = P.ajustar({ lugar: 'planta', basal: 16, tomas: [5, 5, 5], ayunas: 4, comida: 'alta', cena: 'ok', noche: 'alta' });
+  assert.equal(r.basal, 20); assert.deepEqual(r.tomas, [6, 5, 6]);
+  // Escalones de Bergenstal: ≤10 UI, 1; 11–19, 2; ≥20, 3.
+  assert.deepEqual([10, 11, 19, 20].map((x) => P.ajusteRapida(x, 'alta')), [1, 2, 2, 3]);
+  assert.deepEqual([10, 11, 19, 20].map((x) => P.ajusteRapida(x, 'baja')), [-1, -2, -2, -3]);
+  assert.equal(P.ajustar({ lugar: 'casa', basal: 20, ayunas: 'muyalta' }).basal, 24);
+  assert.equal(P.ajustar({ lugar: 'casa', basal: 60, ayunas: 'hipo' }).basal, 54);
+  assert.equal(P.ajustar({ lugar: 'casa', basal: 20, ayunas: 'baja' }).basal, 18);
   // Con una baja no se sube nada.
   r = P.ajustar({ lugar: 'planta', basal: 20, tomas: [6, 6, 6], ayunas: 4, comida: 'alta', cena: 'hipo', noche: 'ok' });
   assert.equal(r.basal, 20); assert.deepEqual(r.tomas, [6, 5, 6]);
@@ -145,7 +152,7 @@ test('Insulina · cambio entre insulinas y alta', () => {
   assert.equal(mz('mezcla30').basal, 43); assert.deepEqual(mz('mezcla30').prandial, [13, 17, 13]);
   assert.match(mz('mezcla25').pasos.join(' '), /Total: 85 UI/); assert.equal(mz('mezcla50').basal, 45);
   const b = (origen, destino, dosis, prudente) => P.cambiar({ origen, destino, dosis, prudente });
-  assert.equal(b('nph1', 'g100', 40).basal, 32); assert.equal(b('nph2', 'g300', 40).basal, 32);
+  assert.equal(b('nph1', 'g300', 40).basal, 40); assert.equal(b('nph1', 'g100', 40, true).basal, 32); assert.equal(b('nph2', 'g300', 40).basal, 32);
   assert.equal(b('g300', 'g100', 30).basal, 24); assert.equal(b('g100', 'degludec', 30).basal, 30);
   assert.equal(b('g100', 'degludec', 30, true).basal, 24); assert.equal(b('detemir2', 'g100', 30).basal, 24);
   assert.deepEqual(b('nph1', 'nph2', 30).nph, [16, 8]);

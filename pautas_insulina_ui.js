@@ -104,7 +104,9 @@
     const nph = v('ajN') || 0, basal = v('ajB'), tomas = [v('ajD'), v('ajC'), v('ajCe')];
     $('tr_gA').hidden = casa; $('tr_gH').hidden = !casa;
     const [lo, hi] = fragil ? [90, 150] : [80, 130];
-    document.querySelectorAll('[data-lo]').forEach((e) => { const k = e.dataset.lo; e.textContent = k === 'ok' ? `${lo}–${hi}` : k === 'alta' ? '>' + hi : `70–${lo - 1}`; });
+    document.querySelectorAll('[data-lo]').forEach((e) => { const k = e.dataset.lo; e.textContent = k === 'ok' ? `${lo}–${hi}` : k === 'alta' ? `${hi + 1}–180` : `70–${lo - 1}`; });
+    // Antes de comer: en planta, 100–180; en casa, el objetivo del paciente. Al acostarse, 100–180 siempre.
+    document.querySelectorAll('[data-pre]').forEach((e) => { const [a, b] = casa ? [lo, hi] : [100, 180]; e.textContent = { baja: `70–${a - 1}`, ok: `${a}–${b}`, alta: '>' + b }[e.dataset.pre]; });
     if (mz) {
       const m = [v('ajMD') || 0, v('ajMC') || 0];
       if (!(suma(m) > 0)) return pendiente('Escribe las dosis de la mezcla.');
@@ -181,7 +183,7 @@
   function calcCambio() {
     const o = $('cvOrigen').value, dst = $('cvDestino').value, i = ins();
     $('cvRepartoZ').hidden = dst !== 'mezcla';
-    const fijo = (o === 'g300' && !['mezcla', 'plus', 'bolo'].includes(dst)) || (/2$/.test(o) && !['mezcla', 'plus', 'bolo'].includes(dst)) || (o === 'nph1' && ['g100', 'g300', 'degludec', 'nph2'].includes(dst)) || (o === 'g300' && dst === 'mezcla') || dst === 'plus' || dst === 'bolo' || (o === 'bolo' && dst === 'solo');
+    const fijo = (o === 'g300' && !['mezcla', 'plus', 'bolo'].includes(dst)) || (/2$/.test(o) && !['mezcla', 'plus', 'bolo'].includes(dst)) || (o === 'nph1' && dst === 'nph2') || (o === 'g300' && dst === 'mezcla') || dst === 'plus' || dst === 'bolo' || (o === 'bolo' && dst === 'solo');
     $('cvPrudZ').hidden = fijo;
     const r = P.cambiar({ origen: o, destino: dst, dosis: v('cvDosis'), tomas: [v('cvD'), v('cvC'), v('cvCe')], reparto: radio('cvReparto'), prudente: !fijo && $('cvPrud').checked });
     if (!r) return pendiente(P.MEZCLAS[o] ? 'Escribe las dosis de la mezcla.' : o === 'bolo' ? 'Escribe la basal y los bolos.' : 'Escribe la dosis total al día.');
