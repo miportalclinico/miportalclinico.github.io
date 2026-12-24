@@ -24,10 +24,10 @@ window.ESPECTRO = {
         ['hi', 'H. influenzae', 'H. influenzae y M. catarrhalis'],
         ['entero', 'Enterobacterias', 'Enterobacterias sin BLEE ni AmpC (E. coli, Klebsiella, Proteus)'],
         ['ampc', 'AmpC', 'Enterobacterias con AmpC inducible', 'esp'],
-        ['blee', 'BLEE', 'Enterobacterias con BLEE'],
+        ['blee', 'BLEE', 'Enterobacterias con BLEE', 'esp'],
         ['carba', 'Carbapenemasa', 'Enterobacterias con carbapenemasa (KPC, OXA-48, NDM, VIM)', 'esp'],
         ['pseudo', 'Pseudomonas', 'Pseudomonas aeruginosa', 'esp'],
-        ['acine', 'Acinetobacter', 'Acinetobacter baumannii']] },
+        ['acine', 'Acinetobacter', 'Acinetobacter baumannii', 'esp']] },
       { id: 'an', etq: 'Anaerobios', cols: [
         ['boca', 'An. de la boca', 'Anaerobios de la boca'],
         ['frag', 'B. fragilis', 'Bacteroides fragilis']] },

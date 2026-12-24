@@ -60,7 +60,6 @@
       }
       $('tabla').className = 'esp t-' + estado.tabla;
       $('tabla').innerHTML = h + '</tbody>';
-      $('leyEsp').hidden = !cols.some((c) => c.especial);
       $('caja').scrollTo(0, 0);
       marcar();
     }
