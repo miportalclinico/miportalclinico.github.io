@@ -109,24 +109,18 @@ test('Seguimiento: nada marcado al empezar; con sangría tras su apartado y dond
   assert.equal(await c.page.locator('.evoGroup[open]').count(), 0);
   assert.equal(await c.page.locator('.evoTrack').getByText(/glucosa|alb[úu]mina/i).count(), 0);
   await seguir(c, 'Hb', 'PCR', 'Leucocitos');
-  let t = await informe(c), h = bloque(t, 'Hospitalización:');
-  assert.match(h, /\n- Hemograma: [^\n]*\n {4}Hb: 9,9 -> 10,1 -> 10,2 -> 10,3 g\/dL\.\n {4}Leucocitos: 9\.500 -> 9\.500 -> 9\.500 -> 9\.500\/mm3\.\n- Bioquímica: [^\n]*\n {4}PCR: 150 -> 120 -> 80 -> 12 mg\/L\.$/);
+  const t = await informe(c), h = bloque(t, 'Hospitalización:');
+  assert.match(h, /\n- Hemograma: [^\n]*\n {4}Hb: 10,1 -> 10,2 -> 10,3 g\/dL\.\n {4}Leucocitos: 9\.500 -> 9\.500 -> 9\.500\/mm3\.\n- Bioquímica: [^\n]*\n {4}PCR: 120 -> 80 -> 12 mg\/L\.$/);
   assert.doesNotMatch(bloque(t, 'Al alta'), /->/);
-  await escribir(c, 'Urgencias'); await escribir(c, 'Hospitalización', false);
-  t = await informe(c);
-  assert.match(bloque(t, 'Urgencias'), / {4}PCR: 150 -> 120 -> 80 -> 12/);
-  assert.match(bloque(t, 'Hospitalización'), /\n- PCR: 120 mg\/L\./);
 }));
 
 test('Gasometrías enteras: una por renglón con día y hora, sin repetir la de Urgencias', () => con('editor_analiticas.html', async (c) => {
   await cargar(c, gaso('24/12/2026', '08:30', '7,28', 52, 'VENOSA', 'URGENCIAS'), gaso('24/12/2026', '14:00', '7,32', 48), gaso('25/12/2026', '09:15', '7,38', 43));
   await seguir(c, 'Gasometrías enteras');
-  await escribir(c, 'Urgencias'); await escribir(c, 'Hospitalización', false);
-  assert.equal(await informe(c), 'Urgencias (24/12):\n- Gasometría venosa: 7,28/52/40/24.\n    Gasometría venosa (24/12 14:00): 7,32/48/40/24.\n    Gasometría venosa (25/12 09:15): 7,38/43/40/24.');
-  await escribir(c, 'Hospitalización'); await escribir(c, 'Urgencias', false);
+  assert.match(await informe(c), /^Urgencias \(24\/12\):\n- Gasometría venosa: 7,28\/52\/40\/24\.\n\n/);
   assert.match(await informe(c), /\n\nHospitalización:\n- Gasometría venosa \(24\/12 14:00\): 7,32\/48\/40\/24\.\n- Gasometría venosa \(25\/12 09:15\)/);
   await seguir(c, 'pH');
-  assert.match(await informe(c), /pH venosa: 7,28 -> 7,32 -> 7,38/);
+  assert.match(await informe(c), /pH venosa: 7,32 -> 7,38/);
 }));
 
 test('Analíticas sin fecha: al marcarlas entran en su orden', () => con('editor_analiticas.html', async (c) => {
@@ -138,7 +132,7 @@ test('Analíticas sin fecha: al marcarlas entran en su orden', () => con('editor
   await seguir(c, 'PCR');
   const t = await informe(c);
   assert.match(bloque(t, 'Urgencias:'), /Hb 11,1/);
-  assert.match(bloque(t, 'Hospitalización:'), /Hb 11,2[\s\S]*150 -> 60 -> 7/);
+  assert.match(bloque(t, 'Hospitalización:'), /Hb 11,2[\s\S]*PCR: 60 -> 7 mg/);
   assert.match(bloque(t, 'Al alta:'), /Hb 11,3/);
 }));
 
@@ -159,14 +153,14 @@ test('Los cambios escritos a mano no se pierden al cambiar una marca', () => con
   assert.match(await c.page.locator('#evolucionador .status').innerText(), /Regenerar/);
 }));
 
-test('Seguimiento en los dos sitios: Urgencias con lo suyo y Hospitalización con todo', () => con('editor_analiticas.html', async (c) => {
+test('Seguimiento en los dos sitios: cada uno con lo suyo', () => con('editor_analiticas.html', async (c) => {
   const U2 = U.replace('28/02/2026', '28/02/2026 20:00').replace(': 150 mg/L', ': 170 mg/L');
   await cargar(c, U.replace('28/02/2026', '28/02/2026 08:00'), U2, A, C);
   await seguir(c, 'PCR');
   await escribir(c, 'Urgencias');
   let t = await informe(c);
   assert.match(bloque(t, 'Urgencias'), / {4}PCR: 150 -> 170 mg\/L\./);
-  assert.match(bloque(t, 'Hospitalización'), / {4}PCR: 150 -> 170 -> 120 -> 12 mg\/L\./);
+  assert.match(bloque(t, 'Hospitalización'), / {4}PCR: 120 -> 12 mg\/L\./);
   await escribir(c, 'Urgencias', false); await escribir(c, 'Hospitalización', false);
   assert.doesNotMatch(await informe(c), /->/);
   assert.match((await avisos(c)).join(), /Elige si el seguimiento/);

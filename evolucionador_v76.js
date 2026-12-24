@@ -133,12 +133,11 @@ function render(explicit=false){
  if(idState==='conflict'){renderList();list.open=true;}
  const opts=pref(),use=included(),undated=files.filter(f=>f.use&&f.role==='undated'),blocks={},notes=[],found=new Set();
  for(const [phase] of MARKS){const group=use.filter(f=>f.phase===phase);if(group.length)blocks[phase]=mergeGroup(group,phase);}
- // Seguimiento en los bloques elegidos (si no existe ninguno, en el que haya), nunca en «Al alta». Con los dos,
- // Urgencias lleva solo sus valores y Hospitalización los lleva todos.
- const chosen=['urg','hospital'].filter(k=>trackPlaces.has(k)&&blocks[k]),places=chosen.length||!trackPlaces.size?chosen:['hospital','urg'].filter(k=>blocks[k]).slice(0,1),lines={urg:{},hospital:{}},used={urg:new Set(),hospital:new Set()},affected=new Set();
+ // Seguimiento en los bloques elegidos, nunca en «Al alta».
+ const places=activePlaces(use),lines={urg:{},hospital:{}},used={urg:new Set(),hospital:new Set()},affected=new Set();
  if((tracked.size||wholeGases)&&!places.length&&use.length)notes.push(trackPlaces.size?'El seguimiento necesita una analítica de Urgencias o de Hospitalización.':'Elige si el seguimiento se escribe en Urgencias, en Hospitalización o en las dos.');
  for(const place of places)for(const {k,section,name} of trackedKeys()){
-  const scope=places.length>1&&place==='urg'?use.filter(f=>f.phase==='urg'):use,groups=series(scope,k),values=groups.flatMap(g=>g.values);if(values.length<2)continue;
+  const scope=use.filter(f=>inPlace(f,place)),groups=series(scope,k),values=groups.flatMap(g=>g.values);if(values.length<2)continue;
   for(const g of groups){for(const v of g.values)used[place].add(current(v.f,k));const unit=g.unit==='/mm³'?'/mm3':opts.units&&g.unit?' '+g.unit:'';(lines[place][section]??=[]).push(name+(g.type?' '+g.type:'')+': '+g.values.map(v=>v.raw).join(' -> ')+unit+'.');}
   if(values.some(v=>issuesOf(v.f,[current(v.f,k).section]).length))affected.add(name);
   if(scope.some(f=>!current(f,k)&&f.parsed.items.filter(e=>e.key===k&&!e.historical&&Number.isFinite(e.num)&&!/^orina/.test(e.section)).length>1))notes.push(name+': una analítica trae dos valores distintos y no está en el seguimiento.');
@@ -148,9 +147,9 @@ function render(explicit=false){
  // Gasometrías enteras: las que ya salen en Urgencias o Al alta no se repiten.
  if(wholeGases&&places.length){
   const shown=new Set([...(blocks.urg?.gases||[]),...(blocks.alta?.gases||[])]),rest=use.filter(f=>hasGas(f)&&!shown.has(f));
-  if(blocks.hospital)blocks.hospital.gases=[];
+  if(blocks.hospital&&places.includes('hospital'))blocks.hospital.gases=[];
   for(const place of places){
-   const own=places.length>1?rest.filter(f=>(f.phase==='urg')===(place==='urg')):rest;
+   const own=rest.filter(f=>inPlace(f,place));
    const text=own.map(f=>gasLine(f,opts).replace(/^- ([^:]+):/,(_,title)=>title+(f.date?' ('+shortDate(f.date)+(f.time?' '+f.time:'')+')':'')+':')).filter(Boolean);
    if(text.length)lines[place].gasometria=[...text,...(lines[place].gasometria||[])];
   }
@@ -185,22 +184,26 @@ const TRACK=[
 const tracked=new Set();let wholeGases=false;const trackPlaces=new Set(['hospital']),openGroups=new Set();
 const trackPanel=el('details',undefined,'evoTrack');trackPanel.append(el('summary','Seguimiento de valores'));const trackBody=el('div',undefined,'prefBody');trackPanel.append(trackBody);
 const included=()=>timeline(files.filter(f=>f.use&&f.phase));
+// Dónde se escribe: lo marcado o, si no hay analíticas de eso, donde las haya. Cada sitio lleva solo sus valores:
+// Urgencias, los de Urgencias; Hospitalización, desde el ingreso hasta el alta.
+const inPlace=(f,place)=>(f.phase==='urg')===(place==='urg');
+function activePlaces(use){const there=['hospital','urg'].filter(k=>use.some(f=>f.phase===k)),chosen=there.filter(k=>trackPlaces.has(k));return chosen.length||!trackPlaces.size?chosen:there.slice(0,1);}
 function trackCheck(text,checked,onchange){const l=el('label',undefined,'evoChip'),c=el('input');c.type='checkbox';c.checked=checked;c.onchange=()=>{onchange(c.checked);const name=text;autoRender();[...trackBody.querySelectorAll('.evoChip')].find(x=>x.textContent===name)?.querySelector('input').focus();};l.append(c,el('span',text));return l;}
 function renderTracking(){
- const use=included(),ion=pref().ionSymbols!==false;trackBody.replaceChildren();trackPanel.hidden=!files.length;
+ const use=included(),scopes=activePlaces(use).map(p=>use.filter(f=>inPlace(f,p))),repeated=test=>scopes.some(g=>g.filter(test).length>1),ion=pref().ionSymbols!==false;trackBody.replaceChildren();trackPanel.hidden=!files.length;
  const place=el('div',undefined,'evoPlace'),box=el('div',undefined,'evoMarks two');box.setAttribute('role','group');box.setAttribute('aria-label','Dónde escribir el seguimiento');
  for(const [k,name] of MARKS.slice(0,2)){const l=el('label',undefined,'evoMark'),c=el('input');c.type='checkbox';c.checked=trackPlaces.has(k);c.onchange=()=>{if(c.checked)trackPlaces.add(k);else trackPlaces.delete(k);autoRender();};l.append(c,el('span',name));box.append(l);}
  place.append(el('span','Escribir en'),box);trackBody.append(place);
  // Solo los que tienen algo que comparar: los que están en dos o más analíticas (y los ya marcados).
  let any=false;
  for(const [title,,list] of TRACK){const chips=[];
-  for(const [k,name,long] of list)if(tracked.has(k)||use.filter(f=>trendValue(f,k)).length>1)chips.push(trackCheck(ion||!long?name:long,tracked.has(k),on=>{if(on)tracked.add(k);else tracked.delete(k);}));
-  if(title==='Gasometría'&&(wholeGases||use.filter(hasGas).length>1))chips.push(trackCheck('Gasometrías enteras',wholeGases,on=>{wholeGases=on;}));
+  for(const [k,name,long] of list)if(tracked.has(k)||repeated(f=>trendValue(f,k)))chips.push(trackCheck(ion||!long?name:long,tracked.has(k),on=>{if(on)tracked.add(k);else tracked.delete(k);}));
+  if(title==='Gasometría'&&(wholeGases||repeated(hasGas)))chips.push(trackCheck('Gasometrías enteras',wholeGases,on=>{wholeGases=on;}));
   if(!chips.length)continue;any=true;
   // Cada apartado, plegado; al lado del título, lo que hay marcado.
   const group=el('details',undefined,'evoGroup'),head=el('summary',title),box=el('div',undefined,'evoChips'),chosen=chips.filter(x=>x.querySelector('input').checked).map(x=>x.textContent);
   if(chosen.length)head.append(el('small',chosen.join(', ')));group.open=openGroups.has(title);group.ontoggle=()=>{if(group.open)openGroups.add(title);else openGroups.delete(title);};box.append(...chips);group.append(head,box);trackBody.append(group);}
- trackBody.append(el('p',any?'Salen los valores que están en dos o más analíticas.':'Hacen falta dos analíticas con el mismo valor.','mini'));
+ trackBody.append(el('p',any?'Salen los valores repetidos en Urgencias o en el ingreso, según lo marcado arriba.':'No hay valores repetidos en lo marcado arriba.','mini'));
 }
 trackSlot.append(trackPanel);
 // Preference changes apply without regenerating or reading the PDFs again. Preserve manual edits.
