@@ -13,7 +13,7 @@
   const guion = (a) => a.map((x) => Math.round(x || 0)).join('-');
   const suma = (a) => a.reduce((t, x) => t + (x || 0), 0);
   const TITULOS = { planta: 'Pauta en planta', ajustar: 'Pauta ajustada', casa: 'Para casa', cambio: 'Cambio de insulina', iv: 'Insulina IV' };
-  const DESTINO = { g100: 'Glargina U100', g300: 'Glargina U300', degludec: 'Degludec', nph1: 'NPH, 1 dosis al día', nph2: 'NPH, 2 dosis al día', plus: 'Basal plus (1 bolo en la comida principal)', bolo: 'Basal-bolo', mezcla: 'Mezcla 30/70 o 25/75, 2 dosis', solo: 'Solo basal (simplificar)' };
+  const DESTINO = { g100: 'Glargina U100', g300: 'Glargina U300', degludec: 'Degludec', nph1: 'NPH, 1 dosis al día', nph2: 'NPH, 2 dosis al día', plus: 'Basal plus', bolo: 'Basal-bolo', mezcla: 'Mezcla 30/70 o 25/75, 2 dosis', solo: 'Solo basal (simplificar)' };
   let avisoNph = 0; // NPH por corticoide que no entra en la hoja para casa
   let actual = null; // pauta que se puede pasar a «Ajustar» o «Para casa»: {basal, tomas, mezcla}
 
@@ -202,7 +202,7 @@
 
   /* ---------- Insulina IV ---------- */
   function calcIv() {
-    const pauta = Number(radio('ivPauta')), dil = radio('ivDil'), sg10 = radio('ivSuero') === 'sg10', sf = Number(radio('ivSf'));
+    const pauta = Number(radio('ivPauta')), dil = radio('ivDil'), sf = Number(radio('ivSf'));
     const d = P.DILUCIONES[dil], k = d.ml / d.ui, g = v('ivGluc');
     const r = P.perfusion({ glucemia: g, pauta, dilucion: dil, previa: v('ivPrevia') });
     const come = $('trCome').checked;
@@ -213,10 +213,10 @@
     else if (r) {
       boxes.push(['Insulina ahora', r.uih ? ml(r.mlh) + ' ml/h' : 'Parada', r.uih ? `${r.uih} UI/h · pauta ${r.pauta}` : 'hasta que pase de 140 mg/dl']);
       const alto = P.PERFUSION[r.fila][1] > 260;
-      boxes.push(['Suero', (alto ? sf : ml(sg10 ? r.sg / 2 : r.sg)) + ' ml/h', alto ? 'SF 0,9 %' : `glucosado ${sg10 ? 10 : 5} %`]);
+      boxes.push(['Suero', (alto ? sf : r.sg) + ' ml/h', alto ? 'SF 0,9 %' : 'glucosado 5 %']);
       if (r.cambio) lineas.push(r.cambio);
     }
-    let txt = P.ordenPerfusion({ dilucion: dil, suero: radio('ivSuero'), sf }).join('\n');
+    let txt = P.ordenPerfusion({ dilucion: dil, sf }).join('\n');
     if (t) {
       boxes.push(['Basal subcutánea', t.basal + ' UI', '2 h antes de parar la perfusión']);
       if (t.prandial) boxes.push(['Bolos', guion([t.prandial, t.prandial, t.prandial]) + ' UI', 'antes de las comidas']);
@@ -224,7 +224,7 @@
       txt = 'PASO A INSULINA SUBCUTÁNEA\n' + orden({ basal: t.basal, basalHora: 'al menos 2 h antes de parar la perfusión y después cada 24 h', prandial: [t.prandial, t.prandial, t.prandial], come });
     }
     let h = `<table class="tablaIns"><caption>Insulina en ml/h</caption><thead><tr><th scope="col">Glucemia</th><th scope="col"${pauta === 1 ? ' class="sel"' : ''}>Pauta 1</th><th scope="col"${pauta === 2 ? ' class="sel"' : ''}>Pauta 2</th><th scope="col">Suero</th></tr></thead><tbody>`;
-    P.PERFUSION.forEach(([a, b, p1, p2, sg], n) => { const s = r && n === r.fila ? ' class="sel"' : ''; h += `<tr><th scope="row"${s}>${b === Infinity ? '&gt;350' : a + '–' + b}</th><td${s}>${ml(p1 * k)}</td><td${s}>${ml(p2 * k)}</td><td${s}>${b > 260 ? 'SF ' + sf : `SG${sg10 ? 10 : 5} ${ml(sg10 ? sg / 2 : sg)}`}</td></tr>`; });
+    P.PERFUSION.forEach(([a, b, p1, p2, sg], n) => { const s = r && n === r.fila ? ' class="sel"' : ''; h += `<tr><th scope="row"${s}>${b === Infinity ? '&gt;350' : a + '–' + b}</th><td${s}>${ml(p1 * k)}</td><td${s}>${ml(p2 * k)}</td><td${s}>${b > 260 ? 'SF ' + sf : `SG5 ${sg}`}</td></tr>`; });
     mostrar({ boxes, titulo: t ? 'Paso a subcutánea' : 'Perfusión de insulina', lineas: lineas.length ? lineas : [r ? 'Glucemia cada hora hasta 140–180 mg/dl; después, cada 2–4 horas.' : 'Escribe la glucemia para ver el ritmo de ahora, o copia la orden completa.'], orden: txt, ordenT: t ? 'Paso a subcutánea para copiar' : 'Orden para copiar', tabla: h + '</tbody></table>', pauta: t ? { basal: t.basal, tomas: [t.prandial, t.prandial, t.prandial] } : null });
   }
 

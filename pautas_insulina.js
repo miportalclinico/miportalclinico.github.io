@@ -211,13 +211,13 @@
 
   /**
    * Orden completa de la perfusión para copiar: insulina en ml/h por tramos de glucemia, sueros y controles.
-   * d: {dilucion, suero ('sg5' | 'sg10' = mismo aporte de glucosa con la mitad de volumen), sf (ml/h con glucemia >260)}
+   * d: {dilucion, sf (ml/h con glucemia >260)}
    */
   function ordenPerfusion(d) {
     const dil = DILUCIONES[d.dilucion] || DILUCIONES['100/100'];
-    const k = dil.ml / dil.ui, sg10 = d.suero === 'sg10', sf = d.sf || 100;
+    const k = dil.ml / dil.ui, sf = d.sf || 100;
     const ml = (u) => fmt(u * k, (u * k) % 1 ? 1 : 0);
-    const suero = (hi, v) => (hi > 260 ? `SF 0,9 % ${sf} ml/h` : sg10 ? `glucosado 10 % ${fmt(v / 2, (v / 2) % 1 ? 1 : 0)} ml/h` : `glucosado 5 % ${v} ml/h`);
+    const suero = (hi, v) => (hi > 260 ? `SF 0,9 % ${sf} ml/h` : `glucosado 5 % ${v} ml/h`);
     const l = ['PERFUSIÓN DE INSULINA IV (objetivo 140–180 mg/dl)'];
     l.push('Potasio antes de empezar: no iniciar con K <3,3 mEq/l. Repetirlo durante la perfusión.');
     l.push(`Vía A: ${dil.txt}. Empezar con la pauta 1.`);

@@ -97,10 +97,10 @@ test('Insulina · ajuste de basal y bolos', () => {
 });
 
 test('Insulina · orden de la perfusión IV', () => {
-  let l = P.ordenPerfusion({ dilucion: '100/100', suero: 'sg5' }).join('\n');
+  let l = P.ordenPerfusion({ dilucion: '100/100' }).join('\n');
   assert.match(l, /221–260: 3 \/ 6 ml\/h; glucosado 5 % 150 ml\/h/); assert.match(l, />350: 8 \/ 16 ml\/h; SF 0,9 % 100 ml\/h/);
-  l = P.ordenPerfusion({ dilucion: '50/500', suero: 'sg10', sf: 250 }).join('\n');
-  assert.match(l, /181–220: 20 \/ 40 ml\/h; glucosado 10 % 87,5 ml\/h/); assert.match(l, /SF 0,9 % 250 ml\/h/);
+  l = P.ordenPerfusion({ dilucion: '50/500', sf: 250 }).join('\n');
+  assert.match(l, /181–220: 20 \/ 40 ml\/h; glucosado 5 % 175 ml\/h/); assert.match(l, /SF 0,9 % 250 ml\/h/);
 });
 
 test('Insulina · corticoides (infografía SEMI)', () => {
