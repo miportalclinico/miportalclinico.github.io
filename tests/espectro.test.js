@@ -14,7 +14,8 @@ const D = global.window.ANTIBIOTICOS, E = global.window.ESPECTRO;
 
 test('Espectro: cada ficha tiene una sola fila, con un valor por columna', () => {
   const ids = Object.values(E).flatMap((t) => Object.keys(t.filas));
-  assert.deepEqual([...ids].sort(), D.filter((a) => a.familia !== 'Antivirales').map((a) => a.id).sort());
+  const fuera = ['fidaxomicina', 'rifaximina'];   // solo actúan en el intestino (decisión de Javier)
+  assert.deepEqual([...ids].sort(), D.filter((a) => a.familia !== 'Antivirales' && !fuera.includes(a.id)).map((a) => a.id).sort());
   for (const t of Object.values(E)) {
     const cols = M.columnas(t);
     assert.deepEqual(t.secciones.flatMap((x) => x[1]).sort(), Object.keys(t.filas).sort(), 'cada fila está en una sección, una sola vez');
@@ -32,11 +33,11 @@ const NOMBRES = {
   faecium: /E(\.|nterococcus) faecium|Enterococcus( \(|$|, también)/, sarm: /SARM/, sasm: /sensibles? a meticilina|^S\. aureus(,| \(|$)/,
   strep: /[Ee]streptococos/, faecalis: /faecalis|Enterococcus( \(|$|, también)/, hi: /H\. influenzae/, entero: /^Enterobacterias( \(|$| sin BLEE| sensibles| y Pseudo)|^E\. coli/,
   ampc: /AmpC/, blee: /BLEE/, carba: /carbapenemasa|KPC/i, pseudo: /Pseudomonas/, acine: /Acinetobacter/, boca: /Anaerobios (de (la )?boca)|^Anaerobios$/, frag: /B\. fragilis|^Anaerobios$/,
-  cdiff: /difficile/, atip: /^Atípicos/, albicans: /^Candida( albicans|,| \(|$)/, tropicalis: /tropicalis|^Candida(,| \(|$)/, parapsilosis: /parapsilosis|^Candida(,| \(|$)/, krusei: /krusei/, glabrata: /glabrata/, auris: /auris/,
+  atip: /^Atípicos/, albicans: /^Candida( albicans|,| \(|$)/, tropicalis: /tropicalis|^Candida(,| \(|$)/, parapsilosis: /parapsilosis|^Candida(,| \(|$)/, krusei: /krusei/, glabrata: /glabrata/, auris: /auris/,
   crypto: /Cryptococcus/, fumigatus: /^Aspergillus( \(|$| y)/, terreus: /terreus/, muco: /[Mm]ucorales/, fusa: /Fusarium/, histo: /dimórficos|Histoplasma/, blasto: /dimórficos|Blastomyces/, cocci: /dimórficos|Coccidioides/
 };
 // La ficha nombra el grupo, pero la frase no habla de cobertura útil de esa columna.
-const EXCEPCIONES = new Set(['aztreonam/blee', 'clindamicina/frag', 'clindamicina/cdiff', 'penicilinag/cdiff']);
+const EXCEPCIONES = new Set(['aztreonam/blee', 'clindamicina/frag']);
 const SIN = /sin BLEE ni AmpC|sin carbapenemasa|no frente a BLEE|sin ganancia/g;
 const MATIZ = /\(|:|resistentes? a |^Bacteriemia|^Infecciones/;
 
@@ -61,8 +62,10 @@ test('Espectro: barras y reparto por microorganismo', () => {
   const b = E.bacterias, cols = M.columnas(b);
   const t = M.tramos(cols, M.valores(b.filas.amoxiclav));
   const i = (id) => cols.findIndex((c) => c.id === id);
-  assert.deepEqual(t[i('sasm')], { v: 2, ini: true, fin: false });
-  assert.deepEqual(t[i('faecalis')], { v: 2, ini: false, fin: true }, 'la barra se corta al cambiar de grupo');
+  assert.deepEqual(t[i('sasm')], { v: 2, ini: true, fin: true });
+  assert.deepEqual(t[i('strep')], { v: 2, ini: false, fin: true }, 'la barra se corta al cambiar de grupo');
+  assert.equal(M.conjunta([2, 1, 0], [0, 1]), 1);
+  assert.equal(M.conjunta([2, 1, 0], [0, 2]), 0);
   assert.deepEqual(t[i('pseudo')], { v: 0 });
   const r = M.reparto(M.filas(b, D), (x) => x.vals[i('pseudo')]);
   assert.ok(r[2].some((x) => x.ficha.id === 'cefepima') && r[1].some((x) => x.ficha.id === 'levofloxacino') && r[0].some((x) => x.ficha.id === 'ertapenem'));
@@ -94,6 +97,21 @@ for (const [nombre, opciones] of [['escritorio', { viewport: { width: 1280, heig
       assert.equal(await p.locator('tr.f:not(.ap)').count(), Object.values(E.bacterias.filas).filter((f) => M.valores(f)[k]).length);
       await p.click('#panel [data-fila=linezolid]');
       assert.match(await p.innerText('#panel'), /Linezolid y S\. aureus[\s\S]*Cubre/);
+      // Varios microorganismos: los que cubren todos; si no hay ninguno, los de cada uno.
+      await p.click('#panel .cerrar');
+      await p.selectOption('#micro', 'blee');
+      await p.selectOption('#micro', 'pseudo');
+      assert.match(await p.innerText('#panel'), /Opciones que cubren los 2[\s\S]*Cubre[\s\S]*Meropenem/);
+      assert.doesNotMatch(await p.innerText('#panel'), /Ertapenem|Por separado/);
+      assert.equal(await p.locator('.mi .sel').count(), 2);
+      await p.click('#panel [data-fila=meropenem]');
+      await p.click('#panel .volver');
+      await p.click('#panel [data-quita=blee]');
+      await p.selectOption('#micro', 'sarm');
+      assert.match(await p.innerText('#panel'), /Ningún fármaco cubre los dos[\s\S]*Pseudomonas[\s\S]*Cefepima[\s\S]*SARM[\s\S]*Linezolid/);
+      await p.click('#panel .cerrar');
+      await p.selectOption('#micro', 'ampc');
+      assert.match(await p.innerText('#panel'), /Riesgo alto: Enterobacter cloacae[\s\S]*Serratia, Morganella y Providencia[\s\S]*evitar ceftriaxona[\s\S]*Ertapenem[\s\S]*cotrimoxazol/);
       await p.click('label:has(input[value=hongos])');
       assert.equal(await p.locator('tr.f').count(), Object.keys(E.hongos.filas).length);
       assert.equal(await p.isVisible('#panel'), false);
@@ -122,4 +140,6 @@ test('Espectro: enlace desde la ficha y fármaco ya seleccionado', async () => {
     assert.equal(await c.page.locator('tr.f.sel').getAttribute('data-id'), 'fluconazol');
     assert.deepEqual(c.errores, []);
   });
+  // Sin fila en la tabla, la ficha no enlaza.
+  await con('antibioticos.html?ab=rifaximina', async (c) => { await c.page.waitForSelector('.espG', { state: 'attached' }); assert.equal(await c.page.locator('.espT').count(), 0); });
 });
