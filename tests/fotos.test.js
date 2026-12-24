@@ -12,7 +12,8 @@ const RAIZ = path.resolve(__dirname, '..'), CASOS = path.join(__dirname, 'fotos/
 
 const js = esbuild.buildSync({ entryPoints: [path.join(RAIZ, 'src/fotos/farmacos.ts')], bundle: true, write: false, format: 'cjs', target: 'es2022' }).outputFiles[0].text;
 const mod = { exports: {} }; new Function('module', 'exports', js)(mod, mod.exports);
-const F = mod.exports, cat = F.abrirCatalogo(JSON.parse(fs.readFileSync(path.join(RAIZ, 'fotos_medicamentos.json'), 'utf8')).productos);
+const datos = JSON.parse(fs.readFileSync(path.join(RAIZ, 'fotos_medicamentos.json'), 'utf8'));
+const F = mod.exports, cat = F.abrirCatalogo(datos.productos, datos.otros.productos);
 const linea = (texto, cx, cy, mas = {}) => ({ texto, conf: 1, cx, cy, ancho: texto.length * 20, alto: 40, angulo: 0, ...mas });
 const describir = (r) => [r.modo, ...r.medicamentos.map((m) => (m.seguro ? '✓ ' : '? ') + m.texto + (m.opciones ? ' {' + m.opciones.join(', ') + '}' : '') + (m.dudas.length ? ' | ' + m.dudas.join(' · ') : ''))].join('\n') + '\n';
 
@@ -37,6 +38,17 @@ test('Fotos: un nombre solo parecido queda sin marcar y una dosis inexistente av
   assert.equal(r.medicamentos[0].seguro, false);
   assert.deepEqual(r.medicamentos[0].opciones, ['Espironolactona']);
   assert.match(r.medicamentos[1].dudas.join(), /No consta una presentación de 70 mg/);
+});
+
+test('Fotos: cajas no financiadas (sin receta, hospitalarias) con su principio activo', () => {
+  const caja = (...t) => F.interpretar(cat, t.map((x, i) => linea(x, 300, 60 + i * 50, { alto: i ? 30 : 60 }))).medicamentos.map((m) => m.texto).join(' ; ');
+  assert.equal(caja('Dalsy 40 mg/ml', 'suspensión oral', 'Ibuprofeno'), 'Dalsy 40 mg/ml (ibuprofeno)');
+  assert.equal(caja('Almax 500 mg', 'comprimidos masticables', 'Almagato'), 'Almax 500 mg (almagato)');
+  assert.equal(caja('Biodramina', 'Dimenhidrinato 50 mg'), 'Biodramina 50 mg (dimenhidrinato)');
+  assert.equal(caja('Humira 40 mg', 'adalimumab'), 'Humira 40 mg (adalimumab)');
+  // Lo financiado sigue igual y las palabras corrientes no se toman por marcas.
+  assert.equal(caja('OMEPRAZOL 20 mg'), 'Omeprazol 20 mg');
+  for (const x of ['TRAGAR ENTERO', 'LIMPIEZA CON ALCOHOL', 'MARIA ROMERO', 'ZUMO DE NARANJA']) assert.equal(caja(x), '', x);
 });
 
 test('Fotos: código nacional con dígito de control', () => {

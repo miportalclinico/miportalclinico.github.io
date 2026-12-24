@@ -4,7 +4,7 @@ import type { Linea } from './motor';
 import { PERSONAL, type Lectura, type Medicamento } from './farmacos';
 import { enviar, vigilar } from './bandeja';
 
-const LADO_MAX = 2600, VERSION = '2';
+const LADO_MAX = 2600, VERSION = '3';
 const el = (t: string, c = '', x?: string): any => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; };
 const boton = (x: string, c: string, f: () => void) => { const b = el('button', c, x); b.type = 'button'; b.addEventListener('click', f); return b; };
 

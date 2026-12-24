@@ -18,19 +18,23 @@ const GENERICAS = new Set(('COMPRIMIDO COMPRIMIDOS CAPSULA CAPSULAS DURAS BLANDA
   + 'SOLUCION SUSPENSION INYECTABLE POLVO SOBRES PARCHES SODICA SODICO SODIO CALCICA CALCIO POTASIO POTASICO MAGNESIO CLORURO ACETATO FOSFATO SULFATO CITRATO HIDROCLORURO '
   + 'MEDICAMENTO MEDICAMENTOS TRATAMIENTO HABITUAL DOSIS PAUTA INICIO DESAYUNO COMIDA CENA NOCHE CADA HORAS DOLOR PRECISA PACIENTE NOMBRE FECHA CENTRO MEDICO MEDICINA SALUD HOSPITAL '
   + 'ACIDO AGUA VITAMINA INSULINA EXTRACTO ACCION FORTE PLUS RETARD PHARMA FARMA ADULTOS INFANTIL SABOR LIMON NARANJA MENTA EXCIPIENTES LACTOSA CONTIENE LEER PROSPECTO COMPOSICION '
-  + 'CONSERVAR TEMPERATURA NINOS ALCANCE LABORATORIOS LABORATORIO TITULAR ESPANA MADRID BARCELONA RECETA MEDICA COMUNIDAD FACTOR GLUCOSA HIERRO CARDIO SEMANAL DIARIO MASTICABLES BUCODISPERSABLES').split(' '));
+  + 'CONSERVAR TEMPERATURA NINOS ALCANCE LABORATORIOS LABORATORIO TITULAR ESPANA MADRID BARCELONA RECETA MEDICA COMUNIDAD FACTOR GLUCOSA HIERRO CARDIO SEMANAL DIARIO MASTICABLES BUCODISPERSABLES '
+  // Palabras corrientes que también son marcas o componentes de productos sin receta.
+  + 'ACEITE ALCOHOL CALMANTE LAXANTE UNGUENTO ENTERO RECTO RADIO RESPIR PASTA CARDO ESPINO ENEMA CASCARA EVACUANTE NUCLEO ULTRA COLA COR SOR NANI DANIELLE MARIONA HIERBA HOJA HOJAS SEMILLA FLOR FLORES ESENCIA CARBON PLATA ROMERO ROBLE NOGAL DIENTE ANGELICA MELISSA LAVANDA GELATINA TOMILLO BALSAMO OXIDO HIDROXIDO').split(' '));
 
-/** Lee el catálogo generado con tests/fotos/catalogo.js. */
-export function abrirCatalogo(texto: string): Catalogo {
+/** Lee el catálogo generado con tests/fotos/catalogo.js; `otros`, los no financiados (tests/fotos/no_financiados.js). */
+export function abrirCatalogo(texto: string, otros = ''): Catalogo {
   const porPalabra = new Map<string, Producto[]>(), porCN = new Map<number, Producto>();
   const poner = (w: string, p: Producto) => { const a = porPalabra.get(w); if (!a) porPalabra.set(w, [p]); else if (!a.includes(p)) a.push(p); };
-  for (const l of texto.split('\n')) {
+  for (const [t, financiado] of [[texto, true], [otros, false]] as const) for (const l of t ? t.split('\n') : []) {
     const [nombre, dosis, forma, pas, cns] = l.split('|'), p: Producto = { nombre, dosis, forma, pas: pas.split('+') };
     let c = 0; for (const d of cns.split(',')) { c += parseInt(d, 36); porCN.set(c, p); }
     const w = nombre.split(/[\s/]+/), i = w[0] === 'ACIDO' && w[1] ? 1 : 0;
     if (w[i].length > 2) poner(w[i], p);
+    if (w[i].includes('-')) for (const x of w[i].split('-')) if (x.length > 4) poner(x, p); // «CO-RENITEC» se lee en dos palabras
     // Los componentes de una asociación («OLMESARTAN/AMLODIPINO») y los principios activos también valen de pista.
-    for (const a of p.pas) for (const x of a.split(/[\s-]+/)) if (x.length > 4 && !GENERICAS.has(x)) poner(x, p);
+    // En los no financiados hay plantas y mezclas con descripciones largas: de cada principio solo cuenta la primera palabra.
+    for (const a of p.pas) for (const x of financiado ? a.split(/[\s-]+/) : a.replace(/^ACIDO /, '').split(/[\s-]+/, 1)) if (x.length > 4 && !GENERICAS.has(x)) poner(x, p);
   }
   const palabras = new Map<number, string[]>();
   for (const w of porPalabra.keys()) { if (GENERICAS.has(w)) { porPalabra.delete(w); continue; } if (!palabras.has(w.length)) palabras.set(w.length, []); palabras.get(w.length)!.push(w); }
@@ -331,7 +335,7 @@ function leerCajas(cat: Catalogo, l: Linea[]): Lectura {
       for (const x of g.h) w.add(x.palabra);
       const principal = g.h[0].palabra;
       const punt = (q: Producto) => {
-        const n = q.nombre.split(/[\s/]+/); let s = n.includes(principal) ? 6 : 0;
+        const [marca0, ...mas] = q.nombre.split(/[\s/]+/), n = [...marca0.split('-'), ...mas]; let s = n.includes(principal) ? 6 : 0;
         for (const x of n) s += w.has(x) ? 2 : -2;
         if (ds.some((d) => d.valores === valores(q.dosis))) s += 5; else if (ds.some((d) => valores(q.dosis).split('/').includes(d.valores))) s += 1;
         return s;
@@ -351,7 +355,7 @@ function leerCajas(cat: Catalogo, l: Linea[]): Lectura {
       // Un nombre corregido sin otra pista (principio activo o dosis que exista) no se da por bueno.
       if (f && !g.h.some((x) => !x.d)) { dudas.push(`Leído «${f.leida.toLowerCase()}»`); if (!exacta && f.d > .5) { seguro = false; opciones = [titulo(f.palabra)]; } }
       const primera = p.nombre.replace(/^ACIDO /, '').split(/[\s/]+/)[0], generico = p.pas.some((x) => x.includes(primera));
-      if (generico || !g.h.some((y) => y.palabra === primera)) {
+      if (generico || !g.h.some((y) => y.palabra === primera || primera.split('-').includes(y.palabra))) {
         // Solo se ha leído el principio activo: se busca la marca entre las suyas y, si no, no se inventa.
         const pas = p.pas.map((x) => x.toLowerCase()).join(' + '), grande = g.lineas.filter((i) => l[i].alto > l[g.lineas[0]].alto * 1.15 && /[A-Za-z]{5}/.test(l[i].texto) && !hallazgos(cat, l[i].texto).length).sort((x, y) => l[y].alto - l[x].alto)[0];
         const leida = grande === undefined ? '' : (limpio(l[grande].texto).match(/[A-Z]{5,}/) || [''])[0];
