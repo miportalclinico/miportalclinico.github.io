@@ -17,8 +17,9 @@ da errores de JavaScript al abrirse.
 | `etev.test.js` | Wells, Padua, Caprini, PESI, sPESI, Hestia, Villalta, ETV a largo plazo |
 | `digestivo.test.js` | Child-Pugh, MELD, MELD-Na, Ranson, CIWA-Ar, AUDIT-C, FIB-4 |
 | `nutricion.test.js` | IMC, índice cintura-altura, EOSS, factor de sensibilidad a la insulina |
-| `desnutricion.test.js` | Cribado de desnutrición (MUST, NRS-2002, MNA-SF), GLIM, CONUT, suplementos orales y nutrición por sonda |
-| `productos_nutricion.test.js` | Vademécum de nutrición enteral: datos (códigos, composición), filtros, página y enlace desde sonda |
+| `desnutricion.test.js` | Cribado de desnutrición (MUST, NRS-2002, MNA-SF), GLIM, CONUT; cálculos de suplementos orales y nutrición por sonda |
+| `productos_nutricion.test.js` | Vademécum de nutrición enteral: datos (códigos, composición) y filtros |
+| `nutricion_clinica.test.js` | Nutrición clínica (Farmacología): GLIM con y sin cribado, ficha «Calcular», suplementos, necesidades y sonda, vademécum y redirecciones |
 | `miscelanea.test.js` | PAM, sodio corregido, déficit de agua libre y de bicarbonato, función renal, paquetes-año, UBE, Duke-ISCVID, Herzig |
 | `neurologia.test.js` | NIHSS, área de Neurología, accesos compartidos a Rankin y Pfeiffer, nombre del área de Cardiología |
 | `ecografia.test.js` | ACR TI-RADS, VExUS |
