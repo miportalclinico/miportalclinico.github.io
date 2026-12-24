@@ -13,7 +13,7 @@ const dateRow=el('label',undefined,'mini evoDate');const dateInput=el('input');d
 const info=el('p','Sin archivos.','status');info.setAttribute('role','status');const list=el('details',undefined,'evoFiles');list.append(el('summary','Analíticas cargadas'));const fileList=el('div');list.append(fileList);list.hidden=true;root.append(info,list);
 const trackSlot=el('div');const resultPanel=el('section',undefined,'panel outputPanel');const rh=el('div',undefined,'paneHead');rh.append(el('h2','2. Editar y copiar'));const output=el('textarea',undefined,'textInput output');output.rows=13;output.setAttribute('aria-label','Informe evolutivo editable');const copy=button('Copiar resultado',async()=>{if(!output.value)return;try{await navigator.clipboard.writeText(output.value);info.textContent='Informe copiado.';}catch{output.focus();output.select();info.textContent='Selecciona y copia manualmente.';}},'btn primary');const ra=el('div',undefined,'buttons');const sectionChooser=el('details',undefined,'sectionChooser');sectionChooser.append(el('summary','Apartados'));const sectionBody=el('div',undefined,'prefBody');const sectionChecks=el('div',undefined,'checks');sectionBody.append(sectionChecks);sectionChooser.append(sectionBody);ra.append(copy,button('Regenerar',()=>render(true)),sectionChooser);output.addEventListener('input',()=>{manual=output.value!==generated;});resultPanel.append(rh,trackSlot,output,ra);
 const reviewPanel=el('section',undefined,'panel reviewPanel');const vh=el('div',undefined,'paneHead');vh.append(el('h2','3. Resultados y herramientas'));const autoArea=el('div'),chartArea=el('div');reviewPanel.append(vh,autoArea,chartArea);
-const single=[...layout.children].filter(x=>!x.classList.contains('prefsPanel'));const evol=[root,resultPanel,reviewPanel];layout.append(...evol);const tabs=el('div',undefined,'tabBar');const tab1=button('Analizador',()=>switchTab(false),'tabBtn'),tab2=button('Evolucionador',()=>switchTab(true),'tabBtn');tabs.append(tab1,tab2);main.insertBefore(tabs,layout);function switchTab(e){document.getElementById('gasField')?.classList.toggle('hidden',e||!parsed?.seenGas);single.forEach(x=>x.hidden=e);evol.forEach(x=>x.hidden=!e);tab1.classList.toggle('active',!e);tab2.classList.toggle('active',e);tab1.setAttribute('aria-pressed',String(!e));tab2.setAttribute('aria-pressed',String(e));if(e&&hasRendered)autoRender();}switchTab(false);
+const single=[...layout.children].filter(x=>!x.classList.contains('prefsPanel'));const evol=[root,resultPanel,reviewPanel];evol.forEach(x=>x.classList.add('evoPanel'));layout.append(...evol);const tabs=el('div',undefined,'tabBar');const tab1=button('Analizador',()=>switchTab(false),'tabBtn'),tab2=button('Evolucionador',()=>switchTab(true),'tabBtn');tabs.append(tab1,tab2);main.insertBefore(tabs,layout);function switchTab(e){document.getElementById('gasField')?.classList.toggle('hidden',e||!parsed?.seenGas);single.forEach(x=>x.hidden=e);evol.forEach(x=>x.hidden=!e);tab1.classList.toggle('active',!e);tab2.classList.toggle('active',e);tab1.setAttribute('aria-pressed',String(!e));tab2.setAttribute('aria-pressed',String(e));if(e&&hasRendered)autoRender();}switchTab(false);
 // A date without a time remains a date, not a fictional midnight.
 const dayCompare=(a,b)=>a.date.localeCompare(b.date);
 const strictlyLater=(a,b)=>dayCompare(a,b)>0||(a.date===b.date&&a.time&&b.time&&a.time>b.time);
@@ -21,7 +21,7 @@ function ordered(input){const days=new Map();for(const f of input){if(!days.has(
 function identityState(){if(files.some(f=>f.meta.demographicConflict)||new Set(files.map(f=>f.meta.sex).filter(Boolean)).size>1||new Set(files.map(f=>f.meta.dob).filter(Boolean)).size>1)return 'conflict';let sets={};for(const f of files){for(const [k,ids] of Object.entries(f.meta.identities||{})){(sets[k]??=new Set());for(const id of ids)sets[k].add(id);}}if(Object.values(sets).some(s=>s.size>1))return 'conflict';return Object.keys(sets).some(k=>files.every(f=>f.meta.identities?.[k]?.length===1))?'same':'unknown';}
 function invalidate(){info.className='status';output.value='';generated='';manual=false;chartArea.replaceChildren();autoArea.replaceChildren();}
 // Momento de cada analítica: el que marca el usuario (f.mark) o, si no ha marcado nada, el que se deduce de fecha, hora, servicio y contenido.
-const MARKS=[['urg','Urgencias'],['hospital','Hospitalización'],['alta','Al alta']];
+const MARKS=[['urg','Urgencias'],['hospital','Hospitalización'],['alta','Al alta']],SHORT={urg:'Urg.',hospital:'Hosp.',alta:'Alta'};
 const ROLE_TEXT={posterior:'Posterior al alta: no se incluye si no la marcas.',undated:'Sin fecha: marca su momento para incluirla.'};
 const DAY=864e5,dayNumber=f=>Date.parse(f.date+'T00:00Z')/DAY,daysApart=(a,b)=>a.date&&b.date?Math.abs(dayNumber(a)-dayNumber(b)):0;
 const isER=f=>/^(?:(?:servicio|serv\.?|s\.|[áa]rea|unidad)\s*(?:de\s+)?)?(?:urgencias?|urg)\b/i.test((f.meta.service||'').trim());
@@ -45,8 +45,8 @@ function refreshList(){const open=list.open;renderList();list.open=open;}
 // El servicio puede arrastrar el resto del informe si el texto no trae más encabezados.
 const shortService=f=>{const s=(f.meta.service||'').replace(/\s+(?:HEMOGRAMA|HEMATOLOG[IÍ]A|COAGULACI[OÓ]N|BIOQU[IÍ]MICA|GASOMETR[IÍ]A|SISTEM[AÁ]TICO|HORMONAS)\b.*$/i,'');return s.length>40?s.slice(0,40).replace(/\s+\S*$/,'')+'…':s;};
 const fileLabel=f=>f.date?dateLabel(f.date)+(f.time?' '+f.time:''):'Sin fecha';
-function markChooser(f){const box=el('div',undefined,'evoMarks');box.setAttribute('role','radiogroup');box.setAttribute('aria-label','Momento de la analítica '+(f.date?'del '+fileLabel(f):f.filename));for(const [k,name] of MARKS){const l=el('label',undefined,'evoMark'),c=el('input');c.type='radio';c.name='evoMark'+f.id;c.value=k;c.checked=f.phase===k;c.onchange=()=>{setMark(f,k);fileList.querySelector('input[name="evoMark'+f.id+'"][value="'+k+'"]')?.focus();};l.append(c,el('span',name));box.append(l);}return box;}
-function useBox(f){const l=el('label',undefined,'evoUse'),c=el('input');c.type='checkbox';c.checked=f.use;c.setAttribute('aria-label','Incluir la analítica '+(f.date?'del '+fileLabel(f):f.filename));c.onchange=()=>{f.use=c.checked;l.closest('.evoItem').classList.toggle('off',!f.use);renderTracking();autoRender();};l.append(c,el('span',[fileLabel(f),f.filename,shortService(f)].filter(Boolean).join(' · ')));return l;}
+function markChooser(f){const box=el('div',undefined,'evoMarks');box.setAttribute('role','radiogroup');box.setAttribute('aria-label','Momento de la analítica '+(f.date?'del '+fileLabel(f):f.filename));for(const [k,name] of MARKS){const l=el('label',undefined,'evoMark'),c=el('input');c.type='radio';c.name='evoMark'+f.id;c.value=k;c.checked=f.phase===k;c.onchange=()=>{setMark(f,k);fileList.querySelector('input[name="evoMark'+f.id+'"][value="'+k+'"]')?.focus();};const text=el('span');c.setAttribute('aria-label',name);text.append(el('b',name,'long'),el('b',SHORT[k],'short'));l.append(c,text);box.append(l);}return box;}
+function useBox(f){const text=el('span',f.date?shortDate(f.date)+(f.time?' '+f.time:''):'Sin fecha');text.append(el('small',shortService(f)||f.filename));const l=el('label',undefined,'evoUse'),c=el('input');c.type='checkbox';c.checked=f.use;l.title=f.filename;c.setAttribute('aria-label','Incluir la analítica '+(f.date?'del '+fileLabel(f):f.filename));c.onchange=()=>{f.use=c.checked;l.closest('.evoItem').classList.toggle('off',!f.use);renderTracking();autoRender();};l.append(c,text);return l;}
 function accept(text,meta,digest,filename='Texto pegado'){const parsed=L.parse(text);if(parsed.personal||parsed.multipleDates||(meta.dates?.length>1&&meta.dateSource!=='firma')||meta.petitionConflict||parsed.cultures.some(x=>x.ambiguous)||!parsed.items.length&&!parsed.cultures.length&&!Object.values(parsed.texts||{}).some(Boolean))throw Error('Analítica no procesable');const sameIdentity=(a,b)=>Object.keys(a.identities||{}).some(k=>a.identities[k].length===1&&b.identities?.[k]?.length===1&&a.identities[k][0]===b.identities[k][0])&&!Object.keys(a.identities||{}).some(k=>b.identities?.[k]&&JSON.stringify(a.identities[k])!==JSON.stringify(b.identities[k]));if(files.some(f=>digest&&f.digest===digest||!meta.demographicConflict&&!Object.values(meta.identities||{}).some(v=>v.length>1)&&!f.meta.demographicConflict&&!Object.values(f.meta.identities||{}).some(v=>v.length>1)&&meta.petition&&f.meta.petition===meta.petition&&meta.date===f.date&&sameIdentity(meta,f.meta)&&JSON.stringify(f.parsed.items)===JSON.stringify(parsed.items)&&JSON.stringify(f.parsed.cultures)===JSON.stringify(parsed.cultures)))return false;files.push({id:++seq,filename,digest,parsed,meta,date:meta.date||'',time:meta.time||'',phase:'hospital',use:true,gas:parsed.gas?.sourceType||''});return true;}
 async function addFiles(input){if(busy)return;busy=true;generate.disabled=true;invalidate();let errors=0,dupes=0;const reasons=new Set();info.textContent='Leyendo archivos localmente…';try{for(const f of Array.from(input||[])){if(files.length>=50){errors++;reasons.add('Máximo 50 analíticas.');continue;}try{const bytes=await R.readBytes(f);let digest=null;try{if(window.crypto?.subtle)digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join('');}catch{/* El hash es opcional: no bloquear la lectura si Web Crypto no está disponible. */}const r=await R.read(f,bytes);if(!accept(r.text,r.metadata||{},digest,f.name))dupes++;}catch(err){errors++;reasons.add(R.errorMessage(err));}}loadNotes=dupes||errors?' · Última carga: '+dupes+' duplicados omitidos, '+errors+' archivos no procesados.'+(reasons.size?' '+Array.from(reasons).join(' '):''):'';classify();renderList();}finally{busy=false;generate.disabled=false;picker.value='';}}
 const HEAD_LINE=/^\s*(?:Informe de Laboratorio|Datos del Paciente|Datos de la orden|Identificador\s*:|Nombre\s*:|Apellidos\s*:|Paciente\s*:|Sexo\s*:|Edad\s*:|Fecha\s*(?:de\s*)?nacimiento|F\.?\s*N\.?\s*:|CIP\s*:|DNI\s*:|NHC\s*:|NSS\s*:|Domicilio|Solicitado\s+por|Solicitante|Servicio\s*:|Laboratorio\s*:|Centro|Origen\s*:|M[ée]dico|Doctor|Dra?\.\s|Diagn[oó]stico\s*:|Observaciones\s*:|Estado\s+petici|N[º°o]\.?\s*(?:de\s*)?petici|N[úu]mero\s+de\s+petici|Poblaci[oó]n|Direcci[oó]n|Tel[ée]fono|Categ|Descripci[oó]n\s+Valor|Determinaci[oó]n\s+Resultado)/i,FOOT_LINE=/P[áa]gina\s*\d+\s*de|Fecha\s*(?:de\s*)?impresi|F\.?\s*Firma|Fecha\s*(?:de\s*)?firma|INFORME\s+FINAL|\d+\s*\/\s*\d+\s*p[áa]g|Validad[oa]\s+por/i,LABEL_LINE=/^[^\d:]{2,40}:/,RESULT_WORD=/\b(?:NEGATIVO|POSITIVO|NORMAL|AUSENCIA|PRESENCIA|DETECTADO|INDETECTABLE|REACTIVO)\b/i,DATE_LINE=/(?:^|\s)(?:Fecha\s*(?:de\s*)?(?:orden|realizaci[oó]n|extracci[oó]n|solicitud)|Toma\s+de\s+muestra)\s*:?\s*\d/i;
@@ -58,7 +58,7 @@ function splitReports(text){const out=[];for(const part of String(text).split(/^
  return out.filter(x=>x.trim());}
 async function addText(text,fallbackDate=''){let errors=0,undated=0;for(const block of splitReports(text)){try{let meta=R.metadata(block);if(!meta.date&&fallbackDate)meta={...meta,date:fallbackDate,dates:[fallbackDate],dateSource:'manual'};if(!meta.date)undated++;accept(block,meta,null);}catch{errors++;}}classify();renderList();if(errors){loadNotes+=' · '+errors+' bloques no procesados.';info.textContent+=loadNotes;}}
 picker.onchange=()=>addFiles(picker.files);for(const type of ['dragenter','dragover','drop'])zone.addEventListener(type,e=>{e.preventDefault();e.stopPropagation();if(type==='drop')addFiles(e.dataTransfer.files)});
-function renderList(){fileList.replaceChildren();if(list.hidden&&files.length)list.open=true;list.hidden=!files.length;const state=identityState(),m=files[0]?.meta||{};info.textContent=files.length+' analíticas'+(m.sex?' · '+(m.sex==='male'?'Hombre':'Mujer'):'')+(m.age!=null?' · '+m.age+' años':'')+(state==='conflict'?' · Atención: los datos del paciente no parecen coincidir: revísalos.':state==='unknown'&&files.length>1&&files.some(f=>f.meta.sex||f.meta.dob||Object.keys(f.meta.identities||{}).length)?' · Atención: no se ha podido comprobar que sean del mismo paciente.':'')+loadNotes;if(files.length)fileList.append(el('p','Quita la marca a las que no quieras usar. El momento viene deducido: cámbialo si no es correcto.','mini'));for(const f of ordered(files)){const row=el('div',undefined,'issueItem evoItem'+(f.use?'':' off')),head=el('div',undefined,'evoItemHead');head.append(useBox(f),button('Quitar',()=>{files=files.filter(x=>x!==f);classify();invalidate();renderList();}));row.append(head,markChooser(f));
+function renderList(){fileList.replaceChildren();if(list.hidden&&files.length)list.open=true;list.hidden=!files.length;const state=identityState(),m=files[0]?.meta||{};info.textContent=files.length+' analíticas'+(m.sex?' · '+(m.sex==='male'?'Hombre':'Mujer'):'')+(m.age!=null?' · '+m.age+' años':'')+(state==='conflict'?' · Atención: los datos del paciente no parecen coincidir: revísalos.':state==='unknown'&&files.length>1&&files.some(f=>f.meta.sex||f.meta.dob||Object.keys(f.meta.identities||{}).length)?' · Atención: no se ha podido comprobar que sean del mismo paciente.':'')+loadNotes;if(files.length)fileList.append(el('p','Desmarca las que no quieras usar y corrige el momento si hace falta.','mini'));for(const f of ordered(files)){const row=el('div',undefined,'issueItem evoItem'+(f.use?'':' off')),head=el('div',undefined,'evoItemHead');const remove=button('×',()=>{files=files.filter(x=>x!==f);classify();invalidate();renderList();},'evoRemove');remove.setAttribute('aria-label','Quitar la analítica '+(f.date?'del '+fileLabel(f):f.filename));head.append(useBox(f),markChooser(f),remove);row.append(head);
  if(f.meta.demographicConflict||Object.values(f.meta.identities||{}).some(v=>v.length>1))row.append(el('small','Identificadores discordantes'));
  const kinds=[...new Set((f.parsed.issues||[]).map(x=>x.kind))];if(kinds.length)row.append(conIcono('aviso',el('small','Muestra '+kinds.join(', ')+': se usa otra cercana si la hay.','evoIssue')));
  if(ROLE_TEXT[f.role])row.append(el('small',ROLE_TEXT[f.role]));fileList.append(row);}
@@ -133,32 +133,36 @@ function render(explicit=false){
  if(idState==='conflict'){renderList();list.open=true;}
  const opts=pref(),use=included(),undated=files.filter(f=>f.use&&f.role==='undated'),blocks={},notes=[],found=new Set();
  for(const [phase] of MARKS){const group=use.filter(f=>f.phase===phase);if(group.length)blocks[phase]=mergeGroup(group,phase);}
- // Seguimiento: en el bloque elegido; si no existe, en el otro. Nunca en «Al alta».
- const dest=[trackPlace,'hospital','urg'].find(k=>blocks[k]),below={},used=new Set(),affected=[];
- if((tracked.size||wholeGases)&&!dest&&use.length)notes.push('El seguimiento necesita una analítica de Urgencias o de Hospitalización.');
- if(dest)for(const {k,section,name} of trackedKeys()){
-  const groups=series(use,k),values=groups.flatMap(g=>g.values);if(values.length<2)continue;
-  for(const g of groups){for(const v of g.values)used.add(current(v.f,k));const unit=g.unit==='/mm³'?'/mm3':opts.units&&g.unit?' '+g.unit:'';(below[section]??=[]).push(name+(g.type?' '+g.type:'')+': '+g.values.map(v=>v.raw).join(' -> ')+unit+'.');}
-  if(values.some(v=>issuesOf(v.f,[current(v.f,k).section]).length))affected.push(name);
-  if(use.some(f=>!current(f,k)&&f.parsed.items.filter(e=>e.key===k&&!e.historical&&Number.isFinite(e.num)&&!/^orina/.test(e.section)).length>1))notes.push(name+': una analítica trae dos valores distintos y no está en el seguimiento.');
+ // Seguimiento en los bloques elegidos (si no existe ninguno, en el que haya), nunca en «Al alta». Con los dos,
+ // Urgencias lleva solo sus valores y Hospitalización los lleva todos.
+ const chosen=['urg','hospital'].filter(k=>trackPlaces.has(k)&&blocks[k]),places=chosen.length||!trackPlaces.size?chosen:['hospital','urg'].filter(k=>blocks[k]).slice(0,1),lines={urg:{},hospital:{}},used={urg:new Set(),hospital:new Set()},affected=new Set();
+ if((tracked.size||wholeGases)&&!places.length&&use.length)notes.push(trackPlaces.size?'El seguimiento necesita una analítica de Urgencias o de Hospitalización.':'Elige si el seguimiento se escribe en Urgencias, en Hospitalización o en las dos.');
+ for(const place of places)for(const {k,section,name} of trackedKeys()){
+  const scope=places.length>1&&place==='urg'?use.filter(f=>f.phase==='urg'):use,groups=series(scope,k),values=groups.flatMap(g=>g.values);if(values.length<2)continue;
+  for(const g of groups){for(const v of g.values)used[place].add(current(v.f,k));const unit=g.unit==='/mm³'?'/mm3':opts.units&&g.unit?' '+g.unit:'';(lines[place][section]??=[]).push(name+(g.type?' '+g.type:'')+': '+g.values.map(v=>v.raw).join(' -> ')+unit+'.');}
+  if(values.some(v=>issuesOf(v.f,[current(v.f,k).section]).length))affected.add(name);
+  if(scope.some(f=>!current(f,k)&&f.parsed.items.filter(e=>e.key===k&&!e.historical&&Number.isFinite(e.num)&&!/^orina/.test(e.section)).length>1))notes.push(name+': una analítica trae dos valores distintos y no está en el seguimiento.');
  }
- if(affected.length)notes.push('Seguimiento: hay valores de una muestra con incidencia ('+affected.join(', ')+').');
- if(dest&&(Object.keys(below).length||wholeGases)){const days=new Map();for(const f of use)days.set(f.date,[...(days.get(f.date)||[]),f]);if([...days].some(([d,g])=>d&&g.length>1&&(g.some(f=>!f.time)||new Set(g.map(f=>f.time)).size<g.length)))notes.push('Hay analíticas del mismo día sin hora distinta: comprueba el orden del seguimiento.');}
+ if(affected.size)notes.push('Seguimiento: hay valores de una muestra con incidencia ('+[...affected].join(', ')+').');
+ if(places.length&&(places.some(p=>Object.keys(lines[p]).length)||wholeGases)){const days=new Map();for(const f of use)days.set(f.date,[...(days.get(f.date)||[]),f]);if([...days].some(([d,g])=>d&&g.length>1&&(g.some(f=>!f.time)||new Set(g.map(f=>f.time)).size<g.length)))notes.push('Hay analíticas del mismo día sin hora distinta: comprueba el orden del seguimiento.');}
  // Gasometrías enteras: las que ya salen en Urgencias o Al alta no se repiten.
- if(dest&&wholeGases){
+ if(wholeGases&&places.length){
   const shown=new Set([...(blocks.urg?.gases||[]),...(blocks.alta?.gases||[])]),rest=use.filter(f=>hasGas(f)&&!shown.has(f));
   if(blocks.hospital)blocks.hospital.gases=[];
-  const lines=rest.map(f=>gasLine(f,opts).replace(/^- ([^:]+):/,(_,title)=>title+(f.date?' ('+shortDate(f.date)+(f.time?' '+f.time:'')+')':'')+':')).filter(Boolean);
-  if(lines.length)below.gasometria=[...lines,...(below.gasometria||[])];
+  for(const place of places){
+   const own=places.length>1?rest.filter(f=>(f.phase==='urg')===(place==='urg')):rest;
+   const text=own.map(f=>gasLine(f,opts).replace(/^- ([^:]+):/,(_,title)=>title+(f.date?' ('+shortDate(f.date)+(f.time?' '+f.time:'')+')':'')+':')).filter(Boolean);
+   if(text.length)lines[place].gasometria=[...text,...(lines[place].gasometria||[])];
+  }
  }
  const report=[];
  for(const [phase,label] of MARKS){const b=blocks[phase];if(!b)continue;
   // PCR, procalcitonina y marcadores cardíacos no se repiten si ya van en el seguimiento de este bloque.
-  const items=phase===dest?b.items.filter(e=>!(['pcr','pct','cardiacos'].includes(e.section)&&used.has(e))):b.items;
+  const items=b.items.filter(e=>!(['pcr','pct','cardiacos'].includes(e.section)&&used[phase]?.has(e)));
   const sections=formatSource(b.base,{...opts,anionGap:false,deltaRatio:false,rnl:opts.rnl&&b.only.rnl,nonhdl:opts.nonhdl&&b.only.nonhdl},items,b.cultures,b.texts);
   const gas=b.gases.map(f=>gasLine(f,opts)).filter(Boolean);if(gas.length)sections.gasometria=gas.join('\n');
   for(const k of Object.keys(sections))found.add(k);
-  const text=sectionText(sections,phase===dest?below:{});
+  const text=sectionText(sections,lines[phase]);
   if(text)report.push(label+(phase!=='hospital'&&b.date?' ('+shortDate(b.date)+')':'')+':\n'+text);
   for(const w of b.warnings)notes.push(label+': '+w+'; no hay otra mejor.');
  }
@@ -178,20 +182,25 @@ const TRACK=[
  ['Bioquímica','bioquimica',[['creatinina','Creatinina'],['fg','FG'],['urea','Urea'],['sodio','Na','Sodio'],['potasio','K','Potasio'],['calcio','Ca','Calcio'],['magnesio','Mg','Magnesio'],['fosforo','P','Fosfato'],['ast','GOT/AST'],['alt','GPT/ALT'],['ggt','GGT'],['alp','FA'],['bili_total','Bilirrubina total'],['pcr','PCR'],['pct','Procalcitonina']]],
  ['Marcadores cardíacos','cardiacos',[['troponina','Troponina'],['ntprobnp','NT-proBNP']]],
  ['Gasometría','gasometria',[['ph','pH'],['pco2','pCO2'],['lactato','Lactato']]]];
-const tracked=new Set();let wholeGases=false,trackPlace='hospital';
+const tracked=new Set();let wholeGases=false;const trackPlaces=new Set(['hospital']),openGroups=new Set();
 const trackPanel=el('details',undefined,'evoTrack');trackPanel.append(el('summary','Seguimiento de valores'));const trackBody=el('div',undefined,'prefBody');trackPanel.append(trackBody);
 const included=()=>timeline(files.filter(f=>f.use&&f.phase));
-function trackCheck(text,checked,enabled,onchange){const l=el('label',undefined,'secCheck'),c=el('input');c.type='checkbox';c.checked=checked;c.disabled=!enabled;if(!enabled)l.classList.add('off');c.onchange=()=>{onchange(c.checked);autoRender();};l.append(c,document.createTextNode(text));return l;}
+function trackCheck(text,checked,onchange){const l=el('label',undefined,'evoChip'),c=el('input');c.type='checkbox';c.checked=checked;c.onchange=()=>{onchange(c.checked);const name=text;autoRender();[...trackBody.querySelectorAll('.evoChip')].find(x=>x.textContent===name)?.querySelector('input').focus();};l.append(c,el('span',text));return l;}
 function renderTracking(){
  const use=included(),ion=pref().ionSymbols!==false;trackBody.replaceChildren();trackPanel.hidden=!files.length;
- const place=el('div',undefined,'evoPlace'),box=el('div',undefined,'evoMarks two');box.setAttribute('role','radiogroup');box.setAttribute('aria-label','Dónde escribir el seguimiento');
- for(const [k,name] of MARKS.slice(0,2)){const l=el('label',undefined,'evoMark'),c=el('input');c.type='radio';c.name='evoPlace';c.value=k;c.checked=trackPlace===k;c.onchange=()=>{trackPlace=k;autoRender();};l.append(c,el('span',name));box.append(l);}
+ const place=el('div',undefined,'evoPlace'),box=el('div',undefined,'evoMarks two');box.setAttribute('role','group');box.setAttribute('aria-label','Dónde escribir el seguimiento');
+ for(const [k,name] of MARKS.slice(0,2)){const l=el('label',undefined,'evoMark'),c=el('input');c.type='checkbox';c.checked=trackPlaces.has(k);c.onchange=()=>{if(c.checked)trackPlaces.add(k);else trackPlaces.delete(k);autoRender();};l.append(c,el('span',name));box.append(l);}
  place.append(el('span','Escribir en'),box);trackBody.append(place);
- for(const [title,,list] of TRACK){const group=el('fieldset',undefined,'evoGroup'),checks=el('div',undefined,'checks');group.append(el('legend',title),checks);
-  for(const [k,name,long] of list){const n=use.filter(f=>trendValue(f,k)).length;checks.append(trackCheck(ion||!long?name:long,tracked.has(k),n>1||tracked.has(k),on=>{if(on)tracked.add(k);else tracked.delete(k);}));}
-  if(title==='Gasometría')checks.append(trackCheck('Gasometrías enteras',wholeGases,wholeGases||use.filter(hasGas).length>1,on=>{wholeGases=on;}));
-  trackBody.append(group);}
- trackBody.append(el('p','Solo se pueden marcar los valores que están en dos o más analíticas.','mini'));
+ // Solo los que tienen algo que comparar: los que están en dos o más analíticas (y los ya marcados).
+ let any=false;
+ for(const [title,,list] of TRACK){const chips=[];
+  for(const [k,name,long] of list)if(tracked.has(k)||use.filter(f=>trendValue(f,k)).length>1)chips.push(trackCheck(ion||!long?name:long,tracked.has(k),on=>{if(on)tracked.add(k);else tracked.delete(k);}));
+  if(title==='Gasometría'&&(wholeGases||use.filter(hasGas).length>1))chips.push(trackCheck('Gasometrías enteras',wholeGases,on=>{wholeGases=on;}));
+  if(!chips.length)continue;any=true;
+  // Cada apartado, plegado; al lado del título, lo que hay marcado.
+  const group=el('details',undefined,'evoGroup'),head=el('summary',title),box=el('div',undefined,'evoChips'),chosen=chips.filter(x=>x.querySelector('input').checked).map(x=>x.textContent);
+  if(chosen.length)head.append(el('small',chosen.join(', ')));group.open=openGroups.has(title);group.ontoggle=()=>{if(group.open)openGroups.add(title);else openGroups.delete(title);};box.append(...chips);group.append(head,box);trackBody.append(group);}
+ trackBody.append(el('p',any?'Salen los valores que están en dos o más analíticas.':'Hacen falta dos analíticas con el mismo valor.','mini'));
 }
 trackSlot.append(trackPanel);
 // Preference changes apply without regenerating or reading the PDFs again. Preserve manual edits.

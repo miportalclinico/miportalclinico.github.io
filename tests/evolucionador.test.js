@@ -29,7 +29,8 @@ async function cargar({ page }, ...textos) {
 const informe = ({ page }) => page.getByLabel('Informe evolutivo editable').inputValue();
 const marcar = ({ page }, n, nombre) => page.locator('.evoItem').nth(n).getByRole('radio', { name: nombre }).check();
 const marcas = ({ page }) => page.locator('.evoItem').evaluateAll((x) => x.map((i) => i.querySelector('.evoMarks input:checked')?.value || ''));
-const seguir = async ({ page }, ...nombres) => { if (!await page.locator('.evoTrack').evaluate((d) => d.open)) await page.locator('.evoTrack summary').click(); for (const n of nombres) await page.locator('.evoTrack').getByRole('checkbox', { name: n, exact: true }).check(); };
+const seguir = async ({ page }, ...nombres) => { if (!await page.locator('.evoTrack').evaluate((d) => d.open)) await page.locator('.evoTrack > summary').click(); for (const n of nombres) { while (await page.locator('.evoGroup:not([open])').count()) await page.locator('.evoGroup:not([open]) > summary').first().click(); await page.locator('.evoGroup').getByRole('checkbox', { name: n, exact: true }).check(); } };
+const escribir = ({ page }, nombre, si = true) => page.locator('.evoPlace').getByRole('checkbox', { name: nombre }).setChecked(si);
 const avisos = ({ page }) => page.locator('.evoNote').allInnerTexts();
 const usar = ({ page }, n, si) => page.locator('.evoItem').nth(n).getByRole('checkbox').setChecked(si);
 /** Texto de un bloque del informe, desde su título hasta el siguiente. */
@@ -104,13 +105,14 @@ test('Muestra hemolizada: usa la cercana sin incidencia y avisa si no la hay, fu
 
 test('Seguimiento: nada marcado al empezar; con sangría tras su apartado y donde se elija', () => con('editor_analiticas.html', async (c) => {
   await cargar(c, U, A, B, C);
-  assert.equal(await c.page.locator('.evoTrack input[type=checkbox]:checked').count(), 0);
+  assert.equal(await c.page.locator('.evoGroup input:checked').count(), 0);
+  assert.equal(await c.page.locator('.evoGroup[open]').count(), 0);
   assert.equal(await c.page.locator('.evoTrack').getByText(/glucosa|alb[úu]mina/i).count(), 0);
   await seguir(c, 'Hb', 'PCR', 'Leucocitos');
   let t = await informe(c), h = bloque(t, 'Hospitalización:');
   assert.match(h, /\n- Hemograma: [^\n]*\n {4}Hb: 9,9 -> 10,1 -> 10,2 -> 10,3 g\/dL\.\n {4}Leucocitos: 9\.500 -> 9\.500 -> 9\.500 -> 9\.500\/mm3\.\n- Bioquímica: [^\n]*\n {4}PCR: 150 -> 120 -> 80 -> 12 mg\/L\.$/);
   assert.doesNotMatch(bloque(t, 'Al alta'), /->/);
-  await c.page.locator('.evoPlace').getByRole('radio', { name: 'Urgencias' }).check();
+  await escribir(c, 'Urgencias'); await escribir(c, 'Hospitalización', false);
   t = await informe(c);
   assert.match(bloque(t, 'Urgencias'), / {4}PCR: 150 -> 120 -> 80 -> 12/);
   assert.match(bloque(t, 'Hospitalización'), /\n- PCR: 120 mg\/L\./);
@@ -119,9 +121,9 @@ test('Seguimiento: nada marcado al empezar; con sangría tras su apartado y dond
 test('Gasometrías enteras: una por renglón con día y hora, sin repetir la de Urgencias', () => con('editor_analiticas.html', async (c) => {
   await cargar(c, gaso('24/12/2026', '08:30', '7,28', 52, 'VENOSA', 'URGENCIAS'), gaso('24/12/2026', '14:00', '7,32', 48), gaso('25/12/2026', '09:15', '7,38', 43));
   await seguir(c, 'Gasometrías enteras');
-  await c.page.locator('.evoPlace').getByRole('radio', { name: 'Urgencias' }).check();
+  await escribir(c, 'Urgencias'); await escribir(c, 'Hospitalización', false);
   assert.equal(await informe(c), 'Urgencias (24/12):\n- Gasometría venosa: 7,28/52/40/24.\n    Gasometría venosa (24/12 14:00): 7,32/48/40/24.\n    Gasometría venosa (25/12 09:15): 7,38/43/40/24.');
-  await c.page.locator('.evoPlace').getByRole('radio', { name: 'Hospitalización' }).check();
+  await escribir(c, 'Hospitalización'); await escribir(c, 'Urgencias', false);
   assert.match(await informe(c), /\n\nHospitalización:\n- Gasometría venosa \(24\/12 14:00\): 7,32\/48\/40\/24\.\n- Gasometría venosa \(25\/12 09:15\)/);
   await seguir(c, 'pH');
   assert.match(await informe(c), /pH venosa: 7,28 -> 7,32 -> 7,38/);
@@ -155,4 +157,17 @@ test('Los cambios escritos a mano no se pierden al cambiar una marca', () => con
   await seguir(c, 'PCR');
   assert.equal(await informe(c), 'Texto mío');
   assert.match(await c.page.locator('#evolucionador .status').innerText(), /Regenerar/);
+}));
+
+test('Seguimiento en los dos sitios: Urgencias con lo suyo y Hospitalización con todo', () => con('editor_analiticas.html', async (c) => {
+  const U2 = U.replace('28/02/2026', '28/02/2026 20:00').replace(': 150 mg/L', ': 170 mg/L');
+  await cargar(c, U.replace('28/02/2026', '28/02/2026 08:00'), U2, A, C);
+  await seguir(c, 'PCR');
+  await escribir(c, 'Urgencias');
+  let t = await informe(c);
+  assert.match(bloque(t, 'Urgencias'), / {4}PCR: 150 -> 170 mg\/L\./);
+  assert.match(bloque(t, 'Hospitalización'), / {4}PCR: 150 -> 170 -> 120 -> 12 mg\/L\./);
+  await escribir(c, 'Urgencias', false); await escribir(c, 'Hospitalización', false);
+  assert.doesNotMatch(await informe(c), /->/);
+  assert.match((await avisos(c)).join(), /Elige si el seguimiento/);
 }));
