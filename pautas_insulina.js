@@ -264,7 +264,8 @@
     detemir1: 'detemir en 1 dosis', detemir2: 'detemir en 2 dosis',
   };
   const MEZCLAS = {
-    mezcla30: { nombre: 'mezcla 30/70 o 25/75', basal: 0.7 },
+    mezcla30: { nombre: 'mezcla 30/70', basal: 0.7 },
+    mezcla25: { nombre: 'mezcla 25/75', basal: 0.75 },
     mezcla50: { nombre: 'mezcla 50/50', basal: 0.5 },
   };
   const COMIDAS = ['desayuno', 'comida', 'cena'];
@@ -305,13 +306,17 @@
       const total = suma(tomas);
       if (!(total > 0)) return null;
       if (d.destino === 'bolo') {
-        const t = total * 0.8, basal = R(t / 2), p = R(t / 6);
-        pasos.push(`Mezcla ${R(total)} UI/día − 20 % = ${R(t)} UI/día.`, 'Mitad basal y mitad en bolos, en las tres comidas.');
-        return { basal, prandial: [p, p, p], pasos, avisos };
+        // Lógica del conversor de GlucosApp: parte NPH −20 % y parte prandial igual; mitad y mitad; bolos 30-40-30.
+        const cb = MEZCLAS[d.origen].basal, nph = total * cb, pr = total - nph, t = nph * 0.8 + pr;
+        const basal = R(t / 2), b = [0.3, 0.4, 0.3].map((x) => R(t / 2 * x));
+        pasos.push(`Parte NPH: ${R(cb * 100)} % de ${R(total)} UI = ${fmt(nph, nph % 1 ? 1 : 0)} UI; −20 % = ${fmt(nph * 0.8, (nph * 0.8) % 1 ? 1 : 0)} UI.`);
+        pasos.push(`Parte de las comidas: ${fmt(pr, pr % 1 ? 1 : 0)} UI, sin cambios. Total: ${R(t)} UI/día.`);
+        pasos.push('Mitad basal y mitad en bolos: 30 % desayuno, 40 % comida y 30 % cena.');
+        return { basal, prandial: b, pasos, avisos };
       }
       if (d.destino !== 'solo') return null;
       const c = MEZCLAS[d.origen].basal;
-      pasos.push(`Parte basal de la mezcla: ${c * 100} % de ${R(total)} UI${menos} = ${R(total * c * f)} UI de basal, por la mañana.`);
+      pasos.push(`Parte basal de la mezcla: ${R(c * 100)} % de ${R(total)} UI${menos} = ${R(total * c * f)} UI de basal, por la mañana.`);
       avisos.push('Se pierden los bolos de las comidas: valorar otro antidiabético y vigilar las glucemias antes de comer.');
       return { basal: R(total * c * f), manana: true, pasos, avisos };
     }

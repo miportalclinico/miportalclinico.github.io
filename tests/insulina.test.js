@@ -138,7 +138,12 @@ test('Insulina · perfusión IV y paso a subcutánea', () => {
 
 test('Insulina · cambio entre insulinas y alta', () => {
   let r = P.cambiar({ origen: 'mezcla30', destino: 'bolo', tomas: [30, 0, 20] });
-  assert.equal(r.basal, 20); assert.deepEqual(r.prandial, [7, 7, 7]);
+  // 35 NPH × 0,8 + 15 = 43 UI → 21,5 basal y 6,5-8,6-6,5 en bolos.
+  assert.equal(r.basal, 22); assert.deepEqual(r.prandial, [6, 9, 6]);
+  // 100 UI: totales que da GlucosApp (86, 85 y 90 UI/día).
+  const mz = (origen) => P.cambiar({ origen, destino: 'bolo', tomas: [60, 0, 40] });
+  assert.equal(mz('mezcla30').basal, 43); assert.deepEqual(mz('mezcla30').prandial, [13, 17, 13]);
+  assert.match(mz('mezcla25').pasos.join(' '), /Total: 85 UI/); assert.equal(mz('mezcla50').basal, 45);
   const b = (origen, destino, dosis, prudente) => P.cambiar({ origen, destino, dosis, prudente });
   assert.equal(b('nph1', 'g100', 40).basal, 32); assert.equal(b('nph2', 'g300', 40).basal, 32);
   assert.equal(b('g300', 'g100', 30).basal, 24); assert.equal(b('g100', 'degludec', 30).basal, 30);
