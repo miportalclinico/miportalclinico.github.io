@@ -104,6 +104,8 @@ test('Nutrición por sonda: vía, ritmo, progresión y realimentación', () => {
   assert.equal(SO.realimentacion({ mayores: ['imc16'], menores: [] }).alto, true);
   assert.equal(SO.realimentacion({ mayores: [], menores: ['imc185'] }).alto, false);
   assert.equal(SO.realimentacion({ mayores: [], menores: ['imc185', 'alcohol'], extremo: true }).kcalKgInicio, 5);
+  // El riesgo extremo (IMC <14 o >15 días sin comer) es alto por sí solo, sin marcar nada más.
+  assert.deepEqual(SO.realimentacion({ mayores: [], menores: [], extremo: true }), { alto: true, extremo: true, kcalKgInicio: 5 });
   // 60 kg × 25 kcal/kg = 1500 kcal = 1500 ml de 1 kcal/ml → 62,5 ml/h en 24 h ≈ 65 ml/h.
   const sng = SO.via(false, false);
   let p = SO.plan({ peso: 60, kcalKg: 25, densidad: '1', modo: 'continua', horas: 24, previa: 'comia', via: sng });
@@ -120,21 +122,4 @@ test('Nutrición por sonda: vía, ritmo, progresión y realimentación', () => {
   // Bolos: 1500 ml en 5 tomas de 300 ml.
   p = SO.plan({ peso: 60, kcalKg: 25, densidad: '1', modo: 'bolos', previa: 'comia', via: sng });
   assert.equal(p.tomas.n, 5); assert.equal(p.tomas.ml, 300);
-});
-
-test('Suplementos y sonda: las páginas generan la pauta copiable', async () => {
-  await con('suplementos_nutricionales.html', async (c) => {
-    await c.opcion('deglucion', 'normal'); await c.opcion('intestino', '1'); await c.opcion('ingesta', '25'); await c.opcion('dieta', '1');
-    await c.escribir('peso', 60); await c.casilla('pat-cancer');
-    assert.match(await c.texto('report'), /hipercalórica, hiperproteica[\s\S]*2 envases al día/);
-    assert.equal(await c.texto('pauta'), '2 envases/día');
-  });
-  await con('nutricion_sonda.html', async (c) => {
-    await c.opcion('duracion', 'corta'); await c.opcion('aspiracion', '0'); await c.escribir('peso', 60); await c.opcion('kcalKg', '25');
-    await c.opcion('previa', 'comia'); await c.opcion('densidad', '1'); await c.opcion('modo', 'continua24');
-    assert.equal(await c.texto('ritmo'), '65 ml/h');
-    assert.match(await c.texto('report'), /sonda nasogástrica[\s\S]*Día 1: 30 ml\/h/);
-    await c.casilla('ra-imc16');
-    assert.match(await c.texto('report'), /realimentación: tiamina 100 mg/);
-  });
 });

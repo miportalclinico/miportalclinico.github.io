@@ -21,7 +21,7 @@
     '4AT_delirium_app.html':'delirio síndrome confusional agudo',
     'funcion_renal.html':'FG ERC insuficiencia renal',
     'terapia_inhalada.html':'broncodilatadores salbutamol ventolin',
-    'productos_nutricion.html':'dieta enteral',
+    'nutricion_clinica.html#vademecum':'dieta enteral',
     'presion_arterial_media.html':'PAM tensión arterial',
     'eucast.html':'dosis antibiótico'
   };

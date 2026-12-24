@@ -41,7 +41,7 @@ test('cada cabecera lleva el color de su sección', async () => {
   const { navegador, base } = navegadorYBase();
   const page = await navegador.newPage({ colorScheme: 'light' });
   const FARMA = 'rgb(53, 119, 123)', CONSULTAS = 'rgb(148, 96, 79)', PRIVADA = 'rgb(74, 117, 86)';
-  for (const [p, color] of [...['hbpm', 'acod', 'antitromboticos', 'eucast', 'espectro', 'antibioticos', 'shorter_is_better', 'terapia_inhalada', 'vademecum_clinico', 'equivalencias'].map((x) => [x, FARMA]), ['etv_largo_plazo', CONSULTAS], ['recursos_clinicos', CONSULTAS], ['acceso', PRIVADA], ['servicio', PRIVADA]]) {
+  for (const [p, color] of [...['hbpm', 'acod', 'nutricion_clinica', 'antitromboticos', 'eucast', 'espectro', 'antibioticos', 'shorter_is_better', 'terapia_inhalada', 'vademecum_clinico', 'equivalencias'].map((x) => [x, FARMA]), ['etv_largo_plazo', CONSULTAS], ['recursos_clinicos', CONSULTAS], ['acceso', PRIVADA], ['servicio', PRIVADA]]) {
     await page.goto(base + p + '.html');
     const f = await page.locator('body>header').first().evaluate((e) => getComputedStyle(e).backgroundImage);
     assert.ok(f.includes(color), `${p}: ${f}`);
