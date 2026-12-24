@@ -3,7 +3,7 @@
 - Bioquímica: glucosa 90 mg/dL, urea 194 mg/dL, creatinina 5,43 mg/dL, FGe 6 mL/min/1,73 m2, proteínas 5,6 g/dL, albúmina 2,9 g/dL, Na 145 mmol/L, K 4,8 mmol/L, Ca 8,4 mg/dL, Ca corregido 9,3 mg/dL, osmolalidad calculada 316,1 mOsm/kg, CPK 39 UI/L, LDH 145 UI/L, GOT 16 UI/L, GPT 14 UI/L, bilirrubina total 0,3 mg/dL.
 - Marcadores cardíacos: NT-proBNP 10.242,00 pg/mL.
 - Gasometría: 7,35/53,7/23,6/28,8, lactato 2,2 mmol/L.
-- Orina: densidad 1.010, pH 7,0, Hematíes 50, nitritos: Negativo, Glucosa urinaria 19 mg/dL, proteínas 150 mg/dL, creatinina 25,00 mg/dL, proteínas totales 144,0 mg/dL, proteínas/creatinina 5.760,0 mg/g creatinina, Urea urinaria 512,0 mg/dL, Na 97 mmol/L, Na/creatinina 388,00 mmol/g creatinina, K 21,1 mmol/L, K/creatinina 84,4 mmol/g creatinina, nitrógeno ureico/creatinina 20,48 g/g creatinina, Osmolalidad urinaria 325 mOsm/kg, sedimento: de 11 a 20 hematies/campo, de 4 a 10 leucocitos/campo.
+- Orina: densidad 1.010, pH 7,0, Hematíes 50, Glucosa urinaria 19 mg/dL, proteínas 150 mg/dL, creatinina 25,00 mg/dL, proteínas totales 144,0 mg/dL, proteínas/creatinina 5.760,0 mg/g creatinina, Urea urinaria 512,0 mg/dL, Na 97 mmol/L, Na/creatinina 388,00 mmol/g creatinina, K 21,1 mmol/L, K/creatinina 84,4 mmol/g creatinina, nitrógeno ureico/creatinina 20,48 g/g creatinina, Osmolalidad urinaria 325 mOsm/kg, sedimento: de 11 a 20 hematies/campo, de 4 a 10 leucocitos/campo.
 
 # Valores leídos
 hematíes = 3,32 x10^12/L [3.9-5.5] (bajo)

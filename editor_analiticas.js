@@ -441,6 +441,38 @@
     });
   }
 
+  // ../src/analiticas/muestra.ts
+  var SERUM = ["bioquimica", "cardiacos", "pcr", "pct", "ferrico", "lipidico"];
+  var BLOOD = ["hemograma", "coagulacion", "gasometria", ...SERUM];
+  var URINE = ["orina", "orina_sistema", "orina_bioq"];
+  var SPECIMEN = /\b(?:muestra|suero|plasma|tubo|especimen)\b/;
+  var NEGATED = /\b(?:no|sin|ausencia|ausente|negativ[oa]|descart\w*)\b|\bindice\b(?!.*(?:\+|ligera|moderada|intensa|marcada|positiv))|\bhemolisis\s*[:=]?\s*\d/;
+  function sampleIssue(line, section) {
+    const t = clean(line);
+    let kind = "", sections = [];
+    if (/\bhemoliz|\bhemolisis\b|\bmuestra hemolitica\b/.test(t) && (SPECIMEN.test(t) || /^(?:(?:presencia de|se observa|indice de|ligera|moderada|intensa|marcada)\s+)*hemolisis\b/.test(t))) {
+      kind = "hemolizada";
+      sections = SERUM;
+    } else if (/\b(?:muestra|tubo|sangre)\b.*\b(?:coagulad[ao]|coagulo|microcoagulos)\b/.test(t)) {
+      kind = "coagulada";
+      sections = ["hemograma", "coagulacion"];
+    } else if (/\b(?:muestra|suero|plasma)\b.*\blipemic[ao]\b/.test(t)) {
+      kind = "lipémica";
+      sections = SERUM;
+    } else if (/\bmuestra\b.*\b(?:contaminada|diluida)\b/.test(t)) {
+      kind = /contaminada/.test(t) ? "contaminada" : "diluida";
+      sections = BLOOD;
+    } else if (/\b(?:error|fallo|defecto|problema)s?\s+(?:de|en)\s+(?:la\s+)?(?:extraccion|toma de (?:la )?muestra)\b|\bextraccion\s+(?:incorrecta|defectuosa|dificultosa)\b|\bmuestra\s+(?:mal extraida|incorrecta|inadecuada)\b/.test(t)) {
+      kind = "con error de extracción";
+      sections = BLOOD;
+    }
+    if (!kind || NEGATED.test(t)) return null;
+    if (section === "orina") sections = URINE;
+    else if (section === "cultivos" || section === "liquidos") return null;
+    else if (section === "gasometria" || section === "coagulacion" || section === "hemograma") sections = [section];
+    return { kind, sections };
+  }
+
   // ../src/analiticas/sedimento.ts
   var CASTS = [
     {
@@ -1515,15 +1547,23 @@
     if (tf === null || tf <= 0) return "";
     return "TIBC " + displayNum(tf * 1.4, 1) + " µg/dL";
   }
-  var STRIP_ONLY_ALTERED = /* @__PURE__ */ new Set(["glucosa_orina", "proteinas", "proteinuria", "cetonas_orina", "bili_orina", "urobilinogeno_orina", "hematíes_orina", "hem_orina", "leucocitos_orina", "leuc_orina"]);
+  var STRIP_ALWAYS = /* @__PURE__ */ new Set(["densidad", "ph_orina"]);
+  var STRIP_ONLY_ALTERED = /* @__PURE__ */ new Set(["nitrito_orina", "glucosa_orina", "proteinas", "proteinuria", "cetonas_orina", "bili_orina", "urobilinogeno_orina", "hematíes_orina", "hem_orina", "leucocitos_orina", "leuc_orina"]);
   var isSediment = (e) => e.key.startsWith("sedimento_");
   function stripNormal(e) {
     if (e.qualitative) return /^(?:negativo|normal|no detectado)$/i.test(e.raw.trim());
     if (e.flag || e.abnormal === "high" || e.abnormal === "low") return false;
     return e.abnormal === "normal" || e.num === 0 || /^\s*[<≤]/.test(e.raw);
   }
-  function urineForReport(elems) {
-    const kept = elems.filter((e) => !(e.section !== "orina_bioq" && STRIP_ONLY_ALTERED.has(e.key) && stripNormal(e)));
+  var isPending = (e) => /^\s*PENDIENTE\b/i.test(String(e.raw || ""));
+  function urineForReport(elems, pendingStrip = false) {
+    const isStrip = (e) => e.section !== "orina_bioq" && STRIP_ONLY_ALTERED.has(e.key);
+    const kept = elems.filter((e) => !(isStrip(e) && stripNormal(e)));
+    const current = elems.filter((e) => isStrip(e) && !e.historical);
+    if (current.length > 1 && current.every(stripNormal) && !pendingStrip) {
+      const at = kept.reduce((n, e, i) => STRIP_ALWAYS.has(e.key) ? i + 1 : n, 0);
+      kept.splice(at, 0, { key: "sistematico_normal", name: "Sistemático de orina", short: "sistemático normal", section: "orina_sistema", num: NaN, raw: "", unit: "", range: null, abnormal: null, line: "", qualitative: true });
+    }
     const strip = kept.find((e) => e.key === "glucosa_orina" && e.section === "orina_sistema" && !e.historical && !/^pendiente/i.test(e.raw));
     const measured = kept.find((e) => e.key === "glucosa_orina" && e.section === "orina_bioq" && !e.historical && Number.isFinite(e.num));
     const drop = !strip || !measured ? null : measured.abnormal === "high" ? strip : measured.abnormal === "normal" ? measured : null;
@@ -1668,7 +1708,6 @@
         inferred.push({ line: e.name + " " + e.raw + (e.unit ? " " + e.unit : ""), reason: (e.unitInferred ? "Unidad inferida" : "") + (e.unitInferred && e.rangeInferred ? " · " : "") + (e.rangeInferred ? "Intervalo orientativo (no aportado por laboratorio)" : "") });
       }
     }
-    const isPending = (e) => /^\s*PENDIENTE\b/i.test(String(e.raw || ""));
     const reportItems = opts.omitPending ? processedItems.filter((e) => !isPending(e)) : processedItems;
     const bySec = {};
     for (const e of reportItems) {
@@ -1677,7 +1716,7 @@
     const currentForCalculations = (extras.calculationItems || processedItems).filter((e) => !e.historical);
     const urinaryDerived = derivedUrine(currentForCalculations, opts), gasDerived = derivedGas(currentForCalculations, opts), tibcDerived = derivedTibc(currentForCalculations, opts);
     for (const sec of ORDER) {
-      const all = labelIons(sorted(bySec[sec] || [], sec), opts.ionSymbols), elems = sec === "orina" ? urineForReport(all) : all;
+      const all = labelIons(sorted(bySec[sec] || [], sec), opts.ionSymbols), elems = sec === "orina" ? urineForReport(all, processedItems.some((e) => e.section !== "orina_bioq" && STRIP_ONLY_ALTERED.has(e.key) && isPending(e))) : all;
       let parts = [];
       const summary = opts.profile === "evolutivo" ? summaryParts(elems, sec) : null;
       if (summary !== null) {
@@ -1708,9 +1747,11 @@
       } else parts = elems.filter((e) => !NEVER.has(e.key)).map((e) => fullValue(e, opts));
       if (opts.profile === "alterados" && !(sec === "hemograma" && opts.hemogramShort) && !["cultivos", "microbiologia", "serologias", "gasometria", "frotis", "proteinograma"].includes(sec)) {
         const eligible = elems.filter((e) => !NEVER.has(e.key) && !(sec === "hemograma" && ["neutro", "linfo", "mono", "eos", "baso"].includes(e.key) && e.unit.includes("%")));
-        const altered = eligible.filter((e) => e.historical || e.abnormal === "high" || e.abnormal === "low");
-        const normalCount = eligible.filter((e) => !e.historical && e.abnormal === "normal").length;
-        const unknown = eligible.filter((e) => !e.abnormal);
+        const always = eligible.filter((e) => sec === "orina" && (STRIP_ALWAYS.has(e.key) || e.key === "sistematico_normal"));
+        const rest = eligible.filter((e) => !always.includes(e));
+        const altered = rest.filter((e) => e.historical || e.abnormal === "high" || e.abnormal === "low");
+        const normalCount = rest.filter((e) => !e.historical && e.abnormal === "normal").length;
+        const unknown = rest.filter((e) => !e.abnormal);
         if (sec === "hemograma") {
           const keep = [...altered, ...unknown];
           if (opts.differentialPct) {
@@ -1719,7 +1760,7 @@
             }
           }
           parts = makeHemogram(keep, { ...opts, normal: false, rnl: false, retic: false }, "alterados");
-        } else parts = [...altered, ...unknown].map((e) => fullValue(e, { ...opts, normal: false }));
+        } else parts = [...always, ...altered, ...unknown].map((e) => fullValue(e, { ...opts, normal: false }));
         for (const e of unknown) if (!e.qualitative) pending.push({ line: e.line, reason: "Sin rango de referencia: se conserva el valor numérico; no se presume normalidad" });
         if (normalCount > 0 && !unknown.length) parts.push("resto normal");
       }
@@ -1960,7 +2001,7 @@
         }
       }
     }
-    const lipidRatios = [], items = [], unrecognized = [], skipped = [], dates = /* @__PURE__ */ new Set(), cultures = [], texts = {};
+    const issues = [], lipidRatios = [], items = [], unrecognized = [], skipped = [], dates = /* @__PURE__ */ new Set(), cultures = [], texts = {};
     const gas = { sourceType: "", suppliedType: false, comment: "" };
     let respiratoryPanel = null, respiratoryBoilerplate = false, currentCulture = null, seenGas = false, sectionHint = "", pendingAdministrative = false, microGroup = "", microTable = false, microPending = "", coagAnnulledCount = 0, narrative = "", captureNarrative = false;
     let fluidCtx = null, fluidItems = 0;
@@ -1991,6 +2032,10 @@
         const previous = items[items.length - 1];
         if (previous && lines.slice(Math.max(0, lineIndex - 3), lineIndex).includes(previous.line)) previous.historical = true;
         continue;
+      }
+      if (narrative !== "frotis") {
+        const issue = sampleIssue(line, currentCulture ? "cultivos" : fluidCtx ? "liquidos" : sectionHint);
+        if (issue && !issues.some((x) => x.kind === issue.kind && x.sections.join() === issue.sections.join())) issues.push(issue);
       }
       if (LAB_CANCELLED.test(line)) {
         if (sectionHint === "coagulacion" && /prueba\s+anulada|anulada\s+por\s+regla/i.test(line)) coagAnnulledCount++;
@@ -2585,7 +2630,7 @@
       gas.sourceType = "";
       gas.suppliedType = false;
     }
-    return { items, cultures, unrecognized, skipped, dates: [...dates], multipleDates: dates.size > 1, gas, seenGas, texts, personal };
+    return { items, cultures, unrecognized, skipped, dates: [...dates], multipleDates: dates.size > 1, gas, seenGas, texts, personal, issues };
   }
 
   // ../src/analiticas/index.ts

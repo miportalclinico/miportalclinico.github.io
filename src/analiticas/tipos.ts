@@ -50,6 +50,9 @@ export interface Culture {
 
 export interface Note {line: string; reason: string}
 
+/** Incidencia de la muestra avisada por el laboratorio y apartados a los que afecta. */
+export interface SampleIssue {kind: string; sections: string[]}
+
 export interface Parsed {
   items: Item[];
   cultures: Culture[];
@@ -61,6 +64,7 @@ export interface Parsed {
   seenGas: boolean;
   texts: Record<string, string>;
   personal: boolean;
+  issues: SampleIssue[];
 }
 
 export interface FormatOptions {
