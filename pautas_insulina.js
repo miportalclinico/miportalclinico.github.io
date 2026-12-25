@@ -4,7 +4,7 @@
    - SEMI, Grupo de Diabetes, Obesidad y Nutrición. Abordaje inicial de la hiperglucemia en pacientes
      hospitalizados no críticos. Documento de consenso 2023.
    - SEMI. Abordaje de la diabetes esteroidea o hiperglucemia secundaria a esteroides (infografía).
-   - ADA. Standards of Care in Diabetes 2026, secciones 9 y 16.
+   - ADA. Standards of Care in Diabetes 2027, secciones 9, 13 y 16.
    - Umpierrez GE, et al. Diabetes Care 2014;37:2934-9 (algoritmo de alta según HbA1c).
    Decisiones acordadas con Javier (08/12/2026): reducción renal −25 % con FG <30 y −50 % con FG <15;
    paso de IV a SC con basal al 50 % (opción 80 %) administrada 2 h antes de parar la perfusión. */
@@ -236,26 +236,27 @@
   }
 
   /**
-   * Paso a subcutánea. d: {iv24, ritmo (UI/h últimas 6-8 h), metodo ('semi'|'80'), come}
+   * Paso a subcutánea. d: {iv24, ritmo (UI/h últimas 6-8 h), metodo ('semi'|'80'|'60'), come}
    * - SEMI 2023: basal = 50 % de la insulina IV estimada en 24 h (+ corrección; prandial según controles).
    * - 80 % (EMCrit IBCC, Endocrine Society): dosis total SC = 80 % de la IV de 24 h (rango 60–80 %);
    *   en ayunas todo como basal; si come, 50 % basal y 50 % prandial.
-   * En ambos, la basal se pone al menos 2 h antes de parar la perfusión (ADA 2026).
+   * - 60 % (ADA 2027, secc. 16): igual que la anterior, con el 60 % de la dosis calculada por el ritmo de las últimas 6–8 h.
+   * En todos, la basal se pone al menos 2 h antes de parar la perfusión (ADA 2027).
    */
   function transicion(d) {
     let iv24 = d.iv24, origen = 'dosis IV de las últimas 24 h';
     if (!fin(iv24) && fin(d.ritmo)) { iv24 = d.ritmo * 24; origen = `ritmo medio de las últimas 6–8 h (${fmt(d.ritmo, 1)} UI/h × 24)`; }
     if (!fin(iv24) || iv24 <= 0) return null;
     let basal, prandial = 0, dtd, txt;
-    if (d.metodo === '80') {
-      dtd = iv24 * 0.8;
+    if (d.metodo === '80' || d.metodo === '60') {
+      dtd = iv24 * Number(d.metodo) / 100;
       if (d.come) { basal = R(dtd / 2); prandial = R(dtd / 2 / 3); } else basal = R(dtd);
-      txt = `Dosis total SC = 80 % de ${R(iv24)} UI = ${R(dtd)} UI/día` + (d.come ? ', mitad basal y mitad prandial.' : ', toda como basal (no come).');
+      txt = `Dosis total SC = ${d.metodo} % de ${R(iv24)} UI = ${R(dtd)} UI/día` + (d.come ? ', mitad basal y mitad prandial.' : ', toda como basal (no come).');
     } else {
       basal = R(iv24 * 0.5);
       txt = `Basal = 50 % de ${R(iv24)} UI = ${basal} UI/día.` + (d.come ? ' Prandial y corrección según controles.' : '');
     }
-    return { iv24: R(iv24), origen, metodo: d.metodo === '80' ? '80' : 'semi', basal, prandial, txt };
+    return { iv24: R(iv24), origen, metodo: d.metodo === '80' || d.metodo === '60' ? d.metodo : 'semi', basal, prandial, txt };
   }
 
   /* ---------- Conversión entre insulinas ---------- */

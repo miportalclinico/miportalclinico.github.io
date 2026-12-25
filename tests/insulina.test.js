@@ -140,6 +140,7 @@ test('Insulina · perfusión IV y paso a subcutánea', () => {
   assert.equal(P.transicion({ iv24: 40 }).basal, 20);
   // 80 %: 2 UI/h × 24 = 48 → 38 UI; en ayunas toda basal; si come, 19 + 6-6-6.
   assert.equal(P.transicion({ ritmo: 2, metodo: '80' }).basal, 38);
+  r = P.transicion({ ritmo: 2, metodo: '60', come: true }); assert.equal(r.basal, 14); assert.equal(r.prandial, 5); assert.match(r.txt, /60 % de 48 UI = 29/);
   r = P.transicion({ ritmo: 2, metodo: '80', come: true });
   assert.equal(r.basal, 19); assert.equal(r.prandial, 6);
 });
