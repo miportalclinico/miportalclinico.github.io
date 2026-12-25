@@ -167,7 +167,6 @@ test('Insulina · cambio entre insulinas', () => {
   assert.deepEqual(P.cambiar({ origen: 'bolo', destino: 'solo', dosis: 20, tomas: [6, 14, 8] }).prandial, [0, 7, 0]);
   assert.deepEqual(P.cambiar({ origen: 'bolo', destino: 'mezcla', dosis: 20, tomas: [5, 5, 6], reparto: '1/2' }).mezcla, [18, 18]);
 });
-});
 
 test('Insulina · de planta a casa (Umpierrez 2014 y cambio de basal)', () => {
   const p = (x) => P.pasoACasa({ basal: 20, tomas: [5, 5, 5], de: 'glargina U100', a: 'glargina U100', ...x });
