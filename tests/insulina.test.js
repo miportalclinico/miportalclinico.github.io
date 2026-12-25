@@ -167,14 +167,6 @@ test('Insulina · cambio entre insulinas', () => {
   assert.deepEqual(P.cambiar({ origen: 'bolo', destino: 'solo', dosis: 20, tomas: [6, 14, 8] }).prandial, [0, 7, 0]);
   assert.deepEqual(P.cambiar({ origen: 'bolo', destino: 'mezcla', dosis: 20, tomas: [5, 5, 6], reparto: '1/2' }).mezcla, [18, 18]);
 });
-  assert.equal(r.basal, 16); assert.equal(r.prandial, null);
-  r = P.alta({ hba1c: 10, previo: 'ado', basalHosp: 20, prandialHosp: 15, pauta: 'basalbolo' });
-  assert.equal(r.basal, 16); assert.equal(r.prandial, 4);
-  // Basal plus: 80 % de la basal + 4 UI (o 10 % de la basal si es mayor) en la comida principal.
-  r = P.alta({ hba1c: 10, previo: 'ado', basalHosp: 60, pauta: 'basalplus' });
-  assert.equal(r.basal, 48); assert.equal(r.prandial, 5); assert.equal(r.plus, true);
-  assert.equal(P.alta({ hba1c: 6.5, previo: 'ado' }).basal, null);
-  assert.equal(P.alta({ hba1c: 6.5, previo: 'insulina', basalHosp: 30, prandialHosp: 30 }).basal, 24);
 });
 
 test('Insulina · de planta a casa (Umpierrez 2014 y cambio de basal)', () => {
