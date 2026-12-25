@@ -73,34 +73,34 @@ test('Insulina · corrección con la dosis ya sumada, al acostarse y en una lín
 
 test('Insulina · hoja para casa', () => {
   // DTD 18 + 14 = 32 UI → 1800/32 = 56 → 60 mg/dl por unidad.
-  let t = P.hojaCasa({ tipo: 'bolo', basal: 18, basalNombre: 'glargina U100', hora: 'noche', tomas: [4, 6, 4], rapida: 'aspart', correccion: true }).join('\n');
-  assert.match(t, /151–210 mg\/dl: desayuno 5, comida 7, cena 5/); assert.match(t, /Más de 130 mg\/dl los 3 días: suba 2 unidades/);
-  assert.match(t, /baje 2 unidades. Si ha bajado de 70 mg\/dl: baje 4 unidades/);
-  assert.match(t, /Dosis del desayuno.*Más de 130 mg\/dl los 3 días: suba 1 unidad\./); assert.match(t, /Dosis de la cena.*al acostarse. Más de 180/);
+  let t = P.hojaCasa({ tipo: 'bolo', basal: 18, basalNombre: 'glargina U100', hora: 'noche', tomas: [4, 12, 4], rapida: 'aspart', correccion: true }).join('\n');
+  assert.match(t, /Más de 130 los 3 días: suba 2 unidades/); assert.match(t, /Menos de 80 algún día: baje 2 unidades/); assert.match(t, /Menos de 70: baje 4 unidades ese mismo día/);
+  assert.match(t, /Desayuno: mire el azúcar antes de la comida\. Si pasa de 130 los 3 días, suba 1 unidad\. Si baja de 80 algún día, baje 1 unidad\./);
+  assert.match(t, /Comida: mire el azúcar antes de la cena.*suba 2 unidades/); assert.match(t, /Cena: mire el azúcar al acostarse\. Si pasa de 180.*Si baja de 100/);
+  assert.match(t, /De 151 a 200: 1 unidad más/); assert.doesNotMatch(t, /lenta|rápida/);
   t = P.hojaCasa({ tipo: 'basal', basal: 10, basalNombre: 'degludec', hora: 'desayuno', fragil: true, tomas: [9, 9, 9] }).join('\n');
-  assert.match(t, /90–150 mg\/dl/); assert.doesNotMatch(t, /DE LAS COMIDAS/);
+  assert.match(t, /Entre 90 y 150/); assert.doesNotMatch(t, /DE LAS COMIDAS/); assert.doesNotMatch(t, /ANTES DE COMER/);
+  // Basal de 60 UI: si baja de 70, un 10 %.
+  assert.match(P.hojaCasa({ tipo: 'basal', basal: 60, basalNombre: 'degludec' }).join('\n'), /Menos de 70: baje 6 unidades/);
   t = P.hojaCasa({ tipo: 'mezcla', mezcla: [20, 10], mezclaNombre: '30/70' }).join('\n');
-  assert.match(t, /20 unidades antes del desayuno y 10 unidades antes de la cena/); assert.doesNotMatch(t, /AJUSTAR LA BASAL/);
+  assert.match(t, /20 unidades antes del desayuno y 10 unidades antes de la cena/); assert.match(t, /Cena: mire el azúcar en ayunas/); assert.doesNotMatch(t, /INSULINA BASAL/);
   assert.equal(P.hojaCasa({ tipo: 'basal' }), null);
 });
 
-test('Insulina · ajuste de basal y bolos', () => {
-  let r = P.ajustar({ lugar: 'planta', basal: 16, tomas: [5, 5, 5], ayunas: 4, comida: 'alta', cena: 'ok', noche: 'alta' });
+test('Insulina · ajuste de basal y bolos en planta', () => {
+  // La tabla por tramos coincide con la función por glucemia.
+  assert.deepEqual([210, 190, 150, 120, 90, 70].map((g) => P.ajusteBasal(g).ui), P.AJUSTE_BASAL.map((x) => x[1]));
+  let r = P.ajustar({ basal: 16, tomas: [5, 5, 5], ayunas: 4, comida: 'alta', cena: 'ok', noche: 'alta' });
   assert.equal(r.basal, 20); assert.deepEqual(r.tomas, [6, 5, 6]);
   // Escalones de Bergenstal: ≤10 UI, 1; 11–19, 2; ≥20, 3.
   assert.deepEqual([10, 11, 19, 20].map((x) => P.ajusteRapida(x, 'alta')), [1, 2, 2, 3]);
   assert.deepEqual([10, 11, 19, 20].map((x) => P.ajusteRapida(x, 'baja')), [-1, -2, -2, -3]);
-  assert.equal(P.ajustar({ lugar: 'casa', basal: 20, ayunas: 'muyalta' }).basal, 24);
-  assert.equal(P.ajustar({ lugar: 'casa', basal: 60, ayunas: 'hipo' }).basal, 54);
-  assert.equal(P.ajustar({ lugar: 'casa', basal: 20, ayunas: 'baja' }).basal, 18);
   // Con una baja no se sube nada.
-  r = P.ajustar({ lugar: 'planta', basal: 20, tomas: [6, 6, 6], ayunas: 4, comida: 'alta', cena: 'hipo', noche: 'ok' });
+  r = P.ajustar({ basal: 20, tomas: [6, 6, 6], ayunas: 4, comida: 'alta', cena: 'hipo', noche: 'ok' });
   assert.equal(r.basal, 20); assert.deepEqual(r.tomas, [6, 5, 6]);
   // Hipoglucemia de madrugada con ayunas altas: baja la basal.
-  assert.equal(P.ajustar({ lugar: 'planta', basal: 20, ayunas: 6, nocturna: true }).basal, 14);
-  assert.equal(P.ajustar({ lugar: 'casa', basal: 20, ayunas: 'alta' }).basal, 22);
-  assert.equal(P.ajustar({ lugar: 'casa', basal: 20, ayunas: 'hipo' }).basal, 16);
-  assert.deepEqual(P.ajustar({ lugar: 'planta', basal: 20, tomas: [0, 0, 0], ayunas: 0, cena: 'alta' }).sinRapida, ['comida']);
+  assert.equal(P.ajustar({ basal: 20, ayunas: 6, nocturna: true }).basal, 14);
+  assert.deepEqual(P.ajustar({ basal: 20, tomas: [0, 0, 0], ayunas: 0, cena: 'alta' }).sinRapida, ['comida']);
 });
 
 test('Insulina · orden de la perfusión IV', () => {
@@ -109,6 +109,9 @@ test('Insulina · orden de la perfusión IV', () => {
   assert.match(l, /Sin suero añadido mientras coma/); assert.match(l, /- 181–220: 2 \/ 4 ml\/h\.\n/); assert.doesNotMatch(l, /glucosado 5 %|SF 0,9 % \d+ ml\/h/);
   l = P.ordenPerfusion({ dilucion: '50/500', suero: 'ayunas' }).join('\n');
   assert.match(l, /181–220: 20 \/ 40 ml\/h; glucosado 5 % 175 ml\/h/); assert.match(l, />350: 80 \/ 160 ml\/h; sin glucosado/);
+  // Una sola pauta en el texto.
+  l = P.ordenPerfusion({ dilucion: '100/100', pauta: 2 }).join('\n');
+  assert.match(l, /221–260: 6 ml\/h\./); assert.doesNotMatch(l, /pauta 1/);
 });
 
 test('Insulina · corticoides (infografía SEMI)', () => {
@@ -178,24 +181,35 @@ test('Insulina · cambio entre insulinas y alta', () => {
 
 test('Insulina: la página calcula en cada apartado', () => con('pautas_insulina.html', async (c) => {
   const orden = () => c.page.inputValue('#orden');
+  // Sin peso ya se puede elegir y copiar una escala de corrección.
+  assert.match(await orden(), /251–300 mg\/dl: \+3 UI/); assert.doesNotMatch(await orden(), /glargina/);
+  await c.page.click('#corrTabla th[data-col="2"] button');
+  assert.match(await orden(), /251–300 mg\/dl: \+7 UI/);
   await c.escribir('peso', 80);
-  assert.match(await c.texto('verdict'), /Basal 16 UI/i); assert.match(await c.texto('verdict'), /5-5-5 UI/);
+  assert.match(await c.texto('verdict'), /Basal 16 UI/i); assert.match(await c.texto('verdict'), /5-5-5 UI/); assert.match(await orden(), /\+7 UI \(12-12-12\)/);
+  await c.page.click('#corrAuto');
   assert.match(await orden(), /glargina U100 16 UI s\.c\./); assert.match(await orden(), /251–300 mg\/dl: \+3 UI \(8-8-8\)/);
+  // Solo la corrección, con la pauta ya calculada.
+  await c.opcion('texto', 'corr'); assert.doesNotMatch(await orden(), /glargina/); assert.match(await orden(), /sumar o restar a la dosis pautada/);
+  await c.opcion('texto', 'todo');
+  // Al marcar una fila de la tabla cambia la basal del texto; al desmarcarla, vuelve.
+  assert.match(await c.texto('ajTabla'), /180–200 \+4 UI 20 UI/);
+  await c.page.click('#ajTabla td[data-nueva="4"]');
+  assert.match(await orden(), /glargina U100 20 UI/); assert.match(await c.texto('verdict'), /antes 16 UI/);
+  await c.page.click('#ajTabla td[data-nueva="-6"]'); assert.match(await orden(), /glargina U100 10 UI/);
+  await c.page.click('#ajTabla td[data-nueva=""]'); assert.match(await orden(), /glargina U100 16 UI/);
   await c.page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
-  // Corticoide: la NPH pasa a «Ajustar» y avisa en «Para casa».
+  await c.opcion('gN', 'alta'); assert.match(await orden(), /aspart 5-5-6 UI/); await c.opcion('gN', '');
+  // Basal plus: 0,2 UI/kg y un bolo en la comida principal.
+  await c.opcion('pauta', 'plus'); assert.match(await orden(), /aspart 4 UI s\.c\. antes de la comida/); await c.opcion('pauta', 'basalbolo');
+  // Corticoide: la NPH avisa en «Para casa».
   await c.opcion('ctR', 'A30');
   assert.match(await orden(), /NPH 24 UI s\.c\. antes del desayuno/);
   await c.page.click('#pasarCasa');
   assert.match(await c.texto('resultText'), /NPH por corticoide \(24 UI\) no está en la hoja/);
   assert.match(await c.texto('alSal'), /50 % de la basal/);
   await c.opcion('alA1cR', '10'); await c.page.click('#alUsar');
-  assert.equal(await c.page.inputValue('#caB'), '13');
-  await c.opcion('modulo', 'planta'); await c.page.click('#pasarAj');
-  assert.equal(await c.page.inputValue('#ajN'), '24');
-  await c.opcion('gA', '4');
-  assert.match(await c.texto('verdict'), /Basal 20 UI antes 16 UI/i); assert.match(await orden(), /NPH 24 UI/);
-  await c.opcion('ajTipo', 'mz'); await c.escribir('ajMD', 20); await c.escribir('ajMC', 10); await c.opcion('mC', '4');
-  assert.match(await c.texto('verdict'), /24-0-10 UI/);
+  assert.equal(await c.page.inputValue('#caB'), '13'); assert.match(await orden(), /13 unidades por la noche/);
   // Dosis escritas a mano: escala por la dosis total (50 UI → columna media).
   await c.opcion('modulo', 'planta'); await c.opcion('partida', 'escribir');
   await c.escribir('esBasal', 26); await c.escribir('esD', 8); await c.escribir('esC', 8); await c.escribir('esCe', 8);
@@ -205,9 +219,9 @@ test('Insulina: la página calcula en cada apartado', () => con('pautas_insulina
   assert.match(await c.texto('verdict'), /16 \+ 8 UI/); assert.equal(await c.page.isVisible('#pasarCasa'), false);
   await c.elegir('cvDestino', 'degludec'); await c.page.click('#pasarCasa');
   assert.match(await orden(), /basal \(degludec\): 24 unidades/);
-  // IV: 240 mg/dl con 50 UI en 500 ml → 30 ml/h; paso a SC.
-  await c.opcion('modulo', 'iv'); await c.escribir('ivGluc', 240); await c.opcion('ivDil', '50/500');
-  assert.match(await c.texto('verdict'), /30 ml\/h 3 UI\/h/i); assert.match(await orden(), /221–260: 30 \/ 60 ml\/h/);
+  // IV: 50 UI en 500 ml, pauta 1 y pauta 2; paso a SC.
+  await c.opcion('modulo', 'iv'); await c.opcion('ivDil', '50/500');
+  assert.match(await orden(), /221–260: 30 ml\/h/); await c.opcion('ivPauta', '2'); assert.match(await orden(), /221–260: 60 ml\/h/);
   await c.escribir('tr24', 40);
   assert.match(await orden(), /PASO A INSULINA SUBCUTÁNEA/); assert.match(await c.texto('verdict'), /subcutánea 20 UI/i);
 }));
