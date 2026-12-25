@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 24/12/2026 (Claude, Nutrición clínica en Farmacología).
 > Última actualización: 24/12/2026 (Claude, Espectro de antimicrobianos).
 > Última actualización: 24/12/2026 (Claude, Evolucionador rehecho y «sistemático normal» en la orina).
 > Última actualización: 23/12/2026 (Claude, Analíticas: orina solo con lo alterado y sedimento al final).
@@ -46,6 +47,16 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 24/12/2026 · Claude · Nutrición clínica en Farmacología (pedido por Javier)
+
+- `nutricion_clinica.html` + `nutricion_clinica.js` es ahora una sola página, en Farmacología clínica, con cuatro pestañas y enlace directo a cada una: `#desnutricion` (MNA-SF o MUST, y GLIM, independientes y plegados), `#suplementos`, `#sonda` (necesidades y nutrición por sonda) y `#vademecum`. Los cálculos siguen en `desnutricion.js`, `suplementos.js`, `sonda.js` y `productos_nutricion.js`.
+- En Calculadoras › Diabetes, obesidad y nutrición solo queda `cribado_desnutricion.html` (con NRS-2002 y CONUT). `suplementos_nutricionales.html`, `nutricion_sonda.html` y `productos_nutricion.html` redirigen a su pestaña; los favoritos pasan solos a la página nueva.
+- Decisiones de Javier: pestañas sin números; los datos del paciente no van arriba ni repetidos, se piden con «Calcular» junto a la pregunta que los usa; vademécum con oral y sonda separados, dieta y patología combinables, etiquetas de color (hipercalórico rojo, diabetes amarillo) y sin filtro por marca; aclaración corta bajo cada pregunta que no se entienda sola.
+- Agua: en Suplementos se resta lo que dan la comida y los envases; en diálisis no se da cifra para beber. Con IMC ≥30 se usa el peso ajustado en todos los cálculos (antes Suplementos usaba el real).
+- `sonda.js` (v2), **fallo corregido:** «Riesgo extremo» de realimentación marcado solo no se tenía en cuenta; ahora es riesgo alto y empieza a 5 kcal/kg.
+- Laboratorios con el nombre actual y el anterior: Nutrisens (Vegenat) y NutriMed (Adventia y Nutrición Médica); tabla `LAB` en `nutricion_clinica.js`.
+- Pruebas en `tests/nutricion_clinica.test.js`.
 
 ## 24/12/2026 · Claude · Espectro de antimicrobianos (pedido por Javier)
 

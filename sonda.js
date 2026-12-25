@@ -35,8 +35,8 @@
    */
   function realimentacion(d) {
     const may = (d.mayores || []).length, men = (d.menores || []).length;
-    const alto = may >= 1 || men >= 2;
-    return { alto, extremo: alto && !!d.extremo, kcalKgInicio: alto ? (d.extremo ? 5 : 10) : null };
+    const alto = may >= 1 || men >= 2 || !!d.extremo;
+    return { alto, extremo: !!d.extremo, kcalKgInicio: alto ? (d.extremo ? 5 : 10) : null };
   }
 
   /**
