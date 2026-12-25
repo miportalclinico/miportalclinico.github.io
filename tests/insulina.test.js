@@ -148,7 +148,7 @@ test('Insulina · perfusión IV y paso a subcutánea', () => {
   assert.equal(r.basal, 19); assert.equal(r.prandial, 6);
 });
 
-test('Insulina · cambio entre insulinas y alta', () => {
+test('Insulina · cambio entre insulinas', () => {
   let r = P.cambiar({ origen: 'mezcla30', destino: 'bolo', tomas: [30, 0, 20] });
   // 35 NPH × 0,8 + 15 = 43 UI → 21,5 basal y 6,5-8,6-6,5 en bolos.
   assert.equal(r.basal, 22); assert.deepEqual(r.prandial, [6, 9, 6]);
@@ -166,9 +166,7 @@ test('Insulina · cambio entre insulinas y alta', () => {
   assert.equal(P.cambiar({ origen: 'mezcla30', destino: 'solo', tomas: [20, 0, 10] }).basal, 21);
   assert.deepEqual(P.cambiar({ origen: 'bolo', destino: 'solo', dosis: 20, tomas: [6, 14, 8] }).prandial, [0, 7, 0]);
   assert.deepEqual(P.cambiar({ origen: 'bolo', destino: 'mezcla', dosis: 20, tomas: [5, 5, 6], reparto: '1/2' }).mezcla, [18, 18]);
-  // Umpierrez 2014: HbA1c 8 % → basal al 50 % (20 → 10 UI); >9 % → 80 %; insulina previa → basal-bolo 80 %.
-  assert.equal(P.alta({ hba1c: 8, previo: 'ado', basalHosp: 20 }).basal, 10);
-  r = P.alta({ hba1c: 10, previo: 'ado', basalHosp: 20, prandialHosp: 15 });
+});
   assert.equal(r.basal, 16); assert.equal(r.prandial, null);
   r = P.alta({ hba1c: 10, previo: 'ado', basalHosp: 20, prandialHosp: 15, pauta: 'basalbolo' });
   assert.equal(r.basal, 16); assert.equal(r.prandial, 4);
@@ -177,6 +175,21 @@ test('Insulina · cambio entre insulinas y alta', () => {
   assert.equal(r.basal, 48); assert.equal(r.prandial, 5); assert.equal(r.plus, true);
   assert.equal(P.alta({ hba1c: 6.5, previo: 'ado' }).basal, null);
   assert.equal(P.alta({ hba1c: 6.5, previo: 'insulina', basalHosp: 30, prandialHosp: 30 }).basal, 24);
+});
+
+test('Insulina · de planta a casa (Umpierrez 2014 y cambio de basal)', () => {
+  const p = (x) => P.pasoACasa({ basal: 20, tomas: [5, 5, 5], de: 'glargina U100', a: 'glargina U100', ...x });
+  assert.ok(p({}).falta); assert.ok(p({ previo: 'ado' }).falta);
+  assert.equal(p({ previo: 'ado', hba1c: 6.5 }).sinInsulina, true);
+  let r = p({ previo: 'ado', hba1c: 8 }); assert.equal(r.basal, 10); assert.equal(r.tipo, 'basal');
+  r = p({ previo: 'ado', hba1c: 10, pauta: 'bolo' }); assert.equal(r.basal, 16); assert.deepEqual(r.tomas, [4, 4, 4]);
+  r = p({ previo: 'ado', hba1c: 10, pauta: 'plus' }); assert.deepEqual(r.tomas, [0, 4, 0]); assert.equal(r.tipo, 'plus');
+  r = p({ previo: 'insulina' }); assert.equal(r.basal, 16); assert.deepEqual(r.tomas, [4, 4, 4]);
+  r = p({ previo: 'misma' }); assert.equal(r.basal, 20); assert.deepEqual(r.tomas, [5, 5, 5]);
+  // Otra basal en casa: −20 % solo al dejar la glargina U300.
+  assert.equal(p({ previo: 'misma', a: 'degludec' }).basal, 20); assert.equal(p({ previo: 'misma', a: 'glargina U300' }).basal, 20);
+  assert.equal(p({ previo: 'misma', de: 'glargina U300', a: 'degludec' }).basal, 16);
+  assert.equal(p({ previo: 'insulina', de: 'glargina U300' }).basal, 13);
 });
 
 test('Insulina: la página calcula en cada apartado', () => con('pautas_insulina.html', async (c) => {
@@ -206,10 +219,15 @@ test('Insulina: la página calcula en cada apartado', () => con('pautas_insulina
   await c.opcion('ctR', 'A30');
   assert.match(await orden(), /NPH 24 UI s\.c\. antes del desayuno/);
   await c.page.click('#pasarCasa');
+  assert.match(await c.texto('resultText'), /qué usaba antes del ingreso/); assert.equal(await orden(), '');
+  await c.opcion('alPrevio', 'ado'); await c.opcion('alA1cR', '8');
+  assert.equal(await c.page.inputValue('#caB'), '8');
   assert.match(await c.texto('resultText'), /NPH por corticoide \(24 UI\) no está en la hoja/);
-  assert.match(await c.texto('alSal'), /50 % de la basal/);
-  await c.opcion('alA1cR', '10'); await c.page.click('#alUsar');
+  await c.opcion('alA1cR', '10');
   assert.equal(await c.page.inputValue('#caB'), '13'); assert.match(await orden(), /13 unidades por la noche/);
+  // Otra basal en casa y dosis corregida a mano.
+  await c.elegir('alIns', 'glargina U300'); assert.match(await orden(), /glargina U100\): 10 unidades/);
+  await c.escribir('caB', 12); assert.match(await orden(), /12 unidades/); assert.match(await c.texto('resultText'), /cambiadas a mano/);
   // Dosis escritas a mano: escala por la dosis total (50 UI → columna media).
   await c.opcion('modulo', 'planta'); await c.opcion('partida', 'escribir');
   await c.escribir('esBasal', 26); await c.escribir('esD', 8); await c.escribir('esC', 8); await c.escribir('esCe', 8);

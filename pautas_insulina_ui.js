@@ -14,6 +14,7 @@
   const suma = (a) => a.reduce((t, x) => t + (x || 0), 0);
   const TITULOS = { planta: 'Pauta en planta', casa: 'Para casa', cambio: 'Cambio de insulina', iv: 'Insulina IV' };
   const DESTINO = { g100: 'Glargina U100', g300: 'Glargina U300', degludec: 'Degludec', nph1: 'NPH, 1 dosis al día', nph2: 'NPH, 2 dosis al día', plus: 'Basal plus', bolo: 'Basal-bolo', mezcla: 'Mezcla 30/70 o 25/75, 2 dosis', solo: 'Solo basal (simplificar)' };
+  let basalCort = 0; // parte de la basal de planta puesta por corticoides
   let avisoNph = 0; // NPH por corticoide que no entra en la hoja para casa
   let actual = null; // pauta que se puede pasar a «Para casa»: {basal, tomas, mezcla}
   let colElegida = null; // escala de corrección elegida a mano; null = la de la dosis total
@@ -73,13 +74,13 @@
     const ct = radio('ctR'), soloCort = !!ct && $('soloCort').checked, fg = leer(radio('fgR'));
     const c = ct ? P.corticoideRango({ peso, fg, perfil: ct[0], dosis: Number(ct.slice(1)) }) : null;
     const b = soloCort ? null : P.planta({ peso, ingesta, pauta: pauta === 'plus' ? 'basal' : pauta, glucemia: radio('glucemia'), riesgo: $('riesgo').checked, fg, dosisCasa: casa });
-    let basal = b ? b.basal : 0, nph = 0;
+    let basal = b ? b.basal : 0, nph = 0, cort = 0;
     const p = b ? b.prandial : 0, tomas = [p, p, p], lineas = [], plus = !!b && come && pauta === 'plus';
     if (b) lineas.push(b.calculo);
     if (plus) { const x = Math.max(4, Math.round(basal * 0.1)); tomas[Number(radio('plToma'))] = x; lineas.push(`Bolo en la comida principal: 4 UI o el 10 % de la basal, lo que sea mayor = ${x} UI.`); }
     if (c) {
       if (c.perfil === 'A') { nph = c.basal; lineas.push(`Corticoide por la mañana: ${f(c.ukg, 1)} UI/kg → NPH ${nph} UI antes del desayuno.`); }
-      else { basal += c.basal; lineas.push(`Corticoide (dexametasona o varias dosis): ${f(c.ukg, 1)} UI/kg → ${c.basal} UI más de basal.`); }
+      else { basal += c.basal; cort = c.basal; lineas.push(`Corticoide (dexametasona o varias dosis): ${f(c.ukg, 1)} UI/kg → ${c.basal} UI más de basal.`); }
       lineas.push(...c.notas);
       if (soloCort) lineas.push(`Si la glucemia tras las comidas pasa de 200 mg/dl, añadir ${c.pmin}–${c.pmax} UI de bolo en ${c.comidas}.`);
       lineas.push('Bajar esta insulina en la misma proporción que el corticoide.');
@@ -91,7 +92,7 @@
       $('reglaValor').textContent = String(b.ukg).replace('.', ',') + ' UI/kg/día';
       $('reglaMotivos').innerHTML = b.motivos.map((m) => `<li>${esc(m)}</li>`).join('');
     }
-    return { basal, nph, tomas, come, lineas, titulo: (b ? (plus ? 'Basal plus' : p ? 'Basal-bolo' : 'Basal') : 'Insulina por corticoides') + (b && c ? ' + corticoides' : '') + ' + corrección' };
+    return { basal, nph, cort, tomas, come, lineas, titulo: (b ? (plus ? 'Basal plus' : p ? 'Basal-bolo' : 'Basal') : 'Insulina por corticoides') + (b && c ? ' + corticoides' : '') + ' + corrección' };
   }
 
   function calcPlanta() {
@@ -124,32 +125,44 @@
       if (nph) lineas.push('La NPH del corticoide no cambia con esta tabla: se ajusta un 20 % cada 48–72 h según la glucemia de la tarde.');
     }
     if (hay) lineas.push('Objetivo: ayunas <140 y resto del día 140–180 mg/dl.');
-    mostrar({ boxes, titulo: hay ? (aj ? 'Pauta ajustada' : b.titulo) : 'Solo la corrección', texto: b.falta, lineas, orden: solo ? corr : orden({ basal, nph: [nph, 0], prandial: tomas, come, col }), ordenT: solo ? 'Corrección para copiar' : 'Pauta para copiar', pauta: hay ? { basal, nph, tomas } : null });
+    mostrar({ boxes, titulo: hay ? (aj ? 'Pauta ajustada' : b.titulo) : 'Solo la corrección', texto: b.falta, lineas, orden: solo ? corr : orden({ basal, nph: [nph, 0], prandial: tomas, come, col }), ordenT: solo ? 'Corrección para copiar' : 'Pauta para copiar', pauta: hay ? { basal, nph, cort: b.cort, tomas, planta: true } : null });
     $('textoZ').hidden = !hay;
   }
 
   /* ---------- Para casa ---------- */
-  function sugerenciaAlta() {
-    const a1c = leer(radio('alA1cR')), previo = radio('alPrevio'), bH = v('alBasal'), pH = v('alPrandial'), tipo = radio('caTipo');
-    if (!(bH > 0)) return null;
-    const pauta = { plus: 'basalplus', bolo: 'basalbolo' }[tipo] || 'basal';
-    return P.alta({ hba1c: a1c, previo, basalHosp: bH, prandialHosp: pH, pauta });
+  const IDS_AL = ['alD', 'alC', 'alCe'], IDS_CA = ['caD', 'caC', 'caCe'];
+  let claveAlta = ''; // datos con los que se rellenó la pauta de casa: solo se vuelve a rellenar si cambian
+  /** Rellena la pauta de casa desde la de planta. Lo que se corrija después a mano se respeta. */
+  function rellenarAlta() {
+    const previo = radio('alPrevio'), hba1c = leer(radio('alA1cR'));
+    $('alA1cZ').hidden = previo !== 'ado'; $('alPautaZ').hidden = previo !== 'ado' || !(hba1c > 9);
+    const d = { basal: v('alBasal'), tomas: IDS_AL.map((id) => v(id) || 0), de: $('alIns').value, a: $('caIns').value, previo, hba1c, pauta: radio('alPauta'), toma: 1 };
+    const r = P.pasoACasa(d), clave = r ? JSON.stringify(d) : '';
+    if (clave !== claveAlta) {
+      claveAlta = clave;
+      if (r) {
+        poner('caB', r.basal || 0); IDS_CA.forEach((id, k) => poner(id, r.tomas ? r.tomas[k] : 0));
+        if (r.tipo) marcar('caTipo', r.tipo);
+        if (r.tipo === 'plus') marcar('caToma', r.tomas.findIndex((x) => x > 0));
+      }
+    }
+    return r;
   }
   function calcCasa() {
-    const tipo = radio('caTipo'), mz = tipo === 'mezcla', toma = Number(radio('caToma')), i = ins();
+    const alta = rellenarAlta();
+    const tipo = radio('caTipo'), mz = tipo === 'mezcla', toma = Number(radio('caToma')), i = { ...ins(), basalNombre: $('caIns').value };
     $('caBB').hidden = mz; $('caMZ').hidden = !mz; $('caTomaZ').hidden = tipo !== 'plus'; $('caHoraZ').hidden = mz; $('caCorrZ').hidden = mz || tipo === 'basal';
     ['caD', 'caC', 'caCe'].forEach((id, k) => { $(id).closest('.field').hidden = tipo === 'basal' || (tipo === 'plus' && k !== toma); });
-    const a = sugerenciaAlta();
-    $('alSal').textContent = a ? a.txt : 'Escribe la basal que lleva en planta.';
-    $('alUsar').disabled = !a || a.basal === null;
     const t = tipo === 'basal' ? [0, 0, 0] : ['caD', 'caC', 'caCe'].map((id, k) => (tipo === 'plus' && k !== toma ? 0 : v(id) || 0));
     const m = [v('caMD') || 0, v('caMC') || 0], basal = v('caB') || 0;
+    if (!mz && !(basal > 0) && alta && !alta.tipo) return pendiente(alta.falta || alta.txt);
     if (mz ? !(suma(m) > 0) : !(basal > 0)) return pendiente(mz ? 'Escribe las dosis de la mezcla.' : 'Escribe la dosis de basal. Sale una hoja para el paciente con dosis, controles y cómo ajustarla.');
     if (!mz && tipo !== 'basal' && !(suma(t) > 0)) return pendiente('Escribe la dosis de los bolos.');
     const l = P.hojaCasa({ tipo, basal, basalNombre: i.basalNombre, hora: radio('caHora'), tomas: t, rapida: i.rapida, mezcla: m, mezclaNombre: $('caMN').value, fragil: $('caFragil').checked, correccion: $('caCorr').checked });
     const boxes = mz ? [['Mezcla', `${m[0]}-0-${m[1]} UI`, 'desayuno y cena']] : [['Basal', basal + ' UI', i.basalNombre]];
     if (!mz && suma(t)) boxes.push(['Bolos', guion(t) + ' UI', i.rapida + ', desayuno-comida-cena']);
-    const lineas = [];
+    const lineas = !mz && alta && alta.lineas ? (basal === alta.basal && guion(t) === guion(alta.tomas) ? [...alta.lineas] : ['Dosis cambiadas a mano respecto a las calculadas.']) : [];
+    if (basalCort && alta) lineas.push(`La basal de planta incluía ${basalCort} UI por el corticoide: si se va sin él, bajarla más.`);
     if (suma(t) && $('caCorr').checked) lineas.push(`Cada unidad de bolo baja unos ${P.factorSensibilidad(basal + suma(t), i.rapida)} mg/dl: de ahí salen las unidades de más.`);
     if (avisoNph) lineas.push(`La NPH por corticoide (${avisoNph} UI) no está en la hoja: si se va con corticoide, añadirla y explicar cómo bajarla.`);
     lineas.push('Revisión en 1–2 semanas. Comprobar que sabe pincharse, medirse y tratar una hipoglucemia.');
@@ -200,7 +213,7 @@
     if (t) {
       const p = [t.prandial, t.prandial, t.prandial], boxes = [['Basal subcutánea', t.basal + ' UI', '2 h antes de parar la perfusión']];
       if (t.prandial) boxes.push(['Bolos', guion(p) + ' UI', 'antes de las comidas']);
-      return mostrar({ boxes, titulo: 'Paso a subcutánea', lineas: [`${t.origen[0].toUpperCase() + t.origen.slice(1)}. ${t.txt}`], orden: 'PASO A INSULINA SUBCUTÁNEA\n' + orden({ basal: t.basal, basalHora: 'al menos 2 h antes de parar la perfusión y después cada 24 h', prandial: p, come }), ordenT: 'Paso a subcutánea para copiar', pauta: { basal: t.basal, tomas: p } });
+      return mostrar({ boxes, titulo: 'Paso a subcutánea', lineas: [`${t.origen[0].toUpperCase() + t.origen.slice(1)}. ${t.txt}`], orden: 'PASO A INSULINA SUBCUTÁNEA\n' + orden({ basal: t.basal, basalHora: 'al menos 2 h antes de parar la perfusión y después cada 24 h', prandial: p, come }), ordenT: 'Paso a subcutánea para copiar', pauta: { basal: t.basal, tomas: p, planta: true } });
     }
     return mostrar({ boxes: [['Concentración', `${f(d.ui / d.ml, d.ui % d.ml ? 1 : 0)} UI/ml`, `${d.ui} UI en ${d.ml} ml`]], titulo: pauta ? `Pauta ${pauta}` : 'Pautas 1 y 2', lineas: ['Glucemia cada hora hasta 140–180 mg/dl; después, cada 2–4 horas.'], orden: P.ordenPerfusion({ dilucion: dil, pauta, suero: sinSuero ? '' : 'ayunas' }).join('\n'), ordenT: 'Orden para copiar' });
   }
@@ -208,8 +221,8 @@
   function update() {
     const m = radio('modulo');
     document.querySelectorAll('[data-modulo]').forEach((b) => { b.hidden = b.dataset.modulo !== m; });
-    $('campoControles').hidden = m === 'casa';
-    $('insTxt').textContent = `${m === 'casa' ? 'Insulinas' : 'Insulinas y controles'} (${ins().basalNombre}, ${ins().rapida})`;
+    $('campoControles').hidden = $('campoInsBasal').hidden = m === 'casa';
+    $('insTxt').textContent = m === 'casa' ? `Insulina de las comidas (${ins().rapida})` : `Insulinas y controles (${ins().basalNombre}, ${ins().rapida})`;
     $('resHead').textContent = TITULOS[m];
     $('regla').hidden = true; $('textoZ').hidden = true;
     ({ planta: calcPlanta, casa: calcCasa, cambio: calcCambio, iv: calcIv })[m]();
@@ -218,15 +231,19 @@
   /** Lleva la pauta calculada a «Para casa». */
   function pasarCasa() {
     const p = actual; if (!p) return;
-    if (p.nombre && [...$('insBasal').options].some((x) => x.value === p.nombre)) $('insBasal').value = p.nombre;
-    avisoNph = p.nph > 0 ? p.nph : 0;
+    const nombre = [...$('caIns').options].some((x) => x.value === p.nombre) ? p.nombre : $('insBasal').value;
+    avisoNph = p.nph > 0 ? p.nph : 0; basalCort = p.cort || 0;
+    $('caIns').value = nombre;
+    // Solo la pauta de planta se reduce al alta; la de «Cambiar insulina» pasa tal cual.
+    poner('alBasal', p.planta ? p.basal : 0); IDS_AL.forEach((id, k) => poner(id, p.planta ? p.tomas[k] : 0));
+    $('alIns').value = nombre; $('caPlanta').open = !!p.planta; claveAlta = '';
+    ['alPrevio', 'alA1cR'].forEach((x) => document.querySelectorAll(`[name=${x}]`).forEach((r) => { r.checked = false; })); marcar('alPauta', 'basal');
+    if (p.manana) marcar('caHora', 'desayuno');
     if (p.mezcla) { marcar('caTipo', 'mezcla'); poner('caMD', p.mezcla[0]); poner('caMC', p.mezcla[1]); } else {
       const con = p.tomas.map((x, k) => (x > 0 ? k : -1)).filter((k) => k >= 0);
       marcar('caTipo', con.length === 0 ? 'basal' : con.length === 1 ? 'plus' : 'bolo');
       if (con.length === 1) marcar('caToma', con[0]);
-      if (p.manana) marcar('caHora', 'desayuno');
-      poner('caB', p.basal); ['caD', 'caC', 'caCe'].forEach((id, k) => poner(id, p.tomas[k]));
-      if (radio('modulo') === 'planta') { poner('alBasal', p.basal); poner('alPrandial', suma(p.tomas)); $('caPlanta').open = true; }
+      poner('caB', p.basal); IDS_CA.forEach((id, k) => poner(id, p.tomas[k]));
     }
     marcar('modulo', 'casa'); update();
     window.scrollTo({ top: document.querySelector('main').offsetTop - 10 });
@@ -235,13 +252,6 @@
   $('corrTabla').addEventListener('click', (e) => { const c = e.target.closest('[data-col]'); if (c) { colElegida = Number(c.dataset.col); $('status').textContent = ''; update(); } });
   $('corrAuto').addEventListener('click', () => { colElegida = null; update(); });
   $('ajTabla').addEventListener('click', (e) => { const x = e.target.closest('td')?.parentElement.querySelector('input'); if (x) { x.checked = true; x.dispatchEvent(new Event('change')); } });
-  $('alUsar').addEventListener('click', () => {
-    const a = sugerenciaAlta(); if (!a || a.basal === null) return;
-    marcar('caTipo', a.plus ? 'plus' : a.prandial ? 'bolo' : 'basal');
-    poner('caB', a.basal);
-    ['caD', 'caC', 'caCe'].forEach((id) => poner(id, a.prandial || 0));
-    update();
-  });
   $('cvOrigen').addEventListener('change', prepararDestinos);
   document.querySelectorAll('main input,main select').forEach((el) => { ['input', 'change'].forEach((e) => el.addEventListener(e, () => { $('status').textContent = ''; update(); })); });
   $('pasarCasa').addEventListener('click', pasarCasa);
@@ -259,7 +269,7 @@
     document.querySelectorAll('main input[type=number]').forEach((x) => { x.value = ''; });
     document.querySelectorAll('main input[type=checkbox],main input[type=radio]').forEach((x) => { x.checked = x.defaultChecked; });
     document.querySelectorAll('main select').forEach((s) => { s.selectedIndex = 0; });
-    avisoNph = 0; colElegida = null; marcar('modulo', m); prepararDestinos(); update();
+    avisoNph = 0; basalCort = 0; claveAlta = ''; colElegida = null; marcar('modulo', m); prepararDestinos(); update();
   });
   prepararDestinos(); update();
 }());

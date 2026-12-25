@@ -406,47 +406,36 @@
     return { filas: filas.filter((x) => x.antes > 0), hayBaja, frenadas, sinRapida, basal: filas[0].despues, tomas: filas.slice(1).map((x) => x.despues) };
   }
 
-  /* ---------- Pauta al alta (Umpierrez 2014; SEMI transición al alta) ---------- */
+  /* ---------- Pauta al alta ---------- */
 
-  /** d: {hba1c, previo ('dieta'|'ado'|'insulina'), basalHosp, prandialHosp, pauta ('basal'|'basalplus'|'basalbolo', con HbA1c >9 %), ic, erc, ecv, obesidad, fragil} */
-  function alta(d) {
-    if (!fin(d.hba1c)) return null;
-    const bH = fin(d.basalHosp) ? d.basalHosp : 0, pH = fin(d.prandialHosp) ? d.prandialHosp : 0;
-    let titulo, txt, basal = null, prandial = null, plus = false;
-    if (d.previo === 'insulina') {
-      titulo = 'Basal-bolo al 80 % de la dosis hospitalaria';
-      basal = R(bH * 0.8); prandial = R(pH * 0.8 / 3);
-      txt = `Ya usaba insulina: basal ${basal} UI/día y ${prandial} UI de bolo en cada comida (80 % de la dosis total hospitalaria).`;
-    } else if (d.hba1c < 7) {
-      titulo = 'Tratamiento previo al ingreso';
-      txt = 'HbA1c <7 %: alta con su tratamiento previo (dieta o antidiabéticos orales), sin insulina.';
-    } else if (d.hba1c <= 9) {
-      titulo = 'Tratamiento previo + basal al 50 %';
-      basal = R(bH * 0.5);
-      txt = `HbA1c 7–9 %: su tratamiento oral previo + insulina basal ${basal} UI/día (50 % de la basal hospitalaria).`;
-    } else {
-      basal = R(bH * 0.8);
-      if (d.pauta === 'basalplus') {
-        titulo = 'Orales + basal plus';
-        prandial = Math.max(4, R(basal * 0.1));
-        plus = true;
-        txt = `HbA1c >9 %: antidiabéticos orales + basal ${basal} UI/día (80 % de la basal hospitalaria) + ${prandial} UI de bolo antes de la comida principal (basal plus).`;
-      } else if (d.pauta === 'basalbolo') {
-        titulo = 'Basal-bolo al 80 %';
-        prandial = R(pH * 0.8 / 3);
-        txt = `HbA1c >9 %: basal-bolo al 80 % de la dosis hospitalaria: basal ${basal} UI/día y ${prandial} UI de bolo en cada comida.`;
-      } else {
-        titulo = 'Orales + basal al 80 %';
-        txt = `HbA1c >9 %: antidiabéticos orales + basal ${basal} UI/día (80 % de la basal hospitalaria). Alternativa: basal-bolo al 80 %.`;
-      }
+  /**
+   * De la pauta de planta a la de casa. d: {basal, tomas [D, C, Ce], de, a (nombres de la basal), previo ('ado'|'insulina'|'misma'),
+   *   hba1c (solo con 'ado'), pauta ('basal'|'plus'|'bolo', solo con HbA1c >9 %), toma (comida principal, 0-2)}
+   * Umpierrez 2014: HbA1c <7 %, tratamiento previo; 7–9 %, basal al 50 %; >9 %, basal o basal-bolo al 80 %; si ya usaba insulina, todo al 80 %.
+   * Si la basal de casa es otra, además se convierte: al dejar la glargina U300, −20 % (fichas técnicas); las demás, unidad por unidad.
+   * Devuelve {tipo, basal, tomas, lineas}, {sinInsulina, txt} o {falta}.
+   */
+  function pasoACasa(d) {
+    if (!(d.basal > 0)) return null;
+    const t = [0, 1, 2].map((i) => (fin((d.tomas || [])[i]) ? d.tomas[i] : 0));
+    if (!d.previo) return { falta: 'Marca qué usaba antes del ingreso para calcular la dosis de casa.' };
+    if (d.previo === 'ado' && !fin(d.hba1c)) return { falta: 'Marca la HbA1c del ingreso para calcular la dosis de casa.' };
+    if (d.previo === 'ado' && d.hba1c < 7) return { sinInsulina: true, txt: 'HbA1c <7 %: alta con su tratamiento previo, sin insulina.' };
+    let k = 1, tomas = t, motivo = 'misma dosis que en planta';
+    if (d.previo === 'insulina') { k = 0.8; motivo = '80 % de la de planta, porque ya usaba insulina'; tomas = t.map((x) => R(x * k)); }
+    else if (d.previo === 'ado' && d.hba1c <= 9) { k = 0.5; motivo = '50 % de la de planta, por HbA1c 7–9 %'; tomas = [0, 0, 0]; }
+    else if (d.previo === 'ado') {
+      k = 0.8; motivo = '80 % de la de planta, por HbA1c >9 %';
+      tomas = d.pauta === 'bolo' ? t.map((x) => R(x * k)) : [0, 0, 0];
     }
-    const farmacos = [];
-    if (d.ic) farmacos.push('iSGLT2 por insuficiencia cardiaca');
-    if (d.erc) farmacos.push('iSGLT2 por enfermedad renal');
-    if (d.ecv) farmacos.push('arGLP1 o iSGLT2 por enfermedad cardiovascular');
-    if (d.obesidad) farmacos.push('arGLP1 por obesidad');
-    if (d.fragil) farmacos.push('iDPP4 por fragilidad; objetivos menos estrictos y evitar hipoglucemias');
-    return { titulo, txt, basal, prandial, plus, farmacos, necesitaDosis: d.previo === 'insulina' || d.hba1c >= 7 };
+    const cambia = !!d.de && !!d.a && d.de !== d.a, c = cambia && d.de === 'glargina U300' ? 0.8 : 1;
+    const basal = R(d.basal * k * c), lineas = [`Basal: ${motivo}${c < 1 ? '; y −20 % al dejar la glargina U300' : ''}. ${R(d.basal)} → ${basal} UI.`];
+    if (cambia && c === 1) lineas.push(`De ${d.de} a ${d.a}: unidad por unidad.${d.a === 'glargina U300' ? ' Después suele hacer falta un 10–18 % más.' : ''}`);
+    if (d.previo === 'ado' && d.pauta === 'plus' && d.hba1c > 9) { const x = Math.max(4, R(basal * 0.1)); tomas = [0, 0, 0]; tomas[d.toma ?? 1] = x; lineas.push(`Un bolo en la comida principal: ${x} UI.`); } else if (suma(t) && suma(tomas) && k < 1) lineas.push(`Bolos: ${R(k * 100)} % de los de planta. ${guion(t)} → ${guion(tomas)} UI.`);
+    else if (suma(t) && !suma(tomas)) lineas.push('Los bolos de planta no pasan a casa.');
+    if (d.previo === 'ado') lineas.push('Mantener o reiniciar sus antidiabéticos orales, si no hay contraindicación.');
+    const n = tomas.filter((x) => x > 0).length;
+    return { tipo: n === 0 ? 'basal' : n === 1 ? 'plus' : 'bolo', basal, tomas, lineas };
   }
 
   /* ---------- Texto para la hoja de tratamiento ---------- */
@@ -574,7 +563,7 @@
   const API = {
     factorRenal, ESCALA, COLUMNAS, columnaCorreccion, correccion, ajusteBasal,
     planta, REGLA, corticoideRango, CORTICOIDES, ukgCorticoide, corticoides, PERFUSION, DILUCIONES, perfusion, ordenPerfusion, transicion,
-    INSULINAS, MEZCLAS, COMIDAS, destinos, cambiar, MIRA, AJUSTE_BASAL, ajusteRapida, ajustar, alta, fmt, CONTROLES, ordenCorreccion, ordenPauta, HORAS, factorSensibilidad, hojaCasa,
+    INSULINAS, MEZCLAS, COMIDAS, destinos, cambiar, MIRA, AJUSTE_BASAL, ajusteRapida, ajustar, pasoACasa, fmt, CONTROLES, ordenCorreccion, ordenPauta, HORAS, factorSensibilidad, hojaCasa,
   };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else raiz.PautasInsulina = API;
