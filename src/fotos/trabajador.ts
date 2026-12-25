@@ -27,7 +27,7 @@ async function preparar() {
     const s = await ort.InferenceSession.create(new Uint8Array(b));
     return async (datos, dims) => { const t = Object.values(await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', datos, dims) }))[0] as any; return { datos: t.data, dims: t.dims }; };
   };
-  return { m: { deteccion: await modelo(det), lectura: await modelo(lec), letras }, cat: abrirCatalogo(cat.productos) };
+  return { m: { deteccion: await modelo(det), lectura: await modelo(lec), letras }, cat: abrirCatalogo(cat.productos, cat.otros?.productos) };
 }
 yo.onmessage = async (e: MessageEvent) => {
   const { id, data, width, height } = e.data;
