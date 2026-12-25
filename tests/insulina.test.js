@@ -104,12 +104,11 @@ test('Insulina · ajuste de basal y bolos', () => {
 });
 
 test('Insulina · orden de la perfusión IV', () => {
+  // Por defecto, sin suero: es para quien come o recibe nutrición. En ayunas se añade glucosado.
   let l = P.ordenPerfusion({ dilucion: '100/100' }).join('\n');
-  assert.match(l, /221–260: 3 \/ 6 ml\/h; glucosado 5 % 150 ml\/h/); assert.match(l, />350: 8 \/ 16 ml\/h; SF 0,9 % 100 ml\/h/);
-  l = P.ordenPerfusion({ dilucion: '100/100', suero: 'no' }).join('\n');
-  assert.match(l, /Sin suero añadido mientras coma/); assert.match(l, /- 181–220: 2 \/ 4 ml\/h\.\n/); assert.doesNotMatch(l, /SF 0,9 % \d+ ml\/h|glucosado 5 %/);
-  l = P.ordenPerfusion({ dilucion: '50/500', sf: 250 }).join('\n');
-  assert.match(l, /181–220: 20 \/ 40 ml\/h; glucosado 5 % 175 ml\/h/); assert.match(l, /SF 0,9 % 250 ml\/h/);
+  assert.match(l, /Sin suero añadido mientras coma/); assert.match(l, /- 181–220: 2 \/ 4 ml\/h\.\n/); assert.doesNotMatch(l, /glucosado 5 %|SF 0,9 % \d+ ml\/h/);
+  l = P.ordenPerfusion({ dilucion: '50/500', suero: 'ayunas' }).join('\n');
+  assert.match(l, /181–220: 20 \/ 40 ml\/h; glucosado 5 % 175 ml\/h/); assert.match(l, />350: 80 \/ 160 ml\/h; sin glucosado/);
 });
 
 test('Insulina · corticoides (infografía SEMI)', () => {
