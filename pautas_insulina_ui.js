@@ -132,12 +132,15 @@
   /* ---------- Para casa ---------- */
   const IDS_AL = ['alD', 'alC', 'alCe'], IDS_CA = ['caD', 'caC', 'caCe'];
   let claveAlta = ''; // datos con los que se rellenó la pauta de casa: solo se vuelve a rellenar si cambian
-  /** Rellena la pauta de casa desde la de planta. Lo que se corrija después a mano se respeta. */
+  /** Rellena la pauta de casa desde la de planta o con un cálculo nuevo por peso. Lo que se corrija después a mano se respeta. */
   function rellenarAlta() {
     const previo = radio('alPrevio'), hba1c = leer(radio('alA1cR'));
     $('alA1cZ').hidden = previo !== 'ado'; $('alPautaZ').hidden = previo !== 'ado' || !(hba1c > 9);
     const d = { basal: v('alBasal'), tomas: IDS_AL.map((id) => v(id) || 0), de: $('alIns').value, a: $('caIns').value, previo, hba1c, pauta: radio('alPauta'), toma: 1 };
-    const r = P.pasoACasa(d), clave = r ? JSON.stringify(d) : '';
+    const desde = radio('caDesde'), nuevo = { peso: v('inPeso'), prudente: $('inPrud').checked, pauta: radio('inPauta'), toma: 1 };
+    document.querySelectorAll('[data-desde]').forEach((b) => { b.hidden = b.dataset.desde !== desde; });
+    $('caRellena').hidden = desde === 'mano';
+    const r = desde === 'planta' ? P.pasoACasa(d) : desde === 'nuevo' ? P.inicioCasa(nuevo) : null, clave = r ? desde + JSON.stringify(desde === 'nuevo' ? nuevo : d) : '';
     if (clave !== claveAlta) {
       claveAlta = clave;
       if (r) {
@@ -156,15 +159,16 @@
     const t = tipo === 'basal' ? [0, 0, 0] : ['caD', 'caC', 'caCe'].map((id, k) => (tipo === 'plus' && k !== toma ? 0 : v(id) || 0));
     const m = [v('caMD') || 0, v('caMC') || 0], basal = v('caB') || 0;
     if (!mz && !(basal > 0) && alta && !alta.tipo) return pendiente(alta.falta || alta.txt);
+    if (!mz && !(basal > 0) && radio('caDesde') !== 'mano') return pendiente(radio('caDesde') === 'nuevo' ? 'Escribe el peso para calcular la basal de inicio.' : 'Escribe la basal que lleva en planta, o tráela con «Pasar a casa».');
     if (mz ? !(suma(m) > 0) : !(basal > 0)) return pendiente(mz ? 'Escribe las dosis de la mezcla.' : 'Escribe la dosis de basal. Sale una hoja para el paciente con dosis, controles y cómo ajustarla.');
     if (!mz && tipo !== 'basal' && !(suma(t) > 0)) return pendiente('Escribe la dosis de los bolos.');
     const l = P.hojaCasa({ tipo, basal, basalNombre: i.basalNombre, hora: radio('caHora'), tomas: t, rapida: i.rapida, mezcla: m, mezclaNombre: $('caMN').value, fragil: $('caFragil').checked, correccion: $('caCorr').checked });
     const boxes = mz ? [['Mezcla', `${m[0]}-0-${m[1]} UI`, 'desayuno y cena']] : [['Basal', basal + ' UI', i.basalNombre]];
     if (!mz && suma(t)) boxes.push(['Bolos', guion(t) + ' UI', i.rapida + ', desayuno-comida-cena']);
     const lineas = !mz && alta && alta.lineas ? (basal === alta.basal && guion(t) === guion(alta.tomas) ? [...alta.lineas] : ['Dosis cambiadas a mano respecto a las calculadas.']) : [];
-    if (basalCort && alta) lineas.push(`La basal de planta incluía ${basalCort} UI por el corticoide: si se va sin él, bajarla más.`);
+    if (basalCort && alta && radio('caDesde') === 'planta') lineas.push(`La basal de planta incluía ${basalCort} UI por el corticoide: si se va sin él, bajarla más.`);
     if (suma(t) && $('caCorr').checked) lineas.push(`Cada unidad de bolo baja unos ${P.factorSensibilidad(basal + suma(t), i.rapida)} mg/dl: de ahí salen las unidades de más.`);
-    if (avisoNph) lineas.push(`La NPH por corticoide (${avisoNph} UI) no está en la hoja: si se va con corticoide, añadirla y explicar cómo bajarla.`);
+    if (avisoNph && radio('caDesde') === 'planta') lineas.push(`La NPH por corticoide (${avisoNph} UI) no está en la hoja: si se va con corticoide, añadirla y explicar cómo bajarla.`);
     lineas.push('Revisión en 1–2 semanas. Comprobar que sabe pincharse, medirse y tratar una hipoglucemia.');
     mostrar({ boxes, titulo: 'Hoja lista', lineas, orden: l.join('\n'), ordenT: 'Hoja para el paciente', pauta: mz ? { mezcla: m } : { basal, tomas: t } });
   }
@@ -236,7 +240,7 @@
     $('caIns').value = nombre;
     // Solo la pauta de planta se reduce al alta; la de «Cambiar insulina» pasa tal cual.
     poner('alBasal', p.planta ? p.basal : 0); IDS_AL.forEach((id, k) => poner(id, p.planta ? p.tomas[k] : 0));
-    $('alIns').value = nombre; $('caPlanta').open = !!p.planta; claveAlta = '';
+    $('alIns').value = nombre; marcar('caDesde', p.planta ? 'planta' : 'mano'); claveAlta = '';
     ['alPrevio', 'alA1cR'].forEach((x) => document.querySelectorAll(`[name=${x}]`).forEach((r) => { r.checked = false; })); marcar('alPauta', 'basal');
     if (p.manana) marcar('caHora', 'desayuno');
     if (p.mezcla) { marcar('caTipo', 'mezcla'); poner('caMD', p.mezcla[0]); poner('caMC', p.mezcla[1]); } else {

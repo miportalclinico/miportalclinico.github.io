@@ -438,6 +438,20 @@
     return { tipo: n === 0 ? 'basal' : n === 1 ? 'plus' : 'bolo', basal, tomas, lineas };
   }
 
+  /**
+   * Inicio de insulina en casa, sin pauta previa. d: {peso, prudente (mayor frágil o FG <30), pauta ('basal'|'plus'), toma}
+   * ADA 2027, secc. 9: basal 0,1–0,2 UI/kg/día; se usa 0,2, y 0,1 si hay riesgo de hipoglucemia. Bolo: 4 UI o el 10 % de la basal.
+   */
+  function inicioCasa(d) {
+    if (!(d.peso > 0)) return null;
+    if (!(d.peso >= 25 && d.peso <= 300)) return { falta: 'Escribe el peso (25–300 kg).' };
+    const k = d.prudente ? 0.1 : 0.2, basal = Math.max(1, R(d.peso * k)), tomas = [0, 0, 0];
+    const lineas = [`Inicio: ${fmt(k, 1)} UI/kg/día × ${fmt(d.peso, d.peso % 1 ? 1 : 0)} kg = ${basal} UI de basal.`];
+    if (d.pauta === 'plus') { const x = Math.max(4, R(basal * 0.1)); tomas[d.toma ?? 1] = x; lineas.push(`Un bolo en la comida principal: ${x} UI.`); }
+    lineas.push('Mantener sus antidiabéticos orales, si no hay contraindicación.');
+    return { tipo: d.pauta === 'plus' ? 'plus' : 'basal', basal, tomas, lineas };
+  }
+
   /* ---------- Texto para la hoja de tratamiento ---------- */
 
   const CONTROLES = {
@@ -563,7 +577,7 @@
   const API = {
     factorRenal, ESCALA, COLUMNAS, columnaCorreccion, correccion, ajusteBasal,
     planta, REGLA, corticoideRango, CORTICOIDES, ukgCorticoide, corticoides, PERFUSION, DILUCIONES, perfusion, ordenPerfusion, transicion,
-    INSULINAS, MEZCLAS, COMIDAS, destinos, cambiar, MIRA, AJUSTE_BASAL, ajusteRapida, ajustar, pasoACasa, fmt, CONTROLES, ordenCorreccion, ordenPauta, HORAS, factorSensibilidad, hojaCasa,
+    INSULINAS, MEZCLAS, COMIDAS, destinos, cambiar, MIRA, AJUSTE_BASAL, ajusteRapida, ajustar, pasoACasa, inicioCasa, fmt, CONTROLES, ordenCorreccion, ordenPauta, HORAS, factorSensibilidad, hojaCasa,
   };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else raiz.PautasInsulina = API;
