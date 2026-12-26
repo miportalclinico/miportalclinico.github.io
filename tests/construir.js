@@ -56,6 +56,8 @@ function catalogoLigero() {
     else if (g.nuevo) { const n = {id: g.id, nombre: g.nombre, familias: g.familias, alias: g.alias}; meds.push(n); porId.set(g.id, n); }
   }
   meds.sort((a, b) => a.id.localeCompare(b.id));
+  // Compacto: el nombre solo cuando difiere del id y los alias solo si los hay (se carga al abrir la página).
+  for (const m of meds) { if (m.nombre === m.id) delete m.nombre; if (!m.alias || !m.alias.length) delete m.alias; if (!m.familias || !m.familias.length) delete m.familias; }
   const comb = seed.combinaciones.map((c) => ({id: c.id, marca: c.marca, alias: c.alias || [], componentes: c.componentes}));
   return '/* Catálogo de nombres para el reconocimiento de tratamientos · GENERADO con node tests/construir.js: no editar a mano. */\n'
     + '(function(root){root.PCTreatmentCatalogue=' + JSON.stringify({medicamentos: meds, combinaciones: comb}) + ';})(typeof window!=="undefined"?window:globalThis);\n';

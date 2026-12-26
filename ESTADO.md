@@ -4,7 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
-> Última actualización: 26/12/2026 (Claude, Revisión de tratamientos: catálogo ampliado de fármacos y marcas).
+> Última actualización: 26/12/2026 (Claude, Revisión de tratamientos: catálogo ampliado e interacciones, tanda 1).
 > Última actualización: 26/12/2026 (Claude, Analíticas: orientación de líquidos biológicos).
 > Última actualización: 26/12/2026 (Claude, Analíticas: índices sugeridos y LCR corregido por hematíes).
 > Última actualización: 26/12/2026 (Claude, Consulta de ETEV: pestaña «Oncológicos»).
@@ -60,6 +60,10 @@
 - Los principios se añaden en `tests/tratamientos/catalogo_ampliado.js` (una línea cada uno). Las marcas salen solas de `fotos_medicamentos.json`. Nombres que son palabras corrientes: `tests/tratamientos/marcas_excluidas.js`. Después, `cd tests && node construir.js && node lista_offline.js`.
 - Asociaciones cuyo orden de dosis no se conoce: se muestran los principios, pero no la concentración, con aviso para comprobarla.
 - Que un fármaco se reconozca no significa que tenga interacciones cargadas: esa ampliación va aparte.
+- **Interacciones, tanda 1 (cardiovascular, anticoagulantes y antiagregantes).** Lista redactada por ChatGPT a partir de fichas técnicas; Claude comprobó los enlaces y la incorporó a `src/interacciones/datos.ts` (grupos de riesgo). La mayoría de las reglas ya existían: lo que faltaba eran fármacos. Añadidos a sus grupos: IECA (trandolapril, fosinopril, quinapril, benazepril, cilazapril, zofenopril), eprosartán, ketoprofeno, piroxicam, avanafilo, nelfinavir, quinidina, hidroquinidina, disopiramida, tinzaparina, dalteparina, nadroparina, fondaparinux, glecaprevir/pibrentasvir; alias «aliskireno» y «trimetoprima/sulfametoxazol»; atazanavir pasa a inhibidor potente de CYP3A4 (FT de ticagrelor) y amiodarona a `qtX` (su FT 4.3 contraindica asociarla con los de riesgo conocido de torsade).
+- Reglas nuevas: `G-FC-06` digoxina + diurético (hipopotasemia), `G-PGP-06` dabigatrán + inhibidor potente de P-gp, `G-2C9-04` AVK + macrólido.
+- El catálogo ligero (`analizador_tratamientos_datos.js`) iba a rebasar el límite de 200 KB de scripts al abrir: ahora se genera sin repetir el nombre cuando coincide con el id y sin listas vacías (36 → 25 KB).
+- Sin tocar: las reglas por pareja de `portal_interacciones_data.js`, que mandan sobre las de grupo. Hay niveles distintos entre fármacos del mismo grupo (apixabán con ibuprofeno sale «precaución» y con dexketoprofeno «relevante»): pendiente de decidir con Javier.
 
 ## 26/12/2026 · Claude · Analíticas: índices sugeridos (pedido por Javier)
 

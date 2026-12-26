@@ -79,6 +79,24 @@ test('Interacciones frecuentes en primaria y medicina interna', () => {
   hay('Calcio 500 mg 0-1-0\nLevotiroxina 75 mcg 1-0-0', ['Carbonato calcico', 'Levotiroxina'], 'precaución');
 });
 
+test('Tanda cardiovascular, anticoagulantes y antiagregantes (26/12/2026)', () => {
+  // Fármacos que antes no se reconocían.
+  hay('Entresto 24/26 mg 1-0-1\nZofenopril 30 mg 1-0-0', ['Sacubitrilo/valsartán', 'Zofenopril'], 'contraindicación');
+  hay('Trandolapril 2 mg 1-0-0\nCandesartán 8 mg 1-0-0', ['Trandolapril', 'Candesartan'], 'relevante');
+  hay('Eprosartán 600 mg 1-0-0\nIbuprofeno 600 mg cada 8 horas', ['Eprosartán', 'Ibuprofeno'], 'precaución');
+  hay('Acenocumarol según pauta\nPiroxicam 20 mg 1-0-0', ['Acenocumarol', 'Piroxicam'], 'relevante');
+  hay('Mononitrato de isosorbida 40 mg 1-0-0\nAvanafilo 100 mg si precisa', ['Mononitrato de isosorbida', 'Avanafilo'], 'contraindicación');
+  hay('Apixabán 5 mg 1-0-1\nFondaparinux 2,5 mg sc cada 24 horas', ['Apixaban', 'Fondaparinux'], 'contraindicación');
+  hay('Dabigatrán 110 mg 1-0-1\nMaviret 1-0-0', ['Dabigatran', 'Glecaprevir'], 'contraindicación');
+  hay('Eplerenona 25 mg 1-0-0\nNelfinavir 1250 mg cada 12 horas', ['Eplerenona', 'Nelfinavir'], 'contraindicación');
+  // Reglas nuevas.
+  hay('Digoxina 0,25 mg 1-0-0\nHidroclorotiazida 25 mg 1-0-0', ['Digoxina', 'Hidroclorotiazida'], 'precaución');
+  hay('Acenocumarol según pauta\nEritromicina 500 mg cada 8 horas', ['Acenocumarol', 'Eritromicina'], 'relevante');
+  // La ficha técnica de amiodarona contraindica asociarla con los de riesgo conocido de torsade.
+  hay('Amiodarona 200 mg 1-0-0\nSulpirida 50 mg 1-0-1', ['Amiodarona', 'Sulpirida'], 'contraindicación');
+  hay('Ticagrelor 90 mg 1-0-1\nAtazanavir 300 mg 1-0-0', ['Ticagrelor', 'Atazanavir'], 'contraindicación');
+});
+
 test('Sin duplicados: una coincidencia por pareja y tema, la más grave', () => {
   const r = interacciones('Citalopram 20 mg 1-0-0\nEscitalopram 10 mg 1-0-0');
   const qt = r.filter((x) => /^G-QT/.test(x.id));
