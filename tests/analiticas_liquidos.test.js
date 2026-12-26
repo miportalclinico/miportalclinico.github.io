@@ -85,3 +85,26 @@ test('En pantalla: aparece con líquidos, no entra en el informe y desaparece si
   await c.pulsar('#processBtn');
   assert.equal(await c.page.isVisible('#fluidBlock'), false);
 }));
+
+test('Tabla de rangos: marca dónde cae cada valor y solo eso', () => {
+  const marcadas = (texto) => { const t = orienta(texto).table; return Array.from(t.rows, (r) => r.cells.map((x, i) => (x.hit ? t.head[i + 2] : null)).filter(Boolean).join('+')); };
+  const s = marcadas(sin('18.000', 80, 'Se observan cristales de urato'));
+  assert.deepEqual(s.slice(0, 3), ['Inflamatorio', 'Inflamatorio+Séptico', 'Inflamatorio']);
+  assert.equal(marcadas(sin('600', 10))[0], 'No inflamatorio');
+  const l = marcadas(lcr(1800, 'PMN 92 %', 250, 15));
+  assert.deepEqual(l.slice(0, 2), ['Bacteriana', 'Bacteriana']);
+  assert.equal(l[3], 'Bacteriana+Tuberculosa+Fúngica');
+  // Sin el dato no se marca nada.
+  assert.deepEqual(marcadas('LCR\nLeucocitos 3 /µL'), ['Normal', '', '', '', '', '']);
+});
+
+test('En pantalla: la tabla se abre al pulsar el nombre del líquido y sigue abierta al redibujar', () => con('editor_analiticas.html', async (c) => {
+  await c.escribir('rawInput', sin('18.000', 80));
+  await c.pulsar('#processBtn');
+  assert.equal(await c.page.isVisible('#fluidTable-sinovial'), false);
+  await c.page.click('[data-fluid="sinovial"] .fluidTitle');
+  assert.equal(await c.page.isVisible('#fluidTable-sinovial'), true);
+  assert.match(limpio(await c.page.$eval('#fluidTable-sinovial', (e) => e.textContent)), /18\.000.*✓ 2\.000–50\.000/);
+  await c.pulsar('#regenBtn');
+  assert.equal(await c.page.isVisible('#fluidTable-sinovial'), true);
+}));

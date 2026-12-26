@@ -11,6 +11,7 @@
  *   autoinmunidad.ts  autoanticuerpos: enfermedades asociadas y positivo/negativo
  *   sedimento.ts  cilindros del sedimento urinario: significado y causas
  *   orientacion.ts  líquidos biológicos: a qué patrón se parecen (Revisión) y LCR corregido por hematíes
+ *   tablas_liquidos.ts  tablas de rangos de cada líquido, con los valores del paciente marcados
  *   informe.ts   format(): de resultados al texto del informe */
 import {ORDER, TITLES} from './catalogo';
 import {parse} from './lector';

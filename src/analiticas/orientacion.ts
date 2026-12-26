@@ -5,15 +5,17 @@ import type {Item} from './tipos';
 import {asCells, clean, displayNum} from './texto';
 import {gdl, lightCriteria, lightModified, mgdl, serumItem, uL} from './informe';
 import {FLUID_TITLES} from './liquidos';
+import {fluidTable, type FluidTable} from './tablas_liquidos';
 
 export interface Conclusion {title: string; detail: string}
-export interface FluidOrientation {id: string; title: string; conclusions: Conclusion[]; findings: {text: string; altered: boolean}[]; missing: string[]; limits: string[]}
+export interface FluidOrientation {id: string; title: string; conclusions: Conclusion[]; findings: {text: string; altered: boolean}[]; missing: string[]; limits: string[]; table?: FluidTable|null}
 
 export const FLUID_SOURCES: [string,string][]=[
  ['Cerebrospinal Fluid Analysis. Am Fam Physician 2021 (LCR)','https://www.aafp.org/pubs/afp/issues/2021/0401/p422.html'],
  ['LCR en las meningitis. Manual MSD','https://www.msdmanuals.com/professional/multimedia/table/cerebrospinal-fluid-findings-in-meningitis'],
  ['Margaretten ME, et al. Does this adult patient have septic arthritis? JAMA 2007','https://pubmed.ncbi.nlm.nih.gov/17405973/'],
  ['Clasificación de los derrames sinoviales. Manual MSD','https://www.msdmanuals.com/professional/multimedia/table/classification-of-synovial-effusions'],
+ ['Monoartritis aguda y líquido sinovial. UCSF Hospital Handbook','https://hospitalhandbook.ucsf.edu/node/861'],
  ['Peritonitis bacteriana espontánea y secundaria. Universidad de Washington','https://www.hepatitisc.uw.edu/go/management-cirrhosis-related-complications/spontaneous-bacterial-peritonitis-recognition-management/core-concept/2'],
  ['Análisis del líquido ascítico. Clin Chem Lab Med 2023','https://www.degruyterbrill.com/document/doi/10.1515/cclm-2023-1112/html'],
  ['Diagnostic Approach to Pleural Effusion in Adults. Am Fam Physician 2006','https://www.aafp.org/pubs/afp/issues/2006/0401/p1211.html'],
@@ -31,6 +33,8 @@ const glucose=(e: Item|null)=>{if(!e)return null;const u=unitOf(e);return u==='m
 const lactate=(e: Item|null)=>{if(!e)return null;const u=unitOf(e);return u==='mmol/l'?e.num:u==='mg/dl'?e.num/9.01:null;};
 const protein=(e: Item|null)=>{if(!e)return null;const f=({'mg/dl':0.001,'mg/l':0.0001} as Record<string,number>)[unitOf(e)];return f?e.num*f:gdl(e);};// g/dL
 const trig=(e: Item|null)=>{if(!e)return null;const u=unitOf(e);return u==='mg/dl'?e.num:u==='mmol/l'?e.num*88.57:null;};
+const quot=(a: number|null,b: number|null)=>a!==null&&b!==null&&b>0?a/b:null;
+const minus=(a: number|null,b: number|null)=>a!==null&&b!==null?a-b:null;
 const n=(x: number,d=0)=>displayNum(x,d);
 const cellsText=(x: number)=>Math.round(x).toLocaleString('es-ES',{useGrouping:true}).replace(/^(\d)(\d{3})$/,'$1.$2')+'/µL';
 
@@ -109,6 +113,7 @@ function csf(items: Item[]): FluidOrientation{
  }
  if(eos!==null&&eos>=10)say('Eosinófilos '+n(eos)+' %','Parásitos, algunos hongos, fármacos o material intratecal.');
  if(r.rbc!==null&&r.rbc>=CSF_RBC_MIN||/xantocr/i.test(r.text('aspecto').join(' ')))say(/xantocr/i.test(r.text('aspecto').join(' '))?'Xantocromía':'LCR con hematíes',/xantocr/i.test(r.text('aspecto').join(' '))?'Hemorragia subaracnoidea; también proteínas muy altas o ictericia.':'Punción traumática o hemorragia subaracnoidea.');
+ o.table=fluidTable(o.id,{leu,pmn,prot,ratio,glu,lac});
  return o;
 }
 
@@ -159,6 +164,7 @@ function synovial(items: Item[]): FluidOrientation{
  }else say('Recuento normal');
  if(r.blood)say('Aspecto hemático','Traumatismo, fractura, anticoagulación, coagulopatía o punción traumática.');
  o.limits.push('No vale para prótesis articulares: sus umbrales son mucho más bajos.');
+ o.table=fluidTable(o.id,{leu,pmn,crystals:cr?(cr.length?1:0):null});
  return o;
 }
 
@@ -195,6 +201,7 @@ function ascitic(items: Item[]): FluidOrientation{
  if(above('bilirrubina','bili_total'))say('Bilirrubina mayor que en sangre','Puede ser fuga biliar o perforación intestinal alta.');
  if(above('creatinina','creatinina'))say('Creatinina mayor que en sangre','Puede haber orina en el peritoneo.');
  if(!o.conclusions.length)say('Faltan datos para orientar');
+ o.table=fluidTable(o.id,{abs,grad,prot,ada,tg});
  return o;
 }
 
@@ -232,6 +239,7 @@ function pleural(items: Item[]): FluidOrientation{
  if(am&&amTop!==null&&unitOf(am)===unitOf(as)&&am.num>amTop)say('Amilasa alta','Pancreatitis, rotura esofágica o neoplasia.');
  const bnp=r.get('ntprobnp');if(bnp&&/^(?:pg\/ml|ng\/l)$/.test(unitOf(bnp))&&bnp.num>1500)say('NT-proBNP alto en el líquido','Apoya insuficiencia cardiaca.');
  if(!o.conclusions.length)say('Faltan datos para orientar');
+ o.table=fluidTable(o.id,{protRatio:quot(gdl(r.get('proteinas')),gdl(serumItem(items,'proteinas'))),ldhRatio:quot(uL(r.get('ldh')),uL(serumItem(items,'ldh'))),grad:minus(gdl(serumItem(items,'albumina')),gdl(r.get('albumina'))),ph,glu,pmn,mn:pmn===null?null:100-pmn,eos,ada,tg,hct:quot(hp?hp.num:null,hs?hs.num:null),bnp:bnp&&/^(?:pg\/ml|ng\/l)$/.test(unitOf(bnp))?bnp.num:null});
  return o;
 }
 

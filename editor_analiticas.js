@@ -2640,12 +2640,73 @@
     return { items, cultures, unrecognized, skipped, dates: [...dates], multipleDates: dates.size > 1, gas, seenGas, texts, personal, issues };
   }
 
+  // ../src/analiticas/tablas_liquidos.ts
+  var over = (x) => (v) => v > x;
+  var from = (x) => (v) => v >= x;
+  var under = (x) => (v) => v < x;
+  var upTo = (x) => (v) => v <= x;
+  var between = (a, b) => (v) => v > a && v <= b;
+  var DEFS = {
+    lcr: { head: ["Normal", "Bacteriana", "Vírica", "Tuberculosa", "Fúngica"], rows: [
+      { name: "Leucocitos/µL", key: "leu", cells: [["≤5", upTo(5)], [">1.000 (menos al inicio)", over(1e3)], ["5–1.000", between(5, 1e3)], ["5–500, a veces hasta 1.000", between(5, 500)], ["5–500", between(5, 500)]] },
+      { name: "PMN %", key: "pmn", cells: ["Sin predominio", [">50", (v, a) => v > 50 && a.leu > 5], ["≤50 (más las primeras 24–48 h)", (v, a) => v <= 50 && a.leu > 5], ["≤50 o mixto", (v, a) => v <= 50 && a.leu > 5], ["≤50", (v, a) => v <= 50 && a.leu > 5]] },
+      { name: "Proteínas mg/dL", key: "prot", cells: [["≤50", upTo(50)], ["Altas, a menudo >220", over(220)], ["Hasta 150", upTo(150)], ["100–200 o más", from(100)], ["50–250", between(50, 250)]] },
+      { name: "Glucosa LCR/sangre", key: "ratio", dec: 2, cells: [["≥0,4", from(0.4)], ["<0,4", under(0.4)], ["≥0,4", from(0.4)], ["<0,4", under(0.4)], ["<0,4", under(0.4)]] },
+      { name: "Glucosa mg/dL", key: "glu", cells: [["≥40", from(40)], ["<40", under(40)], ["≥40", from(40)], ["<40", under(40)], ["<40", under(40)]] },
+      { name: "Lactato mmol/L", key: "lac", dec: 1, cells: [["1,3–2,4", upTo(2.4)], [">3,9", over(3.9)], ["Normal", upTo(2.4)], "Alto", "—"] }
+    ], note: "Si la glucemia está alta, vale más el cociente que la glucosa en mg/dL. Los rangos se solapan." },
+    sinovial: { head: ["Normal", "No inflamatorio", "Inflamatorio", "Séptico"], rows: [
+      { name: "Leucocitos/µL", key: "leu", cells: [["≤200", upTo(200)], ["200–2.000", between(200, 2e3)], ["2.000–50.000", between(2e3, 5e4)], [">50.000 (o ≥25.000 con ≥90 % de PMN)", (v, a) => v > 5e4 || v >= 25e3 && a.pmn != null && a.pmn >= 90]] },
+      { name: "PMN %", key: "pmn", cells: [["<25", under(25)], ["<25", under(25)], [">50", over(50)], [">75, a menudo ≥90", over(75)]] },
+      { name: "Cristales", key: "crystals", cells: [["No", (v) => v === 0], ["No", (v) => v === 0], ["Sí en gota y pirofosfato", (v) => v === 1], "Suele no haber; si los hay, no la descartan"] },
+      { name: "Aspecto", cells: ["Transparente", "Transparente, amarillo claro", "Amarillo turbio", "Turbio o purulento"] },
+      { name: "Ejemplos", cells: ["—", "Artrosis, traumatismo, osteonecrosis", "Artritis reumatoide, espondiloartritis, gota, pirofosfato, gonococo, tuberculosis", "Artritis bacteriana"] }
+    ], note: "La gota y el pirofosfato pueden superar los 50.000 leucocitos/µL. No vale para prótesis articulares." },
+    pleural: { head: ["Rango", "Orienta a"], rows: [
+      { name: "Proteínas líquido/suero", key: "protRatio", dec: 2, cells: [[">0,5", over(0.5)], "Exudado"] },
+      { name: "LDH líquido/suero", key: "ldhRatio", dec: 2, cells: [[">0,6", over(0.6)], "Exudado"] },
+      { name: "Albúmina suero − líquido g/dL", key: "grad", dec: 1, cells: [[">1,2", over(1.2)], "Trasudado, aunque los otros criterios den exudado (diuréticos)"] },
+      { name: "pH", key: "ph", dec: 2, cells: [["<7,20", under(7.2)], "Paraneumónico complicado o empiema; también neoplasia, tuberculosis, rotura esofágica"] },
+      { name: "Glucosa mg/dL", key: "glu", cells: [["<60", under(60)], "Paraneumónico complicado o empiema, artritis reumatoide, tuberculosis, neoplasia"] },
+      { name: "PMN %", key: "pmn", cells: [[">50", over(50)], "Paraneumónico, embolia pulmonar, proceso abdominal"] },
+      { name: "Mononucleares %", key: "mn", cells: [[">50", over(50)], "Neoplasia, tuberculosis, embolia pulmonar; >90 % más propio de tuberculosis o linfoma"] },
+      { name: "Eosinófilos %", key: "eos", cells: [[">10", over(10)], "Aire o sangre en la pleura; muchas veces sin causa"] },
+      { name: "ADA U/L", key: "ada", cells: [[">40", over(40)], "Tuberculosis si predominan mononucleares; empiema si predominan PMN"] },
+      { name: "Triglicéridos mg/dL", key: "tg", cells: [[">110", over(110)], "Quilotórax"] },
+      { name: "Hematocrito líquido/sangre", key: "hct", dec: 2, cells: [["≥0,5", from(0.5)], "Hemotórax"] },
+      { name: "NT-proBNP pg/mL", key: "bnp", cells: [[">1.500", over(1500)], "Insuficiencia cardiaca"] }
+    ], note: "También es exudado si la LDH del líquido supera 2/3 del límite alto de la sérica." },
+    ascitico: { head: ["Rango", "Orienta a"], rows: [
+      { name: "PMN/µL", key: "abs", cells: [["<250", under(250)], "Sin datos de peritonitis bacteriana"] },
+      { name: "PMN/µL", key: "abs", cells: [["≥250", from(250)], "Peritonitis bacteriana. Secundaria si además hay 2 de 3: proteínas >1 g/dL, glucosa <50 mg/dL, LDH mayor que el límite sérico"] },
+      { name: "GASA g/dL", key: "grad", dec: 1, cells: [["≥1,1 con proteínas <2,5 g/dL", (v, a) => v >= 1.1 && a.prot != null && a.prot < 2.5], "Cirrosis"] },
+      { name: "GASA g/dL", key: "grad", dec: 1, cells: [["≥1,1 con proteínas ≥2,5 g/dL", (v, a) => v >= 1.1 && a.prot != null && a.prot >= 2.5], "Insuficiencia cardiaca, Budd-Chiari precoz"] },
+      { name: "GASA g/dL", key: "grad", dec: 1, cells: [["<1,1 con proteínas ≥2,5 g/dL", (v, a) => v < 1.1 && a.prot != null && a.prot >= 2.5], "Carcinomatosis peritoneal, tuberculosis, pancreatitis"] },
+      { name: "GASA g/dL", key: "grad", dec: 1, cells: [["<1,1 con proteínas <2,5 g/dL", (v, a) => v < 1.1 && a.prot != null && a.prot < 2.5], "Síndrome nefrótico"] },
+      { name: "ADA U/L", key: "ada", cells: [["≥40", from(40)], "Tuberculosis peritoneal"] },
+      { name: "Triglicéridos mg/dL", key: "tg", cells: [[">200", over(200)], "Ascitis quilosa"] },
+      { name: "Amilasa", cells: ["Mayor que en sangre", "Ascitis pancreática o perforación"] },
+      { name: "Bilirrubina", cells: ["Mayor que en sangre", "Fuga biliar o perforación"] },
+      { name: "Creatinina", cells: ["Mayor que en sangre", "Orina en el peritoneo"] }
+    ], note: "GASA = albúmina en sangre − albúmina en líquido ascítico." }
+  };
+  function fluidTable(id, values) {
+    const d = DEFS[id];
+    if (!d) return null;
+    return { head: ["Dato", "Paciente", ...d.head], note: d.note, rows: d.rows.map((r) => {
+      const v = r.key ? values[r.key] : null, has = v !== null && v !== void 0;
+      const patient = !has ? "—" : r.key === "crystals" ? v ? "Sí" : "No" : r.dec === void 0 ? String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ".") : displayNum(v, r.dec);
+      return { name: r.name, patient, cells: r.cells.map((c) => typeof c === "string" ? { text: c, hit: false } : { text: c[0], hit: has && c[1](v, values) }) };
+    }) };
+  }
+
   // ../src/analiticas/orientacion.ts
   var FLUID_SOURCES = [
     ["Cerebrospinal Fluid Analysis. Am Fam Physician 2021 (LCR)", "https://www.aafp.org/pubs/afp/issues/2021/0401/p422.html"],
     ["LCR en las meningitis. Manual MSD", "https://www.msdmanuals.com/professional/multimedia/table/cerebrospinal-fluid-findings-in-meningitis"],
     ["Margaretten ME, et al. Does this adult patient have septic arthritis? JAMA 2007", "https://pubmed.ncbi.nlm.nih.gov/17405973/"],
     ["Clasificación de los derrames sinoviales. Manual MSD", "https://www.msdmanuals.com/professional/multimedia/table/classification-of-synovial-effusions"],
+    ["Monoartritis aguda y líquido sinovial. UCSF Hospital Handbook", "https://hospitalhandbook.ucsf.edu/node/861"],
     ["Peritonitis bacteriana espontánea y secundaria. Universidad de Washington", "https://www.hepatitisc.uw.edu/go/management-cirrhosis-related-complications/spontaneous-bacterial-peritonitis-recognition-management/core-concept/2"],
     ["Análisis del líquido ascítico. Clin Chem Lab Med 2023", "https://www.degruyterbrill.com/document/doi/10.1515/cclm-2023-1112/html"],
     ["Diagnostic Approach to Pleural Effusion in Adults. Am Fam Physician 2006", "https://www.aafp.org/pubs/afp/issues/2006/0401/p1211.html"]
@@ -2677,6 +2738,8 @@
     const u = unitOf(e);
     return u === "mg/dl" ? e.num : u === "mmol/l" ? e.num * 88.57 : null;
   };
+  var quot = (a, b) => a !== null && b !== null && b > 0 ? a / b : null;
+  var minus = (a, b) => a !== null && b !== null ? a - b : null;
   var n = (x, d = 0) => displayNum(x, d);
   var cellsText = (x) => Math.round(x).toLocaleString("es-ES", { useGrouping: true }).replace(/^(\d)(\d{3})$/, "$1.$2") + "/µL";
   var CSF_RBC_MIN = 500;
@@ -2758,6 +2821,7 @@
     }
     if (eos !== null && eos >= 10) say("Eosinófilos " + n(eos) + " %", "Parásitos, algunos hongos, fármacos o material intratecal.");
     if (r.rbc !== null && r.rbc >= CSF_RBC_MIN || /xantocr/i.test(r.text("aspecto").join(" "))) say(/xantocr/i.test(r.text("aspecto").join(" ")) ? "Xantocromía" : "LCR con hematíes", /xantocr/i.test(r.text("aspecto").join(" ")) ? "Hemorragia subaracnoidea; también proteínas muy altas o ictericia." : "Punción traumática o hemorragia subaracnoidea.");
+    o.table = fluidTable(o.id, { leu, pmn, prot, ratio, glu, lac });
     return o;
   }
   var CRYSTAL_NO = /\bno\b|\bni\b|negativ|ausen|\bsin\b|ning[uú]n/i;
@@ -2807,6 +2871,7 @@
     } else say("Recuento normal");
     if (r.blood) say("Aspecto hemático", "Traumatismo, fractura, anticoagulación, coagulopatía o punción traumática.");
     o.limits.push("No vale para prótesis articulares: sus umbrales son mucho más bajos.");
+    o.table = fluidTable(o.id, { leu, pmn, crystals: cr ? cr.length ? 1 : 0 : null });
     return o;
   }
   function ascitic(items) {
@@ -2847,6 +2912,7 @@
     if (above("bilirrubina", "bili_total")) say("Bilirrubina mayor que en sangre", "Puede ser fuga biliar o perforación intestinal alta.");
     if (above("creatinina", "creatinina")) say("Creatinina mayor que en sangre", "Puede haber orina en el peritoneo.");
     if (!o.conclusions.length) say("Faltan datos para orientar");
+    o.table = fluidTable(o.id, { abs, grad, prot, ada, tg });
     return o;
   }
   function pleural(items) {
@@ -2886,6 +2952,7 @@
     const bnp = r.get("ntprobnp");
     if (bnp && /^(?:pg\/ml|ng\/l)$/.test(unitOf(bnp)) && bnp.num > 1500) say("NT-proBNP alto en el líquido", "Apoya insuficiencia cardiaca.");
     if (!o.conclusions.length) say("Faltan datos para orientar");
+    o.table = fluidTable(o.id, { protRatio: quot(gdl(r.get("proteinas")), gdl(serumItem(items, "proteinas"))), ldhRatio: quot(uL(r.get("ldh")), uL(serumItem(items, "ldh"))), grad: minus(gdl(serumItem(items, "albumina")), gdl(r.get("albumina"))), ph, glu, pmn, mn: pmn === null ? null : 100 - pmn, eos, ada, tg, hct: quot(hp ? hp.num : null, hs ? hs.num : null), bnp: bnp && /^(?:pg\/ml|ng\/l)$/.test(unitOf(bnp)) ? bnp.num : null });
     return o;
   }
   var REVIEWERS = { lcr: csf, sinovial: synovial, ascitico: ascitic, pleural };

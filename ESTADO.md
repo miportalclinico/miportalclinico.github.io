@@ -443,6 +443,7 @@
 ### 26/12/2026 · Claude · rama `claude/orientacion-liquidos` (Analíticas: orientación de líquidos)
 - Bloque `#fluidBlock` «Orientación de los líquidos» al final de «Revisión» (LCR, sinovial, ascítico y pleural): a qué patrón se parece, datos que lo apoyan y qué falta. No entra en el informe. Pericárdico no: sin criterios bioquímicos fiables.
 - Reglas y fuentes en `src/analiticas/orientacion.ts` (`LabEditor.fluidReview`). La corrección del LCR por hematíes también está ahí (`LabEditor.csfCorrection`) y la usan los dos sitios.
+- Al pulsar el nombre del líquido se abre su tabla de rangos (`src/analiticas/tablas_liquidos.ts`), con ✓ donde cae cada valor. Si se cambia un umbral, cambiarlo en los dos archivos.
 - El lector ya lee «Cristales» en los líquidos (antes se perdían sin aviso): salen en el informe y en la orientación.
 - Pruebas: `tests/analiticas_liquidos.test.js`.
 - Revisión de tratamientos (`fold()` en `src/tratamientos/interfaz/index.ts`): un apartado recién abierto podía cerrarse solo si en ese instante terminaba de cargar la base de interacciones. Corregido; prueba `tests/analizador_plegados.test.js`.

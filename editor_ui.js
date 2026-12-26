@@ -225,12 +225,25 @@ function renderCastBlock(data){
  src.append(ul);box.append(src);
 }
 // Líquidos biológicos: a qué patrón se parecen y con qué datos. Nunca entra en el texto del informe.
+const openFluidTables=new Set();
+function fluidTableNode(t,title){
+ const mk=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
+ const wrap=mk('div'),table=mk('table'),hr=mk('tr'),head=mk('thead'),body=mk('tbody');wrap.className='fluidTable';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Tabla de rangos: '+title);
+ for(const h of t.head){const th=mk('th',h);th.scope='col';hr.append(th);}head.append(hr);
+ for(const r of t.rows){const tr=mk('tr'),th=mk('th',r.name);th.scope='row';const pt=mk('td',r.patient);pt.className='pt';tr.append(th,pt);
+  r.cells.forEach((c,i)=>{const td=mk('td'),val=mk('span',(c.hit?'✓ ':'')+c.text);td.dataset.label=t.head[i+2];if(c.hit)td.className='hit';td.append(val);tr.append(td);});body.append(tr);}
+ table.append(head,body);wrap.append(table);return wrap;
+}
 function renderFluidBlock(data){
  const box=$('fluidBlock');box.replaceChildren();box.hidden=!data.fluids.length;if(box.hidden)return;
  const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
  const head=mk('div','autoHead');head.append(mk('h3','','Orientación de los líquidos'));box.append(head);
  for(const f of data.fluids){
-  const row=mk('div','fluidRow');row.dataset.fluid=f.id;row.append(mk('div','reviewGroup',f.title));
+  const row=mk('div','fluidRow');row.dataset.fluid=f.id;
+  const btn=mk('button','fluidTitle'),panel=mk('div','fluidPanel'),label=mk('span','fluidMore');btn.type='button';panel.id='fluidTable-'+f.id;btn.setAttribute('aria-controls',panel.id);btn.append(mk('span','',f.title),label);
+  panel.append(fluidTableNode(f.table,f.title),mk('p','autoFoot','✓ = donde cae el valor del paciente. '+f.table.note));
+  const show=on=>{on?openFluidTables.add(f.id):openFluidTables.delete(f.id);panel.hidden=!on;btn.setAttribute('aria-expanded',String(on));label.textContent=on?'Ocultar rangos ▴':'Ver rangos ▾';};
+  show(openFluidTables.has(f.id));btn.addEventListener('click',()=>show(panel.hidden));row.append(btn,panel);
   for(const c of f.conclusions){const p=mk('p','fluidSay');p.append(mk('b','',c.title));if(c.detail)p.append(mk('span','autoMain',c.detail));row.append(p);}
   if(f.findings.length){const chips=mk('div','autoChips');for(const x of f.findings)chips.append(mk('span',x.altered?'pos':'neg',x.text));row.append(chips);}
   if(f.missing.length)row.append(mk('p','autoFoot','Para afinar falta: '+f.missing.join(', ')+'.'));
