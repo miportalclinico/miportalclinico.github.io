@@ -7,6 +7,11 @@ const A:any=(globalThis as any).TreatmentAnalyzer;
 const $=(id:string):any=>document.getElementById(id);
 let items=[],order=[],draggingId=null;
 let ppiDecisions=new Map();
+// Fármacos a evitar o revisar en el mayor: edad escrita por el usuario y avisos descartados o puestos en la copia.
+let edadPaciente:number|null=null;
+const despreDescartados=new Set<string>();
+const despreCopia=new Set<string>();
+const despreCerrados=new Set<string>();
 function el(tag:string,className='',text?:any):any{const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=String(text);return n;}
 // Iconos propios (css/iconos.css) en lugar de emojis.
 function icono(n:string){const s=el('span','pcIc pcIc-'+n);s.setAttribute('aria-hidden','true');return s;}
@@ -246,8 +251,10 @@ function exportFinal(){
   for(const o of OPCIONES)if(d.opciones.includes(o.id))ardor.add('- '+o.texto);
  }
  const protector=[...retiradas,...ardor];
+ const revision=avisosDespre().filter(a=>despreCopia.has(a.id)&&!despreDescartados.has(a.id)).map(a=>'- '+a.copia);
 const inhaledNotes=$('copyMode').value==='patient'?orderedCopy().filter(m=>m.route==='IN'&&/budesonida|beclometasona|fluticasona|mometasona|ciclesonida/.test(A.normal(m.components.join(' ')))).map(m=>A.displayName(m)+': después de cada administración, enjuagar la boca con agua, hacer gárgaras y escupir el agua.'):[];
  const technique=inhalerInstructions();const head=[...extra,...thickenerLines()];return [head.length?head.join('\n'):'',pharmacology, ...inhaledNotes,technique.length?'TÉCNICA INHALATORIA\n'+technique.join('\n'):'',
+  revision.length?'REVISIÓN DE LA MEDICACIÓN\n'+revision.join('\n'):'',
   protector.length?(retiradas.length?'RETIRADA DEL PROTECTOR GÁSTRICO':'SI TIENE ARDOR')+'\n'+protector.join('\n'):'', $('suspendOthers').getAttribute('aria-pressed')==='true'?'Resto de su medicación suspendida.':''].filter(Boolean).join('\n\n');
 }
 
@@ -384,6 +391,59 @@ function renderDocumental(dest){
  dest.append(links);
  return result.matched.filter(x=>x.rule.categoria!=='informacion').length;
 }
+function avisosDespre():any[]{
+ const D=(window as any).TreatmentDeprescribing;
+ if(!D||!items.length)return [];
+ return D.evaluar(activos(),edadPaciente,{nombre:(m:any)=>A.displayName(m),prn:isPrn,unidades:(m:any)=>A.unitsPerDose(m)});
+}
+// Fármacos a evitar o revisar según el propio tratamiento y la edad (primera tanda, pedida por Javier el 26/12/2026).
+function renderDesprescripcion(dest){
+ const fila=el('div','edadFila');
+ const etiqueta=el('label','','Edad');etiqueta.setAttribute('for','edadPaciente');
+ const campo=el('input');campo.type='number';campo.id='edadPaciente';campo.min='0';campo.max='120';campo.inputMode='numeric';
+ campo.value=edadPaciente===null?'':String(edadPaciente);
+ campo.addEventListener('change',()=>{
+  const v=Number(String(campo.value).replace(',','.'));
+  edadPaciente=String(campo.value).trim()===''||!Number.isFinite(v)?null:Math.max(0,Math.min(120,Math.round(v)));
+  renderClinical();renderOrder();
+ });
+ fila.append(etiqueta,campo,el('span','edadUnidad','años'),el('small','hint','Sin la edad solo se muestran los avisos que no dependen de ella.'));
+ dest.append(fila);
+ if(!(window as any).TreatmentDeprescribing){
+  const espera=el('p','hint','Cargando…');dest.append(espera);
+  loadInteractions().then(()=>{if(items.length)renderClinical();}).catch(()=>{espera.textContent='No se ha podido cargar esta comprobación (¿sin conexión?). Vuelve a pulsar «Reconocer tratamiento».';});
+  return {n:0,alarm:false,text:'Cargando…'};
+ }
+ const avisos=avisosDespre();
+ const vivos=avisos.filter(a=>!despreDescartados.has(a.id));
+ if(!avisos.length){dest.append(el('p','hint',edadPaciente===null?'Ningún aviso con las reglas disponibles. Escribe la edad para ver también los que dependen de ella.':'Ningún aviso con las reglas disponibles.'));}
+ for(const a of [...vivos,...avisos.filter(x=>despreDescartados.has(x.id))]){
+  const fuera=despreDescartados.has(a.id);
+  const node=el('details','docInteraction '+(a.nivel==='alta'?'doc-contra':'doc-monitor')+(fuera?' despreFuera':''));
+  node.open=!fuera&&!despreCerrados.has(a.id);
+  node.addEventListener('toggle',()=>{node.open?despreCerrados.delete(a.id):despreCerrados.add(a.id);});
+  const sum=el('summary');
+  sum.append(el('span','docLabel',a.titulo+(a.matiz?' · '+a.matiz:'')),el('span','docStatus',fuera?'Descartado':a.nivel==='alta'?'Riesgo inmediato':'Revisar'));
+  node.append(sum);
+  const body=el('div','docBody');
+  body.append(el('p','',a.que),el('p','docFoot',a.porque));
+  const acciones=el('div','despreAcciones');
+  const enCopia=despreCopia.has(a.id);
+  const bCopia=button(enCopia?'Quitar de la copia':'Añadir a la copia',()=>{
+   if(despreCopia.has(a.id))despreCopia.delete(a.id);else despreCopia.add(a.id);
+   renderClinical();renderOrder();
+  },'segBtn');
+  bCopia.setAttribute('aria-pressed',String(enCopia));
+  const bFuera=button(fuera?'Recuperar':'Descartar',()=>{
+   if(despreDescartados.has(a.id)){despreDescartados.delete(a.id);}else{despreDescartados.add(a.id);despreCopia.delete(a.id);}
+   renderClinical();renderOrder();
+  },'quiet miniAction');
+  acciones.append(bCopia,bFuera);
+  body.append(acciones);node.append(body);dest.append(node);
+ }
+ citar('Fármacos a evitar o revisar','Criterios STOPP/START, versión 3 (O\u2019Mahony D, et al. Eur Geriatr Med. 2023)','https://pubmed.ncbi.nlm.nih.gov/37256475/');
+ return {n:vivos.length,alarm:vivos.some(a=>a.nivel==='alta'),text:vivos.length?String(vivos.length):'Sin avisos'};
+}
 function renderClinical(){
  const dest=$('clinicalReview');dest.replaceChildren();biblio.clear();if(!items.length){dest.append(el('p','muted','Introduce un tratamiento.'));return;}
  // Orden pedido por Javier (22/12/2026); la optimización va después, en #optimizationReview.
@@ -392,6 +452,7 @@ function renderClinical(){
  const fi=fold(dest,'inter','inter','Interacciones');const n=renderDocumental(fi.body);if(n===null)fi.set(0,false,'Cargando…');else fi.set(n,n>0);
  const fp=fold(dest,'poli','poli','Polipíldoras');const pp=renderPolypills(fp.body);fp.set(pp.n,false,pp.text);
  const fa=fold(dest,'acb','carga','Carga anticolinérgica');const ac=renderAnticholinergic(fa.body);fa.set(ac.n,ac.alarm,ac.text);
+ const fe=fold(dest,'despre','aviso','Fármacos a evitar o revisar');const de=renderDesprescripcion(fe.body);fe.set(de.n,de.alarm,de.text);
  const fractionContainer=el('div','fractionWarnings');fractionContainer.id='fractionWarnings';dest.append(fractionContainer);
  renderFractionWarnings();renderOptimization();renderBiblio();
 }
@@ -625,7 +686,7 @@ function parse(preserve=false){if(!preserve){$('suspendOthers').setAttribute('ar
  $('parseStatus').classList.remove('bad');items=result.items;aplicadas=[];ppiDecisions=new Map();prepararItems(items);textoLeido=raw;lineasIgnoradas=result.ignored||0;
  const meds=medicines(),others=items.filter(x=>x.kind!=='drug');const doubtful=meds.filter(m=>(m.captureNotes||[]).length).length;$('parseStatus').textContent=`Formato ${result.format}: ${meds.length} medicamentos y ${others.length} productos no farmacológicos.`+(doubtful?` ${doubtful} con dudas que revisar.`:'')+(result.ignored?` Se ${result.ignored===1?'ha ignorado 1 línea':'han ignorado '+result.ignored+' líneas'} con datos del paciente.`:'')+' Revisa el texto antes de copiar.';
  $('otherList').replaceChildren();$('additionalProducts').hidden=!others.length;$('otherCount').textContent=String(others.length);for(const other of others)$('otherList').append(el('span','other-chip',other.name));$('reviewStatus').textContent='';$('copyStatus').textContent='';if(preserve===true){const kept=preserveEdits(prev,prevOrder,prevPpi);renderAll();$('reviewStatus').textContent=kept+' prescripciones idénticas conservadas. Revisa las nuevas, modificadas o duplicadas.'+(habia?' Las polipíldoras puestas se han quitado: vuelve a ponerlas si siguen valiendo.':'');}else{generatedOutput='';$('outputText').value='';chooseSort();}renderClinical();collapseInput(meds.length>0);}
-function reset(){$('sendReview').hidden=true;$('sendReviewStatus').textContent='';$('suspendOthers').setAttribute('aria-pressed','false');$('suspendOthers').textContent='+ Resto de su medicación suspendida';items=[];order=[];aplicadas=[];ppiDecisions=new Map();$('medList').replaceChildren(el('p','muted','Introduce un tratamiento para empezar.'));$('medCount').replaceChildren();$('otherList').replaceChildren();$('additionalProducts').hidden=true;$('outputText').value='';generatedOutput='';$('manualEditWarning').hidden=true;$('clinicalReview').replaceChildren(el('p','muted','Reconoce un tratamiento para consultar las comprobaciones disponibles.'));$('optimizationReview').replaceChildren();$('copyStatus').textContent='';$('reviewStatus').textContent='';$('parseStatus').textContent='';collapseInput(false);}
+function reset(){$('sendReview').hidden=true;$('sendReviewStatus').textContent='';$('suspendOthers').setAttribute('aria-pressed','false');$('suspendOthers').textContent='+ Resto de su medicación suspendida';items=[];order=[];aplicadas=[];ppiDecisions=new Map();despreDescartados.clear();despreCopia.clear();despreCerrados.clear();$('medList').replaceChildren(el('p','muted','Introduce un tratamiento para empezar.'));$('medCount').replaceChildren();$('otherList').replaceChildren();$('additionalProducts').hidden=true;$('outputText').value='';generatedOutput='';$('manualEditWarning').hidden=true;$('clinicalReview').replaceChildren(el('p','muted','Reconoce un tratamiento para consultar las comprobaciones disponibles.'));$('optimizationReview').replaceChildren();$('copyStatus').textContent='';$('reviewStatus').textContent='';$('parseStatus').textContent='';collapseInput(false);}
 async function copy(){if(orderedCopy().some(m=>m.prnSuggested&&m.interval==='other')&&!window.confirm('Hay analgésicos agudos sugeridos a demanda. Confirma que has revisado la pauta antes de copiar.'))return;const txt=$('outputText').value;if(!txt.trim()){$('copyStatus').textContent='No hay medicamentos para copiar.';return;}try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{$('outputText').focus();$('outputText').select();if(!document.execCommand('copy'))throw Error('no disponible');}$('copyStatus').textContent='Texto copiado. Los productos sanitarios y los espesantes no se incluyen.';}catch(e){$('outputText').focus();$('outputText').select();$('copyStatus').textContent='Selecciona el texto y pulsa Ctrl+C.';}}
 // Las marcas ampliadas llegan sin bloquear la página: si se pulsa antes, se espera (como mucho 4 s; sin ellas también funciona).
 function conMarcas(f:()=>void){if((window as any).PCTreatmentBrands)return f();const sc=document.querySelector('script[src*="tratamientos_marcas"]');let hecho=false;const ya=()=>{if(!hecho){hecho=true;f();}};if(!sc)return ya();sc.addEventListener('load',ya);sc.addEventListener('error',ya);setTimeout(ya,4000);}

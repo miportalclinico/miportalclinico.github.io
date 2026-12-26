@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 26/12/2026 (Claude, Revisión de tratamientos: fármacos a evitar o revisar en el mayor).
 > Última actualización: 26/12/2026 (Claude, icono de las pestañas y cabecera de Terapia inhalada).
 > Última actualización: 26/12/2026 (Claude, Interacciones: retirada de la base por parejas).
 > Última actualización: 26/12/2026 (Claude, Formación: simulador de VMNI).
@@ -82,6 +83,17 @@
 - En S/T el T. Insp. solo actúa en las respiraciones de rescate; las del paciente terminan por flujo. Los tiempos de cada nivel de Subida son aproximados (el fabricante no los publica).
 - Los retos superados se guardan solo en el navegador (`miportal.vmni_retos`).
 - **Pendiente:** enlazarlo con la ficha de VMNI del manual de planta cuando el manual esté en la web.
+
+## 26/12/2026 · Claude · Revisión de tratamientos: «Fármacos a evitar o revisar» (primera tanda, pedida por Javier)
+
+- Bloque nuevo en el apartado 4, entre «Carga anticolinérgica» y «Optimización terapéutica». Código en `src/tratamientos/desprescripcion.ts` (`evaluar(medicamentos, edad, ayudas)`), dibujado desde `src/tratamientos/interfaz/index.ts`; pruebas en `tests/desprescripcion.test.js`.
+- **Solo usa la lista de fármacos y la edad**, que se escribe en el propio bloque (campo `#edadPaciente`). Sin edad salen únicamente los avisos que no dependen de ella. A partir de 65 años se añaden los demás (`EDAD_MAYOR`).
+- Trece criterios: antiinflamatorio con anticoagulante, con antiagregante o con corticoide; antiinflamatorio en pauta fija; benzodiacepina o hipnótico Z; antipsicótico en una sola toma al final del día; opioide fijo sin laxante; hierro oral repartido en varias tomas; teofilina; protector gástrico a dosis plena; digoxina por encima de 0,125 mg al día; ácido acetilsalicílico por encima de 160 mg al día; sulfonilurea de acción larga.
+- **Dos colores, con regla fija acordada con Javier:** rojo (`alta`) cuando el fármaco multiplica el riesgo de un evento grave e inmediato (sangrado, hipoglucemia grave, caída con fractura, toxicidad por acumulación); ámbar (`media`) cuando conviene retirarlo o ajustarlo pero el daño es acumulativo. No hay un tercer color, para no tener dos escalas distintas junto a la de interacciones.
+- No se repite aquí lo que ya dicen otros bloques: duplicidades, interacciones (p. ej. solifenacina con donepezilo) y carga anticolinérgica.
+- Se descarga con la base de interacciones (`desprescripcion.js`, dentro de `<template id="interaccionesDiferidas">`): al abrir la página pesaría de más y la prueba del límite de 200 KB falla.
+- Cada aviso tiene «Añadir a la copia» (va al texto final bajo «REVISIÓN DE LA MEDICACIÓN») y «Descartar», que lo apaga sin quitarlo.
+- **Pendiente, acordado con Javier:** segunda tanda con unas quince casillas de diagnóstico (caídas, demencia, fibrilación auricular, insuficiencia cardiaca, enfermedad renal crónica, úlcera, EPOC, diabetes, próstata, estreñimiento, glaucoma, osteoporosis, cardiopatía isquémica, ictus, depresión, gota), que son además las que permiten avisar de lo que falta (anticoagulante, estatina, calcio y vitamina D, inhalador); tercera tanda con el filtrado glomerular, el potasio, el sodio y la HbA1c de Analíticas.
 
 ## 26/12/2026 · Claude · Interacciones: retirada de la base por parejas (decidido por Javier)
 
