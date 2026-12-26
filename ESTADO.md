@@ -5,6 +5,7 @@
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
 > Última actualización: 26/12/2026 (Claude, perfiles del Servicio en Gestión de usuarios).
+> Última actualización: 25/12/2026 (Claude, Vademécum: presentaciones según las guías de los hospitales).
 > Última actualización: 24/12/2026 (Claude, Nutrición clínica en Farmacología).
 > Última actualización: 24/12/2026 (Claude, Espectro de antimicrobianos).
 > Última actualización: 24/12/2026 (Claude, Evolucionador rehecho y «sistemático normal» en la orina).
@@ -53,6 +54,12 @@
 
 - `acceso.html` → Administración → Gestión de usuarios: el administrador elige en cada cuenta el profesional y el perfil (Sin acceso, Internista HME/HTB, Coordinador HTB, Jefe de servicio). Es el mismo dato que Servicio → Configuración → Profesionales: `saveServiceProfile()` escribe `email` y `perfil` en `service_state` (con control de versión) y el disparador `service_sync_members` actualiza los accesos. Sin cambios en Supabase.
 - El disparador solo enlaza correos que ya tienen cuenta o invitación al guardar: primero invitar, después dar el perfil. Pruebas: `tests/servicio_permisos.test.js`.
+
+## 25/12/2026 · Claude · Vademécum: presentaciones según las guías de los hospitales (pedido por Javier)
+- Javier envía un listado de medicamentos en Word y la guía farmacoterapéutica de Badajoz (web, 2.077 productos). Las 88 fichas se han comparado con ambos y con las presentaciones de la AEMPS. Sin cambios de dosis ni de preparaciones.
+- Cambios (datos v128): alteplasa sin vial de 10 mg (no comercializado); vial de esmolol 100 mg/10 ml; jeringa de adrenalina 1 mg/ml; formas orales de lacosamida, levetiracetam, ácido tranexámico, furosemida y verapamilo 80 mg. Aviso en «Nota importante» de que hay ampollas de morfina de 40 mg/2 ml y de midazolam de 50 mg/10 ml.
+- Se mantienen por estar en la guía de Badajoz, aunque falten en el Word: fenilefrina 10 mg/1 ml, fosfato monosódico 1 M, Fosfato NM, dexmedetomidina 200 µg, remifentanilo 2 mg, fondaparinux 1,5 y 5 mg, prasugrel 5 mg y dronedarona.
+- Pendiente de Javier: cuál de las dos listas del Word es la disponible, y si se añaden pantoprazol 20 mg oral y las fenilefrinas diluidas.
 
 ## 24/12/2026 · Claude · Nutrición clínica en Farmacología (pedido por Javier)
 
