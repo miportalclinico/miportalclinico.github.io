@@ -51,9 +51,10 @@ if(editorialSeed){
    if(/analges|antiinflamatorio/.test(f))return 'analgesia';
    return 'otros';};
  for(const entry of editorialSeed.medicamentos){
-   const found=meds.find(x=>normal(x.name)===normal(entry.nombre)||normal(x.name)===normal(entry.id));
-   if(found){const known=new Set(found.aliases.map(normal));for(const alias of [entry.nombre,...(entry.alias||[])])if(alias&&!known.has(normal(alias))){found.aliases.push(alias);known.add(normal(alias));}}
-   else add(sentenceName(entry.nombre),groupFor(entry),[entry.nombre,...(entry.alias||[])],'');
+   const nombre=entry.nombre||entry.id;
+   const found=meds.find(x=>normal(x.name)===normal(nombre)||normal(x.name)===normal(entry.id));
+   if(found){const known=new Set(found.aliases.map(normal));for(const alias of [nombre,...(entry.alias||[])])if(alias&&!known.has(normal(alias))){found.aliases.push(alias);known.add(normal(alias));}}
+   else add(sentenceName(nombre),groupFor(entry),[nombre,...(entry.alias||[])],'');
  }
  for(const combo of editorialSeed.combinaciones){
    const generic=combo.componentes.join('/');
