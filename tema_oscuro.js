@@ -9,7 +9,7 @@
    - fondos claros → fondos oscuros del mismo tono; fondos ya oscuros o de color se mantienen;
    - textos oscuros → textos claros del mismo tono; textos blancos se mantienen;
    - bordes claros → bordes oscuros; sombras → negras suaves.
-   Uso: <script src="tema_oscuro.js?v=3"></script> como ÚLTIMA línea antes de </head>
+   Uso: <script src="tema_oscuro.js?v=4"></script> como ÚLTIMA línea antes de </head>
    (así ya están cargadas todas las hojas de estilo y no hay destello blanco). */
 (() => {
   'use strict';
@@ -257,8 +257,7 @@
   const SOL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
   // Estilo del botón. Sobre cabeceras de color: blanco translúcido; sobre fondo claro: gris.
   // !important y «button.pcTema» para que no los pisen los estilos de botones de cada página.
-  const BOTON = '.pcNav .pcTema{margin-left:auto!important}.pcNav .pcNavExtra~.pcTema{margin-left:0!important}.pcNav .pcTema+.pcHomeLink{margin-left:0!important}'
-    + 'button.pcTema{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;margin:0;padding:0!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:10px!important;background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .16s ease}'
+  const BOTON = 'button.pcTema{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;margin:0;padding:0!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:10px!important;background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .16s ease}'
     + 'button.pcTema:hover{background:rgba(255,255,255,.26)!important}button.pcTema:focus-visible{outline:3px solid #fff!important;outline-offset:2px!important}'
     + '.pcNav--light button.pcTema,button.pcTema.pcTema--claro{background:#f3f6f9!important;border-color:#c3ced8!important;color:#20394A!important}'
     + '.pcNav--light button.pcTema:hover,button.pcTema.pcTema--claro:hover{background:#e4ebf1!important}.pcNav--light button.pcTema:focus-visible,button.pcTema.pcTema--claro:focus-visible{outline-color:#245b8f!important}'
@@ -304,8 +303,7 @@
     boton.setAttribute('aria-label', 'Modo oscuro');
     boton.addEventListener('click', cambiar);
     const nav = document.querySelector('.pcNav');
-    const inicio = nav && nav.querySelector('.pcHomeLink');
-    if (nav) nav.insertBefore(boton, inicio || null);
+    if (nav) (nav.querySelector('.pcAcciones') || nav).append(boton);
     else {
       // Páginas sin fila de navegación (portada, invitación): arriba a la derecha.
       const cabecera = document.querySelector('body > header');

@@ -1,22 +1,52 @@
-/* Navegación común de MI Portal Clínico.
-   Una sola fila arriba de la cabecera: «← Volver a …» a la izquierda y el logotipo (inicio) a la derecha.
-   Marcado: <nav class="pcNav"><a class="pcBack" href="…">← Volver a …</a><a class="pcHomeLink" href="index.html">…</a></nav>
-   Variante clara para páginas de fondo blanco: <nav class="pcNav pcNav--light">. */
-.pcNav{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;margin:0 0 14px!important;padding:0!important;min-height:48px;box-sizing:border-box}
-.pcNav a.pcBack{display:inline-flex!important;align-items:center!important;min-height:42px!important;max-width:calc(100% - 60px)!important;margin:0!important;padding:9px 14px!important;border:1px solid #fff!important;border-radius:10px!important;background:#fff!important;color:#20394A!important;text-decoration:none!important;font:750 14px/1.35 system-ui,-apple-system,'Segoe UI',Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;text-align:left!important;white-space:normal!important;overflow-wrap:break-word!important;box-shadow:0 2px 8px rgba(0,0,0,.10)!important;opacity:1!important}
-.pcNav a.pcBack:hover{background:#f1f5f9!important;text-decoration:underline!important}
-.pcNav a.pcBack:focus-visible{outline:3px solid #fff!important;outline-offset:3px!important}
-.pcHomeLink{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:48px;height:48px;margin-left:auto;padding:3px;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:10px;text-decoration:none!important;transition:background-color .16s ease}
-.pcHomeLink img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
-.pcHomeLink:hover,.pcHomeLink:focus-visible{background:rgba(255,255,255,.19)!important}
-.pcHomeLink:focus-visible{outline:2px solid white;outline-offset:2px}
-/* Enlace adicional en la fila (p. ej. «Ir a Copilot» en el editor): a la derecha, junto al logotipo */
-.pcNav .pcNavExtra{margin-left:auto!important}.pcNav .pcNavExtra+.pcHomeLink{margin-left:0}
+/* Cabecera común de MI Portal Clínico: igual en todas las páginas, en el móvil y en el ordenador.
+   Fila de arriba: el logotipo SIEMPRE a la izquierda y siempre lleva al inicio; a la derecha, .pcAcciones, donde
+   cuenta.js y tema_oscuro.js ponen sus botones (en el HTML va vacío). Marcado:
+   · Página que cuelga de la portada: logotipo y «Inicio» en un solo botón.
+     <nav class="pcNav" aria-label="Navegación"><a class="pcHomeLink pcHomeLink--texto" href="index.html" …><img …><span>Inicio</span></a><span class="pcAcciones"></span></nav>
+   · Página interior: logotipo y, al lado, volver a la sección (la flecha la pone el CSS).
+     <nav class="pcNav" aria-label="Navegación"><a class="pcHomeLink" href="index.html" …><img …></a><a class="pcBack" href="…">Calculadoras y escalas</a><span class="pcAcciones"></span></nav>
+   Debajo: h1 y un subtítulo de una sola frase corta (unos 50 caracteres). Sin rótulo de sección: ya lo dice el enlace de volver.
+   Variante para páginas de fondo blanco: <nav class="pcNav pcNav--light">.
+   color(srgb …): tema_oscuro.js no lo convierte, así que se ve igual en claro y en oscuro (el primer valor es para navegadores antiguos). */
+.pcNav{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;width:100%!important;margin:0 0 6px!important;padding:0!important;min-height:44px;box-sizing:border-box}
+.pcNav a.pcHomeLink{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px;flex:0 0 auto;box-sizing:border-box;width:44px;height:44px;margin:0 0 0 -8px!important;padding:3px!important;border:0!important;border-radius:10px;background:transparent!important;box-shadow:none!important;text-decoration:none!important;transition:background-color .16s ease}
+.pcNav a.pcHomeLink img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.pcNav a.pcHomeLink--texto{width:auto;padding:3px 12px 3px 5px!important}
+.pcNav a.pcBack,.pcNav a.pcHomeLink--texto{color:#fff!important;color:color(srgb 1 1 1)!important;font:600 15px/1.25 system-ui,-apple-system,'Segoe UI',Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+.pcNav a.pcBack{display:inline-flex!important;align-items:center!important;gap:5px;flex:0 1 auto;min-width:0;min-height:44px!important;margin:0!important;padding:4px 12px 4px 6px!important;box-sizing:border-box;border:0!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;text-decoration:none!important;text-align:left!important;white-space:normal!important;overflow-wrap:break-word!important;opacity:1!important}
+.pcNav a.pcBack::before{content:'';flex:none;width:8px;height:8px;margin:0 1px 0 4px;border:solid currentColor;border-width:0 0 2.2px 2.2px;border-radius:1px;transform:rotate(45deg)}
+.pcNav a.pcHomeLink:hover,.pcNav a.pcBack:hover{background:rgba(255,255,255,.16)!important;background:color(srgb 1 1 1 / .16)!important}
+.pcNav a.pcHomeLink:focus-visible,.pcNav a.pcBack:focus-visible{outline:3px solid #fff!important;outline:3px solid color(srgb 1 1 1)!important;outline-offset:-1px!important}
+/* Cuenta y modo oscuro, juntos en un solo bloque */
+.pcNav .pcAcciones{display:inline-flex;align-items:center;flex:none;margin-left:auto;border-radius:12px;background:rgba(255,255,255,.13);background:color(srgb 1 1 1 / .13)}
+.pcNav .pcAcciones:empty{display:none}
+.pcNav .pcAcciones button.pcCuenta,.pcNav .pcAcciones button.pcTema{height:40px!important;margin:0!important;border:0!important;border-radius:12px!important;background:transparent!important}
+.pcNav .pcAcciones button.pcTema{width:42px!important}
+.pcNav .pcAcciones button.pcCuenta:hover,.pcNav .pcAcciones button.pcTema:hover{background:rgba(255,255,255,.16)!important;background:color(srgb 1 1 1 / .16)!important}
+.pcNav .pcAcciones button svg:not(.cuentaDisco){width:20px;height:20px}
+/* Título y subtítulo. La estrella de favoritos la pone portal_preferences_v70.js junto al título. */
+@media screen{
+body header:has(>.pcNav,>.wrap>.pcNav,>.container>.pcNav,>.doc-wrap>.pcNav):not(:has(.pcNav--portada)),body .hero:has(>.container>.pcNav){padding-top:12px!important;padding-bottom:20px!important}
+body header:has(.pcNav:not(.pcNav--portada)) h1,body .hero:has(>.container>.pcNav) h1{margin:4px 0 2px;font-size:clamp(25px,2.6vw,32px);line-height:1.2;letter-spacing:-.02em}
+body header:has(.pcNav:not(.pcNav--portada)) :is(h1,.pcTitulo)~p,body .hero:has(>.container>.pcNav) :is(h1,.pcTitulo)~p{margin:0;font-size:14.5px;line-height:1.4}
+/* La cabecera ya es baja: el contenido empieza debajo, sin montarse sobre ella */
+body header:has(.pcNav:not(.pcNav--portada))+main.main{margin-top:0;padding-top:20px}
+body .hero>.container:has(>.pcNav){margin-top:0;padding-top:0;padding-bottom:0}
+}
 /* Variante clara (páginas legales y de texto sobre fondo blanco) */
-.pcNav--light a.pcBack{background:#f3f6f9!important;border-color:#d5dee6!important;box-shadow:none!important}
-.pcNav--light a.pcBack:focus-visible{outline-color:#245b8f!important}
-.pcNav--light .pcHomeLink{background:#016d14!important}
-.pcNav--light .pcHomeLink:hover,.pcNav--light .pcHomeLink:focus-visible{background:#015a10!important}
-@media(max-width:570px){.pcNav a.pcBack{font-size:13.5px!important;padding:9px 11px!important}.pcHomeLink{width:40px;height:40px}.pcHomeLink img{width:32px;height:32px}}
+.pcNav--light a.pcHomeLink{margin-left:0!important}
+.pcNav--light a.pcHomeLink,.pcNav--light a.pcHomeLink:hover{background:#016d14!important;background:color(srgb .004 .427 .078)!important}
+.pcNav--light a.pcBack{color:#20394A!important}
+.pcNav--light a.pcBack:hover{background:#eef2f5!important}
+.pcNav--light a.pcHomeLink:focus-visible,.pcNav--light a.pcBack:focus-visible{outline-color:#245b8f!important;outline-offset:2px!important}
+.pcNav.pcNav--light .pcAcciones{background:#eef2f5}
+.pcNav.pcNav--light .pcAcciones button:hover{background:#dfe6ec!important}
+@media(max-width:570px){
+.pcNav{min-height:40px;margin-bottom:2px!important}
+.pcNav a.pcHomeLink{width:38px;height:40px}.pcNav a.pcHomeLink--texto{width:auto}.pcNav a.pcHomeLink img{width:28px;height:28px}
+.pcNav a.pcBack{min-height:40px!important;padding:3px 4px 3px 2px!important}
+.pcNav .pcAcciones button.pcCuenta,.pcNav .pcAcciones button.pcCuenta.dentro,.pcNav .pcAcciones button.pcTema{width:40px!important;height:38px!important}
+}
+@media screen and (max-width:570px){body header:has(>.pcNav,>.wrap>.pcNav,>.container>.pcNav,>.doc-wrap>.pcNav):not(:has(.pcNav--portada)),body .hero:has(>.container>.pcNav){padding-top:8px!important;padding-bottom:16px!important}}
 @media print{.pcNav{display:none!important}}
-@media(prefers-reduced-motion:reduce){.pcHomeLink{transition:none}}
+@media(prefers-reduced-motion:reduce){.pcNav a.pcHomeLink{transition:none}}
