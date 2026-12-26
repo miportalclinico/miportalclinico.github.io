@@ -445,6 +445,7 @@
 - Reglas y fuentes en `src/analiticas/orientacion.ts` (`LabEditor.fluidReview`). La corrección del LCR por hematíes también está ahí (`LabEditor.csfCorrection`) y la usan los dos sitios.
 - El lector ya lee «Cristales» en los líquidos (antes se perdían sin aviso): salen en el informe y en la orientación.
 - Pruebas: `tests/analiticas_liquidos.test.js`.
+- Revisión de tratamientos (`fold()` en `src/tratamientos/interfaz/index.ts`): un apartado recién abierto podía cerrarse solo si en ese instante terminaba de cargar la base de interacciones. Corregido; prueba `tests/analizador_plegados.test.js`.
 
 ### Edoxabán (Lixiana)
 - Presentaciones 15, 30 y 60 mg VO. Dosis habitual FANV y tratamiento/prevención de recurrencia TVP/TEP: 60 mg/24 h; para ETEV iniciar después de ≥5 días de anticoagulación parenteral efectiva, sin solapar edoxabán con el tratamiento parenteral inicial. No hay dosis de prevención extendida reducida específica por duración ni indicación habitual de profilaxis quirúrgica en FT española.
