@@ -20,10 +20,11 @@ test('Cabecera: misma fila en todas las páginas', () => {
   }
 });
 
-test('Cabecera: subtítulos de una frase corta y sin rótulo de sección', () => {
+test('Cabecera: subtítulos de una frase corta y sin rótulo de sección ni etiquetas', () => {
   for (const [f, t] of PAGINAS) {
     const cab = /<header\b.*?<\/header>/s.exec(t)?.[0] || '';
     for (const [, p] of cab.matchAll(/<\/h1>\s*<p\b[^>]*>(.*?)<\/p>/gs)) if (!cab.includes('id="profileLabel"')) assert.ok(p.replace(/<[^>]+>/g, '').length <= 55, f + ': ' + p);
+    assert.ok(!/class="(?:chips|pills|pillrow|leadrow)"/.test(cab), f + ': sin etiquetas en la cabecera');
     assert.ok(!/class="brand">\s*(?:CALCULADORAS|FARMACOLOGÍA)/.test(cab), f);
   }
 });

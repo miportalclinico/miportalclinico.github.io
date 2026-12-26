@@ -27,12 +27,16 @@
 /* Título y subtítulo. La estrella de favoritos la pone portal_preferences_v70.js junto al título. */
 @media screen{
 body header:has(>.pcNav,>.wrap>.pcNav,>.container>.pcNav,>.doc-wrap>.pcNav):not(:has(.pcNav--portada)),body .hero:has(>.container>.pcNav){padding-top:12px!important;padding-bottom:20px!important}
-body header:has(.pcNav:not(.pcNav--portada)) h1,body .hero:has(>.container>.pcNav) h1{margin:4px 0 2px;font-size:clamp(25px,2.6vw,32px);line-height:1.2;letter-spacing:-.02em}
+body header:has(.pcNav:not(.pcNav--portada)) h1,body .hero:has(>.container>.pcNav) h1{margin:4px 0 2px;font-size:clamp(24px,2.6vw,32px);line-height:1.2;letter-spacing:-.02em}
 body header:has(.pcNav:not(.pcNav--portada)) :is(h1,.pcTitulo)~p,body .hero:has(>.container>.pcNav) :is(h1,.pcTitulo)~p{margin:0;font-size:14.5px;line-height:1.4}
 /* La cabecera ya es baja: el contenido empieza debajo, sin montarse sobre ella */
 body header:has(.pcNav:not(.pcNav--portada))+main.main{margin-top:0;padding-top:20px}
 body .hero>.container:has(>.pcNav){margin-top:0;padding-top:0;padding-bottom:0}
 }
+/* Encabezado que solo necesita el lector de pantalla */
+.pcOculto{position:absolute!important;width:1px;height:1px;margin:0!important;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Aviso que solo aparece cuando el programa escribe algo en él */
+.pcVacio:empty{display:none!important}
 /* Variante clara (páginas legales y de texto sobre fondo blanco) */
 .pcNav--light a.pcHomeLink{margin-left:0!important}
 .pcNav--light a.pcHomeLink,.pcNav--light a.pcHomeLink:hover{background:#016d14!important;background:color(srgb .004 .427 .078)!important}

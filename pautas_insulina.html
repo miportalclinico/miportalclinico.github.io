@@ -11,7 +11,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
 <link rel="stylesheet" href="legal.css?v=71"><style>body>header{background:linear-gradient(115deg,#20394A,#27465B)!important}</style><link rel="stylesheet" href="calculadoras_v70.css?v=77"><link rel="stylesheet" href="portal_v70.css?v=74"><link rel="stylesheet" href="css/navegacion.css?v=87"><link rel="stylesheet" href="css/cuenta.css?v=4"><script src="cuenta.js?v=5" defer></script><script src="tema_oscuro.js?v=4"></script></head><body>
-<header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a><a class="pcBack" href="calculadoras.html#/categoria/nutricion">Calculadoras y escalas</a><span class="pcAcciones"></span></nav><h1>Pautas de insulina en planta</h1><p>Adulto no crítico, DM2 o hiperglucemia.</p><div class="chips"><span class="chip">Basal-bolo</span><span class="chip">Corticoides</span><span class="chip">Insulina IV</span><span class="chip">Alta</span></div></div></header>
+<header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a><a class="pcBack" href="calculadoras.html#/categoria/nutricion">Calculadoras y escalas</a><span class="pcAcciones"></span></nav><h1>Pautas de insulina</h1><p>Adulto no crítico, DM2 o hiperglucemia.</p></div></header>
 <main class="wrap layout"><section class="maincol"><div class="card">
 <div class="section-heading"><h2>¿Qué quieres calcular?</h2><p>Glucemias en mg/dl y dosis en UI. No incluye diabetes tipo 1, paciente crítico, cetoacidosis, situación hiperosmolar, embarazo ni nutrición enteral o parenteral.</p></div>
 <div class="question"><div class="choices modulos" role="group" aria-label="Apartado"><label class="choice"><input type="radio" name="modulo" value="planta" checked><span>Pauta en planta</span></label><label class="choice"><input type="radio" name="modulo" value="iv"><span>Insulina IV</span></label><label class="choice"><input type="radio" name="modulo" value="conversion"><span>Cambio de insulina</span></label><label class="choice"><input type="radio" name="modulo" value="alta"><span>Pauta al alta</span></label></div></div>
@@ -81,7 +81,7 @@
 <div id="bloqueOrden" class="question"><details class="titulacion"><summary><span class="number">✎</span> Insulinas y controles (glargina U100, aspart)</summary>
 <div class="fields3"><div class="field"><label for="insBasal">Insulina basal</label><select id="insBasal"><option value="glargina U100" selected>Glargina U100</option><option value="glargina U300">Glargina U300</option><option value="detemir">Detemir</option><option value="degludec">Degludec</option></select></div><div class="field"><label for="insRapida">Insulina rápida</label><select id="insRapida"><option value="aspart" selected>Aspart</option><option value="lispro">Lispro</option><option value="glulisina">Glulisina</option><option value="regular">Regular (humana)</option></select></div><div class="field" id="campoControles"><label for="controles">Glucemia capilar</label><select id="controles"><option value="auto" selected>Automático (comidas; cada 6 h si no come)</option><option value="dcc">Antes de desayuno, comida y cena</option><option value="8h">Cada 8 horas</option><option value="6h">Cada 6 horas</option><option value="4h">Cada 4 horas</option></select></div></div></details></div>
 </div></section>
-<aside aria-label="Resultados" class="sidebar"><div class="score-head"><h2 id="resHead">Pauta propuesta</h2><p id="resSub">Se calcula al completar los datos</p></div><div class="body">
+<aside aria-label="Resultados" class="sidebar"><div class="score-head"><h2 id="resHead">Pauta propuesta</h2><p class="pcVacio" id="resSub"></p></div><div class="body">
 <div id="regla" class="regla" hidden aria-hidden="true"><div class="pista"><div class="flecha" id="flecha"></div></div><div class="barra"></div><div class="marcas"><span>0,1</span><span>0,2</span><span>0,3</span><span>0,4</span><span>0,5</span><span>0,6</span></div><div class="valor" id="reglaValor"></div><ul class="motivos" id="reglaMotivos"></ul></div>
 <div aria-live="polite" role="status" id="verdict" class="insRes"></div>
 <section class="scoreMeaning"><div class="scoreMeaningHeading">Detalle</div><h3 id="resultTitle">Valoración pendiente</h3><div id="resultText"><p>Complete los datos.</p></div></section>
@@ -254,7 +254,7 @@ function update(){
  $('objetivo').hidden=!(m==='planta'||m==='iv');
  $('campoControles').hidden=m==='alta';
  $('resHead').textContent=TITULOS[m];
- $('resSub').textContent='Se calcula al completar los datos';
+ $('resSub').textContent='';
  $('regla').hidden=true;
  ({planta:calcPlanta,iv:calcIv,conversion:calcConversion,alta:calcAlta})[m]();
 }

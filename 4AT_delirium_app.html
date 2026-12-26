@@ -38,9 +38,8 @@
 <link rel="stylesheet" href="css/resultado_puntuacion.css?v=81"><link rel="stylesheet" href="legal.css?v=71"><style>body>header{background:linear-gradient(115deg,#20394A,#27465B)!important}</style><link rel="stylesheet" href="calculadoras_v70.css?v=77"><link rel="stylesheet" href="portal_v70.css?v=74"><style>:root{--cat:#0f6f72;--cat-pale:#ecf7f7}</style><link rel="stylesheet" href="css/plantilla_complejas.css?v=2"><link rel="stylesheet" href="css/navegacion.css?v=87"><link rel="stylesheet" href="css/cuenta.css?v=4"><script src="cuenta.js?v=5" defer></script><script src="tema_oscuro.js?v=4"></script></head>
 <body>
 <header><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a><a class="pcBack" href="calculadoras.html#/categoria/cronicidad">Calculadoras y escalas</a><span class="pcAcciones"></span></nav>
-<h1>Cribado rápido del delirium</h1>
-<p>Detección inicial de delirium (4AT-ES).</p>
-<div class="leadrow"><span class="chip">4AT-ES · Versión 1.2</span><span class="chip">4 apartados</span><span class="chip">0–12 puntos</span><span class="chip">≈ 2 minutos</span></div>
+<h1>4AT · Delirium</h1>
+<p>Cribado rápido de delirium y deterioro cognitivo.</p>
 </div></header>
 <main class="wrap"><div class="layout"><div class="left">
 <section aria-labelledby="identityTitle" class="card" id="patientCard">
@@ -56,7 +55,7 @@
 <label class="option"><input data-label="Claramente anormal" name="q1" type="radio" value="4"/><span class="option-text"><b>Claramente anormal</b> (somnolencia significativa, alteración de alerta o agitación/hiperactividad).</span><span class="points">4 pts</span></label>
 </div>
 </section>
-<section aria-labelledby="item2Title" class="card"><div class="cardhead"><span class="numb">02</span><div><h2 id="item2Title">AMT4 · Orientación</h2><p>Formule al paciente las siguientes cuatro preguntas.</p></div></div>
+<section aria-labelledby="item2Title" class="card"><div class="cardhead"><span class="numb">02</span><div><h2 id="item2Title">AMT4 · Orientación</h2></div></div>
 <ul class="questions"><li><span class="qicon">1.</span> ¿Qué edad tiene?</li><li><span class="qicon">2.</span> ¿Cuál es su fecha de nacimiento?</li><li><span class="qicon">3.</span> ¿Dónde estamos?</li><li><span class="qicon">4.</span> ¿En qué año estamos?</li></ul>
 <div aria-labelledby="item2Title" class="options" role="radiogroup">
 <label class="option"><input data-label="Sin errores" name="q2" type="radio" value="0"/><span class="option-text"><b>Sin errores</b>.</span><span class="points">0 pt</span></label>
@@ -65,7 +64,7 @@
 </div>
 <p class="help">Para el lugar, se admite una identificación razonable (p. ej., «el hospital»), sin exigir el nombre oficial.</p>
 </section>
-<section aria-labelledby="item3Title" class="card"><div class="cardhead"><span class="numb">03</span><div><h2 id="item3Title">Atención · Meses en orden inverso</h2><p>Evalúe la capacidad para mantener la atención.</p></div></div>
+<section aria-labelledby="item3Title" class="card"><div class="cardhead"><span class="numb">03</span><div><h2 id="item3Title">Atención · Meses en orden inverso</h2></div></div>
 <div class="callout"><strong>Diga al paciente:</strong> «Por favor, dígame los meses del año en orden inverso, empezando por diciembre».<br/>Se permite una única ayuda inicial: «¿Cuál es el mes anterior a diciembre?».</div>
 <div aria-labelledby="item3Title" class="options" role="radiogroup">
 <label class="option"><input data-label="7 o más meses correctos" name="q3" type="radio" value="0"/><span class="option-text">Consigue decir <b>7 o más meses correctamente</b>.</span><span class="points">0 pt</span></label>
@@ -82,7 +81,7 @@
 </div>
 <p class="help">Utilice familiares, cuidadores, profesionales y/o la historia clínica. Si todavía no hay datos para este apartado, déjelo sin marcar y la prueba permanecerá pendiente.</p>
 </section>
-<section aria-labelledby="reportTitle" class="card"><div class="cardhead"><span aria-hidden="true" class="numb">≡</span><div><h2 id="reportTitle">Texto para la historia clínica</h2><p>Se genera al completar los cuatro apartados.</p></div></div>
+<section aria-labelledby="reportTitle" class="card"><div class="cardhead"><span aria-hidden="true" class="numb">≡</span><div><h2 id="reportTitle">Texto para la historia clínica</h2></div></div>
 <div aria-live="polite" class="report" id="report">Complete los cuatro apartados para generar el informe.</div>
 <p class="footline">El resultado es de cribado: no establece por sí solo un diagnóstico definitivo de delirium.</p>
 </section>
@@ -94,7 +93,7 @@
 </details></div>
 </div>
 <aside aria-label="Resultado y acciones" class="aside"><div class="scorecard">
-<div class="scoretop"><h2 class="eyebrow">Resultado · 4AT</h2><p>Interpretación automática tras completar los cuatro apartados</p></div><div class="scoreprogress"><div aria-live="polite" class="completion" id="completion">0 de 4 apartados completados</div><div aria-hidden="true" class="meter"><div class="fill" id="progress"></div></div></div>
+<div class="scoretop"><h2 class="eyebrow">Resultado · 4AT</h2></div><div class="scoreprogress"><div aria-live="polite" class="completion" id="completion">0 de 4 apartados completados</div><div aria-hidden="true" class="meter"><div class="fill" id="progress"></div></div></div>
 <div aria-live="polite" class="result" id="result" role="status"><div class="bigscore"><span id="score">—</span> <small>/12</small></div></div><section class="scoreMeaning"><div class="scoreMeaningHeading">Significado de la puntuación</div><h3 id="resultTitle">Evaluación pendiente</h3><p id="resultDesc">Seleccione una respuesta en cada apartado para interpretar el resultado.</p></section>
 <div class="breakdown"><div class="sublabel">Desglose</div><div class="breakrow"><span>1. Nivel de conciencia</span><strong id="value1">—</strong></div><div class="breakrow"><span>2. AMT4</span><strong id="value2">—</strong></div><div class="breakrow"><span>3. Atención</span><strong id="value3">—</strong></div><div class="breakrow"><span>4. Cambio agudo</span><strong id="value4">—</strong></div></div>
 <div class="actions"><button class="btn primary" disabled="" id="copy" type="button">Copiar para historia clínica</button><button class="btn" disabled="" id="print" type="button">Imprimir / Guardar PDF</button><button class="btn" id="reset" type="button">Nueva evaluación</button><p aria-live="polite" class="notice" id="notice" role="status"></p></div>
