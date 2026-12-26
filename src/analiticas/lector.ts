@@ -5,7 +5,7 @@ import {ADMIN_LINE, LAB_CANCELLED, LAB_NOTES, PERSONAL_LINE, isHeader, matchEntr
 import {addSusceptibility, emptyCulture, microAdd, microDrugName, microOrganism, serologyResult} from './micro';
 import {CULTURE_RE, DATE_RE, clean} from './texto';
 import {explicitPending, extractValue, implausible, numericOrQualitative, resolveThousands} from './valor';
-import {FLUID_TEXT_KEYS, fluidAnalytePrefix, fluidAspect, fluidCellUnit, fluidHeader, splitFluidLine} from './liquidos';
+import {FLUID_TEXT_KEYS, crystalText, fluidAnalytePrefix, fluidAspect, fluidCellUnit, fluidHeader, splitFluidLine} from './liquidos';
 
 /** Resultado de un autoanticuerpo: texto, título (1/160) o cifra. Conserva el isotipo en el nombre. */
 function autoValue(a: Alias,line: string){
@@ -114,7 +114,7 @@ export function parse(source: string): Parsed{
     const named=(a: {key: string; name: string})=>({key:'liq_'+fluid.id+'_'+a.key,name:a.name.charAt(0).toUpperCase()+a.name.slice(1)+' ('+fluid.title.charAt(0).toLowerCase()+fluid.title.slice(1)+')',short:a.name});
     if(!analyte){unrecognized.push({line:'[Determinación de líquido no catalogada]',reason:fluid.title+': comprobar en el informe de origen'});fluidItems++;continue;}
     if(FLUID_TEXT_KEYS.has(analyte.key)){
-     const txt=analyte.key==='aspecto'?fluidAspect(tail):tail.replace(/\s+/g,' ').trim();
+     const txt=analyte.key==='aspecto'?fluidAspect(tail):analyte.key==='cristales'?crystalText(tail):tail.replace(/\s+/g,' ').trim();
      if(txt)items.push({...named(analyte),...base,num:NaN,raw:txt,unit:'',range:null,abnormal:null,qualitative:true});
      else unrecognized.push({line:named(analyte).name,reason:'Determinación reconocida, valor no identificado'});
      fluidItems++;continue;

@@ -23,9 +23,9 @@
     else if (dots && /^-?\d{1,3}\.\d{3}$/.test(s) && /(?:\/mm3|\/mm3|\/ul|\/uL|celulas)/i.test(unit)) s = s.replace(".", "");
     return Number(s);
   }
-  function displayNum(n, dec = 2) {
-    if (!Number.isFinite(n)) return "";
-    const value = Number(n.toFixed(dec));
+  function displayNum(n3, dec = 2) {
+    if (!Number.isFinite(n3)) return "";
+    const value = Number(n3.toFixed(dec));
     const pair = String(value).split(".");
     const integer = pair[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     return integer + (pair.length > 1 ? "," + pair[1] : "");
@@ -564,8 +564,8 @@
   function withinRange(p) {
     const m = p.match(/(\d+(?:[.,]\d+)?)[^()\d]*\(\s*(?:(\d+(?:[.,]\d+)?)\s*[-–]|[<≤])\s*(\d+(?:[.,]\d+)?)/);
     if (!m) return false;
-    const n = (s) => Number(s.replace(",", "."));
-    return n(m[1]) <= n(m[3]);
+    const n3 = (s) => Number(s.replace(",", "."));
+    return n3(m[1]) <= n3(m[3]);
   }
   function castPhrases(text) {
     const parts = text.split(/;|\n|[,.](?!\d)|\s(?=(?:(?:y|e|pero)\s+)?(?:sin|no se \S+|ausencia de)\s+(?:\S+\s+)?cilindr)|\s[ye]\s+(?=(?:\S+\s+)?(?:c[eé]lulas|cristales|leucocitos|hemat[ií]es|bacterias|bacteriuria|levaduras|moco|filamentos|cilindr))/i);
@@ -617,8 +617,8 @@
   function extractValue(line) {
     const m = line.match(/(?:^|\s|[:=\[])([<>]?\s*-?\d+(?:[.,]\d+)*)(?=\s|$|[%µuUI/\(\[*])/);
     if (!m) return null;
-    let n = numberOf(m[1]);
-    if (!Number.isFinite(n)) return null;
+    let n3 = numberOf(m[1]);
+    if (!Number.isFinite(n3)) return null;
     const prefix = line.slice(0, m.index);
     let after = line.slice(m.index + m[0].length).trim();
     let ref = detectRange(after), limit = null;
@@ -668,14 +668,14 @@
     const status = /\b(alto|elevado|high)\b|↑/.test(after) || flag === "H" || flag === "HH" ? "high" : /\b(bajo|disminuido|low)\b|↓/.test(after) || flag === "L" || flag === "LL" ? "low" : null;
     let abnormal = status;
     const comparator = (m[1].match(/^[<>]/) || [""])[0];
-    if (!abnormal && ref) abnormal = n < ref.low ? "low" : n > ref.high ? "high" : "normal";
+    if (!abnormal && ref) abnormal = n3 < ref.low ? "low" : n3 > ref.high ? "high" : "normal";
     if (!abnormal && limit) {
-      if (limit.op === "<") abnormal = comparator === "<" && n <= limit.value ? "normal" : n > limit.value || n === limit.value && comparator === ">" ? "high" : comparator === ">" ? null : "normal";
-      else abnormal = comparator === ">" && n >= limit.value ? "normal" : n < limit.value || n === limit.value && comparator === "<" ? "low" : comparator === "<" ? null : "normal";
+      if (limit.op === "<") abnormal = comparator === "<" && n3 <= limit.value ? "normal" : n3 > limit.value || n3 === limit.value && comparator === ">" ? "high" : comparator === ">" ? null : "normal";
+      else abnormal = comparator === ">" && n3 >= limit.value ? "normal" : n3 < limit.value || n3 === limit.value && comparator === "<" ? "low" : comparator === "<" ? null : "normal";
     }
-    if (!abnormal && (/\*\s*$/.test(prefix) || flag && flag.startsWith("*")) && /(?:^|\s)NEG(?:ATIVO)?\b/i.test(after) && n > 0) abnormal = "high";
+    if (!abnormal && (/\*\s*$/.test(prefix) || flag && flag.startsWith("*")) && /(?:^|\s)NEG(?:ATIVO)?\b/i.test(after) && n3 > 0) abnormal = "high";
     const critical = /\b(?:critico|valor de alarma|panic value)\b|!!/.test(clean(line));
-    const out = { num: n, raw: m[1].trim(), unit, range: ref ? { low: ref.low, high: ref.high } : limit && limit.op === "<" ? { low: 0, high: limit.value } : null, abnormal, critical };
+    const out = { num: n3, raw: m[1].trim(), unit, range: ref ? { low: ref.low, high: ref.high } : limit && limit.op === "<" ? { low: 0, high: limit.value } : null, abnormal, critical };
     if (limit) out.limit = limit.op + " " + displayNum(limit.value, 4);
     if (flag) out.flag = flag;
     if (extra) {
@@ -761,6 +761,7 @@
   var FLUID_DEF = [
     ["aspecto", "aspecto", "aspecto y color|aspecto|apariencia|color"],
     ["citologia", "citología", "citologia|anatomia patologica"],
+    ["cristales", "cristales", "estudio de cristales|examen de cristales|investigacion de cristales|busqueda de cristales|microscopia de cristales|cristales"],
     ["ph", "pH", "ph"],
     ["hematies", "hematíes", "hematies|eritrocitos|globulos rojos"],
     ["hematocrito", "hematocrito", "hematocrito|hto"],
@@ -809,10 +810,14 @@
     const out = (m ? m[1] : t).replace(/[.\s]+$/, "").trim();
     return out.length > 160 ? out.slice(0, 157).trim() + "…" : out;
   }
+  function crystalText(text) {
+    const t = text.replace(/\s+/g, " ").trim().replace(/\s*\bcristales\b/i, "").replace(/^(?:se (?:observan|visualizan|aprecian|identifican)|presencia)\s+(?=de\b)/i, "").replace(/[.\s]+$/, "");
+    return t.charAt(0).toLowerCase() + t.slice(1);
+  }
   function fluidCellUnit(unit) {
     return unit.replace(/^\s*(?:hem|leu|cel|cél|c[eé]lulas|leucocitos|hemat[ií]es)\s*(?=\/)/i, "");
   }
-  var FLUID_TEXT_KEYS = /* @__PURE__ */ new Set(["aspecto", "citologia"]);
+  var FLUID_TEXT_KEYS = /* @__PURE__ */ new Set(["aspecto", "citologia", "cristales"]);
   var FLUID_RAW = /(?:\b(?:en|de|del)\s+)?(?:\bl[ií]q(?:uido)?\.?\s+(?:pleural|asc[ií]tico|peritoneal|cefalorraqu[ií]deo|sinovial|articular|peric[aá]rdico)|\bpleural|\basc[ií]tico|\bcefalorraqu[ií]deo|\bLCR|\bsinovial|\bperic[aá]rdico)(?![\p{L}\p{N}])/iu;
   function splitFluidLine(line) {
     const m = line.match(FLUID_RAW);
@@ -833,6 +838,7 @@
   }
   function fluidAnalytePrefix(line) {
     const t = line.trim(), norm = clean(t);
+    if (/^(?:no )?(?:se )?(?:observan|visualizan|aprecian|identifican|presencia de|ausencia de|abundantes|escasos)\b.*\bcristales\b/.test(norm)) return { label: "Cristales", tail: t, analyte: { key: "cristales", name: "cristales" } };
     for (const a of FLUID_ALIASES) {
       if (norm === a.alias || norm.startsWith(a.alias + " ") || norm.startsWith(a.alias + ":")) {
         return { label: t.slice(0, a.alias.length), tail: t.slice(a.alias.length).replace(/^[\s:=–—-]+/, ""), analyte: { key: a.key, name: a.name } };
@@ -884,11 +890,11 @@
     return { line: src, prefixed: false };
   }
   function findEntryAnywhere(line) {
-    const n = clean(line);
+    const n3 = clean(line);
     for (const a of ALIASES) {
-      const idx = n.indexOf(a.alias);
+      const idx = n3.indexOf(a.alias);
       if (idx !== 0) continue;
-      const next = n[a.alias.length] || "";
+      const next = n3[a.alias.length] || "";
       if (next && /[\p{L}\p{N}]/u.test(next)) continue;
       return { ...a, pos: idx, length: a.alias.length };
     }
@@ -914,7 +920,7 @@
     return "";
   }
   function normalizeSource(source) {
-    let t = String(source || "").replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&nbsp;/gi, " ").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&amp;/gi, "&").replace(/\\\*/g, "*").replace(/\*\*/g, "").replace(/\\\|/g, "|").replace(/\r/g, "").replace(/[\u00a0\u200b\u200c\u200d]/g, " ").replace(/([\p{L})\]])\s*\.{3,}\s*(?=[<>≤≥]?\s*-?\d)/gu, "$1 ").replace(/(^|[ \t|])(\*{1,3})(?=[<>≤≥]?\s*-?\d)/gm, "$1$2 ").replace(/^(.*\bfiltrado glomerular\b.*\d.*?)\s+indicador\s+erc\b.*$/gim, "$1");
+    let t = String(source || "").replace(/&#x([0-9a-f]+);/gi, (_, n3) => String.fromCodePoint(parseInt(n3, 16))).replace(/&#(\d+);/g, (_, n3) => String.fromCodePoint(+n3)).replace(/&nbsp;/gi, " ").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&amp;/gi, "&").replace(/\\\*/g, "*").replace(/\*\*/g, "").replace(/\\\|/g, "|").replace(/\r/g, "").replace(/[\u00a0\u200b\u200c\u200d]/g, " ").replace(/([\p{L})\]])\s*\.{3,}\s*(?=[<>≤≥]?\s*-?\d)/gu, "$1 ").replace(/(^|[ \t|])(\*{1,3})(?=[<>≤≥]?\s*-?\d)/gm, "$1$2 ").replace(/^(.*\bfiltrado glomerular\b.*\d.*?)\s+indicador\s+erc\b.*$/gim, "$1");
     const copiedViewer = /(?:\|[^\n]*\bTEL\s*:|\|\s*[-:]+\s*\|)/i.test(t);
     t = t.split("\n").map((l) => {
       if (/^\s*\|.*\|\s*$/.test(l)) {
@@ -1157,8 +1163,8 @@
     if (opts.normal && opts.profile !== "alterados" && e.abnormal === "normal" && !e.historical) return e.short + " normal";
     return e.short + " " + textValue(e, opts.units);
   }
-  function formattedCell(n, units = true) {
-    return displayNum(Math.round(n), 0) + (units ? "/mm3" : "");
+  function formattedCell(n3, units = true) {
+    return displayNum(Math.round(n3), 0) + (units ? "/mm3" : "");
   }
   function makeHemogram(items, opts, profile) {
     if (opts.hemogramShort) {
@@ -1169,16 +1175,16 @@
         if (e) parts.push(fullValue(e, opts));
       }
       const w = pick("leucocitos");
-      const n3 = pick("neutro"), l2 = pick("linfo");
+      const n4 = pick("neutro"), l2 = pick("linfo");
       if (w) {
         let line = "Leucocitos " + formattedCell(asCells(w), true) + historicalLabel(w);
         const differ = [];
-        if (n3) differ.push("neutrófilos " + formattedCell(asCells(n3), true) + historicalLabel(n3));
+        if (n4) differ.push("neutrófilos " + formattedCell(asCells(n4), true) + historicalLabel(n4));
         if (l2) differ.push("linfocitos " + formattedCell(asCells(l2), true) + historicalLabel(l2));
         if (differ.length) line += " (" + differ.join(", ") + ")";
         parts.push(line);
       } else {
-        if (n3) parts.push("Neutrófilos " + formattedCell(asCells(n3), true) + historicalLabel(n3));
+        if (n4) parts.push("Neutrófilos " + formattedCell(asCells(n4), true) + historicalLabel(n4));
         if (l2) parts.push("Linfocitos " + formattedCell(asCells(l2), true) + historicalLabel(l2));
       }
       const pl = pick("plaquetas");
@@ -1197,8 +1203,8 @@
       used.add(e);
       if (skip.has(e.key)) return;
       if (["leucocitos", "neutro", "linfo", "mono", "eos", "baso", "plaquetas", "retic_abs"].includes(e.key)) {
-        const n3 = asCells(e);
-        if (n3 !== null) arr.push((label || e.short) + (opts.normal && opts.profile !== "alterados" && e.abnormal === "normal" && !e.historical ? " normal" : " " + formattedCell(n3, true) + historicalLabel(e)));
+        const n4 = asCells(e);
+        if (n4 !== null) arr.push((label || e.short) + (opts.normal && opts.profile !== "alterados" && e.abnormal === "normal" && !e.historical ? " normal" : " " + formattedCell(n4, true) + historicalLabel(e)));
         else if (e.unit !== "%") arr.push((label || e.short) + " " + textValue(e, true));
       } else arr.push(fullValue(e, opts));
     };
@@ -1209,12 +1215,12 @@
       const e = choose(k);
       if (!e) continue;
       used.add(e);
-      const n3 = asCells(e);
-      if (n3 === null) {
+      const n4 = asCells(e);
+      if (n4 === null) {
         if (e.unit !== "%") whiteDiff.push(e.short + " " + textValue(e, true));
         continue;
       }
-      let label = e.short.toLowerCase() + " " + formattedCell(n3, true) + historicalLabel(e);
+      let label = e.short.toLowerCase() + " " + formattedCell(n4, true) + historicalLabel(e);
       if (opts.differentialPct) {
         const pct = items.find((x) => x.key === k && x.unit.includes("%"));
         if (pct) label += " (" + pct.raw + " %)";
@@ -1226,8 +1232,8 @@
       if (whiteDiff.length && arr.length) arr[arr.length - 1] += " (" + whiteDiff.join(", ") + ")";
     } else if (whiteDiff.length) arr.push(...whiteDiff);
     const ne = choose("neutro"), li = choose("linfo");
-    const n = ne ? asCells(ne) : null, l = li ? asCells(li) : null;
-    if (opts.rnl && n !== null && l > 0 && !ne.historical && !li.historical) arr.push("Ratio neutrófilo-linfocito (RNL) " + displayNum(n / l, 2));
+    const n3 = ne ? asCells(ne) : null, l = li ? asCells(li) : null;
+    if (opts.rnl && n3 !== null && l > 0 && !ne.historical && !li.historical) arr.push("Ratio neutrófilo-linfocito (RNL) " + displayNum(n3 / l, 2));
     add(choose("plaquetas"));
     add(choose("vpm"));
     add(choose("retic_abs"));
@@ -1410,28 +1416,28 @@
   function inUnit(e, kind) {
     if (!e || !Number.isFinite(e.num) || !e.unit || /[<>≤≥]/.test(e.raw)) return null;
     const u = clean(e.unit).replace(/\s/g, "").replace(/µ/g, "u");
-    const n = e.num;
+    const n3 = e.num;
     if (kind === "creat") {
-      if (u === "mg/dl") return n;
-      if (u === "mg/l") return n / 10;
-      if (u === "umol/l") return n / 88.4;
-      if (u === "mmol/l") return n * 11.312;
+      if (u === "mg/dl") return n3;
+      if (u === "mg/l") return n3 / 10;
+      if (u === "umol/l") return n3 / 88.4;
+      if (u === "mmol/l") return n3 * 11.312;
     }
     if (kind === "urea") {
-      if (u === "mg/dl") return n;
-      if (u === "mg/l") return n / 10;
-      if (u === "mmol/l") return n * 6.006;
+      if (u === "mg/dl") return n3;
+      if (u === "mg/l") return n3 / 10;
+      if (u === "mmol/l") return n3 * 6.006;
     }
     if (kind === "sodio" || kind === "cloro" || kind === "hco3") {
-      if (u === "mmol/l" || u === "meq/l") return n;
+      if (u === "mmol/l" || u === "meq/l") return n3;
     }
     if (kind === "albumina") {
-      if (u === "g/dl") return n;
-      if (u === "g/l") return n / 10;
+      if (u === "g/dl") return n3;
+      if (u === "g/l") return n3 / 10;
     }
     if (kind === "transferrina") {
-      if (u === "mg/dl") return n;
-      if (u === "g/l") return n * 100;
+      if (u === "mg/dl") return n3;
+      if (u === "g/l") return n3 * 100;
     }
     return null;
   }
@@ -1469,9 +1475,9 @@
         if (e("hcm")?.abnormal === "low") morph.push("hipocrómica");
         out.push("Hb " + hb.raw + (morph.length ? " (" + morph.join(" e ") + ")" : ""));
       }
-      const w = cells("leucocitos"), n = cells("neutro"), pl = cells("plaquetas");
-      if (w) out.push("Leucocitos " + formattedCell(asCells(w), false) + (n ? " (neutrófilos " + formattedCell(asCells(n), false) + ")" : ""));
-      else if (n) out.push("Neutrófilos " + formattedCell(asCells(n), false));
+      const w = cells("leucocitos"), n3 = cells("neutro"), pl = cells("plaquetas");
+      if (w) out.push("Leucocitos " + formattedCell(asCells(w), false) + (n3 ? " (neutrófilos " + formattedCell(asCells(n3), false) + ")" : ""));
+      else if (n3) out.push("Neutrófilos " + formattedCell(asCells(n3), false));
       if (pl) out.push("Plaquetas " + formattedCell(asCells(pl), false));
       return out;
     }
@@ -1561,7 +1567,7 @@
     const kept = elems.filter((e) => !(isStrip(e) && stripNormal(e)));
     const current = elems.filter((e) => isStrip(e) && !e.historical);
     if (current.length > 1 && current.every(stripNormal) && !pendingStrip) {
-      const at = kept.reduce((n, e, i) => STRIP_ALWAYS.has(e.key) ? i + 1 : n, 0);
+      const at = kept.reduce((n3, e, i) => STRIP_ALWAYS.has(e.key) ? i + 1 : n3, 0);
       kept.splice(at, 0, { key: "sistematico_normal", name: "Sistemático de orina", short: "sistemático normal", section: "orina_sistema", num: NaN, raw: "", unit: "", range: null, abnormal: null, line: "", qualitative: true });
     }
     const strip = kept.find((e) => e.key === "glucosa_orina" && e.section === "orina_sistema" && !e.historical && !/^pendiente/i.test(e.raw));
@@ -1638,7 +1644,7 @@
     const a = all.filter((e) => e.section === "bioquimica" && e.key === k && !e.historical);
     return a.length === 1 ? exactItem(a[0]) : null;
   }
-  var n2 = (n) => displayNum(n, 2);
+  var n2 = (n3) => displayNum(n3, 2);
   function lightCriteria(fluid, allItems) {
     const fp = gdl(pleuralItem(fluid, "proteinas")), fl = uL(pleuralItem(fluid, "ldh"));
     const sl0 = serumItem(allItems, "ldh"), sp = gdl(serumItem(allItems, "proteinas")), sl = uL(sl0);
@@ -1884,56 +1890,56 @@
   function serologyParts(items) {
     const groups = /* @__PURE__ */ new Map();
     for (const e of items) {
-      const n = clean(e.name), ig = /\bigg\b/.test(n) ? "IgG" : /\bigm\b/.test(n) ? "IgM" : "";
+      const n3 = clean(e.name), ig = /\bigg\b/.test(n3) ? "IgG" : /\bigm\b/.test(n3) ? "IgM" : "";
       let group = "", component = "", order = 25;
-      if (/\bvih\b|\bhiv\b/.test(n)) {
+      if (/\bvih\b|\bhiv\b/.test(n3)) {
         group = "VIH";
         component = "Ac. VIH-1/2";
         order = 10;
-      } else if (/\bvha\b|hepatitis a/.test(n)) {
+      } else if (/\bvha\b|hepatitis a/.test(n3)) {
         group = "VHA";
         component = ig || "Ac. totales";
         order = ig === "IgG" ? 0 : ig === "IgM" ? 10 : 5;
-      } else if (/\bhbs\b|\bhbc\b|\bvhb\b|hepatitis b/.test(n)) {
+      } else if (/\bhbs\b|\bhbc\b|\bvhb\b|hepatitis b/.test(n3)) {
         group = "VHB";
-        if (/\bhbc\b/.test(n)) {
+        if (/\bhbc\b/.test(n3)) {
           component = "Ac. anti-HBc";
           order = 10;
-        } else if (/\bhbs\b/.test(n) && /\bantigeno\b|\bag\b|\bhbsag\b/.test(n)) {
+        } else if (/\bhbs\b/.test(n3) && /\bantigeno\b|\bag\b|\bhbsag\b/.test(n3)) {
           component = "Ag HBs";
           order = 0;
-        } else if (/\bhbs\b/.test(n)) {
+        } else if (/\bhbs\b/.test(n3)) {
           component = "Ac. anti-HBs";
           order = 20;
         } else component = e.name.replace(/^anticuerpos\s+/i, "Ac. ");
-      } else if (/\bvhc\b|\bhcv\b|hepatitis c/.test(n)) {
+      } else if (/\bvhc\b|\bhcv\b|hepatitis c/.test(n3)) {
         group = "VHC";
         component = "Ac. anti-VHC";
-      } else if (/citomegalovirus|\bcmv\b/.test(n)) {
+      } else if (/citomegalovirus|\bcmv\b/.test(n3)) {
         group = "Citomegalovirus";
         component = ig || "Ac.";
         order = ig === "IgG" ? 0 : ig === "IgM" ? 10 : 20;
-      } else if (/epstein.?barr|\bebv\b/.test(n)) {
+      } else if (/epstein.?barr|\bebv\b/.test(n3)) {
         group = "Virus Epstein-Barr";
-        component = (ig || "Ac.") + (/capside|\bvca\b/.test(n) ? " anti-VCA" : "");
+        component = (ig || "Ac.") + (/capside|\bvca\b/.test(n3) ? " anti-VCA" : "");
         order = ig === "IgG" ? 0 : ig === "IgM" ? 10 : 20;
-      } else if (/rubeola/.test(n)) {
+      } else if (/rubeola/.test(n3)) {
         group = "Rubéola";
         component = ig || "Ac.";
         order = ig === "IgG" ? 0 : ig === "IgM" ? 10 : 20;
-      } else if (/sifilis|syphilis|treponem|\brpr\b/.test(n)) {
+      } else if (/sifilis|syphilis|treponem|\brpr\b/.test(n3)) {
         group = "Sífilis";
-        component = /\brpr\b/.test(n) ? "RPR" : ig || "Ac. totales";
+        component = /\brpr\b/.test(n3) ? "RPR" : ig || "Ac. totales";
         order = ig === "IgG" ? 0 : ig === "IgM" ? 10 : 20;
-      } else if (/sarampion/.test(n)) {
+      } else if (/sarampion/.test(n3)) {
         group = "Sarampión";
         component = ig || "Ac.";
         order = ig === "IgG" ? 0 : ig === "IgM" ? 10 : 20;
-      } else if (/parotiditis/.test(n)) {
+      } else if (/parotiditis/.test(n3)) {
         group = "Parotiditis";
         component = ig || "Ac.";
         order = ig === "IgG" ? 0 : ig === "IgM" ? 10 : 20;
-      } else if (/varicela|zoster/.test(n)) {
+      } else if (/varicela|zoster/.test(n3)) {
         group = "Varicela";
         component = ig || "Ac.";
         order = ig === "IgG" ? 0 : ig === "IgM" ? 10 : 20;
@@ -2092,7 +2098,7 @@
             continue;
           }
           if (FLUID_TEXT_KEYS.has(analyte.key)) {
-            const txt = analyte.key === "aspecto" ? fluidAspect(tail) : tail.replace(/\s+/g, " ").trim();
+            const txt = analyte.key === "aspecto" ? fluidAspect(tail) : analyte.key === "cristales" ? crystalText(tail) : tail.replace(/\s+/g, " ").trim();
             if (txt) items.push({ ...named(analyte), ...base, num: NaN, raw: txt, unit: "", range: null, abnormal: null, qualitative: true });
             else unrecognized.push({ line: named(analyte).name, reason: "Determinación reconocida, valor no identificado" });
             fluidItems++;
@@ -2634,9 +2640,330 @@
     return { items, cultures, unrecognized, skipped, dates: [...dates], multipleDates: dates.size > 1, gas, seenGas, texts, personal, issues };
   }
 
+  // ../src/analiticas/tablas_liquidos.ts
+  var over = (x) => (v) => v > x;
+  var from = (x) => (v) => v >= x;
+  var under = (x) => (v) => v < x;
+  var upTo = (x) => (v) => v <= x;
+  var between = (a, b) => (v) => v > a && v <= b;
+  var DEFS = {
+    lcr: { head: ["Normal", "Bacteriana", "Vírica", "Tuberculosa", "Fúngica"], rows: [
+      { name: "Leucocitos/µL", key: "leu", cells: [["≤5", upTo(5)], [">1.000 (menos al inicio)", over(1e3)], ["5–1.000", between(5, 1e3)], ["5–500, a veces hasta 1.000", between(5, 500)], ["5–500", between(5, 500)]] },
+      { name: "PMN %", key: "pmn", cells: ["Sin predominio", [">50", (v, a) => v > 50 && a.leu > 5], ["≤50 (más las primeras 24–48 h)", (v, a) => v <= 50 && a.leu > 5], ["≤50 o mixto", (v, a) => v <= 50 && a.leu > 5], ["≤50", (v, a) => v <= 50 && a.leu > 5]] },
+      { name: "Proteínas mg/dL", key: "prot", cells: [["≤50", upTo(50)], ["Altas, a menudo >220", over(220)], ["Hasta 150", upTo(150)], ["100–200 o más", from(100)], ["50–250", between(50, 250)]] },
+      { name: "Glucosa LCR/sangre", key: "ratio", dec: 2, cells: [["≥0,4", from(0.4)], ["<0,4", under(0.4)], ["≥0,4", from(0.4)], ["<0,4", under(0.4)], ["<0,4", under(0.4)]] },
+      { name: "Glucosa mg/dL", key: "glu", cells: [["≥40", from(40)], ["<40", under(40)], ["≥40", from(40)], ["<40", under(40)], ["<40", under(40)]] },
+      { name: "Lactato mmol/L", key: "lac", dec: 1, cells: [["1,3–2,4", upTo(2.4)], [">3,9", over(3.9)], ["Normal", upTo(2.4)], "Alto", "—"] }
+    ], note: "Si la glucemia está alta, vale más el cociente que la glucosa en mg/dL. Los rangos se solapan." },
+    sinovial: { head: ["Normal", "No inflamatorio", "Inflamatorio", "Séptico"], rows: [
+      { name: "Leucocitos/µL", key: "leu", cells: [["≤200", upTo(200)], ["200–2.000", between(200, 2e3)], ["2.000–50.000", between(2e3, 5e4)], [">50.000 (o ≥25.000 con ≥90 % de PMN)", (v, a) => v > 5e4 || v >= 25e3 && a.pmn != null && a.pmn >= 90]] },
+      { name: "PMN %", key: "pmn", cells: [["<25", under(25)], ["<25", under(25)], [">50", over(50)], [">75, a menudo ≥90", over(75)]] },
+      { name: "Cristales", key: "crystals", cells: [["No", (v) => v === 0], ["No", (v) => v === 0], ["Sí en gota y pirofosfato", (v) => v === 1], "Suele no haber; si los hay, no la descartan"] },
+      { name: "Aspecto", cells: ["Transparente", "Transparente, amarillo claro", "Amarillo turbio", "Turbio o purulento"] },
+      { name: "Ejemplos", cells: ["—", "Artrosis, traumatismo, osteonecrosis", "Artritis reumatoide, espondiloartritis, gota, pirofosfato, gonococo, tuberculosis", "Artritis bacteriana"] }
+    ], note: "La gota y el pirofosfato pueden superar los 50.000 leucocitos/µL. No vale para prótesis articulares." },
+    pleural: { head: ["Rango", "Orienta a"], rows: [
+      { name: "Proteínas líquido/suero", key: "protRatio", dec: 2, cells: [[">0,5", over(0.5)], "Exudado"] },
+      { name: "LDH líquido/suero", key: "ldhRatio", dec: 2, cells: [[">0,6", over(0.6)], "Exudado"] },
+      { name: "Albúmina suero − líquido g/dL", key: "grad", dec: 1, cells: [[">1,2", over(1.2)], "Trasudado, aunque los otros criterios den exudado (diuréticos)"] },
+      { name: "pH", key: "ph", dec: 2, cells: [["<7,20", under(7.2)], "Paraneumónico complicado o empiema; también neoplasia, tuberculosis, rotura esofágica"] },
+      { name: "Glucosa mg/dL", key: "glu", cells: [["<60", under(60)], "Paraneumónico complicado o empiema, artritis reumatoide, tuberculosis, neoplasia"] },
+      { name: "PMN %", key: "pmn", cells: [[">50", over(50)], "Paraneumónico, embolia pulmonar, proceso abdominal"] },
+      { name: "Mononucleares %", key: "mn", cells: [[">50", over(50)], "Neoplasia, tuberculosis, embolia pulmonar; >90 % más propio de tuberculosis o linfoma"] },
+      { name: "Eosinófilos %", key: "eos", cells: [[">10", over(10)], "Aire o sangre en la pleura; muchas veces sin causa"] },
+      { name: "ADA U/L", key: "ada", cells: [[">40", over(40)], "Tuberculosis si predominan mononucleares; empiema si predominan PMN"] },
+      { name: "Triglicéridos mg/dL", key: "tg", cells: [[">110", over(110)], "Quilotórax"] },
+      { name: "Hematocrito líquido/sangre", key: "hct", dec: 2, cells: [["≥0,5", from(0.5)], "Hemotórax"] },
+      { name: "NT-proBNP pg/mL", key: "bnp", cells: [[">1.500", over(1500)], "Insuficiencia cardiaca"] }
+    ], note: "También es exudado si la LDH del líquido supera 2/3 del límite alto de la sérica." },
+    ascitico: { head: ["Rango", "Orienta a"], rows: [
+      { name: "PMN/µL", key: "abs", cells: [["<250", under(250)], "Sin datos de peritonitis bacteriana"] },
+      { name: "PMN/µL", key: "abs", cells: [["≥250", from(250)], "Peritonitis bacteriana. Secundaria si además hay 2 de 3: proteínas >1 g/dL, glucosa <50 mg/dL, LDH mayor que el límite sérico"] },
+      { name: "GASA g/dL", key: "grad", dec: 1, cells: [["≥1,1 con proteínas <2,5 g/dL", (v, a) => v >= 1.1 && a.prot != null && a.prot < 2.5], "Cirrosis"] },
+      { name: "GASA g/dL", key: "grad", dec: 1, cells: [["≥1,1 con proteínas ≥2,5 g/dL", (v, a) => v >= 1.1 && a.prot != null && a.prot >= 2.5], "Insuficiencia cardiaca, Budd-Chiari precoz"] },
+      { name: "GASA g/dL", key: "grad", dec: 1, cells: [["<1,1 con proteínas ≥2,5 g/dL", (v, a) => v < 1.1 && a.prot != null && a.prot >= 2.5], "Carcinomatosis peritoneal, tuberculosis, pancreatitis"] },
+      { name: "GASA g/dL", key: "grad", dec: 1, cells: [["<1,1 con proteínas <2,5 g/dL", (v, a) => v < 1.1 && a.prot != null && a.prot < 2.5], "Síndrome nefrótico"] },
+      { name: "ADA U/L", key: "ada", cells: [["≥40", from(40)], "Tuberculosis peritoneal"] },
+      { name: "Triglicéridos mg/dL", key: "tg", cells: [[">200", over(200)], "Ascitis quilosa"] },
+      { name: "Amilasa", cells: ["Mayor que en sangre", "Ascitis pancreática o perforación"] },
+      { name: "Bilirrubina", cells: ["Mayor que en sangre", "Fuga biliar o perforación"] },
+      { name: "Creatinina", cells: ["Mayor que en sangre", "Orina en el peritoneo"] }
+    ], note: "GASA = albúmina en sangre − albúmina en líquido ascítico." }
+  };
+  function fluidTable(id, values) {
+    const d = DEFS[id];
+    if (!d) return null;
+    return { head: ["Dato", "Paciente", ...d.head], note: d.note, rows: d.rows.map((r) => {
+      const v = r.key ? values[r.key] : null, has = v !== null && v !== void 0;
+      const patient = !has ? "—" : r.key === "crystals" ? v ? "Sí" : "No" : r.dec === void 0 ? String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ".") : displayNum(v, r.dec);
+      return { name: r.name, patient, cells: r.cells.map((c) => typeof c === "string" ? { text: c, hit: false } : { text: c[0], hit: has && c[1](v, values) }) };
+    }) };
+  }
+
+  // ../src/analiticas/orientacion.ts
+  var FLUID_SOURCES = [
+    ["Cerebrospinal Fluid Analysis. Am Fam Physician 2021 (LCR)", "https://www.aafp.org/pubs/afp/issues/2021/0401/p422.html"],
+    ["LCR en las meningitis. Manual MSD", "https://www.msdmanuals.com/professional/multimedia/table/cerebrospinal-fluid-findings-in-meningitis"],
+    ["Margaretten ME, et al. Does this adult patient have septic arthritis? JAMA 2007", "https://pubmed.ncbi.nlm.nih.gov/17405973/"],
+    ["Clasificación de los derrames sinoviales. Manual MSD", "https://www.msdmanuals.com/professional/multimedia/table/classification-of-synovial-effusions"],
+    ["Monoartritis aguda y líquido sinovial. UCSF Hospital Handbook", "https://hospitalhandbook.ucsf.edu/node/861"],
+    ["Peritonitis bacteriana espontánea y secundaria. Universidad de Washington", "https://www.hepatitisc.uw.edu/go/management-cirrhosis-related-complications/spontaneous-bacterial-peritonitis-recognition-management/core-concept/2"],
+    ["Análisis del líquido ascítico. Clin Chem Lab Med 2023", "https://www.degruyterbrill.com/document/doi/10.1515/cclm-2023-1112/html"],
+    ["Diagnostic Approach to Pleural Effusion in Adults. Am Fam Physician 2006", "https://www.aafp.org/pubs/afp/issues/2006/0401/p1211.html"]
+  ];
+  var unitOf = (e) => clean(e.unit || "").replace(/\s/g, "").replace(/µ/g, "u");
+  function bounded(e) {
+    if (!e || e.historical || !Number.isFinite(e.num)) return null;
+    return /[<≤]/.test(e.raw) ? { ...e, num: e.num * 0.9999 } : /[>≥]/.test(e.raw) ? { ...e, num: e.num * 1.0001 } : e;
+  }
+  var perUl = (e) => !e ? null : /^x?10(?:\^|\*|e)?6\/l$/.test(unitOf(e)) ? e.num : asCells(e);
+  var percent = (e) => e && (/%/.test(e.unit || "") || /%/.test(e.line || "")) && e.num >= 0 && e.num <= 100 ? e.num : null;
+  var glucose = (e) => {
+    if (!e) return null;
+    const u = unitOf(e);
+    return u === "mg/dl" ? e.num : u === "mmol/l" ? e.num * 18.018 : u === "g/l" ? e.num * 100 : null;
+  };
+  var lactate = (e) => {
+    if (!e) return null;
+    const u = unitOf(e);
+    return u === "mmol/l" ? e.num : u === "mg/dl" ? e.num / 9.01 : null;
+  };
+  var protein = (e) => {
+    if (!e) return null;
+    const f = { "mg/dl": 1e-3, "mg/l": 1e-4 }[unitOf(e)];
+    return f ? e.num * f : gdl(e);
+  };
+  var trig = (e) => {
+    if (!e) return null;
+    const u = unitOf(e);
+    return u === "mg/dl" ? e.num : u === "mmol/l" ? e.num * 88.57 : null;
+  };
+  var quot = (a, b) => a !== null && b !== null && b > 0 ? a / b : null;
+  var minus = (a, b) => a !== null && b !== null ? a - b : null;
+  var n = (x, d = 0) => displayNum(x, d);
+  var cellsText = (x) => Math.round(x).toLocaleString("es-ES", { useGrouping: true }).replace(/^(\d)(\d{3})$/, "$1.$2") + "/µL";
+  var CSF_RBC_MIN = 500;
+  function csfCorrection(items) {
+    const get = (k) => {
+      const e = items.find((x) => x.key === "liq_lcr_" + k && !x.historical && Number.isFinite(x.num));
+      return e && !/[<>≤≥]/.test(e.raw) ? e : null;
+    };
+    const rbc = perUl(get("hematies"));
+    if (rbc === null || rbc < CSF_RBC_MIN) return null;
+    const leu = perUl(get("leucocitos")), protItem = get("proteinas"), p = protein(protItem), prot = p === null ? null : p * 1e3;
+    const w = items.find((e) => e.section === "hemograma" && e.key === "leucocitos" && !e.historical && asCells(e) > 0);
+    const r = items.find((e) => e.section === "hemograma" && e.key === "hematíes" && !e.historical && e.num > 0);
+    const bloodRbc = r ? r.num > 100 ? r.num : r.num * 1e6 : 0, useBlood = !!w && bloodRbc >= 5e5 && bloodRbc <= 12e6;
+    const expected = useBlood ? rbc * asCells(w) / bloodRbc : rbc / 1e3;
+    const high = protItem?.range && protItem.range.high > 0 ? protein({ ...protItem, num: protItem.range.high }) : null;
+    return { rbc, useBlood, expected, leu, leuCorrected: leu === null ? null : Math.max(0, leu - expected), prot, protCorrected: prot === null ? null : Math.max(0, prot - rbc / 1e3), protHigh: high === null ? 50 : high * 1e3, protHighFromLab: high !== null };
+  }
+  function reader(items, id) {
+    const all = items.filter((e) => e.section === "liquidos" && e.fluid === id && !e.historical);
+    const get = (k) => bounded(all.find((e) => e.key === "liq_" + id + "_" + k));
+    const text = (k) => all.filter((e) => e.key === "liq_" + id + "_" + k && e.qualitative && !/^pendiente/i.test(e.raw)).map((e) => e.raw);
+    const leu = perUl(get("leucocitos")), mn = percent(get("mn"));
+    let pmn = percent(get("pmn"));
+    if (pmn === null && mn !== null) pmn = 100 - mn;
+    return { get, text, leu, pmn, rbc: perUl(get("hematies")), blood: /hem[aá]tic|hemorr[aá]g|sangu?in|\brojo/i.test(text("aspecto").join(" ")) };
+  }
+  function draft(id) {
+    const o = { id, title: FLUID_TITLES[id], conclusions: [], findings: [], missing: [], limits: [] };
+    return { o, say: (title, detail = "") => {
+      o.conclusions.push({ title, detail });
+    }, find: (text, altered) => {
+      o.findings.push({ text, altered });
+    } };
+  }
+  function csf(items) {
+    const { o, say, find } = draft("lcr"), r = reader(items, "lcr"), fix = csfCorrection(items);
+    const leu = fix && fix.leuCorrected !== null ? fix.leuCorrected : r.leu, pmn = r.pmn;
+    const p = protein(r.get("proteinas")), prot = fix && fix.protCorrected !== null ? fix.protCorrected : p === null ? null : p * 1e3;
+    const glu = glucose(r.get("glucosa")), gluS = glucose(serumItem(items, "glucosa")), ratio = glu !== null && gluS > 0 ? glu / gluS : null;
+    const lac = lactate(r.get("lactato")), eos = percent(r.get("eos"));
+    const low = ratio !== null ? ratio < 0.4 || glu < 34 : glu !== null && glu < 40, neut = leu !== null && pmn !== null ? leu * pmn / 100 : null;
+    const corr = fix ? " (corregido por hematíes)" : "";
+    if (leu !== null) find("Leucocitos " + cellsText(leu) + corr, leu > 5);
+    if (pmn !== null) find("PMN " + n(pmn) + " %", pmn > 50 && leu > 5);
+    if (prot !== null) find("Proteínas " + n(prot) + " mg/dL" + (fix ? " (corregidas)" : ""), prot > 50);
+    if (glu !== null) find(ratio !== null ? "Glucosa LCR/sangre " + n(ratio, 2) : "Glucosa " + n(glu) + " mg/dL", low);
+    if (lac !== null) find("Lactato " + n(lac, 1) + " mmol/L", lac > 3.9);
+    if (leu === null) o.missing.push("leucocitos");
+    else if (leu > 5 && pmn === null) o.missing.push("porcentaje de PMN o mononucleares");
+    if (glu === null) o.missing.push("glucosa");
+    else if (gluS === null) o.missing.push("glucosa en sangre");
+    if (prot === null) o.missing.push("proteínas");
+    if (leu === null) say("Sin recuento de leucocitos no se puede orientar");
+    else if (leu <= 5) {
+      if (fix && r.leu > 5) say("Leucocitos explicables por la sangre", "Al descontar los hematíes no queda pleocitosis.");
+      if (low) say("Glucosa baja sin pleocitosis", "Meningitis muy inicial o en inmunodeprimidos, carcinomatosis meníngea, hipoglucemia.");
+      else if (prot > 50) say("Proteínas altas sin pleocitosis", "Disociación albuminocitológica: Guillain-Barré y otras polirradiculoneuropatías, bloqueo del canal, neuropatía diabética.");
+      else if (!o.conclusions.length) say("Sin pleocitosis: poco sugestivo de meningitis");
+      o.limits.push("En inmunodeprimidos o muy al inicio, el LCR puede ser casi normal.");
+    } else {
+      const neutrophilic = pmn !== null && pmn > 50;
+      const veryHigh = leu > 2e3 || neut !== null && neut > 1180;
+      if (veryHigh || neutrophilic && (low || lac > 3.9 || leu > 1e3 || prot > 220)) {
+        say("Sugiere meningitis bacteriana", neutrophilic || pmn === null ? "" : "Aunque predominan los mononucleares, el recuento es muy alto para una vírica.");
+        o.limits.push("La tuberculosa y la vírica en las primeras 24–48 h también pueden tener predominio de neutrófilos.");
+      } else if (neutrophilic) {
+        say("Predominio de neutrófilos sin otros datos de bacteriana", "Vírica en las primeras 24–48 h, bacteriana inicial o ya tratada con antibiótico, foco parameníngeo.");
+      } else if (pmn === null) {
+        say(low || lac > 3.9 ? "Pleocitosis con glucosa baja o lactato alto" : "Pleocitosis sin diferencial", low || lac > 3.9 ? "Bacteriana, tuberculosa o fúngica." : "Sin saber si predominan PMN o mononucleares no se distingue bacteriana de vírica.");
+      } else if (low || lac > 3.9) {
+        say("Linfocitario con " + (low ? "glucosa baja" : "lactato alto") + ": sugiere tuberculosa o fúngica", "También Listeria, bacteriana parcialmente tratada y carcinomatosis meníngea.");
+      } else if (glu === null) {
+        say("Predominio linfocitario", "Vírica si la glucosa es normal; tuberculosa o fúngica si es baja.");
+      } else if (prot > 150 || leu > 1e3) {
+        say("Linfocitario con glucosa normal, pero atípico para vírica", (prot > 150 ? "Proteínas" : "Leucocitos") + " por encima de lo habitual. Tuberculosa, fúngica, neurosífilis, encefalitis.");
+      } else say("Sugiere meningitis vírica", "Linfocitario con glucosa normal. También encefalitis vírica, neurosífilis, neuroborreliosis, foco parameníngeo o causa autoinmune.");
+      o.limits.push("Un antibiótico previo puede cambiar el patrón.");
+    }
+    if (eos !== null && eos >= 10) say("Eosinófilos " + n(eos) + " %", "Parásitos, algunos hongos, fármacos o material intratecal.");
+    if (r.rbc !== null && r.rbc >= CSF_RBC_MIN || /xantocr/i.test(r.text("aspecto").join(" "))) say(/xantocr/i.test(r.text("aspecto").join(" ")) ? "Xantocromía" : "LCR con hematíes", /xantocr/i.test(r.text("aspecto").join(" ")) ? "Hemorragia subaracnoidea; también proteínas muy altas o ictericia." : "Punción traumática o hemorragia subaracnoidea.");
+    o.table = fluidTable(o.id, { leu, pmn, prot, ratio, glu, lac });
+    return o;
+  }
+  var CRYSTAL_NO = /\bno\b|\bni\b|negativ|ausen|\bsin\b|ning[uú]n/i;
+  function crystalsPresent(texts) {
+    if (!texts.length) return null;
+    const out = /* @__PURE__ */ new Set();
+    for (const t of texts) {
+      let no = false;
+      for (const c of t.split(/[.,;]|\s(?=(?:no|sin|ni|pero)\b)|\sy\s+(?=no\b)/i)) {
+        if (!c.trim()) continue;
+        if (CRYSTAL_NO.test(c)) no = true;
+        else if (/observan|presencia|presentes?|positiv|abundant|escas|intracel|pero\b/i.test(c)) no = false;
+        if (no) continue;
+        if (/urat|[uú]rico/i.test(c)) out.add("urato");
+        else if (/pirofosf/i.test(c)) out.add("pirofosfato");
+        else if (/hidroxiapat|colester|oxalat|corticoid/i.test(c)) out.add("otros");
+        else if (/observan|presencia|presentes?|positiv|abundant|escas/i.test(c) && !out.size) out.add("sin identificar");
+      }
+    }
+    if (out.size > 1) out.delete("sin identificar");
+    return [...out];
+  }
+  function synovial(items) {
+    const { o, say, find } = draft("sinovial"), r = reader(items, "sinovial"), { leu, pmn } = r, cr = crystalsPresent(r.text("cristales"));
+    if (leu !== null) find("Leucocitos " + cellsText(leu), leu > 2e3);
+    if (pmn !== null) find("PMN " + n(pmn) + " %", pmn > 50);
+    if (cr) find(cr.length ? "Cristales: " + cr.join(" y ") : "Sin cristales", cr.length > 0);
+    if (leu === null) o.missing.push("leucocitos");
+    if (pmn === null) o.missing.push("porcentaje de PMN");
+    if (!cr) o.missing.push("cristales");
+    const names = !cr || !cr.length ? "" : cr.includes("urato") && cr.includes("pirofosfato") ? "gota y pirofosfato" : cr.includes("urato") ? "gota" : cr.includes("pirofosfato") ? "pirofosfato cálcico (condrocalcinosis)" : "cristales " + (cr[0] === "otros" ? "de otro tipo" : "sin identificar");
+    const septic = leu !== null && (leu > 5e4 || leu >= 25e3 && pmn !== null && pmn >= 90);
+    if (septic && names) {
+      say("Sugiere artritis por cristales, con recuento en rango séptico", "Hay cristales (" + names + "), que por sí solos pueden dar recuentos así, pero la infección puede coexistir.");
+    } else if (septic) {
+      say("Sugiere artritis séptica", leu > 1e5 ? "Con más de 100.000 leucocitos/µL es más probable, pero no seguro." : "También gota o pirofosfato y artritis reumatoide muy activa pueden dar recuentos así.");
+    } else if (names) {
+      say("Sugiere artritis por cristales: " + names, leu !== null && leu <= 2e3 ? "Con poca inflamación: puede ser un periodo entre brotes o un hallazgo acompañante." : "");
+      if (leu === null || leu > 2e3) o.limits.push("Los cristales no descartan una infección asociada.");
+    } else if (leu === null) {
+      say("Sin recuento de leucocitos no se puede orientar");
+    } else if (leu > 2e3) {
+      say("Sugiere líquido inflamatorio", "Artritis reumatoide, espondiloartritis, cristales no vistos, infección por gonococo, micobacterias, hongos o Lyme" + (leu >= 25e3 ? ". Con 25.000/µL o más, la séptica gana peso." : "."));
+      o.limits.push("Una séptica inicial, ya tratada o en inmunodeprimidos puede tener recuentos más bajos.");
+    } else if (leu > 200) {
+      say(pmn !== null && pmn > 50 ? "Recuento bajo, pero con predominio de PMN: dudoso" : "Sugiere líquido no inflamatorio (mecánico)", pmn !== null && pmn > 50 ? "Inflamación leve o inicial; también lupus y otras conectivopatías." : "Artrosis, traumatismo, lesión meniscal, osteonecrosis.");
+    } else say("Recuento normal");
+    if (r.blood) say("Aspecto hemático", "Traumatismo, fractura, anticoagulación, coagulopatía o punción traumática.");
+    o.limits.push("No vale para prótesis articulares: sus umbrales son mucho más bajos.");
+    o.table = fluidTable(o.id, { leu, pmn, crystals: cr ? cr.length ? 1 : 0 : null });
+    return o;
+  }
+  function ascitic(items) {
+    const { o, say, find } = draft("ascitico"), r = reader(items, "ascitico"), { leu, pmn } = r;
+    const prot = protein(r.get("proteinas")), glu = glucose(r.get("glucosa")), ldh = uL(r.get("ldh")), ada = uL(r.get("ada"));
+    const albA = gdl(r.get("albumina")), albS = gdl(serumItem(items, "albumina")), grad = albA !== null && albS !== null ? albS - albA : null;
+    const bloody = r.rbc !== null && r.rbc > 1e4;
+    const abs = leu !== null && pmn !== null ? Math.max(0, leu * pmn / 100 - (bloody ? r.rbc / 250 : 0)) : null;
+    if (abs !== null) find("PMN " + cellsText(abs) + (bloody ? " (corregidos por hematíes)" : ""), abs >= 250);
+    else if (leu !== null) find("Leucocitos " + cellsText(leu), false);
+    if (grad !== null) find("GASA " + n(grad, 1) + " g/dL", false);
+    if (prot !== null) find("Proteínas " + n(prot, 1) + " g/dL", false);
+    if (ada !== null) find("ADA " + n(ada) + " U/L", ada >= 40);
+    if (leu === null) o.missing.push("leucocitos");
+    else if (pmn === null && leu >= 250) o.missing.push("porcentaje de PMN");
+    if (grad === null) o.missing.push(albA === null ? "albúmina en el líquido" : "albúmina en sangre");
+    if (prot === null) o.missing.push("proteínas");
+    if (abs !== null && abs >= 250) {
+      const sl = serumItem(items, "ldh"), uln = sl && uL(sl) !== null && sl.range && sl.range.high > 0 ? sl.range.high : null;
+      const sec = [prot !== null && prot > 1 && "proteínas >1 g/dL", glu !== null && glu < 50 && "glucosa <50 mg/dL", ldh !== null && uln !== null && ldh > uln && "LDH por encima del límite sérico"].filter(Boolean);
+      if (sec.length >= 2) say("Sugiere peritonitis bacteriana secundaria", sec.join(", ") + ": posible perforación o foco intraabdominal.");
+      else say("Sugiere peritonitis bacteriana", "≥250 PMN/µL: espontánea si hay cirrosis y no hay foco intraabdominal.");
+      if (pmn < 50) o.limits.push("Predominan los mononucleares: también tuberculosis o carcinomatosis peritoneal.");
+    } else if (abs !== null) say("Sin datos de peritonitis bacteriana", "Menos de 250 PMN/µL.");
+    else if (leu !== null && leu < 250) say("Sin datos de peritonitis bacteriana", "Menos de 250 leucocitos/µL en total.");
+    if (grad !== null) {
+      if (grad >= 1.1) say("Sugiere hipertensión portal (GASA ≥1,1)", prot === null ? "Cirrosis, insuficiencia cardiaca, Budd-Chiari." : prot >= 2.5 ? "Con proteínas ≥2,5 g/dL: insuficiencia cardiaca, Budd-Chiari precoz, pericarditis constrictiva." : "Con proteínas <2,5 g/dL: cirrosis, metástasis hepáticas masivas.");
+      else say("Sugiere causa no portal (GASA <1,1)", prot !== null && prot < 2.5 ? "Con proteínas <2,5 g/dL: síndrome nefrótico." : "Carcinomatosis peritoneal, tuberculosis, pancreatitis.");
+    }
+    if (ada !== null && ada >= 40) say("ADA alta: sugiere tuberculosis peritoneal", "Menos fiable si hay cirrosis.");
+    const tg = trig(r.get("tg"));
+    if (tg !== null && tg > 200) say("Sugiere ascitis quilosa", "Triglicéridos >200 mg/dL: linfoma y otras neoplasias, cirugía, cirrosis.");
+    const above = (k, s) => {
+      const a = r.get(k), b = serumItem(items, s);
+      return !!a && !!b && unitOf(a) === unitOf(b) && a.num > b.num;
+    };
+    if (above("amilasa", "amilasa")) say("Amilasa mayor que en sangre", "Puede ser ascitis pancreática o perforación intestinal.");
+    if (above("bilirrubina", "bili_total")) say("Bilirrubina mayor que en sangre", "Puede ser fuga biliar o perforación intestinal alta.");
+    if (above("creatinina", "creatinina")) say("Creatinina mayor que en sangre", "Puede haber orina en el peritoneo.");
+    if (!o.conclusions.length) say("Faltan datos para orientar");
+    o.table = fluidTable(o.id, { abs, grad, prot, ada, tg });
+    return o;
+  }
+  function pleural(items) {
+    const { o, say, find } = draft("pleural"), r = reader(items, "pleural"), { pmn } = r;
+    const list = items.filter((e) => e.section === "liquidos" && e.fluid === "pleural");
+    const light = lightCriteria(list, items), mod = light ? "" : lightModified(list, items), crit = light || mod;
+    const kind = /sugiere trasudado/.test(crit) ? "falso" : /: exudado/.test(crit) ? "exudado" : /: trasudado/.test(crit) ? "trasudado" : null;
+    const phItem = r.get("ph"), ph = phItem ? phItem.num : null, glu = glucose(r.get("glucosa")), ada = uL(r.get("ada")), eos = percent(r.get("eos")), tg = trig(r.get("tg"));
+    if (kind) find(kind === "trasudado" ? "Trasudado" : "Exudado", kind !== "trasudado");
+    if (ph !== null) find("pH " + n(ph, 2), ph < 7.2);
+    if (glu !== null) find("Glucosa " + n(glu) + " mg/dL", glu < 60);
+    if (pmn !== null) find(pmn > 50 ? "PMN " + n(pmn) + " %" : "Mononucleares " + n(100 - pmn) + " %", true);
+    if (ada !== null) find("ADA " + n(ada) + " U/L", ada > 40);
+    if (kind === null) o.missing.push("proteínas y LDH en líquido y en sangre");
+    if (ph === null) o.missing.push("pH");
+    if (glu === null) o.missing.push("glucosa");
+    if (pmn === null) o.missing.push("porcentaje de PMN o mononucleares");
+    const pus = /purulent|\bpus\b/i.test(r.text("aspecto").join(" "));
+    const complicated = pus || ph !== null && ph < 7.2 || glu !== null && glu < 60;
+    if (kind === "trasudado") say("Sugiere trasudado", "Insuficiencia cardiaca; también cirrosis, síndrome nefrótico, diálisis.");
+    else if (kind === "falso") say("Exudado por criterios, pero probable trasudado", "El gradiente de albúmina >1,2 g/dL orienta a insuficiencia cardiaca tratada con diuréticos.");
+    if (complicated) say(pus ? "Sugiere empiema" : "Sugiere derrame paraneumónico complicado o empiema", pus ? "Aspecto purulento." : [ph !== null && ph < 7.2 && "pH <7,20", glu !== null && glu < 60 && "glucosa <60 mg/dL"].filter(Boolean).join(" y ") + ". También neoplasia, tuberculosis, artritis reumatoide y rotura esofágica.");
+    if (kind !== "trasudado" && kind !== "falso") {
+      if (ada !== null && ada > 40 && pmn !== null && pmn < 50) say("Sugiere tuberculosis pleural", "ADA >40 U/L con predominio de mononucleares. También linfoma y artritis reumatoide.");
+      else if (ada !== null && ada > 40) say("ADA alta", pmn !== null ? "Con predominio de PMN es más propia de empiema o paraneumónico complicado que de tuberculosis." : "Tuberculosis; también empiema y linfoma.");
+      else if (pmn !== null && pmn > 50 && !complicated) say((kind === "exudado" ? "Exudado con p" : "P") + "redominio de PMN", "Paraneumónico, embolia pulmonar o proceso abdominal (p. ej. pancreatitis).");
+      else if (pmn !== null && pmn < 50 && !complicated) say((kind === "exudado" ? "Exudado con p" : "P") + "redominio de mononucleares", "Neoplasia, tuberculosis, linfoma, embolia pulmonar.");
+      else if (kind === "exudado" && !complicated) say("Exudado", "Paraneumónico, neoplasia, tuberculosis, embolia pulmonar.");
+    }
+    if (eos !== null && eos > 10) say("Eosinófilos " + n(eos) + " %", "Aire o sangre en la pleura, fármacos, neoplasia, parásitos.");
+    if (tg !== null && tg > 110) say("Sugiere quilotórax", "Triglicéridos >110 mg/dL: linfoma, traumatismo o cirugía.");
+    const hp = r.get("hematocrito"), hs = bounded(items.find((e) => e.section === "hemograma" && e.key === "hematocrito" && !e.historical));
+    if (hp && hs && hs.num > 0 && hp.num / hs.num >= 0.5) say("Sugiere hemotórax", "Hematocrito del líquido ≥50 % del de la sangre.");
+    else if (r.rbc !== null && r.rbc > 1e5 || r.blood) say("Líquido hemático", "Neoplasia, traumatismo, embolia pulmonar, paraneumónico o punción traumática.");
+    const am = r.get("amilasa"), as = serumItem(items, "amilasa"), amTop = as && as.range && as.range.high > 0 ? as.range.high : as ? as.num : null;
+    if (am && amTop !== null && unitOf(am) === unitOf(as) && am.num > amTop) say("Amilasa alta", "Pancreatitis, rotura esofágica o neoplasia.");
+    const bnp = r.get("ntprobnp");
+    if (bnp && /^(?:pg\/ml|ng\/l)$/.test(unitOf(bnp)) && bnp.num > 1500) say("NT-proBNP alto en el líquido", "Apoya insuficiencia cardiaca.");
+    if (!o.conclusions.length) say("Faltan datos para orientar");
+    o.table = fluidTable(o.id, { protRatio: quot(gdl(r.get("proteinas")), gdl(serumItem(items, "proteinas"))), ldhRatio: quot(uL(r.get("ldh")), uL(serumItem(items, "ldh"))), grad: minus(gdl(serumItem(items, "albumina")), gdl(r.get("albumina"))), ph, glu, pmn, mn: pmn === null ? null : 100 - pmn, eos, ada, tg, hct: quot(hp ? hp.num : null, hs ? hs.num : null), bnp: bnp && /^(?:pg\/ml|ng\/l)$/.test(unitOf(bnp)) ? bnp.num : null });
+    return o;
+  }
+  var REVIEWERS = { lcr: csf, sinovial: synovial, ascitico: ascitic, pleural };
+  function fluidReview(items) {
+    const ids = Object.keys(REVIEWERS).filter((id) => items.some((e) => e.section === "liquidos" && e.fluid === id && !e.historical));
+    return { fluids: ids.map((id) => REVIEWERS[id](items)), sources: FLUID_SOURCES };
+  }
+
   // ../src/analiticas/index.ts
   var defaults = { profile: "completo", normal: false, inferUnits: true, units: true, omitPending: false, rnl: false, nonhdl: false, retic: false, sodiumCorr: false, fena: false, feurea: false, ureaRatio: false, crRatio: false, rfi: false, anionGap: false, deltaRatio: false, tibc: false, cmi: false, microDetail: false, vpm: true, differentialPct: false, gasFormat: "barras", includeStandard: false, hemogramShort: false, gasType: "", light: true, lightMod: true };
-  var LabEditor = { parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, autoReview, castReview, asCells };
+  var LabEditor = { parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, autoReview, castReview, fluidReview, csfCorrection, asCells };
   globalThis.LabEditor = LabEditor;
   var index_default = LabEditor;
 })();

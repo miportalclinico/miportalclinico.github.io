@@ -584,7 +584,9 @@ function renderPolypills(dest){
 const openFolds=new Set<string>();
 function fold(dest,key:string,icon:string,title:string){
  const d=el('details','reviewFold');d.open=openFolds.has(key);d.addEventListener('toggle',()=>{d.open?openFolds.add(key):openFolds.delete(key);});
- const sum=el('summary');const badge=el('span','foldBadge');sum.append(conIcono(icon,el('span','foldTitle',title)),badge);
+ const sum=el('summary');const badge=el('span','foldBadge');
+ // «toggle» llega tarde: si se redibuja entre medias (p. ej. al cargar las interacciones), se perdería lo recién abierto.
+ sum.addEventListener('click',()=>{d.open?openFolds.delete(key):openFolds.add(key);});sum.append(conIcono(icon,el('span','foldTitle',title)),badge);
  const body=el('div','foldBody');d.append(sum,body);dest.append(d);
  return {body,set(n:number,alarm:boolean,text?:string){badge.className='foldBadge'+(alarm?' alarm':n?' info':' ok');badge.textContent=text||(n?String(n):'Sin avisos');if(alarm)conIcono('campana',badge);badge.title=alarm?'Hay avisos que revisar':'';}};
 }
