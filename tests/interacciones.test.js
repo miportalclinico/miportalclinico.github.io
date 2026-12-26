@@ -97,6 +97,25 @@ test('Tanda cardiovascular, anticoagulantes y antiagregantes (26/12/2026)', () =
   hay('Ticagrelor 90 mg 1-0-1\nAtazanavir 300 mg 1-0-0', ['Ticagrelor', 'Atazanavir'], 'contraindicación');
 });
 
+test('Tanda 2: antidiabéticos, hipolipemiantes y antibióticos orales (26/12/2026)', () => {
+  hay('Metformina 850 mg 1-0-1\nIbuprofeno 600 mg cada 8 horas', ['Metformina', 'Ibuprofeno'], 'precaución');
+  hay('Metformina 850 mg 1-0-1\nRamipril 5 mg 1-0-0', ['Metformina', 'Ramipril'], 'precaución');
+  hay('Dapagliflozina 10 mg 1-0-0\nFurosemida 40 mg 1-0-0', ['Dapagliflozina', 'Furosemida'], 'precaución');
+  hay('Jardiance 10 mg 1-0-0\nLantus 20 unidades 0-0-1', ['Empagliflozina', 'Insulina glargina'], 'precaución');
+  hay('Insulina glargina 20 unidades 0-0-1\nGlimepirida 2 mg 1-0-0', ['Insulina glargina', 'Glimepirida'], 'precaución');
+  hay('Repaglinida 1 mg 1-1-1\nGemfibrozilo 600 mg 1-0-1', ['Repaglinida', 'Gemfibrozilo'], 'contraindicación');
+  hay('Repaglinida 1 mg 1-1-1\nTrimetoprim 100 mg cada 12 horas', ['Repaglinida', 'Trimetoprim'], 'precaución');
+  hay('Pioglitazona 30 mg 1-0-0\nRifampicina 600 mg cada 24 horas', ['Pioglitazona', 'Rifampicina'], 'precaución');
+  hay('Fenofibrato 145 mg 0-0-1\nAtorvastatina 40 mg 0-0-1', ['Fenofibrato', 'Atorvastatina'], 'relevante');
+  hay('Fenofibrato 145 mg 0-0-1\nAcenocumarol según pauta', ['Fenofibrato', 'Acenocumarol'], 'relevante');
+  hay('Acenocumarol según pauta\nAmoxicilina/clavulánico 875/125 mg cada 8 horas', ['Acenocumarol', 'Amoxicilina/ácido clavulánico'], 'relevante');
+  hay('Acenocumarol según pauta\nCefuroxima 500 mg cada 12 horas', ['Acenocumarol', 'Cefuroxima'], 'relevante');
+  // Un solo aviso para gemfibrozilo con simvastatina, aunque haya regla de pareja y de grupo.
+  const r = interacciones('Gemfibrozilo 600 mg 1-0-1\nSimvastatina 20 mg 0-0-1');
+  assert.equal(r.length, 1);
+  assert.equal(r[0].nivel, 'contraindicación');
+});
+
 test('Sin duplicados: una coincidencia por pareja y tema, la más grave', () => {
   const r = interacciones('Citalopram 20 mg 1-0-0\nEscitalopram 10 mg 1-0-0');
   const qt = r.filter((x) => /^G-QT/.test(x.id));

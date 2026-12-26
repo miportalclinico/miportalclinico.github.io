@@ -39,22 +39,32 @@
     ft_dovato: { organismo: "AEMPS - CIMA", documento: "Dovato (dolutegravir), ficha técnica (4.2, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/1191370001/FT_1191370001.html", consultado: HOY },
     ft_entresto: { organismo: "AEMPS - CIMA", documento: "Entresto (sacubitrilo/valsartán), ficha técnica (4.3, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/1151058001/FT_1151058001.html", consultado: HOY },
     aemps_sra: { organismo: "AEMPS", documento: "Nota informativa MUH (FV) 06/2014: uso combinado de IECA, ARA II y aliskireno", url: "https://www.aemps.gob.es/informa/notasinformativas/medicamentosusohumano-3/seguridad-1/2014/ni-muh_fv_06-renina-angiotensina/", consultado: HOY },
+    ft_metformina: { organismo: "AEMPS - CIMA", documento: "Metformina Cinfa 850 mg, ficha técnica (4.4, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/68167/FT_68167.html", consultado: "2026-12-26" },
+    ft_dapagliflozina: { organismo: "AEMPS - CIMA", documento: "Forxiga 10 mg (dapagliflozina), ficha técnica (4.4, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/112795007/FT_112795007.html", consultado: "2026-12-26" },
+    ft_fenofibrato: { organismo: "AEMPS - CIMA", documento: "Fenofibrato Aurovitas 145 mg, ficha técnica (4.4, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/88287/FT_88287.html", consultado: "2026-12-26" },
+    ft_repaglinida: { organismo: "AEMPS - CIMA", documento: "Repaglinida Cinfa 2 mg, ficha técnica (4.3, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/73142/FT_73142.html", consultado: "2026-12-26" },
+    ft_pioglitazona: { organismo: "AEMPS - CIMA", documento: "Pioglitazona Cinfa 15 mg, ficha técnica (4.4, 4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/76481/FT_76481.html", consultado: "2026-12-26" },
     ft_metamizol: { organismo: "AEMPS - CIMA", documento: "Nolotil (metamizol), ficha técnica (4.5)", url: "https://cima.aemps.es/cima/dochtml/ft/42304/FT_42304.html", consultado: HOY }
   };
   var FARMACOS = {
     // --- Antibióticos y antiinfecciosos
-    "claritromicina": { p: ["macrol", "qtK", "i3a4P", "ipgp"] },
-    "eritromicina": { p: ["macrol", "qtK", "i3a4M", "ipgp"] },
-    "azitromicina": { p: ["macrol", "qtK"] },
-    "levofloxacino": { p: ["qtK", "quino", "quel"] },
-    "moxifloxacino": { p: ["qtK", "quino", "quel"] },
-    "ciprofloxacino": { p: ["qtK", "quino", "quel", "i1a2", "i3a4M"] },
+    "claritromicina": { p: ["atbAVK", "qtK", "i3a4P", "ipgp"] },
+    "eritromicina": { p: ["atbAVK", "qtK", "i3a4M", "ipgp"] },
+    "azitromicina": { p: ["atbAVK", "qtK"] },
+    "levofloxacino": { p: ["atbAVK", "qtK", "quino", "quel"] },
+    "moxifloxacino": { p: ["atbAVK", "qtK", "quino", "quel"] },
+    "ciprofloxacino": { p: ["atbAVK", "qtK", "quino", "quel", "i1a2", "i3a4M"] },
     "norfloxacino": { nombre: "norfloxacino", familias: ["Antibióticos"], p: ["qtP", "quino", "quel", "i1a2"] },
-    "doxiciclina": { p: ["quel"] },
-    "minociclina": { nombre: "minociclina", familias: ["Antibióticos"], p: ["quel"] },
+    "doxiciclina": { p: ["atbAVK", "quel"] },
+    "minociclina": { nombre: "minociclina", familias: ["Antibióticos"], p: ["atbAVK", "quel"] },
     "cotrimoxazol": { nombre: "cotrimoxazol", alias: ["trimetoprim/sulfametoxazol", "trimetoprima/sulfametoxazol", "sulfametoxazol/trimetoprim", "sulfametoxazol", "septrin"], familias: ["Antibióticos"], p: ["i2c9", "trimet", "hiperK"] },
-    "trimetoprim": { nombre: "trimetoprim", alias: ["trimetoprima"], familias: ["Antibióticos"], p: ["trimet", "hiperK"] },
-    "metronidazol": { p: ["qtP", "i2c9"] },
+    "trimetoprim": { nombre: "trimetoprim", alias: ["trimetoprima"], familias: ["Antibióticos"], p: ["trimet", "hiperK", "i2c8M"] },
+    "metronidazol": { p: ["qtP", "i2c9", "atbAVK"] },
+    "amoxicilina": { nombre: "amoxicilina", alias: ["clamoxyl", "amoxaren"], familias: ["Antibióticos"], p: ["atbAVK"] },
+    "cefuroxima": { nombre: "cefuroxima", alias: ["zinnat"], familias: ["Antibióticos"], p: ["atbAVK"] },
+    "cefditoreno": { nombre: "cefditoreno", alias: ["spectracef", "meiact"], familias: ["Antibióticos"], p: ["atbAVK"] },
+    "cefixima": { nombre: "cefixima", alias: ["denvar", "necopen"], familias: ["Antibióticos"], p: ["atbAVK"] },
+    "cefalexina": { nombre: "cefalexina", alias: ["kefloridina"], familias: ["Antibióticos"], p: ["atbAVK"] },
     "linezolid": { p: ["imao"] },
     "fluconazol": { p: ["qtK", "i3a4M", "i2c9", "i2c19"] },
     "itraconazol": { p: ["i3a4P", "ipgp", "qtP"] },
@@ -254,12 +264,16 @@
     "alfuzosina": { p: ["v3a4X"] },
     "tamsulosina": { p: ["v3a4R"] },
     // --- Hipolipemiantes
-    "simvastatina": { p: ["v3a4X", "simva"] },
-    "lovastatina": { p: ["v3a4X", "simva"] },
-    "atorvastatina": { p: ["v3a4R", "estatina_ciclo"] },
-    "rosuvastatina": { p: ["estatina_ciclo"] },
-    "pravastatina": { p: [] },
-    "gemfibrozilo": { p: ["gemfi"] },
+    "simvastatina": { p: ["v3a4X", "simva", "estatina"] },
+    "lovastatina": { p: ["v3a4X", "simva", "estatina"] },
+    "atorvastatina": { p: ["v3a4R", "estatina_ciclo", "estatina"] },
+    "rosuvastatina": { p: ["estatina_ciclo", "estatina"] },
+    "pravastatina": { p: ["estatina"] },
+    "pitavastatina": { nombre: "pitavastatina", alias: ["livazo"], familias: ["Hipolipemiantes"], p: ["estatina"] },
+    "fluvastatina": { nombre: "fluvastatina", alias: ["lescol"], familias: ["Hipolipemiantes"], p: ["estatina"] },
+    "fenofibrato": { nombre: "fenofibrato", alias: ["secalip", "supralip"], familias: ["Hipolipemiantes"], p: ["fibrato"] },
+    "bezafibrato": { nombre: "bezafibrato", alias: ["difaterol"], familias: ["Hipolipemiantes"], p: ["fibrato"] },
+    "gemfibrozilo": { p: ["gemfi", "fibrato", "i2c8"] },
     // --- Anticoagulantes y antiagregantes
     "acenocumarol": { p: ["acoag", "avk"] },
     "warfarina": { p: ["acoag", "avk"] },
@@ -275,7 +289,7 @@
     "nadroparina": { nombre: "nadroparina", alias: ["fraxiparina"], familias: ["Anticoagulantes y antiagregantes"], p: ["acoag", "hiperK"] },
     "fondaparinux": { nombre: "fondaparinux", alias: ["arixtra"], familias: ["Anticoagulantes y antiagregantes"], p: ["acoag"] },
     "acido acetilsalicilico": { p: ["aplaq"] },
-    "clopidogrel": { p: ["aplaq", "clopi"] },
+    "clopidogrel": { p: ["aplaq", "clopi", "i2c8M"] },
     "prasugrel": { p: ["aplaq"] },
     "ticagrelor": { p: ["aplaq", "v3a4X", "vIndR", "simva40"] },
     "dipiridamol": { nombre: "dipiridamol", alias: ["persantin"], familias: ["Anticoagulantes y antiagregantes"], p: ["aplaq"] },
@@ -312,10 +326,17 @@
     "risedronato": { nombre: "risedronato", alias: ["actonel"], familias: ["Digestivo y otros"], p: ["quel"] },
     "cloruro potasico": { nombre: "cloruro potasico", alias: ["potasio", "potasion", "boi-k", "boi k"], familias: ["Digestivo y otros"], p: ["supK"] },
     // --- Diabetes
-    "gliclazida": { p: ["su"] },
-    "glimepirida": { p: ["su"] },
-    "glibenclamida": { nombre: "glibenclamida", alias: ["daonil"], familias: ["Diabetes y endocrinología"], p: ["su"] },
-    "repaglinida": { p: ["su"] },
+    "gliclazida": { p: ["su", "hipoglu"] },
+    "glimepirida": { p: ["su", "hipoglu"] },
+    "glibenclamida": { nombre: "glibenclamida", alias: ["daonil"], familias: ["Diabetes y endocrinología"], p: ["su", "hipoglu"] },
+    "repaglinida": { p: ["su", "hipoglu", "v2c8", "v2c8X"] },
+    "insulina": { nombre: "insulina", alias: ["insulina glargina", "insulina glulisina", "insulina aspart", "insulina lispro", "insulina detemir", "insulina degludec", "insulina nph", "lantus", "toujeo", "abasaglar", "tresiba", "levemir", "humalog", "novorapid", "apidra", "fiasp", "humulina", "insulatard", "actrapid", "ryzodeg", "novomix", "humalog mix"], familias: ["Diabetes y endocrinología"], p: ["hipoglu"] },
+    "pioglitazona": { nombre: "pioglitazona", alias: ["actos", "glustin"], familias: ["Diabetes y endocrinología"], p: ["v2c8"] },
+    "metformina": { nombre: "metformina", alias: ["dianben"], familias: ["Diabetes y endocrinología"], p: ["metf"] },
+    "empagliflozina": { nombre: "empagliflozina", alias: ["jardiance"], familias: ["Diabetes y endocrinología"], p: ["isglt2"] },
+    "dapagliflozina": { nombre: "dapagliflozina", alias: ["forxiga"], familias: ["Diabetes y endocrinología"], p: ["isglt2"] },
+    "canagliflozina": { nombre: "canagliflozina", alias: ["invokana"], familias: ["Diabetes y endocrinología"], p: ["isglt2"] },
+    "ertugliflozina": { nombre: "ertugliflozina", alias: ["steglatro"], familias: ["Diabetes y endocrinología"], p: ["isglt2"] },
     // --- Neurología
     "levodopa": { p: ["dopa"] },
     "pramipexol": { p: ["dopa"] },
@@ -943,6 +964,18 @@
       mecanismo: "Inhibición moderada de CYP3A4.",
       fuentes: ["ft_colchicina"]
     },
+    // Toxicidad muscular de fibrato + estatina. Lleva el prefijo 3A4 a propósito: así comparte
+    // «tema» con G-3A4-11 (gemfibrozilo + simvastatina) y no salen dos avisos para la misma pareja.
+    {
+      id: "G-3A4-18",
+      a: "fibrato",
+      b: "estatina",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Mayor riesgo de miopatía y rabdomiólisis.",
+      actuacion: "Asociación válida cuando está indicada: vigilar dolor o debilidad muscular y la CK si aparecen; más riesgo en mayores de 70 años, insuficiencia renal e hipotiroidismo.",
+      mecanismo: "Toxicidad muscular aditiva.",
+      fuentes: ["ft_fenofibrato"]
+    },
     // ---------- Inductores ----------
     {
       id: "G-IND-01",
@@ -1109,12 +1142,22 @@
     {
       id: "G-2C9-04",
       a: "avk",
-      b: "macrol",
+      b: "atbAVK",
       categoria: "interaccion_clinicamente_relevante",
       consecuencia: "Aumento del INR y riesgo hemorrágico.",
       actuacion: "Controlar el INR a los 3-5 días de empezar y al terminar el antibiótico; valorar una alternativa.",
-      mecanismo: "Los macrólidos potencian el efecto anticoagulante (inhibición del metabolismo y alteración de la flora intestinal).",
+      mecanismo: "La ficha técnica recoge que los antibióticos de amplio espectro potencian el efecto anticoagulante (inhibición del metabolismo y cambios en la flora intestinal).",
       fuentes: ["ft_acenocumarol"]
+    },
+    {
+      id: "G-2C9-05",
+      a: "avk",
+      b: "fibrato",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento del INR y riesgo hemorrágico.",
+      actuacion: "La ficha técnica del fenofibrato recomienda bajar un tercio la dosis del anticoagulante al empezar y ajustar después por INR.",
+      mecanismo: "El fibrato potencia el efecto del anticoagulante oral.",
+      fuentes: ["ft_fenofibrato"]
     },
     {
       id: "G-2C9-02",
@@ -1135,6 +1178,108 @@
       actuacion: "Vigilar glucemias o reducir la dosis de la sulfonilurea.",
       mecanismo: "Inhibición de CYP2C9.",
       fuentes: CYP
+    },
+    // ---------- CYP2C8 (repaglinida, pioglitazona) ----------
+    {
+      id: "G-2C8-01",
+      a: "i2c8",
+      b: "v2c8X",
+      categoria: "contraindicacion",
+      consecuencia: "Aumento muy marcado de repaglinida (AUC ×8) e hipoglucemia prolongada.",
+      actuacion: "No asociar: la ficha técnica de repaglinida contraindica el gemfibrozilo.",
+      mecanismo: "Inhibición potente de CYP2C8.",
+      fuentes: ["ft_repaglinida"]
+    },
+    {
+      id: "G-2C8-02",
+      a: "i2c8",
+      b: "v2c8",
+      categoria: "interaccion_clinicamente_relevante",
+      consecuencia: "Aumento de la exposición al antidiabético (AUC ×3 con pioglitazona) e hipoglucemia.",
+      actuacion: "Vigilar glucemias y valorar bajar la dosis del antidiabético; consultar la ficha técnica.",
+      mecanismo: "Inhibición potente de CYP2C8.",
+      fuentes: ["ft_pioglitazona"]
+    },
+    {
+      id: "G-2C8-03",
+      a: "i2c8M",
+      b: "v2c8X",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Aumento moderado de repaglinida e hipoglucemia.",
+      actuacion: "Vigilar glucemias mientras dure el tratamiento; valorar reducir la dosis.",
+      mecanismo: "Inhibición moderada de CYP2C8 (trimetoprim, clopidogrel).",
+      fuentes: ["ft_repaglinida"]
+    },
+    {
+      id: "G-2C8-04",
+      a: "ind3a4P",
+      b: "v2c8",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Menor exposición al antidiabético y pérdida de control glucémico.",
+      actuacion: "Controlar la glucemia de cerca al empezar y al retirar el inductor; puede hacer falta ajustar la dosis.",
+      mecanismo: "Inducción de CYP2C8 y CYP3A4 (rifampicina).",
+      fuentes: ["ft_pioglitazona", "ft_repaglinida"]
+    },
+    // ---------- Diabetes ----------
+    {
+      id: "G-DM-01",
+      a: "metf",
+      b: "aine",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Deterioro de la función renal con riesgo de acidosis láctica.",
+      actuacion: "Vigilar la función renal al empezar el AINE; suspender la metformina si hay deshidratación o fracaso renal.",
+      mecanismo: "El AINE puede empeorar la función renal y la metformina se acumula.",
+      fuentes: ["ft_metformina"]
+    },
+    {
+      id: "G-DM-02",
+      a: "metf",
+      b: "ras",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Deterioro de la función renal con riesgo de acidosis láctica.",
+      actuacion: "Controlar creatinina al iniciar o subir la dosis; suspender la metformina en procesos intercurrentes con deshidratación.",
+      mecanismo: "Caída del filtrado glomerular y acumulación de metformina.",
+      fuentes: ["ft_metformina"]
+    },
+    {
+      id: "G-DM-03",
+      a: "metf",
+      b: "diur",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Deterioro de la función renal con riesgo de acidosis láctica, sobre todo con diuréticos de asa.",
+      actuacion: "Controlar la función renal; suspender la metformina si hay depleción de volumen.",
+      mecanismo: "Depleción de volumen y acumulación de metformina.",
+      fuentes: ["ft_metformina"]
+    },
+    {
+      id: "G-DM-04",
+      a: "isglt2",
+      b: "diur",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Deshidratación e hipotensión por efecto diurético aditivo.",
+      actuacion: "Vigilar presión arterial, función renal y signos de depleción, sobre todo en mayores; valorar bajar el diurético.",
+      mecanismo: "La glucosuria potencia el efecto de tiazidas y diuréticos de asa.",
+      fuentes: ["ft_dapagliflozina"]
+    },
+    {
+      id: "G-DM-05",
+      a: "isglt2",
+      b: "hipoglu",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Hipoglucemia.",
+      actuacion: "Valorar reducir la dosis de insulina o del secretagogo al añadir el iSGLT2.",
+      mecanismo: "Efecto hipoglucemiante aditivo.",
+      fuentes: ["ft_dapagliflozina"]
+    },
+    {
+      id: "G-DM-06",
+      a: "hipoglu",
+      b: "hipoglu",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Hipoglucemia, sobre todo en mayores y en insuficiencia renal.",
+      actuacion: "Comprobar que la asociación es necesaria y revisar las dosis; vigilar glucemias.",
+      mecanismo: "Dos fármacos que bajan la glucemia por mecanismos que no dependen de ella.",
+      fuentes: ["ft_dapagliflozina", "ft_repaglinida"]
     },
     // ---------- CYP2C19 ----------
     {
@@ -1260,6 +1405,16 @@
       actuacion: "Controlar niveles de ciclosporina.",
       mecanismo: "Inducción enzimática por metamizol.",
       fuentes: ["ft_metamizol"]
+    },
+    {
+      id: "G-OTR-14",
+      a: "fibrato",
+      b: "ciclo",
+      categoria: "precaucion_monitorizacion",
+      consecuencia: "Deterioro de la función renal, reversible al suspender.",
+      actuacion: "Controlar la función renal; suspender el fibrato si empeora.",
+      mecanismo: "Nefrotoxicidad aditiva.",
+      fuentes: ["ft_fenofibrato"]
     },
     {
       id: "G-OTR-07",
