@@ -62,6 +62,8 @@ export const FUENTES: Record<string, Fuente> = {
   ft_dovato: {organismo: 'AEMPS - CIMA', documento: 'Dovato (dolutegravir), ficha técnica (4.2, 4.5)', url: 'https://cima.aemps.es/cima/dochtml/ft/1191370001/FT_1191370001.html', consultado: HOY},
   ft_entresto: {organismo: 'AEMPS - CIMA', documento: 'Entresto (sacubitrilo/valsartán), ficha técnica (4.3, 4.5)', url: 'https://cima.aemps.es/cima/dochtml/ft/1151058001/FT_1151058001.html', consultado: HOY},
   aemps_sra: {organismo: 'AEMPS', documento: 'Nota informativa MUH (FV) 06/2014: uso combinado de IECA, ARA II y aliskireno', url: 'https://www.aemps.gob.es/informa/notasinformativas/medicamentosusohumano-3/seguridad-1/2014/ni-muh_fv_06-renina-angiotensina/', consultado: HOY},
+  ft_propranolol: {organismo: 'AEMPS - CIMA', documento: 'Propranolol Accord 40 mg, ficha técnica (4.3, 4.4)', url: 'https://cima.aemps.es/cima/dochtml/ft/77174/FT_77174.html', consultado: '2026-12-26'},
+  ft_sildenafilo: {organismo: 'AEMPS - CIMA', documento: 'Sildenafilo Actavis 50 mg, ficha técnica (4.2, 4.4, 4.5)', url: 'https://cima.aemps.es/cima/dochtml/ft/09595008/FT_09595008.html', consultado: '2026-12-26'},
   ft_clozapina: {organismo: 'AEMPS - CIMA', documento: 'Clozapina Stada 100 mg, ficha técnica (4.4, 4.5)', url: 'https://cima.aemps.es/cima/dochtml/ft/88019/FT_88019.html', consultado: '2026-12-26'},
   ft_donepezilo: {organismo: 'AEMPS - CIMA', documento: 'Donepezilo Cinfa 10 mg, ficha técnica (4.4, 4.5)', url: 'https://cima.aemps.es/cima/dochtml/ft/73152/FT_73152.html', consultado: '2026-12-26'},
   ft_levodopa: {organismo: 'AEMPS - CIMA', documento: 'Sinemet Plus 25/100 mg (carbidopa/levodopa), ficha técnica (4.5)', url: 'https://cima.aemps.es/cima/dochtml/ft/55866/FT_55866.html', consultado: '2026-12-26'},
@@ -91,10 +93,10 @@ export const FUENTES: Record<string, Fuente> = {
 //  i2c19 inhibidor CYP2C19 · clopi clopidogrel
 //  i2c8 inhibidor potente CYP2C8 · i2c8M inhibidor moderado · v2c8 sustrato · v2c8X contraindicado con los potentes
 //  metf metformina · isglt2 inhibidor de SGLT2 · hipoglu insulina o secretagogo · fibrato · estatina
-//  i2d6 inhibidor potente CYP2D6 · v2d6 profármaco/sustrato crítico de CYP2D6
+//  i2d6 inhibidor de CYP2D6 (potente o moderado) · v2d6 profármaco/sustrato crítico de CYP2D6
 //  i1a2 inhibidor potente CYP1A2 · v1a2X contraindicado con ellos · v1a2R relevante con ellos
 //  litio · cation antiácido/catión polivalente · quel quelable por cationes
-//  pde5 · nitrato · corti corticoide sistémico · corinh corticoide inhalado/nasal metabolizado por CYP3A4
+//  pde5 · nitrato · alfa alfabloqueante · bbNoSel betabloqueante no selectivo · beta2 agonista beta-2 · corti corticoide sistémico · corinh corticoide inhalado/nasal metabolizado por CYP3A4
 //  quino fluoroquinolona · mtx metotrexato · trimet trimetoprim · xo alopurinol/febuxostat · tiopur tiopurina
 //  mielo depresor de la médula ósea · acei anticolinesterásico · antimusc anticolinérgico (antimuscarínico) · anticonc anticonceptivo hormonal
 //  dopa levodopa/agonista dopaminérgico · adop antagonista dopaminérgico (antipsicótico, metoclopramida)
@@ -288,10 +290,10 @@ export const FARMACOS: Record<string, Farmaco> = {
   'bisoprolol': {p: ['bb']},
   'atenolol': {p: ['bb']},
   'metoprolol': {p: ['bb', 'v2d6']},
-  'carvedilol': {p: ['bb']},
+  'carvedilol': {p: ['bbNoSel', 'bb']},
   'nebivolol': {p: ['bb', 'v2d6']},
-  'propranolol': {p: ['bb']},
-  'sotalol': {p: ['bb', 'qtK']},
+  'propranolol': {p: ['bbNoSel', 'bb']},
+  'sotalol': {p: ['bbNoSel', 'bb', 'qtK']},
   'verapamilo': {p: ['nodhp', 'i3a4M', 'ipgp']},
   'diltiazem': {p: ['nodhp', 'i3a4M']},
   'amlodipino': {p: ['simva20']},
@@ -315,8 +317,12 @@ export const FARMACOS: Record<string, Farmaco> = {
   'tadalafilo': {nombre: 'tadalafilo', alias: ['cialis', 'tadalafil'], familias: ['Nefrourología'], p: ['pde5', 'v3a4R']},
   'vardenafilo': {nombre: 'vardenafilo', alias: ['levitra'], familias: ['Nefrourología'], p: ['pde5', 'v3a4X']},
   'avanafilo': {nombre: 'avanafilo', alias: ['spedra'], familias: ['Nefrourología'], p: ['pde5', 'v3a4X']},
-  'alfuzosina': {p: ['v3a4X']},
-  'tamsulosina': {p: ['v3a4R']},
+  'alfuzosina': {p: ['alfa', 'v3a4X']},
+  'tamsulosina': {p: ['alfa', 'v3a4R']},
+  'doxazosina': {nombre: 'doxazosina', alias: ['carduran', 'progandol'], familias: ['Nefrourología'], p: ['alfa']},
+  'terazosina': {nombre: 'terazosina', alias: ['deflox', 'magnurol'], familias: ['Nefrourología'], p: ['alfa']},
+  'silodosina': {nombre: 'silodosina', alias: ['urorec', 'silodyx'], familias: ['Nefrourología'], p: ['alfa', 'v3a4R']},
+  'mirabegron': {nombre: 'mirabegron', alias: ['betmiga'], familias: ['Nefrourología'], p: ['i2d6']},
   'oxibutinina': {nombre: 'oxibutinina', alias: ['ditropan', 'kentera'], familias: ['Nefrourología'], p: ['antimusc']},
   'tolterodina': {nombre: 'tolterodina', alias: ['detrusitol', 'urotrol'], familias: ['Nefrourología'], p: ['antimusc', 'qtP']},
   'solifenacina': {nombre: 'solifenacina', alias: ['vesicare'], familias: ['Nefrourología'], p: ['antimusc', 'qtP']},
@@ -417,7 +423,13 @@ export const FARMACOS: Record<string, Farmaco> = {
   'rizatriptan': {nombre: 'rizatriptan', alias: ['maxalt'], familias: ['Neurología y dolor neuropático'], p: ['sero']},
   // --- Respiratorio
   'teofilina': {p: ['v1a2R']},
-  'salmeterol': {p: ['v3a4R']},
+  'salbutamol': {nombre: 'salbutamol', alias: ['ventolin', 'ventoaldo'], familias: ['Respiratorio'], p: ['beta2']},
+  'terbutalina': {nombre: 'terbutalina', alias: ['terbasmin'], familias: ['Respiratorio'], p: ['beta2']},
+  'formoterol': {nombre: 'formoterol', alias: ['oxis', 'foradil'], familias: ['Respiratorio'], p: ['beta2']},
+  'indacaterol': {nombre: 'indacaterol', alias: ['onbrez', 'oslif'], familias: ['Respiratorio'], p: ['beta2']},
+  'olodaterol': {nombre: 'olodaterol', alias: ['striverdi'], familias: ['Respiratorio'], p: ['beta2']},
+  'vilanterol': {nombre: 'vilanterol', familias: ['Respiratorio'], p: ['beta2']},
+  'salmeterol': {p: ['v3a4R', 'beta2']},
   // --- Otros
   'tamoxifeno': {nombre: 'tamoxifeno', alias: ['nolvadex'], familias: ['Pendiente de clasificación'], p: ['v2d6', 'qtP']},
   'anticonceptivo hormonal': {nombre: 'anticonceptivo hormonal', alias: ['etinilestradiol', 'levonorgestrel', 'desogestrel', 'drospirenona', 'yasmin', 'cerazet'], familias: ['Diabetes y endocrinología'], p: ['vIndR', 'anticonc']},
@@ -793,6 +805,14 @@ export const REGLAS: Regla[] = [
   {id: 'G-OTR-01', a: 'pde5', b: 'nitrato', categoria: 'contraindicacion',
     consecuencia: 'Hipotensión grave.', actuacion: 'No asociar; separar según la ficha técnica del inhibidor de la PDE5.',
     mecanismo: 'Potenciación del efecto vasodilatador del óxido nítrico.', fuentes: CYP},
+  {id: 'G-OTR-20', a: 'pde5', b: 'alfa', categoria: 'precaucion_monitorizacion',
+    consecuencia: 'Hipotensión sintomática, sobre todo en las 4 horas siguientes a la toma.',
+    actuacion: 'Empezar el inhibidor de la PDE5 por la dosis más baja y solo cuando el alfabloqueante ya esté estable; separar las tomas.',
+    mecanismo: 'Vasodilatación aditiva.', fuentes: ['ft_sildenafilo']},
+  {id: 'G-OTR-21', a: 'bbNoSel', b: 'beta2', categoria: 'interaccion_clinicamente_relevante',
+    consecuencia: 'Broncoespasmo y pérdida de eficacia del broncodilatador.',
+    actuacion: 'Evitar el betabloqueante no selectivo en asma o EPOC; si hay que mantenerlo, preferir uno cardioselectivo. Puede hacer falta más dosis de beta-2.',
+    mecanismo: 'Bloqueo de los receptores beta-2 bronquiales (también con el timolol en colirio).', fuentes: ['ft_propranolol']},
   {id: 'G-OTR-02', a: 'corti', b: 'quino', categoria: 'precaucion_monitorizacion',
     consecuencia: 'Tendinitis y rotura tendinosa (sobre todo en mayores).', actuacion: 'Evitar si hay alternativa; suspender la quinolona ante dolor tendinoso.',
     mecanismo: 'Efecto aditivo sobre el tendón.', fuentes: ['ft_ciprofloxacino']},

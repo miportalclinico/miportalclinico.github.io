@@ -125,6 +125,14 @@ test('Tanda 3: psicofármacos, antiepilépticos y antiparkinsonianos (26/12/2026
   hay('Sinemet plus 1-1-1\nFerroglicina sulfato 100 mg 1-0-0', ['Carbidopa/levodopa', 'Ferroglicina sulfato'], 'precaución');
 });
 
+test('Tanda 4: urología y respiratorio (26/12/2026)', () => {
+  hay('Sildenafilo 50 mg si precisa\nTamsulosina 0,4 mg 0-0-1', ['Sildenafilo', 'Tamsulosina'], 'precaución');
+  hay('Tadalafilo 5 mg 1-0-0\nDoxazosina 4 mg 0-0-1', ['Tadalafilo', 'Doxazosina'], 'precaución');
+  hay('Carvedilol 6,25 mg 1-0-1\nFormoterol 12 µg 1-0-1 inhalado', ['Carvedilol', 'Formoterol'], 'relevante');
+  // Cardioselectivo: sin aviso.
+  assert.equal(interacciones('Bisoprolol 5 mg 1-0-0\nSalbutamol 100 µg inhalado si precisa').length, 0);
+});
+
 test('Sin duplicados: una coincidencia por pareja y tema, la más grave', () => {
   const r = interacciones('Citalopram 20 mg 1-0-0\nEscitalopram 10 mg 1-0-0');
   const qt = r.filter((x) => /^G-QT/.test(x.id));
