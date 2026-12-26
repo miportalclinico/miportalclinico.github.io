@@ -116,6 +116,15 @@ test('Tanda 2: antidiabéticos, hipolipemiantes y antibióticos orales (26/12/20
   assert.equal(r[0].nivel, 'contraindicación');
 });
 
+test('Tanda 3: psicofármacos, antiepilépticos y antiparkinsonianos (26/12/2026)', () => {
+  hay('Clozapina 100 mg 0-0-1\nCarbamazepina 200 mg 1-0-1', ['Clozapina', 'Carbamazepina'], 'contraindicación');
+  hay('Clozapina 100 mg 0-0-1\nNolotil 575 mg cada 8 horas si precisa', ['Clozapina', 'Metamizol'], 'contraindicación');
+  hay('Donepezilo 10 mg 0-0-1\nSolifenacina 5 mg 1-0-0', ['Donepezilo', 'Solifenacina'], 'precaución');
+  hay('Rivastigmina parche 9,5 mg/24 h\nOxibutinina 5 mg 1-0-1', ['Rivastigmina', 'Oxibutinina'], 'precaución');
+  hay('Lamotrigina 100 mg 1-0-1\nEtinilestradiol 30 mcg 1-0-0', ['Lamotrigina', 'Anticonceptivo hormonal'], 'relevante');
+  hay('Sinemet plus 1-1-1\nFerroglicina sulfato 100 mg 1-0-0', ['Carbidopa/levodopa', 'Ferroglicina sulfato'], 'precaución');
+});
+
 test('Sin duplicados: una coincidencia por pareja y tema, la más grave', () => {
   const r = interacciones('Citalopram 20 mg 1-0-0\nEscitalopram 10 mg 1-0-0');
   const qt = r.filter((x) => /^G-QT/.test(x.id));
