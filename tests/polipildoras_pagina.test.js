@@ -9,9 +9,9 @@ test('Apartado 4: orden, equivalentes, suspendidos, protector gástrico y biblio
   const { page, errores } = await abrir('analizador_tratamientos.html');
   await page.fill('#rawInput', '*** SUSPENDER TRINOMIA 20 MG/100 MG/2.5 MG\n- ADIRO 100 MG: 0-1-0\n- ATORVASTATINA 40 MG: 0-0-1\n- DAPAGLIFLOZINA 10 MG: 1-0-0\n- JANUMET 50/1000 MG: 1-0-1\n- TICAGRELOR 90 MG: 1-0-1\n- OMEPRAZOL 20 MG: 1-0-0');
   await page.click('#parseButton');
-  await page.waitForFunction(() => window.DocumentalInteractionEngine && document.querySelectorAll('.reviewFold').length === 6);
+  await page.waitForFunction(() => window.DocumentalInteractionEngine && document.querySelectorAll('.reviewFold').length === 7);
   assert.deepEqual((await page.locator('.reviewFold .foldTitle').allTextContents()).map((t) => t.trim()),
-    ['Duplicidades', 'Interacciones', 'Polipíldoras', 'Carga anticolinérgica', 'Optimización terapéutica', 'Bibliografía']);
+    ['Duplicidades', 'Interacciones', 'Polipíldoras', 'Carga anticolinérgica', 'Fármacos a evitar o revisar', 'Optimización terapéutica', 'Bibliografía']);
   const copia = () => page.inputValue('#outputText');
   assert.ok(!/Trinomia/i.test(await copia()));
   const poli = page.locator('.reviewFold', { hasText: 'Polipíldoras' }).first();

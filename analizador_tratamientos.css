@@ -330,3 +330,13 @@ footer{font-size:11px;color:#677d7a;padding-top:10px;padding-bottom:28px;line-he
 .poliAplicada p{margin:4px 0}
 .poliOrigen{display:block;font-size:11px;color:#44765c;margin-top:2px}
 @media(pointer:coarse){.poliPoner{min-height:42px}.poliList .poliPoner{min-height:38px;padding:5px 14px}.poliOrigen .miniLinkButton{padding:6px 4px;font-size:12px}}
+/* Fármacos a evitar o revisar: edad del paciente y acciones de cada aviso. */
+.edadFila{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f7f4f9;border:1px solid #e1d8ea;border-radius:9px;padding:8px 10px;margin:4px 0 10px}
+.edadFila label{font-weight:650;font-size:.82rem;margin:0}
+.edadFila input{width:78px;padding:5px 7px;font-size:.85rem;border:1px solid #d4dce6;border-radius:7px}
+.edadUnidad{font-size:.8rem;color:#5f6a71}
+.edadFila .hint{flex-basis:100%;margin:0}
+.despreAcciones{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.despreAcciones .segBtn{border:1px solid #c9bfd6;border-radius:8px;padding:5px 11px}
+.despreAcciones .miniAction{padding:5px 11px;font-size:12px}
+.docInteraction.despreFuera{opacity:.5}
