@@ -314,12 +314,12 @@ export function makeFluids(items: Item[],allItems: Item[],opts): string[]{
 }
 // Ayudas para los criterios de Light: solo cifras exactas y actuales, en unidades conocidas.
 function exactItem(e: Item|undefined|null): Item|null{return e&&Number.isFinite(e.num)&&!/[<>≤≥]/.test(e.raw)&&!e.historical?e:null;}
-function gdl(e: Item|null): number|null{if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');return u==='g/dl'?e.num:u==='g/l'?e.num/10:null;}
-function uL(e: Item|null): number|null{if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');return /^(?:u|ui|iu)\/l$/.test(u)?e.num:null;}
-function mgdl(e: Item|null): number|null{if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');return u==='mg/dl'?e.num:u==='mmol/l'?e.num*38.67:null;}
+export function gdl(e: Item|null): number|null{if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');return u==='g/dl'?e.num:u==='g/l'?e.num/10:null;}
+export function uL(e: Item|null): number|null{if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');return /^(?:u|ui|iu)\/l$/.test(u)?e.num:null;}
+export function mgdl(e: Item|null): number|null{if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');return u==='mg/dl'?e.num:u==='mmol/l'?e.num*38.67:null;}
 function pleuralItem(fluid: Item[],k: string): Item|null{return exactItem(fluid.find(e=>e.key==='liq_pleural_'+k));}
 // Valor en sangre: solo si hay uno, del apartado de bioquímica y de esta analítica.
-function serumItem(all: Item[],k: string): Item|null{const a=all.filter(e=>e.section==='bioquimica'&&e.key===k&&!e.historical);return a.length===1?exactItem(a[0]):null;}
+export function serumItem(all: Item[],k: string): Item|null{const a=all.filter(e=>e.section==='bioquimica'&&e.key===k&&!e.historical);return a.length===1?exactItem(a[0]):null;}
 const n2=(n: number)=>displayNum(n,2);
 // Criterios de Light: con proteínas y LDH medidas en sangre en el mismo texto.
 // Exudado si se cumple cualquiera: proteínas L/S > 0,5; LDH L/S > 0,6; LDH del
