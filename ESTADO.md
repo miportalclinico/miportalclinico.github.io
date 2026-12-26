@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 26/12/2026 (Claude, Consulta de ETEV: pestaña «Oncológicos»).
 > Última actualización: 24/12/2026 (Claude, Nutrición clínica en Farmacología).
 > Última actualización: 24/12/2026 (Claude, Espectro de antimicrobianos).
 > Última actualización: 24/12/2026 (Claude, Evolucionador rehecho y «sistemático normal» en la orina).
@@ -47,6 +48,13 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 26/12/2026 · Claude · ETEV en cáncer: pestaña «Oncológicos» (pedido por Javier)
+
+- `etv_largo_plazo.html` tiene dos pestañas: «Largo plazo» (sin cambios clínicos) y «Oncológicos» (`#oncologicos`, código en `etv_oncologicos.js`), con primer evento (Khorana, CATS/MICA, COMPASS-CAT), sangrado (Hokusai) y recurrencia (Ottawa original). Cada escala tiene enlace directo: `#khorana`, `#cats-mica`, `#compass-cat`, `#hokusai`, `#ottawa`.
+- Tarjeta en Calculadoras › ETEV y entrada en el buscador, las dos abren la misma pestaña. Favorito propio.
+- CATS/MICA usa la fórmula publicada; el grupo tumoral se codifica 0/1/2 (el artículo no lo explicita; es lo que cuadra con el riesgo medio de la cohorte). Hokusai procede de ETV en general, no solo de cáncer.
+- Pruebas en `tests/etev.test.js`.
 
 ## 24/12/2026 · Claude · Nutrición clínica en Farmacología (pedido por Javier)
 
