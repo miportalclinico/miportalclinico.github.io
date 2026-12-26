@@ -73,3 +73,27 @@ for (const [quien, permisos, misma] of [['quien consulta', {}, true], ['un admin
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }));
 }
+
+test('Directorio: los contactos salen sin esperar a lo de Mi cuenta y Administración', () => con(1200, { is_admin: true }, async (page) => {
+  let soltar; const espera = new Promise((ok) => { soltar = ok; });
+  await page.route(/directory_reports|directory_history|portal_usernames|manage_portal_users|portal_list_invitations|directory_audit_meta|service_state/, async (r) => { await espera; await r.fallback(); });
+  await page.reload(); assert.equal(await page.locator('#login').isVisible(), false);
+  await page.getByText('Farmacia hospitalaria').waitFor(); assert.equal(await page.locator('#status').textContent(), '');
+  soltar(); await page.locator('#users input[type=search]').waitFor({ state: 'attached' }); assert.equal(await page.locator('#directory').isVisible(), true);
+}));
+
+test('Directorio: sin permiso no se enseña aunque el servidor conteste', () => con(1200, {}, async (page) => {
+  await page.route('**/rest/v1/profiles*', (r) => (r.request().method() === 'OPTIONS' ? r.fallback() : r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: JSON.stringify([{ id: 'u1', is_active: true }]) })));
+  await page.reload(); await page.locator('#accountPanel').waitFor(); assert.equal(await page.locator('#directory').isVisible(), false); assert.equal(await page.locator('.entry').count(), 0);
+}));
+
+test('Directorio: si la sesión ya no vale vuelve a pedir entrar', () => con(1200, {}, async (page) => {
+  await page.route('**/rest/v1/**', (r) => (r.request().method() === 'OPTIONS' ? r.fallback() : r.fulfill({ status: 401, headers: { 'access-control-allow-origin': '*' }, body: '{}' })));
+  await page.reload(); await page.locator('#login').waitFor(); assert.equal(await page.locator('#status').textContent(), 'Sesión no válida o caducada.');
+}));
+
+test('Directorio: salir de la página a media carga o quedarse sin conexión no cierra la sesión', () => con(1200, { is_admin: true }, async (page) => {
+  const sesion = () => page.evaluate(() => !!sessionStorage.getItem('miportal.session.v67'));
+  await page.route(/rest\/v1\/directory\?/, (r) => r.abort()); await page.reload();
+  await page.getByText('No se ha podido conectar.').waitFor(); assert.equal(await sesion(), true); assert.equal(await page.locator('#login').isVisible(), false);
+}));

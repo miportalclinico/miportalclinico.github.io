@@ -119,22 +119,34 @@ document.addEventListener('pc-sesion',e=>{if(!e.detail.dentro||!ses)location.rel
 
 function cargarScript(src){return new Promise((ok,mal)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=mal;document.body.append(s);});}
 
+const APP='servicio_app.js?v=2', PERFILES='servicio_perfiles.js?v=2';
+function adelantarScripts(){for(const href of [APP,PERFILES]){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=href;document.head.append(l);}}
+// Lo que lee cada rol; el servidor solo devuelve lo que la cuenta puede ver.
+function pedirDatos(rol){
+  return rol==='reader'?Promise.all([
+    api('/rest/v1/service_published?id=eq.main&select=data'),
+    api('/rest/v1/service_personal?select=data'),
+    api('/rest/v1/rpc/service_my_preferences',{method:'POST',body:{}})
+  ]):api('/rest/v1/service_state?id=eq.main&select=data,version');
+}
+
 async function iniciar(){
   // cuenta.js renueva la sesión mantenida si había caducado.
   if(document.readyState==='loading')await new Promise(ok=>document.addEventListener('DOMContentLoaded',ok,{once:true}));
   try{await window.PCCuenta?.llave();}catch{}
   ses=leerSesion();
   if(!ses){aviso('Inicia sesión','La organización del servicio forma parte del área privada. Entra con tu cuenta y vuelve a esta página.',true);return;}
+  adelantarScripts();
+  // Con el último rol conocido, los datos se piden a la vez que la comprobación del acceso.
+  const previsto=window.PCCuenta?.rolServicio?.()||null, adelantado=previsto?pedirDatos(previsto):null;
+  adelantado?.catch(()=>{});
   let yo, datos=null;
   try{
     yo=await api('/rest/v1/rpc/service_me',{method:'POST',body:{}});
     if(!yo?.rol){aviso('Sin acceso','Tu cuenta no tiene acceso a la organización del servicio. Pide a la jefatura del servicio que te añada.',false);return;}
+    const leido=await(adelantado&&(previsto==='reader')===(yo.rol==='reader')?adelantado:pedirDatos(yo.rol));
     if(yo.rol==='reader'){
-      const [pub,propio,prefs]=await Promise.all([
-        api('/rest/v1/service_published?id=eq.main&select=data'),
-        api('/rest/v1/service_personal?select=data'),
-        api('/rest/v1/rpc/service_my_preferences',{method:'POST',body:{}})
-      ]);
+      const [pub,propio,prefs]=leido;
       if(!pub?.length){aviso('Sin planillas publicadas','Todavía no hay planillas publicadas en la organización del servicio.',false);return;}
       datos=pub[0].data;
       const mio=propio?.[0]?.data||{};
@@ -143,7 +155,7 @@ async function iniciar(){
       datos.preferences106=Array.isArray(prefs)?prefs:[];
       existe=true;
     }else{
-      const filas=await api('/rest/v1/service_state?id=eq.main&select=data,version');
+      const filas=leido;
       existe=!!filas?.length;version=existe?filas[0].version:0;datos=existe?filas[0].data:null;
     }
   }catch(e){
@@ -159,10 +171,10 @@ async function iniciar(){
   if(!existe&&rol==='manager')mostrarEstado('Aún no hay datos guardados. Importa tu copia de seguridad desde Configuración.');
   // Mantiene al día la copia publicada para internistas.
   if(existe&&rol!=='reader')escribirPublicada(datos).catch(()=>{});
-  await cargarScript('servicio_app.js?v=2');
+  await cargarScript(APP);
   const original=window.roleSet12;
   if(typeof original==='function'){window.roleSet12=r=>original(rol);if(rol!=='manager')original(rol);}
-  await cargarScript('servicio_perfiles.js?v=2');
+  await cargarScript(PERFILES);
 }
 iniciar();
 })();

@@ -63,7 +63,7 @@ for (const p of SECCIONES) test('Cuenta: entrar y salir en ' + p + ' sin cambiar
 
 test('Cuenta: el menú solo enseña las partes del área privada a las que da acceso la cuenta', () => con({}, async (page, { base, server }) => {
   await conSesion(page); await page.goto(base + 'index.html');
-  const partes = async () => { await page.click('.pcCuenta'); await page.locator('.cuentaCarga').waitFor({ state: 'detached' }); const r = await page.locator('.cuentaParte').evaluateAll((l) => l.map((a) => a.textContent + ' ' + a.getAttribute('href'))); await page.keyboard.press('Escape'); assert.equal(await page.locator('.cuentaMenu').count(), 0); return r; };
+  const partes = async () => { await page.click('.pcCuenta'); await page.locator('.cuentaMenu:not([aria-busy])').waitFor(); const r = await page.locator('.cuentaParte').evaluateAll((l) => l.map((a) => a.textContent + ' ' + a.getAttribute('href'))); await page.keyboard.press('Escape'); assert.equal(await page.locator('.cuentaMenu').count(), 0); return r; };
   const C = 'Mi cuenta acceso.html?vista=cuenta', D = 'Directorio acceso.html?vista=directorio', S = 'Servicio servicio.html', A = 'Administración acceso.html?vista=administracion';
   assert.deepEqual(await partes(), [C]);
   server.permisos = { can_access_directory: true }; assert.deepEqual(await partes(), [D, C]);
@@ -71,6 +71,19 @@ test('Cuenta: el menú solo enseña las partes del área privada a las que da ac
   server.permisos = { can_edit_directory: true }; server.servicio = null; assert.deepEqual(await partes(), [C]); // editar exige poder consultar
   server.permisos = { is_admin: true }; server.servicio = 'manager'; assert.deepEqual(await partes(), [D, S, A, C]);
   await page.click('.pcCuenta'); await page.mouse.click(300, 600); assert.equal(await page.locator('.cuentaMenu').count(), 0);
+}));
+
+test('Cuenta: el menú sale al instante con los últimos permisos y se corrige si han cambiado', () => con({}, async (page, { base, server }) => {
+  const P = 'miportal.permisos.v1', copia = () => page.evaluate((k) => JSON.parse(sessionStorage.getItem(k)), P), partes = () => page.locator('.cuentaParte').allTextContents();
+  server.permisos = { is_admin: true }; server.servicio = 'manager'; await conSesion(page); await page.goto(base + 'grace.html'); await hasta(copia);
+  assert.deepEqual(await copia(), { u: 'u1', directorio: true, servicio: 'manager', gestion: true });
+  // El servidor tarda en contestar y le han quitado permisos.
+  let soltar; const espera = new Promise((ok) => { soltar = ok; }); server.permisos = { can_access_directory: true }; server.servicio = null;
+  await page.route('**/rest/v1/profiles*', async (r) => { await espera; await r.fallback(); });
+  await page.click('.pcCuenta'); assert.deepEqual(await partes(), ['Directorio', 'Servicio', 'Administración', 'Mi cuenta']); assert.equal(await page.locator('.cuentaCarga').count(), 0);
+  soltar(); await page.locator('.cuentaMenu:not([aria-busy])').waitFor(); assert.deepEqual(await partes(), ['Directorio', 'Mi cuenta']);
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Directorio');
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click(); assert.equal(await copia(), null);
 }));
 
 test('Cuenta: en el área privada el botón y la página van a la par', () => con({}, async (page, { base }) => {
@@ -88,7 +101,7 @@ test('Cuenta: «Administración» abre esa pestaña del área privada', () => co
 test('Cuenta: la sesión mantenida se renueva sola al abrir el menú', () => con({}, async (page, { base, pedidos }) => {
   await page.addInitScript((t) => localStorage.setItem('miportal.rememberedSession.v72', JSON.stringify({ token: t, expiry: Date.now() - 1000, idle: 0, refreshToken: 'viejo', rememberUntil: Date.now() + 864e5 })), jwt(-1));
   await page.route('**/auth/v1/token?grant_type=refresh_token', (r) => (r.request().method() === 'OPTIONS' ? r.fallback() : r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: JSON.stringify({ access_token: jwt(), refresh_token: 'nuevo', expires_in: 3600 }) })));
-  await page.goto(base + 'grace.html'); assert.equal(await page.locator('.pcCuenta').innerText(), 'AP'); await page.click('.pcCuenta'); await page.locator('.cuentaCarga').waitFor({ state: 'detached' });
+  await page.goto(base + 'grace.html'); assert.equal(await page.locator('.pcCuenta').innerText(), 'AP'); await page.click('.pcCuenta'); await page.locator('.cuentaMenu:not([aria-busy])').waitFor();
   const [, r] = await guardado(page); assert.equal(r.refreshToken, 'nuevo'); assert.ok(r.expiry > Date.now()); assert.ok(pedidos.includes('GET /rest/v1/profiles'));
 }));
 

@@ -28,7 +28,7 @@
     try {
       r = await fetch(API + ruta, { method: body === undefined ? 'GET' : 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...extra }, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: AbortSignal.timeout(20000) });
     } catch { throw Error('No se ha podido conectar. Comprueba la conexión.'); }
-    if (!r.ok) throw Error(r.status === 429 ? 'Demasiados intentos. Inténtalo más tarde.' : r.status >= 500 ? 'Servicio temporalmente no disponible.' : 'Usuario o contraseña incorrectos.');
+    if (!r.ok) throw Error(token && r.status === 401 ? 'La sesión ha caducado.' : r.status === 429 ? 'Demasiados intentos. Inténtalo más tarde.' : r.status >= 500 ? 'Servicio temporalmente no disponible.' : 'Usuario o contraseña incorrectos.');
     const t = await r.text(); return t ? JSON.parse(t) : null;
   }
 
@@ -142,8 +142,8 @@
   }
   function revisarUsuario(s) {
     const id = idDe(s); if (id === usuario && id) return;
-    if (!id) { try { sessionStorage.removeItem(COPIA); if (!leer(localStorage, RECORDADA)) localStorage.removeItem(COPIA); } catch { /* sin almacenamiento */ } }
-    usuario = id; avisar(); if (id) sincronizar();
+    if (!id) { try { sessionStorage.removeItem(COPIA); if (!leer(localStorage, RECORDADA)) localStorage.removeItem(COPIA); quitarPermisos(); } catch { /* sin almacenamiento */ } }
+    usuario = id; avisar(); if (id) { sincronizar(); if (!permisos()) comprobar().catch(() => { /* se volverá a pedir al abrir el menú */ }); }
   }
   window.PCPreferencias = { leer: leerPreferencia, guardar: guardarPreferencia, enCuenta: () => !!copia(), sueltos: () => sueltos().n, pasar };
 
@@ -199,21 +199,36 @@
   // ---- Menú con sesión ----
   let menu = null;
   function cerrarMenu(foco) { if (!menu) return; menu.remove(); menu = null; if (boton) { boton.setAttribute('aria-expanded', 'false'); if (foco) boton.focus(); } }
-  /** Partes del área privada que puede usar la cuenta; las mismas reglas que acceso.js (el servidor vuelve a comprobarlas). */
-  async function partes() {
+  // Últimos permisos conocidos, para pintar el menú al instante. Viven junto a la sesión, como la copia de las
+  // preferencias, y se borran con ella. Solo deciden qué enlaces se ven: el servidor comprueba cada acceso.
+  const PERMISOS = 'miportal.permisos.v1';
+  function permisos() { const s = sesion(), c = s && json(almacen(s), PERMISOS); return c && c.u === idDe(s) ? c : null; }
+  function quitarPermisos() { sessionStorage.removeItem(PERMISOS); if (!leer(localStorage, RECORDADA)) localStorage.removeItem(PERMISOS); }
+  const partes = (c) => [c.directorio && ['Directorio', 'acceso.html?vista=directorio'], c.servicio && ['Servicio', 'servicio.html'], c.gestion && ['Administración', 'acceso.html?vista=administracion']].filter(Boolean);
+  /** Pregunta al servidor qué partes del área privada puede usar la cuenta; las mismas reglas que acceso.js. */
+  async function comprobar() {
     const t = await llave(); if (!t) throw Error('La sesión ha caducado.');
     const campos = 'is_active,is_admin,can_access_directory,can_edit_directory,can_manage_dictionary,can_manage_users,can_invite_users,can_manage_permissions';
-    const [perfil, servicio] = await Promise.all([pedir('/rest/v1/profiles?select=' + campos + '&id=' + encodeURIComponent('eq.' + datos(t).sub), undefined, t), pedir('/rest/v1/rpc/service_role', {}, t).catch(() => null)]);
-    const p = perfil?.[0]; if (!p?.is_active) return [];
+    const [perfil, servicio] = await Promise.all([pedir('/rest/v1/profiles?select=' + campos + '&id=' + encodeURIComponent('eq.' + datos(t).sub), undefined, t), pedir('/rest/v1/rpc/service_role', {}, t).catch(() => permisos()?.servicio || null)]);
+    const p = perfil?.[0]?.is_active ? perfil[0] : {};
     const directorio = p.is_admin || p.can_access_directory, gestion = p.is_admin || p.can_manage_users || p.can_manage_permissions || p.can_invite_users || p.can_manage_dictionary || (directorio && p.can_edit_directory);
-    return [directorio && ['Directorio', 'acceso.html?vista=directorio'], servicio && ['Servicio', 'servicio.html'], gestion && ['Administración', 'acceso.html?vista=administracion']].filter(Boolean);
+    const s = sesion(), c = { u: datos(t).sub, directorio: !!directorio, servicio: p.is_active ? servicio : null, gestion: !!gestion };
+    if (s && idDe(s) === c.u) try { almacen(s).setItem(PERMISOS, JSON.stringify(c)); } catch { /* se pedirán otra vez */ }
+    return c;
   }
   function abrirMenu() {
     const s = sesion(); if (!s) { cambio(); entrar(); return; }
     const m = menu = el('div', 'cuentaMenu'), lista = el('div', 'cuentaPartes'), enlace = ([t, h]) => { const a = el('a', 'cuentaParte', t); a.href = h; return a; };
     const aviso = el('p', 'cuentaAviso'), salir = el('button', 'cuentaSalir', 'Cerrar sesión'), carga = el('p', 'cuentaCarga', 'Cargando…');
     m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Mi cuenta'); aviso.setAttribute('role', 'alert'); salir.type = 'button';
-    lista.append(enlace(['Mi cuenta', 'acceso.html?vista=cuenta'])); m.append(el('p', 'cuentaCorreo', datos(s.token).email || 'Sesión iniciada'), carga, lista, aviso, salir);
+    let puestas = null;
+    const poner = (c) => {
+      const l = [...partes(c), ['Mi cuenta', 'acceso.html?vista=cuenta']], firma = JSON.stringify(l); if (firma === puestas) return;
+      const foco = lista.contains(document.activeElement) && document.activeElement.getAttribute('href'); puestas = firma;
+      lista.replaceChildren(...l.map(enlace)); if (foco) ([...lista.children].find((a) => a.getAttribute('href') === foco) || lista.firstChild).focus({ preventScroll: true });
+    };
+    const sabidos = permisos(); poner(sabidos || {}); m.setAttribute('aria-busy', 'true');
+    m.append(el('p', 'cuentaCorreo', datos(s.token).email || 'Sesión iniciada'), ...(sabidos ? [] : [carga]), lista, aviso, salir);
     salir.addEventListener('click', () => {
       // Una página con cambios a medio guardar (Servicio) puede pedir que se espere.
       if (!document.dispatchEvent(new CustomEvent('pc-salir', { cancelable: true }))) { aviso.textContent = 'Se están guardando cambios. Espera unos segundos y vuelve a pulsar.'; return; }
@@ -222,7 +237,7 @@
     const r = boton.getBoundingClientRect(); document.body.append(m); boton.setAttribute('aria-expanded', 'true');
     m.style.top = r.bottom + scrollY + 8 + 'px'; m.style.left = Math.max(12, Math.min(r.right - m.offsetWidth, document.documentElement.clientWidth - m.offsetWidth - 12)) + scrollX + 'px';
     m.querySelector('a').focus({ preventScroll: true });
-    partes().then((l) => { if (menu !== m) return; carga.remove(); lista.prepend(...l.map(enlace)); }).catch((e) => { if (menu !== m) return; carga.remove(); aviso.textContent = e.message; pintar(); });
+    comprobar().then((c) => { if (menu !== m) return; carga.remove(); m.removeAttribute('aria-busy'); poner(c); }).catch((e) => { if (menu !== m) return; carga.remove(); m.removeAttribute('aria-busy'); aviso.textContent = e.message; pintar(); });
   }
 
   function poner() {
@@ -245,6 +260,6 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { pintar(); if (sesion()) sincronizar(); } }); window.addEventListener('pageshow', pintar);
     document.addEventListener('pc-cuenta', pintar); // acceso.js avisa al entrar o salir allí
   }
-  window.PCCuenta = { entrar, llave, sesion: () => !!sesion() };
+  window.PCCuenta = { entrar, llave, sesion: () => !!sesion(), rolServicio: () => permisos()?.servicio || null };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poner, { once: true }); else poner();
 })();

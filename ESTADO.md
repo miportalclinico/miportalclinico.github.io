@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 27/12/2026 (Claude, menú de cuenta y área privada más rápidos).
 > Última actualización: 26/12/2026 (Claude, Revisión de tratamientos: fármacos a evitar o revisar en el mayor).
 > Última actualización: 26/12/2026 (Claude, icono de las pestañas y cabecera de Terapia inhalada).
 > Última actualización: 26/12/2026 (Claude, Interacciones: retirada de la base por parejas).
@@ -246,6 +247,13 @@
 - Terapia inhalada: el subtítulo de la cabecera no se leía en claro.
 - Portada rehecha (`css/portada.css`): buscador en la cabecera, favoritos y recientes en pastillas (en el móvil, plegados tras dos botones) y secciones en el orden que eligió Javier: Farmacología, Analíticas, Tratamientos, Calculadoras, Consultas, Directorio. Las pastillas las pinta `portal_preferences_v70.js`; el icono de cada herramienta sale de `PROPIOS` o de su sección.
 - Pruebas en `tests/iconos.test.js` y `tests/portada.test.js`.
+
+## 27/12/2026 · Claude · Menú de cuenta y área privada más rápidos (pedido por Javier)
+
+- `cuenta.js` v6: el menú sale al instante con los últimos permisos conocidos (`miportal.permisos.v1`, junto a la sesión y borrados con ella) y se corrige al contestar el servidor. Solo decide qué enlaces se ven; el acceso lo sigue comprobando Supabase. `PCCuenta.rolServicio()` da el último rol del Servicio.
+- `acceso.js` v92: identidad, permisos, áreas, centros y favoritos se piden a la vez; el directorio se enseña en cuanto llega y lo de Mi cuenta y Administración se carga después (`loadRest`). Mientras tanto pone «Cargando tu cuenta…», no el formulario de entrar.
+- Un fallo de conexión al abrir el área privada, o salir de ella a media carga, ya no cierra la sesión (`openFailed`).
+- `servicio_portal.js` v5: con el último rol conocido pide la planilla a la vez que comprueba el acceso. Sin cambios en Supabase.
 
 ## 22/12/2026 · Claude · Favoritos y preferencias en la cuenta (pedido por Javier)
 
