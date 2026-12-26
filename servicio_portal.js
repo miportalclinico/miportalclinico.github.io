@@ -162,7 +162,7 @@ async function iniciar(){
   await cargarScript('servicio_app.js?v=2');
   const original=window.roleSet12;
   if(typeof original==='function'){window.roleSet12=r=>original(rol);if(rol!=='manager')original(rol);}
-  await cargarScript('servicio_perfiles.js?v=1');
+  await cargarScript('servicio_perfiles.js?v=2');
 }
 iniciar();
 })();

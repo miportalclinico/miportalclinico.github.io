@@ -5,6 +5,9 @@
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
 > Última actualización: 26/12/2026 (Claude, Analíticas: índices sugeridos y LCR corregido por hematíes).
+> Última actualización: 26/12/2026 (Claude, Consulta de ETEV: pestaña «Oncológicos»).
+> Última actualización: 26/12/2026 (Claude, perfiles del Servicio en Gestión de usuarios).
+> Última actualización: 25/12/2026 (Claude, Vademécum: presentaciones según las guías de los hospitales).
 > Última actualización: 24/12/2026 (Claude, Nutrición clínica en Farmacología).
 > Última actualización: 24/12/2026 (Claude, Espectro de antimicrobianos).
 > Última actualización: 24/12/2026 (Claude, Evolucionador rehecho y «sistemático normal» en la orina).
@@ -48,6 +51,33 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 26/12/2026 · Claude · Analíticas: índices sugeridos (pedido por Javier)
+
+- Pestaña «Revisión»: bloque `#suggestBlock` «Índices sugeridos» con botón «Calcular» (resultado e interpretación en el sitio), y aviso ⚠ `#suggestAlert` en la cabecera del apartado 3. Las preferencias siguen igual: lo que ya está activado no se sugiere.
+- Reglas en `suggestedIndices()` de `editor_ui.js`: sodio corregido (glucosa ≥200), déficit de agua libre (Na ≥150; pide peso y sexo), factor R (GPT/ALT o FA sobre su límite), anion gap (HCO3 <22), delta-delta (además AG >12), gap osmolar urinario (además AG normal), FeNa/FeUrea (creatinina alta con orina), Mentzer (VCM <80), IPR (Hb baja con reticulocitos), GASA, LCR con ≥500 hematíes/µL.
+- Lo calculado así (`onDemandIndices`) no entra en el informe hasta pulsar «Añadir al informe» y se olvida con la siguiente analítica.
+- **LCR corregido por hematíes** (nuevo; clave `lcrCorr`, también en Mis preferencias): leucocitos − hematíes LCR × (leucocitos/hematíes en sangre), o 1 por cada 1.000 hematíes sin hemograma; proteínas − 1 mg/dL por cada 1.000 hematíes/µL. Fuentes: AAFP 2021;103(7):422-428 y PMC5607637 (proteínas, estudio en lactantes).
+- `format()`: los índices de líquidos van en `extras.bySection['liq_<líquido>']` (antes `liquidos`, solo ascítico). `firstKey()` ya no usa resultados históricos.
+- Pruebas: `tests/analiticas_sugeridos.test.js`.
+
+## 26/12/2026 · Claude · ETEV en cáncer: pestaña «Oncológicos» (pedido por Javier)
+
+- `etv_largo_plazo.html` tiene dos pestañas: «Largo plazo» (sin cambios clínicos) y «Oncológicos» (`#oncologicos`, código en `etv_oncologicos.js`), con primer evento (Khorana, CATS/MICA, COMPASS-CAT), sangrado (Hokusai) y recurrencia (Ottawa original). Cada escala tiene enlace directo: `#khorana`, `#cats-mica`, `#compass-cat`, `#hokusai`, `#ottawa`.
+- Tarjeta en Calculadoras › ETEV y entrada en el buscador, las dos abren la misma pestaña. Favorito propio.
+- CATS/MICA usa la fórmula publicada; el grupo tumoral se codifica 0/1/2 (el artículo no lo explicita; es lo que cuadra con el riesgo medio de la cohorte). Hokusai procede de ETV en general, no solo de cáncer.
+- Pruebas en `tests/etev.test.js`.
+
+## 26/12/2026 · Claude · Perfiles del Servicio en Gestión de usuarios (pedido por Javier)
+
+- `acceso.html` → Administración → Gestión de usuarios: el administrador elige en cada cuenta el profesional y el perfil (Sin acceso, Internista HME/HTB, Coordinador HTB, Jefe de servicio). Es el mismo dato que Servicio → Configuración → Profesionales: `saveServiceProfile()` escribe `email` y `perfil` en `service_state` (con control de versión) y el disparador `service_sync_members` actualiza los accesos. Sin cambios en Supabase.
+- El disparador solo enlaza correos que ya tienen cuenta o invitación al guardar: primero invitar, después dar el perfil. Pruebas: `tests/servicio_permisos.test.js`.
+
+## 25/12/2026 · Claude · Vademécum: presentaciones según las guías de los hospitales (pedido por Javier)
+- Javier envía un listado de medicamentos en Word y la guía farmacoterapéutica de Badajoz (web, 2.077 productos). Las 88 fichas se han comparado con ambos y con las presentaciones de la AEMPS. Sin cambios de dosis ni de preparaciones.
+- Cambios (datos v128): alteplasa sin vial de 10 mg (no comercializado); vial de esmolol 100 mg/10 ml; jeringa de adrenalina 1 mg/ml; formas orales de lacosamida, levetiracetam, ácido tranexámico, furosemida y verapamilo 80 mg. Aviso en «Nota importante» de que hay ampollas de morfina de 40 mg/2 ml y de midazolam de 50 mg/10 ml.
+- Se mantienen por estar en la guía de Badajoz, aunque falten en el Word: fenilefrina 10 mg/1 ml, fosfato monosódico 1 M, Fosfato NM, dexmedetomidina 200 µg, remifentanilo 2 mg, fondaparinux 1,5 y 5 mg, prasugrel 5 mg y dronedarona.
+- Pendiente de Javier: cuál de las dos listas del Word es la disponible, y si se añaden pantoprazol 20 mg oral y las fenilefrinas diluidas.
 
 ## 24/12/2026 · Claude · Nutrición clínica en Farmacología (pedido por Javier)
 
@@ -409,14 +439,6 @@
 
 ## 14/12/2026 · Edoxabán y dabigatrán: cierre de revisión de ACOD (Javier solicita completar todos, excepto acenocumarol)
 - Alcance: revisión clínica y propuesta de contenido para consulta de adultos, no implementación de fichas, sin ZIP ni publicación. Aplicar §18: dosis por indicación, fases, ajustes visibles y sin cálculos ni copia. Acenocumarol queda excluido de esta revisión. Usar ClCr por Cockcroft-Gault con función renal estable; reevaluar en deterioro agudo. Verificar medicación concomitante y evitar reducciones empíricas. Fuentes europeas prioritarias; tabla SEMI aportada, prontuario Cáceres 2019 (dabigatrán p.31 y edoxabán pp.38–39 impresas), guía IC p.77, Toledo 5.ª edición tabla 36.3 como complementos. Corregir límites de fuentes antiguas: edoxabán ≤60 kg, dabigatrán ≥80 años y ClCr 30–50 no implica reducción obligatoria para FANV/ETEV. No usar FGe en lugar de ClCr para aplicar estos límites. Incluir las presentaciones ambulatorias relevantes; catálogo hospitalario aportado recoge dabigatrán 150 mg, sin coincidencia para edoxabán; no excluye las otras dosis.
-### 26/12/2026 · Claude · rama `claude/project-thread-738mad` (Analíticas: índices sugeridos)
-- Pestaña «Revisión»: bloque `#suggestBlock` «Índices sugeridos» con botón «Calcular» (resultado e interpretación en el sitio), y aviso ⚠ `#suggestAlert` en la cabecera del apartado 3. Las preferencias siguen igual: lo que ya está activado no se sugiere.
-- Reglas en `suggestedIndices()` de `editor_ui.js`: sodio corregido (glucosa ≥200), déficit de agua libre (Na ≥150; pide peso y sexo), factor R (GPT/ALT o FA sobre su límite), anion gap (HCO3 <22), delta-delta (además AG >12), gap osmolar urinario (además AG normal), FeNa/FeUrea (creatinina alta con orina), Mentzer (VCM <80), IPR (Hb baja con reticulocitos), GASA, LCR con ≥500 hematíes/µL.
-- Lo calculado así (`onDemandIndices`) no entra en el informe hasta pulsar «Añadir al informe» y se olvida con la siguiente analítica.
-- **LCR corregido por hematíes** (nuevo; clave `lcrCorr`, también en Mis preferencias): leucocitos − hematíes LCR × (leucocitos/hematíes en sangre), o 1 por cada 1.000 hematíes sin hemograma; proteínas − 1 mg/dL por cada 1.000 hematíes/µL. Fuentes: AAFP 2021;103(7):422-428 y PMC5607637 (proteínas, estudio en lactantes).
-- `format()`: los índices de líquidos van en `extras.bySection['liq_<líquido>']` (antes `liquidos`, solo ascítico). `firstKey()` ya no usa resultados históricos.
-- Pruebas: `tests/analiticas_sugeridos.test.js`.
-
 ### Edoxabán (Lixiana)
 - Presentaciones 15, 30 y 60 mg VO. Dosis habitual FANV y tratamiento/prevención de recurrencia TVP/TEP: 60 mg/24 h; para ETEV iniciar después de ≥5 días de anticoagulación parenteral efectiva, sin solapar edoxabán con el tratamiento parenteral inicial. No hay dosis de prevención extendida reducida específica por duración ni indicación habitual de profilaxis quirúrgica en FT española.
 - En ambas indicaciones usar **30 mg/24 h si al menos uno**: ClCr 15–50 ml/min (incluido exactamente 50), peso ≤60 kg, tratamiento con ciclosporina, dronedarona, eritromicina o ketoconazol. ClCr >50: 60 mg/24 h si no concurre otro criterio. No acumular reducciones: 15 mg NO es monoterapia de mantenimiento (solo para transición de 30 mg a AVK según FT). Edad avanzada aislada no exige reducción; tampoco verapamilo, amiodarona o quinidina por sí solos. ClCr <15 o diálisis: no recomendado. En FANV con ClCr elevado, valorar cuidadosamente beneficio/riesgo por posible menor eficacia relativa; no convertir el umbral estadounidense >95 ml/min en contraindicación europea ni aumentar dosis.

@@ -115,3 +115,75 @@ test('ETV a largo plazo: VTE-BLEED, RIETE, ACCP y HERDOO2', () => con('etv_largo
   assert.match(await c.texto('herTitle'), /^HERDOO2 2\/4/);
   assert.doesNotMatch(await c.texto('herTitle'), /Riesgo bajo/);
 }));
+
+test('Oncológicos: Khorana (0 bajo, 1–2 intermedio, ≥3 alto)', () => con('etv_largo_plazo.html#khorana', async (c) => {
+  await c.todas('kho-', 'no'); await c.opcion('kho-sitio', 0);
+  assert.match(await c.texto('khorana-title'), /^0 puntos · Riesgo bajo/);
+  await c.opcion('kho-sitio', 2); // páncreas 2 → intermedio, con profilaxis a valorar
+  assert.match(await c.texto('khorana-title'), /^2 puntos · Riesgo intermedio/);
+  assert.match(await c.texto('khorana-desc'), /apixabán/);
+  await c.opcion('kho-plaq', 'yes');
+  assert.match(await c.texto('khorana-title'), /^3 puntos · Riesgo alto/);
+}));
+
+test('Oncológicos: CATS/MICA con la fórmula publicada y control de unidades', () => con('etv_largo_plazo.html#cats-mica', async (c) => {
+  await c.opcion('cats-sitio', 0); await c.page.fill('#cats-dd', '1000');
+  // Mama, dímero D 1 µg/mL: 1−(1−0,02137053)^exp(0,2793001) = 2,8 %.
+  assert.match(await c.texto('cats-mica-title'), /2,8 %/);
+  await c.opcion('cats-sitio', 2); // exp(1,3418316 + 0,2793001) = 5,06 → 10,4 %
+  assert.match(await c.texto('cats-mica-title'), /10,4 %/);
+  await c.opcion('cats-unidad', 'mg'); await c.page.fill('#cats-dd', '1,0');
+  assert.match(await c.texto('cats-mica-title'), /10,4 %/);
+  await c.opcion('cats-unidad', 'ng');
+  assert.match(await c.texto('cats-mica-desc'), /Revise las unidades/);
+  await c.page.fill('#cats-dd', '1.200');
+  assert.match(await c.texto('cats-mica-desc'), /separador de miles/);
+}));
+
+test('Oncológicos: COMPASS-CAT, alto desde 7 puntos y máximo 28', () => con('etv_largo_plazo.html#compass-cat', async (c) => {
+  await c.todas('com-', 'no'); await c.opcion('com-dx', 'yes'); await c.opcion('com-avanzado', 'yes');
+  assert.match(await c.texto('compass-cat-title'), /^6 puntos · Riesgo bajo o intermedio/);
+  await c.opcion('com-etv', 'yes');
+  assert.match(await c.texto('compass-cat-title'), /^7 puntos · Riesgo alto/);
+  await c.todas('com-', 'yes');
+  assert.match(await c.texto('compass-cat-title'), /^28 puntos/);
+}));
+
+test('Oncológicos: Hokusai y Ottawa, y resumen para copiar', () => con('etv_largo_plazo.html#oncologicos', async (c) => {
+  await c.todas('hok-', 'no'); await c.opcion('hok-hb', 'yes');
+  assert.match(await c.texto('hokusai-title'), /^1 punto · Sangrado mayor 1,0 %/);
+  await c.todas('hok-', 'yes');
+  assert.match(await c.texto('hokusai-title'), /^5 puntos · Sangrado mayor 5,4 %/);
+  // Ottawa: mujer +1, mama −1, estadio I −2, ETV previa +1 = −1 → bajo.
+  await c.opcion('ott-sexo', 1); await c.opcion('ott-tumor', -1); await c.opcion('ott-estadio', -2); await c.opcion('ott-previa', 1);
+  assert.match(await c.texto('ottawa-title'), /^−1 punto · Riesgo bajo/);
+  await c.opcion('ott-tumor', 1); await c.opcion('ott-estadio', 0); // 3 → alto
+  assert.match(await c.texto('ottawa-title'), /^3 puntos · Riesgo alto/);
+  assert.equal(await c.page.inputValue('#oncoReport'), 'Hokusai (sangrado): 5 puntos de 5.\nOttawa (recurrencia): 3 puntos (riesgo alto).');
+}));
+
+test('Consulta de ETEV: pestañas, enlaces directos y limpiar cada pestaña por separado', () => con('etv_largo_plazo.html', async (c) => {
+  const visible = (id) => c.page.locator(id).isVisible();
+  assert.ok(await visible('#vistaGeneral') && !await visible('#vistaOnco'));
+  await c.page.click('#tab-onco');
+  assert.ok(!await visible('#vistaGeneral') && await visible('#vistaOnco'));
+  assert.match(c.page.url(), /#oncologicos$/);
+  await c.page.click('#vistaOnco .navsteps a[href="#onco-recurrencia"]');
+  assert.ok(await visible('#ottawa') && await visible('#vistaOnco'));
+  await c.opcion('ott-sexo', 1);
+  await c.page.click('#tab-general');
+  assert.ok(await visible('#vistaGeneral'));
+  c.page.once('dialog', (d) => d.accept());
+  await c.page.click('#reset');
+  assert.ok(await c.page.locator('input[name="ott-sexo"][value="1"]').isChecked());
+}));
+
+test('ETEV en cáncer: tarjeta en Calculadoras, vuelta y buscador de la portada', () => con('calculadoras.html#/categoria/etev', async (c) => {
+  await c.page.click('#main a[href="etv_largo_plazo.html#oncologicos"]');
+  await c.page.waitForURL(/etv_largo_plazo/);
+  assert.ok(await c.page.locator('#vistaOnco').isVisible());
+  assert.equal(await c.page.locator('a.pcBack').getAttribute('href'), 'calculadoras.html#/categoria/etev');
+  await c.page.goto(c.page.url().replace(/etv_largo.*/, 'index.html'));
+  await c.page.fill('#globalSearch', 'khorana');
+  assert.equal(await c.page.locator('#globalResults a[href="etv_largo_plazo.html#oncologicos"]').count(), 1);
+}));
