@@ -392,9 +392,10 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
   else if(sec==='frotis')parts=parsed.texts.frotis?[parsed.texts.frotis]:[];
   else if(sec==='proteinograma')parts=parsed.texts.proteinograma?[parsed.texts.proteinograma]:[];
   else if(sec==='liquidos'){const lines=makeFluids(elems,currentForCalculations,opts);
-   // Índices de líquidos calculados en la página (p. ej. GASA): al final de la línea del líquido ascítico.
-   const fx=opts.profile!=='evolutivo'&&extras.bySection&&Array.isArray(extras.bySection.liquidos)?extras.bySection.liquidos:[];
-   if(fx.length){const i=lines.findIndex(l=>/^- L[ií]quido asc[ií]tico/.test(l));if(i>=0)lines[i]=lines[i].replace(/\.?$/,', '+fx.join(', ')+'.');}
+   // Índices de líquidos calculados en la página (GASA, LCR corregido): al final de la línea de su líquido.
+   if(opts.profile!=='evolutivo'&&extras.bySection)for(const id of Object.keys(FLUID_TITLES)){
+    const fx=extras.bySection['liq_'+id];if(!Array.isArray(fx)||!fx.length)continue;
+    const i=lines.findIndex(l=>l.startsWith('- '+FLUID_TITLES[id]));if(i>=0)lines[i]=lines[i].replace(/\.?$/,', '+fx.join(', ')+'.');}
    if(lines.length)sections[sec]=lines.join('\n');continue;}
   else parts=elems.filter(e=>!NEVER.has(e.key)).map(e=>fullValue(e,opts));
   // Modo alterados: resumir exclusivamente los resultados con intervalo de referencia.
