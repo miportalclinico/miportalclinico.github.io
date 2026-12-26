@@ -120,9 +120,38 @@ async function rpc(body){return rest('rpc/manage_portal_users','',{method:'POST'
 const accountLabels={active:'Activo',invited:'Invitado',incomplete:'Registro incompleto',disabled:'Desactivado',cancelled:'Cancelado',legacy_inactive:'Pendiente de revisión'};
 const statusLabel=u=>accountLabels[u.account_status]||(u.is_active?'Activo':u.email_confirmed_at?'Pendiente de revisión':'Invitado');
 async function callRpc(name,body){return rest('rpc/'+name,'',{method:'POST',body});}
+// Perfil en el Servicio: es el mismo dato que Servicio → Configuración → Profesionales (servicio_perfiles.js).
+// Se guarda en service_state y un disparador de Supabase actualiza los accesos (supabase/servicio.sql).
+const servicePerfiles=[['','Sin acceso'],['internista','Internista HME/HTB'],['coordinador','Coordinador HTB'],['jefe','Jefe de servicio']];
+const sameEmail=(a,b)=>!!a&&String(a).trim().toLowerCase()===String(b||'').trim().toLowerCase();
+async function loadServiceState(){return (await rest('service_state','?id=eq.main&select=version,data'))?.[0]||null;}
+async function saveServiceProfile(email,personId,perfil){
+ const state=await loadServiceState();if(!state)throw Error('Primero hay que cargar los profesionales en Servicio.');
+ const target=state.data.people.find(p=>p.id===personId);
+ if(perfil&&!target)throw Error('Elige qué profesional es esta cuenta.');
+ if(target?.email&&!sameEmail(target.email,email)&&!confirm(target.name+' ya está vinculado a '+target.email+'. ¿Cambiarlo por '+email+'?'))return false;
+ for(const p of state.data.people)if(p!==target&&sameEmail(p.email,email)){p.email='';p.perfil='';p.access=false;}
+ if(target){target.email=email;target.perfil=perfil;target.access=!!perfil;}
+ const saved=await rest('service_state','?id=eq.main&version='+eq(state.version),{method:'PATCH',body:{data:state.data,version:state.version+1,updated_at:new Date().toISOString()},prefer:'return=representation'});
+ if(!saved?.length)throw Error('Otra persona acaba de guardar cambios en Servicio. Vuelve a intentarlo.');
+ return true;
+}
+function serviceBox(u,people){
+ const box=el('div','','servicio-perfil'),current=people.find(p=>sameEmail(p.email,u.email)),today=new Date().toLocaleDateString('sv-SE');
+ const field=(text,options,value)=>{const l=el('label',text),s=el('select');for(const [v,t] of options){const o=el('option',t);o.value=v;s.append(o);}s.value=value;l.append(s);box.append(l);return s;};
+ box.append(el('strong','Organizador del servicio'));
+ const active=people.filter(p=>p===current||!p.end||p.end>=today).sort((a,b)=>String(a.surname||a.name).localeCompare(String(b.surname||b.name),'es'));
+ const who=field('Profesional',[['','Sin vincular'],...active.map(p=>[p.id,(p.surname?p.surname+', '+(p.first||''):p.name)+(p.email&&p!==current?' · ya vinculado':'')])],current?.id||'');
+ const perfil=field('Perfil',servicePerfiles,current?.perfil||'');
+ if(u.is_admin)box.append(el('p','Como administrador, esta cuenta ya entra siempre como jefe de servicio. Vincularla sirve para ver su propio calendario.','muted'));
+ box.append(button('Guardar perfil del Servicio',async()=>{if(!await saveServiceProfile(u.email,who.value,perfil.value))return;await loadUsers();message('Perfil del Servicio actualizado.');}));
+ return box;
+}
 async function loadUsers(){
  if(!canListUsers())return;
- const users=await rpc({p_action:'list',p_offset:userOffset}),box=$('users');box.replaceChildren();
+ const users=await rpc({p_action:'list',p_offset:userOffset}),box=$('users');
+ let people=[];if(isAdmin())try{people=(await loadServiceState())?.data?.people||[];}catch(e){if(!token)throw e;}
+ box.replaceChildren();
  const search=el('input');search.type='search';search.placeholder='Buscar correo en esta página';search.setAttribute('aria-label','Buscar usuarios');box.append(search);const cards=[];
  search.oninput=()=>{for(const [card,email] of cards)card.hidden=!norm(email).includes(norm(search.value));};
  for(const u of users){
@@ -146,6 +175,7 @@ async function loadUsers(){
    if(allowState&&changed('is_active'))await rpc({p_action:'update',p_user_id:id,p_active:active});
    await loadUsers();if(canInvite())await loadInvitations();message('Permisos actualizados.');
   }));}
+  if(isAdmin()&&people.length&&u.email&&!cancelled)card.append(serviceBox(u,people));
   if(cancelled&&isAdmin()&&!locked&&u.email_confirmed_at)card.append(button('Activar manualmente',async()=>{if(!confirm('¿Has verificado que el usuario ha terminado su registro? Esta acción no recupera los permisos pendientes cancelados.'))return;await rpc({p_action:'update',p_user_id:u.id,p_active:true});await loadUsers();message('Cuenta activada manualmente.');}));
   if(isAdmin()&&!locked){const del=button('Eliminar usuario',async()=>{if(!confirm('¿Eliminar definitivamente la cuenta '+u.email+'? Se perderán sus preferencias y favoritos.'))return;await api('/functions/v1/portal-user-admin',{method:'POST',body:{action:'delete',user_id:u.id,confirm:true}});await loadUsers();if(canInvite())await loadInvitations();message('Usuario eliminado.');});del.classList.add('danger');card.append(del);if(u.email_confirmed_at)card.append(button('Enviar recuperación de contraseña',async()=>{if(!confirm('¿Enviar correo de recuperación a '+u.email+'?'))return;await api('/auth/v1/recover?redirect_to='+encodeURIComponent(REDIRECT),{method:'POST',body:{email:u.email},auth:false});message('Solicitud de recuperación enviada.');}));}
   box.append(card);cards.push([card,u.email||'']);

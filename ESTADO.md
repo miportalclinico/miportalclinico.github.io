@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 26/12/2026 (Claude, perfiles del Servicio en Gestión de usuarios).
 > Última actualización: 25/12/2026 (Claude, Vademécum: presentaciones según las guías de los hospitales).
 > Última actualización: 24/12/2026 (Claude, Nutrición clínica en Farmacología).
 > Última actualización: 24/12/2026 (Claude, Espectro de antimicrobianos).
@@ -48,6 +49,11 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 26/12/2026 · Claude · Perfiles del Servicio en Gestión de usuarios (pedido por Javier)
+
+- `acceso.html` → Administración → Gestión de usuarios: el administrador elige en cada cuenta el profesional y el perfil (Sin acceso, Internista HME/HTB, Coordinador HTB, Jefe de servicio). Es el mismo dato que Servicio → Configuración → Profesionales: `saveServiceProfile()` escribe `email` y `perfil` en `service_state` (con control de versión) y el disparador `service_sync_members` actualiza los accesos. Sin cambios en Supabase.
+- El disparador solo enlaza correos que ya tienen cuenta o invitación al guardar: primero invitar, después dar el perfil. Pruebas: `tests/servicio_permisos.test.js`.
 
 ## 25/12/2026 · Claude · Vademécum: presentaciones según las guías de los hospitales (pedido por Javier)
 - Javier envía un listado de medicamentos en Word y la guía farmacoterapéutica de Badajoz (web, 2.077 productos). Las 88 fichas se han comparado con ambos y con las presentaciones de la AEMPS. Sin cambios de dosis ni de preparaciones.
