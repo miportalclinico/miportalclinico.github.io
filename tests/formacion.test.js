@@ -219,9 +219,14 @@ test('VMNI: cada reto muestra su error y la solución propuesta lo corrige', () 
     for (let i = 0; i < 8; i++) { x.correr(i ? 5 : 25); if (x.problemas().some((p) => p.id === r.dx)) visto++; }
     assert.ok(visto >= 7, `${r.id}: se ve «${r.dx}» ${visto}/8`);
     const { mascarilla, ...ajustes } = r.solucion;
-    const y = crear(r, ajustes, mascarilla ? { fuga: 0.1 } : {}); y.correr(30); y.adelantar(60);
-    const quedan = y.problemas().map((p) => p.id);
-    assert.ok(!quedan.includes(r.dx) && quedan.every((q) => LEVES.includes(q)), `${r.id}: tras corregir queda ${quedan}`);
+    // Como en la página: se corrige sobre la marcha, en cualquier momento, y se avanza dos veces 30 min.
+    for (let i = 0; i < 12; i++) {
+      const y = crear(r); y.correr(25 + i * 3.7);
+      Object.assign(y.s.aj, ajustes); if (mascarilla) y.s.op.fuga = 0.1;
+      y.correr(3); y.adelantar(30); y.correr(2); y.adelantar(30);
+      const quedan = y.problemas().map((p) => p.id);
+      assert.ok(!quedan.includes(r.dx) && quedan.every((q) => LEVES.includes(q)), `${r.id}: tras corregir queda ${quedan}`);
+    }
     for (const id of [r.dx, ...r.otras]) assert.ok(VMNI_DATOS.ERRORES[id], `${r.id}: ${id} sin texto`);
   }
 });
