@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 26/12/2026 (Claude, Analíticas: orientación de líquidos biológicos).
 > Última actualización: 26/12/2026 (Claude, Analíticas: índices sugeridos y LCR corregido por hematíes).
 > Última actualización: 26/12/2026 (Claude, Consulta de ETEV: pestaña «Oncológicos»).
 > Última actualización: 26/12/2026 (Claude, perfiles del Servicio en Gestión de usuarios).
@@ -439,6 +440,12 @@
 
 ## 14/12/2026 · Edoxabán y dabigatrán: cierre de revisión de ACOD (Javier solicita completar todos, excepto acenocumarol)
 - Alcance: revisión clínica y propuesta de contenido para consulta de adultos, no implementación de fichas, sin ZIP ni publicación. Aplicar §18: dosis por indicación, fases, ajustes visibles y sin cálculos ni copia. Acenocumarol queda excluido de esta revisión. Usar ClCr por Cockcroft-Gault con función renal estable; reevaluar en deterioro agudo. Verificar medicación concomitante y evitar reducciones empíricas. Fuentes europeas prioritarias; tabla SEMI aportada, prontuario Cáceres 2019 (dabigatrán p.31 y edoxabán pp.38–39 impresas), guía IC p.77, Toledo 5.ª edición tabla 36.3 como complementos. Corregir límites de fuentes antiguas: edoxabán ≤60 kg, dabigatrán ≥80 años y ClCr 30–50 no implica reducción obligatoria para FANV/ETEV. No usar FGe en lugar de ClCr para aplicar estos límites. Incluir las presentaciones ambulatorias relevantes; catálogo hospitalario aportado recoge dabigatrán 150 mg, sin coincidencia para edoxabán; no excluye las otras dosis.
+### 26/12/2026 · Claude · rama `claude/orientacion-liquidos` (Analíticas: orientación de líquidos)
+- Bloque `#fluidBlock` «Orientación de los líquidos» al final de «Revisión» (LCR, sinovial, ascítico y pleural): a qué patrón se parece, datos que lo apoyan y qué falta. No entra en el informe. Pericárdico no: sin criterios bioquímicos fiables.
+- Reglas y fuentes en `src/analiticas/orientacion.ts` (`LabEditor.fluidReview`). La corrección del LCR por hematíes también está ahí (`LabEditor.csfCorrection`) y la usan los dos sitios.
+- El lector ya lee «Cristales» en los líquidos (antes se perdían sin aviso): salen en el informe y en la orientación.
+- Pruebas: `tests/analiticas_liquidos.test.js`.
+
 ### Edoxabán (Lixiana)
 - Presentaciones 15, 30 y 60 mg VO. Dosis habitual FANV y tratamiento/prevención de recurrencia TVP/TEP: 60 mg/24 h; para ETEV iniciar después de ≥5 días de anticoagulación parenteral efectiva, sin solapar edoxabán con el tratamiento parenteral inicial. No hay dosis de prevención extendida reducida específica por duración ni indicación habitual de profilaxis quirúrgica en FT española.
 - En ambas indicaciones usar **30 mg/24 h si al menos uno**: ClCr 15–50 ml/min (incluido exactamente 50), peso ≤60 kg, tratamiento con ciclosporina, dronedarona, eritromicina o ketoconazol. ClCr >50: 60 mg/24 h si no concurre otro criterio. No acumular reducciones: 15 mg NO es monoterapia de mantenimiento (solo para transición de 30 mg a AVK según FT). Edad avanzada aislada no exige reducción; tampoco verapamilo, amiodarona o quinidina por sí solos. ClCr <15 o diálisis: no recomendado. En FANV con ClCr elevado, valorar cuidadosamente beneficio/riesgo por posible menor eficacia relativa; no convertir el umbral estadounidense >95 ml/min en contraindicación europea ni aumentar dosis.

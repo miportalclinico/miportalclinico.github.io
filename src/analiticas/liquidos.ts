@@ -42,6 +42,7 @@ export function fluidHeader(line: string): Fluid|null{
 export const FLUID_DEF: string[][] = [
  ['aspecto', 'aspecto', 'aspecto y color|aspecto|apariencia|color'],
  ['citologia', 'citología', 'citologia|anatomia patologica'],
+ ['cristales', 'cristales', 'estudio de cristales|examen de cristales|investigacion de cristales|busqueda de cristales|microscopia de cristales|cristales'],
  ['ph', 'pH', 'ph'],
  ['hematies', 'hematíes', 'hematies|eritrocitos|globulos rojos'],
  ['hematocrito', 'hematocrito', 'hematocrito|hto'],
@@ -96,13 +97,19 @@ export function fluidAspect(text: string): string{
  return out.length > 160 ? out.slice(0, 157).trim() + '…' : out;
 }
 
+/** «Se observan cristales de urato» → «de urato»; «No se observan cristales» → «no se observan». */
+export function crystalText(text: string): string{
+ const t = text.replace(/\s+/g, ' ').trim().replace(/\s*\bcristales\b/i, '').replace(/^(?:se (?:observan|visualizan|aprecian|identifican)|presencia)\s+(?=de\b)/i, '').replace(/[.\s]+$/, '');
+ return t.charAt(0).toLowerCase() + t.slice(1);
+}
+
 /** Recuentos: «2.000 hem/µL», «273 leu/µL», «cél/mm3» → «/µL» o «/mm3». */
 export function fluidCellUnit(unit: string): string{
  return unit.replace(/^\s*(?:hem|leu|cel|cél|c[eé]lulas|leucocitos|hemat[ií]es)\s*(?=\/)/i, '');
 }
 
 /** Determinaciones de texto libre (pueden ocupar varias líneas). */
-export const FLUID_TEXT_KEYS = new Set(['aspecto', 'citologia']);
+export const FLUID_TEXT_KEYS = new Set(['aspecto', 'citologia', 'cristales']);
 
 // El nombre del líquido en el texto original (con tildes), para cortar la línea.
 const FLUID_RAW = /(?:\b(?:en|de|del)\s+)?(?:\bl[ií]q(?:uido)?\.?\s+(?:pleural|asc[ií]tico|peritoneal|cefalorraqu[ií]deo|sinovial|articular|peric[aá]rdico)|\bpleural|\basc[ií]tico|\bcefalorraqu[ií]deo|\bLCR|\bsinovial|\bperic[aá]rdico)(?![\p{L}\p{N}])/iu;
@@ -131,6 +138,8 @@ export function splitFluidLine(line: string): {fluid: Fluid; label: string; tail
 /** Determinación de líquido sin el nombre del líquido, dentro de un apartado «LÍQUIDO PLEURAL». */
 export function fluidAnalytePrefix(line: string): {label: string; tail: string; analyte: {key: string; name: string}}|null{
  const t = line.trim(), norm = clean(t);
+ // «Se observan cristales de urato», «No se visualizan cristales»: frase sin etiqueta.
+ if(/^(?:no )?(?:se )?(?:observan|visualizan|aprecian|identifican|presencia de|ausencia de|abundantes|escasos)\b.*\bcristales\b/.test(norm))return {label: 'Cristales', tail: t, analyte: {key: 'cristales', name: 'cristales'}};
  for(const a of FLUID_ALIASES){
   if(norm === a.alias || norm.startsWith(a.alias + ' ') || norm.startsWith(a.alias + ':')){
    return {label: t.slice(0, a.alias.length), tail: t.slice(a.alias.length).replace(/^[\s:=–—-]+/, ''), analyte: {key: a.key, name: a.name}};
