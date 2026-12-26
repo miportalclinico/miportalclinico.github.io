@@ -12,7 +12,7 @@ const RAIZ = path.join(__dirname, '..');
 function cargar() {
   const ctx = vm.createContext({console});
   ctx.window = ctx;
-  for (const f of ['analizador_tratamientos_datos.js', 'analizador_tratamientos_captador.js', 'analizador_tratamientos_core.js',
+  for (const f of ['analizador_tratamientos_datos.js', 'analizador_tratamientos_captador.js', 'analizador_tratamientos_core.js', 'analizador_tratamientos_marcas.js',
     'portal_interacciones_data.js', 'interacciones_grupos.js', 'interacciones_motor_v05.js']) {
     vm.runInContext(fs.readFileSync(path.join(RAIZ, f), 'utf8'), ctx, {filename: f});
   }
@@ -99,6 +99,8 @@ test('La base de interacciones no se descarga al abrir la página', () => {
   }
   const tam = ['analizador_tratamientos_datos.js', 'analizador_tratamientos_captador.js', 'analizador_tratamientos_core.js', 'analizador_tratamientos_ui.js']
     .reduce((s, f) => s + fs.statSync(path.join(RAIZ, f)).size, 0);
+  // Las marcas ampliadas se piden sin bloquear la página.
+  assert.match(html, /<script async src="analizador_tratamientos_marcas\.js/);
   assert.ok(tam < 200000, 'Scripts al abrir: ' + tam + ' bytes');
 });
 

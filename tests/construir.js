@@ -62,6 +62,52 @@ function catalogoLigero() {
 }
 OBJETIVOS.push({salida: 'analizador_tratamientos_datos.js', generar: catalogoLigero});
 
+// Principios menos habituales (tests/tratamientos/catalogo_ampliado.js) y todas las marcas del Nomenclátor y de
+// CIMA (fotos_medicamentos.json) cuyos principios activos se reconocen. Se carga sin bloquear la página.
+function catalogoMarcas() {
+  const vm = require('node:vm');
+  const ctx = vm.createContext({console});
+  ctx.window = ctx;
+  vm.runInContext(catalogoLigero(), ctx);
+  for (const salida of ['analizador_tratamientos_captador.js', 'analizador_tratamientos_core.js']) vm.runInContext(generar(OBJETIVOS.find((o) => o.salida === salida)), ctx);
+  const A = ctx.TreatmentAnalyzer;
+  const base = require('./tratamientos/catalogo_ampliado.js');
+  const principios = base.map((x) => [x.n, x.g, x.f, ...x.a]);
+  A.ampliar({principios, marcas: []});
+  const exacto = new Map();
+  for (const m of A.catalogue) for (const a of m.aliases) if (!exacto.has(A.normal(a))) exacto.set(A.normal(a), m.name);
+  const fotos = JSON.parse(fs.readFileSync(path.join(RAIZ, 'fotos_medicamentos.json'), 'utf8'));
+  // Nombres que también son palabras corrientes de una prescripción: no sirven como marca.
+  const {EXCLUIR} = require('./tratamientos/marcas_excluidas.js');
+  const LOCAL = {colirio: 'oftalmo', 'tópico': 'topicos', inhalador: 'inhaladores'};
+  const porMarca = new Map();
+  for (const l of (fotos.productos + '\n' + fotos.otros.productos).split('\n')) {
+    const [marca, , forma, pas] = l.split('|');
+    if (!pas) continue;
+    // «BICARBONATO» a secas no dice de qué sal es (sodio, potasio…): esa marca no se añade.
+    const comp = pas.split('+').map((p) => (/^(?:BI)?CARBONATO$/.test(p) ? undefined : exacto.get(A.normal(p))));
+    const k = A.normal(marca);
+    if (!porMarca.has(k)) porMarca.set(k, {marca, pas: new Set(), formas: new Set()});
+    const b = porMarca.get(k);
+    b.pas.add(comp.every(Boolean) ? [...new Set(comp)].join('/') : '?');
+    b.formas.add(LOCAL[forma] || '');
+  }
+  const marcas = [];
+  for (const [k, b] of [...porMarca].sort((x, y) => x[0].localeCompare(y[0]))) {
+    // Fuera las marcas con composiciones distintas o no reconocidas, las muy cortas y lo que ya se reconoce.
+    if (b.pas.size !== 1 || b.pas.has('?') || k.length < 4 || EXCLUIR.has(k) || exacto.has(k)) continue;
+    const pa = [...b.pas][0], ya = A.lookup(b.marca);
+    if (ya && A.normal(ya.drug.name) === A.normal(pa)) continue;
+    // «Paracetamol Cinfa», «Amoxicilina/…»: nombres genéricos, los lee el reconocimiento por principio activo.
+    if (/\//.test(b.marca) || (ya && pa.split('/').some((p) => k.startsWith(A.normal(p).split(' ')[0])))) continue;
+    const local = b.formas.size === 1 ? [...b.formas][0] : '';
+    marcas.push(local ? [b.marca, pa, local] : [b.marca, pa]);
+  }
+  return '/* Principios y marcas ampliados para el reconocimiento de tratamientos · GENERADO con node tests/construir.js: no editar a mano. */\n'
+    + '(function(r){r.PCTreatmentBrands=' + JSON.stringify({principios, marcas}) + ';if(r.TreatmentAnalyzer)r.TreatmentAnalyzer.ampliar(r.PCTreatmentBrands);})(typeof window!=="undefined"?window:globalThis);\n';
+}
+OBJETIVOS.push({salida: 'analizador_tratamientos_marcas.js', generar: catalogoMarcas});
+
 // Índice ligero del vademécum: la lista se pinta con él al abrir la página mientras
 // vademecum_datos.js (365 KB) se descarga en paralelo. Solo nombre, marca, grupo y estado.
 function indiceVademecum() {
