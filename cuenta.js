@@ -228,7 +228,7 @@
   function poner() {
     const nav = document.querySelector('.pcNav');
     if (nav) {
-      boton = el('button', 'pcCuenta'); boton.type = 'button'; nav.insertBefore(boton, nav.querySelector('.pcTema') || nav.querySelector('.pcHomeLink'));
+      boton = el('button', 'pcCuenta'); boton.type = 'button'; (nav.querySelector('.pcAcciones') || nav).prepend(boton);
       boton.addEventListener('click', () => { if (menu) cerrarMenu(); else if (sesion()) abrirMenu(); else { cambio(); entrar(); } });
       document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(e.target) && !boton.contains(e.target)) cerrarMenu(); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu) cerrarMenu(true); }); window.addEventListener('resize', () => cerrarMenu());

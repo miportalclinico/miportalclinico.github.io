@@ -55,7 +55,7 @@ test('Revisión: los hematíes (omitidos del informe a propósito) tampoco salen
 }));
 
 test('Apartado 1: se pliega al procesar y se recupera con «Ver o editar el texto»; botón de archivo en español; sin motor experimental', () => con('editor_analiticas.html', async (c) => {
-  assert.equal(await c.page.locator('label.filePick[for=documentFile]').innerText(), 'Elegir archivo');
+  assert.equal(await c.page.locator('label.filePick[for=documentFile]').innerText(), 'Elegir PDF o TXT');
   assert.equal(await c.page.locator('#experimentalLabBtn, #experimentalLabPanel, script[src*="motor_clinico"]').count(), 0);
   await procesar(c, caso('bioquimica'));
   assert.equal(await c.page.locator('#rawInput').isVisible(), false);

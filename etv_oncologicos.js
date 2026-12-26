@@ -216,7 +216,7 @@ addEventListener('hashchange', leerDireccion);
 try {
   const o = new URL(document.referrer);
   if (o.origin === location.origin && o.pathname.endsWith('/calculadoras.html') && location.hash) {
-    const b = document.querySelector('.pcNav a.pcBack'); b.textContent = '← Calculadoras y escalas'; b.href = 'calculadoras.html#/categoria/etev';
+    const b = document.querySelector('.pcNav a.pcBack'); b.textContent = 'Calculadoras y escalas'; b.href = 'calculadoras.html#/categoria/etev';
   }
 } catch { /* sin página anterior */ }
 
