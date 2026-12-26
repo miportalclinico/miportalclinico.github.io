@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 26/12/2026 (Claude, Revisión de tratamientos: catálogo ampliado de fármacos y marcas).
 > Última actualización: 26/12/2026 (Claude, Analíticas: orientación de líquidos biológicos).
 > Última actualización: 26/12/2026 (Claude, Analíticas: índices sugeridos y LCR corregido por hematíes).
 > Última actualización: 26/12/2026 (Claude, Consulta de ETEV: pestaña «Oncológicos»).
@@ -64,6 +65,13 @@
 - El marcado exacto está al principio de `css/navegacion.css` (v87), que también fija el alto de la cabecera y el tamaño del título. `tests/cabecera.test.js` comprueba la norma en todas las páginas.
 - Al acortar subtítulos, lo que era una instrucción, una fórmula o una advertencia pasó a la primera tarjeta (NIHSS, AUDIT-C, SARC-F, déficit de agua libre, déficit de bicarbonato y sodio corregido).
 - **Analíticas:** «Ir a Copilot» pasa debajo de «Copiar resultado»; privacidad en una línea; elegir archivo en una fila (en el ordenador se sigue pudiendo arrastrar).
+
+## 26/12/2026 · Claude · Revisión de tratamientos: más fármacos y marcas (pedido por Javier)
+
+- `analizador_tratamientos_marcas.js` (GENERADO, no editar): 376 líneas de principios activos y 2.142 marcas. Se carga sin bloquear la página y amplía el catálogo con `TreatmentAnalyzer.ampliar()`; lo que ya se reconocía no cambia.
+- Los principios se añaden en `tests/tratamientos/catalogo_ampliado.js` (una línea cada uno). Las marcas salen solas de `fotos_medicamentos.json`. Nombres que son palabras corrientes: `tests/tratamientos/marcas_excluidas.js`. Después, `cd tests && node construir.js && node lista_offline.js`.
+- Asociaciones cuyo orden de dosis no se conoce: se muestran los principios, pero no la concentración, con aviso para comprobarla.
+- Que un fármaco se reconozca no significa que tenga interacciones cargadas: esa ampliación va aparte.
 
 ## 26/12/2026 · Claude · Analíticas: índices sugeridos (pedido por Javier)
 

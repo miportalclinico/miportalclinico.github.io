@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..', '..');
 // Igual que la página: catálogo ligero, captador y núcleo (la base de interacciones se carga aparte).
-const ARCHIVOS = ['analizador_tratamientos_datos.js', 'analizador_tratamientos_captador.js', 'analizador_tratamientos_core.js'];
+const ARCHIVOS = ['analizador_tratamientos_datos.js', 'analizador_tratamientos_captador.js', 'analizador_tratamientos_core.js', 'analizador_tratamientos_marcas.js'];
 
 function contexto() {
   const ctx = vm.createContext({console});
