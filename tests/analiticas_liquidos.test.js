@@ -15,7 +15,7 @@ const lcr = (leu, dif, prot, glu, mas = '') => `${SANGRE}LCR\nLeucocitos ${leu} 
 test('LCR: bacteriana, vírica, tuberculosa o fúngica, disociación y normal', () => {
   assert.match(titulos(lcr(1800, 'PMN 92 %', 250, 15)), /^Sugiere meningitis bacteriana$/);
   assert.match(titulos(lcr(150, 'Linfocitos 90 %', 70, 60)), /^Sugiere meningitis vírica$/);
-  assert.match(titulos(lcr(200, 'Linfocitos 80 %', 180, 25)), /glucosa baja: tuberculosa o fúngica/);
+  assert.match(titulos(lcr(200, 'Linfocitos 80 %', 180, 25)), /glucosa baja: sugiere tuberculosa o fúngica/);
   assert.match(titulos(lcr(2, '', 120, 60)), /Proteínas altas sin pleocitosis/);
   assert.match(titulos(lcr('<5', '', 30, 60)), /Sin pleocitosis/);
 });
@@ -43,14 +43,14 @@ test('Sinovial: séptico, cristales, inflamatorio y mecánico', () => {
   assert.match(titulos(sin('85.000', 95, 'Cristales: No se observan')), /^Sugiere artritis séptica$/);
   assert.match(titulos(sin('30.000', 93)), /^Sugiere artritis séptica$/);
   assert.match(titulos(sin('18.000', 80, 'Se observan cristales de urato monosódico')), /cristales: gota/);
-  assert.match(titulos(sin('70.000', 92, 'Cristales: pirofosfato cálcico')), /cristales con recuento en rango séptico/);
-  assert.match(titulos(sin('12.000', 75)), /^Inflamatorio$/);
-  assert.match(titulos(sin('600', 10)), /No inflamatorio/);
+  assert.match(titulos(sin('70.000', 92, 'Cristales: pirofosfato cálcico')), /cristales, con recuento en rango séptico/);
+  assert.match(titulos(sin('12.000', 75)), /^Sugiere líquido inflamatorio$/);
+  assert.match(titulos(sin('600', 10)), /no inflamatorio/);
 });
 
 test('Cristales negativos no se toman por positivos y se leen en el informe', () => {
   for (const c of ['Cristales: Negativo', 'No se observan cristales', 'Cristales de urato: negativo', 'Cristales: no se observan cristales de urato, pirofosfato', 'Cristales: no se observan cristales de urato ni de pirofosfato']) {
-    assert.match(titulos(sin('12.000', 75, c)), /^Inflamatorio$/, c);
+    assert.match(titulos(sin('12.000', 75, c)), /^Sugiere líquido inflamatorio$/, c);
   }
   assert.match(titulos(sin('12.000', 75, 'Cristales: no se observan de urato, se observan de pirofosfato')), /: pirofosfato/);
   const p = L.parse(sin('12.000', 75, 'Se observan cristales de urato monosódico'));
@@ -59,8 +59,8 @@ test('Cristales negativos no se toman por positivos y se leen en el informe', ()
 
 test('Ascítico: peritonitis espontánea o secundaria, sin peritonitis y GASA con proteínas', () => {
   const a = (leu, pmn, prot, glu, mas = '') => `${SANGRE}LÍQUIDO ASCÍTICO\nLeucocitos ${leu} /µL\nPMN ${pmn} %\nAlbúmina 0,8 g/dL\nProteínas ${prot} g/dL\nGlucosa ${glu} mg/dL\n${mas}`;
-  assert.match(titulos(a(900, 80, '0,9', 100)), /Sugiere peritonitis bacteriana \| Hipertensión portal/);
-  assert.match(titulos(a(9000, 90, '3,0', 20, 'LDH 600 U/L')), /datos de secundaria/);
+  assert.match(titulos(a(900, 80, '0,9', 100)), /Sugiere peritonitis bacteriana \| Sugiere hipertensión portal/);
+  assert.match(titulos(a(9000, 90, '3,0', 20, 'LDH 600 U/L')), /Sugiere peritonitis bacteriana secundaria/);
   assert.match(titulos(a(300, 20, '1,5', 100)), /Sin datos de peritonitis/);
   // 1.000 × 60 % − 100.000/250 = 200 PMN: la sangre lo explica.
   assert.match(titulos(a(1000, 60, '1,5', 100, 'Hematíes 100000 /µL')), /Sin datos de peritonitis/);
@@ -71,7 +71,7 @@ test('Pleural: complicado, tuberculosis y trasudado', () => {
   const p = (x) => `${SANGRE}LÍQUIDO PLEURAL\n${x}`;
   assert.match(titulos(p('pH 7,05\nGlucosa 30 mg/dL\nPMN 90 %\nProteínas 4,5 g/dL\nLDH 1500 U/L')), /complicado o empiema/);
   assert.match(titulos(p('pH 7,35\nGlucosa 80 mg/dL\nMononucleares 90 %\nProteínas 5 g/dL\nLDH 400 U/L\nADA 60 U/L')), /tuberculosis pleural/);
-  assert.match(titulos(p('pH 7,42\nGlucosa 95 mg/dL\nMononucleares 80 %\nProteínas 1,8 g/dL\nLDH 80 U/L')), /^Trasudado$/);
+  assert.match(titulos(p('pH 7,42\nGlucosa 95 mg/dL\nMononucleares 80 %\nProteínas 1,8 g/dL\nLDH 80 U/L')), /^Sugiere trasudado$/);
 });
 
 test('En pantalla: aparece con líquidos, no entra en el informe y desaparece sin ellos', () => con('editor_analiticas.html', async (c) => {

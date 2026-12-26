@@ -99,7 +99,7 @@ function csf(items: Item[]): FluidOrientation{
   }else if(pmn===null){
    say(low||lac>3.9?'Pleocitosis con glucosa baja o lactato alto':'Pleocitosis sin diferencial',low||lac>3.9?'Bacteriana, tuberculosa o fúngica.':'Sin saber si predominan PMN o mononucleares no se distingue bacteriana de vírica.');
   }else if(low||lac>3.9){
-   say('Linfocitario con '+(low?'glucosa baja':'lactato alto')+': tuberculosa o fúngica','También Listeria, bacteriana parcialmente tratada y carcinomatosis meníngea.');
+   say('Linfocitario con '+(low?'glucosa baja':'lactato alto')+': sugiere tuberculosa o fúngica','También Listeria, bacteriana parcialmente tratada y carcinomatosis meníngea.');
   }else if(glu===null){
    say('Predominio linfocitario','Vírica si la glucosa es normal; tuberculosa o fúngica si es baja.');
   }else if(prot>150||leu>1000){
@@ -143,19 +143,19 @@ function synovial(items: Item[]): FluidOrientation{
  const names=!cr||!cr.length?'':cr.includes('urato')&&cr.includes('pirofosfato')?'gota y pirofosfato':cr.includes('urato')?'gota':cr.includes('pirofosfato')?'pirofosfato cálcico (condrocalcinosis)':'cristales '+(cr[0]==='otros'?'de otro tipo':'sin identificar');
  const septic=leu!==null&&(leu>50000||leu>=25000&&pmn!==null&&pmn>=90);
  if(septic&&names){
-  say('Artritis por cristales con recuento en rango séptico','Hay cristales ('+names+'), que por sí solos pueden dar recuentos así, pero la infección puede coexistir.');
+  say('Sugiere artritis por cristales, con recuento en rango séptico','Hay cristales ('+names+'), que por sí solos pueden dar recuentos así, pero la infección puede coexistir.');
  }else if(septic){
-  say('Sugiere artritis séptica',leu>100000?'Con más de 100.000 leucocitos/µL es muy probable.':'También gota o pirofosfato y artritis reumatoide muy activa pueden dar recuentos así.');
+  say('Sugiere artritis séptica',leu>100000?'Con más de 100.000 leucocitos/µL es más probable, pero no seguro.':'También gota o pirofosfato y artritis reumatoide muy activa pueden dar recuentos así.');
  }else if(names){
-  say('Artritis por cristales: '+names,leu!==null&&leu<=2000?'Con poca inflamación: puede ser un periodo entre brotes o un hallazgo acompañante.':'');
+  say('Sugiere artritis por cristales: '+names,leu!==null&&leu<=2000?'Con poca inflamación: puede ser un periodo entre brotes o un hallazgo acompañante.':'');
   if(leu===null||leu>2000)o.limits.push('Los cristales no descartan una infección asociada.');
  }else if(leu===null){
   say('Sin recuento de leucocitos no se puede orientar');
  }else if(leu>2000){
-  say('Inflamatorio','Artritis reumatoide, espondiloartritis, cristales no vistos, infección por gonococo, micobacterias, hongos o Lyme'+(leu>=25000?'. Con 25.000/µL o más, la séptica gana peso.':'.'));
+  say('Sugiere líquido inflamatorio','Artritis reumatoide, espondiloartritis, cristales no vistos, infección por gonococo, micobacterias, hongos o Lyme'+(leu>=25000?'. Con 25.000/µL o más, la séptica gana peso.':'.'));
   o.limits.push('Una séptica inicial, ya tratada o en inmunodeprimidos puede tener recuentos más bajos.');
  }else if(leu>200){
-  say(pmn!==null&&pmn>50?'Recuento bajo, pero con predominio de PMN: dudoso':'No inflamatorio (mecánico)',pmn!==null&&pmn>50?'Inflamación leve o inicial; también lupus y otras conectivopatías.':'Artrosis, traumatismo, lesión meniscal, osteonecrosis.');
+  say(pmn!==null&&pmn>50?'Recuento bajo, pero con predominio de PMN: dudoso':'Sugiere líquido no inflamatorio (mecánico)',pmn!==null&&pmn>50?'Inflamación leve o inicial; también lupus y otras conectivopatías.':'Artrosis, traumatismo, lesión meniscal, osteonecrosis.');
  }else say('Recuento normal');
  if(r.blood)say('Aspecto hemático','Traumatismo, fractura, anticoagulación, coagulopatía o punción traumática.');
  o.limits.push('No vale para prótesis articulares: sus umbrales son mucho más bajos.');
@@ -179,21 +179,21 @@ function ascitic(items: Item[]): FluidOrientation{
  if(abs!==null&&abs>=250){
   const sl=serumItem(items,'ldh'),uln=sl&&uL(sl)!==null&&sl.range&&sl.range.high>0?sl.range.high:null;
   const sec=[prot!==null&&prot>1&&'proteínas >1 g/dL',glu!==null&&glu<50&&'glucosa <50 mg/dL',ldh!==null&&uln!==null&&ldh>uln&&'LDH por encima del límite sérico'].filter(Boolean);
-  if(sec.length>=2)say('Peritonitis bacteriana, con datos de secundaria',sec.join(', ')+': perforación o foco intraabdominal.');
+  if(sec.length>=2)say('Sugiere peritonitis bacteriana secundaria',sec.join(', ')+': posible perforación o foco intraabdominal.');
   else say('Sugiere peritonitis bacteriana','≥250 PMN/µL: espontánea si hay cirrosis y no hay foco intraabdominal.');
   if(pmn<50)o.limits.push('Predominan los mononucleares: también tuberculosis o carcinomatosis peritoneal.');
  }else if(abs!==null)say('Sin datos de peritonitis bacteriana','Menos de 250 PMN/µL.');
  else if(leu!==null&&leu<250)say('Sin datos de peritonitis bacteriana','Menos de 250 leucocitos/µL en total.');
  if(grad!==null){
-  if(grad>=1.1)say('Hipertensión portal (GASA ≥1,1)',prot===null?'Cirrosis, insuficiencia cardiaca, Budd-Chiari.':prot>=2.5?'Con proteínas ≥2,5 g/dL: insuficiencia cardiaca, Budd-Chiari precoz, pericarditis constrictiva.':'Con proteínas <2,5 g/dL: cirrosis, metástasis hepáticas masivas.');
-  else say('Causa no portal (GASA <1,1)',prot!==null&&prot<2.5?'Con proteínas <2,5 g/dL: síndrome nefrótico.':'Carcinomatosis peritoneal, tuberculosis, pancreatitis.');
+  if(grad>=1.1)say('Sugiere hipertensión portal (GASA ≥1,1)',prot===null?'Cirrosis, insuficiencia cardiaca, Budd-Chiari.':prot>=2.5?'Con proteínas ≥2,5 g/dL: insuficiencia cardiaca, Budd-Chiari precoz, pericarditis constrictiva.':'Con proteínas <2,5 g/dL: cirrosis, metástasis hepáticas masivas.');
+  else say('Sugiere causa no portal (GASA <1,1)',prot!==null&&prot<2.5?'Con proteínas <2,5 g/dL: síndrome nefrótico.':'Carcinomatosis peritoneal, tuberculosis, pancreatitis.');
  }
- if(ada!==null&&ada>=40)say('ADA alta: tuberculosis peritoneal','Menos fiable si hay cirrosis.');
- const tg=trig(r.get('tg'));if(tg!==null&&tg>200)say('Ascitis quilosa','Triglicéridos >200 mg/dL: linfoma y otras neoplasias, cirugía, cirrosis.');
+ if(ada!==null&&ada>=40)say('ADA alta: sugiere tuberculosis peritoneal','Menos fiable si hay cirrosis.');
+ const tg=trig(r.get('tg'));if(tg!==null&&tg>200)say('Sugiere ascitis quilosa','Triglicéridos >200 mg/dL: linfoma y otras neoplasias, cirugía, cirrosis.');
  const above=(k: string,s: string)=>{const a=r.get(k),b=serumItem(items,s);return !!a&&!!b&&unitOf(a)===unitOf(b)&&a.num>b.num;};
- if(above('amilasa','amilasa'))say('Amilasa mayor que en sangre','Ascitis pancreática o perforación intestinal.');
- if(above('bilirrubina','bili_total'))say('Bilirrubina mayor que en sangre','Fuga biliar o perforación intestinal alta.');
- if(above('creatinina','creatinina'))say('Creatinina mayor que en sangre','Orina en el peritoneo.');
+ if(above('amilasa','amilasa'))say('Amilasa mayor que en sangre','Puede ser ascitis pancreática o perforación intestinal.');
+ if(above('bilirrubina','bili_total'))say('Bilirrubina mayor que en sangre','Puede ser fuga biliar o perforación intestinal alta.');
+ if(above('creatinina','creatinina'))say('Creatinina mayor que en sangre','Puede haber orina en el peritoneo.');
  if(!o.conclusions.length)say('Faltan datos para orientar');
  return o;
 }
@@ -213,9 +213,9 @@ function pleural(items: Item[]): FluidOrientation{
  if(ph===null)o.missing.push('pH');if(glu===null)o.missing.push('glucosa');if(pmn===null)o.missing.push('porcentaje de PMN o mononucleares');
  const pus=/purulent|\bpus\b/i.test(r.text('aspecto').join(' '));
  const complicated=pus||ph!==null&&ph<7.2||glu!==null&&glu<60;
- if(kind==='trasudado')say('Trasudado','Insuficiencia cardiaca; también cirrosis, síndrome nefrótico, diálisis.');
+ if(kind==='trasudado')say('Sugiere trasudado','Insuficiencia cardiaca; también cirrosis, síndrome nefrótico, diálisis.');
  else if(kind==='falso')say('Exudado por criterios, pero probable trasudado','El gradiente de albúmina >1,2 g/dL orienta a insuficiencia cardiaca tratada con diuréticos.');
- if(complicated)say(pus?'Empiema':'Sugiere derrame paraneumónico complicado o empiema',pus?'Aspecto purulento.':[ph!==null&&ph<7.2&&'pH <7,20',glu!==null&&glu<60&&'glucosa <60 mg/dL'].filter(Boolean).join(' y ')+'. También neoplasia, tuberculosis, artritis reumatoide y rotura esofágica.');
+ if(complicated)say(pus?'Sugiere empiema':'Sugiere derrame paraneumónico complicado o empiema',pus?'Aspecto purulento.':[ph!==null&&ph<7.2&&'pH <7,20',glu!==null&&glu<60&&'glucosa <60 mg/dL'].filter(Boolean).join(' y ')+'. También neoplasia, tuberculosis, artritis reumatoide y rotura esofágica.');
  if(kind!=='trasudado'&&kind!=='falso'){
   if(ada!==null&&ada>40&&pmn!==null&&pmn<50)say('Sugiere tuberculosis pleural','ADA >40 U/L con predominio de mononucleares. También linfoma y artritis reumatoide.');
   else if(ada!==null&&ada>40)say('ADA alta',pmn!==null?'Con predominio de PMN es más propia de empiema o paraneumónico complicado que de tuberculosis.':'Tuberculosis; también empiema y linfoma.');
@@ -226,7 +226,7 @@ function pleural(items: Item[]): FluidOrientation{
  if(eos!==null&&eos>10)say('Eosinófilos '+n(eos)+' %','Aire o sangre en la pleura, fármacos, neoplasia, parásitos.');
  if(tg!==null&&tg>110)say('Sugiere quilotórax','Triglicéridos >110 mg/dL: linfoma, traumatismo o cirugía.');
  const hp=r.get('hematocrito'),hs=bounded(items.find(e=>e.section==='hemograma'&&e.key==='hematocrito'&&!e.historical));
- if(hp&&hs&&hs.num>0&&hp.num/hs.num>=0.5)say('Hemotórax','Hematocrito del líquido ≥50 % del de la sangre.');
+ if(hp&&hs&&hs.num>0&&hp.num/hs.num>=0.5)say('Sugiere hemotórax','Hematocrito del líquido ≥50 % del de la sangre.');
  else if(r.rbc!==null&&r.rbc>100000||r.blood)say('Líquido hemático','Neoplasia, traumatismo, embolia pulmonar, paraneumónico o punción traumática.');
  const am=r.get('amilasa'),as=serumItem(items,'amilasa'),amTop=as&&as.range&&as.range.high>0?as.range.high:as?as.num:null;
  if(am&&amTop!==null&&unitOf(am)===unitOf(as)&&am.num>amTop)say('Amilasa alta','Pancreatitis, rotura esofágica o neoplasia.');
