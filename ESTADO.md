@@ -12,6 +12,7 @@
 > Última actualización: 25/12/2026 (Claude, Vademécum: presentaciones según las guías de los hospitales).
 > Última actualización: 24/12/2026 (Claude, Nutrición clínica en Farmacología).
 > Última actualización: 24/12/2026 (Claude, Espectro de antimicrobianos).
+> Última actualización: 26/12/2026 (Claude, cabecera ligera en toda la web).
 > Última actualización: 24/12/2026 (Claude, Evolucionador rehecho y «sistemático normal» en la orina).
 > Última actualización: 23/12/2026 (Claude, Analíticas: orina solo con lo alterado y sedimento al final).
 > Última actualización: 23/12/2026 (Claude, Evolucionador: marcar urgencias, ingreso, evolución o alta).
@@ -53,6 +54,17 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 26/12/2026 · Claude · Cabecera ligera en toda la web (pedido por Javier)
+**Norma para todas las páginas, también las nuevas** (sustituye a lo dicho más abajo sobre el botón «← Volver», el rótulo de sección y `pcNavExtra`):
+- **El logotipo va siempre a la izquierda y siempre lleva al inicio.** En las páginas que cuelgan de la portada, logotipo + «Inicio» son un solo botón (`pcHomeLink pcHomeLink--texto`) y no hay `pcBack`. En las interiores, al lado del logotipo va el enlace para volver a la sección (`pcBack`), sin «←»: la flecha la pone el CSS.
+- **Cuenta y modo oscuro** van juntos a la derecha, dentro de `<span class="pcAcciones"></span>` (vacío en el HTML; lo rellenan `cuenta.js` y `tema_oscuro.js`). No poner más botones en esa fila.
+- **Subtítulo:** una frase corta, de unos 45 caracteres, para que quepa en una línea en el móvil. Las instrucciones y advertencias van en la primera tarjeta, no en la cabecera. Sin rótulo de sección encima del título.
+- **Título corto**, que quepa en una línea en el móvil (el nombre de la escala; el detalle lo da el subtítulo). **Sin etiquetas** bajo el subtítulo: si alguna dice algo útil (un punto de corte), va en la primera tarjeta.
+- **Textos de las tarjetas:** solo lo que ayuda a elegir un valor u otro, a medir bien o a no equivocarse. Nada de «introduzca peso y talla», «seleccione una respuesta por apartado» o «el resultado se genera al completar los datos». Si el encabezado «Datos y criterios» no aporta, se deja solo para lectores de pantalla (`class="pcOculto"`). Encabezados en minúscula, salvo siglas.
+- El marcado exacto está al principio de `css/navegacion.css` (v87), que también fija el alto de la cabecera y el tamaño del título. `tests/cabecera.test.js` comprueba la norma en todas las páginas.
+- Al acortar subtítulos, lo que era una instrucción, una fórmula o una advertencia pasó a la primera tarjeta (NIHSS, AUDIT-C, SARC-F, déficit de agua libre, déficit de bicarbonato y sodio corregido).
+- **Analíticas:** «Ir a Copilot» pasa debajo de «Copiar resultado»; privacidad en una línea; elegir archivo en una fila (en el ordenador se sigue pudiendo arrastrar).
 
 ## 26/12/2026 · Claude · Revisión de tratamientos: más fármacos y marcas (pedido por Javier)
 

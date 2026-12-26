@@ -29,7 +29,7 @@ test('las páginas con iconos cargan css/iconos.css, usan iconos que existen y n
 test('los iconos se dibujan (tamaño y máscara) en Tratamientos y Analíticas', async () => {
   const { navegador, base } = navegadorYBase();
   const page = await navegador.newPage();
-  for (const [p, sel] of [['analizador_tratamientos.html', '#photoButton .pcIc'], ['editor_analiticas.html', '.secureInfo .pcIc'], ['editor_analiticas.html', '.dropIcon']]) {
+  for (const [p, sel] of [['analizador_tratamientos.html', '#photoButton .pcIc'], ['editor_analiticas.html', '.secureInfo .pcIc'], ['editor_analiticas.html', '.filePick .pcIc']]) {
     await page.goto(base + p);
     const r = await page.locator(sel).first().evaluate((e) => { const c = getComputedStyle(e); return { w: e.getBoundingClientRect().width, m: c.maskImage || c.webkitMaskImage }; });
     assert.ok(r.w >= 12, `${p} ${sel}: ${r.w}px`); assert.match(r.m, /data:image\/svg/);
