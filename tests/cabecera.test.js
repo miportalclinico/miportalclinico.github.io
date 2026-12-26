@@ -38,3 +38,15 @@ for (const [nombre, viewport] of [['móvil', { width: 360, height: 740 }], ['ord
     await c.cerrar();
   }
 });
+
+test('Cabecera: sin iconos junto al título', () => {
+  for (const [f, t, nav] of PAGINAS) assert.ok(!/<svg|<img|pcIc/.test((/<header\b.*?<\/header>/s.exec(t)?.[0] || '').replace(nav, '')), f);
+});
+
+// Con versiones distintas, una página guardada en el dispositivo podía usar un índice antiguo y quedarse sin estrella.
+test('Estrella de favoritos: mismo índice en todas las páginas y visible en Terapia inhalada', async () => {
+  for (const g of ['portal_registry_v70', 'portal_preferences_v70']) assert.equal(new Set(PAGINAS.flatMap(([, t]) => t.match(new RegExp(g + '\\.js\\?v=\\d+', 'g')) || [])).size, 1, g);
+  const c = await abrir('terapia_inhalada.html');
+  assert.ok(await c.page.locator('header .pcTitulo button').isVisible());
+  await c.cerrar();
+});

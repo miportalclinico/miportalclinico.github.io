@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 26/12/2026 (Claude, icono de las pestañas y cabecera de Terapia inhalada).
 > Última actualización: 26/12/2026 (Claude, Interacciones: retirada de la base por parejas).
 > Última actualización: 26/12/2026 (Claude, Formación: simulador de VMNI).
 > Última actualización: 26/12/2026 (Claude, Revisión de tratamientos: catálogo ampliado e interacciones, tanda 1).
@@ -56,6 +57,12 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 26/12/2026 · Claude · Icono de las pestañas y cabecera de Terapia inhalada (pedido por Javier)
+
+- `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png` y las copias de `icons/`: esquinas transparentes (antes, blancas). Se enlazan con `?v=2` en todas las páginas; si cambia el dibujo, subir ese número.
+- Terapia inhalada: sin icono junto al título, como el resto de páginas.
+- Estrella de favoritos: faltaba en las páginas que cargaban `portal_registry_v70.js?v=77`, porque el dispositivo conservaba un índice antiguo. Ahora todas usan la misma versión, y `sw.js` renueva ese archivo en segundo plano aunque no cambie el número. En páginas nuevas, usar la misma versión que las demás (lo comprueba `tests/cabecera.test.js`).
 
 ## 26/12/2026 · Claude · Cabecera ligera en toda la web (pedido por Javier)
 **Norma para todas las páginas, también las nuevas** (sustituye a lo dicho más abajo sobre el botón «← Volver», el rótulo de sección y `pcNavExtra`):

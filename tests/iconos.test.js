@@ -48,3 +48,24 @@ test('cada cabecera lleva el color de su sección', async () => {
   }
   await page.close();
 });
+
+test('icono de pestañas y marcadores: esquinas transparentes y la misma versión en todas las páginas', async () => {
+  for (const f of fs.readdirSync(RAIZ).filter((x) => x.endsWith('.html'))) {
+    const iconos = [...leer(f).matchAll(/href="(favicon[^"]*)"/g)].map((m) => m[1]);
+    assert.ok(iconos.some((i) => i.startsWith('favicon.ico')), f + ': falta el icono');
+    for (const i of iconos) assert.match(i, /\?v=2$/, f);
+  }
+  const { navegador, base } = navegadorYBase();
+  const page = await navegador.newPage();
+  await page.goto(base + 'imc.html');
+  for (const f of ['favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png']) {
+    const alfas = await page.evaluate(async (src) => {
+      const i = new Image(); i.src = src; await i.decode();
+      const c = document.createElement('canvas'), n = c.width = c.height = i.naturalWidth, x = c.getContext('2d');
+      x.drawImage(i, 0, 0);
+      return [[0, 0], [n - 1, 0], [0, n - 1], [n - 1, n - 1], [n >> 1, n >> 1]].map(([a, b]) => x.getImageData(a, b, 1, 1).data[3]);
+    }, f);
+    assert.ok(alfas.slice(0, 4).every((a) => a < 80) && alfas[4] === 255, f + ': ' + alfas);
+  }
+  await page.close();
+});
