@@ -40,6 +40,28 @@ for (const f of casos) {
   });
 }
 
+test('Catálogo ampliado: ningún principio repetido y cada marca lleva a sus principios activos', () => {
+  const B = cargar.contexto().PCTreatmentBrands;
+  const nombres = B.principios.map((x) => A.normal(x[0]));
+  assert.equal(new Set(nombres).size, nombres.length);
+  const grupos = new Set(A.GROUPS.map((g) => g[0]));
+  for (const [n, g] of B.principios) { assert.ok(A.lookup(n), n); assert.ok(grupos.has(g), n + ': grupo ' + g); }
+  assert.ok(B.marcas.length > 2000);
+  for (const [marca, pa] of B.marcas) {
+    const r = A.lookup(marca);
+    assert.ok(r, marca);
+    // «Ácido alendrónico» y «alendronato» son el mismo: se compara el principio reconocido.
+    const canon = (t) => t.split('/').map((x) => A.normal(A.lookup(x)?.drug.name || x)).sort();
+    assert.deepEqual(canon(r.drug.name), canon(pa), marca);
+  }
+});
+
+test('Asociación sin orden de dosis conocido: no se empareja cada dosis con un principio', () => {
+  const m = A.parse('Captor 37,5/325 mg cada 8 horas').items[0];
+  assert.equal(m.strength, '');
+  assert.ok(A.warnings(m).some((x) => /combinación/.test(x)));
+});
+
 // ---------- listas generadas ----------
 // [principio activo reconocido, nombre en el texto estructurado, nombre en texto libre, concentración]
 const FARMACOS = [
