@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 26/12/2026 (Claude, Interacciones: retirada de la base por parejas).
 > Última actualización: 26/12/2026 (Claude, Formación: simulador de VMNI).
 > Última actualización: 26/12/2026 (Claude, Revisión de tratamientos: catálogo ampliado e interacciones, tanda 1).
 > Última actualización: 26/12/2026 (Claude, Analíticas: orientación de líquidos biológicos).
@@ -74,6 +75,14 @@
 - En S/T el T. Insp. solo actúa en las respiraciones de rescate; las del paciente terminan por flujo. Los tiempos de cada nivel de Subida son aproximados (el fabricante no los publica).
 - Los retos superados se guardan solo en el navegador (`miportal.vmni_retos`).
 - **Pendiente:** enlazarlo con la ficha de VMNI del manual de planta cuando el manual esté en la web.
+
+## 26/12/2026 · Claude · Interacciones: retirada de la base por parejas (decidido por Javier)
+
+- **`portal_interacciones_data.js` (414 KB) BORRADO.** Toda la base está en `src/interacciones/datos.ts` → `interacciones_grupos.js` (159 reglas, 371 fármacos, 10 asociaciones) y el motor `interacciones_motor_v05.js` pasa a la versión 0.7: solo cruza grupos, sin índice de parejas ni condiciones por régimen. La página ya no descarga esos 414 KB.
+- Qué se movió antes de borrar: `nombre`, `familias` y `alias` de los 263 medicamentos de la base antigua (41 de ellos solo servían para reconocer el nombre y van con `p: []`), y las 10 asociaciones a dosis fijas, ahora en `COMBINACIONES`.
+- **El motor prefiere, a igual gravedad, la regla más concreta** (la que nombra los dos fármacos con `=`) frente a la de grupo: así se pueden escribir ajustes de dosis exactos sin que los tape la regla general. Se comprobó que solo 7 reglas antiguas llevaban cifras que el grupo no recogía; se portaron las útiles: `G-QT-05` amiodarona + flecainida (reducir a la mitad), `G-PGP-07` dabigatrán + verapamilo (110 mg/12 h y en la misma toma) y `G-PGP-08` edoxabán + los cuatro inhibidores de P-gp de su ficha (30 mg/24 h).
+- De las 17 parejas que quedaban sin cubrir, Javier aprobó portar cuatro (`G-ABS-04` diurético + sucralfato, `G-3A4-23` calcineurínico + azitromicina, `G-3A4-24/25` valproico con eritromicina o fluoxetina) y dejar caer el resto por ser de «efecto variable»: digoxina con trazodona, captopril o salbutamol; furosemida con fenitoína, carbamazepina o enalapril (esta última es tratamiento habitual y no debía avisar); metamizol con clorpromazina, bupropion o sertralina; valproico con metotrexato o quetiapina; azatioprina + ribavirina; fenitoína + ibuprofeno.
+- Comprobado en el navegador con una lista de 8 fármacos: avisos correctos en los tres niveles y sin errores de página.
 
 ## 26/12/2026 · Claude · Revisión de tratamientos: más fármacos y marcas (pedido por Javier)
 
