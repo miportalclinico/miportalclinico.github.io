@@ -78,7 +78,7 @@ test('en la página: diccionario al final, Intro abre el primero y Escape borra'
     assert.match(await dtme.getAttribute('href'), /=EPOC$/);
     assert.equal(await dtme.getAttribute('target'), '_blank');
     assert.match(await filas.last().innerText(), /EPOC: Enfermedad pulmonar obstructiva crónica/);
-    assert.match(await page.locator('#resultCount').innerText(), /^3 resultados/);
+    assert.match(await page.locator('#resultCount').innerText(), /^4 resultados/); // terapia inhalada, simulador de VMNI y siglas
     await q.press('Escape');
     assert.equal(await page.locator('#globalResults').isVisible(), false);
     await q.fill('xyzxyz');

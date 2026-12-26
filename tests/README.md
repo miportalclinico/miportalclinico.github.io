@@ -23,7 +23,7 @@ da errores de JavaScript al abrirse.
 | `miscelanea.test.js` | PAM, sodio corregido, déficit de agua libre y de bicarbonato, función renal, paquetes-año, UBE, Duke-ISCVID, Herzig |
 | `neurologia.test.js` | NIHSS, área de Neurología, accesos compartidos a Rankin y Pfeiffer, nombre del área de Cardiología |
 | `ecografia.test.js` | ACR TI-RADS, VExUS |
-| `formacion.test.js` | Formación: acceso desde la portada, apartados, hoja de pase de planta (formatos, nada guardado, una página A4 por hoja) lector de ECG (respuestas coherentes con cada trazado, caso completo) chuleta imprimible, insulina paso a paso (mismas cuentas que la calculadora) y hemograma paso a paso (respuestas coherentes con cada hemograma, caso completo, chuleta en un A4) |
+| `formacion.test.js` | Formación: acceso desde la portada, apartados, hoja de pase de planta (formatos, nada guardado, una página A4 por hoja) lector de ECG (respuestas coherentes con cada trazado, caso completo) chuleta imprimible, insulina paso a paso (mismas cuentas que la calculadora) y hemograma paso a paso (respuestas coherentes con cada hemograma, caso completo, chuleta en un A4) y simulador de VMNI (cada reto muestra su error y su solución lo corrige) |
 | `offline.test.js` | Uso sin conexión: la lista de `sw.js` está al día y, sin internet, abren la portada y todas las calculadoras |
 | `accesibilidad.test.js` | Contraste y demás criterios WCAG 2.1 AA (axe-core) en las páginas de la zona Claude; modo oscuro cargado y sin fondos claros en todas las páginas |
 | `buscador.test.js` | Buscador de la portada: encuentra todas las fichas, documentos y calculadoras; siglas, marcas, erratas y orden |

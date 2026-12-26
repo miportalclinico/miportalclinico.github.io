@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 26/12/2026 (Claude, Formación: simulador de VMNI).
 > Última actualización: 26/12/2026 (Claude, Revisión de tratamientos: catálogo ampliado de fármacos y marcas).
 > Última actualización: 26/12/2026 (Claude, Analíticas: orientación de líquidos biológicos).
 > Última actualización: 26/12/2026 (Claude, Analíticas: índices sugeridos y LCR corregido por hematíes).
@@ -65,6 +66,14 @@
 - El marcado exacto está al principio de `css/navegacion.css` (v87), que también fija el alto de la cabecera y el tamaño del título. `tests/cabecera.test.js` comprueba la norma en todas las páginas.
 - Al acortar subtítulos, lo que era una instrucción, una fórmula o una advertencia pasó a la primera tarjeta (NIHSS, AUDIT-C, SARC-F, déficit de agua libre, déficit de bicarbonato y sodio corregido).
 - **Analíticas:** «Ir a Copilot» pasa debajo de «Copiar resultado»; privacidad en una línea; elegir archivo en una fila (en el ordenador se sigue pudiendo arrastrar).
+
+## 26/12/2026 · Claude · Formación: simulador de VMNI (pedido por Javier)
+- `formacion_vmni.html`, en Formación › Tratamientos. Solo el modo S/T de la Philips V60, con los mandos en español (IPAP, EPAP, Frecuencia, T. Insp., Subida, O₂). Tres pestañas: Práctica libre (EPOC, edema agudo de pulmón, obesidad-hipoventilación), Retos (12) y Errores en la curva (10).
+- `formacion_vmni_motor.js`: modelo pulmonar, sin DOM. `formacion_vmni_datos.js`: textos, casos y retos. `formacion_vmni.js`: interfaz. Es un modelo docente, no predice la respuesta de un paciente.
+- **Al tocar el modelo o un reto:** `tests/formacion.test.js` comprueba que cada reto muestra su error y que la solución propuesta lo corrige.
+- En S/T el T. Insp. solo actúa en las respiraciones de rescate; las del paciente terminan por flujo. Los tiempos de cada nivel de Subida son aproximados (el fabricante no los publica).
+- Los retos superados se guardan solo en el navegador (`miportal.vmni_retos`).
+- **Pendiente:** enlazarlo con la ficha de VMNI del manual de planta cuando el manual esté en la web.
 
 ## 26/12/2026 · Claude · Revisión de tratamientos: más fármacos y marcas (pedido por Javier)
 

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://vgshuxqhvyrogjskucnh.supabase.co; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Simulador de VMNI · MI Portal Clínico</title><style>
+:root{--c:#8E3551;--c2:#8E3551;--cl:#f8e8ee;--cb:#ecd9df;--tx:#193550;--mu:#56626e;--sup:#fff;--sup2:#fbf5f7;--rojo:#b3261e;--rojof:#fdf1f0;--verde:#1d6b38;--verdef:#eef8f1;--amb:#8a5a00;--ambf:#fff7e6;background:#f4f7fa}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--tx)}
+main button{font:inherit;color:inherit;cursor:pointer}main :focus-visible{outline:3px solid #3987e5;outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:auto;padding:0 22px}
+.hero{color:#fff}main.wrap{padding-top:16px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button,.seg button{border:1px solid var(--cb);background:var(--sup);border-radius:10px;padding:9px 15px;font-weight:750;font-size:14px;min-height:42px}
+.tabs button[aria-pressed=true],.seg button[aria-pressed=true]{background:#8E3551;border-color:#8E3551;color:#fff}
+.panel{background:var(--sup);border:1px solid var(--cb);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}h3{font-size:15px;margin:0 0 4px}
+.caso{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.caso>div:first-child{flex:1 1 420px}.caso p{margin:0;font-size:14px}.caso .obj{color:var(--mu);margin-top:4px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{padding:6px 11px;font-size:13px;min-height:38px}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:12px}
+.monitor{background:var(--sup);border:1px solid var(--cb);border-radius:14px;padding:8px;position:relative;min-width:0}
+canvas{display:block;width:100%}#curvas{height:432px;touch-action:pan-y}
+.mbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px 6px;font-size:12.5px;color:var(--mu);flex-wrap:wrap}
+.mbar button{border:1px solid var(--cb);background:var(--sup2);border-radius:8px;padding:5px 10px;font-weight:700;font-size:12.5px;color:var(--tx);min-height:34px}
+.mbar button[aria-pressed=true]{background:var(--cl);border-color:var(--c)}
+.mbar .g{display:flex;gap:6px;flex-wrap:wrap}
+#globo{position:absolute;pointer-events:none;background:var(--sup);border:1px solid var(--cb);border-radius:8px;padding:6px 9px;font-size:12.5px;line-height:1.45;box-shadow:0 4px 14px #0003;white-space:nowrap}
+.datos{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:stretch}
+.dato{background:var(--sup);border:1px solid var(--cb);border-radius:11px;padding:6px 11px;display:flex;flex-direction:column;justify-content:center}
+.dato span{font-size:12px;color:var(--mu);font-weight:700}.dato b{font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums}.dato small{font-size:12px;color:var(--mu);font-weight:500}
+.dato.mal{border-color:var(--rojo);background:var(--rojof)}.dato.mal b:after{content:" !";color:var(--rojo)}
+.mandos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0}
+.mando{background:var(--sup);border:1px solid var(--cb);border-radius:12px;padding:8px;text-align:center}
+.mando .nom{font-weight:800;font-size:13.5px}.mando .des{display:block;font-size:11.5px;color:var(--mu);line-height:1.25;min-height:29px}
+.mando .fila{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-top:4px}
+.mando .fila button{width:40px;height:40px;border-radius:10px;border:1px solid var(--cb);background:var(--sup2);font-size:21px;font-weight:700;line-height:1;flex:none;touch-action:manipulation}
+.mando .fila button:disabled{opacity:.35}.mando .val{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.explora{margin:10px 2px 0;font-size:13.5px}.orden{margin-top:10px;font-size:13.5px}.orden summary{cursor:pointer;font-weight:700}.orden ol{margin:6px 0 0;padding-left:20px}.orden li{margin:3px 0}
+.acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.btn{border:1px solid var(--cb);background:var(--sup);border-radius:10px;padding:9px 14px;font-weight:750;font-size:14px;min-height:42px}.btn.pri{background:#8E3551;border-color:#8E3551;color:#fff}
+.acc .info{font-size:13px;color:var(--mu)}
+.dos{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}
+.av{border-left:4px solid var(--rojo);background:var(--rojof);border-radius:8px;padding:8px 11px;margin-bottom:8px;font-size:14px}.av p{margin:2px 0 0}.av b.t{font-size:14.5px}
+.av.leve{border-color:var(--amb);background:var(--ambf)}.av.bien{border-color:var(--verde);background:var(--verdef)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}th,td{padding:6px 5px;text-align:left;border-bottom:1px solid var(--cb);white-space:nowrap}th{font-size:12px;color:var(--mu)}
+.nota{font-size:12.5px;color:var(--mu);margin:8px 0 0}.intro{margin:0 0 12px;font-size:13.5px}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ops button{border:1px solid var(--cb);background:var(--sup2);border-radius:10px;padding:10px 12px;text-align:left;font-weight:650;font-size:14px;min-height:44px}
+.ops button.si{border-color:var(--verde);background:var(--verdef)}.ops button.no{border-color:var(--rojo);background:var(--rojof)}
+.lista{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.lista button{border:1px solid var(--cb);background:var(--sup);border-radius:12px;padding:11px 13px;text-align:left}.lista b{display:block;font-size:14.5px}.lista span{font-size:12.5px;color:var(--mu)}.lista .hecho{color:var(--verde);font-weight:800}
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.gal .panel{margin:0}.gal canvas{height:170px;margin:6px 0;background:var(--sup);border-radius:8px}.gal p{margin:4px 0;font-size:14px}
+.gal .btn{margin-top:6px}
+details.panel summary{cursor:pointer;font-weight:750}details.panel ul{margin:8px 0;padding-left:19px;font-size:13px}details.panel li{margin:4px 0;overflow-wrap:anywhere}details.panel a{color:var(--c2)}
+@media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}.datos{grid-template-columns:repeat(4,minmax(0,1fr))}.mandos{grid-template-columns:repeat(3,minmax(0,1fr))}.dos,.gal{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.wrap{padding:0 12px}main.wrap{padding-top:14px}#curvas{height:285px}.monitor{padding:6px 4px;position:sticky;top:0;z-index:5}.datos{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.dato{padding:5px 6px;justify-content:flex-start;min-width:0}.dato span{font-size:11.5px;white-space:nowrap}.dato small{font-size:11px;line-height:1.25}.dato b{font-size:18px}.mandos{gap:6px}.mando{padding:7px 5px}.mando .des{font-size:11px;min-height:28px}.mando .fila button{width:36px;height:42px}.mando .val{font-size:18px}.lista,.ops{grid-template-columns:minmax(0,1fr)}.mbar span.lg{display:none}.tabs button{flex:1;padding:8px 6px;font-size:13.5px}}
+@media(max-width:350px){.mando .fila button{width:29px}.mando .val{font-size:16px}.dato{padding:5px 4px}.dato span{font-size:10.5px}}
+</style><link href="favicon.ico" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#004c19" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link href="legal.css?v=71" rel="stylesheet"/><style>body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}</style><link rel="stylesheet" href="portal_v70.css?v=74"><style id="v70-specific">body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}body>header p{color:#fff!important;opacity:1}.symbol{color:#8E3551!important;background:#F8E8EE!important}.cta{color:#8E3551!important}#results article strong{color:#000!important;font-weight:750}</style><link rel="stylesheet" href="css/navegacion.css?v=87"><link rel="stylesheet" href="css/cuenta.css?v=4"><script src="cuenta.js?v=5" defer></script><script src="tema_oscuro.js?v=4"></script></head><body><header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a><a class="pcBack" href="formacion_tratamientos.html">Tratamientos</a><span class="pcAcciones"></span></nav><h1>Simulador de VMNI</h1><p>Modo S/T de la Philips V60, con curvas.</p></div></header><main class="wrap main">
+<div class="tabs" id="tabs"><button type="button" data-v="libre">Práctica libre</button><button type="button" data-v="retos">Retos</button><button type="button" data-v="errores">Errores en la curva</button></div>
+<p class="nota intro">Cambia un ajuste y mira qué pasa en las curvas. Es un modelo docente: orienta sobre la dirección del cambio, no predice la respuesta de un paciente real.</p>
+<section id="listaRetos" hidden><div class="panel"><h2>Elige un paciente mal ajustado</h2><p class="nota" style="margin:0 0 10px">Primero di qué le pasa mirando la curva y los datos. Después corrígelo y comprueba la gasometría a la hora.</p><div class="lista" id="lista"></div></div></section>
+<section id="galeria" class="gal" hidden></section>
+<section id="simulador">
+<div class="panel caso"><div><h2 id="titCaso"></h2><p id="txtCaso"></p><p class="obj" id="objCaso"></p><p class="obj" id="guia"></p></div><div class="seg" id="casos"></div></div>
+<div class="panel" id="pregunta" hidden><h2>¿Cuál es el problema principal?</h2><div class="ops" id="ops"></div><div id="resp" role="status"></div></div>
+<div class="sim"><div class="monitor"><div class="mbar"><span class="lg" id="reloj"></span><div class="g"><button type="button" id="verEsf" aria-pressed="true">Esfuerzo del paciente</button><button type="button" id="pausa">Congelar</button></div></div><canvas id="curvas" role="img" aria-label="Curvas de presión, flujo y volumen en el tiempo"></canvas><div id="globo" hidden></div></div>
+<div class="datos" id="datos"></div></div>
+<p class="explora" id="explora"></p>
+<div class="mandos" id="mandos"></div>
+<div class="acc"><button type="button" class="btn pri" id="avanza">Avanzar 30 min y sacar gasometría</button><button type="button" class="btn" id="mascarilla">Recolocar mascarilla</button><button type="button" class="btn" id="reinicia">Empezar de nuevo</button><span class="info" id="tend"></span></div>
+<div class="dos"><div class="panel"><h2>Qué está pasando</h2><div id="avisos"></div><details class="orden"><summary>Si la pCO₂ no baja: en este orden</summary><ol><li>¿Es correcto el diagnóstico? ¿Hay una complicación (neumotórax, tapón de moco)?</li><li>¿Está optimizado el tratamiento médico?</li><li>¿Hay fugas?</li><li>¿Reinhala? EPAP mínima de 4 y puerto espiratorio libre.</li><li>¿Tiene tiempo para espirar? Mira la relación I:E.</li><li>¿El Vt llega a unos 6 ml/kg? Si no, sube la IPAP.</li></ol></details></div>
+<div class="panel"><h2>Gasometrías</h2><div class="scroll"><table><thead><tr><th>Tiempo</th><th>pH</th><th>pCO₂</th><th>HCO₃</th><th>SatO₂</th><th>FR</th><th>IPAP/EPAP</th></tr></thead><tbody id="gaso"></tbody></table></div><div id="veredicto" role="status"></div>
+<div id="pac"><h3 style="margin-top:14px">Cambiar el paciente</h3><p class="nota" style="margin:0 0 4px">Fuga de la mascarilla</p><div class="seg" id="sfuga"></div><p class="nota">Fuerza del esfuerzo</p><div class="seg" id="sesf"></div></div></div></div>
+</section>
+<details class="panel" style="margin-top:12px"><summary>Cómo funciona el modelo y bibliografía</summary><ul>
+<li>Un solo compartimento pulmonar con resistencia, distensibilidad, colapso espiratorio de la vía aérea (EPOC), esfuerzo del paciente y fuga. La gasometría y la SatO₂ se estiman a partir de la ventilación alveolar, la FiO₂ y el reclutamiento.</li>
+<li>El disparo, el ciclado y los tiempos de cada nivel de Subida son una aproximación: el algoritmo Auto-Trak no es público en detalle.</li>
+<li>En S/T, el T. Insp. solo actúa en las respiraciones que pone la máquina. Las del paciente terminan por flujo, con un límite de 3 segundos.</li>
+<li>La franja sombreada marca el esfuerzo del paciente. En la máquina real no se ve: hay que mirar el tórax.</li>
+<li>No simula la TA, la distensión gástrica ni la tolerancia a la mascarilla.</li></ul>
+<ul><li>Cinesi Gómez C. Ventila: ventilación mecánica no invasiva en el día a día. 2022. ISBN 978-84-120085-5-5 (parámetros orientativos, exploración y orden de revisión).</li>
+<li>Philips Respironics. Ventilador V60: manual de usuario y <a href="https://www.documents.philips.com/doclib/enc/8391247/V60_Ventilator_Specifications.pdf" target="_blank" rel="noopener noreferrer">especificaciones</a> (rangos de los mandos).</li>
+<li>Bulleri E, Fusi C, Bambi S, Pisani L. Patient-ventilator asynchronies: types, outcomes and nursing detection skills. Acta Biomed. 2018;89(Suppl 7):6-18. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6502136" target="_blank" rel="noopener noreferrer">PMC6502136</a></li>
+<li>Longhini F, Colombo D, Pisani L, et al. Efficacy of ventilator waveform observation for detection of patient–ventilator asynchrony during NIV: a multicentre study. ERJ Open Res. 2017;3:00075-2017. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5703352" target="_blank" rel="noopener noreferrer">PMC5703352</a></li>
+<li>Marchioni A, Tonelli R, Fantini R, et al. Respiratory mechanics and diaphragmatic dysfunction in COPD patients who failed non-invasive mechanical ventilation. Int J Chron Obstruct Pulmon Dis. 2019;14:2575-2585. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6879385" target="_blank" rel="noopener noreferrer">PMC6879385</a></li></ul></details>
+</main><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="formacion_vmni_motor.js?v=1" defer></script><script src="formacion_vmni_datos.js?v=1" defer></script><script src="formacion_vmni.js?v=1" defer></script><script src="portal_registry_v70.js?v=77" defer></script><script src="portal_preferences_v70.js?v=79" defer></script></body></html>

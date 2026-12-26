@@ -206,3 +206,66 @@ test('Chuleta de hemograma: dos tarjetas de doble cara en una sola página A4, s
   const pdf = await c.page.pdf({ preferCSSPageSize: true });
   assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, 1);
 }));
+
+// ── Simulador de VMNI ──
+const VMNI = require('../formacion_vmni_motor.js');
+const VMNI_DATOS = require('../formacion_vmni_datos.js');
+
+test('VMNI: cada reto muestra su error y la solución propuesta lo corrige', () => {
+  const LEVES = ['satalta', 'ipapalta'];
+  const crear = (r, aj, op) => VMNI.crear(r.caso, { ...r.ajustes, ...aj }, { ...r.opciones, ...op });
+  for (const r of VMNI_DATOS.RETOS) {
+    const x = crear(r); let visto = 0;
+    for (let i = 0; i < 8; i++) { x.correr(i ? 5 : 25); if (x.problemas().some((p) => p.id === r.dx)) visto++; }
+    assert.ok(visto >= 7, `${r.id}: se ve «${r.dx}» ${visto}/8`);
+    const { mascarilla, ...ajustes } = r.solucion;
+    const y = crear(r, ajustes, mascarilla ? { fuga: 0.1 } : {}); y.correr(30); y.adelantar(60);
+    const quedan = y.problemas().map((p) => p.id);
+    assert.ok(!quedan.includes(r.dx) && quedan.every((q) => LEVES.includes(q)), `${r.id}: tras corregir queda ${quedan}`);
+    for (const id of [r.dx, ...r.otras]) assert.ok(VMNI_DATOS.ERRORES[id], `${r.id}: ${id} sin texto`);
+  }
+});
+
+test('VMNI: los mandos en sus extremos no rompen el modelo', () => {
+  for (const caso of Object.keys(VMNI.CASOS)) for (const [mando, r] of Object.entries(VMNI.RANGOS)) for (const v of [r.min, r.max]) {
+    const x = VMNI.crear(caso, { ...VMNI_DATOS.LIBRES[caso].ajustes, [mando]: v }), g = x.adelantar(60);
+    assert.ok([g.ph, g.pco2, g.spo2, x.medir().vm].every(Number.isFinite), `${caso} ${mando}=${v}`);
+  }
+});
+
+test('VMNI: acceso desde Tratamientos y un reto completo', () => con('formacion_tratamientos.html', async (c) => {
+  await c.pulsar('a.card[href="formacion_vmni.html"]');
+  await c.page.waitForURL(/formacion_vmni\.html/);
+  await c.pulsar('#tabs [data-v="retos"]');
+  const n = VMNI_DATOS.RETOS.findIndex((r) => !r.solucion.mascarilla), r = VMNI_DATOS.RETOS[n];
+  await c.pulsar(`#lista [data-r="${n}"]`);
+  assert.match(await c.texto('avisos'), /Responde primero/);
+  await c.pulsar(`#ops [data-i="${r.otras[0]}"]`);
+  assert.match(await c.texto('resp'), /No es lo principal/);
+  await c.pulsar(`#ops [data-i="${r.dx}"]`);
+  assert.match(await c.texto('resp'), /Correcto/);
+  for (const [k, v] of Object.entries(r.solucion)) {
+    const pasos = Math.round((v - r.ajustes[k]) / VMNI.RANGOS[k].paso);
+    for (let i = 0; i < Math.abs(pasos); i++) await c.pulsar(`#mandos [data-m="${k}"][data-d="${Math.sign(pasos)}"]`);
+  }
+  await c.pulsar('#avanza'); await c.pulsar('#avanza');
+  assert.match(await c.texto('veredicto'), /Reto superado/);
+  await c.pulsar('#tabs [data-v="retos"]');
+  assert.match(await c.page.locator(`#lista [data-r="${n}"]`).innerText(), /superado/);
+}));
+
+for (const width of [320, 390]) test(`VMNI: sin desplazamiento horizontal a ${width} px`, () => con('formacion_vmni.html', async (c) => {
+  for (const v of ['libre', 'retos', 'errores']) {
+    await c.pulsar(`#tabs [data-v="${v}"]`);
+    assert.ok(await c.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), v);
+  }
+}, { viewport: { width, height: 700 } }));
+
+test('VMNI: las curvas cambian de color con el modo oscuro', () => con('formacion_vmni.html', async (c) => {
+  const hay = (r, g, b) => c.page.waitForFunction(([r, g, b]) => {
+    const cv = document.getElementById('curvas'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    for (let i = 0; i < d.length; i += 4) if (d[i] === r && d[i + 1] === g && d[i + 2] === b) return true;
+    return false;
+  }, [r, g, b], { timeout: 5000 });
+  await hay(0xd9, 0x59, 0x1f); await c.pulsar('.pcTema'); await hay(0xe0, 0x70, 0x3a);
+}, { colorScheme: 'light' }));
