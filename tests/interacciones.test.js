@@ -1,4 +1,4 @@
-/* Interacciones: base por parejas (portal_interacciones_data.js) + grupos de riesgo
+/* Interacciones: base de grupos de riesgo y reglas concretas
  * (src/interacciones/ → interacciones_grupos.js), cruzadas por interacciones_motor_v05.js
  * con lo que reconoce el captador. Listas inventadas, nunca de pacientes. */
 'use strict';
@@ -13,7 +13,7 @@ function cargar() {
   const ctx = vm.createContext({console});
   ctx.window = ctx;
   for (const f of ['analizador_tratamientos_datos.js', 'analizador_tratamientos_captador.js', 'analizador_tratamientos_core.js', 'analizador_tratamientos_marcas.js',
-    'portal_interacciones_data.js', 'interacciones_grupos.js', 'interacciones_motor_v05.js']) {
+    'interacciones_grupos.js', 'interacciones_motor_v05.js']) {
     vm.runInContext(fs.readFileSync(path.join(RAIZ, f), 'utf8'), ctx, {filename: f});
   }
   return ctx;
@@ -38,7 +38,6 @@ function hay(texto, farmacos, nivel) {
 
 test('Grupos: datos coherentes (fuentes, grupos usados, fármacos de la base)', () => {
   const G = C.PCInteractionGroups;
-  const seed = new Set(C.PCInteractionSeed.medicamentos.map((m) => m.id));
   const props = new Set(Object.values(G.FARMACOS).flatMap((f) => [...f.p]));
   for (const r of G.REGLAS) {
     assert.ok(r.fuentes.length, r.id + ' sin fuentes');
@@ -49,7 +48,9 @@ test('Grupos: datos coherentes (fuentes, grupos usados, fármacos de la base)', 
     }
     assert.ok(/^(contraindicacion|interaccion_clinicamente_relevante|precaucion_monitorizacion)$/.test(r.categoria), r.id);
   }
-  for (const [id, f] of Object.entries(G.FARMACOS)) assert.ok(f.nombre || seed.has(id), 'Fármaco ' + id + ' sin nombre y fuera de la base');
+  // Desde la retirada de la base por parejas, cada fármaco lleva su propio nombre.
+  for (const [id, f] of Object.entries(G.FARMACOS)) assert.ok(f.nombre, 'Fármaco ' + id + ' sin nombre');
+  assert.equal(new Set(G.COMBINACIONES.map((c) => c.id)).size, G.COMBINACIONES.length, 'combinaciones repetidas');
   assert.equal(new Set(G.REGLAS.map((r) => r.id)).size, G.REGLAS.length, 'ids de regla repetidos');
 });
 
@@ -147,7 +148,7 @@ test('Tratamiento sin interacciones conocidas: nada', () => {
 test('La base de interacciones no se descarga al abrir la página', () => {
   const html = fs.readFileSync(path.join(RAIZ, 'analizador_tratamientos.html'), 'utf8');
   const fuera = html.replace(/<template id="interaccionesDiferidas">[\s\S]*?<\/template>/, '');
-  for (const f of ['portal_interacciones_data.js', 'interacciones_grupos.js', 'interacciones_motor_v05.js']) {
+  for (const f of ['interacciones_grupos.js', 'interacciones_motor_v05.js']) {
     assert.ok(!fuera.includes(f), f + ' se carga al abrir');
     assert.ok(html.includes(f), f + ' no está en la carga diferida');
   }

@@ -39,26 +39,18 @@ function generar(o) {
 }
 
 // Catálogo ligero de nombres para reconocer medicamentos al abrir la página (sin las
-// reglas de interacción, que se cargan solo al revisar): base por parejas + grupos.
+// reglas de interacción, que se cargan solo al revisar). Sale de la base de grupos.
 function catalogoLigero() {
   const vm = require('node:vm');
   const ctx = vm.createContext({});
   ctx.window = ctx;
-  vm.runInContext(fs.readFileSync(path.join(RAIZ, 'portal_interacciones_data.js'), 'utf8'), ctx);
   vm.runInContext(generar(OBJETIVOS.find((o) => o.salida === 'interacciones_grupos.js')), ctx);
-  const seed = ctx.PCInteractionSeed;
-  const grupos = ctx.PCInteractionGroups.catalogo();
-  const meds = seed.medicamentos.map((m) => ({id: m.id, nombre: m.nombre, familias: m.familias, alias: m.alias || []}));
-  const porId = new Map(meds.map((m) => [m.id, m]));
-  for (const g of grupos) {
-    const m = porId.get(g.id);
-    if (m) { for (const a of g.alias) if (!m.alias.includes(a)) m.alias.push(a); }
-    else if (g.nuevo) { const n = {id: g.id, nombre: g.nombre, familias: g.familias, alias: g.alias}; meds.push(n); porId.set(g.id, n); }
-  }
+  const base = ctx.PCInteractionGroups;
+  const meds = base.catalogo().map((g) => ({id: g.id, nombre: g.nombre, familias: g.familias, alias: [...(g.alias || [])]}));
   meds.sort((a, b) => a.id.localeCompare(b.id));
   // Compacto: el nombre solo cuando difiere del id y los alias solo si los hay (se carga al abrir la página).
   for (const m of meds) { if (m.nombre === m.id) delete m.nombre; if (!m.alias || !m.alias.length) delete m.alias; if (!m.familias || !m.familias.length) delete m.familias; }
-  const comb = seed.combinaciones.map((c) => ({id: c.id, marca: c.marca, alias: c.alias || [], componentes: c.componentes}));
+  const comb = base.COMBINACIONES.map((c) => ({id: c.id, marca: c.marca, alias: c.alias || [], componentes: c.componentes}));
   return '/* Catálogo de nombres para el reconocimiento de tratamientos · GENERADO con node tests/construir.js: no editar a mano. */\n'
     + '(function(root){root.PCTreatmentCatalogue=' + JSON.stringify({medicamentos: meds, combinaciones: comb}) + ';})(typeof window!=="undefined"?window:globalThis);\n';
 }
