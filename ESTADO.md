@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 27/12/2026 (Claude, lectores: más pruebas, hemocultivos y horas del reloj).
 > Última actualización: 27/12/2026 (Claude, Analíticas: interpretación del frotis).
 > Última actualización: 27/12/2026 (Claude, Analíticas: componente monoclonal, patrones de LCR y autoanticuerpos ampliados).
 > Última actualización: 27/12/2026 (Claude, ACOD: criterios de dosis, comparativa y sangrado).
@@ -67,6 +68,17 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 27/12/2026 · Claude · Lectores: más pruebas, hemocultivos y horas del reloj (aprobado por Javier)
+
+- **Analíticas, pruebas nuevas** (`src/analiticas/mas_pruebas.ts`): hormonas (PTH, prolactina, FSH, LH, ACTH, aldosterona, renina, testosterona…), amonio, haptoglobina, ceruloplasmina, homocisteína, ECA, IL-6, IgE, antitrombina, COHb y MetHb. Las que vengan se añaden en `MAS_DEF`.
+- **Niveles de fármacos**: apartado propio (`farmacos`), con «valle» o «pico» junto al nombre. Solo si la unidad es una concentración: «Amikacina 500 mg» o «Gentamicina 1 S» se avisan y no entran.
+- **Calcio iónico**: clave `calcio_ionico`, «Ca iónico»; nunca como «Ca». Con pH 7,4, aparte. No lo usan los índices de calcio.
+- **COHb y MetHb** en gasometría: en el formato breve solo si están altas (sin intervalo, COHb >5 % y MetHb >1,5 %).
+- **Proteinograma**: fracciones con claves `frac_*`; su albúmina en % no es la del suero. Si el laboratorio da interpretación, solo las alteradas. Las proteínas totales pasan a bioquímica si no estaban.
+- **Hemocultivos** (`organismsIn`, `drugRow` en `micro.ts`): «Se aísla…», «Crece E. coli», «Oxacilina S», «Vancomicina S CMI 1». «Coagulasa negativo» y «gramnegativos» ya no dan el cultivo por negativo. Un segundo germen tras un antibiograma es un aislamiento aparte; dos gérmenes con un solo antibiograma se bloquean, como en los demás cultivos.
+- **Aviso de prueba no catalogada**: dice cuál es si lleva unidad de laboratorio.
+- **Tratamientos**: «a las 22 h», «a las 8, 12, 16 y 20 h», «a las 9 de la noche» y «7-11-15-19 h» se copian como horas; «(0-0-1)» y «cada semana» se entienden. Una hora que no cuadra con la frecuencia escrita se avisa. Pruebas: `analiticas_mas_pruebas.test.js` y `tratamientos_pautas.test.js`.
 
 ## 27/12/2026 · Claude · Analíticas: interpretación del frotis (pedido por Javier)
 

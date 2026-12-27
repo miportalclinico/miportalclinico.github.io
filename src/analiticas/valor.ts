@@ -60,7 +60,7 @@ export function numericOrQualitative(tail: string): Value|null{
 export function explicitPending(line: string): boolean{return /^(?:pendiente|en\s+estudio|en\s+proceso|pendiente\s+de\s+resultado)\b/i.test(line.trim());}
 // «2.350» puede ser 2,35 o 2350. Se decide por la prueba y por el intervalo del
 // laboratorio; las células por mm3 ya se resuelven antes.
-export const THOUSANDS_KEYS=new Set(['dimero_d','ntprobnp','bnp','ferritina','cpk','ldh','tg','col_total','b12','troponina','plaquetas','leucocitos','neutro','linfo','retic_abs','fibrinogeno','ast','alt','ggt','alp','amilasa','lipasa','glucosa','urea','psa','ca125','ca199','cea','igE','ige']);
+export const THOUSANDS_KEYS=new Set(['dimero_d','ntprobnp','bnp','ferritina','cpk','ldh','tg','col_total','b12','troponina','plaquetas','leucocitos','neutro','linfo','retic_abs','fibrinogeno','ast','alt','ggt','alp','amilasa','lipasa','glucosa','urea','psa','ca125','ca199','cea','igE','ige','pth','haptoglobina','paracetamol','etanol']);
 export const DECIMAL3_KEYS=new Set(['densidad','ph','ph_orina','inr','creatinina','tsh','ft4','ft3','pct','hb','lactato','potasio','magnesio','fosforo','calcio','bili_total','bili_directa','vitd']);
 export function resolveThousands(key: string,val: Value): 'ambiguous'|undefined{
  if(!/^[<>]?\s*-?\d{1,3}\.\d{3}$/.test(val.raw)||val.qualitative)return;

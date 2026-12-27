@@ -9,7 +9,7 @@
 - Perfil férrico: hierro 33 µg/dL, ferritina 27 ng/mL, transferrina 240 mg/dL, IST 11 %.
 - Vitaminas: vitamina B12 559 pg/mL (resultado de analíticas anteriores), folato < 2,0 ng/mL.
 - Hormonas: TSH 5,12 uUI/mL, T4L 0,97 ng/dL.
-- Proteinograma: Sin alteraciones evidentes.
+- Proteinograma: Sin alteraciones evidentes, albúmina 53,8 %, alfa-2 12,7 %.
 - Microbiología:
     • Cultivo bacteriológico: negativo
     • Tinción de Gram: más de 25 leucocitos/campo
@@ -84,7 +84,13 @@ tsh = 5,12 uUI/mL [0.27-4.2] (alto)
 ft4 = 0,97 ng/dL [0.93-1.7] (normal)
 b12 = 559 pg/mL [197-771] (normal)
 folato = < 2,0 ng/mL [3-20] (bajo)
-tincion_67 = más de 25 leucocitos/campo
-tincion_68 = no se observan bacilos ácido-alcohol resistentes
+frac_albumina = 53,8 % [55.8-66.1] (bajo)
+frac_alfa1 = 4,6 % [2.9-4.9] (normal)
+frac_alfa2 = 12,7 % [7.1-11.8] (alto)
+frac_beta1 = 6,6 % [4.7-7.2] (normal)
+frac_beta2 = 6 % [3.2-6.5] (normal)
+frac_gamma = 16,1 % [11.1-18.8] (normal)
+tincion_73 = más de 25 leucocitos/campo
+tincion_74 = no se observan bacilos ácido-alcohol resistentes
 soh = Negativo
 cultivo Cultivo bacteriológico = negativo

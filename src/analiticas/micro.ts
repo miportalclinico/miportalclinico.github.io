@@ -12,11 +12,50 @@ export function addSusceptibility(culture,line){let keyMatch=line.match(/^\s*([S
  }
  return false;
 }
-export const DRUGS_MICRO=new Set(('ceftarolina imipenem oxacilina tobramicina gentamicina cotrimoxazol vancomicina teicoplanina linezolid daptomicina clindamicina eritromicina fosfomicina tetraciclina ciprofloxacina levofloxacina ampicilina penicilina mupirocina rifampicina delafloxacino meropenem ceftriaxona amoxicilina cefuroxima cefepima piperacilina/tazobactam azitromicina tigeciclina cefoxitina ertapenem amikacina cefotaxima ceftazidima cefepima ciprofloxacino levofloxacino nitrofurantoina').split(' '));
-export function microDrugName(raw){let d=clean(raw).replace(/\s*\(eucast\)/g,'').replace(/cefepime/g,'cefepima').replace(/ciprofloxacina/g,'ciprofloxacino').replace(/levofloxacina/g,'levofloxacino').replace(/^a\.?\s*fusidico$/,'acido fusidico').replace(/[^a-z/ ]/g,'').trim();return DRUGS_MICRO.has(d)||['acido fusidico','amoxicilina/clavulanico','cefuroxima axetil'].includes(d)?d:'';}
+export const DRUGS_MICRO=new Set(('ceftarolina imipenem oxacilina tobramicina gentamicina cotrimoxazol vancomicina teicoplanina linezolid daptomicina clindamicina eritromicina fosfomicina tetraciclina ciprofloxacina levofloxacina ampicilina penicilina mupirocina rifampicina delafloxacino meropenem ceftriaxona amoxicilina cefuroxima cefepima piperacilina/tazobactam azitromicina tigeciclina cefoxitina ertapenem amikacina cefotaxima ceftazidima cefepima ciprofloxacino levofloxacino nitrofurantoina cefazolina cefalotina cefixima cefiderocol cloxacilina meticilina ampicilina/sulbactam piperacilina ceftazidima/avibactam ceftolozano/tazobactam aztreonam colistina minociclina doxiciclina moxifloxacino norfloxacino metronidazol trimetoprim trimetoprim/sulfametoxazol estreptomicina cloranfenicol dalbavancina tedizolid fluconazol voriconazol posaconazol isavuconazol caspofungina micafungina anidulafungina anfotericina').split(' '));
+export function microDrugName(raw){let d=clean(raw).replace(/\s*[-/+]\s*(?:(?:ac\.?|acido)\s*)?(clavulanico|tazobactam|sulbactam|avibactam|sulfametoxazol)\b/,'/$1').replace(/^penicilina [gv]\b/,'penicilina').replace(/^anfotericina b\b/,'anfotericina').replace(/\s*\(eucast\)/g,'').replace(/cefepime/g,'cefepima').replace(/ciprofloxacina/g,'ciprofloxacino').replace(/levofloxacina/g,'levofloxacino').replace(/^a\.?\s*fusidico$/,'acido fusidico').replace(/[^a-z/ ]/g,'').trim();return DRUGS_MICRO.has(d)||['acido fusidico','amoxicilina/clavulanico','cefuroxima axetil'].includes(d)?d:'';}
 export function microAdd(c,drug,status){if(!drug)return;for(const k of ['S','I','R'])if(c.sens[k].some(v=>clean(v)===clean(drug))){if(k!==status)c.ambiguous=true;return;}
  c.sens[status].push(drug);}
 export function microOrganism(line){const m=line.match(/^\s*(?:\d+\s+)?((?:Staphylococcus|Escherichia|Klebsiella|Enterococcus|Pseudomonas|Proteus|Enterobacter|Streptococcus|Serratia|Citrobacter|Candida|Corynebacterium|Acinetobacter|Morganella|Providencia)\s+[a-z][\w.-]+)/i);return m?m[1].trim().replace(/urealiticum/i,'urealyticum'):'';}
+
+
+/* ---------- Hemocultivos: germen y antibiograma ---------- */
+
+const GENUS='Staphylococcus|Escherichia|Klebsiella|Enterococcus|Pseudomonas|Proteus|Enterobacter|Streptococcus|Serratia|Citrobacter|Candida|Corynebacterium|Acinetobacter|Morganella|Providencia|Bacteroides|Clostridium|Clostridioides|Haemophilus|Listeria|Salmonella|Campylobacter|Neisseria|Stenotrophomonas|Burkholderia|Bacillus|Cutibacterium|Propionibacterium|Micrococcus|Aeromonas|Achromobacter|Raoultella|Hafnia|Pantoea|Shigella|Nakaseomyces|Pichia|Cryptococcus|Aspergillus|Fusarium|Fusobacterium|Prevotella|Parvimonas|Peptostreptococcus|Finegoldia|Gemella|Abiotrophia|Granulicatella|Aerococcus|Lactobacillus|Kocuria|Rothia|Moraxella|Pasteurella|Brucella|Kingella|Eikenella|Aggregatibacter|Cardiobacterium|Capnocytophaga|Mycobacterium|Nocardia|Actinomyces|Yersinia|Vibrio';
+const ORGANISM=new RegExp('\\b((?:'+GENUS+')(?:\\s+(?:coagulasa\\s+negativ[oa]|del\\s+grupo\\s+[a-z]+|grupo\\s+[a-z]+|complejo\\s+[a-z]+|spp?\\b\\.?|(?!(?:sensible|resistente|positiv|negativ|en|y|de|del|con|sin|productor)\\b)[a-z][a-z-]{3,})(?:\\s+(?:subsp\\.?|complex|cpx)(?:\\s+[a-z]+)?)?)?)','ig');
+// «S. aureus», «E. coli»: solo detrás de «se aísla», «crece», «positivo para»…
+const SHORT_ORGANISM=/(?:[Aa][ií]slan?|[Cc]recen?|[Cc]recimiento(?:\s+de)?|[Aa]islamiento(?:\s+de)?|[Ii]dentificaci[oó]n|[Mm]icroorganismo|[Gg]ermen|[Pp]ositivos?(?:\s+(?:para|a))?)\s*:?\s*([A-Z]\.\s?[a-z]{4,})/;
+const nameCase=(s: string)=>{const t=s.replace(/\s+/g,' ').replace(/[.,;:]+$/,m=>/\bspp?\.$/i.test(s)?m:'').trim();return t.charAt(0).toUpperCase()+t.slice(1).toLowerCase();};
+/** Gérmenes nombrados en una línea, en cualquier posición. */
+export function organismsIn(line: string): string[]{
+ if(/\bno se (?:aislan?|detectan?|observan?)\b|\bausencia de\b|\bsin (?:crecimiento|aislamiento)/.test(clean(line)))return [];
+ const found=(line.normalize('NFC').match(ORGANISM)||[]).map(nameCase),short=found.length?null:line.match(SHORT_ORGANISM);
+ return [...new Set(short?[short[1].replace(/\.\s?/,'. ')]:found)];
+}
+/** Positivo, negativo o pendiente. «gramnegativo» y «coagulasa negativo» no hacen negativo un cultivo. */
+export function cultureStatus(text: string): string{
+ const t=clean(text).replace(/\bgram\s*-?\s*(?:negativ|positiv)[oa]s?/g,'').replace(/(?:coagulasa|oxidasa|catalasa|blee|carbapenemasas?)\s*:?\s*(?:negativ|positiv)[oa]s?/g,'');
+ return /pendiente|en estudio|en curso|preliminar/.test(t)&&!/positiv|se aisla/.test(t)?'pendiente':/negativ|sin crecimiento|no (?:se )?(?:observa |detecta )?crec|no se aisla|esteril/.test(t)?'negativo':/positiv|aislamient|se aisla|crecimiento de|\bcrecen?\b/.test(t)?'positivo':'';
+}
+/** BLEE, carbapenemasa, SARM o posible contaminación, dichos en la misma línea que el germen. */
+export function organismComments(line: string): string[]{
+ const all=line.match(/\bBLEE\b|betalactamasas? de espectro extendido|carbapenemasas?(?:\s+(?:tipo\s+)?(?:KPC|OXA-?48|NDM|VIM|IMP)\b)?|\bSARM\b|(?:posible |probable )?contaminaci[oó]n|(?:posible |probable )?contaminante/gi)||[];
+ return /\b(?:no|sin)\b[^.,;]*(?:blee|carbapenemasa|betalactamasa|contamina)|(?:blee|carbapenemasas?)\s*:?\s*negativ/i.test(line)?[]:[...new Set(all.map(x=>/betalactamasa/i.test(x)?'BLEE':x))];
+}
+const SIR: Record<string,string>={s:'S',i:'I',r:'R',sensible:'S',susceptible:'S',intermedio:'I','sensible con exposicion incrementada':'I','sensible exposicion incrementada':'I',resistente:'R'};
+/** «Oxacilina S», «Vancomicina 1 S», «Vancomicina S CMI 1», «Penicilina Resistente». */
+export function drugRow(line: string): {drug: string; key: string}|null{
+ const m=clean(line).replace(/^[-•*\s]+/,'').match(/^([a-z][a-z.\/+\- ]{3,40}?)(?:\s*\((?:eucast|clsi)\))?[\s:|]+(?:(?:cmi|mic)\s*[:=]?\s*)?([<>≤≥]?=?\s*\d[\d.,\/]*)?\s*(?:mg\/l|ug\/ml)?[\s|(]*(sensible(?: con)? exposicion incrementada|sensible|susceptible|intermedio|resistente|[sir])\)?[\s|]*(?:\(?(?:(?:cmi|mic)\s*[:=]?\s*)?([<>≤≥]?=?\s*\d[\d.,\/]*)\s*(?:mg\/l|ug\/ml)?\)?)?\s*$/);
+ const drug=m&&microDrugName(m[1]);if(!drug)return null;
+ const cmi=(m[2]||m[4]||'').replace(/\s/g,'');
+ return {drug:drug+(cmi?' (CMI '+cmi+')':''),key:SIR[m[3]]};
+}
+/** Aísla el nombre propio del cultivo: «HEMOCULTIVO 2» y «Hemocultivo periférico» se distinguen; «HEMOCULTIVO» solo se escribe normal. */
+export function bloodCultureName(base: string,rest: string): string{
+ const m=clean(rest).match(/^[\s:(\-]*((?:de\s+)?(?:n[ºo°.]*\s*)?[1-9](?!\d|\s*(?:\/|h\b|dias|frasco|de\s+\d))|(?:de |por |extraido de |a traves de )?(?:via |vena |sangre )?(?:periferic[oa]s?|central(?:es)?)|(?:de |del |por |extraido de |a traves de(?:l)? )?(?:cateter(?: venoso)?(?: central)?|port-a-cath|reservorio|picc|hickman)|aerobios?|anaerobios?)(?=$|[\s:),;.\-])/);
+ const name=base.charAt(0).toUpperCase()+base.slice(1).toLowerCase();
+ return name+(m?' '+m[1].replace(/perifericos?/,x=>x.replace('periferico','periférico')).replace(/periferica/,'periférica').replace(/cateter/,'catéter'):'');
+}
 
 export function serologyResult(line){
  const status=/\s+(PENDIENTE|Negativo|Positivo|Reactivo|No\s+reactivo|No\s+detectado|Detectado|Indeterminado)(?=\s|$)/i.exec(line);

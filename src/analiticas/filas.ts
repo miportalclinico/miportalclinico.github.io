@@ -40,6 +40,7 @@ export function isHeader(gn: string): string{
  if(/^(?:metabolismo lipidico|perfil lipidico)(?:\s+metabolismo lipidico)?$/.test(gn))return 'lipidico';
  if(/^(?:bioquimica en orina aislada|orina|sedimento urinario)(?:\s+bioquimica en orina aislada)?$/.test(gn))return 'orina';
  if(/^(?:hormonas|hormona)(?:\s+hormonas)?$/.test(gn))return 'hormonas';
+ if(/^(?:farmacos|niveles de farmacos|farmacos en sangre|monitorizacion (?:de farmacos|farmacologica|terapeutica)|farmacologia|farmacocinetica|toxicologia)$/.test(gn))return 'farmacos';
  if(/^(?:marcadores\s+tumorales|marcadores\s+oncologicos)(?:\s+marcadores\s+tumorales)?$/.test(gn))return 'tumorales';
  if(/^(?:proteinas especiales)(?:\s+proteinas especiales)?$/.test(gn))return 'pcr';
  if(/^(?:hemoglobina hplc)(?:\s+hemoglobina hplc)?$/.test(gn))return 'diabetico';

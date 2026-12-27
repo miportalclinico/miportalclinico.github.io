@@ -159,7 +159,8 @@ const FRANJAS_LIBRE = new RegExp('(?:^|[\\s:(])(' + FRACCION + '(?:\\s*-\\s*' + 
 const CANTIDAD = new RegExp('(?:^|[\\s:(])(' + NUM + '|medio|media|una?|dos|tres|cuatro)\\s*(comprimidos?|comp\\.?|cps?\\.?|c[aá]psulas?|caps?\\.?|pastillas?|sobres?|inhalaciones?|inh\\.?|pulsaciones?|puffs?|gotas?|ui|unidades?|ampollas?|vial(?:es)?|parches?|aplicaciones?|plumas?|mg|mcg|µg|g|ml)(?=$|[\\s,.;)]|\\/\\s*\\d+\\s*h)', 'i');
 const PISTA_PAUTA = new RegExp('(?:'
   + ':'
-  + '|(?:^|\\s)' + FRACCION + '\\s*-\\s*' + FRACCION + '\\s*-'
+  + '|(?:^|[\\s(])' + FRACCION + '\\s*-\\s*' + FRACCION + '\\s*-'
+  + '|\\brepetir\\b|\\ba\\s+las?\\s+\\d|(?:^|\\s)\\d{1,2}\\s*h\\s*-\\s*\\d'
   + '|\\bcada\\b|\\bc\\/\\s*\\d|(?:^|\\s)\\/\\s*\\d+\\s*h'
   + '|(?:^|\\s)(?:' + NUM + '|medio|media|una?|dos|tres)\\s*(?:comprimidos?|comp\\b|cps?\\b|c[aá]psulas?|caps?\\b|pastillas?|sobres?|inhalaciones?|inh\\b|pulsaciones?|puffs?|gotas?|unidades?|ampollas?|vial(?:es)?|parches?|aplicaciones?)'
   + '|\\ben\\s+(?:el\\s+|la\\s+)?(?:desayuno|comida|almuerzo|merienda|cena|ayunas)'
@@ -192,10 +193,33 @@ const TRAMOS = new RegExp('(?:' + CANT + '\\s*(?:mg|mcg|µg|' + UNID_TOMA + ')[^
 const DOSIS_DIA = new RegExp('(?:^|[\\s,;(])' + CANT + '\\s*(?:(?:mg|mcg|µg|' + UNID_TOMA + ')\\s*)?(?:(?:de|los|el)\\s+)*' + DIA_LARGO, 'gi');
 const MAXIMO = new RegExp('[\\s,;(]*(?:con\\s+un\\s+|dosis\\s+)?m[aá]x(?:im[oa]|\\.)?\\s*(?:de\\s+)?(' + CANT + '\\s*(?:g\\b|mg\\b|' + UNID_TOMA + ')?)\\s*(?:(?:veces\\s+)?(?:al|por)\\s+d[ií]a|\\/\\s*d[ií]a|diari[oa]s|(?:cada|en|\\/)\\s*24\\s*h(?:oras)?)\\)?', 'i');
 
+// Horas del reloj: «a las 22 h», «a las 8, 12, 16 y 20 h», «a las 9 de la noche», «7-11-15-19 h».
+const HORA = '(?:[01]?\\d|2[0-4])(?:[:.][0-5]\\d)?(?![\\d.,:]*\\d)(?:\\s*h(?:oras?|rs?)?\\b\\.?)?(?!\\s*(?:\\/|comp|c[aá]ps|cps?\\b|past|sobre|unid|ui\\b|mg|mcg|µg|ml|g\\b|gotas|puff|inh|puls|d[ií]as))';
+const FRANJA_DIA = '(?:\\s*de\\s+la\\s+(?:ma[nñ]ana|tarde|noche|madrugada))';
+const UNA_HORA = HORA + FRANJA_DIA + '?';
+const A_LAS = new RegExp('\\ba\\s+las?\\s+(' + UNA_HORA + '(?:\\s*(?:,\\s*y?|\\by\\b|-|\\/)\\s*(?:a\\s+las?\\s+)?' + UNA_HORA + ')*)(?!\\s*(?:h(?:oras?|rs?)?\\b\\.?)?\\s*(?:del?|desde|tras|despu[eé]s)\\b)', 'i');
+const HORAS_GUION = new RegExp('(?:^|[\\s:(])(' + HORA + '(?:\\s*-\\s*' + HORA + ')+)(?=$|[\\s,.;)])', 'i');
+/** Horas escritas en la pauta, para copiarlas tal cual. Null si no hay o no están en orden. */
+function horasReloj(t: string): { texto: string; n: number; quitar: string } | null {
+  let m = A_LAS.exec(t);
+  // Sin «a las», solo si lleva la «h»: «1-0-1» son comprimidos.
+  if (!m) { m = HORAS_GUION.exec(t); if (!m || !/h(?:oras?|rs?)?\.?\s*$/i.test(m[1])) return null; }
+  if (/\b(?:repetir|pasadas|cada)\s*$/i.test(t.slice(0, m.index))) return null;
+  const horas = [...m[1].matchAll(new RegExp('(\\d{1,2})(?:[:.](\\d{2}))?[^\\d]*', 'g'))].map((x) => {
+    const h = Number(x[1]), tarde = /tarde|noche/i.test(x[0]) && h < 12;
+    return [tarde ? h + 12 : h, x[2] && x[2] !== '00' ? ':' + x[2] : ''] as [number, string];
+  });
+  if (horas.some(([h], i) => i > 0 && h <= horas[i - 1][0]) || horas.length > 1 && horas[horas.length - 1][0] < 5) return null;
+  const v = horas.map(([h, min]) => h + min);
+  return {texto: (v.length === 1 && v[0] === '1' ? 'a la ' : 'a las ') + (v.length > 1 ? v.slice(0, -1).join(', ') + ' y ' + v[v.length - 1] : v[0]) + ' h', n: v.length, quitar: m[1] === m[0] || /^a\s/i.test(m[0]) ? m[0] : m[1]};
+}
+// «2 comp a las 8 h y 1 comp a las 20 h»: cada hora con su cantidad.
+const TOMA_HORA = new RegExp('(?:^|[\\s,;(])' + CANT + '\\s*(?:mg|mcg|µg|' + UNID_TOMA + ')?\\s+a\\s+las?\\s+\\d', 'gi');
+
 /** «30 mg 5 días, luego 20 mg…», «88 mcg de lunes a viernes, 100 mcg sábado»: no cabe en unas franjas fijas. */
 function cambia(p: string, concentracion: string): boolean {
   if (CAMBIO.test(p) || TRAMOS.test((concentracion ? concentracion + ' ' : '') + p)) return /\d/.test(p);
-  if ((p.match(DOSIS_DIA) || []).length > 1) return true;
+  if ((p.match(DOSIS_DIA) || []).length > 1 || (p.match(TOMA_HORA) || []).length > 1) return true;
   const dias = diasDe(p).length > 0;
   return dias && !!concentracion && [...p.matchAll(new RegExp(MASA, 'gi'))].some((m) => sinEsp(m[0]) !== sinEsp(concentracion));
 }
@@ -292,7 +316,10 @@ function leerPautaLibre(p: string, concentracion: string, e: Entrada, nombre = '
     return;
   }
   const tope = MAXIMO.exec(' ' + p + ' ');
-  const t = tope ? (' ' + p + ' ').replace(tope[0], ' ') : ' ' + p + ' ';
+  let t = tope ? (' ' + p + ' ').replace(tope[0], ' ') : ' ' + p + ' ';
+  // Las horas se apartan antes de leer lo demás: «7-11-15-19 h» no son comprimidos ni «9 de la noche» una franja.
+  const horas = horasReloj(t), conHoras = t;
+  if (horas) t = t.replace(horas.quitar, ' ');
   const maximo = tope ? 'máximo ' + tope[1].trim() + ' al día' : '';
   const prn = MOTIVO_PRN.exec(t) || /\b(?:s\/p|a\s+demanda|prn)\b/i.exec(t);
   // Franjas «1-0-1»
@@ -328,7 +355,7 @@ function leerPautaLibre(p: string, concentracion: string, e: Entrada, nombre = '
     else if (u === 'd' && n > 2) otra = 'cada ' + n + ' días';
     else intervalo = String(h);
   } else if (/\bd[ií]as\s+alternos\b/i.test(t)) intervalo = '48';
-  else if (/\b(?:una\s+vez|1\s+vez)\s+(?:a\s+la|por)\s+semana\b|\bsemanal(?:mente)?\b/i.test(t)) otra = 'semanal';
+  else if (/\b(?:una\s+vez|1\s+vez)\s+(?:a\s+la|por)\s+semana\b|\bsemanal(?:mente)?\b|\bcada\s+semana\b/i.test(t)) otra = 'semanal';
   else if (/\bcada\s+(?:6|seis)\s+meses\b|\bsemestral(?:mente)?\b/i.test(t)) otra = 'cada 6 meses';
   else if (/\bcada\s+(?:3|tres)\s+meses\b|\btrimestral(?:mente)?\b/i.test(t)) otra = 'cada 3 meses';
   else if (/\b(?:al|cada|por)\s+mes\b|\bmensual(?:mente)?\b/i.test(t)) otra = 'mensual';
@@ -342,8 +369,14 @@ function leerPautaLibre(p: string, concentracion: string, e: Entrada, nombre = '
     e.days = dias;
     if (!intervalo && !otra && !slots && !prn) { if (dias.length === 1) otra = 'semanal'; else intervalo = '24'; }
   }
+  if (horas) {
+    // La hora manda si cuadra con la frecuencia escrita; si no («cada 8 h a las 9 h»), se avisa.
+    const veces = intervalo ? 24 / Number(intervalo) : horas.n;
+    if (!slots && (veces === horas.n && !otra || otra === 'semanal' && e.days)) { otra = horas.texto; intervalo = ''; }
+    else t = conHoras;
+  }
   // Comidas («en el desayuno», «en la cena», «por la noche»)
-  if (!slots) {
+  if (!slots && !(horas && otra === horas.texto)) {
     const momentos = COMIDAS_LIBRE.filter(([r]) => r.test(t)).map(([, i]) => i);
     if (momentos.length) {
       const n = dosis ? unidades(dosis) : null;

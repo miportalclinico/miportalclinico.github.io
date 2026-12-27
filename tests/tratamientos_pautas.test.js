@@ -45,3 +45,28 @@ test('Lo que no se copia, se avisa; una pauta leída entera no avisa', () => {
   assert.match(avisos('Amoxicilina 500 mg cada 8 horas durante 7 días'), /No se copia: «durante 7 días»/);
   assert.equal(avisos('Metformina 850 mg 1 comp en desayuno, comida y cena\nIbuprofeno 600 mg 1 cada 8 horas si dolor'), '');
 });
+
+test('Horas del reloj: se copian tal como están escritas', () => {
+  assert.deepEqual(copia('Lantus 22 UI a las 22h'), ['Lantus (insulina glargina) 22 UI: a las 22 h']);
+  assert.deepEqual(copia('Furosemida 40 mg 1 comp a las 8 y a las 16 h'), ['Furosemida 40 mg: a las 8 y 16 h']);
+  assert.deepEqual(copia('Risperidona 1 mg a las 9 de la noche'), ['Risperidona 1 mg: a las 21 h']);
+  assert.deepEqual(copia('Alendronato 70 mg 1 comp cada lunes a las 8 h'), ['Alendronato 70 mg: a las 8 h (los lunes)']);
+  assert.deepEqual(copia('Lorazepam 1 mg a las 23 h si insomnio'), ['Lorazepam 1 mg: a las 23 h si precisa por insomnio']);
+  assert.equal(avisos('Lantus 22 UI a las 22h'), '');
+});
+
+test('«7-11-15-19 h» son horas, no comprimidos', () => {
+  assert.match(copia('Madopar 200/50 1/2 comp a las 7-11-15-19 h')[0], /: 0,5 unidad a las 7, 11, 15 y 19 h$/);
+  assert.deepEqual(copia('Enalapril 10 mg 1-0-1'), ['Enalapril 10 mg: 1-0-1']);
+});
+
+test('Una cantidad distinta a cada hora se copia entera; una hora que no cuadra se avisa', () => {
+  assert.deepEqual(copia('Insulina glargina 10 UI a las 8 h y 12 UI a las 22 h'), ['Insulina glargina: 10 UI a las 8 h y 12 UI a las 22 h']);
+  assert.match(avisos('Paracetamol 1 g cada 8 h a las 9 h'), /No se copia: «a las 9 h»/);
+  assert.match(avisos('Midazolam 5 mg repetir a las 24 h'), /repetir a las 24 h/);
+});
+
+test('Pauta entre paréntesis y «cada semana»', () => {
+  assert.deepEqual(copia('Pantoprazol 40 mg (0-0-1)'), ['Pantoprazol 40 mg: 0-0-1']);
+  assert.deepEqual(copia('Mounjaro 5 mg cada semana'), ['Mounjaro (tirzepatida) 5 mg: semanal']);
+});
