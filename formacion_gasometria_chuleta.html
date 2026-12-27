@@ -11,7 +11,7 @@
 .par{display:flex;justify-content:center;position:relative}
 .par+.par{margin-top:5mm}
 .par::after{content:"";position:absolute;left:50%;top:-2mm;bottom:-2mm;border-left:.3mm dashed #999}
-.cara{width:95mm;height:135mm;border:.3mm dashed #999;padding:3.5mm 4mm;color:#111;font-size:7.4pt;line-height:1.28;display:flex;flex-direction:column;gap:1.6mm;overflow:hidden;background:#fff}
+.cara{width:95mm;height:135mm;border:.3mm dashed #999;padding:3.5mm 4mm;color:#111;font-size:7.1pt;line-height:1.24;display:flex;flex-direction:column;gap:1.6mm;overflow:hidden;background:#fff}
 .cara+.cara{border-left:0}
 .banda{background:#8E3551;color:#fff;border-radius:2mm;padding:1.8mm 3mm;display:flex;justify-content:space-between;align-items:baseline;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .banda strong{font-size:10.5pt;letter-spacing:.01em}.banda span{font-size:6.8pt;opacity:.95}
@@ -21,7 +21,7 @@
 .bloque ul{margin:0;padding-left:3.2mm}.bloque li{margin:.2mm 0}
 .bloque p{margin:.4mm 0}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:1.6mm}
-.tabla{width:100%;border-collapse:collapse;font-size:7pt}.tabla td{padding:.3mm .8mm;border-bottom:.2mm solid #eadde1;vertical-align:top}.tabla td:first-child{font-weight:700;white-space:nowrap}
+.tabla{width:100%;border-collapse:collapse;font-size:6.8pt}.tabla td{padding:.3mm .8mm;border-bottom:.2mm solid #eadde1;vertical-align:top}.tabla td:first-child{font-weight:700;white-space:nowrap}
 .rejilla{width:100%;border-collapse:collapse;font-size:7pt;text-align:center;margin:.4mm 0}.rejilla th,.rejilla td{border:.2mm solid #d9c2ca;padding:.5mm .3mm}.rejilla th{color:#8E3551;padding:.5mm 1mm;text-align:left}
 .paso2{background:#f8e8ee;border-color:#e2bfcb;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pie{margin-top:auto;font-size:6.3pt;color:#555;text-align:center;border-top:.2mm solid #ddd;padding-top:1mm}
@@ -51,9 +51,9 @@
 <link href="legal.css?v=71" rel="stylesheet"/><style>body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}</style><link rel="stylesheet" href="portal_v70.css?v=74"><style id="v70-specific">body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}body>header p{color:#fff!important;opacity:1}.symbol{color:#8E3551!important;background:#F8E8EE!important}.cta{color:#8E3551!important}#results article strong{color:#000!important;font-weight:750}</style><link rel="stylesheet" href="css/formacion.css?v=1"><link rel="stylesheet" href="css/navegacion.css?v=87"><link rel="stylesheet" href="css/cuenta.css?v=4"><script src="cuenta.js?v=6" defer></script><script src="tema_oscuro.js?v=4"></script></head><body><header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a><a class="pcBack" href="formacion_gasometria.html">Gasometría paso a paso</a><span class="pcAcciones"></span></nav><h1>Chuleta de gasometría</h1><p>Tarjeta de bolsillo: lectura en cuatro pasos.</p></div></header><main class="wrap main"><section class="panel noPrint"><p>Se imprime en un A4 vertical con dos tarjetas iguales. Recorta por la línea de puntos y dobla por el centro: queda una tarjeta de doble cara de 9,5 × 13,5 cm. Se lee bien también en blanco y negro.</p><button type="button" id="imprimir">Imprimir</button></section>
 <div class="vista" tabindex="0" role="region" aria-label="Vista previa de la chuleta"><div class="hoja"><div class="par"><article class="cara frente"><div class="banda"><strong>Lectura de la gasometría</strong><span>El método</span></div>
 <p class="clave">Siempre en orden: anión gap → HCO₃ → pCO₂ → pH. Un pH normal puede esconder dos trastornos.</p>
-<section class="bloque"><h3><span class="n">1</span>Anión gap = Na − Cl − HCO₃</h3><p><b>Más de 12:</b> hay un ácido nuevo, sea cual sea el pH. Vale con la bioquímica.</p></section>
+<section class="bloque"><h3><span class="n">1</span>Anión gap = Na − Cl − HCO₃</h3><p><b>Más de 12:</b> hay un ácido nuevo, sea cual sea el pH.</p></section>
 <section class="bloque"><h3><span class="n">2</span>Bicarbonato</h3>
-<table class="tabla"><tr><td>Gap normal</td><td><b>&lt;21</b> acidosis con gap normal · <b>&gt;28</b> alcalosis metabólica (o compensación de hipercapnia crónica)</td></tr><tr><td>Gap alto</td><td>Compara lo que sube el gap (gap − 10) con lo que baja el HCO₃ (24 − HCO₃)</td></tr><tr><td>· parecidos</td><td>Solo acidosis con gap alto</td></tr><tr><td>· HCO₃ baja más</td><td>+ acidosis con gap normal (diarrea, cloro)</td></tr><tr><td>· HCO₃ baja menos</td><td>+ alcalosis metabólica (vómitos, diuréticos)</td></tr></table></section>
+<table class="tabla"><tr><td>Gap normal</td><td><b>&lt;21</b> acidosis con gap normal · <b>&gt;28</b> alcalosis metabólica (o compensa una hipercapnia)</td></tr><tr><td>Gap alto</td><td>Compara lo que sube el gap (gap − 10) con lo que baja el HCO₃ (24 − HCO₃)</td></tr><tr><td>· parecidos</td><td>Solo acidosis con gap alto</td></tr><tr><td>· HCO₃ baja más</td><td>+ acidosis con gap normal (diarrea, cloro)</td></tr><tr><td>· HCO₃ baja menos</td><td>+ alcalosis metabólica (vómitos, diuréticos)</td></tr></table></section>
 <section class="bloque"><h3><span class="n">3</span>pCO₂: ¿la que toca para ese HCO₃?</h3>
 <table class="rejilla" id="cMet"></table>
 <p>Margen ±3 (±5 si el HCO₃ es alto). <b>Más alta:</b> + acidosis respiratoria. <b>Más baja:</b> + alcalosis respiratoria.</p></section>
