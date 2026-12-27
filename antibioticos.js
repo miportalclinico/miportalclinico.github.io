@@ -74,6 +74,12 @@
         '</div></div>';
     }
 
+    // Vía subcutánea: la dosis y la nota son de cada fármaco; lo común a todos va aquí.
+    function subcutanea(s) {
+      return '<div id="sc"><dt>Vía subcutánea</dt><dd' + (s.evitar ? ' class="scEvitar"' : '') + '><b>' + esc(s.pauta) + '</b><p>' + esc(s.nota) + '</p>' +
+        '<p class="scComun">Fuera de ficha técnica. Para paciente estable sin vía venosa ni oral; no en shock ni en infección grave. Mismo ajuste renal que por vía IV. Catéter flexible en abdomen, muslo o brazo, en piel sana y sin edema; perfusión lenta, y cambiar de sitio si duele o se enrojece.</p></dd></div>';
+    }
+
     function ficha() {
       const a = D.find((x) => x.id === estado.actual);
       $('ficha').classList.toggle('enInicio', !a);
@@ -110,7 +116,7 @@
         '<div class="status" id="status" role="status"></div></section>';
 
       // 2. Preparación.
-      h += '<dl class="kv" id="prep"><div><dt>Presentación</dt><dd>' + esc(a.presentacion) + '</dd></div>' + (a.diluyentes.length || a.diluNota ? '<div><dt>Diluyentes</dt><dd>' + a.diluyentes.map(dil).join('') + (a.diluNota ? '<p>' + esc(a.diluNota) + '</p>' : '') + '</dd></div>' : '') + '<div><dt>Administración</dt><dd>' + esc(a.administracion) + '</dd></div></dl>';
+      h += '<dl class="kv" id="prep"><div><dt>Presentación</dt><dd>' + esc(a.presentacion) + '</dd></div>' + (a.diluyentes.length || a.diluNota ? '<div><dt>Diluyentes</dt><dd>' + a.diluyentes.map(dil).join('') + (a.diluNota ? '<p>' + esc(a.diluNota) + '</p>' : '') + '</dd></div>' : '') + '<div><dt>Administración</dt><dd>' + esc(a.administracion) + '</dd></div>' + (a.subcutanea ? subcutanea(a.subcutanea) : '') + '</dl>';
 
       // 3–8. Espectro, contraindicaciones, efectos adversos, interacciones, farmacología práctica y fuentes.
       h += '<div class="folds">' +

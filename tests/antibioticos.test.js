@@ -121,6 +121,27 @@ test('Antibióticos: el enlace a EUCAST encuentra el fármaco (null si no está)
   for (const a of D) if (a.eucast) assert.ok(DATA.some((r) => norm(r[1]).includes(norm(a.eucast))), a.id + ': «' + a.eucast + '» no está en eucast_datos.js');
 });
 
+test('Antibióticos: vía subcutánea', async () => {
+  const con7 = D.filter((a) => a.subcutanea);
+  assert.deepEqual(con7.map((a) => a.id).sort(), ['amikacina', 'ampicilina', 'cefepima', 'ceftriaxona', 'ertapenem', 'teicoplanina', 'tobramicina']);
+  for (const a of con7) {
+    assert.match(a.subcutanea.pauta, /\d ml SF 0,9 % en \d+(?:–\d+)? min/, a.id + ': dilución y tiempo');
+    assert.ok(a.subcutanea.nota, a.id + ': falta la nota');
+    // Aminoglucósidos: riesgo de necrosis de la piel, no se ofrecen como vía normal.
+    assert.equal(!!a.subcutanea.evitar, a.familia === 'Aminoglucósidos', a.id);
+    assert.equal(/SC/.test(a.vias), !a.subcutanea.evitar, a.id + ': SC en las vías');
+  }
+  await con('antibioticos.html', async (c) => {
+    await c.page.click('#items [data-id=ertapenem]');
+    assert.match(await c.page.locator('#sc').innerText(), /1 g en 50 ml[\s\S]*Fuera de ficha técnica/);
+    await c.page.click('#items [data-id=amikacina]');
+    assert.equal(await c.page.locator('#sc .scEvitar').count(), 1);
+    await c.page.click('#items [data-id=meropenem]');
+    assert.equal(await c.page.locator('#sc').count(), 0);
+    assert.deepEqual(c.errores, []);
+  });
+});
+
 test('Antibióticos: página, tramo por filtrado y copia', async () => {
   await con('antibioticos.html', async (c) => {
     const p = c.page;
