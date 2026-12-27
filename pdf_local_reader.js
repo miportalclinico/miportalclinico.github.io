@@ -220,7 +220,11 @@
     const times=[...new Set(chosen.map(m=>m.time).filter(Boolean).map(x=>x.padStart(5,'0')))];const time=['extraccion','realizacion','orden'].includes(dateSource)&&times.length===1&&/^([01]\d|2[0-3]):[0-5]\d$/.test(times[0])?times[0]:'';
     const births=[...new Set([...s.matchAll(new RegExp('(?:Fecha\\s*(?:de\\s*)?nacimiento|\\bFN)\\s*:\\s*'+dateRe,'gi'))].map(m=>toISO(m[1],true)).filter(Boolean))];const dob=births.length===1?births[0]:'';
     let age=null;if(dob&&date){let d=new Date(date+'T00:00:00Z'),b=new Date(dob+'T00:00:00Z');let years=d.getUTCFullYear()-b.getUTCFullYear();if(d.getUTCMonth()<b.getUTCMonth()||(d.getUTCMonth()===b.getUTCMonth()&&d.getUTCDate()<b.getUTCDate()))years--;if(years>=0&&years<=120)age=years;}
-    const service=(s.match(/\bServicio\s*:\s*(.*?)(?=Categ\.?\s*prof|Centro solicitante|Diagn[oó]stico:|Observaciones:|Determinaci[oó]n|$)/i)||s.match(/\bSolicitado\s+por\s*:\s*(.*?)(?=Laboratorio\s*:|Fecha\s*orden|Datos de la orden|Descripci[oó]n|$)/i))?.[1]?.trim()||'';
+    // El servicio acaba en su renglón (o en la etiqueta siguiente): en un texto pegado, detrás viene la analítica.
+    // Si el renglón solo trae la etiqueta, vale el siguiente cuando es un nombre, sin cifras ni dos puntos.
+    const rows=String(text||'').split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+    const rowValue=label=>{for(const [i,row] of rows.entries()){const m=row.match(new RegExp('(?:^|[^\\p{L}])'+label+'\\s*:\\s*(.*)$','iu'));if(!m)continue;const v=m[1].split(/(?:^|\s+)(?:Categ\.?\s*prof|Centro\s+solicitante|Determinaci[oó]n|Descripci[oó]n|Datos\s+de\s+la\s+orden|Fecha\s|N[º°o]\.?\s*(?:de\s*)?petici|N[úu]mero\s+de\s+petici|Hemograma|Bioqu[ií]mica|Gasometr[ií]a|\p{L}+\s*:)/iu)[0].trim();if(v)return v;if(!m[1]&&rows[i+1]&&!/[:\d]/.test(rows[i+1]))return rows[i+1];}return '';};
+    const service=rowValue('Servicio')||rowValue('Solicitado\\s+por');
     const petitions=[...new Set([...s.matchAll(/(?:N[º°o]\.?\s*(?:de\s*)?|N[úu]mero\s+de\s+)petici[oó]n\s*:\s*(\d[\d_]*)/gi)].map(m=>m[1]))];const petition=petitions.length===1?petitions[0]:'';
     return {identities,date,dates,dateSource,service,petition,time,dob,sex,demographicConflict:sexes.length>1||births.length>1,petitionConflict:petitions.length>1,age};
   }

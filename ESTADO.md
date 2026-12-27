@@ -119,6 +119,7 @@
 - Los apartados 1, 2 y 3 de los dos modos comparten medidas (títulos, botones, cuadros de texto, márgenes y color azul de la sección). Las reglas comunes están en `editor_analiticas.html`, bajo «Analizador y Evolucionador: mismas medidas»; un cambio de tamaño se hace ahí y vale para los dos. Lo que solo tiene el Evolucionador (lista de analíticas, seguimiento) sigue compacto en las clases `evo…`.
 - Retirada la frase «Puedes modificarlo a mano; «Regenerar» vuelve a aplicar el formato».
 - El Evolucionador tiene ahora el mismo botón «Elegir PDF o TXT», «Deshacer cambios manuales», enlace a Copilot y nota final que el Analizador (los dos últimos se clonan de él), y los avisos de copiar y de cambios manuales salen bajo el informe.
+- Corregido después: con texto pegado, el resumen del apartado 1 repetía la analítica entera detrás del servicio. `metadata()` (pdf_local_reader.js) lee ahora el servicio solo hasta el final de su renglón o la etiqueta siguiente.
 
 ## 26/12/2026 · Claude · Icono de las pestañas y cabecera de Terapia inhalada (pedido por Javier)
 
