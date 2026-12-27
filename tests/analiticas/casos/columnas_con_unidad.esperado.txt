@@ -1,0 +1,9 @@
+# Informe
+(vacío)
+
+# Valores leídos
+
+# No reconocidas
+Creatinina	2,1	1,8	1,4	mg/dL	0,7-1,2  {Varios resultados en la misma fila (¿columnas de varias fechas?): copia solo la columna que quieras}
+Potasio	5,9	5,1	4,4	mEq/L	3,5-5,1  {Varios resultados en la misma fila (¿columnas de varias fechas?): copia solo la columna que quieras}
+Hemoglobina	8,1	9,0	9,2	g/dL	12-16  {Varios resultados en la misma fila (¿columnas de varias fechas?): copia solo la columna que quieras}
