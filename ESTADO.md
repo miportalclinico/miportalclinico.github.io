@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 27/12/2026 (Claude, Formación: gasometría paso a paso).
 > Última actualización: 27/12/2026 (Claude, lectores: tratamientos en prosa y analíticas con varias fechas).
 > Última actualización: 27/12/2026 (Claude, estilo común en las páginas antiguas y Novedades).
 > Última actualización: 27/12/2026 (Claude, menú de cuenta y área privada más rápidos).
@@ -61,6 +62,12 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 27/12/2026 · Claude · Formación: gasometría paso a paso (pedido por Javier)
+- `formacion_gasometria.html` + `.js` (Formación › Pruebas complementarias): versión docente y sencilla del enfoque del IBCC, con texto propio y los capítulos enlazados en Referencias. Orden: anión gap (sin corregir), HCO₃, pCO₂ esperable y pH al final. Doce casos.
+- `formacion_gasometria_datos.js`: reglas de compensación, lectura automática (`GASOMETRIA.leer`) y casos, sin DOM. El pH de cada caso se calcula (Henderson-Hasselbalch) y las tablas de la página y de la chuleta salen de las mismas reglas que corrigen los casos.
+- `formacion_gasometria_chuleta.html` + `.js`: tarjeta de bolsillo, dos por A4.
+- Rangos y tablas iguales a los de la ficha de gasometría del manual de planta (HCO₃ 21–28, pCO₂ 35–48, gap ≤12). Si se cambian en un sitio, cambiarlos en el otro. **Pendiente:** enlazarlas cuando el manual esté en la web.
 
 ## 27/12/2026 · Claude · Lectores: tratamientos en prosa y analíticas con varias fechas (elegido por Javier)
 

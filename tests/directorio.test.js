@@ -68,7 +68,11 @@ test('Directorio: en el móvil los filtros se despliegan con un botón que dice 
 
 for (const [quien, permisos, misma] of [['quien consulta', {}, true], ['un administrador', { is_admin: true }, false]]) {
   test('Directorio: en el móvil la fila cabe para ' + quien, () => con(390, permisos, async (page) => {
-    const fila = page.locator('.entry').first(), num = await caja(fila.locator('.num')), acc = await caja(fila.locator('.entry-actions'));
+    // Las dos medidas a la vez: para un administrador la lista se vuelve a dibujar cuando llegan sus datos.
+    const { num, acc } = await page.evaluate(() => {
+      const fila = document.querySelector('.entry'), medir = (s) => fila.querySelector(s).getBoundingClientRect().toJSON();
+      return { num: medir('.num'), acc: medir('.entry-actions') };
+    });
     assert.equal(acc.y < num.y + num.height, misma);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }));

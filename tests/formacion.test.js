@@ -207,6 +207,52 @@ test('Chuleta de hemograma: dos tarjetas de doble cara en una sola página A4, s
   assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, 1);
 }));
 
+test('Gasometría: las respuestas de cada caso son las previstas y las tablas siguen las reglas', () => con('formacion_pruebas.html', async (c) => {
+  assert.equal(await c.page.locator('a.card[href="formacion_gasometria.html"]').count(), 1);
+  await c.page.goto(c.page.url().replace('formacion_pruebas.html', 'formacion_gasometria.html'));
+  const r = await c.page.evaluate(() => {
+    const G = window.GASOMETRIA, F = window.FORMACION_GASOMETRIA, out = {}, mal = [];
+    for (const k of G.CASOS) {
+      const L = G.leer(k);
+      out[k.id] = [L.ag, L.met, L.pco2, L.ph, L.tiempo].join(' ');
+      for (const p of F.pasos(k).lista) if (!(p.opciones || F.OPC[p.k]).some((o) => o[0] === (p.k === 'dx' ? k.dx[0] : L[p.k]))) mal.push(k.id + ':' + p.k);
+      if (new Set(k.dx).size !== 4) mal.push(k.id + ': dx');
+    }
+    return { out, mal };
+  });
+  assert.deepEqual(r.mal, []);
+  assert.deepEqual(r.out, {
+    cad: '26 ag esperable acidemia ', diarrea: '10 cl esperable acidemia ', vomitos: '10 alc esperable alcalemia ',
+    opioide: '10 normal alta acidemia aguda', epoc: '10 alc alta acidemia sobre', tep: '11 normal baja alcalemia aguda',
+    sepsis: '22 ag baja normal ', tipo4: '9 cl esperable acidemia ', alcoholica: '25 ag_alc esperable normal ',
+    mixta: '18 ag_cl esperable acidemia ', agotamiento: '21 ag alta acidemia ', obesidad: '10 alc alta acidemia cronica',
+  });
+  assert.match(await c.texto('tablaMet'), /10\s*23/);
+  assert.match(await c.texto('tablaResp'), /60\s*26\s*31/);
+}));
+
+test('Gasometría: un caso completo (sepsis con pH normal)', () => con('formacion_gasometria.html', async (c) => {
+  await c.pulsar('#casos [data-caso="6"]');
+  const elegir = async (k, v) => { await c.page.click(`#pasos button.opcion[data-k="${k}"][data-v="${v}"]`); await c.pulsar('#comprobar'); };
+  await elegir('ag_', 'alto'); await elegir('met', 'ag');
+  await elegir('pco2', 'esperable'); // error a propósito
+  assert.doesNotMatch(await c.texto('pasos'), /tiritona/); // la clínica no aparece hasta el final
+  await elegir('ph', 'normal');
+  assert.match(await c.texto('pasos'), /tiritona/);
+  await elegir('dx', 'Sepsis con acidosis láctica y alcalosis respiratoria');
+  const t = await c.texto('pasos');
+  assert.match(t, /Resultado: 4 de 5/);
+  assert.match(t, /Acidosis metabólica con anión gap alto, con alcalosis respiratoria añadida \(pH 7,42, pCO₂ 22/);
+}));
+
+test('Chuleta de gasometría: dos tarjetas de doble cara en una sola página A4, sin desbordarse', () => con('formacion_gasometria_chuleta.html', async (c) => {
+  assert.equal(await c.page.locator('.cara').count(), 4);
+  assert.equal(await c.page.evaluate(() => [...document.querySelectorAll('.cara')].some((x) => x.scrollHeight > x.clientHeight + 1)), false);
+  await c.page.emulateMedia({ media: 'print' });
+  const pdf = await c.page.pdf({ preferCSSPageSize: true });
+  assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, 1);
+}));
+
 // ── Simulador de VMNI ──
 const VMNI = require('../formacion_vmni_motor.js');
 const VMNI_DATOS = require('../formacion_vmni_datos.js');
