@@ -199,11 +199,11 @@ window.ANTIBIOTICOS = [
     id: 'ampicilina',
     nombre: 'Ampicilina',
     marca: 'Gobemicina y EFG',
-    vias: 'IV',
+    vias: 'IV, SC',
     familia: 'Penicilinas',
     grupo: 'Aminopenicilina',
     eucast: 'Ampicilina',
-    clave: ['Tiempo-dependiente', 'Solo IV', 'Embarazo: puede usarse'],
+    clave: ['Tiempo-dependiente', 'Sin vía oral', 'Embarazo: puede usarse'],
     actua: 'Aminopenicilina: bloquea la síntesis de la pared bacteriana. Mismo espectro que amoxicilina.',
     tramos: [
       { id: 'n', etq: '>50', min: 50, estricto: true },
@@ -255,6 +255,7 @@ window.ANTIBIOTICOS = [
     diluyentes: ['SF 0,9 %'],
     diluNota: 'Solo SF: en SG 5 % se degrada. Usar en 4 h como máximo.',
     administracion: 'Perfusión IV en 15–30 min. Admite IV directa lenta en 3–5 min.',
+    subcutanea: { pauta: '1 g en 50 ml SF 0,9 % en 20 min.', nota: 'Poco práctica: hacen falta varias dosis al día. No sirve para la dosis alta (meningitis, endocarditis).' },
     cubre: [
       'Enterococcus faecalis',
       'Listeria monocytogenes',
@@ -292,9 +293,12 @@ window.ANTIBIOTICOS = [
     ],
     fuentes: [
       'Ficha técnica de Gobemicina (CIMA, AEMPS), apartado 4.2.',
-      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 2 g × 3 IV; alta 2 g × 4 IV; meningitis 2 g × 6 IV.'
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 2 g × 3 IV; alta 2 g × 4 IV; meningitis 2 g × 6 IV.',
+      'Antibióticos para uso subcutáneo (infografía, SEMERGEN).',
+      'Di Bella S et al. When and How to Use Subcutaneous Antibiotics. Clin Infect Dis 2026;82(4):e662–73.',
+      'Uso de la vía subcutánea en cuidados paliativos (monografía n.º 4, SECPAL).'
     ],
-    pendiente: ['Dosis por tramo renal (la ficha técnica da intervalos amplios).']
+    pendiente: ['Vía subcutánea (fuera de ficha técnica): dosis y dilución.', 'Dosis por tramo renal (la ficha técnica da intervalos amplios).']
   },
   {
     id: 'piptazo',
@@ -895,7 +899,7 @@ window.ANTIBIOTICOS = [
     id: 'ceftriaxona',
     nombre: 'Ceftriaxona',
     marca: 'EFG',
-    vias: 'IV, IM',
+    vias: 'IV, IM, SC',
     familia: 'Cefalosporinas',
     grupo: 'Cefalosporina de 3.ª generación',
     eucast: 'Ceftriaxona',
@@ -940,6 +944,7 @@ window.ANTIBIOTICOS = [
     diluyentes: ['SF 0,9 %', 'SG 5 %'],
     diluNota: 'Nunca con soluciones que lleven calcio (Ringer lactato, Hartmann, nutrición parenteral) en la misma vía: precipita.',
     administracion: 'Perfusión IV en 30 min (obligada con 2 g). 1 g admite IV directa lenta en 5 min.',
+    subcutanea: { pauta: '1 g en 50–100 ml SF 0,9 % en 15–30 min; 2 g en 100 ml en 30 min. Cada 24 h.', nota: 'La mejor opción por esta vía: una dosis al día y mucha experiencia en ancianos. Si duele, reconstituir con lidocaína 1 % (entonces, nunca IV).' },
     cubre: ['Neumococo, también con sensibilidad disminuida a penicilina', 'Estreptococos', 'H. influenzae y M. catarrhalis', 'N. meningitidis y N. gonorrhoeae', 'Enterobacterias sin BLEE ni AmpC'],
     noCubre: ['Enterococcus (resistencia natural)', 'Listeria', 'Pseudomonas', 'SARM', 'Anaerobios (B. fragilis)', 'Atípicos', 'Enterobacterias con BLEE o con AmpC de riesgo alto (Enterobacter, K. aerogenes, C. freundii)'],
     espectroNota: 'S. aureus sensible a meticilina: actividad limitada; si se usa, dosis alta. Serratia, Morganella y Providencia (AmpC de riesgo bajo): válida si es sensible en el antibiograma. En las de riesgo alto, evitarla en infección invasiva aunque salga sensible: puede aparecer resistencia durante el tratamiento.',
@@ -953,8 +958,12 @@ window.ANTIBIOTICOS = [
       ['Difusión', 'Buena en LCR con meninges inflamadas, pulmón, orina y hueso. Muy alta en bilis (barro biliar).'],
       ['Respuesta esperable', 'Mejoría en 48–72 h; en neumonía, la imagen radiológica tarda semanas y no indica fracaso.']
     ],
-    fuentes: ['Ficha técnica de ceftriaxona (CIMA, AEMPS), apartados 4.2, 4.3, 4.4 y 6.2.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 2 g × 1 IV; alta 2 g × 2 IV o 4 g × 1 IV.', 'IDSA 2024 Guidance on the Treatment of Antimicrobial-Resistant Gram-Negative Infections (AmpC).', 'EUCAST Expert Rules v3.2, Enterobacterales (AmpC).'],
-    pendiente: ['Dosis habitual: 2 g frente a 1 g cada 24 h.', 'Obesidad: 2 g cada 12 h con más de 120 kg.']
+    fuentes: ['Ficha técnica de ceftriaxona (CIMA, AEMPS), apartados 4.2, 4.3, 4.4 y 6.2.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 2 g × 1 IV; alta 2 g × 2 IV o 4 g × 1 IV.', 'IDSA 2024 Guidance on the Treatment of Antimicrobial-Resistant Gram-Negative Infections (AmpC).', 'EUCAST Expert Rules v3.2, Enterobacterales (AmpC).',
+      'Antibióticos para uso subcutáneo (infografía, SEMERGEN).',
+      'Di Bella S et al. When and How to Use Subcutaneous Antibiotics. Clin Infect Dis 2026;82(4):e662–73.',
+      'Roubaud-Baudron C et al. Tolerance of subcutaneously administered antibiotics. Age Ageing 2017;46(1):151–5.',
+      'Uso de la vía subcutánea en cuidados paliativos (monografía n.º 4, SECPAL).'],
+    pendiente: ['Vía subcutánea (fuera de ficha técnica): dosis y dilución.', 'Dosis habitual: 2 g frente a 1 g cada 24 h.', 'Obesidad: 2 g cada 12 h con más de 120 kg.']
   },
   {
     id: 'cefotaxima',
@@ -1210,11 +1219,11 @@ window.ANTIBIOTICOS = [
     id: 'cefepima',
     nombre: 'Cefepima',
     marca: 'Maxipime y EFG',
-    vias: 'IV',
+    vias: 'IV, SC',
     familia: 'Cefalosporinas',
     grupo: 'Cefalosporina de 4.ª generación',
     eucast: 'Cefepima',
-    clave: ['Tiempo-dependiente', 'Solo IV', 'Embarazo: puede usarse'],
+    clave: ['Tiempo-dependiente', 'Sin vía oral', 'Embarazo: puede usarse'],
     actua: 'Cefalosporina de 4.ª generación: bloquea la síntesis de la pared bacteriana; activa frente a Pseudomonas y enterobacterias con AmpC.',
     tramos: [
       { id: 'n', etq: '>50', min: 50, estricto: true },
@@ -1259,6 +1268,7 @@ window.ANTIBIOTICOS = [
     diluyentes: ['SF 0,9 %', 'SG 5 %'],
     diluNota: 'Reconstituir con agua para inyección y diluir en 50–100 ml.',
     administracion: 'Perfusión IV en 30 min. Admite IV directa lenta en 3–5 min.',
+    subcutanea: { pauta: '1 g en 50 ml SF 0,9 % en 30 min.', nota: 'Poca experiencia. Con 2 g por dosis hay aún menos datos.' },
     cubre: ['Pseudomonas aeruginosa', 'Enterobacterias, también con AmpC (Enterobacter, K. aerogenes, C. freundii, Serratia, Morganella)', 'Neumococo y estreptococos', 'S. aureus sensible a meticilina', 'H. influenzae y M. catarrhalis', 'N. meningitidis'],
     noCubre: ['Enterococcus', 'Listeria', 'SARM', 'Anaerobios (B. fragilis)', 'Enterobacterias con BLEE (poco fiable) o carbapenemasa', 'Atípicos'],
     espectroNota: 'De elección en infección invasiva por enterobacterias con AmpC de riesgo alto (Enterobacter, K. aerogenes, C. freundii), a dosis alta, si es sensible y no hay BLEE.',
@@ -1272,8 +1282,11 @@ window.ANTIBIOTICOS = [
       ['Difusión', 'Buena en LCR con meninges inflamadas, pulmón, orina, bilis y peritoneo.'],
       ['Respuesta esperable', 'Mejoría en 48–72 h. Confusión o mioclonías nuevas: pensar en toxicidad antes que en fracaso.']
     ],
-    fuentes: ['Ficha técnica de cefepima (CIMA, AEMPS), apartados 4.2 y 4.4.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 1 g × 3 IV o 2 g × 2 IV; alta 2 g × 3 IV.', 'IDSA 2024 Guidance on the Treatment of Antimicrobial-Resistant Gram-Negative Infections (AmpC).', 'EUCAST Expert Rules v3.2, Enterobacterales (AmpC).'],
-    pendiente: ['Dosis habitual: 2 g cada 12 h (también vale 1 g cada 8 h).', 'Hemodiálisis: 500 mg cada 24 h (habitual) y 1 g cada 24 h (alta).']
+    fuentes: ['Ficha técnica de cefepima (CIMA, AEMPS), apartados 4.2 y 4.4.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: estándar 1 g × 3 IV o 2 g × 2 IV; alta 2 g × 3 IV.', 'IDSA 2024 Guidance on the Treatment of Antimicrobial-Resistant Gram-Negative Infections (AmpC).', 'EUCAST Expert Rules v3.2, Enterobacterales (AmpC).',
+      'Antibióticos para uso subcutáneo (infografía, SEMERGEN).',
+      'Di Bella S et al. When and How to Use Subcutaneous Antibiotics. Clin Infect Dis 2026;82(4):e662–73.',
+      'Uso de la vía subcutánea en cuidados paliativos (monografía n.º 4, SECPAL).'],
+    pendiente: ['Vía subcutánea (fuera de ficha técnica): dosis y dilución.', 'Dosis habitual: 2 g cada 12 h (también vale 1 g cada 8 h).', 'Hemodiálisis: 500 mg cada 24 h (habitual) y 1 g cada 24 h (alta).']
   },
   {
     id: 'ceftarolina',
@@ -1677,11 +1690,11 @@ window.ANTIBIOTICOS = [
     id: 'ertapenem',
     nombre: 'Ertapenem',
     marca: 'Invanz y EFG',
-    vias: 'IV',
+    vias: 'IV, SC',
     familia: 'Carbapenémicos',
     grupo: 'Carbapenémico sin actividad antipseudomónica',
     eucast: 'Ertapenem',
-    clave: ['Una dosis al día', 'Solo IV', 'Embarazo: puede usarse'],
+    clave: ['Una dosis al día', 'Sin vía oral', 'Embarazo: puede usarse'],
     actua: 'Carbapenémico: bloquea la síntesis de la pared bacteriana. Vida media larga; no cubre Pseudomonas.',
     tramos: [
       { id: 'n', etq: '>30', min: 30, estricto: true },
@@ -1720,6 +1733,7 @@ window.ANTIBIOTICOS = [
     diluyentes: ['SF 0,9 %'],
     diluNota: 'Solo SF: en SG 5 % no es estable. Reconstituir con 10 ml y diluir en 50 ml. Usar en 6 h.',
     administracion: 'Perfusión IV en 30 min. Admite IM (con lidocaína).',
+    subcutanea: { pauta: '1 g en 50 ml SF 0,9 % en 30 min, cada 24 h.', nota: 'Buena opción en infección por BLEE sin vía venosa: absorción alrededor del 90 % y buena tolerancia.' },
     cubre: ['Enterobacterias, también con BLEE o AmpC', 'Anaerobios, incluido B. fragilis', 'Estreptococos, neumococo y S. aureus sensible a meticilina', 'H. influenzae y M. catarrhalis'],
     noCubre: ['Pseudomonas aeruginosa', 'Acinetobacter', 'Enterococcus', 'SARM', 'Enterobacterias con carbapenemasa', 'Atípicos'],
     espectroNota: 'Ahorra el uso de meropenem cuando no hace falta cubrir Pseudomonas.',
@@ -1733,8 +1747,12 @@ window.ANTIBIOTICOS = [
       ['Difusión', 'Buena en peritoneo, piel, pulmón y orina. No es útil en meningitis.'],
       ['Respuesta esperable', 'Mejoría en 48–72 h.']
     ],
-    fuentes: ['Ficha técnica de Invanz (CIMA, AEMPS), apartados 4.2, 4.5 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 1 g × 1 IV en 30 min.'],
-    pendiente: ['ClCr ≤30 y hemodiálisis: la ficha técnica española no recomienda usarlo (sin datos suficientes); los 500 mg al día son de la estadounidense.', 'Dosis alta (1 g cada 12 h, fuera de ficha técnica).']
+    fuentes: ['Ficha técnica de Invanz (CIMA, AEMPS), apartados 4.2, 4.5 y 6.6.', 'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 1 g × 1 IV en 30 min.',
+      'Antibióticos para uso subcutáneo (infografía, SEMERGEN).',
+      'Di Bella S et al. When and How to Use Subcutaneous Antibiotics. Clin Infect Dis 2026;82(4):e662–73.',
+      'Roubaud-Baudron C et al. Tolerance of subcutaneously administered antibiotics. Age Ageing 2017;46(1):151–5.',
+      'Uso de la vía subcutánea en cuidados paliativos (monografía n.º 4, SECPAL).'],
+    pendiente: ['Vía subcutánea (fuera de ficha técnica): dosis y dilución.', 'ClCr ≤30 y hemodiálisis: la ficha técnica española no recomienda usarlo (sin datos suficientes); los 500 mg al día son de la estadounidense.', 'Dosis alta (1 g cada 12 h, fuera de ficha técnica).']
   },
   {
     id: 'merovabor',
@@ -2455,6 +2473,7 @@ window.ANTIBIOTICOS = [
     diluyentes: ['SF 0,9 %', 'SG 5 %'],
     diluNota: 'Diluir en 100 ml.',
     administracion: 'Perfusión IV en 30–60 min.',
+    subcutanea: { pauta: 'Evitar. Si no hay otra opción: 100 mg en 50–100 ml SF 0,9 % en 20–30 min.', nota: 'Los aminoglucósidos pueden dar necrosis de la piel y por esta vía el pico es más bajo, cuando su efecto depende de él. No usarla sola.', evitar: true },
     cubre: ['Enterobacterias (también muchas con BLEE)', 'Pseudomonas aeruginosa', 'S. aureus (en combinación)'],
     noCubre: ['Anaerobios', 'Estreptococos y neumococo (solos)', 'Atípicos', 'Stenotrophomonas, Burkholderia'],
     espectroNota: 'En ITU puede usarse solo; en el resto, combinado con un betalactámico.',
@@ -2490,9 +2509,12 @@ window.ANTIBIOTICOS = [
     ],
     fuentes: [
       'Ficha técnica de tobramicina (CIMA, AEMPS), apartados 4.2 y 4.4.',
-      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 6–7 mg/kg × 1 IV.'
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 6–7 mg/kg × 1 IV.',
+      'Antibióticos para uso subcutáneo (infografía, SEMERGEN).',
+      'Di Bella S et al. When and How to Use Subcutaneous Antibiotics. Clin Infect Dis 2026;82(4):e662–73.',
+      'Antibióticos por vía subcutánea (OMéDIT Grand Est): aminoglucósidos no recomendados.'
     ],
-    pendiente: ['Intervalos por tramo renal (dosis única diaria con intervalo ampliado).', 'Objetivo de niveles.']
+    pendiente: ['Vía subcutánea (fuera de ficha técnica): dosis y dilución.', 'Intervalos por tramo renal (dosis única diaria con intervalo ampliado).', 'Objetivo de niveles.']
   },
   {
     id: 'amikacina',
@@ -2540,6 +2562,7 @@ window.ANTIBIOTICOS = [
     diluyentes: ['SF 0,9 %', 'SG 5 %'],
     diluNota: 'Diluir en 100 ml.',
     administracion: 'Perfusión IV en 30–60 min.',
+    subcutanea: { pauta: 'Evitar. Si no hay otra opción: 500 mg en 100 ml SF 0,9 % en 30 min.', nota: 'Se han descrito úlceras y necrosis de la piel, y por esta vía el pico es más bajo, cuando su efecto depende de él. No usarla sola.', evitar: true },
     cubre: [
       'Enterobacterias (también muchas con BLEE)',
       'Pseudomonas aeruginosa',
@@ -2579,9 +2602,12 @@ window.ANTIBIOTICOS = [
     ],
     fuentes: [
       'Ficha técnica de amikacina (CIMA, AEMPS), apartados 4.2 y 4.4.',
-      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 25–30 mg/kg × 1 IV.'
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 25–30 mg/kg × 1 IV.',
+      'Antibióticos para uso subcutáneo (infografía, SEMERGEN).',
+      'Di Bella S et al. When and How to Use Subcutaneous Antibiotics. Clin Infect Dis 2026;82(4):e662–73.',
+      'Antibióticos por vía subcutánea (OMéDIT Grand Est): aminoglucósidos no recomendados.'
     ],
-    pendiente: ['Intervalos por tramo renal (dosis única diaria con intervalo ampliado).', 'Objetivo de niveles.']
+    pendiente: ['Vía subcutánea (fuera de ficha técnica): dosis y dilución.', 'Intervalos por tramo renal (dosis única diaria con intervalo ampliado).', 'Objetivo de niveles.']
   },
   {
     id: 'azitromicina',
@@ -3095,7 +3121,7 @@ window.ANTIBIOTICOS = [
     id: 'teicoplanina',
     nombre: 'Teicoplanina',
     marca: 'Targocid y EFG',
-    vias: 'IV, IM',
+    vias: 'IV, IM, SC',
     familia: 'Glucopéptidos',
     grupo: 'Glucopéptido',
     eucast: 'Teicoplanina',
@@ -3164,6 +3190,7 @@ window.ANTIBIOTICOS = [
     diluyentes: ['SF 0,9 %', 'SG 5 %'],
     diluNota: 'Reconstituir sin agitar (espuma). Puede darse sin diluir en bolo o diluido en 100 ml.',
     administracion: 'IV directa en 3–5 min o perfusión en 30 min. Admite IM (hasta 400 mg).',
+    subcutanea: { pauta: 'Dosis de 200–400 mg reconstituida, en 50–100 ml SF 0,9 % en 20–30 min, cada 24 h.', nota: 'Mejor hacer la carga por vía IV y seguir por vía subcutánea, con niveles. Es la que más reacciones locales da: no pasar de 600 mg por dosis (úlceras).' },
     cubre: [
       'S. aureus, también SARM',
       'Estafilococo coagulasa negativo (algunos resistentes)',
@@ -3193,9 +3220,13 @@ window.ANTIBIOTICOS = [
     ],
     fuentes: [
       'Ficha técnica de Targocid (CIMA, AEMPS), apartados 4.2 y 4.4.',
-      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 0,4 g × 1 IV; alta según indicación.'
+      'EUCAST Clinical Breakpoint Tables v16.0, tabla de dosis: 0,4 g × 1 IV; alta según indicación.',
+      'Antibióticos para uso subcutáneo (infografía, SEMERGEN).',
+      'Di Bella S et al. When and How to Use Subcutaneous Antibiotics. Clin Infect Dis 2026;82(4):e662–73.',
+      'Roubaud-Baudron C et al. Tolerance of subcutaneously administered antibiotics. Age Ageing 2017;46(1):151–5.',
+      'Uso de la vía subcutánea en cuidados paliativos (monografía n.º 4, SECPAL).'
     ],
-    pendiente: ['Objetivo de niveles.', 'Ajuste renal: intervalo frente a dosis reducida.']
+    pendiente: ['Vía subcutánea (fuera de ficha técnica): dosis y dilución.', 'Objetivo de niveles.', 'Ajuste renal: intervalo frente a dosis reducida.']
   },
   {
     id: 'dalbavancina',

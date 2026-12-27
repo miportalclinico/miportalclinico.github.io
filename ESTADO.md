@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 27/12/2026 (Claude, Antimicrobianos: vía subcutánea).
 > Última actualización: 27/12/2026 (Claude, Analíticas: mismo estilo en Analizador y Evolucionador).
 > Última actualización: 27/12/2026 (Claude, Formación: gasometría paso a paso).
 > Última actualización: 27/12/2026 (Claude, lectores: tratamientos en prosa y analíticas con varias fechas).
@@ -63,6 +64,11 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 27/12/2026 · Claude · Antimicrobianos: vía subcutánea (pedido por Javier)
+
+- Campo nuevo `subcutanea` en ampicilina, ceftriaxona, cefepima, ertapenem, teicoplanina, tobramicina y amikacina; sale en «Preparación», bajo «Administración». El aviso común (fuera de ficha técnica, paciente estable, sitio) está en `antibioticos.js`.
+- Tobramicina y amikacina salen como «Evitar» (necrosis de la piel y pico bajo). Pendiente de validar por Javier en las siete fichas.
 
 ## 27/12/2026 · Claude · Formación: gasometría paso a paso (pedido por Javier)
 - `formacion_gasometria.html` + `.js` (Formación › Pruebas complementarias): versión docente y sencilla del enfoque del IBCC, con texto propio y los capítulos enlazados en Referencias. Orden: anión gap (sin corregir), HCO₃, pCO₂ esperable y pH al final. Doce casos.
