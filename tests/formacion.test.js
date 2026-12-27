@@ -214,7 +214,7 @@ test('Gasometría: las respuestas de cada caso son las previstas y las tablas si
     const G = window.GASOMETRIA, F = window.FORMACION_GASOMETRIA, out = {}, mal = [];
     for (const k of G.CASOS) {
       const L = G.leer(k);
-      out[k.id] = [L.ag, L.met, L.pco2, L.ph, L.tiempo].join(' ');
+      out[k.id] = [L.ph, L.prim, L.pco2, L.tiempo || '-', L.ag, L.met].join(' ');
       for (const p of F.pasos(k).lista) if (!(p.opciones || F.OPC[p.k]).some((o) => o[0] === (p.k === 'dx' ? k.dx[0] : L[p.k]))) mal.push(k.id + ':' + p.k);
       if (new Set(k.dx).size !== 4) mal.push(k.id + ': dx');
     }
@@ -222,10 +222,10 @@ test('Gasometría: las respuestas de cada caso son las previstas y las tablas si
   });
   assert.deepEqual(r.mal, []);
   assert.deepEqual(r.out, {
-    cad: '26 ag esperable acidemia ', diarrea: '10 cl esperable acidemia ', vomitos: '10 alc esperable alcalemia ',
-    opioide: '10 normal alta acidemia aguda', epoc: '10 alc alta acidemia sobre', tep: '11 normal baja alcalemia aguda',
-    sepsis: '22 ag baja normal ', tipo4: '9 cl esperable acidemia ', alcoholica: '25 ag_alc esperable normal ',
-    mixta: '18 ag_cl esperable acidemia ', agotamiento: '21 ag alta acidemia ', obesidad: '10 alc alta acidemia cronica',
+    cad: 'acidemia ac_met esperable - 26 ag', diarrea: 'acidemia ac_met esperable - 10 cl', vomitos: 'alcalemia alc_met esperable - 10 alc',
+    opioide: 'acidemia ac_resp alta aguda 10 normal', epoc: 'acidemia ac_resp alta sobre 10 alc', tep: 'alcalemia alc_resp baja aguda 11 normal',
+    sepsis: 'normal mixto baja - 22 ag', tipo4: 'acidemia ac_met esperable - 9 cl', alcoholica: 'normal ninguno esperable - 25 ag_alc',
+    mixta: 'acidemia ac_met esperable - 18 ag_cl', agotamiento: 'acidemia ac_met alta - 21 ag', obesidad: 'acidemia ac_resp alta cronica 10 alc',
   });
   assert.match(await c.texto('tablaMet'), /10\s*23/);
   assert.match(await c.texto('tablaResp'), /60\s*26\s*31/);
@@ -234,14 +234,17 @@ test('Gasometría: las respuestas de cada caso son las previstas y las tablas si
 test('Gasometría: un caso completo (sepsis con pH normal)', () => con('formacion_gasometria.html', async (c) => {
   await c.pulsar('#casos [data-caso="6"]');
   const elegir = async (k, v) => { await c.page.click(`#pasos button.opcion[data-k="${k}"][data-v="${v}"]`); await c.pulsar('#comprobar'); };
-  await elegir('ag_', 'alto'); await elegir('met', 'ag');
+  await elegir('ph', 'normal'); await elegir('prim', 'mixto');
+  assert.match(await c.texto('informe'), /Cloro\s*Pendiente/); // el cloro no se necesita hasta el paso 4
   await elegir('pco2', 'esperable'); // error a propósito
+  assert.match(await c.texto('informe'), /Cloro\s*102/);
+  await elegir('ag_', 'alto');
   assert.doesNotMatch(await c.texto('pasos'), /tiritona/); // la clínica no aparece hasta el final
-  await elegir('ph', 'normal');
+  await elegir('met', 'ag');
   assert.match(await c.texto('pasos'), /tiritona/);
   await elegir('dx', 'Sepsis con acidosis láctica y alcalosis respiratoria');
   const t = await c.texto('pasos');
-  assert.match(t, /Resultado: 4 de 5/);
+  assert.match(t, /Resultado: 5 de 6/);
   assert.match(t, /Acidosis metabólica con anión gap alto, con alcalosis respiratoria añadida \(pH 7,42, pCO₂ 22/);
 }));
 

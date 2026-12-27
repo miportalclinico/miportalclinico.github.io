@@ -62,6 +62,7 @@ ul.alerta li::marker{color:#b53a3a}
 .rama ul.limpia{list-style:none;padding:0;margin:0}.limpia li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;padding:7px 0;margin:0;border-top:1px solid #eee3e6}.limpia li:first-child{border-top:0}.rama p+ul{margin-top:6px}.rama ul+p{margin-top:8px}
 .columnas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:680px;margin:12px 0 6px}.col p{margin:7px 0 0;font-size:13px;line-height:1.4}.col p b{display:block;color:#5a2236}
 .barras{display:grid;grid-template-columns:2fr 3fr;gap:4px;height:210px;font-size:12.5px}.na,.neg i{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;font-style:normal;font-weight:700;color:#24384a}.na{background:#e4e9ef}.neg{display:flex;flex-direction:column;gap:3px}.gap{background:#f1bccb}.bic{background:#bfdcf3}.clo{background:#d8e8c8}
+.informe td.pendiente{color:#56626e;font-style:italic}.arbol3 .limpia li{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
 .tablas{align-items:start}.comp{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}.comp caption{text-align:left;font-weight:800;font-size:13px;color:#4f5d6b;padding:4px 0 6px}.comp th,.comp td{padding:5px 8px;border-bottom:1px solid #e8ecf1;text-align:center}.comp thead th{background:#f8e8ee;color:#5a2236;font-size:12.5px}.comp tbody th{color:#8E3551}.comp .normal th,.comp .normal td{background:#eef7f0;color:#1d4a28}
 .tablaBlanca.corta{min-width:0}@media(max-width:560px){.tablaBlanca.corta th,.tablaBlanca.corta td{padding:7px 5px;white-space:normal;font-size:12.5px}}
 .otros{margin:0 0 10px;font-size:14px;line-height:1.5;color:#3c4a57}
@@ -77,19 +78,20 @@ ul.alerta li::marker{color:#b53a3a}
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
-<link href="legal.css?v=71" rel="stylesheet"/><style>body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}</style><link rel="stylesheet" href="portal_v70.css?v=74"><style id="v70-specific">body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}body>header p{color:#fff!important;opacity:1}.symbol{color:#8E3551!important;background:#F8E8EE!important}.cta{color:#8E3551!important}#results article strong{color:#000!important;font-weight:750}</style><link rel="stylesheet" href="css/formacion.css?v=1"><link rel="stylesheet" href="css/navegacion.css?v=87"><link rel="stylesheet" href="css/cuenta.css?v=4"><script src="cuenta.js?v=6" defer></script><script src="tema_oscuro.js?v=4"></script></head><body><header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a><a class="pcBack" href="formacion_pruebas.html">Pruebas complementarias</a><span class="pcAcciones"></span></nav><h1>Gasometría paso a paso</h1><p>Primero lo metabólico; el pH, al final.</p></div></header><main class="wrap main">
+<link href="legal.css?v=71" rel="stylesheet"/><style>body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}</style><link rel="stylesheet" href="portal_v70.css?v=74"><style id="v70-specific">body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}body>header p{color:#fff!important;opacity:1}.symbol{color:#8E3551!important;background:#F8E8EE!important}.cta{color:#8E3551!important}#results article strong{color:#000!important;font-weight:750}</style><link rel="stylesheet" href="css/formacion.css?v=1"><link rel="stylesheet" href="css/navegacion.css?v=87"><link rel="stylesheet" href="css/cuenta.css?v=4"><script src="cuenta.js?v=6" defer></script><script src="tema_oscuro.js?v=4"></script></head><body><header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a><a class="pcBack" href="formacion_pruebas.html">Pruebas complementarias</a><span class="pcAcciones"></span></nav><h1>Gasometría paso a paso</h1><p>Del pH a la causa en cuatro pasos, con casos.</p></div></header><main class="wrap main">
 <p class="chuleta"><a href="formacion_gasometria_chuleta.html">Imprimir la chuleta de bolsillo →</a></p>
 <details class="panel guia" open><summary>El método en 4 pasos</summary>
-<p>Lo habitual es empezar por el pH. Aquí se deja <strong>para el final</strong>: un pH normal puede esconder dos trastornos graves que se anulan. Si empiezas por el anión gap y el bicarbonato, no se te escapan.</p>
+<p>Los tres primeros pasos salen de la gasometría. El cuarto necesita el <strong>cloro</strong>, que muchas veces no está al principio: se completa cuando llega.</p>
 <ol class="metodo">
-<li><strong>Anión gap</strong> = Na − Cl − HCO₃. Si pasa de 12, hay un ácido nuevo en la sangre.</li>
-<li><strong>Bicarbonato (HCO₃).</strong> Con el gap normal, su valor ya dice si hay acidosis o alcalosis metabólica. Con el gap alto, compara lo que ha subido uno con lo que ha bajado el otro.</li>
-<li><strong>pCO₂.</strong> ¿Es la que corresponde a ese bicarbonato? Si no lo es, hay además un trastorno respiratorio.</li>
-<li><strong>pH.</strong> Solo dice qué trastorno gana. Después, la clínica explica por qué.</li>
+<li><strong>pH.</strong> ¿Bajo (acidemia), alto (alcalemia) o normal?</li>
+<li><strong>pCO₂ y HCO₃.</strong> ¿Cuál de los dos explica ese pH? La pCO₂ es la parte respiratoria; el HCO₃, la metabólica.</li>
+<li><strong>Compensación.</strong> El otro valor, ¿está donde debería? Si no, hay un segundo trastorno.</li>
+<li><strong>Anión gap, cuando tengas el cloro.</strong> Imprescindible en la acidosis metabólica, para buscar la causa.</li>
 </ol>
-<div class="arbol arbol2">
-<div class="rama"><p class="nodo">Anión gap normal (12 o menos)</p><ul class="limpia"><li><b>HCO₃ &lt;21</b><span>Acidosis con anión gap normal</span></li><li><b>HCO₃ 21–28</b><span>Nada metabólico: mira la pCO₂</span></li><li><b>HCO₃ &gt;28</b><span>Alcalosis metabólica, o compensación de una hipercapnia crónica</span></li></ul></div>
-<div class="rama"><p class="nodo">Anión gap alto (más de 12)</p><ul class="limpia"><li><b>El HCO₃ baja lo mismo</b><span>Solo acidosis con anión gap alto</span></li><li><b>Baja mucho más</b><span>+ acidosis con anión gap normal</span></li><li><b>Baja mucho menos</b><span>+ alcalosis metabólica</span></li></ul></div>
+<div class="arbol arbol3">
+<div class="rama"><p class="nodo">pH &lt;7,35 · acidemia</p><ul class="limpia"><li><b>HCO₃ bajo</b><span>Acidosis metabólica</span></li><li><b>pCO₂ alta</b><span>Acidosis respiratoria</span></li><li><b>Las dos cosas</b><span>Dos acidosis a la vez</span></li></ul></div>
+<div class="rama"><p class="nodo">pH 7,35–7,45 · normal</p><ul class="limpia"><li><b>pCO₂ y HCO₃ alterados</b><span>Casi siempre, dos trastornos que se anulan</span></li><li><b>Todo normal</b><span>Si el paciente está mal, pide el cloro igualmente</span></li></ul></div>
+<div class="rama"><p class="nodo">pH &gt;7,45 · alcalemia</p><ul class="limpia"><li><b>HCO₃ alto</b><span>Alcalosis metabólica</span></li><li><b>pCO₂ baja</b><span>Alcalosis respiratoria</span></li><li><b>Las dos cosas</b><span>Dos alcalosis a la vez</span></li></ul></div>
 </div>
 <div class="tablaScroll" tabindex="0" role="region" aria-label="Valores de referencia"><table class="tablaRef"><caption>Valores orientativos (cada laboratorio da los suyos)</caption>
 <tr><th scope="row">pH</th><td>7,35–7,45</td><th scope="row">Sodio (Na)</th><td>135–145 mEq/L</td></tr>
@@ -98,17 +100,31 @@ ul.alerta li::marker{color:#b53a3a}
 </table></div>
 </details>
 
-<details class="panel guia"><summary>Paso 1 · Qué es el anión gap</summary>
+<details class="panel guia"><summary>Paso 3 · ¿Compensa bien?</summary>
+<p>Cuando falla una parte, la otra intenta devolver el pH a lo normal. Los pulmones tardan minutos u horas; el riñón, 3–5 días. Usa la primera tabla si el problema es metabólico y la segunda si es respiratorio.</p>
+<div class="arbol2 tablas">
+<table class="comp"><caption>Problema metabólico: qué pCO₂ se espera</caption><thead><tr><th scope="col">HCO₃</th><th scope="col">pCO₂</th></tr></thead><tbody id="tablaMet"></tbody></table>
+<table class="comp"><caption>Problema respiratorio: qué HCO₃ se espera</caption><thead><tr><th scope="col">pCO₂</th><th scope="col">Si es agudo</th><th scope="col">Si es crónico</th></tr></thead><tbody id="tablaResp"></tbody></table>
+</div>
+<ul><li><b>Problema metabólico:</b> si la pCO₂ es más alta de lo esperado, hay además una acidosis respiratoria; si es más baja, una alcalosis respiratoria.</li><li><b>Margen:</b> ±3 si el HCO₃ está bajo y ±5 si está alto, porque la respuesta a la alcalosis varía mucho de una persona a otra. La pCO₂ casi nunca pasa de 55.</li><li><b>Problema respiratorio:</b> el HCO₃ dice si es <b>agudo o crónico</b>, porque el riñón es lento. Entre los dos valores, crónico agudizado.</li><li>Un HCO₃ alto con el pH <b>bajo</b> no es una alcalosis: es el riñón compensando una hipercapnia.</li></ul>
+<p class="nota">Las tablas salen de las reglas clásicas: acidosis metabólica, 1,5 × HCO₃ + 8; alcalosis metabólica, 0,7 más por cada punto de HCO₃; hipercapnia, 1 (aguda) o 3,5 (crónica) por cada 10 mmHg; hipocapnia, 2 o 4,5. Se obtuvieron en pacientes estables: orientan, no sentencian.</p>
+</details>
+
+<details class="panel guia"><summary>Paso 4 · Anión gap, cuando llegue el cloro</summary>
+<h3>Mientras no tengas el cloro</h3>
+<p>En una acidosis metabólica, pídelo junto con <strong>lactato, cetonemia y creatinina</strong> (algunos gasómetros ya dan el cloro: mira el informe). No hace falta esperarlo para empezar:</p>
+<ul><li><b>Lactato &gt;4 o cetonemia &gt;3:</b> ya tienes una causa de anión gap alto. Trátala.</li><li><b>Lactato, cetonemia y creatinina normales:</b> lo más probable es que el gap sea normal (diarrea, mucho suero fisiológico). El cloro lo confirma.</li></ul>
+<h3>Qué es el anión gap</h3>
 <p>En la sangre hay tantas cargas positivas como negativas. El sodio se equilibra con el cloro, el bicarbonato y un resto que la analítica no mide: ese resto es el <strong>anión gap</strong>.</p>
 <div class="columnas" role="img" aria-label="Tres esquemas. Normal: cloro 106, bicarbonato 24, gap 10. Gap alto: cloro 106, bicarbonato 12, gap 22. Gap normal: cloro 118, bicarbonato 12, gap 10. El sodio es 140 en los tres.">
 <div class="col"><div class="barras"><div class="na">Na<b>140</b></div><div class="neg"><i class="gap" style="flex:20">Gap 10</i><i class="bic" style="flex:34">HCO₃ 24</i><i class="clo" style="flex:86">Cl 106</i></div></div><p><b>Normal</b></p></div>
 <div class="col"><div class="barras"><div class="na">Na<b>140</b></div><div class="neg"><i class="gap" style="flex:34">Gap 22</i><i class="bic" style="flex:20">HCO₃ 12</i><i class="clo" style="flex:86">Cl 106</i></div></div><p><b>Gap alto</b>Un ácido nuevo ocupa el sitio del HCO₃</p></div>
 <div class="col"><div class="barras"><div class="na">Na<b>140</b></div><div class="neg"><i class="gap" style="flex:20">Gap 10</i><i class="bic" style="flex:20">HCO₃ 12</i><i class="clo" style="flex:100">Cl 118</i></div></div><p><b>Gap normal</b>El cloro ocupa el sitio del HCO₃</p></div>
 </div>
-<ul><li>Calcúlalo <b>en todas las bioquímicas</b>, no solo cuando hay gasometría: con Na, Cl y HCO₃ basta.</li><li>Aquí no se corrige por la albúmina: con el límite de 12, corregir cambia poco el resultado. Si la albúmina es muy baja, compara con analíticas previas del paciente.</li><li>Un gap normal <b>no descarta</b> un lactato algo elevado (2–4 mmol/L). Si sospechas mala perfusión, pide el lactato.</li></ul>
+<ul><li><b>Anión gap = Na − Cl − HCO₃.</b> Es alto si pasa de 12.</li><li>Con el cloro en la mano, calcúlalo <b>aunque el pH sea normal</b>: puede descubrir una acidosis tapada por una alcalosis.</li><li>Aquí no se corrige por la albúmina: con el límite de 12, corregir cambia poco el resultado. Si la albúmina es muy baja, compara con analíticas previas del paciente.</li><li>Un gap normal <b>no descarta</b> un lactato algo elevado (2–4 mmol/L). Si sospechas mala perfusión, pide el lactato.</li></ul>
 </details>
 
-<details class="panel guia"><summary>Paso 2 · Gap alto: ¿cuadra el bicarbonato?</summary>
+<details class="panel guia"><summary>Gap alto: ¿cuadra el bicarbonato?</summary>
 <p>Cada ácido nuevo gasta un bicarbonato. Por eso, si no hay nada más, <strong>lo que sube el gap se parece a lo que baja el HCO₃</strong>. Se toma como punto de partida un gap de 10 y un HCO₃ de 24.</p>
 <div class="tablaScroll" tabindex="0" role="region" aria-label="Tres ejemplos con el mismo anión gap"><table class="tablaBlanca corta">
 <thead><tr><th scope="col">Ejemplo</th><th scope="col">Sube el gap</th><th scope="col">Baja el HCO₃</th><th scope="col">Qué significa</th></tr></thead><tbody>
@@ -117,18 +133,6 @@ ul.alerta li::marker{color:#b53a3a}
 <tr><th scope="row">Gap 22, HCO₃ 24</th><td>12</td><td>0</td><td>No baja: algo lo está subiendo. Hay una alcalosis (por ejemplo, vómitos).</td></tr>
 </tbody></table></div>
 <p class="nota">Es una cuenta aproximada. Aquí se consideran parecidos si se llevan menos de 5; una diferencia pequeña no significa nada.</p>
-</details>
-
-<details class="panel guia"><summary>Paso 3 · ¿Es la pCO₂ que toca?</summary>
-<p>Los pulmones compensan en minutos u horas: si falta bicarbonato, se respira más y la pCO₂ baja; si sobra, se respira algo menos y sube. Busca el HCO₃ en la primera tabla y mira qué pCO₂ corresponde.</p>
-<div class="arbol2 tablas">
-<table class="comp"><caption>Problema metabólico: qué pCO₂ se espera</caption><thead><tr><th scope="col">HCO₃</th><th scope="col">pCO₂</th></tr></thead><tbody id="tablaMet"></tbody></table>
-<table class="comp"><caption>Problema respiratorio: qué HCO₃ se espera</caption><thead><tr><th scope="col">pCO₂</th><th scope="col">Si es agudo</th><th scope="col">Si es crónico</th></tr></thead><tbody id="tablaResp"></tbody></table>
-</div>
-<ul><li><b>pCO₂ más alta de lo esperado:</b> además, acidosis respiratoria. <b>Más baja:</b> además, alcalosis respiratoria.</li><li><b>Margen:</b> ±3 si el HCO₃ está bajo y ±5 si está alto, porque la respuesta a la alcalosis varía mucho de una persona a otra. Casi nunca pasa de 55.</li><li>El riñón es lento: tarda 3–5 días en compensar un problema respiratorio. Por eso el HCO₃ dice si es <b>agudo o crónico</b>.</li></ul>
-<h3>¿Y si el HCO₃ es la compensación?</h3>
-<p>Fíjate en si el HCO₃ y el pH van hacia el mismo lado. Un HCO₃ alto con el pH <b>bajo</b> no es una alcalosis: es el riñón compensando una hipercapnia. Un HCO₃ bajo con el pH <b>alto</b> compensa una alcalosis respiratoria. En los dos casos el problema es respiratorio: usa la segunda tabla.</p>
-<p class="nota">Las tablas salen de las reglas clásicas: acidosis metabólica, 1,5 × HCO₃ + 8; alcalosis metabólica, 0,7 más por cada punto de HCO₃; hipercapnia, 1 (aguda) o 3,5 (crónica) por cada 10 mmHg; hipocapnia, 2 o 4,5. Se obtuvieron en pacientes estables: orientan, no sentencian.</p>
 </details>
 
 <details class="panel guia"><summary>Acidosis metabólica: buscar la causa</summary>
@@ -161,7 +165,7 @@ ul.alerta li::marker{color:#b53a3a}
 <h3>Banderas rojas</h3>
 <ul class="alerta"><li>pCO₂ «normal» en una acidosis metabólica con mucho trabajo respiratorio: se está agotando.</li><li>Somnolencia con pCO₂ alta, o pH menor de 7,25 por hipercapnia.</li><li>Lactato mayor de 4, o que sube.</li></ul>
 <h3>Errores frecuentes</h3>
-<ul><li>No calcular el anión gap porque el pH es normal.</li><li>Llamar «compensada» a una gasometría con pH normal: la compensación acerca el pH, pero rara vez lo normaliza. Si es normal, busca dos trastornos.</li><li>Dar oxígeno sin límite a quien retiene CO₂.</li><li>Atribuir a la ansiedad una alcalosis respiratoria sin mirar la saturación.</li></ul>
+<ul><li>Dar por buena una gasometría porque el pH es normal, sin mirar la pCO₂ y el HCO₃.</li><li>Quedarse en «acidosis metabólica» sin pedir cloro, lactato y cetonemia.</li><li>Llamar «compensada» a una gasometría con pH normal: la compensación acerca el pH, pero rara vez lo normaliza. Si es normal, busca dos trastornos.</li><li>Dar oxígeno sin límite a quien retiene CO₂.</li><li>Atribuir a la ansiedad una alcalosis respiratoria sin mirar la saturación.</li></ul>
 </details>
 
 <section class="panel" id="casoPanel" aria-labelledby="tituloCaso"><div class="cabCaso"><h2 id="tituloCaso">Caso</h2><button type="button" id="azar">Caso al azar</button></div>
@@ -171,7 +175,8 @@ ul.alerta li::marker{color:#b53a3a}
 <div id="pasos" aria-live="polite"></div></section>
 
 <details class="panel refs"><summary>Referencias</summary><ul>
-<li>Farkas J. Internet Book of Critical Care (IBCC), EMCrit. Capítulos: <a href="https://emcrit.org/ibcc/agma/" target="_blank" rel="noopener noreferrer">anion gap metabolic acidosis</a>, <a href="https://emcrit.org/ibcc/nagma/" target="_blank" rel="noopener noreferrer">non-anion-gap metabolic acidosis</a>, <a href="https://emcrit.org/ibcc/metabolic-alkalosis/" target="_blank" rel="noopener noreferrer">metabolic alkalosis</a>, <a href="https://emcrit.org/ibcc/hypercapnia/" target="_blank" rel="noopener noreferrer">hypercapnia</a>, <a href="https://emcrit.org/ibcc/hypocapnia/" target="_blank" rel="noopener noreferrer">hypocapnia</a>. El orden de lectura de esta guía (primero lo metabólico, el pH al final) sigue su planteamiento, simplificado.</li>
+<li>Farkas J. Internet Book of Critical Care (IBCC), EMCrit. Capítulos: <a href="https://emcrit.org/ibcc/agma/" target="_blank" rel="noopener noreferrer">anion gap metabolic acidosis</a>, <a href="https://emcrit.org/ibcc/nagma/" target="_blank" rel="noopener noreferrer">non-anion-gap metabolic acidosis</a>, <a href="https://emcrit.org/ibcc/metabolic-alkalosis/" target="_blank" rel="noopener noreferrer">metabolic alkalosis</a>, <a href="https://emcrit.org/ibcc/hypercapnia/" target="_blank" rel="noopener noreferrer">hypercapnia</a>, <a href="https://emcrit.org/ibcc/hypocapnia/" target="_blank" rel="noopener noreferrer">hypocapnia</a>.</li>
+<li>Mark N. Acid base analysis, v1.4. ICU OnePager; 2022. <a href="https://onepagericu.com" target="_blank" rel="noopener noreferrer">onepagericu.com</a></li>
 <li>Berend K, de Vries AP, Gans RO. Physiological approach to assessment of acid–base disturbances. N Engl J Med. 2014;371:1434-45.</li>
 <li>Adrogué HJ, Madias NE. Secondary responses to altered acid-base status: the rules of engagement. J Am Soc Nephrol. 2010;21:920-3.</li>
 <li>Albert MS, Dell RB, Winters RW. Quantitative displacement of acid-base equilibrium in metabolic acidosis. Ann Intern Med. 1967;66:312-22.</li>
@@ -179,4 +184,4 @@ ul.alerta li::marker{color:#b53a3a}
 <li>Davidson AC, et al. BTS/ICS guideline for the ventilatory management of acute hypercapnic respiratory failure in adults. Thorax. 2016;71 Suppl 2:ii1-35.</li>
 <li>Jaber S, et al. Sodium bicarbonate therapy for patients with severe metabolic acidaemia in the intensive care unit (BICAR-ICU). Lancet. 2018;392:31-40.</li>
 </ul></details>
-</main><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="formacion_gasometria_datos.js?v=1" defer></script><script src="formacion_gasometria.js?v=1" defer></script><script src="portal_registry_v70.js?v=85" defer></script><script src="portal_preferences_v70.js?v=81" defer></script></body></html>
+</main><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="formacion_gasometria_datos.js?v=2" defer></script><script src="formacion_gasometria.js?v=2" defer></script><script src="portal_registry_v70.js?v=85" defer></script><script src="portal_preferences_v70.js?v=81" defer></script></body></html>
