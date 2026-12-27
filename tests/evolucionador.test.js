@@ -150,7 +150,7 @@ test('Los cambios escritos a mano no se pierden al cambiar una marca', () => con
   await marcar(c, 0, 'Urgencias');
   await seguir(c, 'PCR');
   assert.equal(await informe(c), 'Texto mío');
-  assert.match(await c.page.locator('#evolucionador .status').innerText(), /Regenerar/);
+  assert.match(await c.page.locator('.evoPanel.outputPanel .status').innerText(), /Regenerar/);
 }));
 
 test('Seguimiento en los dos sitios: cada uno con lo suyo', () => con('editor_analiticas.html', async (c) => {
@@ -164,4 +164,20 @@ test('Seguimiento en los dos sitios: cada uno con lo suyo', () => con('editor_an
   await escribir(c, 'Urgencias', false); await escribir(c, 'Hospitalización', false);
   assert.doesNotMatch(await informe(c), /->/);
   assert.match((await avisos(c)).join(), /Elige si el seguimiento/);
+}));
+
+test('Analizador y Evolucionador: mismas medidas, y los cambios a mano se pueden deshacer', () => con('editor_analiticas.html', async (c) => {
+  const medidas = () => c.page.evaluate(() => ['.inputPanel', '.outputPanel', '.outputPanel h2', '.inputPanel .filePick', '.inputPanel > textarea', '.outputPanel > textarea', '.inputPanel .btn.primary', '.outputPanel .btn.primary', '.sectionChooser > summary'].map((q) => {
+    const e = [...document.querySelectorAll('.editorLayout ' + q)].find((x) => x.offsetParent), s = getComputedStyle(e);
+    return [q, s.padding, s.fontSize, s.borderRadius, s.minHeight, s.color, s.backgroundColor].join(' ');
+  }));
+  const analizador = await medidas();
+  await cargar(c, A, B);
+  assert.deepEqual(await medidas(), analizador);
+  const antes = await informe(c), deshacer = c.page.locator('.evoPanel').getByRole('button', { name: 'Deshacer cambios manuales' });
+  assert.equal(await deshacer.isVisible(), false);
+  await c.page.getByLabel('Informe evolutivo editable').fill('Texto mío');
+  await deshacer.click();
+  assert.equal(await informe(c), antes);
+  assert.equal(await deshacer.isVisible(), false);
 }));

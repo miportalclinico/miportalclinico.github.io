@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 27/12/2026 (Claude, Analíticas: mismo estilo en Analizador y Evolucionador).
 > Última actualización: 27/12/2026 (Claude, Formación: gasometría paso a paso).
 > Última actualización: 27/12/2026 (Claude, lectores: tratamientos en prosa y analíticas con varias fechas).
 > Última actualización: 27/12/2026 (Claude, estilo común en las páginas antiguas y Novedades).
@@ -88,6 +89,12 @@
 - Documentos, Diccionario y Duke: mismos fondos, tarjetas y tamaños que el resto.
 - **Los estilos nuevos se enlazan antes de `tema_oscuro.js`**; si van después, el modo oscuro no los convierte.
 - **Novedades** está escrita para quien usa la web, por secciones y sin números de versión. Al añadir algo importante, sumar una línea.
+
+## 27/12/2026 · Claude · Analíticas: mismo estilo en Analizador y Evolucionador (pedido por Javier)
+
+- Los apartados 1, 2 y 3 de los dos modos comparten medidas (títulos, botones, cuadros de texto, márgenes y color azul de la sección). Las reglas comunes están en `editor_analiticas.html`, bajo «Analizador y Evolucionador: mismas medidas»; un cambio de tamaño se hace ahí y vale para los dos. Lo que solo tiene el Evolucionador (lista de analíticas, seguimiento) sigue compacto en las clases `evo…`.
+- Retirada la frase «Puedes modificarlo a mano; «Regenerar» vuelve a aplicar el formato».
+- El Evolucionador tiene ahora el mismo botón «Elegir PDF o TXT», «Deshacer cambios manuales», enlace a Copilot y nota final que el Analizador (los dos últimos se clonan de él), y los avisos de copiar y de cambios manuales salen bajo el informe.
 
 ## 26/12/2026 · Claude · Icono de las pestañas y cabecera de Terapia inhalada (pedido por Javier)
 
