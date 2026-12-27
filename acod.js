@@ -1,7 +1,8 @@
 /* MI Portal Clínico · Anticoagulantes orales directos (apixabán, rivaroxabán, edoxabán, dabigatrán).
    Motor sin interfaz: recibe indicación, tramos de ClCr, edad, peso y creatinina, fármacos asociados y
    situaciones especiales, y devuelve una tarjeta por anticoagulante.
-   Fuente: fichas técnicas AEMPS-CIMA (apartados 4.2 a 4.6), revisadas el 22/12/2026.
+   Fuente: fichas técnicas AEMPS-CIMA (apartados 4.2 a 4.6), revisadas el 22/12/2026;
+   comparativa y sangrado (también 4.9, 5.1 y 5.2), el 27/12/2026.
    Criterios prácticos (no literales de ficha, acordar con Javier):
    - Tramo único 30–50. Con ClCr de 50 exacto, rivaroxabán no se reduce (su corte es <50).
    - Child-Pugh B: apixabán y edoxabán con precaución (ficha). Dabigatrán: su ficha no usa Child-Pugh, lo
@@ -226,6 +227,16 @@
     ...ETV_SITUA.filter(([t]) => t === 'Insuficiencia hepática' || t === 'Otros')
   ];
 
+  /* Fibrilación auricular: criterios de reducción por fármaco. Una línea por criterio.
+     Coinciden con la ficha técnica; las pruebas los contrastan con calcular(). */
+  const FA_CRITERIOS = [
+    ['Dosis habitual', '5 mg/12 h', '20 mg/24 h', '60 mg/24 h', '150 mg/12 h'],
+    ['Dosis reducida', ['2,5 mg/12 h', 'ajuste'], ['15 mg/24 h', 'ajuste'], ['30 mg/24 h', 'ajuste'], ['110 mg/12 h', 'ajuste']],
+    ['Reducir si', 'Dos o más de:\n· ≥80 años\n· ≤60 kg\n· Creatinina ≥1,5 mg/dl\nO solo con ClCr 15–29', 'ClCr 15–49', 'Uno o más de:\n· ClCr 15–50\n· ≤60 kg\n· Ciclosporina, dronedarona, eritromicina o ketoconazol', 'Uno o más de:\n· ≥80 años\n· Verapamilo'],
+    ['Valorar reducir si', '—', '—', '—', '· 75–79 años\n· ClCr 30–50\n· Gastritis, esofagitis o reflujo\n· Otro riesgo alto de sangrado'],
+    ['No usar si', ['ClCr <15 o diálisis', 'no'], ['ClCr <15 o diálisis', 'no'], ['ClCr <15 o diálisis', 'no'], ['ClCr <30', 'no']]
+  ];
+
   function cockcroftGault(edad, sexo, peso, creat) {
     if (!(edad >= 18 && edad <= 120) || !['m', 'f'].includes(sexo) || !(peso >= 20 && peso <= 300) || !(creat >= 0.1 && creat <= 20)) return NaN;
     return ((140 - edad) * peso) / (72 * creat) * (sexo === 'f' ? 0.85 : 1);
@@ -259,6 +270,30 @@
     };
   }
 
-  const api = { FARMACOS, RENAL, EDAD, PESO, CREAT, IND, ASOC, SITUA, necesita, calcular, tabla, ETV_FASES, ETV_SITUA, FA_SITUA, cockcroftGault, tramos, cambios };
+  /* Comparativa: farmacocinética (apartado 5.2), pruebas de coagulación (4.5 y 5.1) y cambios (4.2) */
+  const COMPARATIVA = [
+    ['Actúa sobre', 'Factor Xa', 'Factor Xa', 'Factor Xa', 'Trombina (factor IIa)'],
+    ['Tomas al día', '2', '1 (2 los primeros 21 días de TVP/TEP)', '1', '2 (1 en prótesis)'],
+    ['Con comida', 'Indiferente', 'Sí, 15 y 20 mg', 'Indiferente', 'Indiferente'],
+    ['Triturar o sonda', 'Sí', 'Sí, solo con la punta en el estómago. Con 15 y 20 mg, dar comida o nutrición justo después', 'Sí', ['No abrir la cápsula', 'no']],
+    ['Efecto máximo', '3–4 h', '2–4 h', '1–2 h', '0,5–2 h (2 h más si se toma con comida)'],
+    ['Semivida', '≈12 h', '5–9 h; en mayores, 11–13 h', '10–14 h', '12–14 h; con ClCr 30–49, ≈18 h; con ClCr <30, ≈27 h'],
+    ['Eliminación renal', '≈27 %', '≈33 % activo', '≈50 %', '≈85 %'],
+    ['Insuficiencia hepática moderada (Child-Pugh B)', 'Precaución', ['Contraindicado', 'no'], 'Precaución', ['Contraindicado', 'no']],
+    ['INR y TTPa', 'Cambian poco; no miden el efecto', 'Se alargan según el reactivo; no miden el efecto', 'Cambian poco; no miden el efecto', 'El TTPa orienta; el INR no es fiable'],
+    ['Prueba para medir el efecto', 'Anti-Xa calibrado', 'Anti-Xa calibrado', 'Anti-Xa calibrado', 'Tiempo de trombina diluido o de ecarina'],
+    ['Pasar desde acenocumarol o warfarina', ...Object.keys(FARMACOS).map((k) => 'Con INR ' + INR[k])],
+    ['Pasar a acenocumarol o warfarina', 'Juntos al menos 2 días y hasta INR ≥2', 'Juntos hasta INR ≥2', 'Juntos, con edoxabán a mitad de dosis, hasta INR ≥2 (máximo 14 días)', 'Juntos 3 días si ClCr ≥50, o 2 días si ClCr 30–49']
+  ];
+
+  /* Sangrado grave o que no cede (apartados 4.4 y 4.9). La dosis de complejo protrombínico es la del vademécum. */
+  const SANGRADO = [
+    ['Antídoto específico', 'Andexanet: no comercializado en España', 'Andexanet: no comercializado en España', 'No tiene', 'Idarucizumab 5 g IV: 2 viales de 2,5 g, cada uno en 5–10 min'],
+    ['Complejo protrombínico', '25–50 UI/kg', '25–50 UI/kg', '50 UI/kg', 'Si no hay idarucizumab'],
+    ['Carbón activado', 'Sí. Reduce la exposición un 50 % a las 2 h de la toma y un 27 % a las 6 h', 'Se puede valorar en sobredosis', 'Se puede valorar en sobredosis, cuanto antes', 'Sin recomendación en la ficha'],
+    ['Hemodiálisis', 'No sirve', 'No sirve', 'No sirve', 'Elimina un 50–60 % en 4 h']
+  ];
+
+  const api = { FARMACOS, RENAL, EDAD, PESO, CREAT, IND, ASOC, SITUA, necesita, calcular, tabla, ETV_FASES, ETV_SITUA, FA_SITUA, FA_CRITERIOS, COMPARATIVA, SANGRADO, cockcroftGault, tramos, cambios };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ACOD = api;
 })(this);

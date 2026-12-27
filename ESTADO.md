@@ -5,6 +5,7 @@
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
 > Última actualización: 27/12/2026 (Claude, Analíticas: componente monoclonal, patrones de LCR y autoanticuerpos ampliados).
+> Última actualización: 27/12/2026 (Claude, ACOD: criterios de dosis, comparativa y sangrado).
 > Última actualización: 27/12/2026 (Claude, Antimicrobianos: vía subcutánea).
 > Última actualización: 27/12/2026 (Claude, Analíticas: mismo estilo en Analizador y Evolucionador).
 > Última actualización: 27/12/2026 (Claude, Formación: gasometría paso a paso).
@@ -75,6 +76,12 @@
 - **LCR**: presión de apertura, columna «Carcinomatosa», citología con células malignas, y proteínas de 50–60 mg/dL como límite (la disociación albuminocitológica empieza en >60).
 - **Autoanticuerpos**: patrón de los ANA, clínica de cada enfermedad y valores de la misma analítica que encajan (C3/C4 bajos, CPK alta…). Sin tratamientos.
 - El **manual de planta** debe llevar estas mismas cifras. Pruebas: `tests/analiticas_monoclonal.test.js`, `analiticas_liquidos.test.js` y `analiticas_autoinmunidad.test.js`.
+
+## 27/12/2026 · Claude · ACOD: criterios de dosis, comparativa y sangrado (pedido por Javier)
+
+- Pestaña «Tablas» de `acod.html`: tarjeta nueva «Fibrilación auricular: cuándo reducir la dosis», «Diferencias prácticas» pasa a «Comparativa» (añade pico, semivida, pruebas de coagulación y cambio con acenocumarol) y tarjeta nueva «Sangrado grave». En Interacciones, fluconazol y diltiazem.
+- Datos en `acod.js`: `FA_CRITERIOS`, `COMPARATIVA` y `SANGRADO`. Las pruebas contrastan los criterios con el cálculo.
+- Manda la ficha técnica (CIMA, 27/12/2026): edoxabán se reduce con ClCr 15–50 y apixabán también con ClCr 15–29 aislado. Andexanet, autorizado sin comercializar: revisar si cambia. La dosis de complejo protrombínico es la de la ficha `prothromplex`; si cambia allí, cambiarla aquí.
 
 ## 27/12/2026 · Claude · Antimicrobianos: vía subcutánea (pedido por Javier)
 
