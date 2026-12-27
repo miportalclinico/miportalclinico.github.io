@@ -1,0 +1,24 @@
+/* Páginas de texto (novedades, sobre el proyecto y legales): cabecera azul y texto en una tarjeta.
+   Uso: <body class="paginaTexto"><header><div class="wrap">pcNav y h1</div></header><main class="wrap">…; enlazar antes de css/navegacion.css.
+   Tablas en el móvil: cada fila es una ficha; el nombre de la columna sale de data-t en cada celda. */
+body.paginaTexto{margin:0;background:#f7f8fb;color:#24384b;font:15px/1.6 system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+.paginaTexto>header{background:linear-gradient(115deg,#20394A,#27465B);color:#fff}
+.paginaTexto .wrap{max-width:850px;margin:auto;box-sizing:border-box}
+.paginaTexto>main.wrap{margin-top:20px;padding:22px 26px;background:#fff;border:1px solid #e2e8ee;border-radius:15px;box-shadow:0 5px 20px #1a2e4410}
+.paginaTexto main>:first-child{margin-top:0}
+.paginaTexto main h2{font-size:17px;line-height:1.3;margin:22px 0 6px;color:#20394a}
+.paginaTexto main p{margin:0 0 10px}.paginaTexto main li{margin:6px 0}
+.paginaTexto main h3{font-size:15px;margin:16px 0 4px;color:#20394a}.paginaTexto main ul{margin:0 0 10px;padding-left:20px}
+.paginaTexto main details{margin-top:22px;border-top:1px solid #e2e8ee;padding-top:14px}.paginaTexto main summary{cursor:pointer;font-weight:700}
+.paginaTexto main a{color:#245b8f}
+.paginaTexto main table{width:100%;border-collapse:collapse;font-size:14px}
+.paginaTexto main th,.paginaTexto main td{border-bottom:1px solid #e2e8ee;padding:10px;text-align:left;vertical-align:top}
+.paginaTexto main th{background:#f3f6f9}
+@media(max-width:878px){.paginaTexto>header .wrap{padding:0 14px}.paginaTexto>main.wrap{margin-left:14px;margin-right:14px}}
+@media(max-width:600px){
+.paginaTexto>main.wrap{padding:16px}
+.paginaTexto main table,.paginaTexto main tbody,.paginaTexto main td{display:block}.paginaTexto main thead{display:none}
+.paginaTexto main tr{display:block;border:1px solid #e2e8ee;border-radius:11px;padding:10px 12px;margin:0 0 8px}
+.paginaTexto main td{border:0;padding:2px 0;font-size:13.5px}.paginaTexto main td:first-child{font-weight:750;color:#20394a}
+.paginaTexto main td[data-t]::before{content:attr(data-t) ': ';font-weight:700;color:#53657b}
+}

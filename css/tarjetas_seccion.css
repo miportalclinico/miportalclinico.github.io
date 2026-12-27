@@ -1,0 +1,10 @@
+/* Portadas de sección con tarjetas compactas, como Farmacología clínica: icono a la izquierda; en el móvil, solo icono y nombre.
+   Lo que aún no está hecho va al final, detrás de <p class="pronto">Próximamente</p>, en tarjetas <div class="card pending">.
+   Uso: enlazar justo antes de css/navegacion.css. */
+body{background:#f7f8fb}.main{padding-top:20px!important}
+.main .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.main .grid .card,.main .grid .pending{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:13px;align-content:center;align-items:center;min-height:92px;padding:13px 15px;border-radius:13px;border-color:#e2e8ee;box-shadow:0 5px 20px #1a2e4410}
+.main .grid .symbol{width:40px;height:40px;border-radius:10px;margin:0;grid-row:1/span 2}.main .grid .symbol svg{width:24px;height:24px}.main .grid .name{font-size:15.5px;line-height:1.2;align-self:end}.main .grid .card p{font-size:12.5px;line-height:1.35;margin:3px 0 0;align-self:start}
+.pronto{grid-column:1/-1;margin:14px 0 -2px;font-size:13px;font-weight:750;color:#53657b}
+.main .grid .pending{background:transparent;box-shadow:none;border-style:dashed;min-height:70px}.main .grid .pending .symbol{background:#eef1f4!important;color:#62758b!important}.main .grid .pending .name{color:#53657b;font-size:14.5px}
+@media(max-width:940px){.main .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.main .grid{gap:8px}.main .grid .card,.main .grid .pending{grid-template-columns:28px minmax(0,1fr);column-gap:8px;min-height:62px;padding:8px 9px;border-radius:11px}.main .grid .symbol{width:28px;height:28px;border-radius:8px;grid-row:1}.main .grid .symbol svg{width:19px;height:19px}.main .grid .name,.main .grid .pending .name{font-size:13px;align-self:center}.main .grid .card p{display:none}}

@@ -153,6 +153,8 @@ test('El bloque sale en la revisión y la edad añade sus avisos', () => con('an
   const cuenta = () => c.page.evaluate(() => [...document.querySelectorAll('.reviewFold')]
     .find((d) => /evitar o revisar/.test(d.textContent))
     .querySelectorAll('.docInteraction:not(.despreFuera)').length);
+  // Los avisos se cargan aparte, después de reconocer el tratamiento: se espera a que lleguen antes de contarlos.
+  await c.page.waitForFunction(() => document.querySelector('.reviewFold .docInteraction:not(.despreFuera)'));
   assert.equal(await cuenta(), 1);          // sin edad, solo el antiinflamatorio con el anticoagulante
   await c.page.evaluate(() => {
     const campo = document.getElementById('edadPaciente');
