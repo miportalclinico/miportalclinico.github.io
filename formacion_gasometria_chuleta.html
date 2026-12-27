@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://vgshuxqhvyrogjskucnh.supabase.co; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'"><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Chuleta de gasometría para imprimir · MI Portal Clínico</title><style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#193550;background:#f4f7fa}*{box-sizing:border-box}body{margin:0}a{color:#8E3551}.wrap{max-width:1180px;margin:auto;padding:0 22px}.hero{color:#fff;padding:23px 0 46px}.hero h1{font-size:clamp(28px,4.4vw,40px);line-height:1.14;margin:26px 0 10px}.hero p{max-width:760px;font-size:14px;line-height:1.55;margin:0}.main{position:relative;margin-top:-20px}body>.pc-favorite-toggle{margin:6px auto 22px}
+.panel{background:#fff;border:1px solid #ecd9df;border-radius:16px;box-shadow:0 9px 28px #17405014;padding:18px 22px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.panel p{margin:0;font-size:14px;line-height:1.55;color:#3c4a57;flex:1;min-width:260px}
+#imprimir{font:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:10px 18px;cursor:pointer;border:1px solid #8E3551;background:#8E3551;color:#fff;min-height:42px}
+#imprimir:focus-visible{outline:3px solid #8E3551;outline-offset:2px}
+.vista{overflow-x:auto;padding:4px 2px 18px}
+.hoja{width:210mm;margin:0 auto;background:#fff;padding:6mm 10mm;box-shadow:0 6px 20px #17405014;border:1px solid #cfd6de}
+.par{display:flex;justify-content:center;position:relative}
+.par+.par{margin-top:5mm}
+.par::after{content:"";position:absolute;left:50%;top:-2mm;bottom:-2mm;border-left:.3mm dashed #999}
+.cara{width:95mm;height:135mm;border:.3mm dashed #999;padding:3.5mm 4mm;color:#111;font-size:7.4pt;line-height:1.28;display:flex;flex-direction:column;gap:1.6mm;overflow:hidden;background:#fff}
+.cara+.cara{border-left:0}
+.banda{background:#8E3551;color:#fff;border-radius:2mm;padding:1.8mm 3mm;display:flex;justify-content:space-between;align-items:baseline;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.banda strong{font-size:10.5pt;letter-spacing:.01em}.banda span{font-size:6.8pt;opacity:.95}
+.bloque{border:.25mm solid #d9c2ca;border-radius:1.6mm;padding:1.6mm 2.2mm}
+.bloque h3{margin:0 0 .8mm;font-size:8.2pt;color:#8E3551;display:flex;align-items:center;gap:1.6mm}
+.n{display:inline-grid;place-items:center;width:4.2mm;height:4.2mm;border-radius:50%;background:#8E3551;color:#fff;font-size:6.8pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bloque ul{margin:0;padding-left:3.2mm}.bloque li{margin:.2mm 0}
+.bloque p{margin:.4mm 0}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:1.6mm}
+.tabla{width:100%;border-collapse:collapse;font-size:7pt}.tabla td{padding:.3mm .8mm;border-bottom:.2mm solid #eadde1;vertical-align:top}.tabla td:first-child{font-weight:700;white-space:nowrap}
+.rejilla{width:100%;border-collapse:collapse;font-size:7pt;text-align:center;margin:.4mm 0}.rejilla th,.rejilla td{border:.2mm solid #d9c2ca;padding:.5mm .3mm}.rejilla th{color:#8E3551;padding:.5mm 1mm;text-align:left}
+.paso2{background:#f8e8ee;border-color:#e2bfcb;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pie{margin-top:auto;font-size:6.3pt;color:#555;text-align:center;border-top:.2mm solid #ddd;padding-top:1mm}
+.clave{font-weight:800;margin:0}
+.copia{display:flex}
+@page{size:A4 portrait;margin:6mm}
+@media print{
+  html:root{color-scheme:light!important}
+  html:root,html:root body{background:#fff!important}
+  body>header,body>footer,.noPrint,.pc-favorite-toggle{display:none!important}
+  .main{margin:0!important;padding:0!important;max-width:none!important}.vista{overflow:visible;padding:0}
+  .hoja{box-shadow:none;border:0;margin:0;padding:0 0 0 4mm;width:auto}
+  .cara,.cara *{color:#111!important;background-color:transparent!important}
+  .banda,.n{background:#8E3551!important;color:#fff!important}.banda *{color:#fff!important}
+  .paso2{background:#f8e8ee!important}.bloque h3{color:#8E3551!important}
+}
+@media(max-width:760px){.wrap{padding:0 15px}}
+</style><link href="favicon.ico?v=2" rel="icon" sizes="any"/>
+<link href="favicon-16x16.png?v=2" rel="icon" sizes="16x16" type="image/png"/>
+<link href="favicon-32x32.png?v=2" rel="icon" sizes="32x32" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#004c19" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="MI Portal Clínico" name="apple-mobile-web-app-title"/>
+<link href="legal.css?v=71" rel="stylesheet"/><style>body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}</style><link rel="stylesheet" href="portal_v70.css?v=74"><style id="v70-specific">body>header{background:linear-gradient(115deg,#7D2E47,#9B3D5A)!important}body>header p{color:#fff!important;opacity:1}.symbol{color:#8E3551!important;background:#F8E8EE!important}.cta{color:#8E3551!important}#results article strong{color:#000!important;font-weight:750}</style><link rel="stylesheet" href="css/formacion.css?v=1"><link rel="stylesheet" href="css/navegacion.css?v=87"><link rel="stylesheet" href="css/cuenta.css?v=4"><script src="cuenta.js?v=6" defer></script><script src="tema_oscuro.js?v=4"></script></head><body><header class="hero"><div class="wrap"><nav class="pcNav" aria-label="Navegación"><a class="pcHomeLink" href="index.html" title="Volver al inicio de MI Portal Clínico" aria-label="Volver al inicio de MI Portal Clínico"><img alt="" src="logo_sin_mi.png?v=71"></a><a class="pcBack" href="formacion_gasometria.html">Gasometría paso a paso</a><span class="pcAcciones"></span></nav><h1>Chuleta de gasometría</h1><p>Tarjeta de bolsillo: lectura en cuatro pasos.</p></div></header><main class="wrap main"><section class="panel noPrint"><p>Se imprime en un A4 vertical con dos tarjetas iguales. Recorta por la línea de puntos y dobla por el centro: queda una tarjeta de doble cara de 9,5 × 13,5 cm. Se lee bien también en blanco y negro.</p><button type="button" id="imprimir">Imprimir</button></section>
+<div class="vista" tabindex="0" role="region" aria-label="Vista previa de la chuleta"><div class="hoja"><div class="par"><article class="cara frente"><div class="banda"><strong>Lectura de la gasometría</strong><span>El método</span></div>
+<p class="clave">Siempre en orden: anión gap → HCO₃ → pCO₂ → pH. Un pH normal puede esconder dos trastornos.</p>
+<section class="bloque"><h3><span class="n">1</span>Anión gap = Na − Cl − HCO₃</h3><p><b>Más de 12:</b> hay un ácido nuevo, sea cual sea el pH. Vale con la bioquímica.</p></section>
+<section class="bloque"><h3><span class="n">2</span>Bicarbonato</h3>
+<table class="tabla"><tr><td>Gap normal</td><td><b>&lt;21</b> acidosis con gap normal · <b>&gt;28</b> alcalosis metabólica (o compensación de hipercapnia crónica)</td></tr><tr><td>Gap alto</td><td>Compara lo que sube el gap (gap − 10) con lo que baja el HCO₃ (24 − HCO₃)</td></tr><tr><td>· parecidos</td><td>Solo acidosis con gap alto</td></tr><tr><td>· HCO₃ baja más</td><td>+ acidosis con gap normal (diarrea, cloro)</td></tr><tr><td>· HCO₃ baja menos</td><td>+ alcalosis metabólica (vómitos, diuréticos)</td></tr></table></section>
+<section class="bloque"><h3><span class="n">3</span>pCO₂: ¿la que toca para ese HCO₃?</h3>
+<table class="rejilla" id="cMet"></table>
+<p>Margen ±3 (±5 si el HCO₃ es alto). <b>Más alta:</b> + acidosis respiratoria. <b>Más baja:</b> + alcalosis respiratoria.</p></section>
+<section class="bloque"><h3><span class="n">4</span>pH: quién gana</h3><p>HCO₃ alto con pH bajo, o HCO₃ bajo con pH alto: el HCO₃ compensa y <b>el problema es respiratorio</b> (tabla al dorso).</p></section>
+<p class="pie">Normal: pH 7,35–7,45 · pCO₂ 35–48 · HCO₃ 21–28 · cada laboratorio da los suyos</p></article><article class="cara dorso"><div class="banda"><strong>Lectura de la gasometría</strong><span>Causas</span></div>
+<section class="bloque"><h3>Respiratorio: HCO₃ esperable <small>(entre los dos: agudizado)</small></h3><table class="rejilla" id="cResp"></table></section>
+<section class="bloque"><h3>Causas</h3>
+<table class="tabla"><tr><td>Acidosis, gap alto</td><td><b>Lactato, cetonemia, creatinina.</b> Si nada cuadra: tóxicos</td></tr><tr><td>Acidosis, gap normal</td><td>Diarrea, suero fisiológico, ERC, acidosis tubular (K alto: tipo 4)</td></tr><tr><td>Alcalosis metabólica</td><td>Cl orina &lt;20: vómitos → suero y ClK · &gt;20: diuréticos, K o Mg ↓, aldosterona</td></tr><tr><td>pCO₂ alta</td><td>EPOC, opioides, sedantes, obesidad</td></tr><tr><td>pCO₂ baja</td><td>Hipoxemia, embolia, sepsis, dolor, cirrosis. Ansiedad, lo último</td></tr></table></section>
+<section class="bloque"><h3>Venosa o arterial</h3><p><b>La venosa suele bastar.</b> pCO₂ venosa &lt;45 descarta hipercapnia. Arterial si necesitas la pO₂ o la pCO₂ sale alta.</p></section>
+<section class="bloque paso2"><h3><span class="n">!</span>Banderas rojas</h3><p>pCO₂ «normal» en una acidosis metabólica con trabajo respiratorio (se agota) · somnolencia con pCO₂ alta · lactato &gt;4 · pH &lt;7,25 por hipercapnia o &lt;7,15 por cualquier causa.</p></section>
+<p class="pie">MI Portal Clínico · Formación</p></article></div></div></div>
+</main><footer class="portalLegalFooter"><div class="legalInner"><strong>MI Portal Clínico</strong><p>Herramientas y recursos para profesionales sanitarios</p><nav aria-label="Información legal"><a href="sobre.html">Sobre el proyecto</a><a href="novedades.html">Novedades</a><a href="https://forms.gle/srAQDPExFbtQEpqHA" target="_blank" rel="noopener noreferrer">Sugerencias y errores</a><a href="aviso-legal.html">Aviso legal y condiciones de uso</a><a href="privacidad.html">Privacidad y cookies</a></nav><p>© 2026 MI Portal Clínico. Todos los derechos reservados.</p></div></footer><script src="formacion_gasometria_datos.js?v=1" defer></script><script src="formacion_gasometria_chuleta.js?v=1" defer></script><script src="portal_registry_v70.js?v=85" defer></script><script src="portal_preferences_v70.js?v=81" defer></script></body></html>
