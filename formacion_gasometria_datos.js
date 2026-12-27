@@ -32,7 +32,15 @@
   /** pH por la ecuación de Henderson-Hasselbalch, con dos decimales. */
   const ph = (hco3, pco2) => Math.round((6.1 + Math.log10(hco3 / (0.0307 * pco2))) * 100) / 100;
 
-  /** Lectura en el orden del método: anión gap, bicarbonato, pCO₂ y, al final, pH. */
+  /** Qué explica el pH: el HCO₃, la pCO₂, los dos a la vez o ninguno. */
+  function primario(g) {
+    const pc = g.pco2 > REF.pco2.r[1] ? 1 : (g.pco2 < REF.pco2.r[0] ? -1 : 0), hc = g.hco3 > REF.hco3.r[1] ? 1 : (g.hco3 < REF.hco3.r[0] ? -1 : 0);
+    if (g.ph < REF.ph.r[0]) return hc < 0 && pc > 0 ? 'mixto' : (hc < 0 ? 'ac_met' : (pc > 0 ? 'ac_resp' : 'ninguno'));
+    if (g.ph > REF.ph.r[1]) return hc > 0 && pc < 0 ? 'mixto' : (hc > 0 ? 'alc_met' : (pc < 0 ? 'alc_resp' : 'ninguno'));
+    return pc || hc ? 'mixto' : 'ninguno';
+  }
+
+  /** Lectura en el orden del método: pH, qué lo explica, compensación y, cuando hay cloro, anión gap. */
   function leer(caso) {
     const g = Object.assign({}, caso.g);
     g.ph = ph(g.hco3, g.pco2);
@@ -44,12 +52,11 @@
     const esp = pco2Esperable(g.hco3);
     const pco2 = g.pco2 > esp.max ? 'alta' : (g.pco2 < esp.min ? 'baja' : 'esperable');
     const phq = g.ph < REF.ph.r[0] ? 'acidemia' : (g.ph > REF.ph.r[1] ? 'alcalemia' : 'normal');
-    // El problema de partida es respiratorio si el HCO₃ es normal o si se mueve al revés que el pH (compensa).
-    const respiratorio = !agAlto && ((pco2 === 'alta' && !bajo && g.ph < 7.4) || (pco2 === 'baja' && !alto && g.ph > 7.4));
+    const prim = primario(g), respiratorio = prim.endsWith('_resp');
     const h = hco3Esperable(g.pco2);
     let tiempo = null;
     if (respiratorio) tiempo = Math.abs(g.hco3 - h.aguda) <= 2 ? 'aguda' : (Math.abs(g.hco3 - h.cronica) <= 3 ? 'cronica' : 'sobre');
-    return { g, ag, dAG, dH, ag_: agAlto ? 'alto' : 'normal', met, esp, pco2, ph: phq, respiratorio, h, tiempo };
+    return { g, ag, dAG, dH, ag_: agAlto ? 'alto' : 'normal', met, esp, pco2, ph: phq, prim, respiratorio, h, tiempo };
   }
 
   const CASOS = [
@@ -106,9 +113,9 @@
       g: { na: 138, k: 4.6, cl: 102, hco3: 14, pco2: 22 },
       clinica: 'Varón de 69 años sondado. Fiebre de 39 °C, tiritona y confusión desde esta mañana. Tensión 86/48.',
       otros: 'Lactato 6,8 mmol/L, cetonemia 0,4 mmol/L, creatinina 1,9 mg/dl, PCR 240 mg/l.',
-      notaPh: 'Un pH normal no tranquiliza: aquí hay dos trastornos graves que tiran en sentidos opuestos.',
+      notaPrim: 'Un pH normal no tranquiliza: aquí hay dos trastornos que tiran en sentidos opuestos.',
       dx: ['Sepsis con acidosis láctica y alcalosis respiratoria', 'Acidosis metabólica bien compensada', 'Gasometría normal', 'Cetoacidosis diabética'],
-      notaDx: 'La sepsis hace las dos cosas: acidosis láctica por mala perfusión y estímulo directo de la respiración. Quien empieza por el pH lo da por bueno; quien empieza por el anión gap, no. Hemocultivos, antibiótico, volumen y foco (la sonda).',
+      notaDx: 'La sepsis hace las dos cosas: acidosis láctica por mala perfusión y estímulo directo de la respiración. Quien solo mira el pH la da por buena. Hemocultivos, antibiótico, volumen y foco (la sonda).',
     },
     {
       id: 'tipo4', sexo: 'M', edad: 74,
@@ -124,9 +131,9 @@
       clinica: 'Varón de 46 años, bebedor de riesgo. Lleva tres días sin comer y vomitando. Tembloroso, 104 latidos por minuto.',
       otros: 'Glucemia 78 mg/dl, cetonemia 5,6 mmol/L, lactato 2,4 mmol/L, creatinina 1,0 mg/dl.',
       notaMet: 'Si solo hubiera acidosis con un gap de 25, el bicarbonato debería rondar 9. Está en 25 porque algo lo ha subido a la vez.',
-      notaPh: 'pH, pCO₂ y bicarbonato son normales, los tres. Solo el anión gap avisa.',
+      notaPrim: 'De momento, la gasometría es normal. Pero el paciente no está bien y falta el cloro.',
       dx: ['Cetoacidosis alcohólica con alcalosis por vómitos', 'Gasometría normal, sin trastorno', 'Alcalosis metabólica aislada', 'Cetoacidosis diabética aislada'],
-      notaDx: 'La cetoacidosis baja el bicarbonato y los vómitos lo suben: se anulan. Es el ejemplo perfecto de por qué se calcula siempre el anión gap. Tratamiento: tiamina antes de la glucosa, suero glucosado con fisiológico, potasio y magnesio.',
+      notaDx: 'La cetoacidosis baja el bicarbonato y los vómitos lo suben: se anulan. Solo el anión gap lo descubre. Por eso, si la gasometría es normal y el paciente no lo está, hay que pedir el cloro. Tratamiento: tiamina antes de la glucosa, suero glucosado con fisiológico, potasio y magnesio.',
     },
     {
       id: 'mixta', sexo: 'M', edad: 79,

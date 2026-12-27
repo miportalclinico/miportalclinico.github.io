@@ -89,7 +89,7 @@
 - Tobramicina y amikacina salen como «Evitar» (necrosis de la piel y pico bajo). Pendiente de validar por Javier en las siete fichas.
 
 ## 27/12/2026 · Claude · Formación: gasometría paso a paso (pedido por Javier)
-- `formacion_gasometria.html` + `.js` (Formación › Pruebas complementarias): versión docente y sencilla del enfoque del IBCC, con texto propio y los capítulos enlazados en Referencias. Orden: anión gap (sin corregir), HCO₃, pCO₂ esperable y pH al final. Doce casos.
+- `formacion_gasometria.html` + `.js` (Formación › Pruebas complementarias): versión docente y sencilla, con texto propio y los capítulos del IBCC enlazados en Referencias. **Orden (decidido por Javier): pH, qué lo explica (pCO₂ o HCO₃), compensación y, al final, anión gap**, porque en urgencias el cloro no suele estar al principio. El manual de planta sí empieza por el anión gap: la diferencia es deliberada. Doce casos; el cloro sale como pendiente hasta su paso.
 - `formacion_gasometria_datos.js`: reglas de compensación, lectura automática (`GASOMETRIA.leer`) y casos, sin DOM. El pH de cada caso se calcula (Henderson-Hasselbalch) y las tablas de la página y de la chuleta salen de las mismas reglas que corrigen los casos.
 - `formacion_gasometria_chuleta.html` + `.js`: tarjeta de bolsillo, dos por A4.
 - Rangos y tablas iguales a los de la ficha de gasometría del manual de planta (HCO₃ 21–28, pCO₂ 35–48, gap ≤12). Si se cambian en un sitio, cambiarlos en el otro. **Pendiente:** enlazarlas cuando el manual esté en la web.
