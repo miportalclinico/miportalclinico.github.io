@@ -5,6 +5,7 @@
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
 > Última actualización: 27/12/2026 (Claude, lectores: más pruebas, hemocultivos y horas del reloj).
+> Última actualización: 27/12/2026 (Claude, Analíticas: interpretación del frotis).
 > Última actualización: 27/12/2026 (Claude, Analíticas: componente monoclonal, patrones de LCR y autoanticuerpos ampliados).
 > Última actualización: 27/12/2026 (Claude, ACOD: criterios de dosis, comparativa y sangrado).
 > Última actualización: 27/12/2026 (Claude, Antimicrobianos: vía subcutánea).
@@ -78,6 +79,13 @@
 - **Hemocultivos** (`organismsIn`, `drugRow` en `micro.ts`): «Se aísla…», «Crece E. coli», «Oxacilina S», «Vancomicina S CMI 1». «Coagulasa negativo» y «gramnegativos» ya no dan el cultivo por negativo. Un segundo germen tras un antibiograma es un aislamiento aparte; dos gérmenes con un solo antibiograma se bloquean, como en los demás cultivos.
 - **Aviso de prueba no catalogada**: dice cuál es si lleva unidad de laboratorio.
 - **Tratamientos**: «a las 22 h», «a las 8, 12, 16 y 20 h», «a las 9 de la noche» y «7-11-15-19 h» se copian como horas; «(0-0-1)» y «cada semana» se entienden. Una hora que no cuadra con la frecuencia escrita se avisa. Pruebas: `analiticas_mas_pruebas.test.js` y `tratamientos_pautas.test.js`.
+
+## 27/12/2026 · Claude · Analíticas: interpretación del frotis (pedido por Javier)
+
+- `src/analiticas/frotis.ts`, `LabEditor.smearReview(items, texts)`: comenta en «Revisión» solo las alteraciones que describe el frotis (hematíes, blastos, neutrófilos hipersegmentados, sombras de Gumprecht y agregados de plaquetas), con lo que sugieren, sus causas y los valores de la misma analítica que encajan. Solo en pantalla; sin consejos de manejo, como los cilindros.
+- Lo negado («no se observan blastos ni esquistocitos») no se comenta. Equinocitos, estomatocitos, policromasia y anisocitosis no cuentan como alterados.
+- Las filas sueltas del hemograma («Esquistocitos 3 %», «Anisocitosis ++») antes se perdían; ahora salen en el informe, en el apartado del frotis. Los eritroblastos sueltos no, porque muchos contadores los dan siempre con cifras normales.
+- `renderCastBlock` pasa a `renderMeaningBlock(id, título, datos)`, común a cilindros y frotis. Pruebas: `tests/analiticas_frotis.test.js`.
 
 ## 27/12/2026 · Claude · Analíticas: componente monoclonal, LCR y autoanticuerpos (pedido por Javier)
 

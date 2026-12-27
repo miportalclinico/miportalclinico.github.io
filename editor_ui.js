@@ -213,16 +213,18 @@ function renderAutoBlock(data){
   src.append(ul);box.append(src);
  }
 }
-// Cilindros del sedimento: qué significan y con qué se relacionan. Nunca entra en el texto del informe.
-function renderCastBlock(data){
- const box=$('castBlock');box.replaceChildren();box.hidden=!data.casts.length;if(box.hidden)return;
+// Cilindros del sedimento y morfología del frotis: qué significan y con qué se relacionan. Nunca entra en el texto del informe.
+function renderMeaningBlock(id,heading,data){
+ const box=$(id);box.replaceChildren();box.hidden=!data.casts.length;if(box.hidden)return;
  const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
- const head=mk('div','autoHead');head.append(mk('h3','','Cilindros en el sedimento'));box.append(head);
+ const head=mk('div','autoHead');head.append(mk('h3','',heading));box.append(head);
  for(const c of data.casts){
   const d=mk('details','autoRow'),s=mk('summary'),l=mk('span','autoName');l.append(mk('b','',c.name));s.append(l,mk('span','autoMain',c.main));d.append(s);
   d.open=data.casts.length===1;
   if(c.what)d.append(mk('p','castWhat',c.what));
+  if(c.note)d.append(mk('p','castWhat',c.note));
   if(c.causes.length){d.append(mk('p','castTitle','Puede relacionarse con'));const ul=mk('ul','castCauses');for(const x of c.causes)ul.append(mk('li','',x));d.append(ul);}
+  if(c.labs?.length)d.append(mk('p','autoLabs','En esta analítica también: '+c.labs.join(', ')+'.'));
   box.append(d);
  }
  box.append(mk('p','autoFoot','Orientativo, no diagnóstico.'));
@@ -273,7 +275,8 @@ function updateReview(res){
   const sec=L.TITLES[e.section]||e.section;if(!groups.has(sec))groups.set(sec,[]);groups.get(sec).push([e,sig]);
  }
  const cast=L.castReview(parsed.items);// los hialinos no cuentan como alterados
- warnings+=auto.antibodies.length+cast.casts.filter(c=>!c.mild).length;$('countWarning').textContent=warnings+' alterados';$('countCritical').textContent=critical+' críticos';
+ const smear=L.smearReview(parsed.items,parsed.texts);
+ warnings+=auto.antibodies.length+[...cast.casts,...smear.casts].filter(c=>!c.mild).length;$('countWarning').textContent=warnings+' alterados';$('countCritical').textContent=critical+' críticos';
  const mono=L.monoclonalReview(parsed.items,parsed.texts);
  const list=$('issuesPreview');list.replaceChildren();
  for(const [sec,rows] of groups){
@@ -286,9 +289,10 @@ function updateReview(res){
    item.append(left,ref);list.append(item);
   }
  }
- if(!groups.size&&!auto.antibodies.length&&!cast.casts.some(c=>!c.mild)){list.innerHTML='<span class="empty">'+(mono.fluids.length?'Sin otros valores alterados. El componente monoclonal se valora más abajo.':parsed.items.some(e=>e.section==='liquidos')?'Sin valores alterados fuera de los líquidos, que se valoran más abajo.':'Sin valores alterados. Comprueba siempre el informe original.')+'</span>';}
+ if(!groups.size&&!auto.antibodies.length&&!cast.casts.some(c=>!c.mild)){list.innerHTML='<span class="empty">'+(smear.casts.length?'Sin otros valores alterados. El frotis se valora más abajo.':mono.fluids.length?'Sin otros valores alterados. El componente monoclonal se valora más abajo.':parsed.items.some(e=>e.section==='liquidos')?'Sin valores alterados fuera de los líquidos, que se valoran más abajo.':'Sin valores alterados. Comprueba siempre el informe original.')+'</span>';}
  renderAutoBlock(auto);
- renderCastBlock(cast);
+ renderMeaningBlock('smearBlock','Frotis: alteraciones descritas',smear);
+ renderMeaningBlock('castBlock','Cilindros en el sedimento',cast);
  renderOrientation('monoBlock','Orientación del componente monoclonal','Orientativo, no diagnóstico. La médula ósea y las pruebas de imagen no constan aquí y deciden el diagnóstico.',mono);
  renderOrientation('fluidBlock','Orientación de los líquidos','Orientativo en adultos, no diagnóstico. Gram, cultivo y clínica mandan sobre estas cifras.',L.fluidReview(parsed.items));
  renderReadCheck(res,doubtfulItems(res));
@@ -318,7 +322,7 @@ $('processBtn').addEventListener('click',()=>process());$('suggestAlert').addEve
 function foldInput(on){$('inputPanel').classList.toggle('folded',on);$('inputFoldBar').hidden=!on;}
 $('editInputBtn').addEventListener('click',()=>{foldInput(false);$('rawInput').focus();});
 $('newInputBtn').addEventListener('click',()=>{$('clearBtn').click();$('rawInput').focus();});
-$('clearBtn').addEventListener('click',()=>{foldInput(false);importedMetadata=null;$('rawInput').value='';$('outputText').value='';$('documentFile').value='';$('retirePdfBtn').hidden=true;$('fileStatus').textContent='No lee escaneados.';$('inputStatus').textContent='';$('outputStatus').textContent='';$('parseAlert').hidden=true;$('gasField').classList.add('hidden');parsed=null;dateColumns=null;renderDateBar();selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();onDemandIndices.clear();generated='';manual=false;confirmRegen=false;$('restoreBtn').hidden=true;clearContext();$('issuesPreview').innerHTML='<span class="empty">Procesa una analítica para revisar sus resultados.</span>';$('indicesList').replaceChildren();$('indicesBadge').textContent='';$('readCheck').hidden=true;$('autoBlock').hidden=true;$('castBlock').hidden=true;$('fluidBlock').hidden=true;$('monoBlock').hidden=true;renderSuggestions([]);$('readCheck').replaceChildren();$('countWarning').textContent='0 alterados';$('countCritical').textContent='0 críticos';$('sectionChecks').innerHTML='<span class="empty">Primero procesa una analítica para ver sus apartados.</span>';});
+$('clearBtn').addEventListener('click',()=>{foldInput(false);importedMetadata=null;$('rawInput').value='';$('outputText').value='';$('documentFile').value='';$('retirePdfBtn').hidden=true;$('fileStatus').textContent='No lee escaneados.';$('inputStatus').textContent='';$('outputStatus').textContent='';$('parseAlert').hidden=true;$('gasField').classList.add('hidden');parsed=null;dateColumns=null;renderDateBar();selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();onDemandIndices.clear();generated='';manual=false;confirmRegen=false;$('restoreBtn').hidden=true;clearContext();$('issuesPreview').innerHTML='<span class="empty">Procesa una analítica para revisar sus resultados.</span>';$('indicesList').replaceChildren();$('indicesBadge').textContent='';$('readCheck').hidden=true;$('autoBlock').hidden=true;$('castBlock').hidden=true;$('smearBlock').hidden=true;$('fluidBlock').hidden=true;$('monoBlock').hidden=true;renderSuggestions([]);$('readCheck').replaceChildren();$('countWarning').textContent='0 alterados';$('countCritical').textContent='0 críticos';$('sectionChecks').innerHTML='<span class="empty">Primero procesa una analítica para ver sus apartados.</span>';});
 $('outputText').addEventListener('input',()=>{manual=$('outputText').value!==generated;$('restoreBtn').hidden=!manual;confirmRegen=false;outputStatus(manual?'Texto modificado manualmente; tus cambios se conservarán hasta regenerar.':'Texto generado sin modificaciones.');});
 $('regenBtn').addEventListener('click',()=>regenerate());
 $('tabReview').addEventListener('click',()=>showTab('review'));$('tabIndices').addEventListener('click',()=>showTab('indices'));$('tabCalculators').addEventListener('click',()=>showTab('calculators'));
