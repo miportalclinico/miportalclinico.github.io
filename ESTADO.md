@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 27/12/2026 (Claude, ACOD: criterios de dosis, comparativa y sangrado).
 > Última actualización: 27/12/2026 (Claude, Antimicrobianos: vía subcutánea).
 > Última actualización: 27/12/2026 (Claude, Analíticas: mismo estilo en Analizador y Evolucionador).
 > Última actualización: 27/12/2026 (Claude, Formación: gasometría paso a paso).
@@ -64,6 +65,12 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 27/12/2026 · Claude · ACOD: criterios de dosis, comparativa y sangrado (pedido por Javier)
+
+- Pestaña «Tablas» de `acod.html`: tarjeta nueva «Fibrilación auricular: cuándo reducir la dosis», «Diferencias prácticas» pasa a «Comparativa» (añade pico, semivida, pruebas de coagulación y cambio con acenocumarol) y tarjeta nueva «Sangrado grave». En Interacciones, fluconazol y diltiazem.
+- Datos en `acod.js`: `FA_CRITERIOS`, `COMPARATIVA` y `SANGRADO`. Las pruebas contrastan los criterios con el cálculo.
+- Manda la ficha técnica (CIMA, 27/12/2026): edoxabán se reduce con ClCr 15–50 y apixabán también con ClCr 15–29 aislado. Andexanet, autorizado sin comercializar: revisar si cambia. La dosis de complejo protrombínico es la de la ficha `prothromplex`; si cambia allí, cambiarla aquí.
 
 ## 27/12/2026 · Claude · Antimicrobianos: vía subcutánea (pedido por Javier)
 
