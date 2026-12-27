@@ -92,10 +92,10 @@ test('Tabla de rangos: marca dónde cae cada valor y solo eso', () => {
   assert.deepEqual(s.slice(0, 3), ['Inflamatorio', 'Inflamatorio+Séptico', 'Inflamatorio']);
   assert.equal(marcadas(sin('600', 10))[0], 'No inflamatorio');
   const l = marcadas(lcr(1800, 'PMN 92 %', 250, 15));
-  assert.deepEqual(l.slice(0, 2), ['Bacteriana', 'Bacteriana']);
-  assert.equal(l[3], 'Bacteriana+Tuberculosa+Fúngica');
+  assert.deepEqual(l.slice(1, 3), ['Bacteriana', 'Bacteriana']);
+  assert.equal(l[4], 'Bacteriana+Tuberculosa+Fúngica+Carcinomatosa');
   // Sin el dato no se marca nada.
-  assert.deepEqual(marcadas('LCR\nLeucocitos 3 /µL'), ['Normal', '', '', '', '', '']);
+  assert.deepEqual(marcadas('LCR\nLeucocitos 3 /µL'), ['', 'Normal', '', '', '', '', '']);
 });
 
 test('En pantalla: la tabla se abre al pulsar el nombre del líquido y sigue abierta al redibujar', () => con('editor_analiticas.html', async (c) => {
@@ -108,3 +108,20 @@ test('En pantalla: la tabla se abre al pulsar el nombre del líquido y sigue abi
   await c.pulsar('#regenBtn');
   assert.equal(await c.page.isVisible('#fluidTable-sinovial'), true);
 }));
+
+test('LCR: presión de apertura, proteínas en el límite y citología', () => {
+  assert.match(titulos(lcr(2, '', 30, 60, 'Presión de apertura 32 cmH2O')), /Sin pleocitosis.*Presión de apertura alta/);
+  assert.match(orienta(lcr(2, '', 30, 60, 'Presión de apertura 32 cmH2O')).conclusions[1].detail, /hipertensión intracraneal idiopática/);
+  // 180 mm de agua = 18 cm: normal.
+  assert.doesNotMatch(titulos(lcr(2, '', 30, 60, 'Presión de apertura 180 mmH2O')), /Presión/);
+  assert.match(titulos(lcr(2, '', 30, 60, 'Presión de apertura 4 cmH2O')), /Presión de apertura baja/);
+  const limite = orienta(lcr(2, '', 56, 60));
+  assert.match(limite.conclusions[0].title, /Sin pleocitosis/);
+  assert.match(limite.limits.join(' '), /hasta 60 mg/);
+  assert.match(titulos(lcr(40, 'Linfocitos 85 %', 180, 25, 'Citología: células malignas compatibles con adenocarcinoma')), /Citología con células malignas/);
+  const neg = orienta(lcr(40, 'Linfocitos 85 %', 180, 25, 'Citología: negativa para células malignas'));
+  assert.doesNotMatch(neg.conclusions.map((c) => c.title).join(), /Citología/);
+  assert.match(neg.limits.join(' '), /citología negativa no descarta/);
+  // La presión entra en el informe con su líquido, no como otra cosa.
+  assert.match(L.format(L.parse('LCR\nPresión de apertura 32 cmH2O'), L.defaults).output, /LCR: presión de apertura 32 cmH2O/);
+});

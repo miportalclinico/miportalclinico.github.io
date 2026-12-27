@@ -186,6 +186,7 @@ function renderAutoBlock(data){
   for(const a of data.antibodies){
    const d=mk('details','autoRow'),s=mk('summary'),l=mk('span','autoName');l.append(mk('b','',a.name),document.createTextNode(': '+a.value+(a.high?' ↑':'')));s.append(l,mk('span','autoMain',a.main));d.append(s);
    if(a.rows.length){const dl=mk('dl');for(const r of a.rows){const row=mk('div');row.append(mk('dt','',r.label),mk('dd','',r.pct||'asociado'));dl.append(row);}d.append(dl);}
+   for(const p of a.patterns){const w=mk('p','castWhat');w.append(mk('b','','Patrón '+p.name.toLowerCase()+': '),document.createTextNode(p.text));d.append(w);}
    if(a.note)d.append(mk('p','autoNote',a.note));
    byAb.append(d);
   }
@@ -194,7 +195,10 @@ function renderAutoBlock(data){
    const chips=mk('div','autoChips');
    for(const [list,cls,pre,post] of [[x.positive,'pos','✓ ',''],[x.negative,'neg','',' negativo'],[x.doubtful,'neg','',' dudoso'],[x.pending,'miss','',' pendiente'],[x.unrated,'miss','',' sin referencia'],[x.missing,'miss','',' no consta']])
     for(const name of list)chips.append(mk('span',cls,pre+name+post));
-   r.append(t,chips);byDis.append(r);
+   r.append(t,chips);
+   if(x.labs.length)r.append(mk('p','autoLabs','En esta analítica también: '+x.labs.join(', ')+'.'));
+   if(x.clinic){const d=mk('details','autoSrc autoClinic');d.append(mk('summary','','Clínica y datos asociados'),mk('p','castWhat',x.clinic));if(x.also)d.append(mk('p','castWhat',x.also));r.append(d);}
+   byDis.append(r);
   }
   if(data.weak.length)byDis.append(mk('p','autoFoot','Menos específico: '+data.weak.map(w=>w.name+' (por '+w.by.join(', ')+')').join('; ')+'.'));
   if(!byDis.children.length)byDis.append(mk('p','autoFoot','Ningún positivo apunta a una enfermedad concreta.'));
@@ -230,20 +234,21 @@ function renderCastBlock(data){
 const openFluidTables=new Set();
 function fluidTableNode(t,title){
  const mk=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
- const wrap=mk('div'),table=mk('table'),hr=mk('tr'),head=mk('thead'),body=mk('tbody');wrap.className='fluidTable';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Tabla de rangos: '+title);
+ const wrap=mk('div'),table=mk('table'),hr=mk('tr'),head=mk('thead'),body=mk('tbody');wrap.className='fluidTable'+(t.head.length>7?' wide':'');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Tabla de rangos: '+title);
  for(const h of t.head){const th=mk('th',h);th.scope='col';hr.append(th);}head.append(hr);
  for(const r of t.rows){const tr=mk('tr'),th=mk('th',r.name);th.scope='row';const pt=mk('td',r.patient);pt.className='pt';tr.append(th,pt);
   r.cells.forEach((c,i)=>{const td=mk('td'),val=mk('span',(c.hit?'✓ ':'')+c.text);td.dataset.label=t.head[i+2];if(c.hit)td.className='hit';td.append(val);tr.append(td);});body.append(tr);}
  table.append(head,body);wrap.append(table);return wrap;
 }
-function renderFluidBlock(data){
- const box=$('fluidBlock');box.replaceChildren();box.hidden=!data.fluids.length;if(box.hidden)return;
+// La misma presentación sirve para los líquidos y para el componente monoclonal.
+function renderOrientation(id,heading,foot,data){
+ const box=$(id);box.replaceChildren();box.hidden=!data.fluids.length;if(box.hidden)return;
  const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
- const head=mk('div','autoHead');head.append(mk('h3','','Orientación de los líquidos'));box.append(head);
+ const head=mk('div','autoHead');head.append(mk('h3','',heading));box.append(head);
  for(const f of data.fluids){
   const row=mk('div','fluidRow');row.dataset.fluid=f.id;
   const btn=mk('button','fluidTitle'),panel=mk('div','fluidPanel'),label=mk('span','fluidMore');btn.type='button';panel.id='fluidTable-'+f.id;btn.setAttribute('aria-controls',panel.id);btn.append(mk('span','',f.title),label);
-  panel.append(fluidTableNode(f.table,f.title),mk('p','autoFoot','✓ = donde cae el valor del paciente. '+f.table.note));
+  (f.tables||[f.table]).forEach((t,i)=>panel.append(fluidTableNode(t,f.title),mk('p','autoFoot',(i?'':'✓ = donde cae el valor del paciente. ')+t.note)));
   const show=on=>{on?openFluidTables.add(f.id):openFluidTables.delete(f.id);panel.hidden=!on;btn.setAttribute('aria-expanded',String(on));label.textContent=on?'Ocultar rangos ▴':'Ver rangos ▾';};
   show(openFluidTables.has(f.id));btn.addEventListener('click',()=>show(panel.hidden));row.append(btn,panel);
   for(const c of f.conclusions){const p=mk('p','fluidSay');p.append(mk('b','',c.title));if(c.detail)p.append(mk('span','autoMain',c.detail));row.append(p);}
@@ -252,7 +257,7 @@ function renderFluidBlock(data){
   for(const x of f.limits)row.append(mk('p','autoFoot',x));
   box.append(row);
  }
- box.append(mk('p','autoFoot','Orientativo en adultos, no diagnóstico. Gram, cultivo y clínica mandan sobre estas cifras.'));
+ box.append(mk('p','autoFoot',foot));
  const src=mk('details','autoSrc'),ul=mk('ul');src.append(mk('summary','','Fuentes'));
  for(const [t,u] of data.sources){const li=mk('li'),a=mk('a','',t);a.href=u;a.target='_blank';a.rel='noopener noreferrer';li.append(a);ul.append(li);}
  src.append(ul);box.append(src);
@@ -269,6 +274,7 @@ function updateReview(res){
  }
  const cast=L.castReview(parsed.items);// los hialinos no cuentan como alterados
  warnings+=auto.antibodies.length+cast.casts.filter(c=>!c.mild).length;$('countWarning').textContent=warnings+' alterados';$('countCritical').textContent=critical+' críticos';
+ const mono=L.monoclonalReview(parsed.items,parsed.texts);
  const list=$('issuesPreview');list.replaceChildren();
  for(const [sec,rows] of groups){
   const h=document.createElement('div');h.className='reviewGroup';h.textContent=sec;list.append(h);
@@ -280,10 +286,11 @@ function updateReview(res){
    item.append(left,ref);list.append(item);
   }
  }
- if(!groups.size&&!auto.antibodies.length&&!cast.casts.some(c=>!c.mild)){list.innerHTML='<span class="empty">'+(parsed.items.some(e=>e.section==='liquidos')?'Sin valores alterados fuera de los líquidos, que se valoran más abajo.':'Sin valores alterados. Comprueba siempre el informe original.')+'</span>';}
+ if(!groups.size&&!auto.antibodies.length&&!cast.casts.some(c=>!c.mild)){list.innerHTML='<span class="empty">'+(mono.fluids.length?'Sin otros valores alterados. El componente monoclonal se valora más abajo.':parsed.items.some(e=>e.section==='liquidos')?'Sin valores alterados fuera de los líquidos, que se valoran más abajo.':'Sin valores alterados. Comprueba siempre el informe original.')+'</span>';}
  renderAutoBlock(auto);
  renderCastBlock(cast);
- renderFluidBlock(L.fluidReview(parsed.items));
+ renderOrientation('monoBlock','Orientación del componente monoclonal','Orientativo, no diagnóstico. La médula ósea y las pruebas de imagen no constan aquí y deciden el diagnóstico.',mono);
+ renderOrientation('fluidBlock','Orientación de los líquidos','Orientativo en adultos, no diagnóstico. Gram, cultivo y clínica mandan sobre estas cifras.',L.fluidReview(parsed.items));
  renderReadCheck(res,doubtfulItems(res));
  renderIndices();
 }
@@ -311,7 +318,7 @@ $('processBtn').addEventListener('click',()=>process());$('suggestAlert').addEve
 function foldInput(on){$('inputPanel').classList.toggle('folded',on);$('inputFoldBar').hidden=!on;}
 $('editInputBtn').addEventListener('click',()=>{foldInput(false);$('rawInput').focus();});
 $('newInputBtn').addEventListener('click',()=>{$('clearBtn').click();$('rawInput').focus();});
-$('clearBtn').addEventListener('click',()=>{foldInput(false);importedMetadata=null;$('rawInput').value='';$('outputText').value='';$('documentFile').value='';$('retirePdfBtn').hidden=true;$('fileStatus').textContent='No lee escaneados.';$('inputStatus').textContent='';$('outputStatus').textContent='';$('parseAlert').hidden=true;$('gasField').classList.add('hidden');parsed=null;dateColumns=null;renderDateBar();selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();onDemandIndices.clear();generated='';manual=false;confirmRegen=false;$('restoreBtn').hidden=true;clearContext();$('issuesPreview').innerHTML='<span class="empty">Procesa una analítica para revisar sus resultados.</span>';$('indicesList').replaceChildren();$('indicesBadge').textContent='';$('readCheck').hidden=true;$('autoBlock').hidden=true;$('castBlock').hidden=true;$('fluidBlock').hidden=true;renderSuggestions([]);$('readCheck').replaceChildren();$('countWarning').textContent='0 alterados';$('countCritical').textContent='0 críticos';$('sectionChecks').innerHTML='<span class="empty">Primero procesa una analítica para ver sus apartados.</span>';});
+$('clearBtn').addEventListener('click',()=>{foldInput(false);importedMetadata=null;$('rawInput').value='';$('outputText').value='';$('documentFile').value='';$('retirePdfBtn').hidden=true;$('fileStatus').textContent='No lee escaneados.';$('inputStatus').textContent='';$('outputStatus').textContent='';$('parseAlert').hidden=true;$('gasField').classList.add('hidden');parsed=null;dateColumns=null;renderDateBar();selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();onDemandIndices.clear();generated='';manual=false;confirmRegen=false;$('restoreBtn').hidden=true;clearContext();$('issuesPreview').innerHTML='<span class="empty">Procesa una analítica para revisar sus resultados.</span>';$('indicesList').replaceChildren();$('indicesBadge').textContent='';$('readCheck').hidden=true;$('autoBlock').hidden=true;$('castBlock').hidden=true;$('fluidBlock').hidden=true;$('monoBlock').hidden=true;renderSuggestions([]);$('readCheck').replaceChildren();$('countWarning').textContent='0 alterados';$('countCritical').textContent='0 críticos';$('sectionChecks').innerHTML='<span class="empty">Primero procesa una analítica para ver sus apartados.</span>';});
 $('outputText').addEventListener('input',()=>{manual=$('outputText').value!==generated;$('restoreBtn').hidden=!manual;confirmRegen=false;outputStatus(manual?'Texto modificado manualmente; tus cambios se conservarán hasta regenerar.':'Texto generado sin modificaciones.');});
 $('regenBtn').addEventListener('click',()=>regenerate());
 $('tabReview').addEventListener('click',()=>showTab('review'));$('tabIndices').addEventListener('click',()=>showTab('indices'));$('tabCalculators').addEventListener('click',()=>showTab('calculators'));

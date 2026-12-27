@@ -1,12 +1,13 @@
 import type {Alias} from './tipos';
 import {ALIASES, NOT_AUTO, matchAuto} from './catalogo';
+import {monoAliasOk} from './monoclonal';
 import {clean} from './texto';
 import {explicitPending, numericOrQualitative} from './valor';
 import {FLUID_TEXT_KEYS, fluidHeader, splitFluidLine} from './liquidos';
 
 export function matchEntry(line: string): Alias|null{
  const norm=clean(line).replace(/^[\-•\s]+/,'');let found: Alias|null=null;
- for(const a of ALIASES){if(norm.startsWith(a.alias)){const next=norm[a.alias.length]||'';if(next&&!/[^\p{L}\p{N}]/u.test(next))continue;found=a;break;}}
+ for(const a of ALIASES){if(norm.startsWith(a.alias)){const next=norm[a.alias.length]||'';if(next&&!/[^\p{L}\p{N}]/u.test(next)||!monoAliasOk(a.key,a.alias,norm))continue;found=a;break;}}
  // Anticuerpos: gana la coincidencia más larga («Anti-SSA/Ro60» no es «Anti-SSA»).
  if(!found||found.section==='autoinmunidad'){const auto=matchAuto(norm);if(auto&&(!found||auto.alias.length>found.alias.length))found=auto;}
  if(found&&found.section==='autoinmunidad'&&NOT_AUTO.test(norm.slice(found.alias.length)))return null;
@@ -28,7 +29,7 @@ export function normalizeSESLine(line){
  if(ref){const match=findEntryAnywhere(body);if(match&&match.pos===0)return{line:body+' ('+ref+')',prefixed:false};}
  return{line:src,prefixed:false};
 }
-export function findEntryAnywhere(line){const n=clean(line);for(const a of ALIASES){const idx=n.indexOf(a.alias);if(idx!==0)continue;const next=n[a.alias.length]||'';if(next&&/[\p{L}\p{N}]/u.test(next))continue;return {...a,pos:idx,length:a.alias.length};}return null;}
+export function findEntryAnywhere(line){const n=clean(line);for(const a of ALIASES){const idx=n.indexOf(a.alias);if(idx!==0)continue;const next=n[a.alias.length]||'';if(next&&/[\p{L}\p{N}]/u.test(next)||!monoAliasOk(a.key,a.alias,n))continue;return {...a,pos:idx,length:a.alias.length};}return null;}
 export function isHeader(gn: string): string{
  if(/^(?:hemograma)(?:\s+hemograma)?$/.test(gn))return 'hemograma';
  if(/^(?:sistematico orina|sistematico de orina|sedimento urinario)$/.test(gn))return 'orina';
@@ -169,7 +170,7 @@ export function joinViewerBlocks(t: string): string{
  // se une el párrafo siguiente, hasta la próxima línea en blanco.
  const textPlan: {k: number; parts: number[]}[]=[];
  for(let k=0;k<nb.length-1;k++){
-  if(!/^(?:tinci[oó]n de .{2,40}|interpretaci[oó]n del proteinograma)$/i.test(cell(k)))continue;
+  if(!/^(?:tinci[oó]n de .{2,40}|interpretaci[oó]n del proteinograma|inmunofijaci[oó]n(?: en (?:suero|orina))?)$/i.test(cell(k)))continue;
   const parts=[k+1];let j=k+1;
   while(j+1<nb.length&&nb[j+1]===nb[j]+1){j++;parts.push(j);}
   textPlan.push({k,parts});k=j;

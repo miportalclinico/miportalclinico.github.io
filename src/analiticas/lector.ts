@@ -1,9 +1,11 @@
 import type {Alias, Item, Parsed, Culture, Note, SampleIssue, Value} from './tipos';
+import {anaPattern} from './autoinmunidad';
 import {sampleIssue} from './muestra';
 import {isCastLine, castContinues, castText} from './sedimento';
 import {ADMIN_LINE, LAB_CANCELLED, LAB_NOTES, PERSONAL_LINE, isHeader, matchEntry, normalizeSESLine, normalizeSource, splitAnalytes} from './filas';
 import {addSusceptibility, emptyCulture, microAdd, microDrugName, microOrganism, serologyResult} from './micro';
 import {CULTURE_RE, DATE_RE, clean} from './texto';
+import {MONO_KEYS, monoNumeric, monoText} from './monoclonal';
 import {explicitPending, extractValue, implausible, numericOrQualitative, resolveThousands} from './valor';
 import {FLUID_TEXT_KEYS, crystalText, fluidAnalytePrefix, fluidAspect, fluidCellUnit, fluidHeader, splitFluidLine} from './liquidos';
 
@@ -143,10 +145,44 @@ export function parse(source: string): Parsed{
   const headerMatch=narrativeNorm.match(proteinInterp)||narrativeNorm.match(smearInterp)||narrativeNorm.match(proteinTitle)||narrativeNorm.match(smearTitle);
   if(headerMatch){
    narrative=proteinInterp.test(narrativeNorm)||proteinTitle.test(narrativeNorm)?'proteinograma':'frotis';
-   currentCulture=null;microGroup='';microTable=false;microPending='';sectionHint=narrative;
+   currentCulture=null;microGroup='';microTable=false;microPending='';sectionHint=narrative;fluidCtx=null;
    const desc=line.slice(headerMatch[0].length).replace(/^[\s:=–—-]+/,'').trim();
    captureNarrative=narrative==='frotis'||proteinInterp.test(narrativeNorm)||!!(desc&&/(?:normal|patron|componente|pico|gammapat|hiper|hipo|sin alteraciones|monoclonal|policlonal|no se observa|no se detecta)/i.test(clean(desc)));
    if(desc&&captureNarrative&&!/^\d/.test(desc))addNarrative(narrative,desc);continue;
+  }
+  // Componente monoclonal, inmunofijación, inmunoglobulinas y cadenas ligeras libres: con cifra, valor propio;
+  // sin ella, la frase del laboratorio se conserva entera. No cierran la interpretación del proteinograma.
+  if(!fluidCtx&&!currentCulture&&sectionHint!=='serologias'){
+   const a=matchEntry(line);
+   if(a&&MONO_KEYS.has(a.key)){
+    const tail=line.replace(/^[\-•\s]+/,'').slice(a.alias.length),bence=/bence/.test(a.alias),base={key:a.key,name:bence?'Proteína de Bence Jones':a.name,short:bence?'proteína de Bence Jones':a.short,section:a.section,line};
+    const text=(raw: string)=>{items.push({...base,num:NaN,raw,unit:'',range:null,abnormal:null,qualitative:true});};
+    if(explicitPending(monoText(tail))){text('PENDIENTE');continue;}
+    if(/^inmunofijacion/.test(a.key)){
+     const next=lines[lineIndex+1]||'',own=monoText(tail);
+     if(own)text(own);else if(/monoclonal|\big\s?[gamde]\b|kappa|lambda|negativ|no se |policlonal/i.test(next)&&!matchEntry(next)){text(monoText(next));lineIndex++;}
+     continue;
+    }
+    const cm=a.key==='cm'||a.key==='cm_orina',phrase=cm&&!monoNumeric(tail);
+    if(phrase){
+     if(a.key==='cm_orina'){text(monoText(tail)||'sin valor');continue;}
+     if(monoText(tail)){addNarrative('proteinograma',line);continue;}
+    }else{
+     const val=numericOrQualitative(tail.replace(/^[\s:=*–—-]+/,m=>m.includes('*')?'* ':''));
+     if(val?.columns)unrecognized.push({line,reason:'Varios resultados en la misma fila (¿columnas de varias fechas?): copia solo la columna que quieras'});
+     else if(val){
+      if(resolveThousands(a.key,val)==='ambiguous')unrecognized.push({line,reason:'Cifra ambigua ('+val.raw+'): puede ser decimal o miles; comprueba el informe original'});
+      else{
+       delete val.previous;
+       // Un componente monoclonal medible ya es un hallazgo, aunque el laboratorio no dé intervalo.
+       if(cm&&!val.abnormal&&val.num>0&&!/^[<≤]/.test(val.raw))val.abnormal='high';
+       const kind=cm?(tail.match(/\big\s?[gamde]\b/i)||[''])[0]+' '+(tail.match(/kappa|lambda|κ|λ/i)||[''])[0]:'';
+       items.push({...base,short:(base.short+' '+kind.trim()).trim(),...val});
+      }
+     }else unrecognized.push({line,reason:'Determinación reconocida, valor no identificado'});
+     continue;
+    }
+   }
   }
   if(narrative){
    const known=matchEntry(line),hdr=isHeader(narrativeNorm);
@@ -302,6 +338,11 @@ export function parse(source: string): Parsed{
    skipped.push({line,reason:/prueba rechazada|no procede|no se ha realizado|no se realiza|muestra insuficiente/.test(gn)?'Prueba no realizada o sin resultado':'Texto administrativo / comentario del laboratorio'});continue;
   }
   if(/^\s*(?:fecha|paciente|solicitante|peticion|petici[oó]n|numero|n[uú]mero|laboratorio|hospital|muestra|sexo|edad|unidad|identificador|secci[oó]n|observaciones|comentarios generales)\b/i.test(gn)||/^[\-=_\s]+$/.test(line)||/^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}$/.test(line)){skipped.push({line,reason:'Cabecera o metadato'});continue;}
+  // «Patrón: moteado» en su propia línea: va con los ANA.
+  {
+   const pt=line.match(/^\s*patr[oó]n(?:\s+(?:de\s+)?(?:los\s+)?(?:ana|fluorescencia|ifi|nuclear|antinuclear))?\s*:?\s+([a-záéíóúñ][^\d]{4,60})$/i),ana=pt&&[...items].reverse().find(e=>e.key==='ana'&&!e.historical);
+   if(ana&&anaPattern(pt[1]).length&&!/patr[oó]n/i.test(ana.raw)){ana.raw+=' patrón '+pt[1].trim().replace(/\.$/,'').toLowerCase();continue;}
+  }
   {
    const a=matchEntry(line);
    if(a&&a.section==='autoinmunidad'){const v=autoValue(a,line);if(v){items.push({...v,key:a.key,section:'autoinmunidad',line});continue;}}
@@ -317,6 +358,7 @@ export function parse(source: string): Parsed{
   }
   let normalized=normalizeSESLine(line);
   let mapped=matchEntry(normalized.line);
+  if(mapped&&fluidCtx&&MONO_KEYS.has(mapped.key)){unrecognized.push({line:'[Determinación de líquido no catalogada]',reason:fluidCtx.title+': comprobar en el informe de origen'});continue;}
   if(mapped){
    const tail=normalized.line.slice(mapped.alias.length).replace(/^[\s:=–—]+/,'').replace(/^(?:orina|urinari[oa])\s+/i,'');
    let val=explicitPending(tail)?{num:NaN,raw:'PENDIENTE',unit:'',range:null,abnormal:null,qualitative:true}:numericOrQualitative(tail);

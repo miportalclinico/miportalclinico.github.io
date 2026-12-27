@@ -14,13 +14,14 @@ const over=(x: number): Test=>v=>v>x, from=(x: number): Test=>v=>v>=x, under=(x:
 const between=(a: number,b: number): Test=>v=>v>a&&v<=b;
 
 const DEFS: Record<string,Def>={
- lcr:{head:['Normal','Bacteriana','Vírica','Tuberculosa','Fúngica'],rows:[
-  {name:'Leucocitos/µL',key:'leu',cells:[['≤5',upTo(5)],['>1.000 (menos al inicio)',over(1000)],['5–1.000',between(5,1000)],['5–500, a veces hasta 1.000',between(5,500)],['5–500',between(5,500)]]},
-  {name:'PMN %',key:'pmn',cells:['Sin predominio',['>50',(v,a)=>v>50&&a.leu!>5],['≤50 (más las primeras 24–48 h)',(v,a)=>v<=50&&a.leu!>5],['≤50 o mixto',(v,a)=>v<=50&&a.leu!>5],['≤50',(v,a)=>v<=50&&a.leu!>5]]},
-  {name:'Proteínas mg/dL',key:'prot',cells:[['≤50',upTo(50)],['Altas, a menudo >220',over(220)],['Hasta 150',upTo(150)],['100–200 o más',from(100)],['50–250',between(50,250)]]},
-  {name:'Glucosa LCR/sangre',key:'ratio',dec:2,cells:[['≥0,4',from(0.4)],['<0,4',under(0.4)],['≥0,4',from(0.4)],['<0,4',under(0.4)],['<0,4',under(0.4)]]},
-  {name:'Glucosa mg/dL',key:'glu',cells:[['≥40',from(40)],['<40',under(40)],['≥40',from(40)],['<40',under(40)],['<40',under(40)]]},
-  {name:'Lactato mmol/L',key:'lac',dec:1,cells:[['1,3–2,4',upTo(2.4)],['>3,9',over(3.9)],['Normal',upTo(2.4)],'Alto','—']},
+ lcr:{head:['Normal','Bacteriana','Vírica','Tuberculosa','Fúngica','Carcinomatosa'],rows:[
+  {name:'Presión de apertura cmH₂O',key:'pres',cells:[['6–25',v=>v>=6&&v<=25],['15–50, casi siempre >20',from(15)],['6–30, suele ser normal',v=>v>=6&&v<=30],'Variable',['15–50',from(15)],['15–50; normal en la mitad o más',from(15)]]},
+  {name:'Leucocitos/µL',key:'leu',cells:[['≤5',upTo(5)],['>1.000 (menos al inicio)',over(1000)],['5–1.000',between(5,1000)],['5–500, a veces hasta 1.000',between(5,500)],['5–500',between(5,500)],['5–1.000; normales en la mitad',between(5,1000)]]},
+  {name:'PMN %',key:'pmn',cells:['Sin predominio',['>50',(v,a)=>v>50&&a.leu!>5],['≤50 (más las primeras 24–48 h)',(v,a)=>v<=50&&a.leu!>5],['≤50 o mixto',(v,a)=>v<=50&&a.leu!>5],['≤50',(v,a)=>v<=50&&a.leu!>5],['≤50',(v,a)=>v<=50&&a.leu!>5]]},
+  {name:'Proteínas mg/dL',key:'prot',cells:[['≤50',upTo(50)],['80–500, a menudo >220',from(80)],['30–150, a veces hasta 200',v=>v>=30&&v<=200],['100–200 o más',from(100)],['50–250, a veces hasta 500',between(50,500)],['80–500',v=>v>=80&&v<=500]]},
+  {name:'Glucosa LCR/sangre',key:'ratio',dec:2,cells:[['≥0,4',from(0.4)],['<0,4',under(0.4)],['≥0,4',from(0.4)],['<0,4',under(0.4)],['<0,4',under(0.4)],['<0,4 en la mitad o menos',under(0.4)]]},
+  {name:'Glucosa mg/dL',key:'glu',cells:[['≥40',from(40)],['<40',under(40)],['≥40',from(40)],['<40',under(40)],['<40',under(40)],['<40 en la mitad o menos',under(40)]]},
+  {name:'Lactato mmol/L',key:'lac',dec:1,cells:[['1,3–2,4',upTo(2.4)],['>3,9',over(3.9)],['Normal',upTo(2.4)],'Alto','—','—']},
  ],note:'Si la glucemia está alta, vale más el cociente que la glucosa en mg/dL. Los rangos se solapan.'},
  sinovial:{head:['Normal','No inflamatorio','Inflamatorio','Séptico'],rows:[
   {name:'Leucocitos/µL',key:'leu',cells:[['≤200',upTo(200)],['200–2.000',between(200,2000)],['2.000–50.000',between(2000,50000)],['>50.000 (o ≥25.000 con ≥90 % de PMN)',(v,a)=>v>50000||v>=25000&&a.pmn!=null&&a.pmn>=90]]},

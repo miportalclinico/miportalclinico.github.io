@@ -10,23 +10,38 @@ type Row = [disease: string, pct: string, weight: 0|1|2, label?: string];
 interface Antibody {main: string; rows: Row[]; note?: string}
 
 /** Enfermedades y anticuerpos que conviene ver juntos (cada grupo: basta con uno). */
-export const DISEASES: Record<string,{name: string; core: string[][]}>={
- les:{name:'Lupus eritematoso sistémico',core:[['ana'],['dsdna'],['sm'],['ro60','ssa'],['ssb'],['u1rnp']]},
- dil:{name:'Lupus inducido por fármacos',core:[['ana'],['histona'],['dsdna']]},
- sjo:{name:'Síndrome de Sjögren',core:[['ana'],['ro60','ssa'],['ssb'],['rf']]},
- ssc:{name:'Esclerosis sistémica',core:[['ana'],['centromero'],['scl70'],['rnapiii']]},
- emtc:{name:'Enfermedad mixta del tejido conectivo',core:[['ana'],['u1rnp']]},
+/** clinic = manifestaciones típicas; also = otros datos asociados; labs = valores de la misma analítica que encajan. */
+export const DISEASES: Record<string,{name: string; core: string[][]; clinic?: string; also?: string; labs?: [string,'high'|'low'][]}>={
+ les:{name:'Lupus eritematoso sistémico',core:[['ana'],['dsdna'],['sm'],['ro60','ssa'],['ssb'],['u1rnp']],
+  clinic:'Artritis, eritema malar o discoide, fotosensibilidad, úlceras orales, serositis, nefritis, citopenias, convulsiones o psicosis.',also:'En los brotes suelen subir los anti-dsDNA y bajar C3 y C4. Asociado a endocarditis de Libman-Sacks y a síndrome antifosfolípido.',labs:[['c3','low'],['c4','low'],['leucocitos','low'],['linfo','low'],['plaquetas','low'],['hb','low'],['upcr','high'],['prot_orina','high']]},
+ dil:{name:'Lupus inducido por fármacos',core:[['ana'],['histona'],['dsdna']],
+  clinic:'Artralgias, mialgias, fiebre y serositis; rara vez riñón o sistema nervioso.',also:'Suele ceder al retirar el fármaco.'},
+ sjo:{name:'Síndrome de Sjögren',core:[['ana'],['ro60','ssa'],['ssb'],['rf']],
+  clinic:'Sequedad ocular y oral, parotidomegalia, artralgias, caries.',also:'Riesgo de linfoma, sobre todo MALT; C4 bajo y crioglobulinas lo aumentan. La biopsia de glándula salival menor muestra sialoadenitis linfocítica focal.',labs:[['c4','low'],['igg','high'],['leucocitos','low']]},
+ ssc:{name:'Esclerosis sistémica',core:[['ana'],['centromero'],['scl70'],['rnapiii']],
+  clinic:'Raynaud, engrosamiento cutáneo, esclerodactilia, telangiectasias, calcinosis, disfagia y reflujo.',also:'Limitada: hipertensión pulmonar tardía. Difusa: afectación visceral precoz, enfermedad pulmonar intersticial y crisis renal.',labs:[['creatinina','high'],['ntprobnp','high']]},
+ emtc:{name:'Enfermedad mixta del tejido conectivo',core:[['ana'],['u1rnp']],
+  clinic:'Rasgos de lupus, esclerosis sistémica y polimiositis: Raynaud, manos hinchadas, artritis, miositis.',also:'Suele cursar con ANA de patrón moteado y anti-U1-RNP a título alto. La hipertensión pulmonar marca el pronóstico.',labs:[['cpk','high'],['ntprobnp','high']]},
  sol:{name:'Síndromes de solapamiento con miositis',core:[['ana'],['pmscl'],['ku'],['u1rnp']]},
- mii:{name:'Miopatías inflamatorias',core:[]},
- dm:{name:'Dermatomiositis',core:[['mi2'],['tif1'],['nxp2'],['mda5'],['sae']]},
- asys:{name:'Síndrome antisintetasa',core:[['jo-1'],['pl-7'],['pl-12'],['ro52']]},
- imnm:{name:'Miopatía necrosante inmunomediada',core:[['hmgcr'],['srp']]},
+ mii:{name:'Miopatías inflamatorias',core:[],
+  clinic:'Debilidad proximal y simétrica.',labs:[['cpk','high'],['ast','high'],['ldh','high']]},
+ dm:{name:'Dermatomiositis',core:[['mi2'],['tif1'],['nxp2'],['mda5'],['sae']],
+  clinic:'Debilidad proximal, pápulas de Gottron, eritema en heliotropo, signo del chal.',also:'Asociada a neoplasia en adultos y a enfermedad pulmonar intersticial.',labs:[['cpk','high'],['ast','high'],['ldh','high'],['ferritina','high']]},
+ asys:{name:'Síndrome antisintetasa',core:[['jo-1'],['pl-7'],['pl-12'],['ro52']],
+  clinic:'Miositis, artritis, Raynaud, fiebre, manos de mecánico y disnea.',also:'La enfermedad pulmonar intersticial puede ser la primera manifestación.',labs:[['cpk','high'],['ldh','high']]},
+ imnm:{name:'Miopatía necrosante inmunomediada',core:[['hmgcr'],['srp']],
+  clinic:'Debilidad proximal intensa con CPK muy alta y pocas manifestaciones fuera del músculo.',labs:[['cpk','high'],['ast','high'],['ldh','high']]},
  mci:{name:'Miositis por cuerpos de inclusión',core:[['cn1a']]},
- saf:{name:'Síndrome antifosfolípido',core:[['la'],['acl'],['b2gp']]},
- ar:{name:'Artritis reumatoide',core:[['ccp'],['rf']]},
- gpa:{name:'Granulomatosis con poliangeítis (GPA)',core:[['pr3'],['mpo']]},
- mpa:{name:'Poliangeítis microscópica (PAM)',core:[['mpo'],['pr3']]},
- egpa:{name:'Granulomatosis eosinofílica con poliangeítis (GEPA)',core:[['mpo'],['pr3']]},
+ saf:{name:'Síndrome antifosfolípido',core:[['la'],['acl'],['b2gp']],
+  clinic:'Trombosis venosa o arterial, abortos de repetición o pérdidas fetales, livedo.',also:'También trombocitopenia, valvulopatía y nefropatía. Las anticardiolipinas pueden dar un falso positivo en VDRL o RPR. El anticoagulante lúpico alarga el TTPA.',labs:[['plaquetas','low'],['tpta','high']]},
+ ar:{name:'Artritis reumatoide',core:[['ccp'],['rf']],
+  clinic:'Artritis simétrica de manos y pies, rigidez matutina de más de una hora.',also:'Fuera de la articulación: enfermedad pulmonar intersticial, pleuritis, nódulos, escleritis, síndrome de Felty, amiloidosis AA.',labs:[['pcr','high'],['vsg','high'],['neutro','low']]},
+ gpa:{name:'Granulomatosis con poliangeítis (GPA)',core:[['pr3'],['mpo']],
+  clinic:'Sinusitis, costras o perforación nasal, hemoptisis, nódulos pulmonares, glomerulonefritis.',also:'Granulomas en la biopsia. Puede haber neuropatía y púrpura.',labs:[['creatinina','high'],['pcr','high'],['upcr','high']]},
+ mpa:{name:'Poliangeítis microscópica (PAM)',core:[['mpo'],['pr3']],
+  clinic:'Glomerulonefritis rápidamente progresiva, hemorragia alveolar, neuropatía, púrpura.',also:'Sin granulomas en la biopsia.',labs:[['creatinina','high'],['pcr','high'],['upcr','high']]},
+ egpa:{name:'Granulomatosis eosinofílica con poliangeítis (GEPA)',core:[['mpo'],['pr3']],
+  clinic:'Asma de inicio en el adulto, rinosinusitis con pólipos, neuropatía, afectación cardiaca.',also:'Suele haber eosinofilia e IgE alta. Los ANCA son negativos en más de la mitad.',labs:[['eos','high'],['pcr','high']]},
  gbm:{name:'Enfermedad por anticuerpos anti-membrana basal glomerular',core:[['gbm'],['mpo'],['pr3']]},
  hai1:{name:'Hepatitis autoinmune tipo 1',core:[['ana'],['asma'],['sla']]},
  hai2:{name:'Hepatitis autoinmune tipo 2',core:[['lkm'],['lc1']]},
@@ -46,9 +61,9 @@ const JO='Pulmón (EPI), artritis, manos de mecánico, Raynaud y miositis, a vec
 const APL='Solo cuenta si persiste a las 12 semanas o más.';
 export const ANTIBODIES: Record<string,Antibody>={
  ana:{main:'Inespecíficos aislados: LES, esclerosis sistémica, Sjögren, hepatitis autoinmune…',
-  rows:[['les','94-100 %',1],['ssc','≈ 95 %',1],['hai1','≈ 65 %',1],['sjo','42-64 %',1],['emtc','',1],['dil','',1],['','≈ 32 %',0,'Personas sanas, a 1/40'],['','≈ 5 %',0,'Personas sanas, a 1/160'],['','≈ 3 %',0,'Personas sanas, a 1/320']],
+  rows:[['les','94-100 %',1],['ssc','≈ 95 %',1],['hai1','≈ 65 %',1],['sjo','42-64 %',1],['emtc','',1],['dil','',1],['ar','',1],['mii','',1],['','≈ 32 %',0,'Personas sanas, a 1/40'],['','≈ 5 %',0,'Personas sanas, a 1/160'],['','≈ 3 %',0,'Personas sanas, a 1/320']],
   note:'Completar con anti-dsDNA y ENA si hay clínica. El título no sirve para seguir la actividad.'},
- dsdna:{main:'LES, sobre todo con nefritis',rows:[['les','40-70 %',2],['','< 3 %',0,'Otras enfermedades sistémicas']],note:'Se usa también para seguir la actividad, junto con C3 y C4.'},
+ dsdna:{main:'LES, sobre todo con nefritis',rows:[['les','40-70 %',2],['','< 3 %',0,'Otras enfermedades sistémicas']],note:'Se usa también para seguir la actividad: en los brotes suele subir, con C3 y C4 bajos.'},
  sm:{main:'LES, muy específico',rows:[['les','5-20 %',2],['','< 2 %',0,'Otras enfermedades sistémicas']],note:'Un negativo no descarta LES.'},
  nucleosoma:{main:'LES',rows:[['les','40-70 %',2],['mii','5-18 %',1]]},
  histona:{main:'Lupus inducido por fármacos, LES',rows:[['dil','≈ 95 %',2],['les','50-81 %',1]],note:'Revisar fármacos: hidralazina, procainamida, isoniazida, minociclina, anti-TNF.'},
@@ -58,7 +73,7 @@ export const ANTIBODIES: Record<string,Antibody>={
  ro60:{main:'Sjögren, LES (también lupus cutáneo subagudo)',rows:[['sjo','60-90 %',2],['les','40-70 %',2],['ssc','3-10 %',1]],note:'Embarazo: riesgo de bloqueo AV congénito (≈ 2 %) y lupus neonatal.'},
  ro52:{main:'Poco específico: Sjögren, LES, miopatías inflamatorias, esclerosis sistémica',rows:[['sjo','70-90 %',1],['les','40-70 %',1],['mii','25-50 %',1],['ssc','15-30 %',1]],note:'Aislado, buscar miositis y enfermedad pulmonar intersticial. Embarazo: riesgo de bloqueo AV congénito.'},
  ssb:{main:'Sjögren, LES; aislado tiene poco valor',rows:[['sjo','60-80 %',2],['les','15-30 %',1],['mii','5-15 %',1]],note:'Suele acompañar a anti-Ro.'},
- u1rnp:{main:'Enfermedad mixta del tejido conectivo, LES',rows:[['emtc','100 % (criterio)',2],['les','10-40 %',1],['ssc','5-15 %',1],['mii','5-15 %',1]],note:'Vigilar hipertensión pulmonar y Raynaud.'},
+ u1rnp:{main:'Enfermedad mixta del tejido conectivo, LES',rows:[['emtc','100 % (criterio)',2],['les','10-40 %',1],['ssc','5-15 %',1],['mii','5-15 %',1]],note:'Suele dar ANA de patrón moteado. Vigilar hipertensión pulmonar y Raynaud.'},
  scl70:{main:'Esclerosis sistémica, sobre todo difusa',rows:[['ssc','20-40 %',2],['les','0-5 %',1]],note:'Más riesgo de enfermedad pulmonar intersticial y úlceras digitales.'},
  centromero:{main:'Esclerosis sistémica limitada',rows:[['ssc','20-40 %',2],['sjo','5-10 %',1],['les','2-5 %',1],['cbp','',1]],note:'Vigilar hipertensión pulmonar.'},
  rnapiii:{main:'Esclerosis sistémica difusa',rows:[['ssc','5-25 %',2]],note:'Riesgo de crisis renal: vigilar la tensión arterial y evitar corticoides a dosis altas. Asociación con cáncer.'},
@@ -80,7 +95,7 @@ export const ANTIBODIES: Record<string,Antibody>={
  ej:{main:'Síndrome antisintetasa',rows:[['asys','< 5 %',2]],note:JO},
  oj:{main:'Síndrome antisintetasa',rows:[['asys','< 5 %',2]],note:JO},
  ks:{main:'Síndrome antisintetasa',rows:[['asys','< 5 %',2]],note:JO},
- acl:{main:'Síndrome antifosfolípido, LES',rows:[['saf','≈ 82 %',2],['les','≈ 30 %',1]],note:APL+' Más valor si es IgG y ≥ 40 U. Puede aparecer de forma transitoria en infecciones.'},
+ acl:{main:'Síndrome antifosfolípido, LES',rows:[['saf','≈ 82 %',2],['les','≈ 30 %',1]],note:APL+' Más valor si es IgG y ≥ 40 U. Puede aparecer de forma transitoria en infecciones y dar un falso positivo en VDRL o RPR.'},
  b2gp:{main:'Síndrome antifosfolípido, LES',rows:[['saf','',2],['les','',1]],note:APL+' Más valor si es IgG y ≥ 40 U.'},
  la:{main:'Síndrome antifosfolípido, LES',rows:[['saf','',2],['les','≈ 40 %',1]],note:APL+' Los anticoagulantes pueden dar falsos positivos.'},
  ccp:{main:'Artritis reumatoide, muy específico',rows:[['ar','≈ 67 %',2]],note:'Especificidad ≈ 95 %. Asociado a enfermedad erosiva.'},
@@ -116,11 +131,30 @@ export const ANTIBODIES: Record<string,Antibody>={
  dfs70:{main:'Aislado, va en contra de una enfermedad autoinmune sistémica',rows:[],note:'Solo si anti-dsDNA y ENA son negativos.'},
 };
 
+/** Patrón de los ANA: qué anticuerpos conviene mirar. No confirma ninguno. */
+const PATTERNS: [RegExp,string,string][]=[
+ [/centromer/,'Centromérico','Anticentrómero: esclerosis sistémica limitada; también colangitis biliar primaria.'],
+ [/moteado (?:fino )?denso|denso (?:fino )?moteado|\bdfs/,'Moteado fino denso','Anti-DFS70: frecuente en personas sanas. Si es aislado, va en contra de enfermedad autoinmune sistémica.'],
+ [/homogene|difuso/,'Homogéneo','Anti-dsDNA, antinucleosoma, antihistonas: LES, lupus inducido por fármacos, hepatitis autoinmune.'],
+ [/moteado (?:grueso|grosero)|grueso moteado/,'Moteado grueso','Anti-Sm, anti-U1-RNP, anti-ARN polimerasa III: LES, enfermedad mixta del tejido conectivo, esclerosis sistémica.'],
+ [/moteado|granular/,'Moteado','Anti-Ro, anti-La, anti-Sm, anti-U1-RNP, anti-Mi-2, anti-TIF1-γ: Sjögren, LES, enfermedad mixta del tejido conectivo, miopatías inflamatorias.'],
+ [/nucleolar/,'Nucleolar','Anti-PM/Scl, anti-Th/To, anti-U3-RNP: esclerosis sistémica y solapamiento con miositis.'],
+ [/citoplas/,'Citoplasmático','Antisintetasa (Jo-1 y otros), anti-P ribosomal, anti-SRP, antimitocondriales: miopatías inflamatorias, LES, colangitis biliar primaria. El ANA puede ser negativo.'],
+];
+export function anaPattern(raw: string): {name: string; text: string}[]{
+ let t=raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const out: {name: string; text: string}[]=[];
+ for(const [re,name,text] of PATTERNS)if(re.test(t)){out.push({name,text});t=t.replace(new RegExp(re.source,'g'),' ');}
+ return out;
+}
+
 /** Fuentes de las cifras y los avisos (se muestran plegadas). */
 export const AUTO_SOURCES: [string,string][]=[
  ['Autoanticuerpos en enfermedades sistémicas (tabla de frecuencias)','https://pmc.ncbi.nlm.nih.gov/articles/PMC4020446/'],
  ['Autoantibodies in systemic autoimmune diseases. Front Immunol 2018','https://www.frontiersin.org/articles/10.3389/fimmu.2018.00541/full'],
  ['Autoanticuerpos en esclerosis sistémica','https://pmc.ncbi.nlm.nih.gov/articles/PMC4299717/'],
+ ['Patrones de los ANA y su relevancia clínica (ICAP). Ann Rheum Dis 2019','https://pmc.ncbi.nlm.nih.gov/articles/PMC6585284/'],
+ ['Criterios de clasificación del LES EULAR/ACR 2019. Manual MSD','https://www.msdmanuals.com/professional/multimedia/table/eularacr-criteria-for-the-classification-of-systemic-lupus-erythematosusa'],
+
  ['Anti-CCP y factor reumatoide: metaanálisis. Ann Intern Med 2007','https://pubmed.ncbi.nlm.nih.gov/17548411/'],
  ['Criterios de clasificación del síndrome antifosfolípido ACR/EULAR 2023','https://pubmed.ncbi.nlm.nih.gov/37635643/'],
  ['Cohorte europea de 1.000 pacientes con síndrome antifosfolípido','https://pubmed.ncbi.nlm.nih.gov/24464962/'],
@@ -171,9 +205,12 @@ export function autoAssociations(items: Item[]){
 
 /** Datos de las dos vistas de «Revisión». */
 export function autoReview(items: Item[]){
+ const uniq=(l: string[])=>[...new Set(l)];
  const all=known(items).map(e=>({e,state:autoState(e)})),pos=all.filter(x=>x.state==='positivo');
+ // Otros valores de la misma analítica que encajan con la enfermedad (C3 bajo, CPK alta…).
+ const labs=(list: [string,'high'|'low'][]=[])=>uniq(list.map(([k,dir])=>items.find(e=>e.key===k&&!e.historical&&e.abnormal===dir&&e.section!=='orina_sistema'&&!/%/.test(e.section==='hemograma'?e.unit||'':''))).filter(Boolean).map(e=>e!.name+' '+shown(e!)+(e!.abnormal==='low'?' ↓':' ↑')));
  const antibodies=pos.map(({e})=>{const a=ANTIBODIES[e.key];return {
-  item:e,name:e.name,value:shown(e),high:e.abnormal==='high',main:a.main,note:a.note||'',
+  item:e,name:e.name,value:shown(e),high:e.abnormal==='high',main:a.main,note:a.note||'',patterns:e.key==='ana'?anaPattern(e.raw):[],
   rows:a.rows.map(([d,pct,,label])=>({label:label||DISEASES[d].name,pct})),
  };});
  // Una enfermedad se abre si algún positivo es característico; si no, va a «menos específico».
@@ -185,12 +222,12 @@ export function autoReview(items: Item[]){
   found.set(d,f);
  }}
  const names=(x: {e: Item})=>x.e.name+(x.e.titer?' 1/'+x.e.titer:'');
- const uniq=(l: string[])=>[...new Set(l)];
  const diseases=[...found].filter(([,f])=>f.chars).sort((a,b)=>b[1].chars-a[1].chars||b[1].weight-a[1].weight).map(([id,f])=>{
   const d=DISEASES[id],core=new Set(d.core.flat());
   const rest=(s: AutoState)=>uniq(all.filter(x=>x.state===s&&core.has(x.e.key)&&!f.keys.has(x.e.key)).map(names));
   const missing=d.core.filter(g=>!g.some(k=>all.some(x=>x.e.key===k))).map(g=>AUTO_NAMES[g[0]]||g[0]);
   return {name:d.name,count:f.keys.size,positive:uniq(pos.filter(x=>f.keys.has(x.e.key)).map(names)),
+   clinic:d.clinic||'',also:d.also||'',labs:labs(d.labs),
    negative:rest('negativo'),doubtful:rest('dudoso'),pending:rest('pendiente'),unrated:rest('sinref'),missing};
  });
  const weak=[...found].filter(([,f])=>!f.chars).map(([id,f])=>({name:DISEASES[id].name,by:uniq(pos.filter(x=>f.keys.has(x.e.key)).map(x=>x.e.name))}));

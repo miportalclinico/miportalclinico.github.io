@@ -390,7 +390,9 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
   else if(sec==='microbiologia')parts=elems.map(e=>fullValue(e,opts));
   else if(sec==='serologias')parts=serologyParts(elems);
   else if(sec==='frotis')parts=parsed.texts.frotis?[parsed.texts.frotis]:[];
-  else if(sec==='proteinograma')parts=parsed.texts.proteinograma?[parsed.texts.proteinograma]:[];
+  else if(sec==='proteinograma'){
+   const list=opts.profile==='alterados'?elems.filter(e=>e.abnormal!=='normal'):elems,text=parsed.texts.proteinograma;
+   parts=[...(text?[list.length?text.replace(/[.\s]+$/,''):text]:[]),...list.map(e=>fullValue(e,opts))];}
   else if(sec==='liquidos'){const lines=makeFluids(elems,currentForCalculations,opts);
    // Índices de líquidos calculados en la página (GASA, LCR corregido): al final de la línea de su líquido.
    if(opts.profile!=='evolutivo'&&extras.bySection)for(const id of Object.keys(FLUID_TITLES)){
@@ -443,7 +445,7 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
   if(opts.profile!=='evolutivo'&&extras.bySection&&Array.isArray(extras.bySection[sec]))parts.push(...extras.bySection[sec]);
   if(sec==='orina'){const sediment=sedimentText(all);if(sediment)parts.push(sediment);}
   if(!parts.length)continue;
-  const title=sec==='gasometria'?'Gasometría'+(opts.gasType?' '+opts.gasType:''):opts.profile==='evolutivo'&&sec==='cardiacos'?'NT-proBNP':TITLES[sec];
+  const title=sec==='gasometria'?'Gasometría'+(opts.gasType?' '+opts.gasType:''):opts.profile==='evolutivo'&&sec==='cardiacos'?'NT-proBNP':sec==='proteinograma'&&!parsed.texts.proteinograma&&!elems.some(e=>e.key==='cm'||e.key==='inmunofijacion')?'Inmunoglobulinas y cadenas ligeras':TITLES[sec];
   sections[sec]=['serologias','autoinmunidad','cultivos','microbiologia'].includes(sec)?'- '+(sec==='cultivos'?'Microbiología':title)+':\n    '+parts.map(v=>'• '+v).join('\n    '):
    sec==='gasometria'&&parsed.gas?.comment?'- '+title+': '+parts.join(', ')+'. '+parsed.gas.comment:
    sec==='tumorales'?'- '+parts.join(', ')+'.':

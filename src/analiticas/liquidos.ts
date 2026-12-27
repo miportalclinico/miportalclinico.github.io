@@ -41,6 +41,7 @@ export function fluidHeader(line: string): Fluid|null{
 // [clave, nombre en el informe, alias separados por |]. El orden es el del informe.
 export const FLUID_DEF: string[][] = [
  ['aspecto', 'aspecto', 'aspecto y color|aspecto|apariencia|color'],
+ ['presion', 'presión de apertura', 'presion de apertura del lcr|presion de apertura|presion de salida del lcr|presion de salida|presion del lcr'],
  ['citologia', 'citología', 'citologia|anatomia patologica'],
  ['cristales', 'cristales', 'estudio de cristales|examen de cristales|investigacion de cristales|busqueda de cristales|microscopia de cristales|cristales'],
  ['ph', 'pH', 'ph'],
