@@ -621,6 +621,8 @@
     if (!Number.isFinite(n3)) return null;
     const prefix = line.slice(0, m.index);
     let after = line.slice(m.index + m[0].length).trim();
+    const more = after.match(/^((?:[<>]?-?\d+(?:[.,]\d+)?[*HL]?\s+)+)(?=[a-zµμ%])/i);
+    const several = more && !/^10\s/.test(more[1]) ? more[1].trim() : "";
     let ref = detectRange(after), limit = null;
     if (!ref) {
       const pr = prefix.match(/[(\[]\s*(-?\d+(?:[.,]\d+)?)\s*[-–—]\s*(-?\d+(?:[.,]\d+)?)\s*[)\]]\s*$/);
@@ -678,6 +680,7 @@
     const out = { num: n3, raw: m[1].trim(), unit, range: ref ? { low: ref.low, high: ref.high } : limit && limit.op === "<" ? { low: 0, high: limit.value } : null, abnormal, critical };
     if (limit) out.limit = limit.op + " " + displayNum(limit.value, 4);
     if (flag) out.flag = flag;
+    if (several && !extra) out.columns = several;
     if (extra) {
       if (ref || limit) out.previous = extra;
       else out.columns = extra;
@@ -2961,9 +2964,157 @@
     return { fluids: ids.map((id) => REVIEWERS[id](items)), sources: FLUID_SOURCES };
   }
 
+  // ../src/analiticas/columnas.ts
+  var DAY = "\\d{1,2}[\\/.\\-]\\d{1,2}(?:[\\/.\\-](?:\\d{4}|\\d{2}))?";
+  var HOUR = "(?:\\s+\\d{1,2}:\\d{2}(?::\\d{2})?\\s*h?)?";
+  var ONE_DATE = new RegExp("^" + DAY + HOUR + "$", "i");
+  var DATE_ROW = new RegExp("^\\s*[^\\d]{0,40}?((?:" + DAY + HOUR + "[\\s|]+)+" + DAY + HOUR + ")(?:\\s+[^\\d]*)?$", "i");
+  var RESULT = /^(?:\*{1,3}\s*)?[<>≤≥]?\s*-?\d+(?:[.,]\d+)*\s*(?:\*{1,3}|HH?|LL?|↑|↓)?$/;
+  var EMPTY = /^(?:[-–—.]+|n\/?[ad])?$/i;
+  var RANGE = /[(\[]?\s*(?:[<>≤≥]\s*\d+(?:[.,]\d+)?|-?\d+(?:[.,]\d+)?\s*[-–—]\s*-?\d+(?:[.,]\d+)?)\s*[)\]]?\s*$/;
+  function validDate(d) {
+    const p = d.split(/[\/.\-]/).map(Number);
+    return p[0] >= 1 && p[0] <= 31 && p[1] >= 1 && p[1] <= 12;
+  }
+  function datesOf(line) {
+    if (/nacimiento|validaci|\bf\.?\s*nac/i.test(line)) return [];
+    const m = line.replace(/[|\t]+/g, " ").match(DATE_ROW);
+    if (!m) return [];
+    const d = (m[1].match(new RegExp(DAY + HOUR, "gi")) || []).map((x) => x.replace(/\s+/g, " ").trim());
+    return d.length > 1 && d.every((x) => validDate(x.split(" ")[0]) && (/\//.test(x) || /^\d+[.\-]\d+[.\-]\d+/.test(x))) && new Set(d).size === d.length ? d : [];
+  }
+  var cellsOf = (l) => l.replace(/^\s*\|/, "	").replace(/\|\s*$/, "").split(/[\t|]/).map((x) => x.trim());
+  function spacedRow(line, n3) {
+    const a = matchEntry(line);
+    if (!a) return null;
+    const norm = clean(line);
+    let at = 0;
+    for (at = 1; at <= line.length && clean(line.slice(0, at)).length < a.alias.length + (norm.length - norm.replace(/^[\-•\s]+/, "").length); at++) ;
+    const name = line.slice(0, at).trim(), rest = line.slice(at).replace(/^[\s:=]+/, "");
+    const take = (s) => {
+      const pre = (s.match(/^(?:\([^()\d]*\)|[a-zµμ%][^\s\d]*)\s+(?=[*<>]?\s*-?\d|[-–—]\s)/i) || [""])[0];
+      const tok = s.slice(pre.length).trim().split(/\s+/), v = [];
+      while (tok.length && (RESULT.test(tok[0]) || /^[-–—]+$/.test(tok[0]))) {
+        v.push(tok.shift());
+        if (/^(?:\*{1,3}|HH?|LL?|↑|↓)$/.test(tok[0] || "")) v[v.length - 1] += " " + tok.shift();
+      }
+      return { v, tail: [pre.trim().replace(/^\(|\)$/g, ""), tok.join(" ")].filter(Boolean).join(" ") };
+    };
+    let r = take(rest);
+    if (r.v.length !== n3) {
+      const ref = rest.match(RANGE);
+      if (!ref) return null;
+      r = take(rest.slice(0, ref.index));
+      if (r.v.length !== n3) return null;
+      r.tail += " (" + ref[0].replace(/[()\[\]]/g, "").trim() + ")";
+    }
+    return { name, values: r.v, tail: r.tail };
+  }
+  function dateTable(source) {
+    const lines = String(source || "").replace(/\r/g, "").replace(/[\u00a0]/g, " ").split("\n");
+    const first2 = lines.findIndex((l) => datesOf(l).length > 1);
+    if (first2 < 0) return null;
+    const order = [], byDate = /* @__PURE__ */ new Map(), notes = [];
+    const add = (d, l) => byDate.get(d).push(l);
+    let dates = [], at = [], rows = 0;
+    const before = lines.slice(0, first2);
+    for (const line of lines.slice(first2)) {
+      const found = datesOf(line);
+      if (found.length > 1) {
+        dates = found;
+        const c = cellsOf(line);
+        at = c.map((x, i) => ONE_DATE.test(x) ? i : -1).filter((i) => i >= 0);
+        if (at.length !== dates.length) at = [];
+        for (const d of dates) if (!byDate.has(d)) {
+          byDate.set(d, [...before]);
+          order.push(d);
+        }
+        continue;
+      }
+      if (!line.trim() || PERSONAL_LINE.test(line) || /^[\s|:\-]+$/.test(line)) {
+        if (PERSONAL_LINE.test(line)) for (const d of dates) add(d, line);
+        continue;
+      }
+      if (isHeader(clean(line)) || !/\d|positivo|negativo|detectado/i.test(line)) {
+        for (const d of dates) add(d, line.replace(/[|\t]+/g, " ").trim());
+        continue;
+      }
+      let name = "", values = null, tail = "";
+      if (at.length && /[\t|]/.test(line)) {
+        const c = cellsOf(line);
+        name = c.slice(0, at[0]).filter(Boolean)[0] || "";
+        tail = [...c.slice(0, at[0]).filter(Boolean).slice(1), ...c.filter((_, i) => i > at[at.length - 1])].filter(Boolean).map((x) => RANGE.test(x) && !/^[(\[]/.test(x) && /^[\d<>≤≥-]/.test(x) ? "(" + x + ")" : x).join(" ");
+        values = at.map((i) => c[i] || "");
+        if (!name || values.some((v) => !EMPTY.test(v) && !RESULT.test(v) && !/^(?:positivo|negativo|normal|trazas|indicios|no detectado|detectado|pendiente)\b/i.test(v) && !/^[<>]?\d[\d.,]*\s*[a-zµ%]/i.test(v))) values = null;
+      } else {
+        const r = spacedRow(line.trim(), dates.length);
+        if (r) {
+          name = r.name;
+          values = r.values;
+          tail = r.tail;
+        }
+      }
+      if (!values) {
+        if (ADMIN_LINE.test(clean(line))) continue;
+        const known2 = matchEntry(line.replace(/[|\t]+/g, " ").trim());
+        notes.push({ line: known2 ? known2.name : "[Fila no reconocida]", reason: "No se sabe a qué fecha corresponde cada resultado: comprobar en el original" });
+        continue;
+      }
+      rows++;
+      values.forEach((v, i) => {
+        if (EMPTY.test(v)) return;
+        add(dates[i], [name, v.replace(/\s*(\*{1,3}|HH?|LL?|↑|↓)$/, " $1"), tail].filter(Boolean).join(" "));
+      });
+    }
+    if (!rows) return null;
+    const stamp = (d) => {
+      const [day, hour = ""] = d.split(" "), p = day.split(/[\/.\-]/).map(Number), y = p[2] === void 0 ? NaN : p[2] < 100 ? 2e3 + p[2] : p[2], h = hour.split(":").map(Number);
+      return { y, k: p[1] * 1e6 + p[0] * 1e4 + (h[0] || 0) * 100 + (h[1] || 0) };
+    };
+    const s = order.map((d) => ({ d, ...stamp(d) }));
+    if (s.every((x) => Number.isFinite(x.y))) s.sort((a, b) => a.y - b.y || a.k - b.k);
+    else {
+      const wrap = s.some((x) => x.k >= 11e6) && s.some((x) => x.k < 3e6), v = (x) => x.k + (wrap && x.k < 3e6 ? 12e6 : 0);
+      s.sort((a, b) => v(a) - v(b));
+    }
+    return { columns: s.map((x) => ({ label: x.d, text: byDate.get(x.d).join("\n") })), notes };
+  }
+  function evolution(table, opts, selected = {}) {
+    const parsed = table.columns.map((c) => parse(c.text)), seen = /* @__PURE__ */ new Map();
+    parsed.forEach((p, i) => {
+      for (const e of format(p, opts).processedItems || []) {
+        if (e.key === "hematíes" || e.historical || e.qualitative && !e.raw) continue;
+        const id = e.section + "|" + e.key + "|" + (/%/.test(e.unit) ? "%" : "");
+        if (!seen.has(id)) seen.set(id, { section: e.section, values: [] });
+        const v = seen.get(id).values;
+        if (!v.some((x) => x.i === i)) v.push({ e, i });
+      }
+    });
+    const out = [], short = (l) => l.replace(/^(\d{1,2}[\/.\-]\d{1,2})[\/.\-]\d{2,4}/, "$1");
+    const labels = table.columns.map((c) => short(c.label));
+    const CELLS = ["leucocitos", "neutro", "linfo", "mono", "eos", "baso", "plaquetas", "retic_abs"];
+    for (const sec of ORDER) {
+      if (selected[sec] === false) continue;
+      const parts = [], group = [...seen.values()].filter((x) => reportSection(x.section) === sec);
+      const heads = labelIons(sorted(group.map((g, n3) => ({ ...g.values[0].e, n: n3 })), sec), opts.ionSymbols);
+      for (const e of heads) {
+        const values = group[e.n].values.map((v) => {
+          const c = CELLS.includes(v.e.key) && !/[<>]/.test(v.e.raw) ? asCells(v.e) : null;
+          return c === null ? v : { i: v.i, e: { ...v.e, raw: displayNum(c, 0), unit: "/mm3" } };
+        });
+        const units = new Set(values.map((v) => clean(v.e.unit)));
+        const unit = (x) => opts.units && x.unit ? (x.unit[0] === "/" ? "" : " ") + x.unit : "";
+        const all = values.length === labels.length, one = units.size === 1;
+        parts.push((["pcr", "vsg", "pct"].includes(sec) ? "" : e.short + " ") + values.map((v) => v.e.raw + (one ? "" : unit(v.e)) + (all ? "" : " (" + labels[v.i] + ")")).join(" -> ") + (one ? unit(values[0].e) : ""));
+      }
+      if (parts.length) out.push("- " + (sec === "tumorales" ? "" : TITLES[sec] + ": ") + parts.join(", ") + ".");
+    }
+    return out.length ? plain("Evolución (" + labels.join(" -> ") + "):\n" + out.join("\n")) : "";
+  }
+
   // ../src/analiticas/index.ts
   var defaults = { profile: "completo", normal: false, inferUnits: true, units: true, omitPending: false, rnl: false, nonhdl: false, retic: false, sodiumCorr: false, fena: false, feurea: false, ureaRatio: false, crRatio: false, rfi: false, anionGap: false, deltaRatio: false, tibc: false, cmi: false, microDetail: false, vpm: true, differentialPct: false, gasFormat: "barras", includeStandard: false, hemogramShort: false, gasType: "", light: true, lightMod: true };
-  var LabEditor = { parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, autoReview, castReview, fluidReview, csfCorrection, asCells };
+  var LabEditor = { parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, autoReview, castReview, fluidReview, csfCorrection, asCells, dateTable, evolution };
   globalThis.LabEditor = LabEditor;
   var index_default = LabEditor;
 })();

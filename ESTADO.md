@@ -5,6 +5,7 @@
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
 > Última actualización: 27/12/2026 (Claude, Formación: gasometría paso a paso).
+> Última actualización: 27/12/2026 (Claude, lectores: tratamientos en prosa y analíticas con varias fechas).
 > Última actualización: 27/12/2026 (Claude, estilo común en las páginas antiguas y Novedades).
 > Última actualización: 27/12/2026 (Claude, menú de cuenta y área privada más rápidos).
 > Última actualización: 26/12/2026 (Claude, Revisión de tratamientos: fármacos a evitar o revisar en el mayor).
@@ -67,6 +68,16 @@
 - `formacion_gasometria_datos.js`: reglas de compensación, lectura automática (`GASOMETRIA.leer`) y casos, sin DOM. El pH de cada caso se calcula (Henderson-Hasselbalch) y las tablas de la página y de la chuleta salen de las mismas reglas que corrigen los casos.
 - `formacion_gasometria_chuleta.html` + `.js`: tarjeta de bolsillo, dos por A4.
 - Rangos y tablas iguales a los de la ficha de gasometría del manual de planta (HCO₃ 21–28, pCO₂ 35–48, gap ≤12). Si se cambian en un sitio, cambiarlos en el otro. **Pendiente:** enlazarlas cuando el manual esté en la web.
+
+## 27/12/2026 · Claude · Lectores: tratamientos en prosa y analíticas con varias fechas (elegido por Javier)
+
+- **Tratamientos (`src/tratamientos/captador.ts`):** lista separada por comas, puntos o «y» (`partirLista`); pautas que cambian, copiadas tal cual como pauta irregular de texto (`cambia`, campo `texto`); «salvo jueves», «de lunes a viernes» (`diasPauta`); cantidades distintas por toma (`tomasDesiguales`); máximo diario; «2 al día»; «25.000 UI» como miles.
+- **Aviso «No se copia: «…»»:** `sinInterpretar()` quita de la pauta lo que se entiende (`ENTENDIDO`) y avisa del resto si lleva cifras o palabras como «alternando», «hasta» o «aumentar». Al enseñar una forma nueva al captador, añadirla también ahí.
+- **Analíticas (`src/analiticas/columnas.ts`):** si hay una fila con dos o más fechas, `LabEditor.dateTable()` hace una analítica por fecha y `LabEditor.evolution()` las une con «->». En la página, botones `#dateBar` en el apartado 2; de entrada, la fecha más reciente. Revisión, índices y calculadoras usan la fecha elegida (en «Evolución», la más reciente). Una fila sin una cifra por fecha no se reparte: se avisa.
+- Sin fila de fechas, varias cifras antes de la unidad ya no entran juntas en el informe: se avisa.
+- `construir.js` usa también `minifySyntax` en los archivos de tratamientos, para no pasar de 200 KB al abrir.
+- Javier: «BID» o «PRN» no se usan en español; no hace falta leerlos. Comparar tratamiento previo y al alta, y el ajuste renal, de momento no.
+- Pruebas: `tests/tratamientos_pautas.test.js`, `tests/analiticas_columnas.test.js`.
 
 ## 27/12/2026 · Claude · Estilo común en las páginas antiguas y Novedades (pedido por Javier)
 - **`css/tarjetas_seccion.css`**: portadas con tarjetas compactas como Farmacología (Formación, sus tres apartados y Consultas). Lo pendiente va al final, tras `<p class="pronto">Próximamente</p>`, sin «Abrir →».
