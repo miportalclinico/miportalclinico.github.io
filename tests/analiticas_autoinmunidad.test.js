@@ -88,3 +88,23 @@ test('Revisión: bloque de autoanticuerpos con las dos vistas; no entra en el in
   await c.pulsar('#newInputBtn');
   assert.equal(await c.page.locator('#autoBlock').isHidden(), true);
 }));
+
+test('Autoanticuerpos: patrón de los ANA, en la misma línea o en la siguiente', () => {
+  const patron = (t) => Array.from(L.autoReview(leer(t)).antibodies[0].patterns, (p) => p.name);
+  assert.deepEqual(patron('ANA 1/640 patrón moteado'), ['Moteado']);
+  assert.deepEqual(patron('ANA 1/640\nPatrón: Homogéneo'), ['Homogéneo']);
+  assert.deepEqual(patron('ANA 1/320 patrón moteado fino denso'), ['Moteado fino denso']);
+  assert.deepEqual(patron('ANA 1/320 nucleolar y centromérico'), ['Centromérico', 'Nucleolar']);
+  assert.deepEqual(patron('ANA 1/320'), []);
+  assert.match(L.format(L.parse('AUTOINMUNIDAD\nANA 1/640\nPatrón: Homogéneo'), L.defaults).output, /ANA: 1\/640 patrón homogéneo/);
+});
+
+test('Autoanticuerpos: clínica de cada enfermedad y valores de la misma analítica que encajan', () => {
+  const r = L.autoReview(L.parse('HEMOGRAMA\nPlaquetas 90 10^3/µL (150 - 450)\nAUTOINMUNIDAD\nAnti-dsDNA 85 UI/mL (0 - 15)\nC3 52 mg/dL (90 - 180)\nC4 20 mg/dL (10 - 40)').items);
+  const les = r.diseases[0];
+  assert.match(les.clinic, /nefritis/);
+  assert.match(les.labs.join(', '), /C3 52 mg\/dL ↓, Plaquetas 90/);
+  assert.doesNotMatch(les.labs.join(', '), /C4/);
+  // Solo significado: sin tratamientos.
+  assert.doesNotMatch(JSON.stringify(r.diseases), /hidroxicloroquina|warfarina|rituximab|ciclofosfamida/i);
+});

@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 27/12/2026 (Claude, Analíticas: componente monoclonal, patrones de LCR y autoanticuerpos ampliados).
 > Última actualización: 27/12/2026 (Claude, Antimicrobianos: vía subcutánea).
 > Última actualización: 27/12/2026 (Claude, Analíticas: mismo estilo en Analizador y Evolucionador).
 > Última actualización: 27/12/2026 (Claude, Formación: gasometría paso a paso).
@@ -64,6 +65,16 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 27/12/2026 · Claude · Analíticas: componente monoclonal, LCR y autoanticuerpos (pedido por Javier)
+
+- **Componente monoclonal** (`src/analiticas/monoclonal.ts`, `LabEditor.monoclonalReview(items, texts)`): se leen componente (g/dL, g/L o %), inmunofijación, IgG/IgA/IgM, cadenas ligeras libres y su cociente, Bence Jones y beta-2 microglobulina. Antes las cifras del proteinograma no llegaban al informe; ahora sí, detrás de la interpretación.
+- Bloque nuevo en «Revisión» (solo en pantalla): GMSI, mieloma, Waldenström o cadenas ligeras, riesgo a 20 años por tres factores (≈5, 21, 37 y 58 %) y tablas con ✓. Un dato que falta nunca cuenta como normal. Progresión anual: no IgM ≈1 %; IgM ≈2 % los primeros 10 años y ≈1 % después; cadenas ligeras ≈0,3 %.
+- El cociente κ/λ se compara además con el intervalo de su filtrado si es <60 mL/min. Calcio >11 mg/dL (no 11,5).
+- «IgG», «IgA» e «IgM» sueltos solo se leen con cifra en mg/dL o g/L, para no confundirlos con serologías ni anticuerpos.
+- **LCR**: presión de apertura, columna «Carcinomatosa», citología con células malignas, y proteínas de 50–60 mg/dL como límite (la disociación albuminocitológica empieza en >60).
+- **Autoanticuerpos**: patrón de los ANA, clínica de cada enfermedad y valores de la misma analítica que encajan (C3/C4 bajos, CPK alta…). Sin tratamientos.
+- El **manual de planta** debe llevar estas mismas cifras. Pruebas: `tests/analiticas_monoclonal.test.js`, `analiticas_liquidos.test.js` y `analiticas_autoinmunidad.test.js`.
 
 ## 27/12/2026 · Claude · Antimicrobianos: vía subcutánea (pedido por Javier)
 

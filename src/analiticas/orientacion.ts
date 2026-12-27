@@ -8,11 +8,14 @@ import {FLUID_TITLES} from './liquidos';
 import {fluidTable, type FluidTable} from './tablas_liquidos';
 
 export interface Conclusion {title: string; detail: string}
-export interface FluidOrientation {id: string; title: string; conclusions: Conclusion[]; findings: {text: string; altered: boolean}[]; missing: string[]; limits: string[]; table?: FluidTable|null}
+export interface FluidOrientation {id: string; title: string; conclusions: Conclusion[]; findings: {text: string; altered: boolean}[]; missing: string[]; limits: string[]; table?: FluidTable|null; tables?: FluidTable[]}
 
 export const FLUID_SOURCES: [string,string][]=[
  ['Cerebrospinal Fluid Analysis. Am Fam Physician 2021 (LCR)','https://www.aafp.org/pubs/afp/issues/2021/0401/p422.html'],
  ['LCR en las meningitis. Manual MSD','https://www.msdmanuals.com/professional/multimedia/table/cerebrospinal-fluid-findings-in-meningitis'],
+ ['Alteraciones del LCR en distintas enfermedades. Manual MSD','https://www.msdmanuals.com/professional/multimedia/table/cerebrospinal-fluid-abnormalities-in-various-disorders'],
+ ['LCR en la carcinomatosis meníngea: presión, células, proteínas, glucosa y citología','https://pmc.ncbi.nlm.nih.gov/articles/PMC6422430'],
+ ['Infección del sistema nervioso central: patrones de LCR. Internet Book of Critical Care','https://emcrit.org/ibcc/id/'],
  ['Margaretten ME, et al. Does this adult patient have septic arthritis? JAMA 2007','https://pubmed.ncbi.nlm.nih.gov/17405973/'],
  ['Clasificación de los derrames sinoviales. Manual MSD','https://www.msdmanuals.com/professional/multimedia/table/classification-of-synovial-effusions'],
  ['Monoartritis aguda y líquido sinovial. UCSF Hospital Handbook','https://hospitalhandbook.ucsf.edu/node/861'],
@@ -33,6 +36,8 @@ const glucose=(e: Item|null)=>{if(!e)return null;const u=unitOf(e);return u==='m
 const lactate=(e: Item|null)=>{if(!e)return null;const u=unitOf(e);return u==='mmol/l'?e.num:u==='mg/dl'?e.num/9.01:null;};
 const protein=(e: Item|null)=>{if(!e)return null;const f=({'mg/dl':0.001,'mg/l':0.0001} as Record<string,number>)[unitOf(e)];return f?e.num*f:gdl(e);};// g/dL
 const trig=(e: Item|null)=>{if(!e)return null;const u=unitOf(e);return u==='mg/dl'?e.num:u==='mmol/l'?e.num*88.57:null;};
+/** Presión de apertura en cmH₂O. */
+const pressure=(e: Item|null)=>{if(!e)return null;const u=unitOf(e).replace('deagua','h2o').replace('agua','h2o').replace('deh2o','h2o');return /^cmh2?o$/.test(u)?e.num:/^mmh2?o$/.test(u)?e.num/10:u==='mmhg'?e.num*1.36:null;};
 const quot=(a: number|null,b: number|null)=>a!==null&&b!==null&&b>0?a/b:null;
 const minus=(a: number|null,b: number|null)=>a!==null&&b!==null?a-b:null;
 const n=(x: number,d=0)=>displayNum(x,d);
@@ -73,9 +78,10 @@ function csf(items: Item[]): FluidOrientation{
  const leu=fix&&fix.leuCorrected!==null?fix.leuCorrected:r.leu,pmn=r.pmn;
  const p=protein(r.get('proteinas')),prot=fix&&fix.protCorrected!==null?fix.protCorrected:p===null?null:p*1000;
  const glu=glucose(r.get('glucosa')),gluS=glucose(serumItem(items,'glucosa')),ratio=glu!==null&&gluS>0?glu/gluS:null;
- const lac=lactate(r.get('lactato')),eos=percent(r.get('eos'));
+ const lac=lactate(r.get('lactato')),eos=percent(r.get('eos')),pres=pressure(r.get('presion'));
  const low=ratio!==null?ratio<0.4||glu<34:glu!==null&&glu<40,neut=leu!==null&&pmn!==null?leu*pmn/100:null;
  const corr=fix?' (corregido por hematíes)':'';
+ if(pres!==null)find('Presión '+n(pres)+' cmH₂O',pres>25||pres<6);
  if(leu!==null)find('Leucocitos '+cellsText(leu)+corr,leu>5);
  if(pmn!==null)find('PMN '+n(pmn)+' %',pmn>50&&leu>5);
  if(prot!==null)find('Proteínas '+n(prot)+' mg/dL'+(fix?' (corregidas)':''),prot>50);
@@ -89,8 +95,9 @@ function csf(items: Item[]): FluidOrientation{
  else if(leu<=5){
   if(fix&&r.leu>5)say('Leucocitos explicables por la sangre','Al descontar los hematíes no queda pleocitosis.');
   if(low)say('Glucosa baja sin pleocitosis','Meningitis muy inicial o en inmunodeprimidos, carcinomatosis meníngea, hipoglucemia.');
-  else if(prot>50)say('Proteínas altas sin pleocitosis','Disociación albuminocitológica: Guillain-Barré y otras polirradiculoneuropatías, bloqueo del canal, neuropatía diabética.');
+  else if(prot>60)say('Proteínas altas sin pleocitosis','Disociación albuminocitológica: Guillain-Barré y otras polirradiculoneuropatías, bloqueo del canal, neuropatía diabética.');
   else if(!o.conclusions.length)say('Sin pleocitosis: poco sugestivo de meningitis');
+  if(prot>50&&prot<=60)o.limits.push('Proteínas en el límite: algunas referencias admiten hasta 60 mg/dL.');
   o.limits.push('En inmunodeprimidos o muy al inicio, el LCR puede ser casi normal.');
  }else{
   const neutrophilic=pmn!==null&&pmn>50;
@@ -111,9 +118,16 @@ function csf(items: Item[]): FluidOrientation{
   }else say('Sugiere meningitis vírica','Linfocitario con glucosa normal. También encefalitis vírica, neurosífilis, neuroborreliosis, foco parameníngeo o causa autoinmune.');
   o.limits.push('Un antibiótico previo puede cambiar el patrón.');
  }
+ if(pres!==null&&pres>25){
+  const normal=leu!==null&&leu<=5&&!low&&(prot===null||prot<=60);
+  say('Presión de apertura alta',normal?'Con LCR normal: hipertensión intracraneal idiopática, trombosis venosa cerebral.':leu!==null&&leu>5?'Apoya bacteriana, tuberculosa, fúngica (sobre todo criptococo) o carcinomatosis meníngea; en la vírica suele ser normal.':'Hipertensión intracraneal de cualquier causa.');
+ }else if(pres!==null&&pres<6)say('Presión de apertura baja','Fístula de LCR, punción lumbar previa.');
+ const bad=/malign|neopl[aá]sic|carcinomatos|adenocarcinoma|blastos|linfoma/i,no=/\b(?:no|sin|ausencia|negativ\w*|descarta\w*)\b/i;
+ if(r.text('citologia').join('. ').split(/[.;]/).some(x=>bad.test(x)&&!no.test(x)))say('Citología con células malignas','Sugiere carcinomatosis meníngea o infiltración por linfoma o leucemia.');
+ else if(leu>5&&pmn!==null&&pmn<=50&&(low||prot>150))o.limits.push('Una citología negativa no descarta carcinomatosis meníngea: la primera la detecta en el 45–75 %.');
  if(eos!==null&&eos>=10)say('Eosinófilos '+n(eos)+' %','Parásitos, algunos hongos, fármacos o material intratecal.');
  if(r.rbc!==null&&r.rbc>=CSF_RBC_MIN||/xantocr/i.test(r.text('aspecto').join(' ')))say(/xantocr/i.test(r.text('aspecto').join(' '))?'Xantocromía':'LCR con hematíes',/xantocr/i.test(r.text('aspecto').join(' '))?'Hemorragia subaracnoidea; también proteínas muy altas o ictericia.':'Punción traumática o hemorragia subaracnoidea.');
- o.table=fluidTable(o.id,{leu,pmn,prot,ratio,glu,lac});
+ o.table=fluidTable(o.id,{pres,leu,pmn,prot,ratio,glu,lac});
  return o;
 }
 
