@@ -10,7 +10,7 @@ test('Portada: acceso a Formación en «Otros accesos»', () => con('index.html'
 
 test('Formación: cinco apartados y Anamnesis enlazada', () => con('formacion.html', async (c) => {
   const nombres = await c.page.$$eval('.grid .card .name', (els) => els.map((e) => e.textContent.trim()));
-  assert.deepEqual(nombres, ['Anamnesis e historia clínica', 'Exploración física', 'Pruebas complementarias', 'Tratamientos', 'Autoevaluación']);
+  assert.deepEqual(nombres, ['Anamnesis e historia clínica', 'Pruebas complementarias', 'Tratamientos', 'Exploración física', 'Autoevaluación']);
   assert.equal(await c.page.locator('a.card[href="formacion_anamnesis.html"]').count(), 1);
 }));
 

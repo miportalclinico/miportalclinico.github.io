@@ -1,0 +1,15 @@
+/* Guías y herramientas de Formación: mismo fondo, tarjetas y desplegables en todas.
+   Uso: enlazar justo antes de css/navegacion.css. No afecta a lo que se imprime. */
+@media screen{
+body{background:#f7f8fb}.main{padding-top:18px!important}.panel{border-color:#e2e8ee;border-radius:15px;box-shadow:0 5px 20px #1a2e4410}
+.chuleta{margin:0 0 10px}.chuleta a{display:inline-flex;align-items:center;gap:7px;border:1px solid #dcc3cb;border-radius:10px;background:#fff;padding:8px 13px;font-size:13.5px;text-decoration:none}
+.tablaRef th,.tablaRef td,.tablaBlanca th,.tablaBlanca td{border-bottom-color:#e8ecf1}
+@media(max-width:600px){.wrap{padding:0 14px}details.panel>summary{padding:13px 14px}details.panel{padding:0 14px!important}details.panel>summary{margin:0 -14px!important}details.panel[open]{padding-bottom:14px!important}
+.tablaRef,.tablaRef tbody{display:block}.tablaRef caption{display:block}.tablaRef tr{display:grid;grid-template-columns:minmax(0,1fr) auto;border:0}.tablaRef th,.tablaRef td{white-space:normal;padding:6px 2px}.tablaRef td{text-align:right}}
+details.panel{border:1px solid #e2e8ee;border-radius:13px;box-shadow:0 3px 12px #1a2e440a;padding:0;margin-bottom:10px;overflow:hidden}
+details.panel>summary{list-style:none;display:flex;align-items:center;gap:10px;margin:0!important;padding:14px 18px;font-size:15.5px;font-weight:750;line-height:1.3}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:'';flex:none;width:8px;height:8px;margin:-4px 3px 0 auto;border:solid #8E3551;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+details.panel[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+details.panel{padding:0 18px}details.panel>summary{margin:0 -18px!important}details.panel[open]{padding-bottom:16px}
+}

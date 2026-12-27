@@ -28,3 +28,8 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .actions{gap:8px}.actions button{flex:1}
 .actions button.pc-copy{background:var(--cat)!important;border-color:var(--cat)!important;color:#fff!important}
 details summary{font-weight:700;color:#22364a}
+
+/* Resultado en su propia tarjeta, al lado (debajo en el móvil), como en las demás calculadoras */
+body{background:#f7f8fb}@media(min-width:841px){body>header{padding-left:max(24px,calc((100vw - 1132px)/2))!important;padding-right:max(24px,calc((100vw - 1132px)/2))!important}}main{max-width:1180px;padding:0 24px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.84fr);gap:0 22px;align-items:start}main>.card{margin:0 0 18px}
+main>.lado{padding:0;overflow:hidden}.lado h2{margin:0;background:var(--cat);color:#fff;font-size:18px;padding:19px 22px}.lado>div,.lado>section{margin-left:20px!important;margin-right:20px!important}.lado .result{margin-top:18px}.lado .actions{margin-bottom:20px}main>.lado~.card{grid-column:1/-1}
+@media(max-width:840px){main{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){main{padding:0 14px}}

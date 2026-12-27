@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 27/12/2026 (Claude, estilo común en las páginas antiguas y Novedades).
 > Última actualización: 27/12/2026 (Claude, menú de cuenta y área privada más rápidos).
 > Última actualización: 26/12/2026 (Claude, Revisión de tratamientos: fármacos a evitar o revisar en el mayor).
 > Última actualización: 26/12/2026 (Claude, icono de las pestañas y cabecera de Terapia inhalada).
@@ -59,6 +60,16 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 27/12/2026 · Claude · Estilo común en las páginas antiguas y Novedades (pedido por Javier)
+- **`css/tarjetas_seccion.css`**: portadas con tarjetas compactas como Farmacología (Formación, sus tres apartados y Consultas). Lo pendiente va al final, tras `<p class="pronto">Próximamente</p>`, sin «Abrir →».
+- **`css/formacion.css`**: fondo, tarjetas y desplegables (`details.panel`, con la flecha a la derecha) de todas las guías de Formación. No afecta a la impresión.
+- **`css/pagina_texto.css`**: Novedades, Sobre el proyecto y legales, con `<body class="paginaTexto">`. Las tablas llevan `data-t` en cada celda: en el móvil cada fila es una ficha.
+- **Directorio:** cambian buscador, pestañas y botones; la lista de contactos y los filtros en una fila, no (decisión de Javier).
+- **Child-Pugh, MELD y MELD-Na:** el resultado va en su propia tarjeta (`.card.lado`).
+- Documentos, Diccionario y Duke: mismos fondos, tarjetas y tamaños que el resto.
+- **Los estilos nuevos se enlazan antes de `tema_oscuro.js`**; si van después, el modo oscuro no los convierte.
+- **Novedades** está escrita para quien usa la web, por secciones y sin números de versión. Al añadir algo importante, sumar una línea.
 
 ## 26/12/2026 · Claude · Icono de las pestañas y cabecera de Terapia inhalada (pedido por Javier)
 
