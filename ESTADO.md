@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 27/12/2026 (Claude, Analíticas: interpretación del frotis).
 > Última actualización: 27/12/2026 (Claude, Analíticas: componente monoclonal, patrones de LCR y autoanticuerpos ampliados).
 > Última actualización: 27/12/2026 (Claude, ACOD: criterios de dosis, comparativa y sangrado).
 > Última actualización: 27/12/2026 (Claude, Antimicrobianos: vía subcutánea).
@@ -66,6 +67,13 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 27/12/2026 · Claude · Analíticas: interpretación del frotis (pedido por Javier)
+
+- `src/analiticas/frotis.ts`, `LabEditor.smearReview(items, texts)`: comenta en «Revisión» solo las alteraciones que describe el frotis (hematíes, blastos, neutrófilos hipersegmentados, sombras de Gumprecht y agregados de plaquetas), con lo que sugieren, sus causas y los valores de la misma analítica que encajan. Solo en pantalla; sin consejos de manejo, como los cilindros.
+- Lo negado («no se observan blastos ni esquistocitos») no se comenta. Equinocitos, estomatocitos, policromasia y anisocitosis no cuentan como alterados.
+- Las filas sueltas del hemograma («Esquistocitos 3 %», «Anisocitosis ++») antes se perdían; ahora salen en el informe, en el apartado del frotis. Los eritroblastos sueltos no, porque muchos contadores los dan siempre con cifras normales.
+- `renderCastBlock` pasa a `renderMeaningBlock(id, título, datos)`, común a cilindros y frotis. Pruebas: `tests/analiticas_frotis.test.js`.
 
 ## 27/12/2026 · Claude · Analíticas: componente monoclonal, LCR y autoanticuerpos (pedido por Javier)
 

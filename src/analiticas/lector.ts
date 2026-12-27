@@ -5,6 +5,7 @@ import {isCastLine, castContinues, castText} from './sedimento';
 import {ADMIN_LINE, LAB_CANCELLED, LAB_NOTES, PERSONAL_LINE, isHeader, matchEntry, normalizeSESLine, normalizeSource, splitAnalytes} from './filas';
 import {addSusceptibility, emptyCulture, microAdd, microDrugName, microOrganism, serologyResult} from './micro';
 import {CULTURE_RE, DATE_RE, clean} from './texto';
+import {looseSmear} from './frotis';
 import {MONO_KEYS, monoNumeric, monoText} from './monoclonal';
 import {explicitPending, extractValue, implausible, numericOrQualitative, resolveThousands} from './valor';
 import {FLUID_TEXT_KEYS, crystalText, fluidAnalytePrefix, fluidAspect, fluidCellUnit, fluidHeader, splitFluidLine} from './liquidos';
@@ -201,6 +202,8 @@ export function parse(source: string): Parsed{
     if(narrative==='proteinograma'){unrecognized.push({line,reason:'Proteinograma: no se ha identificado una interpretación textual'});continue;}
    }
   }
+  // Alteración de los hematíes en una fila suelta del hemograma: pasa al frotis en lugar de perderse.
+  if(!fluidCtx&&!currentCulture&&(sectionHint===''||sectionHint==='hemograma')&&looseSmear(line)){texts.frotis=[texts.frotis,line.replace(/^[\s•·*-]+/,'').replace(/[.\s]+$/,'')].filter(Boolean).join('\n');continue;}
   // PCT alone is accepted only with a concentration unit or clear serum context;
   // a percent is plateletcrit, never procalcitonin. Preserve comparator and unit.
   const pctLabel=/^(?:procalcitonina(?:\s+s[eé]rica)?(?:\s*\(PCT\))?|PCT)(?=$|\s|[:=(])/i;
