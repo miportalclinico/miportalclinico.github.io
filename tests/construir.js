@@ -34,7 +34,7 @@ function generar(o) {
     // compacto: sin espacios (se cargan al abrir la página); nombres y estructura intactos.
     minifyWhitespace: !!o.compacto,
     // nombresCortos: también acorta los nombres internos (el código legible está en src/).
-    minifyIdentifiers: !!o.nombresCortos,
+    minifyIdentifiers: !!o.nombresCortos, minifySyntax: !!o.nombresCortos,
     banner: {js: o.cabecera + "\n'use strict';"}, logLevel: 'silent',
   });
   return r.outputFiles[0].text;

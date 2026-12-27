@@ -12,6 +12,10 @@ export const FLAG_RE=/(?:^|\s)(HH|LL|H|L|\*{1,3})(?=\s|$)/;
 export function extractValue(line: string): Value|null{const m=line.match(/(?:^|\s|[:=\[])([<>]?\s*-?\d+(?:[.,]\d+)*)(?=\s|$|[%µuUI/\(\[*])/);
  if(!m)return null;let n=numberOf(m[1]);if(!Number.isFinite(n))return null;
  const prefix=line.slice(0,m.index);let after=line.slice(m.index+m[0].length).trim();
+ // «2,1  1,8  1,4 mg/dL»: más cifras antes de la unidad son columnas de otras fechas, no un resultado
+ // («14,3 10 3/µL» sí es uno solo). Con el intervalo detrás también.
+ const more=after.match(/^((?:[<>]?-?\d+(?:[.,]\d+)?[*HL]?\s+)+)(?=[a-zµμ%])/i);
+ const several=more&&!/^10\s/.test(more[1])?more[1].trim():'';
  let ref=detectRange(after),limit: {op: string; value: number; text: string}|null=null;
  // Intervalo entre el nombre y el valor: «Sodio (136-145) 131 mmol/L».
  if(!ref){const pr=prefix.match(/[(\[]\s*(-?\d+(?:[.,]\d+)?)\s*[-–—]\s*(-?\d+(?:[.,]\d+)?)\s*[)\]]\s*$/);if(pr){const low=numberOf(pr[1]),high=numberOf(pr[2]);if(Number.isFinite(low)&&Number.isFinite(high)&&low<=high)ref={low,high,text:''};}}
@@ -44,6 +48,7 @@ export function extractValue(line: string): Value|null{const m=line.match(/(?:^|
  const out: Value={num:n,raw:m[1].trim(),unit,range:ref?{low:ref.low,high:ref.high}:limit&&limit.op==='<'?{low:0,high:limit.value}:null,abnormal,critical};
  if(limit)out.limit=limit.op+' '+displayNum(limit.value,4);
  if(flag)out.flag=flag;
+ if(several&&!extra)out.columns=several;
  if(extra){if(ref||limit)out.previous=extra;else out.columns=extra;}
  return out;
 }

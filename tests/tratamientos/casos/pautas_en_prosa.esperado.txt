@@ -1,0 +1,61 @@
+Paracetamol | 1 g | 1 g | VO | cada 8 h | franjas: de 1, co 1, ce 1
+Prednisona | 5 mg | - | VO | pauta variable
+Amoxicilina | 500 mg | - | VO | pauta variable
+Omeprazol | 20 mg | 1 unidad | VO | cada 24 h | franjas: de 1
+    {revisar: No se copia: «30 minutos antes del».}
+Metformina | 850 mg | 1 unidad | VO | cada 8 h | franjas: de 1, co 1, ce 1
+Metformina | 850 mg | 850 mg | VO | pauta 1-1-2 | franjas: de 1, co 1, ce 2
+Insulina aspart | - | - | SC | pauta 6-8-6 | franjas: de 6, co 8, ce 6
+Lorazepam | 1 mg | 1 mg | VO | pauta 0,5-0-0-1 | franjas: de 0.5, no 1
+Furosemida | 40 mg | 40 mg | VO | pauta 1-0,5-0 | franjas: de 1, co 0.5
+Ibuprofeno | 600 mg | 600 mg | VO | si precisa por dolor o fiebre, máximo 3 comp al día
+Paracetamol | 1 g | 1 g | VO | cada 8 h | franjas: de 1, co 1, ce 1
+    {revisar: No se copia: «máximo 3 g al día».}
+Metformina | 850 mg | 850 mg | VO | cada 12 h | franjas: de 1, ce 1
+Alopurinol | 100 mg | 0,5 unidad | VO | cada 24 h | franjas: co 0.5
+Omeprazol | 20 mg | 20 mg | VO | cada 24 h
+Atorvastatina | 40 mg | 1 unidad | VO | cada 24 h | franjas: no 1
+Bisoprolol | 2,5 mg | 2,5 mg | VO | cada 12 h | franjas: de 1, ce 1
+Omeprazol | 20 mg | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Enalapril | 10 mg | 1 unidad | VO | cada 24 h | franjas: de 1
+¿Raroazol? | 30 mg | 1 unidad | VO | cada 24 h | franjas: de 1
+    {revisar: Medicamento no reconocido: confirmar nombre/principio activo.}
+Enalapril | 20 mg | - | - | -
+    {revisar: Suspendido: no se copia. / No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Omeprazol | 20 mg | - | - | -
+    {revisar: Suspendido: no se copia. / No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Acenocumarol | 4 mg | - | VO | pauta variable
+    {revisar: AVK: la concentración del comprimido no equivale a una pauta diaria; confirmar pauta individual.}
+Dexametasona | - | - | VO | pauta variable
+Prednisona | 10 mg | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Enalapril | 10 mg | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Furosemida | 40 mg | 1 unidad | VO | cada 24 h | franjas: de 1
+¿Vitamina d? | - | 25000 UI | VO | mensual
+    {revisar: Medicamento no reconocido: confirmar nombre/principio activo.}
+Hierro | 80 mg | 80 mg | VO | cada 24 h | franjas: de 1 | días: lunes, miércoles, viernes
+Levotiroxina | 100 µg | 1 unidad | VO | cada 24 h | franjas: de 1 | días: lunes, martes, miércoles, jueves, viernes
+Levotiroxina | 100 µg | 100 µg | VO | cada 24 h | franjas: de 1 | días: lunes, martes, miércoles, jueves, viernes, sábado
+Metoclopramida | 10 mg | 1 unidad | VO | cada 8 h | franjas: de 1, co 1, ce 1
+Carbonato calcico | 500 mg/400 UI | 1 unidad | VO | cada 24 h | franjas: de 1
+Omeprazol | 20 mg | 20 mg | VO | cada 24 h
+Atorvastatina | 40 mg | 40 mg | VO | cada 24 h | franjas: ce 1
+Bisoprolol | 2,5 mg | 2.5 mg | VO | cada 12 h | franjas: de 1, ce 1
+Sacubitrilo/valsartán (Sacubitrilo + valsartán) | - | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
+Dapagliflozina | 10 mg | 1 unidad | VO | cada 24 h | franjas: de 1
+Furosemida | 40 mg | 1 unidad | VO | cada 12 h | franjas: de 1, co 1
+Omeprazol | 20 mg | 20 mg | VO | cada 24 h
+Atorvastatina | 40 mg | 1 unidad | VO | cada 24 h | franjas: no 1
+Bisoprolol | 2,5 mg | 2.5 mg | VO | cada 12 h | franjas: de 1, ce 1
+Eplerenona | 25 mg | 0,5 unidad | VO | cada 24 h | franjas: de 0.5
+Sacubitrilo/valsartán (Sacubitrilo + valsartán) | - | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
+Dapagliflozina | 10 mg | 1 unidad | VO | cada 24 h | franjas: de 1
+Furosemida | 40 mg | 1 unidad | VO | cada 12 h | franjas: de 1, co 1
+Furosemida | 40 mg | 40 mg | VO | pauta 2-1-0 | franjas: de 2, co 1
+Digoxina | 0,25 mg | 0,5 unidad | VO | cada 24 h | días: lunes, martes, miércoles, viernes, sábado
+Levotiroxina | - | - | VO | pauta variable
+Metamizol | 575 mg | 575 mg | VO | si precisa por dolor, máximo 3 al día
+Paracetamol | 1 g | 1 g | VO | cada 8 h | franjas: de 1, co 1, ce 1
+    {revisar: No se copia: «alternando con metamizol».}
