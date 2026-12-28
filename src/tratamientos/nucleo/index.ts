@@ -2,6 +2,7 @@
    Análisis LOCAL. Catálogo parcial de reconocimiento; NO verificador integral ni base CIMA completa. */
 // Fuente TypeScript del núcleo (antes analizador_tratamientos_core.js). Genera ese .js con
 // node tests/construir.js. Tipos laxos de momento (strict:false), como src/analiticas/.
+import {duplicidades} from './duplicidades';
 const root: any = globalThis;
 const GROUPS=[['hta','HTA'],['dlp','Dislipemia'],['dm','Diabetes mellitus'],['inmuno','Inmunosupresión'],['neuro','Neurología'],['psiq','Psiquiatría'],['hormonal','Endocrinología y hormonal'],['resp','Respiratorio'],['cardio','Cardiología'],['hema','Hematología'],['reuma','Reumatología y metabolismo óseo'],['digestivo','Digestivo'],['nefro','Nefrología y urología'],['antimicro','Antiinfecciosos'],['analgesia','Analgesia'],['vitaminas','Vitaminas y suplementos'],['otros','Otros'],['inyectables','Otros inyectables'],['parches','Parches'],['inhaladores','Inhaladores'],['oftalmo','Colirios y oftálmicos'],['topicos','Otros tópicos']];
 const meds=[];
@@ -141,9 +142,6 @@ function dayText(item){const k=periodKind(item);
  if(k==='month'&&Number.isInteger(item.monthDay)&&item.monthDay>=1&&item.monthDay<=31)return ', el día '+item.monthDay;
  return '';}
 function isPrn(item){return /\b(?:a demanda|si precisa|prn|s\s*\/\s*p)\b/i.test(getFrequency(item));}
-const usual={
- 'Paracetamol':['500 mg','650 mg','1 g'],'Candesartán':['4 mg','8 mg','16 mg','32 mg'],'Lercanidipino':['10 mg','20 mg'],'Sitagliptina':['25 mg','50 mg','100 mg'],'Trazodona':['50 mg','100 mg','150 mg'],'Sertralina':['50 mg','100 mg'],'Torasemida':['5 mg','10 mg','20 mg'],'Acenocumarol':['1 mg','4 mg'],'Omeprazol':['10 mg','20 mg','40 mg'],'Cefixima':['200 mg','400 mg'],'Umeclidinio/vilanterol':['55/22 µg'],'Enalapril':['5 mg','10 mg','20 mg'],'Atorvastatina':['10 mg','20 mg','40 mg','80 mg'],'Furosemida':['40 mg'],'Apixabán':['2.5 mg','5 mg'],'Ibuprofeno':['400 mg','600 mg'],'Bisoprolol':['2.5 mg','5 mg','10 mg'],'Espironolactona':['25 mg','100 mg'],'Metformina':['850 mg','1000 mg'],'Levotiroxina':['25 µg','50 µg','75 µg','100 µg','125 µg','150 µg'],'Lorazepam':['1 mg','2.5 mg'],'Amoxicilina':['500 mg','875 mg'],'Clopidogrel':['75 mg']};
-function optionsFor(item){const val=[...(usual[item.drugKey]||[]),...(item.remoteStrengths||[])];if(item.strength&&!val.includes(item.strength))val.unshift(item.strength);return [...new Set(val)];}
 function sentenceName(s){s=String(s||'').trim().toLocaleLowerCase('es');return s.charAt(0).toLocaleUpperCase('es')+s.slice(1);}
 function activePart(raw){const m=raw.match(/\(([^()]+)\)\s*$/);if(m)return m[1].trim();// «+» separa principios solo si lo sigue un nombre («10 MG/ML + 5 MG/ML» son concentraciones).
 if(/\+\s*[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(raw))return raw.replace(/^[()]|[()]$/g,'').trim();return '';}
@@ -215,7 +213,6 @@ function chosenAmounts(item){
 // Jarabes y soluciones («VO,15 ML»): las franjas guardan tomas; al mostrarlas se pasan a mL.
 function mlDose(item){const m=(!item.route||item.route==='VO')&&String(item.dose||'').trim().match(/^(\d+(?:[.,]\d+)?)\s*ml$/i);const n=m?Number(m[1].replace(',','.')):0;return n>0?n:null;}
 function mlString(item,n){return numberString(Math.round(n*mlDose(item)*100)/100);}
-function selectedNames(item){return TIME_SLOTS.filter((_,i)=>chosenAmounts(item)[i]>0);}
 function numberString(n){return String(Number(n.toFixed(3)));}
 function unitName(item,n){
  const pres=String(item.rawName||'')+' '+String(item.rawPauta||'');
@@ -314,15 +311,6 @@ function exportText(ordered,mode='literal',note?:(item:any)=>string){
  const line=x=>{let t=formatted(x,mode);const n=note?note(x):'';if(n)t=t.replace(/\.\s*$/,'')+'. '+n.charAt(0).toUpperCase()+n.slice(1);return '- '+t;};
  const normalList=ordered.filter(x=>!isPrn(x));const prn=ordered.filter(isPrn);
  return [normalList.map(line).join('\n'),prn.length?'A DEMANDA\n'+prn.map(line).join('\n'):''].filter(Boolean).join('\n\n');}
-const interactions=[
- {a:'Acenocumarol',b:'Sertralina',level:'Vigilancia',desc:'Posible aumento del riesgo hemorrágico; revisar sangrado, INR y contexto clínico.'},
- {a:'Sertralina',b:'Trazodona',level:'Vigilancia',desc:'Asociación serotoninérgica; valorar indicación y signos de toxicidad serotoninérgica.'},
- {a:'Candesartán',b:'Espironolactona',level:'Monitorización',desc:'Posible hiperpotasemia y deterioro renal. Controlar potasio y función renal.'},
- {a:'Enalapril',b:'Espironolactona',level:'Monitorización',desc:'Posible hiperpotasemia y deterioro renal. Controlar potasio y función renal.'},
- {a:'Acenocumarol',b:'Ibuprofeno',level:'Importante',desc:'Aumento del riesgo hemorrágico; revisar necesidad de AINE.'},
- {a:'Apixabán',b:'Ibuprofeno',level:'Importante',desc:'Aumento del riesgo hemorrágico por anticoagulante y AINE.'},
- {a:'Rivaroxabán',b:'Ibuprofeno',level:'Importante',desc:'Aumento del riesgo hemorrágico por anticoagulante y AINE.'}
-];
-function review(items){const drugs=items.filter(x=>x.kind==='drug');const found=new Set(drugs.flatMap(x=>x.components?.length?x.components:[x.drugKey]).filter(Boolean));const alerts=interactions.filter(a=>found.has(a.a)&&found.has(a.b));const duplicates=[];const seen=new Set();for(const i of drugs){for(const ingredient of (i.components?.length?i.components:[i.drugKey]).filter(Boolean)){const k=normal(ingredient);if(seen.has(k))duplicates.push(`Se repite ${ingredient}; revisar si son pautas complementarias.`);seen.add(k);}}for(const family of ['aine','ieca','ara2','avk','acod','ibp']){const items=drugs.filter(x=>x.family===family);if(new Set(items.map(x=>x.drugKey)).size>1)duplicates.push(`Posible duplicidad de familia (${family}): ${items.map(x=>x.drugKey).join(', ')}.`);}return{alerts,duplicates,unknown:drugs.filter(x=>!x.drugKey).length,recognized:drugs.filter(x=>x.drugKey).length};}
-const api={ampliar,periodKind,parse,sort,exportText,formatted,review,warnings,status,displayName,setNameMode,nutritionSummary,getFrequency,optionsFor,unitsPerDose,mlDose,suggestedSchedule,isAvk,isInhaler,normal,lookup,selectedNames,scheduleInfo,chosenAmounts,weeklyData,unitName,TIME_SLOTS,DAYS,GROUPS,catalogue:meds};root.TreatmentAnalyzer=api;
+function review(items){return{duplicates:duplicidades(items.filter(x=>x.kind==='drug'),normal,isInhaler)};}
+const api={ampliar,periodKind,parse,sort,exportText,formatted,review,warnings,status,displayName,setNameMode,nutritionSummary,getFrequency,unitsPerDose,mlDose,suggestedSchedule,isAvk,isInhaler,normal,lookup,scheduleInfo,chosenAmounts,weeklyData,unitName,TIME_SLOTS,DAYS,GROUPS,catalogue:meds};root.TreatmentAnalyzer=api;
 export {};

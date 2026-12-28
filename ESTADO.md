@@ -1429,6 +1429,14 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 
 ## Últimos cambios
 
+### 28/12/2026 · Claude · Revisión de tratamientos: duplicidades por clase (pedido por Javier)
+
+- «Duplicidades» avisa de dos fármacos distintos de la misma clase (linagliptina + sitagliptina: «dos iDPP-4»), también dentro de asociaciones. Antes solo vigilaba AINE, IECA, ARA II, AVK, ACOD e IBP, y no todos sus fármacos (faltaban captopril o rabeprazol). Reglas en `src/tratamientos/nucleo/duplicidades.ts`: la clase sale del principio activo; para añadir una, una línea en `CLASES`.
+- También iDPP-4 con agonista del GLP-1. Fuera a propósito: AAS + clopidogrel, insulina basal + rápida, tópicos y colirios.
+- «Insulina» a secas (Levemir + Apidra) ya no se da por repetida.
+- Núcleo: retirado código sin uso (lista antigua de interacciones, `optionsFor`, `selectedNames`) para no pasar de 200 KB al abrir. Quedan unos 900 bytes de margen.
+- Pruebas en `tests/tratamientos.test.js`.
+
 ### 22/12/2026 · Claude · Analíticas: comentario de los cilindros del sedimento (pedido por Javier)
 
 - «Revisión»: bloque «Cilindros en el sedimento» con el significado de cada tipo, con qué puede relacionarse, sin sugerencias de manejo (así lo quiere Javier) (`src/analiticas/sedimento.ts`, `LabEditor.castReview()`). No entra en el informe. Los hialinos no cuentan como alterados.
