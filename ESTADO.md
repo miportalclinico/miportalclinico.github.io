@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 28/12/2026 (Claude, Vademécum: perfusiones cotejadas con bibliografía).
 > Última actualización: 27/12/2026 (Claude, lectores: más pruebas, hemocultivos y horas del reloj).
 > Última actualización: 27/12/2026 (Claude, Analíticas: interpretación del frotis).
 > Última actualización: 27/12/2026 (Claude, Analíticas: componente monoclonal, patrones de LCR y autoanticuerpos ampliados).
@@ -68,6 +69,13 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 28/12/2026 · Claude · Vademécum: perfusiones cotejadas con bibliografía (pedido por Javier)
+- Javier aportó 15 documentos (perfusiones y manuales de urgencias, Cardiología CHUB, protocolo de alto riesgo de Toledo…) y pidió validar con ellos, o con otras fuentes fiables, todas las perfusiones.
+- Datos v129. Ninguna dosis ni dilución cambia. Se quita la marca `pending` a preparaciones con fuente: adrenalina 1 mg/100 ml, isoprenalina (las cuatro), milrinona (las dos) y nitroprusiato 50 mg/250 ml. Se quitan los avisos «a validar» de nicardipino, rocuronio 100 mg/100 ml y octreotida.
+- 32 fichas llevan en `sourcesNotes` la frase «Cotejo de las perfusiones (12/2026)» con la fuente de cada preparación. Al añadir una preparación nueva, añadir ahí su fuente.
+- Sin fuente publicada con esa preparación, a la espera de Javier: labetalol 200 mg/250 ml, ketamina 400 mg/50 ml, valproato 400 mg/250 ml, naloxona 4 mg/40 ml y terlipresina 4, 8 y 12 mg/250 ml (sigue `pending`).
+- Noradrenalina: varias guías cuentan la ampolla de 10 ml como 10 mg de bitartrato; en la ficha son 5 mg de base. No mezclar las dos unidades al comparar.
 
 ## 27/12/2026 · Claude · Lectores: más pruebas, hemocultivos y horas del reloj (aprobado por Javier)
 
