@@ -188,7 +188,7 @@ test('Vademécum: la línea para copiar aparece debajo de la tabla que se ha toc
 
 test('Vademécum: «Detalle posológico» termina con «Ajuste renal y hepático» en todas las fichas', async () => {
   // Fichas que aún no tienen ajuste documentado (pendiente de redactar y validar con Javier).
-  const SIN_AJUSTE = ['adrenalina', 'albumina', 'protamina'];
+  const SIN_AJUSTE = ['protamina'];
   await con('vademecum_clinico.html', async (c) => {
     const p = c.page;
     await p.waitForFunction(() => window.VADE_DRUGS);

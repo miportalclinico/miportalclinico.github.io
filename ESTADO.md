@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 28/12/2026 (Claude, Vademécum: dudas 3 a 14 resueltas por Javier).
 > Última actualización: 28/12/2026 (Claude, Vademécum: perfusiones cotejadas con bibliografía).
 > Última actualización: 27/12/2026 (Claude, lectores: más pruebas, hemocultivos y horas del reloj).
 > Última actualización: 27/12/2026 (Claude, Analíticas: interpretación del frotis).
@@ -69,6 +70,14 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+## 28/12/2026 · Claude · Vademécum: dudas 3 a 10 y 12 a 14 (respondidas por Javier)
+- Datos v130, app v126. Estos sí son cambios de dosis, cada uno con su fuente en `sources` o `sourcesNotes`.
+- Calcio: gluconato 30 ml y cloruro 15 ml (6,8 mmol) en hiperpotasemia; 20 ml de gluconato = 10 ml de cloruro de Braun. El cloruro de otros países aporta 6,8 mmol en 10 ml y el de Braun 4,6: no copiar ml de guías extranjeras.
+- `cloruro_sodico`: solo la preparación del bolo inicial de 150 ml, por decisión de Javier. No añadir tratamiento de la hiponatremia ni perfusiones.
+- Tenecteplasa en IAM: media dosis con ≥75 años, también en la calculadora. Clopidogrel sin carga en >75 años con fibrinólisis. Prasugrel 5 mg con ≥75 años.
+- Cifras nuevas en propofol, diltiazem (con retard) y magnesio (torsades, asma y EPOC). Bicarbonato 1/6 M en hiperpotasemia: validado. Ajuste renal y hepático de adrenalina y albúmina.
+- Sin aplicar, a la espera de Javier: zoledronato (1 y 2), ácido tranexámico (11) y de la 17 en adelante.
 
 ## 28/12/2026 · Claude · Vademécum: perfusiones cotejadas con bibliografía (pedido por Javier)
 - Javier aportó 15 documentos (perfusiones y manuales de urgencias, Cardiología CHUB, protocolo de alto riesgo de Toledo…) y pidió validar con ellos, o con otras fuentes fiables, todas las perfusiones.
