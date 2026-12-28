@@ -51,6 +51,15 @@ test('Fotos: cajas no financiadas (sin receta, hospitalarias) con su principio a
   for (const x of ['TRAGAR ENTERO', 'LIMPIEZA CON ALCOHOL', 'MARIA ROMERO', 'ZUMO DE NARANJA']) assert.equal(caja(x), '', x);
 });
 
+test('Fotos: las asociaciones son un solo medicamento y se quitan laboratorio y presentación', () => {
+  const leer = (...t) => F.interpretar(cat, [...t.map(([x, u, v]) => linea(x, u + x.length * 10, v)), linea('OMEPRAZOL NORMON 20 MG CÁPSULAS DURAS GASTRORRESISTENTES EFG', 600, 300), linea('1-0-0', 1500, 300)]).medicamentos.map((m) => m.texto);
+  assert.deepEqual(leer(['VALSARTÁN/', 0, 100], ['1-0-0', 1450, 100], ['HIDROCLOROTIAZIDA 160/25 MG', 0, 150]), ['VALSARTÁN/HIDROCLOROTIAZIDA 160/25 MG 1-0-0', 'OMEPRAZOL 20 MG 1-0-0']);
+  assert.equal(leer(['Valsartán/hidro 160/25 mg 1-0-0', 0, 100])[0], 'Valsartán/hidroclorotiazida 160/25 mg 1-0-0');
+  assert.equal(leer(['Pregabalina Sandoz 25 mg 56 cápsulas duras EFG 1-0-1', 0, 100])[0], 'Pregabalina 25 mg 1-0-1');
+  for (const x of ['1 MAÑANA', 'IMEDIODIA', 'con pelfcula', '28 comprimidos recubiertos', 'NORMON', 'SANDOZ']) assert.ok(F.sobra(x), x);
+  assert.ok(!F.sobra('Januvia 100 mg'));
+});
+
 test('Fotos: código nacional con dígito de control', () => {
   assert.deepEqual(F.codigoNacional('C.N. 997817.4'), [997817]);
   assert.deepEqual(F.codigoNacional('997817.5'), []);
@@ -82,6 +91,15 @@ test('Fotos: sin sesión pide iniciarla; con sesión lee la foto en el dispositi
     await page.waitForSelector('.fotoLectura, .fotoEstado.mal', { timeout: 60000 });
     assert.match(await page.textContent('.fotoEstado'), /Comprueba cada línea/);
     assert.equal(await page.inputValue('.fotoTexto'), 'Eliquis 5 mg (apixaban)');
+    // Una foto hecha de lado se gira antes de leerla.
+    const lado = await page.evaluate(() => {
+      const c = document.createElement('canvas'); c.width = 500; c.height = 900; const x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, 500, 900); x.fillStyle = '#123'; x.translate(500, 0); x.rotate(Math.PI / 2); x.font = 'bold 60px sans-serif'; x.fillText('Januvia 100 mg', 120, 150);
+      x.font = '34px sans-serif'; x.fillText('comprimidos recubiertos con película', 120, 215); x.fillText('sitagliptina', 120, 270); return c.toDataURL('image/png').split(',')[1];
+    });
+    await page.locator('.fotoVentana input[type=file]').last().setInputFiles({ name: 'lado.png', mimeType: 'image/png', buffer: Buffer.from(lado, 'base64') });
+    await page.locator('.fotoTexto').nth(1).waitFor({ timeout: 60000 });
+    assert.equal(await page.locator('.fotoTexto').nth(1).inputValue(), 'Januvia 100 mg (sitagliptina)');
     await page.click('.fotoPie .primary');
     assert.match(await page.inputValue('#rawInput'), /Eliquis 5 mg/);
     assert.match(await page.inputValue('#outputText'), /Eliquis/);
