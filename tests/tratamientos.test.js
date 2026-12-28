@@ -307,3 +307,36 @@ test('Copia: guion delante de cada medicamento, sin leyendas entre paréntesis y
   assert.doesNotMatch(pac, /cada 12 horas\)/);
   assert.match(pac, /- Hierro 80 mg: uno en el desayuno\. Mejor en ayunas\./);
 });
+
+// Duplicidades por clase (28/12/2026): Javier vio que linagliptina + sitagliptina no avisaba.
+const duplicidades = (texto) => { const A = cargar(); return [...A.review(A.parse(texto).items).duplicates]; };
+
+test('Duplicidades: dos fármacos distintos de la misma clase', () => {
+  assert.deepEqual(duplicidades('Trajenta 5 mg 1-0-0\nJanuvia 100 mg 1-0-0'), ['Linagliptina y sitagliptina: dos iDPP-4.']);
+  assert.deepEqual(duplicidades('Jentadueto 2,5/1000 1-0-1\nSitagliptina 100 mg 1-0-0'), ['Linagliptina (en Jentadueto) y sitagliptina: dos iDPP-4.']);
+  for (const [a, b, clase] of [
+    ['Forxiga 10 mg', 'Jardiance 10 mg', 'iSGLT2'], ['Atorvastatina 40 mg', 'Rosuvastatina 10 mg', 'estatinas'],
+    ['Captopril 25 mg', 'Enalapril 5 mg', 'IECA'], ['Losartán 50 mg', 'Olmetec plus 20/12,5', 'ARA II'],
+    ['Omeprazol 20 mg', 'Rabeprazol 20 mg', 'inhibidores de la bomba de protones'], ['Bisoprolol 5 mg', 'Nebivolol 5 mg', 'betabloqueantes'],
+    ['Lorazepam 1 mg', 'Zolpidem 10 mg', 'benzodiacepinas o hipnóticos'], ['Furosemida 40 mg', 'Torasemida 10 mg', 'diuréticos de asa'],
+    ['Lantus 20 UI', 'Tresiba 10 UI', 'insulinas basales'], ['Sertralina 50 mg', 'Clomipramina 25 mg\nDuloxetina 60 mg', 'ISRS o IRSN'],
+  ]) {
+    const d = duplicidades(a + ' 1-0-0\n' + b + ' 1-0-0');
+    assert.equal(d.length, 1, a + ' + ' + b + ': ' + d);
+    assert.ok(d[0].includes(': dos ' + clase + '.'), d[0]);
+  }
+  assert.match(duplicidades('Ozempic 1 mg semanal\nJanuvia 100 mg 1-0-0')[0], /iDPP-4 con agonista del GLP-1/);
+});
+
+test('Duplicidades: no avisa de combinaciones correctas ni de lo tópico', () => {
+  for (const t of [
+    'Levemir 20 UI 0-0-1\nApidra 4 UI 1-1-1', 'Toujeo 20 UI 0-0-1\nNovorapid 4 UI 1-1-1', 'Adiro 100 mg 0-1-0\nClopidogrel 75 mg 1-0-0',
+    'Aripiprazol 5 mg 1-0-0\nOmeprazol 20 mg 1-0-0', 'Quetiapina 25 mg 0-0-1\nMirtazapina 15 mg 0-0-1', 'Haloperidol 2 mg 0-0-1\nDomperidona 10 mg 1-1-1',
+    'Voltaren emulgel 1-0-1\nIbuprofeno 600 mg 1-0-1', 'Timolol colirio 1-0-1\nBisoprolol 5 mg 1-0-0', 'Furosemida 40 mg 1-0-0\nHidroclorotiazida 25 mg 1-0-0',
+    'Jentadueto 2,5/1000 1-0-1\nJardiance 10 mg 1-0-0', 'Pulmicort 200 1-0-1\nPrednisona 5 mg 1-0-0',
+  ]) assert.deepEqual(duplicidades(t), [], t);
+});
+
+test('Duplicidades: el mismo principio repetido avisa una sola vez', () => {
+  assert.deepEqual(duplicidades('Olmesartán 20 mg 1-0-0\nOlmetec plus 20/12,5 1-0-0'), ['Se repite olmesartán; revisar si son pautas complementarias.']);
+});
