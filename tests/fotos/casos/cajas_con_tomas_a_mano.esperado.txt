@@ -1,0 +1,14 @@
+cajas
+✓ Valsartan/Hidroclorotiazida 160 mg/25 mg
+✓ Furosemida 40 mg | Lectura poco nítida
+✓ Ateroger 20 mg/10 mg (rosuvastatina + ezetimiba)
+✓ Eutirox 50 mcg (levotiroxina)
+✓ Pregabalina 25 mg
+✓ Trangorex 200 mg (amiodarona)
+✓ Eliquis 2,5 mg (apixaban)
+✓ Januvia 100 mg (sitagliptina)
+✓ Forxiga 10 mg (dapagliflozina)
+✓ Bisoprolol 2,5 mg | Lectura poco nítida
+✓ Omeprazol | No se ha leído la dosis · Leído «omeprazo» · Lectura poco nítida
+✓ Lercanidipino 10 mg
+✓ Trajenta 5 mg (linagliptina)

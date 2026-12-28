@@ -1,0 +1,5 @@
+cajas
+✓ Furosemida 40 mg
+✓ Ateroger 20 mg/10 mg (rosuvastatina + ezetimiba)
+✓ Valsartan/Hidroclorotiazida 160 mg/25 mg
+✓ Eutirox 50 mcg (levotiroxina)
