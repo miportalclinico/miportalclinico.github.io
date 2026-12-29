@@ -145,6 +145,9 @@ test('Vademécum: casos de referencia de las calculadoras', async () => {
     await ficha(c, 'tenecteplasa');
     await p.selectOption('#lyticType', 'tenecteplase_stroke'); await peso(c, 80);
     assert.match(await texto(c, '#lyticResult'), /22,5 mg/);
+    // IAM, 80 kg: 45 mg; con ≥75 años, media dosis (22,5 mg).
+    await p.selectOption('#lyticType', 'tenecteplase_mi'); await peso(c, 80);
+    assert.match(await texto(c, '#lyticResult'), /45 mg.*≥75 años, media dosis: 22,5 mg/);
 
     assert.deepEqual(c.errores, []);
   });
