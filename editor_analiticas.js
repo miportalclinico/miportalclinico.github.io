@@ -1586,13 +1586,19 @@
   function formattedCell(n4, units = true) {
     return displayNum(Math.round(n4), 0) + (units ? "/mm3" : "");
   }
+  var RED_CELL = { vcm: { low: "microcitosis", normal: "normocitosis", high: "macrocitosis", min: 80, max: 100 }, hcm: { low: "hipocromía", normal: "normocromía", high: "hipercromía", min: 27, max: 33 } };
+  function redCellText(e, opts) {
+    const w = RED_CELL[e.key];
+    if (!w || !opts.redCellWords || e.historical || !Number.isFinite(e.num) || !e.abnormal && /[<>≤≥]/.test(e.raw)) return fullValue(e, opts);
+    return w[e.abnormal || (e.num < w.min ? "low" : e.num > w.max ? "high" : "normal")] || fullValue(e, opts);
+  }
   function makeHemogram(items, opts, profile) {
     if (opts.hemogramShort) {
       const pick = (k) => items.find((e) => e.key === k && (k === "neutro" || k === "linfo" || k === "leucocitos" || k === "plaquetas" ? asCells(e) !== null : true));
       const parts = [];
       for (const k of ["hb", "vcm", "hcm"]) {
         const e = pick(k);
-        if (e) parts.push(fullValue(e, opts));
+        if (e) parts.push(redCellText(e, opts));
       }
       const w = pick("leucocitos");
       const n5 = pick("neutro"), l2 = pick("linfo");
@@ -1626,7 +1632,7 @@
         const n5 = asCells(e);
         if (n5 !== null) arr.push((label || e.short) + (opts.normal && opts.profile !== "alterados" && e.abnormal === "normal" && !e.historical ? " normal" : " " + formattedCell(n5, true) + historicalLabel(e)));
         else if (e.unit !== "%") arr.push((label || e.short) + " " + textValue(e, true));
-      } else arr.push(fullValue(e, opts));
+      } else arr.push(redCellText(e, opts));
     };
     for (const k of ["hb", "hematocrito", "vcm", "hcm", "chcm", "ade"]) add(choose(k));
     const white = choose("leucocitos");
@@ -4072,7 +4078,7 @@
   }
 
   // ../src/analiticas/index.ts
-  var defaults = { profile: "completo", normal: false, inferUnits: true, units: true, omitPending: false, rnl: false, nonhdl: false, retic: false, sodiumCorr: false, ckdEpi: false, fena: false, feurea: false, ureaRatio: false, crRatio: false, rfi: false, anionGap: false, deltaRatio: false, tibc: false, cmi: false, microDetail: false, vpm: true, differentialPct: false, gasFormat: "barras", includeStandard: false, hemogramShort: false, gasType: "", light: true, lightMod: true };
+  var defaults = { profile: "completo", normal: false, inferUnits: true, units: true, omitPending: false, rnl: false, nonhdl: false, retic: false, sodiumCorr: false, ckdEpi: false, fib4: false, redCellWords: false, fena: false, feurea: false, ureaRatio: false, crRatio: false, rfi: false, anionGap: false, deltaRatio: false, tibc: false, cmi: false, microDetail: false, vpm: true, differentialPct: false, gasFormat: "barras", includeStandard: false, hemogramShort: false, gasType: "", light: true, lightMod: true };
   var LabEditor = { parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, autoReview, castReview, smearReview, fluidReview, monoclonalReview, csfCorrection, egfr, asCells, dateTable, evolution };
   globalThis.LabEditor = LabEditor;
   var index_default = LabEditor;

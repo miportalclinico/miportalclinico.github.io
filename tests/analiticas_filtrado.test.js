@@ -127,3 +127,92 @@ test('FIB-4: recoge GOT/AST, GPT/ALT, plaquetas y edad con cualquier forma de es
   await procesar(c, 'BIOQUÍMICA\nGOT 0,67 µkat/L\nGPT 0,8 µkat/L');
   assert.equal(await c.page.inputValue('#fibAst'), '');
 }));
+
+const clic = (c, id) => c.page.evaluate((i) => document.getElementById(i).click(), id);
+const HEMO = 'HEMOGRAMA\nHemoglobina 8,9 g/dL (12-16)\nVCM 72 fL (80-100)\nHCM 23 pg (27-33)\nLeucocitos 8 x10^3/µL (4-11)\nNeutrófilos 5 x10^3/µL (2-7,5)\nNeutrófilos 62 %\nPlaquetas 200 x10^9/L (150-400)';
+
+test('Preferencias: orden de los apartados y qué lleva Hepático', () => con('editor_analiticas.html', async (c) => {
+  const orden = await c.page.$$eval('.prefsAccordions > details > summary', (l) => l.map((e) => e.textContent));
+  assert.deepEqual(orden.slice(0, 6), ['Hemograma', 'Bioquímica', 'Hepático', 'Renal', 'Perfil lipídico', 'Perfil férrico']);
+  assert.deepEqual(await c.page.$$eval('#optFib4', ([e]) => [...e.closest('.prefBody').querySelectorAll('input')].map((x) => x.id)), ['optRFactor', 'optFib4']);
+}));
+
+test('Los porcentajes leucocitarios se bloquean con el hemograma resumido', () => con('editor_analiticas.html', async (c) => {
+  await clic(c, 'optDifferentialPct');
+  await procesar(c, HEMO);
+  assert.match(await c.texto('outputText'), /62 %/);
+  await clic(c, 'optHemogramShort');
+  assert.equal(await c.page.isDisabled('#optDifferentialPct'), true);
+  assert.equal(await c.page.isChecked('#optDifferentialPct'), false);
+  await c.pulsar('#savePrefs');
+  await c.page.reload();
+  assert.equal(await c.page.isDisabled('#optDifferentialPct'), true);
+  await clic(c, 'optHemogramShort');
+  assert.equal(await c.page.isDisabled('#optDifferentialPct'), false);
+  await clic(c, 'optDifferentialPct');
+  await clic(c, 'optHemogramShort');
+  await clic(c, 'optHemogramShort');
+  assert.equal(await c.page.isChecked('#optDifferentialPct'), true);
+}));
+
+test('VCM y HCM en palabras, con hemograma completo y resumido', () => con('editor_analiticas.html', async (c) => {
+  await clic(c, 'optRedCellWords');
+  await procesar(c, HEMO);
+  assert.match(await c.texto('outputText'), /Hb 8,9 g\/dL, microcitosis, hipocromía, leucocitos/i);
+  await clic(c, 'optHemogramShort');
+  assert.match(await c.texto('outputText'), /Hb 8,9 g\/dL, microcitosis, hipocromía, leucocitos/i);
+  // Manda el intervalo del laboratorio; sin intervalo, 80-100 y 27-33.
+  for (const [vcm, hcm, espera] of [['98 fL (80-96)', '30 pg (27-33)', /macrocitosis, normocromía/], ['90 fL', '30 pg', /normocitosis, normocromía/], ['108 fL', '35 pg', /macrocitosis, hipercromía/]]) {
+    await clic(c, 'newInputBtn');
+    await procesar(c, `HEMOGRAMA\nHemoglobina 13 g/dL\nVCM ${vcm}\nHCM ${hcm}`);
+    assert.match(await c.texto('outputText'), espera);
+  }
+}));
+
+test('FIB-4 como preferencia: entra en la bioquímica, pide la edad y no se duplica', () => con('editor_analiticas.html', async (c) => {
+  await procesar(c, 'HEMOGRAMA\nPlaquetas 200 x10^9/L\nBIOQUÍMICA\nGOT 40 UI/L\nGPT 64 UI/L');
+  await c.page.fill('#patientAge', '60');
+  await c.pulsar('#tabCalculators');
+  await clic(c, 'fib4Card').catch(() => {});
+  await c.page.evaluate(() => document.querySelector('#fibActions .resultActions button').click());
+  assert.match(await c.texto('outputText'), /FIB-4: 1,5/);
+  await clic(c, 'optFib4');
+  assert.equal((await c.texto('outputText')).match(/FIB-4/g).length, 1);
+  assert.match(await c.texto('outputText'), /64 UI\/L, FIB-4 1,5\./);
+  await c.page.fill('#patientAge', '');
+  assert.doesNotMatch(await c.texto('outputText'), /FIB-4/);
+  assert.equal(await c.texto('patientNote'), 'Falta la edad para calcular el FIB-4.');
+  await c.page.fill('#patientAge', '80');
+  assert.match(await c.texto('outputText'), /FIB-4 2\b/);
+  // Se puede quitar desde Calculadoras y, sin la preferencia, vuelve a añadirse a mano.
+  await c.page.evaluate(() => document.querySelector('#fibActions .resultActions button').click());
+  assert.doesNotMatch(await c.texto('outputText'), /FIB-4/);
+  await clic(c, 'optFib4');
+  assert.equal(await c.page.$eval('#fibActions .resultActions button', (e) => e.textContent), 'Añadir al informe');
+}));
+
+test('Índices: regla de colores del factor R y resultado sin repetir', () => con('editor_analiticas.html', async (c) => {
+  await clic(c, 'optRFactor');
+  for (const [gpt, grado, izquierda] of [['300', 'Hepatocelular', 55], ['165', 'Mixto', 30], ['5500', 'Hepatocelular', 99]]) {
+    await clic(c, 'newInputBtn');
+    await procesar(c, `BIOQUÍMICA\nGPT ${gpt} U/L (0-55)\nFosfatasa alcalina 151 U/L (40-151)`);
+    await c.pulsar('#tabIndices');
+    assert.equal(await c.texto('indicesList').then((t) => t.includes(grado)), true, gpt);
+    assert.ok(Math.abs(await c.page.$eval('#indicesList .rnlPointer', (e) => parseFloat(e.style.left)) - izquierda) < 1, gpt);
+    assert.equal(await c.page.isVisible('#indicesList .actionLabel'), false);
+  }
+}));
+
+test('El aviso de índices sugeridos lleva a Índices, donde se calculan sin repetirse', () => con('editor_analiticas.html', async (c) => {
+  await procesar(c, 'BIOQUÍMICA\nGPT 300 U/L (0-55)\nFosfatasa alcalina 150 U/L (40-150)');
+  assert.equal(await c.page.isVisible('#suggestBlock'), false);// Revisión abierta
+  await c.pulsar('#suggestAlert');
+  assert.equal(await c.page.isVisible('#suggestBlock'), true);
+  await c.pulsar('[data-suggest="rFactor"] .suggestTop button');
+  assert.equal(await c.page.$$eval('#indicesContent .indexCard', (l) => l.length), 1);
+  const boton = '#suggestBlock .resultActions button';
+  assert.match(await c.page.$eval(boton, (e) => e.className + e.textContent), /putIn.*Añadir al informe/);
+  await c.page.click(boton + ' >> nth=0');
+  assert.match(await c.page.$eval(boton, (e) => e.className + e.textContent), /takeOut.*Quitar del informe/);
+  assert.match(await c.texto('outputText'), /Factor R 5,5/);
+}));
