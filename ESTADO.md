@@ -75,7 +75,7 @@
 
 ## 29/12/2026 · Claude · Revisión de tratamientos: el aviso de tomas no mueve la tarjeta (pedido por Javier)
 
-- Si las tomas marcadas no cuadran con la frecuencia, la frecuencia se pone en rojo y al lado sale «⚠ 3 tomas», en la misma línea. Ya no hay una línea aparte que hacía crecer la tarjeta. El aviso completo sigue en «Revisar antes de copiar».
+- Si las tomas marcadas no cuadran con la frecuencia, la frecuencia se pone en rojo y al lado sale «⚠ 3 tomas», en la misma línea (si falta sitio se recorta la dosis, no el aviso). Ya no hay una línea aparte que hacía crecer la tarjeta. El aviso completo sigue en «Revisar antes de copiar».
 
 ## 29/12/2026 · Claude · Revisión de tratamientos: semanales y mensuales (pedido por Javier)
 
