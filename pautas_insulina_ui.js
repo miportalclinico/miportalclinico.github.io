@@ -137,7 +137,7 @@
     const previo = radio('alPrevio'), hba1c = leer(radio('alA1cR'));
     $('alA1cZ').hidden = previo !== 'ado'; $('alPautaZ').hidden = previo !== 'ado' || !(hba1c > 9);
     const d = { basal: v('alBasal'), tomas: IDS_AL.map((id) => v(id) || 0), de: $('alIns').value, a: $('caIns').value, previo, hba1c, pauta: radio('alPauta'), toma: 1 };
-    const desde = radio('caDesde'), nuevo = { peso: v('inPeso'), prudente: $('inPrud').checked, pauta: radio('inPauta'), toma: 1 };
+    const desde = radio('caDesde'), nuevo = { peso: v('inPeso'), riesgo: radio('inRiesgo'), pauta: radio('inPauta'), toma: 1 };
     document.querySelectorAll('[data-desde]').forEach((b) => { b.hidden = b.dataset.desde !== desde; });
     $('caRellena').hidden = desde === 'mano';
     const r = desde === 'planta' ? P.pasoACasa(d) : desde === 'nuevo' ? P.inicioCasa(nuevo) : null, clave = r ? desde + JSON.stringify(desde === 'nuevo' ? nuevo : d) : '';

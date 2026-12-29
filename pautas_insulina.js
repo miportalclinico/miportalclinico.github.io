@@ -90,7 +90,7 @@
     const fg15 = fin(d.fg) && d.fg < 15;
     const fg30 = fin(d.fg) && d.fg < 30 && !fg15;
     const riesgo = !!d.riesgo || fg30;
-    const porRiesgo = [d.riesgo ? '≥70 años o frágil' : '', fg30 ? 'FG <30' : ''].filter(Boolean).join(' y ');
+    const porRiesgo = [d.riesgo ? 'Riesgo de hipoglucemia' : '', fg30 ? 'FG <30' : ''].filter(Boolean).join(' y ');
     const motivos = [];
     let esquema = ayunas || d.pauta === 'basal' ? 'basal' : 'basalbolo';
     let total, basal, prandial = 0, calculo;
@@ -439,14 +439,15 @@
   }
 
   /**
-   * Inicio de insulina en casa, sin pauta previa. d: {peso, prudente (mayor frágil o FG <30), pauta ('basal'|'plus'), toma}
-   * ADA 2027, secc. 9: basal 0,1–0,2 UI/kg/día; se usa 0,2, y 0,1 si hay riesgo de hipoglucemia. Bolo: 4 UI o el 10 % de la basal.
+   * Inicio de insulina en casa, sin pauta previa. d: {peso, riesgo ('' | 'medio' | 'alto'), pauta ('basal'|'plus'), toma}
+   * ADA 2027, secc. 9: basal 0,1–0,2 UI/kg/día; se usa 0,2; 0,15 con los criterios de la SEMI 2023
+   * (>70 años, creatinina >2, IMC <20 o glucemia <150), y 0,1 con FG <15 o mucha fragilidad. Bolo: 4 UI o el 10 % de la basal.
    */
   function inicioCasa(d) {
     if (!(d.peso > 0)) return null;
     if (!(d.peso >= 25 && d.peso <= 300)) return { falta: 'Escribe el peso (25–300 kg).' };
-    const k = d.prudente ? 0.1 : 0.2, basal = Math.max(1, R(d.peso * k)), tomas = [0, 0, 0];
-    const lineas = [`Inicio: ${fmt(k, 1)} UI/kg/día × ${fmt(d.peso, d.peso % 1 ? 1 : 0)} kg = ${basal} UI de basal.`];
+    const k = { alto: 0.1, medio: 0.15 }[d.riesgo] || 0.2, basal = Math.max(1, R(d.peso * k)), tomas = [0, 0, 0];
+    const lineas = [`Inicio: ${String(k).replace('.', ',')} UI/kg/día × ${fmt(d.peso, d.peso % 1 ? 1 : 0)} kg = ${basal} UI de basal.`];
     if (d.pauta === 'plus') { const x = Math.max(4, R(basal * 0.1)); tomas[d.toma ?? 1] = x; lineas.push(`Un bolo en la comida principal: ${x} UI.`); }
     lineas.push('Mantener sus antidiabéticos orales, si no hay contraindicación.');
     return { tipo: d.pauta === 'plus' ? 'plus' : 'basal', basal, tomas, lineas };

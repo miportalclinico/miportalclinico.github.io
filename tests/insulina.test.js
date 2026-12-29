@@ -184,7 +184,7 @@ test('Insulina · de planta a casa (Umpierrez 2014 y cambio de basal)', () => {
 });
 
 test('Insulina · inicio en casa por peso (ADA 2027)', () => {
-  assert.equal(P.inicioCasa({ peso: 80 }).basal, 16); assert.equal(P.inicioCasa({ peso: 80, prudente: true }).basal, 8);
+  assert.equal(P.inicioCasa({ peso: 80 }).basal, 16); assert.equal(P.inicioCasa({ peso: 80, riesgo: 'medio' }).basal, 12); assert.equal(P.inicioCasa({ peso: 80, riesgo: 'alto' }).basal, 8);
   const r = P.inicioCasa({ peso: 80, pauta: 'plus' }); assert.deepEqual(r.tomas, [0, 4, 0]); assert.equal(r.tipo, 'plus');
   assert.equal(P.inicioCasa({}), null); assert.ok(P.inicioCasa({ peso: 8 }).falta);
 });
@@ -228,7 +228,7 @@ test('Insulina: la página calcula en cada apartado', () => con('pautas_insulina
   // Cálculo nuevo por peso y vuelta a la pauta de planta.
   await c.opcion('caDesde', 'nuevo'); await c.escribir('inPeso', 70); assert.match(await orden(), /: 14 unidades por la noche/);
   assert.doesNotMatch(await c.texto('resultText'), /NPH/);
-  await c.page.check('#inPrud', { force: true }); assert.match(await orden(), /: 7 unidades/);
+  await c.opcion('inRiesgo', 'medio'); assert.match(await orden(), /: 11 unidades/); await c.opcion('inRiesgo', 'alto'); assert.match(await orden(), /: 7 unidades/);
   await c.opcion('caDesde', 'planta'); assert.match(await orden(), /: 10 unidades/);
   // Dosis escritas a mano: escala por la dosis total (50 UI → columna media).
   await c.opcion('modulo', 'planta'); await c.opcion('partida', 'escribir');
