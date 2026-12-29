@@ -81,6 +81,7 @@
 - **Edad y sexo** (`#patientBar`) están ahora en el apartado 2, sobre el informe, y aparecen al procesar. Si faltan, se piden ahí. En «Calculadoras» hay una copia del mismo dato (`data-patient`). Se borran con cada analítica nueva y se conservan al cambiar de fecha.
 - Si el laboratorio ya da un filtrado, el calculado no entra en el informe salvo «Añadir al informe» en Índices. No se calcula en menores de 18 años ni con creatinina «<x».
 - Se lee también «Edad: 72 años» cuando no hay fecha de nacimiento. Pruebas: `tests/analiticas_filtrado.test.js`.
+- **FIB-4** (Calculadoras): ya recoge GOT/AST y GPT/ALT en «UI/L» (la unidad de los informes del SES), «IU/L», «mU/mL» o sin unidad; antes solo en «U/L».
 
 ## 29/12/2026 · Claude · Revisión de tratamientos: semanales y mensuales (pedido por Javier)
 

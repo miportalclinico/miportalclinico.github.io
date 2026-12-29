@@ -431,7 +431,8 @@ function autoFillCalculators(){
  for(const [id,key,kind] of [['lipTotal','col_total','lipid'],['lipHdl','col_hdl','lipid'],['lipLdl','col_ldl','lipid'],['lipTg','tg','tg']])setInput(id,numUnit(firstKey('lipidico',key),kind));
  for(const [id,key] of [['fibAst','ast'],['fibAlt','alt']]){
   const e=firstKey('bioquimica',key)||parsed.items.find(z=>z.section==='bioquimica'&&Number.isFinite(z.num)&&new RegExp(key==='ast'?'^(?:got|ast)(?:\\b|\\s|\\/)':'^(?:gpt|alt)(?:\\b|\\s|\\/)','i').test(L.clean(z.short||z.name||'')));const u=L.clean(e?.unit||'').replace(/\s/g,'');
-  setInput(id,e&&Number.isFinite(e.num)&&u==='u/l'?e.num:null);
+  // U/L se escribe de varias formas según el laboratorio (UI/L en los del SES); sin unidad, se da por U/L.
+  setInput(id,e&&Number.isFinite(e.num)&&['u/l','ui/l','iu/l','mu/ml','mui/ml',''].includes(u)?e.num:null);
  }
  const platelets=parsed.items.find(e=>e.section==='hemograma'&&e.key==='plaquetas'&&cells(e)!==null);
  setInput('fibPlatelets',platelets?cells(platelets)/1000:null);

@@ -114,3 +114,16 @@ test('Evolucionador: usa la edad y el sexo de cada informe', () => con('editor_a
   await c.page.waitForFunction(() => /creatinina/i.test(document.querySelector('.evoPanel .output').value));
   assert.match(await c.page.inputValue('.evoPanel .output'), /creatinina 1,45 mg\/dL, FGe \(CKD-EPI 2021\) 37/i);
 }));
+
+test('FIB-4: recoge GOT/AST, GPT/ALT, plaquetas y edad con cualquier forma de escribir U/L', () => con('editor_analiticas.html', async (c) => {
+  for (const u of ['U/L', 'UI/L', 'IU/L', 'mU/mL', '']) {
+    await c.page.evaluate(() => document.getElementById('clearBtn').click());
+    await procesar(c, `Edad: 60 años\nHEMOGRAMA\nPlaquetas 200 x10^9/L\nBIOQUÍMICA\nGOT ${u && '40 ' + u || '40'}\nGPT ${u && '64 ' + u || '64'}`);
+    assert.deepEqual(await c.page.evaluate(() => ['fibAge', 'fibAst', 'fibAlt', 'fibPlatelets'].map((i) => document.getElementById(i).value)), ['60', '40', '64', '200'], u);
+    assert.equal(await c.texto('fibResult'), '1,5');
+  }
+  // Otra unidad de verdad no se toma por U/L.
+  await c.page.evaluate(() => document.getElementById('clearBtn').click());
+  await procesar(c, 'BIOQUÍMICA\nGOT 0,67 µkat/L\nGPT 0,8 µkat/L');
+  assert.equal(await c.page.inputValue('#fibAst'), '');
+}));
