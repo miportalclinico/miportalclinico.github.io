@@ -216,3 +216,27 @@ test('El aviso de índices sugeridos lleva a Índices, donde se calculan sin rep
   assert.match(await c.page.$eval(boton, (e) => e.className + e.textContent), /takeOut.*Quitar del informe/);
   assert.match(await c.texto('outputText'), /Factor R 5,5/);
 }));
+
+test('Evolucionador: factor R y FIB-4 según Mis preferencias, sin ofrecerse en el seguimiento', () => con('editor_analiticas.html', async (c) => {
+  const VALORES = 'HEMOGRAMA\nPlaquetas 200 x10^9/L\nBIOQUÍMICA\nGOT 40 UI/L (5-34)\nGPT 120 UI/L (0-55)\nFosfatasa alcalina 90 UI/L (40-150)';
+  const generar = async (t) => {
+    await c.page.click('#evolucionador >> text=Borrar todo');
+    await c.page.fill('#evolucionador textarea', t);
+    await c.page.click('#evolucionador >> text=Procesar analíticas');
+    await c.page.waitForFunction(() => /GOT/.test(document.querySelector('.evoPanel .output').value));
+    return c.page.inputValue('.evoPanel .output');
+  };
+  await c.page.click('text=Evolucionador');
+  assert.doesNotMatch(await generar(CAB + VALORES), /Factor R|FIB-4/);
+  await clic(c, 'optRFactor');
+  await clic(c, 'optFib4');
+  assert.match(await generar(CAB + VALORES), /FA 90 UI\/L, Factor R 3,6, FIB-4 1,39\./);
+  assert.doesNotMatch(await c.page.$$eval('.evoTrack', (l) => l.map((e) => e.textContent).join(' ')), /Factor R|FIB-4/);
+  // Sin edad, el factor R sale igual y se avisa del FIB-4.
+  const sinEdad = await generar('Fecha extracción: 12/12/2026\n' + VALORES);
+  assert.match(sinEdad, /Factor R 3,6\./);
+  assert.match(await c.page.$$eval('.evoNote', (l) => l.map((e) => e.textContent).join(' ')), /No se calcula el FIB-4: el informe no trae la edad\./);
+  // Plaquetas de una analítica y transaminasas de otra: no se mezclan.
+  const dos = await generar(CAB + 'HEMOGRAMA\nPlaquetas 200 x10^9/L\n' + CAB.replace('12/12', '13/12') + 'BIOQUÍMICA\nGOT 40 UI/L\nGPT 120 UI/L');
+  assert.doesNotMatch(dos, /FIB-4/);
+}));

@@ -3590,6 +3590,27 @@
     return { value, creatinine, missing: child ? [] : missing, child, fromLab: blood.some((e) => e.key === "fg" && !isPending(e)) };
   }
 
+  // ../src/analiticas/hepatico.ts
+  var exact = (items, section, key) => items.find((e) => e.section === section && e.key === key && !e.historical && Number.isFinite(e.num));
+  function rFactor(items) {
+    const alt = exact(items, "bioquimica", "alt"), alp = exact(items, "bioquimica", "alp"), altHigh = alt?.range?.high, alpHigh = alp?.range?.high;
+    if (!alt || !alp || !(altHigh > 0) || !(alpHigh > 0) || !(alp.num > 0) || !(alt.num > altHigh || alp.num > alpHigh)) return null;
+    return alt.num / altHigh / (alp.num / alpHigh);
+  }
+  function enzymeUnits(e) {
+    return e && Number.isFinite(e.num) && ["u/l", "ui/l", "iu/l", "mu/ml", "mui/ml", ""].includes(clean(e.unit || "").replace(/\s/g, "")) ? e.num : null;
+  }
+  function fib4Value(age, ast, alt, platelets) {
+    const between2 = (n4, max) => typeof n4 === "number" && n4 > 0 && n4 <= max;
+    if (!Number.isInteger(age) || age < 18 || age > 120 || !between2(ast, 1e4) || !between2(alt, 1e4) || !between2(platelets, 2e3)) return null;
+    return age * ast / (platelets * Math.sqrt(alt));
+  }
+  function fib4Data(items) {
+    const ast = enzymeUnits(exact(items, "bioquimica", "ast")), alt = enzymeUnits(exact(items, "bioquimica", "alt"));
+    const count = items.find((e) => e.section === "hemograma" && e.key === "plaquetas" && !e.historical && asCells(e) !== null);
+    return ast !== null && alt !== null && count ? { ast, alt, platelets: asCells(count) / 1e3 } : null;
+  }
+
   // ../src/analiticas/tablas_liquidos.ts
   var over = (x) => (v) => v > x;
   var from = (x) => (v) => v >= x;
@@ -4079,7 +4100,7 @@
 
   // ../src/analiticas/index.ts
   var defaults = { profile: "completo", normal: false, inferUnits: true, units: true, omitPending: false, rnl: false, nonhdl: false, retic: false, sodiumCorr: false, ckdEpi: false, fib4: false, redCellWords: false, fena: false, feurea: false, ureaRatio: false, crRatio: false, rfi: false, anionGap: false, deltaRatio: false, tibc: false, cmi: false, microDetail: false, vpm: true, differentialPct: false, gasFormat: "barras", includeStandard: false, hemogramShort: false, gasType: "", light: true, lightMod: true };
-  var LabEditor = { parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, autoReview, castReview, smearReview, fluidReview, monoclonalReview, csfCorrection, egfr, asCells, dateTable, evolution };
+  var LabEditor = { parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, autoReview, castReview, smearReview, fluidReview, monoclonalReview, csfCorrection, egfr, rFactor, enzymeUnits, fib4Value, fib4Data, asCells, dateTable, evolution };
   globalThis.LabEditor = LabEditor;
   var index_default = LabEditor;
 })();

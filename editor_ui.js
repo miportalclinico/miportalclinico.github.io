@@ -444,9 +444,7 @@ function autoFillCalculators(){
  setInput('rpiHct',numUnit(firstKey('hemograma','hematocrito'),'percent'));
  for(const [id,key,kind] of [['lipTotal','col_total','lipid'],['lipHdl','col_hdl','lipid'],['lipLdl','col_ldl','lipid'],['lipTg','tg','tg']])setInput(id,numUnit(firstKey('lipidico',key),kind));
  for(const [id,key] of [['fibAst','ast'],['fibAlt','alt']]){
-  const e=firstKey('bioquimica',key)||parsed.items.find(z=>z.section==='bioquimica'&&Number.isFinite(z.num)&&new RegExp(key==='ast'?'^(?:got|ast)(?:\\b|\\s|\\/)':'^(?:gpt|alt)(?:\\b|\\s|\\/)','i').test(L.clean(z.short||z.name||'')));const u=L.clean(e?.unit||'').replace(/\s/g,'');
-  // U/L se escribe de varias formas según el laboratorio (UI/L en los del SES); sin unidad, se da por U/L.
-  setInput(id,e&&Number.isFinite(e.num)&&['u/l','ui/l','iu/l','mu/ml','mui/ml',''].includes(u)?e.num:null);
+  const e=firstKey('bioquimica',key)||parsed.items.find(z=>z.section==='bioquimica'&&Number.isFinite(z.num)&&new RegExp(key==='ast'?'^(?:got|ast)(?:\\b|\\s|\\/)':'^(?:gpt|alt)(?:\\b|\\s|\\/)','i').test(L.clean(z.short||z.name||'')));setInput(id,L.enzymeUnits(e));
  }
  const platelets=parsed.items.find(e=>e.section==='hemograma'&&e.key==='plaquetas'&&cells(e)!==null);
  setInput('fibPlatelets',platelets?cells(platelets)/1000:null);
@@ -484,8 +482,7 @@ function renderCalculators(){
 }
 function fib4Now(){
  const age=getInput('fibAge')??getInput('patientAge'),ast=getInput('fibAst'),alt=getInput('fibAlt'),platelets=getInput('fibPlatelets');
- if(!(age!==null&&Number.isInteger(age)&&age>=18&&age<=120&&ast!==null&&ast>0&&alt!==null&&alt>0&&platelets!==null&&platelets>0&&ast<=10000&&alt<=10000&&platelets<=2000))return null;
- const value=age*ast/(platelets*Math.sqrt(alt));
+ const value=L.fib4Value(age,ast,alt,platelets);if(value===null)return null;
  return {value,meaning:age<35?'Precisión limitada antes de los 35 años.':value<(age>=65?2:1.3)?'Riesgo bajo de fibrosis avanzada, según edad y contexto.':value<=2.67?'Zona intermedia; considerar valoración adicional.':'Riesgo elevado; interpretar según contexto y pruebas complementarias.'};
 }
 for(const id of ['fibAge','fibAst','fibAlt','fibPlatelets'])$(id).addEventListener('input',()=>{if(parsed&&$('optFib4').checked)markStale();});
@@ -552,10 +549,8 @@ function indexData(force=onDemandIndices){
  if(opts.mentzer&&vcm&&rbcItem&&vcm.num>0&&vcm.num<80){const rbc=rbcItem.num>100?rbcItem.num/1e6:rbcItem.num;
   if(rbc>0&&rbc<12){const v=vcm.num/rbc;add(makeIndex('mentzer','Índice de Mentzer',v,'',v<13?'Orienta a rasgo talasémico; confirmar con ferrocinética y electroforesis de hemoglobinas.':'Orienta a ferropenia; confirmar con ferritina y saturación de transferrina.','En microcitosis: <13 talasemia · >13 ferropenia. Orientativo, con zona gris cerca de 13.',1));}}
  // Factor R: (GPT/ALT ÷ LSN) / (FA ÷ LSN), con los LSN del propio laboratorio; solo si alguna está elevada.
- const gpt=firstKey('bioquimica','alt'),fa=firstKey('bioquimica','alp');
- if(opts.rFactor&&gpt&&fa&&gpt.range?.high>0&&fa.range?.high>0&&fa.num>0&&(gpt.num>gpt.range.high||fa.num>fa.range.high)){
-  const v=(gpt.num/gpt.range.high)/(fa.num/fa.range.high);
-  add(makeIndex('rFactor','Factor R',v,'',v>=5?'Patrón hepatocelular.':v<=2?'Patrón colestásico.':'Patrón mixto.','≥5 hepatocelular · 2–5 mixto · ≤2 colestásico. GPT/ALT y FA expresadas en veces su límite superior.',1));}
+ if(opts.rFactor){const v=L.rFactor(parsed.items);
+  if(v!==null)add(makeIndex('rFactor','Factor R',v,'',v>=5?'Patrón hepatocelular.':v<=2?'Patrón colestásico.':'Patrón mixto.','≥5 hepatocelular · 2–5 mixto · ≤2 colestásico. GPT/ALT y FA expresadas en veces su límite superior.',1));}
  if(opts.fib4){const f=fib4Now();if(f)add(makeIndex('fib4','FIB-4',f.value,'',f.meaning,'Con edad, GOT/AST, GPT/ALT y plaquetas (se pueden cambiar en Calculadoras). Bajo: <1,3 (<2 desde los 65 años) · Alto: >2,67.',2));}
  // GASA: albúmina sérica − albúmina en líquido ascítico (g/dL), idealmente del mismo día.
  const albS=firstVal('bioquimica','albumina','albumin'),albA=firstVal('liquidos','liq_ascitico_albumina','albumin');
