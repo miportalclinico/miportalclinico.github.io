@@ -79,7 +79,8 @@ test('Apartado 2: «−» y «+» en el botón al tocar una toma (pastillas y ml
   assert.equal(await caja.textContent(), 'Des 15.5 ml'); assert.match(await copia(), /Lactulosa: 15\.5-0-15 mL/);
   // Sin concentración no se pierden los mg.
   await toma('Bisoprolol', 0); await caja.getByRole('button', { name: /Añadir/ }).click(); assert.match(await copia(), /Bisoprolol 5 mg: 1\.5-0-0/);
-  for (const n of ['Spiriva', 'Lantus']) { await toma(n, 1); assert.equal(await caja.count(), 0, n); }
+  await toma('Spiriva', 1); assert.equal(await caja.count(), 0);
+  assert.equal(await med('Lantus').locator('.slotPill').count(), 0); // huecos para escribir: tests/insulinas_tratamientos.test.js
   assert.deepEqual(errores, []);
   await page.close();
 });

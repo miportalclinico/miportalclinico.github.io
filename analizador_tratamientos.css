@@ -279,9 +279,10 @@ footer{font-size:11px;color:#677d7a;padding-top:10px;padding-bottom:28px;line-he
 .dragColumn .moveButtons button:disabled{opacity:.2}
 .dayPick{display:flex;align-items:center;gap:2px;flex-wrap:wrap;margin-top:4px;font-size:11px;font-weight:600;color:#557069}
 .dayPickLabel{margin-right:3px}
-.dayChip{padding:1px 4px;min-width:19px;font-size:10.5px;border-radius:6px;background:#fff;border:1px solid #d7e3de;color:#557069}
+.dayChip{padding:3px 5px;min-width:26px;min-height:26px;font-size:12px;border-radius:6px;background:#fff;border:1px solid #d7e3de;color:#557069}
 .dayChip.active{background:#08723b;border-color:#08723b;color:#fff}
-.daySelect{width:auto;padding:2px 6px;font-size:11px}
+.dayInput{box-sizing:border-box;width:44px;height:28px;padding:2px;text-align:center;font-size:16px;font-weight:700;border:1px solid #b9cdc2;border-radius:7px;background:#fff;color:#075d32}
+.dayInput.mal{border-color:#b42318;background:#fdecea;color:#b42318}
 /* Apartado 4: bloques plegados con aviso (13/12/2026). */
 .clinical-review,.optimization-review{margin-top:4px}
 .reviewFold{border:1px solid #dde8e3;border-radius:10px;margin:6px 0;padding:0;background:#fff}
@@ -340,3 +341,15 @@ footer{font-size:11px;color:#677d7a;padding-top:10px;padding-bottom:28px;line-he
 .despreAcciones .segBtn{border:1px solid #c9bfd6;border-radius:8px;padding:5px 11px}
 .despreAcciones .miniAction{padding:5px 11px;font-size:12px}
 .docInteraction.despreFuera{opacity:.5}
+/* Insulina: huecos para escribir las unidades de cada comida */
+.uiHuecos{display:flex;align-items:flex-end;gap:5px}
+.uiHueco{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:650;color:#677c73}
+.uiHueco input{box-sizing:border-box;width:48px;height:32px;padding:2px;text-align:center;font-size:16px;font-weight:700;border:1px solid #b9cdc2;border-radius:8px;background:#fff;color:#075d32}
+.uiHueco.puesta{color:#075d32}.uiHueco.puesta input{background:#e5f4e9;border-color:#4d9b68}
+.uiHueco input.mal{border-color:#b42318;background:#fdecea;color:#b42318}
+.uiUnidad{padding-bottom:7px;font-size:11px;font-weight:650;color:#677c73}
+.dayChip.plumaChip{width:auto;padding:3px 9px;white-space:nowrap}
+@media(pointer:coarse){.uiHueco input{width:54px;height:40px}.uiUnidad{padding-bottom:11px}}
+.avisoInsulina[hidden]{display:none}
+.medRow .compactSummary .slotGroup:has(.uiHuecos){align-items:flex-end}
+@media(pointer:coarse){.dayChip{min-width:34px;min-height:34px;font-size:13px}.dayInput{width:52px;height:36px}}

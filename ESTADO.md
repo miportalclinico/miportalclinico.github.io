@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 29/12/2026 (Claude, Revisión de tratamientos: insulinas, semanales y mensuales).
 > Última actualización: 28/12/2026 (Claude, Vademécum: dudas 3 a 14 resueltas por Javier).
 > Última actualización: 28/12/2026 (Claude, Vademécum: perfusiones cotejadas con bibliografía).
 > Última actualización: 27/12/2026 (Claude, lectores: más pruebas, hemocultivos y horas del reloj).
@@ -70,6 +71,23 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+
+## 29/12/2026 · Claude · Revisión de tratamientos: semanales y mensuales (pedido por Javier)
+
+- **`src/tratamientos/periodos.ts`**: unifica las formas de escribir una pauta semanal o mensual («1 comp a la semana», «1/semana», «semanalmente», «SEMANA», «C 1 MES», «cada 2 meses»…) antes de leerla. Una duración («durante 1 semana») no es una frecuencia. Una forma nueva se añade ahí.
+- **Tarjeta**: semanal, los siete días para marcar uno; «2 veces por semana» o bisemanal, varios; mensual o más largo, un recuadro para escribir el día (1 a 31). Si el texto ya trae el día («los lunes», «el día 5 de cada mes»), sale puesto.
+- **Corregido**: al marcar una toma en un fármaco semanal, la copia perdía «semanal» y se leía como diario. Ahora «1-0-0 semanal, los lunes».
+- El catálogo ligero ya no lleva las familias que no sirven para elegir grupo (`tests/construir.js`): 199,5 KB al abrir, con límite de 200. Pruebas: `tests/tratamientos_semanales.test.js`.
+
+## 29/12/2026 · Claude · Revisión de tratamientos: insulinas (pedido por Javier)
+
+- **`src/tratamientos/insulinas.ts`**: tabla única de marcas, nombres, tipo (basal, rápida, mezcla) y concentración, contrastada con CIMA. Las insulinas ya no pasan por el catálogo general: el captador deja `insulina` en la entrada y el núcleo toma de ahí nombre y marca. Una insulina nueva se añade en `TABLA`.
+- **mL a unidades** con la concentración escrita o la de la marca. Si hay más de una posible (Tresiba, Humalog, Lyumjev o el genérico sin concentración), se elige la pluma en la tarjeta. Nunca se copia una insulina en mL.
+- **Tarjeta**: huecos de desayuno, comida y cena para escribir las unidades (merienda y al acostarse, con «⋯»); sin pasos de 0,5.
+- **Basales cada 24 h, en la cena por defecto**; lo escrito en la receta manda.
+- **Lo que no consta no se inventa**: sale «__» en la copia y un aviso. Una rápida «22 UI cada 24 h» se toma como total del día y no se reparte sola. «100 UI» detrás de una marca de 100 UI/ml, «1 C/U» o un volumen de envase no se toman como dosis.
+- La carga anticolinérgica se descarga ahora con `desprescripcion.js` (apartado 4), y el catálogo ligero no repite lo que ya trae el núcleo: sigue por debajo de 200 KB al abrir. Pruebas: `tests/insulinas_tratamientos.test.js`.
 
 ## 28/12/2026 · Claude · Vademécum: dudas 3 a 10 y 12 a 14 (respondidas por Javier)
 - Datos v130, app v126. Estos sí son cambios de dosis, cada uno con su fuente en `sources` o `sourcesNotes`.

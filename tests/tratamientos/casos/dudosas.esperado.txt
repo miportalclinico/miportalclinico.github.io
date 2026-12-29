@@ -1,5 +1,5 @@
 Insulina | - | - | SC | según glucemias capilares
-    {revisar: Pauta variable («según…»): confirmar en la prescripción. / Cantidad por toma no indicada: confirmar. / No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+    {revisar: Pauta variable: escribe las unidades si las sabes.}
 Enalapril/furosemida (Enalapril + Furosemida) | - | 1 unidad | VO | cada 24 h | franjas: de 1
     {revisar: Concentraciones de la combinación pendientes de comprobar. / Parece haber varios medicamentos en una línea: sepáralos antes de copiar.}
 Bisoprolol | - | - | - | -
