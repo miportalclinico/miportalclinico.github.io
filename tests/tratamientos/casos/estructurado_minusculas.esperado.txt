@@ -10,5 +10,5 @@ Levetiracetam | 500 mg | 1-2 unidad | VO | cada 12 h
 Dexketoprofeno | 25 mg | 1 unidad | VO | cada 8 h | franjas: de 1, co 1, ce 1
 Mirtazapina | 15 mg | 1 unidad | VO | cada 24 h | franjas: ce 1
 Calcifediol | 0,266 mg | 1 unidad | VO | cada 30 días
-Metotrexato | 2,5 mg | 6 unidad | VO | cada 24 h | días: lunes
+Metotrexato | 2,5 mg | 6 unidad | VO | semanal, los lunes
 Furosemida | 40 mg | 1 unidad | VO | cada 12 h | franjas: de 1, co 1

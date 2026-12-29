@@ -9,6 +9,7 @@
 
 import {ajustar, pautaLibre, reconocer} from './insulinas';
 import type {Insulina} from './insulinas';
+import {intervaloLargo, unificarEstructurado, unificarPeriodos} from './periodos';
 
 export interface Frecuencia { interval: string; other: string }
 export interface Entrada {
@@ -23,6 +24,7 @@ export interface Entrada {
   doubts: string[];
   texto?: string;        // pauta que cambia (descendente, dosis según el día): se copia tal cual
   insulina?: Insulina;
+  diaMes?: number;       // «el día 5 de cada mes»
   suspended?: boolean;   // «SUSPENDER X»: no es tratamiento activo
 }
 export interface Lectura { entradas: Entrada[]; ignoradas: number; formato: string }
@@ -65,6 +67,7 @@ const PRN_EST = '(?:A\\s*DEMANDA|S\\s*\\/\\s*P|SI\\s+PRECISA|PRN)';
 const FREC_EST = new RegExp('^(?:'
   + 'C\\s*\\d+\\s*(?:H(?:ORAS?)?|D(?:[IÍ]AS?)?|SEM(?:ANAS?)?)\\b'
   + '|CADA\\s+\\d+\\s*(?:H(?:ORAS?)?|D[IÍ]AS?)\\b'
+  + '|CADA\\s+\\d+\\s+MESES\\b'
   + '|C\\s*\\d+(?=\\s*$)'
   + '|' + COMIDA_EST + '(?:\\s*[-\\/]\\s*' + COMIDA_EST + ')*\\b'
   + '|' + DIA_LARGO + '(?:\\s*(?:,|Y|-)?\\s*' + DIA_LARGO + ')*\\b'
@@ -112,13 +115,14 @@ const SLOT_EST: Record<string, number> = {de: 0, des: 0, co: 1, me: 2, ce: 3, no
 function frecuenciaEstructurada(f: string, dosis: string, e: Entrada) {
   const t = f.trim().toUpperCase();
   const prn = new RegExp(PRN_EST, 'i').test(t);
-  let m = t.match(/^(?:C|CADA)\s*(\d+)\s*(H(?:ORAS?)?|D(?:[IÍ]AS?)?|SEM(?:ANAS?)?)?\b/);
+  const meses = t.match(/^CADA\s+(\d+)\s+MESES/);
+  let m = meses ? null : t.match(/^(?:C|CADA)\s*(\d+)\s*(H(?:ORAS?)?|D(?:[IÍ]AS?)?|SEM(?:ANAS?)?)?\b/);
   if (m && m[2]) {
     const n = Number(m[1]);
     const u = m[2][0];
     let h = u === 'H' ? n : u === 'D' ? n * 24 : n * 168;
-    if (h === 168) e.freq = {interval: 'other', other: 'semanal'};
-    else if (u === 'D' && n !== 1 && n !== 2) e.freq = {interval: 'other', other: 'cada ' + n + ' días'};
+    const largo = u === 'D' && n < 3 ? '' : intervaloLargo(h, u === 'D');
+    if (largo) e.freq = {interval: 'other', other: largo};
     else e.freq = {interval: String(h), other: ''};
   } else if (m) {
     e.freq = {interval: 'other', other: 'frecuencia incompleta (' + t + ')'};
@@ -139,9 +143,11 @@ function frecuenciaEstructurada(f: string, dosis: string, e: Entrada) {
   } else if (new RegExp('^' + DIA_LARGO, 'i').test(t)) {
     const d = diasDe(t);
     e.days = d;
-    e.freq = {interval: '24', other: ''};
+    // Un solo día de la semana es una pauta semanal.
+    e.freq = d.length === 1 ? {interval: 'other', other: 'semanal'} : {interval: '24', other: ''};
     if (!d.length) e.doubts.push('Días de la semana no reconocidos.');
-  } else if (/^BISEMANAL/.test(t)) e.freq = {interval: 'other', other: 'bisemanal'};
+  } else if (meses) e.freq = {interval: 'other', other: 'cada ' + meses[1] + ' meses'};
+  else if (/^BISEMANAL/.test(t)) e.freq = {interval: 'other', other: 'bisemanal'};
   else if (/^SEMANAL/.test(t)) e.freq = {interval: 'other', other: 'semanal'};
   else if (/^MENSUAL/.test(t)) e.freq = {interval: 'other', other: 'mensual'};
   else if (/^TRIMESTRAL/.test(t)) e.freq = {interval: 'other', other: 'cada 3 meses'};
@@ -173,7 +179,7 @@ const PISTA_PAUTA = new RegExp('(?:'
   + '|\\bsi\\s+(?:precisa|dolor|fiebre|insomnio|disnea|ansiedad|n[aá]useas|agitaci[oó]n|v[oó]mitos|estreñimiento|tos|prurito|crisis)|\\bs\\/p\\b|\\ba\\s+demanda\\b|\\bprn\\b'
   + '|\\bseg[uú]n\\b|\\bd[ií]as\\s+alternos\\b|\\b(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?)\\b'
   + '|\\btodos\\s+los\\s+d[ií]as\\b|\\b(?:salvo|excepto|menos)\\s'
-  + '|\\bdiari[oa]\\b|\\bsemanal\\b|\\b(?:al|cada|por)\\s+mes\\b|\\bmensual\\b|\\b(?:una|1|dos|2|tres|3|cuatro|4)\\s+veces?\\b|\\bdurante\\b|\\bvo\\b|\\bv[ií]a\\s+oral\\b|\\bsc\\b'
+  + '|\\bdiari[oa]\\b|\\b(?:semanal|mensual|bisemanal|trimestral|semestral|anual)(?:mente)?\\b|\\b(?:al|por)\\s+año\\b|\\b(?:una|1|dos|2|tres|3|cuatro|4)\\s+veces?\\b|\\bdurante\\b|\\bvo\\b|\\bv[ií]a\\s+oral\\b|\\bsc\\b'
   + ')', 'i');
 // Concentración en el nombre (20 mg, 875/125 mg, 100 UI/ml, 25 mcg/h).
 const CONCENTRACION = new RegExp('\\d+(?:[.,]\\d+)?(?:\\s*\\/\\s*\\d+(?:[.,]\\d+)?)*\\s*(?:microgramos?|mcg|µg|mg|g|ui|u|ml|%)(?:\\s*\\/\\s*(?:ml|h|pulsaci[oó]n|dosis|inhalaci[oó]n|g))?(?=$|[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9])', 'i');
@@ -355,14 +361,18 @@ function leerPautaLibre(p: string, concentracion: string, e: Entrada, nombre = '
     const n = Number(m[1]);
     const u = m[2][0].toLowerCase();
     const h = u === 'h' ? n : u === 'd' ? n * 24 : n * 168;
-    if (h === 168) otra = 'semanal';
-    else if (u === 'd' && n > 2) otra = 'cada ' + n + ' días';
+    const largo = u === 'd' && n < 3 ? '' : intervaloLargo(h, u === 'd');
+    if (largo) otra = largo;
     else intervalo = String(h);
   } else if (/\bd[ií]as\s+alternos\b/i.test(t)) intervalo = '48';
-  else if (/\b(?:una\s+vez|1\s+vez)\s+(?:a\s+la|por)\s+semana\b|\bsemanal(?:mente)?\b|\bcada\s+semana\b/i.test(t)) otra = 'semanal';
+  else if ((m = t.match(/\b(\d) veces por semana\b/i))) otra = m[0].trim();
+  else if ((m = t.match(/\bcada\s+(\d+)\s+meses\b/i)) && m[1] !== '1') otra = 'cada ' + m[1] + ' meses';
+  else if (/\bsemanal\b/i.test(t)) otra = 'semanal';
   else if (/\bcada\s+(?:6|seis)\s+meses\b|\bsemestral(?:mente)?\b/i.test(t)) otra = 'cada 6 meses';
   else if (/\bcada\s+(?:3|tres)\s+meses\b|\btrimestral(?:mente)?\b/i.test(t)) otra = 'cada 3 meses';
-  else if (/\b(?:al|cada|por)\s+mes\b|\bmensual(?:mente)?\b/i.test(t)) otra = 'mensual';
+  else if (/\bmensual\b/i.test(t)) otra = 'mensual';
+  else if (/\bbisemanal\b/i.test(t)) otra = 'bisemanal';
+  else if (/\banual(?:mente)?\b|\b(?:al|por)\s+año\b|\bcada\s+año\b/i.test(t)) otra = 'anual';
   else if (/[\s,(](?:dos|2)\s+(?:veces\s+)?(?:al|por)\s+d[ií]a\b/i.test(t)) intervalo = '12';
   else if (/[\s,(](?:tres|3)\s+(?:veces\s+)?(?:al|por)\s+d[ií]a\b/i.test(t)) intervalo = '8';
   else if (/[\s,(](?:cuatro|4)\s+(?:veces\s+)?(?:al|por)\s+d[ií]a\b/i.test(t)) intervalo = '6';
@@ -476,9 +486,10 @@ function repartirSuspendidos(lineas: string[]): string[] {
 
 const COLA_CON_CANTIDAD = new RegExp('\\s(?:de|los|el|' + CANT + ')\\s*$', 'i');
 function entradaLibre(linea: string, acute: boolean): Entrada | null {
-  const limpia = limpiarNombre(linea);
+  const {linea: limpia, diaMes} = unificarPeriodos(limpiarNombre(linea));
   if (!limpia) return null;
   const e: Entrada = {name: '', acute, pauta: null, rawPauta: '', doubts: []};
+  if (diaMes) e.diaMes = diaMes;
   marcarSuspendido(e, linea);
   const ins = reconocer(limpia);
   if (ins) {
@@ -523,7 +534,9 @@ function entradaLibre(linea: string, acute: boolean): Entrada | null {
   // «88 mcg de lunes a viernes», «850 mg 1 en desayuno y 2 en cena»: el «de» y el «1» son de la pauta.
   if (corte > 0) corte -= (limpia.slice(0, corte).match(conc ? COLA_CON_CANTIDAD : /\s(?:de|los|el)\s*$/i) || [''])[0].length;
   const nombre = corte >= 0 ? limpia.slice(0, corte) : limpia;
-  const pauta = corte >= 0 ? limpia.slice(corte).replace(/^[\s:;,\-–]+/, '') : '';
+  let pauta = corte >= 0 ? limpia.slice(corte).replace(/^[\s:;,\-–]+/, '') : '';
+  // «Alendronato semanal 70 mg: 1 comprimido»: la frecuencia va en el nombre.
+  if (/\bsemanal\b/i.test(nombre) && !/semana|cada|diari|\bd[ií]a|\d\s*-\s*\d/i.test(pauta)) pauta = (pauta + ' semanal').trim();
   e.name = limpiarNombre(nombre) || limpia;
   e.rawPauta = pauta;
   if (VARIOS.test(nombre + ' ' + pauta) && !/\//.test(nombre)) e.doubts.push('Parece haber varios medicamentos en una línea: sepáralos antes de copiar.');
@@ -669,7 +682,7 @@ export function leer(texto: string, sabido?: Conocido): Lectura {
     if (INICIO_EST.test(l)) {
       INICIO_EST.lastIndex = 0;
       estructurado = true;
-      leerEstructurado(l, conocido, out);
+      leerEstructurado(unificarEstructurado(l), conocido, out);
       continue;
     }
     const sinNum = !/\d/.test(l);

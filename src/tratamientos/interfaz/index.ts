@@ -155,17 +155,24 @@ function renderReview(){
   if(m.acute)ident.append(el('small','smallReview','Agudo · revisar si es tratamiento habitual.'));if(m.prnSuggested){ident.append(button('Confirmar pauta fija / si dolor',()=>{if(m.interval==='other'){m.interval=m.originalInterval;m.otherInterval='';}else{m.otherInterval='cada '+m.originalInterval+' h si precisa por dolor';m.interval='other';}m.slotAmounts=A.suggestedSchedule(m)||[0,0,0,0,0];renderAll();},'miniLinkButton'));}let freq=A.getFrequency(m)||'Pauta no identificada';
   if(m.verified48==='half')freq='0.5 comprimido cada 24 h · confirmado';
   if(m.verified48==='alternate')freq='cada 48 h · confirmado';
+  const fija=/confirmado$/.test(freq),detalle=()=>(fija?freq:A.getFrequency(m)||'Pauta no identificada')+(!A.isAvk(m)&&m.dose&&A.normal(m.dose)!==A.normal(displayStrength)?' · Dosis: '+m.dose:'');
   const ml=m.insulina?.ml,num=x=>String(x).replace('.',',');
   if(ml&&(m.presentacion||m.insulina.conc.length===1)){const c=m.presentacion||m.insulina.conc[0];ident.append(el('div','detail',freq+' · '+num(ml)+' ml de '+c+' UI/ml = '+num(A.unidadesDe(ml,c))+' UI'));}
-  else ident.append(el('div','detail',freq+(!A.isAvk(m)&&m.dose&&A.normal(m.dose)!==A.normal(displayStrength)?' · Dosis: '+m.dose:'')));
+  else ident.append(el('div','detail',detalle()));
   const cambio=aplicadas.find(a=>a.nuevos.some(n=>n.id===m.id));
   if(cambio){const x=el('small','poliOrigen','Sustituye a '+nombresDe(cambio.ids)+'. ');x.append(button('↶ Deshacer',()=>deshacerPoli(cambio),'miniLinkButton','Volver a los fármacos de antes'));ident.append(x);}
   if(ml&&m.insulina.conc.length>1){const w=el('div','dayPick');w.append(el('span','dayPickLabel',num(ml)+' ml, pluma de'));for(const c of m.insulina.conc){const b=button(c+' UI/ml',()=>{const u=A.presentacion(m,c);renderAll();$('reviewStatus').textContent=num(ml)+' ml son '+num(u)+' UI.';},'dayChip plumaChip'+(m.presentacion===c?' active':''));b.setAttribute('aria-pressed',String(m.presentacion===c));w.append(b);}ident.append(w);}
   if(m.insulina?.aviso){const a=conIcono('aviso',el('small','smallReview avisoInsulina',m.insulina.aviso));a.hidden=activeAmounts(m).some(x=>x>0);ident.append(a);}
   // Día de la semana (semanales) o del mes (mensuales, semestrales…), pedido por Javier.
   const period=A.periodKind(m);
-  if(period==='week'){const w=el('div','dayPick');w.append(el('span','dayPickLabel','Día'));for(let j=0;j<7;j++){const on=m.weekDay===j;const b=button(DAYS_SHORT[j],()=>{m.weekDay=on?null:j;renderAll();},'dayChip'+(on?' active':''),A.DAYS[j]);b.setAttribute('aria-pressed',String(on));w.append(b);}ident.append(w);}
-  if(period==='month'){const w=el('label','dayPick');w.append(el('span','dayPickLabel','Día del mes'));const sel=el('select','daySelect');const o0=el('option','','—');o0.value='';sel.append(o0);for(let j=1;j<=31;j++){const o=el('option','',j);o.value=String(j);o.selected=m.monthDay===j;sel.append(o);}sel.addEventListener('change',()=>{m.monthDay=sel.value?Number(sel.value):null;renderAll();});w.append(sel);ident.append(w);}
+  if(period==='week'||period==='days'){
+   // Varias veces por semana: se marcan varios días; semanal, uno.
+   const varios=period==='days',dd=varios?(m.irregular.days.length<7?m.irregular.days:[]):[m.weekDay],w=el('div','dayPick');w.setAttribute('role','group');w.setAttribute('aria-label',varios?'Días de la semana':'Día de la semana');
+   for(let j=0;j<7;j++){const on=dd.includes(j);const b=button(DAYS_SHORT[j],()=>{if(varios){const n=on?dd.filter(x=>x!==j):[...dd,j].sort();m.irregular.days=n.length?n:[0,1,2,3,4,5,6];}else m.weekDay=on?null:j;renderAll();},'dayChip'+(on?' active':''),A.DAYS[j]);b.setAttribute('aria-pressed',String(on));w.append(b);}
+   ident.append(w);}
+  if(period==='month'){const w=el('label','dayPick');w.append(el('span','dayPickLabel','Día del mes'));const n=el('input','dayInput');n.type='text';n.inputMode='numeric';n.maxLength=2;n.autocomplete='off';n.value=m.monthDay?String(m.monthDay):'';
+   n.addEventListener('input',()=>{const t=n.value.trim(),d=Number(t),mal=t!==''&&!(Number.isInteger(d)&&d>=1&&d<=31);n.classList.toggle('mal',mal);m.monthDay=t===''||mal?null:d;$('reviewStatus').textContent=mal?'Día del mes: un número del 1 al 31.':'';w.closest('.medRow').querySelector('.detail').textContent=detalle();renderOrder();});
+   n.addEventListener('focus',()=>n.select());w.append(n);ident.append(w);}
   // Dudas del captador: se muestran en vez de adivinar la pauta.
   for(const n of (m.captureNotes||[]))ident.append(conIcono('aviso',el('small','smallReview captureDoubt',n)));
   if(!m.drugKey)ident.append(el('small','smallReview','No reconocido; comprueba el original.'));
@@ -180,7 +187,7 @@ function renderReview(){
   const handleCol=el('div','dragColumn');handleCol.append(grip,actions);
   // Tarjeta compacta: franjas en la misma línea que el nombre (se bajan solas si no caben)
   // y «Ajustar cantidades» + «Pauta irregular» detrás de «⋯».
-  const moreOpen=!!(m.moreOpen||m.editSlot!=null||m.irregularOpen||A.weeklyData(m));
+  const moreOpen=!!(m.moreOpen||m.editSlot!=null||m.irregularOpen||(A.weeklyData(m)&&A.periodKind(m)!=='days'));
   const more=button('⋯',()=>{m.moreOpen=!moreOpen;if(!moreOpen&&m.focoToma!=null&&activeAmounts(m)[m.focoToma]>0)m.editSlot=m.focoToma;if(moreOpen){m.editSlot=null;m.irregularOpen=false;}renderReview();},'moreBtn'+(moreOpen?' open':''),moreOpen?'Ocultar ajustes':'Ajustar cantidades o pauta irregular');more.setAttribute('aria-expanded',String(moreOpen));
   const extra=el('div','cardMore');
   {

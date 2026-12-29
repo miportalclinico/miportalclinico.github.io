@@ -56,6 +56,9 @@ function catalogoLigero() {
   vm.runInContext(generar(OBJETIVOS.find((o) => o.salida === 'analizador_tratamientos_core.js')), solo);
   const {catalogue, normal} = solo.TreatmentAnalyzer, propios = new Map(catalogue.map((m) => [normal(m.name), new Set(m.aliases.map(normal))]));
   for (const m of meds) { const ya = propios.get(normal(m.nombre)) || propios.get(normal(m.id)); if (ya) { delete m.familias; m.alias = m.alias.filter((a) => !ya.has(normal(a))); } }
+  // La familia solo sirve para elegir el grupo (groupFor, en el núcleo): fuera las que no llevan a ninguno.
+  const CON_GRUPO = /antirretroviral|antibi|antituberculo|antif[uú]ng|antiviral|antiinfeccio|anticoagulante|antiagregante|heparin|antidepresivo|ansiol|psic|neurol|hipolipemiante|estatina|diabet|inmuno|corticoid|cardio|antiarr|diur[eé]tico|respiratorio|broncodilatador|analges|antiinflamatorio/i;
+  for (const m of meds) if (m.familias && !CON_GRUPO.test(m.familias.join(' '))) delete m.familias;
   // Compacto: el nombre solo cuando difiere del id y los alias solo si los hay (se carga al abrir la página).
   for (const m of meds) { if (m.nombre === m.id) delete m.nombre; if (!m.alias || !m.alias.length) delete m.alias; if (!m.familias || !m.familias.length) delete m.familias; }
   const comb = base.COMBINACIONES.map((c) => ({id: c.id, marca: c.marca, alias: c.alias || [], componentes: c.componentes}));
