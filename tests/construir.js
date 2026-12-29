@@ -50,6 +50,12 @@ function catalogoLigero() {
   const base = ctx.PCInteractionGroups;
   const meds = base.catalogo().map((g) => ({id: g.id, nombre: g.nombre, familias: g.familias, alias: [...(g.alias || [])]}));
   meds.sort((a, b) => a.id.localeCompare(b.id));
+  // Lo que el núcleo ya trae (grupo y otros nombres) no se repite.
+  const solo = vm.createContext({console});
+  solo.window = solo;
+  vm.runInContext(generar(OBJETIVOS.find((o) => o.salida === 'analizador_tratamientos_core.js')), solo);
+  const {catalogue, normal} = solo.TreatmentAnalyzer, propios = new Map(catalogue.map((m) => [normal(m.name), new Set(m.aliases.map(normal))]));
+  for (const m of meds) { const ya = propios.get(normal(m.nombre)) || propios.get(normal(m.id)); if (ya) { delete m.familias; m.alias = m.alias.filter((a) => !ya.has(normal(a))); } }
   // Compacto: el nombre solo cuando difiere del id y los alias solo si los hay (se carga al abrir la página).
   for (const m of meds) { if (m.nombre === m.id) delete m.nombre; if (!m.alias || !m.alias.length) delete m.alias; if (!m.familias || !m.familias.length) delete m.familias; }
   const comb = base.COMBINACIONES.map((c) => ({id: c.id, marca: c.marca, alias: c.alias || [], componentes: c.componentes}));

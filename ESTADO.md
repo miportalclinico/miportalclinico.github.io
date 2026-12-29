@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 29/12/2026 (Claude, Revisión de tratamientos: insulinas).
 > Última actualización: 27/12/2026 (Claude, lectores: más pruebas, hemocultivos y horas del reloj).
 > Última actualización: 27/12/2026 (Claude, Analíticas: interpretación del frotis).
 > Última actualización: 27/12/2026 (Claude, Analíticas: componente monoclonal, patrones de LCR y autoanticuerpos ampliados).
@@ -68,6 +69,16 @@
 > Última actualización: 16/12/2026 (Claude, revisión de tratamientos: marcas de asociaciones).
 > Última actualización: 08/12/2026 (Claude).
 
+
+
+## 29/12/2026 · Claude · Revisión de tratamientos: insulinas (pedido por Javier)
+
+- **`src/tratamientos/insulinas.ts`**: tabla única de marcas, nombres, tipo (basal, rápida, mezcla) y concentración, contrastada con CIMA. Las insulinas ya no pasan por el catálogo general: el captador deja `insulina` en la entrada y el núcleo toma de ahí nombre y marca. Una insulina nueva se añade en `TABLA`.
+- **mL a unidades** con la concentración escrita o la de la marca. Si hay más de una posible (Tresiba, Humalog, Lyumjev o el genérico sin concentración), se elige la pluma en la tarjeta. Nunca se copia una insulina en mL.
+- **Tarjeta**: huecos de desayuno, comida y cena para escribir las unidades (merienda y al acostarse, con «⋯»); sin pasos de 0,5.
+- **Basales cada 24 h, en la cena por defecto**; lo escrito en la receta manda.
+- **Lo que no consta no se inventa**: sale «__» en la copia y un aviso. Una rápida «22 UI cada 24 h» se toma como total del día y no se reparte sola. «100 UI» detrás de una marca de 100 UI/ml, «1 C/U» o un volumen de envase no se toman como dosis.
+- La carga anticolinérgica se descarga ahora con `desprescripcion.js` (apartado 4), y el catálogo ligero no repite lo que ya trae el núcleo: sigue por debajo de 200 KB al abrir. Pruebas: `tests/insulinas_tratamientos.test.js`.
 
 ## 27/12/2026 · Claude · Lectores: más pruebas, hemocultivos y horas del reloj (aprobado por Javier)
 

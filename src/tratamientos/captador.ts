@@ -7,6 +7,9 @@
  *  - Las líneas con datos del paciente se quitan sin mostrar su contenido.
  * Sin lookbehind en las expresiones regulares (Safari antiguo). */
 
+import {ajustar, pautaLibre, reconocer} from './insulinas';
+import type {Insulina} from './insulinas';
+
 export interface Frecuencia { interval: string; other: string }
 export interface Entrada {
   name: string;
@@ -19,6 +22,7 @@ export interface Entrada {
   slotPauta?: boolean;
   doubts: string[];
   texto?: string;        // pauta que cambia (descendente, dosis según el día): se copia tal cual
+  insulina?: Insulina;
   suspended?: boolean;   // «SUSPENDER X»: no es tratamiento activo
 }
 export interface Lectura { entradas: Entrada[]; ignoradas: number; formato: string }
@@ -476,6 +480,24 @@ function entradaLibre(linea: string, acute: boolean): Entrada | null {
   if (!limpia) return null;
   const e: Entrada = {name: '', acute, pauta: null, rawPauta: '', doubts: []};
   marcarSuspendido(e, linea);
+  const ins = reconocer(limpia);
+  if (ins) {
+    const {pauta, franjas, completa} = pautaLibre(limpia, ins.fin, ins.ins);
+    e.name = limpiarNombre(limpia.slice(0, ins.fin));
+    e.rawPauta = limpia.slice(ins.fin).trim();
+    if (VARIOS.test(limpia)) e.doubts.push('Parece haber varios medicamentos en una línea: sepáralos antes de copiar.');
+    if (pauta) leerPautaLibre(pauta, '', e, limpia);
+    // «Subir 2 UI cada 3 días»: se copia tal cual; no es una dosis.
+    if (e.texto || /\b(?:sub(?:ir|iendo)|aument|baj(?:ar|ando)|disminu|ajust)/i.test(completa)) {
+      e.texto = completa;
+      e.slots = undefined;
+      e.doubts = e.doubts.filter((d) => !/^No se copia/.test(d));
+      e.freq = {interval: 'other', other: 'pauta variable'};
+      e.pauta = {route: 'SC', dose: '', frequency: 'pauta variable'};
+    }
+    ajustar(e, ins.ins, franjas, pauta);
+    return e;
+  }
   // El nombre acaba donde empieza la pauta (después de la concentración, si la hay).
   const conc = CONCENTRACION.exec(limpia);
   let corte = -1;
@@ -562,13 +584,12 @@ function leerEstructurado(linea: string, conocido: Conocido | undefined, out: En
         e.doubts.push('Frecuencia no reconocida: «' + frecuencia.slice(0, 40) + '».');
       }
     }
-    let dosis = m[3].trim().replace(/(\d+)\s*\/\s*(\d+)/, (_, a, b) => textoNumero(Number(a) / Number(b)));
-    // Insulina en mL («SC,0,22 ML» con «100 U/ML»): se pasa a unidades (22 UI).
-    const ml = dosis.match(/^(\d+(?:[.,]\d+)?)\s*ML$/i), uml = nombreBruto.match(/(\d+)\s*(?:U|UI|UNIDADES)\s*\/\s*ML\b/i);
-    if (ml && uml) { const ui = Math.round(numero(ml[1]) * Number(uml[1])); if (ui > 0 && ui < 300) dosis = ui + ' UI'; }
+    const dosis = m[3].trim().replace(/(\d+)\s*\/\s*(\d+)/, (_, a, b) => textoNumero(Number(a) / Number(b)));
     e.pauta = {route: m[2].toUpperCase().replace(/^INH$/, 'IN'), dose: dosis, frequency: frecuencia.trim()};
     e.rawPauta = linea.slice(m.index + m[1].length, fin).trim();
     if (frecuencia) frecuenciaEstructurada(frecuencia, dosis, e);
+    const ins = reconocer(e.name);
+    if (ins) ajustar(e, ins.ins, null);
     if (/^\d+\s*-\s*\d+/.test(m[3].trim())) e.doubts.push('Dosis en intervalo («' + m[3].trim() + '»): confirmar.');
     out.push(e);
     cursor = fin;
@@ -583,7 +604,7 @@ function leerEstructurado(linea: string, conocido: Conocido | undefined, out: En
 // Lista seguida en una línea («Omeprazol 20 mg 1-0-0, atorvastatina 40 mg 0-0-1 y bisoprolol…»).
 // Se corta en coma, punto o «y» si detrás viene un medicamento conocido, o un nombre nuevo con su concentración.
 const TITULO = /^\s*(?:tratamiento|medicaci[oó]n)\b[^:\d]{0,40}:\s*(?=\S)/i;
-const NOMBRE_NUEVO = new RegExp('^(?!(?:luego|despu|posterior|seguid|reduc|baj|dismin|durante|hasta|m[aá]x|dosis|cada|comp|c[aá]ps|sobre|soluci|tomar|total|' + DIA_LARGO + '))[a-záéíóúñ][\\wáéíóúñ-]{3,}(?:\\s+[a-záéíóúñ]+){0,3}\\s+\\d+(?:[.,]\\d+)?(?:\\s*\\/\\s*\\d+(?:[.,]\\d+)?)*\\s*(?:mg|mcg|µg|g|ui)\\b', 'i');
+const NOMBRE_NUEVO = new RegExp('^(?!(?:luego|subir|aument|ajust|despu|posterior|seguid|reduc|baj|dismin|durante|hasta|m[aá]x|dosis|cada|comp|c[aá]ps|sobre|soluci|tomar|total|' + DIA_LARGO + '))[a-záéíóúñ][\\wáéíóúñ-]{3,}(?:\\s+[a-záéíóúñ]+){0,3}\\s+\\d+(?:[.,]\\d+)?(?:\\s*\\/\\s*\\d+(?:[.,]\\d+)?)*\\s*(?:mg|mcg|µg|g|ui)\\b', 'i');
 function partirLista(linea: string, conocido?: Conocido): string[] {
   const titulo = (linea.match(TITULO) || [''])[0];
   const l = (/suspend|retirad/i.test(titulo) ? 'SUSPENDER ' : '') + linea.slice(titulo.length);
@@ -602,7 +623,8 @@ function partirLista(linea: string, conocido?: Conocido): string[] {
   return SUSPENDIDO.test(l) ? out.map((x, i) => i ? 'SUSPENDER ' + x : x) : out;
 }
 
-export function leer(texto: string, conocido?: Conocido): Lectura {
+export function leer(texto: string, sabido?: Conocido): Lectura {
+  const conocido: Conocido = (x) => !!reconocer(x) || !!(sabido && sabido(x));
   // «@0L@» separa columnas si lo sigue la pauta («NOMBRE<tab>@0L@<tab>VO,1 C/U,C24H», copia real de Javier);
   // en el resto de casos separa líneas.
   const base = String(texto || '').replace(/ /g, ' ').replace(new RegExp('[ \\t]*@0L@[ \\t]*(?=' + VIAS + '\\s*,)', 'gi'), ' ').replace(/@0L@/gi, '\n').replace(/\r/g, '').replace(/\t+/g, ' ');
@@ -611,7 +633,9 @@ export function leer(texto: string, conocido?: Conocido): Lectura {
   const utiles: string[] = [];
   for (const l of lineas) {
     if (PERSONAL.test(l)) { ignoradas++; continue; }
-    utiles.push(l);
+    // «Insulina rápida 4-4-4 y lenta 20 UI», «Lantus 20 UI + Novorapid 4-4-4»: una insulina por trozo.
+    utiles.push(!/insulin|lantus|toujeo|tresiba|levemir|abasaglar|rapid|humalog/i.test(l) || /\bml\b/i.test(l) ? l
+      : l.replace(/([,+]|\s[ye])\s+(?:la\s+)?(lenta|basal|r[aá]pida)\s+(?=\d)/gi, '$1 insulina $2 ').replace(/\s*\+\s*(?=[a-z])/gi, (x, i, todo) => reconocer(todo.slice(i + x.length)) ? ' y ' : x));
   }
   const out: Entrada[] = [];
   let estructurado = false;
