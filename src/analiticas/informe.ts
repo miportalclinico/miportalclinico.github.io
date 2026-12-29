@@ -9,12 +9,19 @@ export function historicalLabel(e: Item): string{return e.historical?' ('+(e.his
 export function textValue(e: Item,showUnits: boolean): string{return e.raw+(showUnits&&e.unit?' '+e.unit:'')+historicalLabel(e);}
 export function fullValue(e: Item,opts): string{if(e.qualitative)return (e.raw?e.short+': '+e.raw:e.short)+historicalLabel(e);if(opts.normal&&opts.profile!=='alterados'&&e.abnormal==='normal'&&!e.historical)return e.short+' normal';return e.short+' '+textValue(e,opts.units);}
 export function formattedCell(n,units=true){return displayNum(Math.round(n),0)+(units?'/mm3':'');}
+// VCM y HCM en palabras: manda el intervalo del laboratorio; si no lo trae, 80–100 fL y 27–33 pg.
+const RED_CELL={vcm:{low:'microcitosis',normal:'normocitosis',high:'macrocitosis',min:80,max:100},hcm:{low:'hipocromía',normal:'normocromía',high:'hipercromía',min:27,max:33}};
+export function redCellText(e: Item,opts): string{
+ const w=RED_CELL[e.key];
+ if(!w||!opts.redCellWords||e.historical||!Number.isFinite(e.num)||(!e.abnormal&&/[<>≤≥]/.test(e.raw)))return fullValue(e,opts);
+ return w[e.abnormal||(e.num<w.min?'low':e.num>w.max?'high':'normal')]||fullValue(e,opts);
+}
 export function makeHemogram(items,opts,profile){
  // «Resumido» es una plantilla cerrada y no añade parámetros adicionales.
  if(opts.hemogramShort){
   const pick=k=>items.find(e=>e.key===k&&(k==='neutro'||k==='linfo'||k==='leucocitos'||k==='plaquetas'?asCells(e)!==null:true));
   const parts=[];
-  for(const k of ['hb','vcm','hcm']){const e=pick(k);if(e)parts.push(fullValue(e,opts));}
+  for(const k of ['hb','vcm','hcm']){const e=pick(k);if(e)parts.push(redCellText(e,opts));}
   const w=pick('leucocitos');const n=pick('neutro'),l=pick('linfo');
   if(w){let line='Leucocitos '+formattedCell(asCells(w),true)+historicalLabel(w);const differ=[];
    if(n)differ.push('neutrófilos '+formattedCell(asCells(n),true)+historicalLabel(n));
@@ -34,7 +41,7 @@ export function makeHemogram(items,opts,profile){
   if(['leucocitos','neutro','linfo','mono','eos','baso','plaquetas','retic_abs'].includes(e.key)){
    const n=asCells(e);if(n!==null)arr.push((label||e.short)+(opts.normal&&opts.profile!=='alterados'&&e.abnormal==='normal'&&!e.historical?' normal':' '+formattedCell(n,true)+historicalLabel(e)));
    else if(e.unit!=='%')arr.push((label||e.short)+' '+textValue(e,true));
-  }else arr.push(fullValue(e,opts));
+  }else arr.push(redCellText(e,opts));
  };
  for(const k of ['hb','hematocrito','vcm','hcm','chcm','ade'])add(choose(k));
  // En hemograma completo, el diferencial absoluto forma parte de la línea
@@ -258,7 +265,7 @@ function stripNormal(e: Item): boolean{
  if(e.flag||e.abnormal==='high'||e.abnormal==='low')return false;
  return e.abnormal==='normal'||e.num===0||/^\s*[<≤]/.test(e.raw);
 }
-const isPending=(e: Item)=>/^\s*PENDIENTE\b/i.test(String(e.raw||''));
+export const isPending=(e: Item)=>/^\s*PENDIENTE\b/i.test(String(e.raw||''));
 export function urineForReport(elems: Item[],pendingStrip=false): Item[]{
  const isStrip=(e: Item)=>e.section!=='orina_bioq'&&STRIP_ONLY_ALTERED.has(e.key);
  const kept=elems.filter(e=>!(isStrip(e)&&stripNormal(e)));
@@ -359,7 +366,8 @@ export function lightModified(fluid: Item[],allItems: Item[]): string{
 }
 export const URINE_SECTIONS=new Set(['orina','orina_bioq','orina_sistema','indices_renales']);
 export function reportSection(section){return URINE_SECTIONS.has(section)?'orina':section;}
-export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<string, boolean>,extras: {calculationItems?: Item[]; sodiumCorrection?: any; bySection?: any}={}): FormatResult{
+export const EGFR_LABEL='FGe (CKD-EPI 2021)';
+export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<string, boolean>,extras: {calculationItems?: Item[]; sodiumCorrection?: any; egfr?: string; bySection?: any}={}): FormatResult{
  const sections: Record<string, string>={},ignored=[],pending=parsed.personal?[]:[...parsed.unrecognized],out=[];
  if(parsed.personal)return{output:'',sections:{},pending,ignored,blocked:'Se han detectado posibles datos identificativos. Elimina la información personal antes de procesar.'};
  if(parsed.multipleDates)return{output:'',sections:{},pending,ignored,blocked:'Se han encontrado varias fechas fuera de microbiología. Separa las analíticas para impedir que se mezclen resultados.'};
@@ -444,6 +452,11 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
     const idx=parts.findIndex(x=>/^(?:Sodio|Na)\s/i.test(x));
     if(idx>=0)parts[idx]=corrected;else parts.push(corrected);
    }
+  }
+  // El filtrado calculado (CKD-EPI 2021) va detrás de la creatinina o, si no se muestra, al final de lo medido.
+  if(sec==='bioquimica'&&extras.egfr){
+   const text=EGFR_LABEL+' '+extras.egfr+(opts.units?' mL/min/1,73 m²':''),after=parts.findIndex(x=>/^creatinina\s/i.test(x)),rest=parts.indexOf('resto normal');
+   parts.splice(after>=0?after+1:rest>=0?rest:parts.length,0,text);
   }
   if(opts.profile!=='evolutivo'&&extras.bySection&&Array.isArray(extras.bySection[sec]))parts.push(...extras.bySection[sec]);
   if(sec==='orina'){const sediment=sedimentText(all);if(sediment)parts.push(sediment);}

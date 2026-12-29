@@ -1,11 +1,11 @@
-// Analíticas · índices sugeridos en «Revisión» (botón Calcular) y LCR corregido por hematíes.
+// Analíticas · índices sugeridos en la pestaña «Índices» (botón Calcular) y LCR corregido por hematíes.
 // node --test tests/analiticas_sugeridos.test.js
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { con, limpio } = require('./ayudas');
 
-const procesar = async (c, texto) => { await c.escribir('rawInput', texto); await c.pulsar('#processBtn'); };
+const procesar = async (c, texto) => { await c.escribir('rawInput', texto); await c.pulsar('#processBtn'); await c.pulsar('#tabIndices'); };
 const sugeridos = (c) => c.page.$$eval('#suggestBlock [data-suggest]', (l) => l.map((e) => e.dataset.suggest));
 const fila = async (c, id) => limpio(await c.page.$eval(`[data-suggest="${id}"]`, (e) => e.textContent));
 const calcular = (c, id) => c.pulsar(`[data-suggest="${id}"] .suggestTop button`);
