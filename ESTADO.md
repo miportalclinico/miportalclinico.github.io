@@ -73,6 +73,10 @@
 
 
 
+## 29/12/2026 · Claude · Revisión de tratamientos: el aviso de tomas no mueve la tarjeta (pedido por Javier)
+
+- Si las tomas marcadas no cuadran con la frecuencia, la frecuencia se pone en rojo y al lado sale «⚠ 3 tomas», en la misma línea. Ya no hay una línea aparte que hacía crecer la tarjeta. El aviso completo sigue en «Revisar antes de copiar».
+
 ## 29/12/2026 · Claude · Revisión de tratamientos: semanales y mensuales (pedido por Javier)
 
 - **`src/tratamientos/periodos.ts`**: unifica las formas de escribir una pauta semanal o mensual («1 comp a la semana», «1/semana», «semanalmente», «SEMANA», «C 1 MES», «cada 2 meses»…) antes de leerla. Una duración («durante 1 semana») no es una frecuencia. Una forma nueva se añade ahí.

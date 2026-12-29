@@ -159,3 +159,23 @@ test('Una polipíldora con otra dosis avisa en su tarjeta', async () => {
   assert.match(await t.page.locator('.medRow', { hasText: 'Olmesartán/' }).first().textContent(), /otra dosis: comprobar/);
   assert.deepEqual(t.errores, []); await t.page.close();
 });
+
+test('Apartado 2: el aviso de tomas distintas de la frecuencia no cambia el alto de la tarjeta', async () => {
+  for (const viewport of [{ width: 360, height: 800 }, { width: 900, height: 800 }, { width: 1366, height: 800 }]) {
+    const { page, errores } = await abrir('analizador_tratamientos.html', { viewport });
+    await page.fill('#rawInput', 'Enalapril 10 mg cada 12 h\nParacetamol 650 mg cada 24 h');
+    await page.click('#parseButton');
+    const med = page.locator('.medRow').filter({ hasText: 'Enalapril' });
+    const medida = () => med.evaluate((f) => [f.offsetHeight, f.querySelector('.slotPill').getBoundingClientRect().top - f.getBoundingClientRect().top]);
+    const antes = await medida();
+    await med.locator('.slotPill').nth(1).click();
+    assert.equal(limpio(await med.locator('.tomasMal').textContent()), '3 tomas');
+    assert.ok(await med.locator('.tomasMal').evaluate((t) => t.scrollWidth <= t.clientWidth), 'Aviso cortado a ' + viewport.width);
+    assert.deepEqual(await medida(), antes);
+    await med.locator('.slotPill').nth(1).click();
+    if (await med.locator('.tomasMal').count()) await med.locator('.slotPill').nth(1).click();
+    assert.equal(await med.locator('.tomasMal').count(), 0);
+    assert.deepEqual(errores, []);
+    await page.close();
+  }
+});
