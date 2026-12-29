@@ -60,3 +60,11 @@ test('El servicio acaba en su renglón: no arrastra la analítica ni otras etiqu
   assert.equal(s('Servicio:\nHemoglobina 10,1'), '');
   assert.equal(s('Solicitado por: HEMATOLOGÍA\nHemoglobina 10,1'), 'HEMATOLOGÍA');
 });
+
+test('Edad escrita sin fecha de nacimiento: solo si es una y va en años', () => {
+  assert.equal(meta('Sexo: Mujer Edad: 72 años').age, 72);
+  assert.equal(meta('Edad : 72').age, 72);
+  assert.equal(meta('Edad: 8 meses').age, null);
+  assert.equal(meta('Edad: 72 años\nEdad: 45 años').age, null);
+  assert.equal(meta('Edad: 10/03/1950').age, null);
+});

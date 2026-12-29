@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 29/12/2026 (Claude, Analíticas: filtrado CKD-EPI 2021).
 > Última actualización: 29/12/2026 (Claude, Revisión de tratamientos: insulinas, semanales y mensuales).
 > Última actualización: 28/12/2026 (Claude, Vademécum: dudas 3 a 14 resueltas por Javier).
 > Última actualización: 28/12/2026 (Claude, Vademécum: perfusiones cotejadas con bibliografía).
@@ -76,6 +77,19 @@
 ## 29/12/2026 · Claude · Revisión de tratamientos: el aviso de tomas no mueve la tarjeta (pedido por Javier)
 
 - Si las tomas marcadas no cuadran con la frecuencia, la frecuencia se pone en rojo y al lado sale «⚠ 3 tomas», en la misma línea (si falta sitio se recorta la dosis, no el aviso). Ya no hay una línea aparte que hacía crecer la tarjeta. El aviso completo sigue en «Revisar antes de copiar».
+
+## 29/12/2026 · Claude · Analíticas: filtrado CKD-EPI 2021 (pedido por Javier)
+
+- Primera casilla de «Renal» en Mis preferencias (`optCkdEpi`, clave `ckdEpi`, desactivada de entrada). Escribe «FGe (CKD-EPI 2021) 37 mL/min/1,73 m2» detrás de la creatinina, en los tres perfiles y en el Evolucionador (ahí, solo con la edad y el sexo de cada informe).
+- Fórmula en `src/analiticas/filtrado.ts` (`LabEditor.egfr(items, edad, sexo)`), igual a la de `funcion_renal.html`; una prueba las compara.
+- **Edad y sexo** (`#patientBar`) están ahora en el apartado 2, sobre el informe, y aparecen al procesar. Si faltan, se piden ahí. En «Calculadoras» hay una copia del mismo dato (`data-patient`). Se borran con cada analítica nueva y se conservan al cambiar de fecha.
+- Si el laboratorio ya da un filtrado, el calculado no entra en el informe salvo «Añadir al informe» en Índices. No se calcula en menores de 18 años ni con creatinina «<x».
+- Se lee también «Edad: 72 años» cuando no hay fecha de nacimiento. Pruebas: `tests/analiticas_filtrado.test.js`.
+- **FIB-4** (Calculadoras): ya recoge GOT/AST y GPT/ALT en «UI/L» (la unidad de los informes del SES), «IU/L», «mU/mL» o sin unidad; antes solo en «U/L».
+- **Mis preferencias**: orden Hemograma, Bioquímica, **Hepático** (factor R, que estaba en Bioquímica, y FIB-4), Renal, Perfil lipídico… El FIB-4 (`optFib4`, clave `fib4`) va al final de la bioquímica y usa los datos de Calculadoras (`fib4Now()`). Los cálculos están en `src/analiticas/hepatico.ts`. En el Evolucionador salen en cada bloque si la casilla está marcada y todos los valores son de la misma analítica; no se ofrecen en el seguimiento (Javier). Si el informe no trae la edad o el sexo, se avisa.
+- **«VCM y HCM en palabras»** (`redCellWords`, `redCellText()` en `informe.ts`), con hemograma completo o resumido: microcitosis, normocitosis, macrocitosis, hipocromía, normocromía o hipercromía. Manda el intervalo del laboratorio; sin él, 80–100 fL y 27–33 pg.
+- «Porcentajes leucocitarios» se bloquea con el hemograma resumido, que no los lleva (`syncDifferential()`).
+- **Índices**: el factor R lleva una regla de colores como la del RNL (`GAUGES` y `gaugeNode()`, para añadir más), y cada tarjeta muestra el resultado una sola vez. Los índices sugeridos pasan de «Revisión» a «Índices», y el aviso del apartado 3 lleva allí. «Añadir al informe» en verde y «Quitar del informe» en rojo suave (`putIn`, `takeOut`).
 
 ## 29/12/2026 · Claude · Revisión de tratamientos: semanales y mensuales (pedido por Javier)
 
