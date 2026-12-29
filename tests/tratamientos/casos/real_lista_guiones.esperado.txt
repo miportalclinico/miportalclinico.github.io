@@ -17,6 +17,6 @@ Alendronato | - | - | VO | semanal
 Bisoprolol | - | 1 unidad | VO | cada 24 h | franjas: de 1
 Ácido acetilsalicílico | - | 1 unidad | VO | cada 24 h | franjas: ce 1
 Insulina aspart | - | - | SC | según pauta
-    {revisar: Pauta variable («según…»): confirmar en la prescripción. / Cantidad por toma no indicada: confirmar. / No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+    {revisar: Pauta variable: escribe las unidades si las sabes.}
 Insulina glargina | - | - | SC | según pauta
-    {revisar: Pauta variable («según…»): confirmar en la prescripción. / Cantidad por toma no indicada: confirmar. / No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+    {revisar: Pauta variable: escribe las unidades si las sabes.}

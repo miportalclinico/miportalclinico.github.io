@@ -61,8 +61,8 @@ export function duplicidades(drugs: any[], normal: (s: string) => string, inhala
       if (k !== 'insulina') { if (vistos.has(k)) avisos.push(`Se repite ${minuscula(principio)}; revisar si son pautas complementarias.`); vistos.add(k); }
       if (local) continue;
       if (/^insulina/.test(k)) {
-        const t = k + ' ' + crudo;
-        k = /mix|mezcla|\d\d\/\d\d/.test(t) ? '' : /glargina|degludec|detemir|levemir|insulatard|nph|humulina/.test(t) ? 'basal' : /aspart|lispro|glulisina|apidra|actrapid|regular/.test(t) ? 'rapida' : '';
+        const t = item.insulina?.t;
+        k = t === 'basal' || t === 'rapida' ? t : '';
       } else if (inhalado(item)) k = 'inh ' + k;
       const c = k ? CLASES.findIndex((x) => x[1].test(k)) : -1;
       if (c < 0) continue;

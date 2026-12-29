@@ -3,6 +3,7 @@
 // Fuente TypeScript del núcleo (antes analizador_tratamientos_core.js). Genera ese .js con
 // node tests/construir.js. Tipos laxos de momento (strict:false), como src/analiticas/.
 import {duplicidades} from './duplicidades';
+import {redondear} from '../redondeo';
 const root: any = globalThis;
 const GROUPS=[['hta','HTA'],['dlp','Dislipemia'],['dm','Diabetes mellitus'],['inmuno','Inmunosupresión'],['neuro','Neurología'],['psiq','Psiquiatría'],['hormonal','Endocrinología y hormonal'],['resp','Respiratorio'],['cardio','Cardiología'],['hema','Hematología'],['reuma','Reumatología y metabolismo óseo'],['digestivo','Digestivo'],['nefro','Nefrología y urología'],['antimicro','Antiinfecciosos'],['analgesia','Analgesia'],['vitaminas','Vitaminas y suplementos'],['otros','Otros'],['inyectables','Otros inyectables'],['parches','Parches'],['inhaladores','Inhaladores'],['oftalmo','Colirios y oftálmicos'],['topicos','Otros tópicos']];
 const meds=[];
@@ -132,10 +133,12 @@ function strengthFromName(name){const str=name.split(/\s*\([^()]*(?:\+|\w)[^()]*
 function normalizeInterval(f){const t=String(f||'').trim().toUpperCase();const m=t.match(/^C\s*(\d+)\s*H?$/);if(m)return {interval:m[1],other:'',frequency:`cada ${m[1]} h`};if(/BISEMANAL/.test(t))return {interval:'other',other:'bisemanal',frequency:'bisemanal'};if(/DEMANDA|PRN|S\s*\/\s*P/.test(t))return {interval:'other',other:'a demanda',frequency:'a demanda'};if(/^C\s*\d+$/.test(t))return{interval:'other',other:'frecuencia incompleta ('+t+')',frequency:'frecuencia incompleta ('+t+')'};if(t)return{interval:'other',other:t.toLowerCase(),frequency:t.toLowerCase()};return{interval:'',other:'',frequency:''};}
 function getFrequency(item){if(item.interval==='other')return String(item.otherInterval||'').trim()+dayText(item);if(item.interval)return `cada ${item.interval} h`;return'';}
 // Pedido por Javier: en pautas semanales, el día de la semana; en mensuales o más largas, el día del mes.
+// «days»: varios días a la semana, que se marcan en la propia tarjeta.
 function periodKind(item){if(item.interval!=='other')return '';const t=normal(item.otherInterval||'');
  if(/si precisa|demanda/.test(t))return '';
- if(/^(?:semanal|cada semana|cada 7 dias|1 vez a la semana|una vez a la semana)$/.test(t))return 'week';
- if(/^(?:mensual|cada mes|cada \d+ mes(?:es)?|trimestral|semestral|anual|cada ano|cada 28 dias|cada 4 semanas)$/.test(t))return 'month';
+ if(/^(?:semanal|cada [23] semanas|cada (?:14|21) dias)$/.test(t))return 'week';
+ if(/^(?:bisemanal|\d veces por semana)$/.test(t))return 'days';
+ if(/^(?:mensual|cada mes|cada \d+ mes(?:es)?|trimestral|semestral|anual|cada ano|cada (?:28|30|31) dias|cada 4 semanas)$/.test(t))return 'month';
  return '';}
 function dayText(item){const k=periodKind(item);
  if(k==='week'&&Number.isInteger(item.weekDay)&&item.weekDay>=0&&item.weekDay<7){const d=DAYS[item.weekDay];return ', los '+(/s$/.test(d)?d:d+'s');}
@@ -150,7 +153,9 @@ if(/\+\s*[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(raw))return raw.replace(/^[()]|[
 const ORS=/\bglucosa\b.*\b(?:potasio|sodio)\b.*\b(?:citrato|cloruro)\b|\bsueroral\b|\bsales? de rehidratacion\b|\bsuero oral\b/;
 function identify(raw){if(ORS.test(normal(raw))&&!/\b(?:iv|intravenos|perfusion)\b/.test(normal(raw)))return {drug:{name:'Sales de rehidratación oral',group:'digestivo',family:'rehidratacion'},brand:/sueroral/.test(normal(raw))?'Sueroral':'',components:['Sales de rehidratación oral'],complete:true,matchingOrder:true,hasActive:true};const active=activePart(raw);const prefix=raw.split(/\s+\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)*\s*(?:mg|g|microgramos?|mcg|µg|ui|u|unidades|ml)\b/i)[0]// «Symbicort 160/4,5» (dosis sin unidad): la barra de la dosis no separa principios.
 const prefixClean=prefix.split(/\s+\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)+/)[0];const parts=active?active.split(/\s*[+\/]\s*/):prefixClean.split(/\s*[+\/]\s*/);const fromBrand=lookup(raw);if(parts.length>1){let components=parts.map(x=>lookup(x)?.drug.name||sentenceName(x));const exact=components.every(x=>!!lookup(x));const named=components.map((x,i)=>i?x.toLowerCase():sentenceName(x)).join('/');const combo=fromBrand?.drug?.name.includes('/')?fromBrand.drug:null;if(combo&&!combo.sinOrden&&components.length===combo.name.split('/').length&&components.map(normal).sort().join('/')===combo.name.split('/').map(normal).sort().join('/')){components=combo.name.split('/');return {drug:combo,brand:fromBrand.brand,components,complete:true,matchingOrder:true,hasActive:true};}const matchingOrder=!active||(!strengthFromName(raw))||(combo&&!combo.sinOrden&&normal(combo.name)===normal(named));return {drug:{name:named,group:combo?.group||lookup(parts[0])?.drug.group||'otros',family:combo?.family||lookup(parts[0])?.drug.family||''},brand:'',components,complete:exact,matchingOrder:!!matchingOrder,hasActive:true};}if(active){const single=lookup(active);if(single)return {...single,brand:fromBrand?.brand||'',components:single.drug.name.split('/'),complete:true};}if(fromBrand)return {...fromBrand,components:fromBrand.drug.name.split('/'),complete:true,matchingOrder:!(fromBrand.drug.sinOrden)||!strengthFromName(raw),hasActive:true};return null;}
-function buildItem(entry,i){const rawName=entry.name;const kind=kindOf(rawName);const found=kind==='drug'?identify(rawName):null;const d=found?.drug;const route=entry.pauta?.route||'';const dose=entry.pauta?fmtDose(entry.pauta.dose):'';const fi=entry.freq?{interval:entry.freq.interval,other:entry.freq.other,frequency:''}:normalizeInterval(entry.pauta?.frequency);const item:any={id:'med-'+i,kind,rawName,rawPauta:entry.rawPauta||'',drugKey:d?.name||'',components:found?.components||[],identificationComplete:found?.complete??false,brand:found?.brand||'',name:d?.name||(kind==='drug'?sentenceName(rawName.replace(/^\(|\)$/g,'').split(/\s+\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)*\s*(?:mg|g|microgramos?|mcg|µg|ui)\b/i)[0]):tidyOther(rawName,kind)),group:d?.group||'otros',family:d?.family||'',strength:kind==='drug'?((found?.components?.length>1&&!found.matchingOrder)?'':strengthFromName(rawName)):'',dose,route,interval:fi.interval,otherInterval:fi.other,acute:!!entry.acute,sourceIndex:i,excluded:!!entry.suspended,suspended:!!entry.suspended,confirmed:false,manualOrder:null,schedule:null,extraSlot:'noche',avkText:'',verified48:'',timeSlots:null,slotTouched:false,slotAmounts:[0,0,0,0,0],amountEdited:false,irregular:{mode:entry.texto?"text":"days",days:Array.isArray(entry.days)&&entry.days.length?entry.days.slice():[0,1,2,3,4,5,6],text:entry.texto||""},captureSlots:Array.isArray(entry.slots)?entry.slots.slice(0,5):null,slotPauta:!!entry.slotPauta,captureNotes:Array.isArray(entry.doubts)?entry.doubts.slice():[]};if(item.acute&&['analgesico','aine','opioide'].includes(item.family)&&item.route==='VO'&&(item.family!=='opioide'||/liberaci[oó]n inmediata|soluci[oó]n oral|gotas/i.test(rawName))&&!/retard|prolongada|modificada|continus|parche/i.test(rawName)&&item.interval&&item.interval!=='other'){item.prnSuggested=true;item.originalInterval=item.interval;item.otherInterval='cada '+item.interval+' h si precisa por dolor';item.interval='other';}if(found?.components?.length>1&&found.hasActive&&!found.matchingOrder){const str=strengthFromName(rawName);if(str)item.strengthUncertain=true;}// Pedido por Javier: parches de nitroglicerina de 9 a 23 h (descanso nocturno) por defecto.
+// Insulinas: nombre, marca y tipo salen del captador (src/tratamientos/insulinas.ts), no del catálogo general.
+function insulinaFound(x){return {drug:{name:x.nombre,group:'dm',family:'insulina'},brand:x.marca,components:x.nombre.split('/').map((c,i)=>i?sentenceName(c):c),complete:true,matchingOrder:true,hasActive:true};}
+function buildItem(entry,i){const rawName=entry.name;const ins=entry.insulina;const kind=ins?'drug':kindOf(rawName);const found=ins?insulinaFound(ins):kind==='drug'?identify(rawName):null;const d=found?.drug;const route=entry.pauta?.route||'';const dose=entry.pauta?fmtDose(entry.pauta.dose):'';const fi=entry.freq?{interval:entry.freq.interval,other:entry.freq.other,frequency:''}:normalizeInterval(entry.pauta?.frequency);const item:any={id:'med-'+i,kind,rawName,rawPauta:entry.rawPauta||'',drugKey:d?.name||'',components:found?.components||[],identificationComplete:found?.complete??false,brand:found?.brand||'',name:d?.name||(kind==='drug'?sentenceName(rawName.replace(/^\(|\)$/g,'').split(/\s+\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)*\s*(?:mg|g|microgramos?|mcg|µg|ui)\b/i)[0]):tidyOther(rawName,kind)),group:d?.group||'otros',family:d?.family||'',insulina:ins||null,strength:kind==='drug'&&!ins?((found?.components?.length>1&&!found.matchingOrder)?'':strengthFromName(rawName)):'',dose,route,interval:fi.interval,otherInterval:fi.other,acute:!!entry.acute,sourceIndex:i,excluded:!!entry.suspended,suspended:!!entry.suspended,confirmed:false,manualOrder:null,schedule:null,extraSlot:'noche',avkText:'',verified48:'',timeSlots:null,slotTouched:false,slotAmounts:[0,0,0,0,0],amountEdited:false,irregular:{mode:entry.texto?"text":"days",days:Array.isArray(entry.days)&&entry.days.length?entry.days.slice():[0,1,2,3,4,5,6],text:entry.texto||""},captureSlots:Array.isArray(entry.slots)?entry.slots.slice(0,5):null,slotPauta:!!entry.slotPauta,captureNotes:Array.isArray(entry.doubts)?entry.doubts.slice():[]};if(entry.diaMes)item.monthDay=entry.diaMes;if(periodKind(item)==='week'&&item.irregular.mode==='days'&&item.irregular.days.length===1){item.weekDay=item.irregular.days[0];item.irregular.days=[0,1,2,3,4,5,6];}if(item.acute&&['analgesico','aine','opioide'].includes(item.family)&&item.route==='VO'&&(item.family!=='opioide'||/liberaci[oó]n inmediata|soluci[oó]n oral|gotas/i.test(rawName))&&!/retard|prolongada|modificada|continus|parche/i.test(rawName)&&item.interval&&item.interval!=='other'){item.prnSuggested=true;item.originalInterval=item.interval;item.otherInterval='cada '+item.interval+' h si precisa por dolor';item.interval='other';}if(found?.components?.length>1&&found.hasActive&&!found.matchingOrder){const str=strengthFromName(rawName);if(str)item.strengthUncertain=true;}// Pedido por Javier: parches de nitroglicerina de 9 a 23 h (descanso nocturno) por defecto.
  if(item.drugKey&&normal(item.drugKey)==='nitroglicerina'&&(item.route==='TD'||/parche|transd[eé]rmic|nitroplast|nitroderm|minitran/i.test(rawName+' '+(entry.pauta?.raw||'')+' '+dose))&&(!item.interval||item.interval==='24')){item.originalInterval=item.interval;item.otherInterval='de 9 a 23 h';item.interval='other';}
  const slots=suggestedSchedule(item);if(slots)item.slotAmounts=slots;return item;}
 function parse(text){const input=String(text||'').trim();if(!input)return{blocked:false,items:[],format:'',ignored:0};
@@ -158,11 +163,11 @@ function parse(text){const input=String(text||'').trim();if(!input)return{blocke
  if(!root.TreatmentCapture&&dataRisk(text))return {blocked:true,items:[],format:'',ignored:0};
  const items=extractEntries(input).map(buildItem);if(lastCapture)return {blocked:false,items,format:lastCapture.formato,ignored:lastCapture.ignoradas};
  const format=/@0L@/i.test(input)?'D':/^\s*\(/.test(input)?'A':/\b(?:VO|IN|OV|IV|IM|SC|OF|TD|TOP)\s*,/i.test(input)?'C / mixto':'B (sin pauta)';return {blocked:false,items,format,ignored:0};}
-function warnings(item){if(item.kind!=='drug')return [];const notes=[];if(item.acute)notes.push('Tratamiento agudo: revisar si pertenece al tratamiento habitual.');if(item.prnSuggested)notes.push('Sugerencia a demanda: confirmar antes de copiar.');if(item.strengthUncertain)notes.push('Concentraciones de la combinación pendientes de comprobar.');if(!item.drugKey||item.identificationComplete===false)notes.push('Medicamento no reconocido: confirmar nombre/principio activo.');for(const n of item.captureNotes||[])if(!notes.includes(n))notes.push(n);if(!item.slotPauta&&(!item.dose||!getFrequency(item))&&!/frecuencia incompleta/.test(getFrequency(item)))notes.push('No se ha recuperado una dosis o pauta completa; no inferirla del envase.');if(item.interval==='48'&&!item.verified48&&!/alternos/i.test(item.rawPauta))notes.push('Frecuencia cada 48 h: confirmar si corresponde a media unidad diaria o a días alternos.');if(['Acenocumarol','Warfarina'].includes(item.drugKey)&&!item.avkText.trim())notes.push('AVK: la concentración del comprimido no equivale a una pauta diaria; confirmar pauta individual.');if(['Empagliflozina','Dapagliflozina'].includes(item.drugKey)&&item.interval&&item.interval!=='24')notes.push('Frecuencia de iSGLT2 no habitual: comprobar prescripción.');if(item.group==='antimicro'&&!/(?:\d+\s*d[ií]as|hasta|fecha fin|fin tratamiento)/i.test(item.rawPauta+' '+item.avkText))notes.push('Antiinfeccioso: duración o fecha de finalización no disponible.');return notes;}
+function warnings(item){if(item.kind!=='drug')return [];const notes=[];if(item.acute)notes.push('Tratamiento agudo: revisar si pertenece al tratamiento habitual.');if(item.prnSuggested)notes.push('Sugerencia a demanda: confirmar antes de copiar.');if(item.strengthUncertain)notes.push('Concentraciones de la combinación pendientes de comprobar.');if(!item.drugKey||item.identificationComplete===false)notes.push('Medicamento no reconocido: confirmar nombre/principio activo.');for(const n of item.captureNotes||[])if(!notes.includes(n))notes.push(n);if(item.insulina){if(item.insulina.aviso&&!chosenAmounts(item).some(x=>x>0))notes.push(item.insulina.aviso);}else if(!item.slotPauta&&(!item.dose||!getFrequency(item))&&!/frecuencia incompleta/.test(getFrequency(item)))notes.push('No se ha recuperado una dosis o pauta completa; no inferirla del envase.');if(item.interval==='48'&&!item.verified48&&!/alternos/i.test(item.rawPauta))notes.push('Frecuencia cada 48 h: confirmar si corresponde a media unidad diaria o a días alternos.');if(['Acenocumarol','Warfarina'].includes(item.drugKey)&&!item.avkText.trim())notes.push('AVK: la concentración del comprimido no equivale a una pauta diaria; confirmar pauta individual.');if(['Empagliflozina','Dapagliflozina'].includes(item.drugKey)&&item.interval&&item.interval!=='24')notes.push('Frecuencia de iSGLT2 no habitual: comprobar prescripción.');if(item.group==='antimicro'&&!/(?:\d+\s*d[ií]as|hasta|fecha fin|fin tratamiento)/i.test(item.rawPauta+' '+item.avkText))notes.push('Antiinfeccioso: duración o fecha de finalización no disponible.');return notes;}
 function status(item){if(item.kind!=='drug')return 'ok';if(!item.drugKey)return 'unknown';return warnings(item).length?'review':'ok';}
 // Nombre en la copia: «brand» = comercial (principio activo) si se reconoce la marca; «generic» = solo principio activo.
 let nameMode='brand';function setNameMode(v){nameMode=v==='generic'||v==='brandOnly'?v:'brand';}
-function displayName(item){if(item.brand&&nameMode==='brandOnly')return item.brand;if(!item.brand||nameMode==='generic')return sentenceName(item.brand&&item.drugKey?item.drugKey:item.name);const gen=item.drugKey||item.name;return `${item.brand} (${gen.charAt(0).toLowerCase()+gen.slice(1)})`;}
+function displayName(item){if(item.insulina&&(!item.brand||nameMode==='generic'))return item.name+(item.brand==='Toujeo'?' 300 UI/ml':'');if(item.brand&&nameMode==='brandOnly')return item.brand;if(!item.brand||nameMode==='generic')return sentenceName(item.brand&&item.drugKey?item.drugKey:item.name);const gen=item.drugKey||item.name;return `${item.brand} (${gen.charAt(0).toLowerCase()+gen.slice(1)})`;}
 function isAvk(item){return ['Acenocumarol','Warfarina'].includes(item.drugKey);}
 function isInhaler(item){return !/nebuliz|ampoll|c[aá]psul.*inhal/i.test(item.rawName)&&item.family!=='nebulizacion'&&(item.group==='inhaladores'||item.route==='IN');}
 function labelDose(item){if(isInhaler(item)&&/^(?:1|1[.,]0)\s*(?:unidad|C\s*\/\s*U)$/i.test(item.dose))return '1 inhalación';if(isInhaler(item)&&/\bunidad\b/i.test(item.dose))return item.dose.replace(/unidad(?:es)?/i,parseFloat(item.dose)===1?'inhalación':'inhalaciones');return item.dose;}
@@ -171,7 +176,7 @@ function unitsPerDose(item){const d=unitNumber(item.dose),s=unitNumber(item.stre
 // Sin concentración en el nombre («(PITAVASTATINA) VO,2 MG,C24H»): la franja lleva la dosis
 // completa (1 = una toma de 2 mg), nunca un número de comprimidos inventado.
 function doseOnly(item){return !item.strength&&item.route==='VO'&&!(item.components?.length>1)&&/^\d+(?:[.,]\d+)?\s*(?:mg|g|µg|mcg|microgramos?|ui|ml|mL)$/i.test(String(item.dose||'').trim());}
-function suggestedSchedule(item){if(isAvk(item)||isPrn(item))return null;if(Array.isArray(item.captureSlots)&&item.captureSlots.some(x=>x>0))return item.captureSlots.slice(0,5);let n=unitsPerDose(item);if(n===null&&doseOnly(item))n=1;if(n===null)return null;const q=item.interval;if(item.route&&item.route!=='VO'||/retard|liberaci[oó]n modificada|ayunas|antes de|despu[eé]s de|desayuno|cena/i.test(item.rawName))return null;
+function suggestedSchedule(item){if(isAvk(item)||isPrn(item))return null;if(item.insulina)return item.captureSlots;if(Array.isArray(item.captureSlots)&&item.captureSlots.some(x=>x>0))return item.captureSlots.slice(0,5);let n=unitsPerDose(item);if(n===null&&doseOnly(item))n=1;if(n===null)return null;const q=item.interval;if(item.route&&item.route!=='VO'||/retard|liberaci[oó]n modificada|ayunas|antes de|despu[eé]s de|desayuno|cena/i.test(item.rawName))return null;
  // Pedido por Javier: cada 12 h → desayuno y cena; cada 24 h → desayuno en antihipertensivos, levotiroxina,
  // corticoides, diuréticos e iSGLT2; estatinas siempre en la cena.
  // Pedido por Javier (14/12): cada 8 h → de-co-ce; cada 6 h → de-co-me-ce.
@@ -224,11 +229,12 @@ function unitName(item,n){
  return n===1?'unidad':'unidades';
 }
 function patientQuantity(item,n){
+ if(item.insulina)return numberString(n)+' UI';
  if(mlDose(item))return mlString(item,n)+' mL';
  if(doseOnly(item))return n===1?String(item.dose).trim():numberString(n)+' tomas de '+String(item.dose).trim();
  const unit=unitName(item,n),tablet=/comprimido/.test(unit);
  // Presentación desconocida (pedido por Javier): «uno», «medio», «dos»… en vez de «una unidad».
- if(/^unidad(?:es)?$/.test(unit)){const g={0.25:'un cuarto',0.5:'medio',0.75:'tres cuartos',1:'uno',1.5:'uno y medio',2:'dos',2.5:'dos y medio',3:'tres',4:'cuatro',5:'cinco',6:'seis'}[n];return g||numberString(n);}
+ if(/^unidad(?:es)?$/.test(unit)){if(n===1&&/^(?:SC|IM|IV)$/.test(item.route))return 'una dosis';const g={0.25:'un cuarto',0.5:'medio',0.75:'tres cuartos',1:'uno',1.5:'uno y medio',2:'dos',2.5:'dos y medio',3:'tres',4:'cuatro',5:'cinco',6:'seis'}[n];return g||numberString(n);}
  const exact={0.25:tablet?'un cuarto de comprimido':'un cuarto de unidad',0.5:tablet?'medio comprimido':'media unidad',0.75:tablet?'tres cuartos de comprimido':'tres cuartos de unidad',1.5:tablet?'un comprimido y medio':'una unidad y media',2.5:tablet?'dos comprimidos y medio':'dos unidades y media'};
  if(exact[n] && (tablet||!/c[aá]psul/i.test(unit)))return exact[n];
  const number={1:'un',2:'dos',3:'tres',4:'cuatro',5:'cinco',6:'seis'}[n];
@@ -252,7 +258,7 @@ function scheduleInfo(item){
  else if(mer){compact=[des,com,mer,cena].map(cifra).join('-');legend='desayuno-comida-merienda-cena';}
  else if(dorm){compact=[des,com,cena,dorm].map(cifra).join('-');legend='desayuno-comida-cena-antes de dormir';}
  else compact=[des,com,cena].map(cifra).join('-');
- if(enMl&&compact)compact+=' mL';
+ if(enMl&&compact)compact+=' mL';if(item.insulina&&compact)compact+=' UI';
  return {values,active,compact,legend,patient:joinWords(values.map((n,i)=>n>0?slotText(item,i,n):null).filter(Boolean))};
 }
 function weeklyData(item){
@@ -266,13 +272,36 @@ function weeklyData(item){
 function weeklySuffix(w){if(w.days.length===1)return 'los '+DAYS[w.days[0]].replace(/o$/,'os');return 'los '+joinWords(w.days.map(i=>DAYS[i]));}
 function normalizedDoseText(item){const d=labelDose(item);if(!d)return '';if(item.strength&&(normal(d)===normal(item.strength)||(!item.components?.length||item.components.length===1)&&unitsPerDose(item)===1&&!isInhaler(item)))return '';return d;}
 function literalPauta(item){
+ // «6 comprimidos semanal»: en una pauta semanal o mensual, la cantidad con su nombre.
+ if(periodKind(item)&&!isInhaler(item)){const n=unitNumber(item.dose);if(n?.unit==='unidad'&&n.value>1)return numberString(n.value)+' '+unitName(item,n.value)+' '+getFrequency(item);}
  if(item.verified48==='half')return '0.5 comprimido cada 24 h';
  if(item.verified48==='alternate')return (normalizedDoseText(item)?normalizedDoseText(item)+' ':'')+'cada 48 h';
  const freq=getFrequency(item),d=normalizedDoseText(item);
  if(isInhaler(item)||item.family==='nebulizacion'){const n=unitsPerDose(item);return [n!==null?numberString(n)+' '+unitName(item,n):(labelDose(item)||'dosis no especificada'),freq].filter(Boolean).join(' ');}
  return [d,freq].filter(Boolean).join(' ');
 }
+// Insulina: unidades por toma. Lo que falta sale como hueco («__») para escribirlo, nunca en mL ni como «una unidad».
+function insulinText(item,mode){
+ const base=displayName(item),w=weeklyData(item),freq=getFrequency(item),suf=w?.mode==='days'?' ('+weeklySuffix(w)+')':'';
+ if(w?.mode==='text')return base+': '+w.text;
+ const data=scheduleInfo(item),en=i=>TIME_SLOTS[i]==='antes de dormir'?TIME_SLOTS[i]:(i?'en la ':'en el ')+TIME_SLOTS[i];
+ if(data)return base+': '+(mode==='compact'&&data.compact?data.compact:data.patient)+suf;
+ const libre=item.interval==='other'&&freq&&!item.insulina.donde.length;
+ if(item.dose&&libre)return base+' '+item.dose+': '+freq+(item.weekDay==null&&!/semanal/.test(freq)?suf:'');
+ if(libre)return base+': '+(/seg[uú]n|demanda|precisa/.test(freq)?'':'__ UI ')+freq;
+ const t=item.insulina.donde.length?item.insulina.donde:[0,1,3];
+ if(mode!=='compact'||t.includes(2))return base+': '+joinWords(t.map(i=>'__ UI '+en(i)))+suf;
+ return base+': '+[0,1,3,...(t.includes(4)?[4]:[])].map(i=>t.includes(i)?'__':'0').join('-')+' UI'+suf;
+}
+// Pautas de más de dos días (semanal, mensual, cada 15 días…): la frecuencia va siempre en la copia, también con tomas marcadas.
+function periodica(item){const f=getFrequency(item);return !isPrn(item)&&(item.interval==='other'?/seman|mensual|\bmes|d[ií]as|trimestral|semestral|anual/i.test(item.otherInterval||''):Number(item.interval)>48)?f:'';}
 function formatted(item,mode='literal'){
+ const t=formattedBase(item,mode);
+ // Para el paciente: «a la semana», «al mes».
+ return mode==='patient'&&periodKind(item)?t.replace(/\bsemanal\b/,'a la semana').replace(/\bmensual\b/,'al mes'):t;
+}
+function formattedBase(item,mode){
+ if(item.insulina)return insulinText(item,mode);
  const base=baseText(item);if(item.route==='TD'&&item.drugKey==='Fentanilo'&&item.interval==='72')return base+': '+(normalizedDoseText(item)?normalizedDoseText(item)+'; ':'')+'cambiar el parche cada 72 h (3 días), retirar el anterior.';if(item.route==='TD'&&item.drugKey==='Nitroglicerina'&&item.interval==='24')return base+': '+(normalizedDoseText(item)?normalizedDoseText(item)+'; ':'')+'colocar el parche a las 9:00 y retirar a las 23:00.';if(mode==='patient'&&item.drugKey==='Levotiroxina'&&item.interval==='24')return base+': '+(unitsPerDose(item)!==null?patientQuantity(item,unitsPerDose(item)):item.dose)+' en ayunas, al menos 30 minutos antes del desayuno.';
  const output=x=>{const d=normalizedDoseText(item);
   // Cantidad cambiada a mano sin concentración: no perder los mg («Enalapril 5 mg: 1.5-0-0»).
@@ -283,7 +312,8 @@ function formatted(item,mode='literal'){
  const fallback=()=>output(isAvk(item)?(item.avkText?.trim()||'según pauta individual (no disponible)'):(literalPauta(item)||'pauta no disponible'));
  const weekly=weeklyData(item);
  if(weekly?.mode==='text')return output(weekly.text);
- const data=scheduleInfo(item);
+ const data=scheduleInfo(item),per=data?periodica(item):'';
+ if(per&&!(mode==='literal'&&!item.amountEdited)){const d=weekly?.mode==='days'?' ('+weeklySuffix(weekly)+')':'';return output((mode==='patient'||!data.compact?data.patient:data.compact)+(mode==='patient'?', '+per.replace(/^(?=semanal|mensual)/,'una vez '):' '+per)+d);}
  if(weekly?.mode==='days'){
   if(!data&&item.dose&&item.interval)return output(item.interval==='24'?[normalizedDoseText(item),weeklySuffix(weekly)].filter(Boolean).join(' '):literalPauta(item)+' ('+weeklySuffix(weekly)+')');
   if(!data)return output('pauta semanal '+weeklySuffix(weekly)+'; dosis/momento pendiente de confirmar');
@@ -311,6 +341,8 @@ function exportText(ordered,mode='literal',note?:(item:any)=>string){
  const line=x=>{let t=formatted(x,mode);const n=note?note(x):'';if(n)t=t.replace(/\.\s*$/,'')+'. '+n.charAt(0).toUpperCase()+n.slice(1);return '- '+t;};
  const normalList=ordered.filter(x=>!isPrn(x));const prn=ordered.filter(isPrn);
  return [normalList.map(line).join('\n'),prn.length?'A DEMANDA\n'+prn.map(line).join('\n'):''].filter(Boolean).join('\n\n');}
+/** Dosis en mL con más de una pluma posible: al elegir la concentración salen las unidades, en sus tomas. */
+function presentacion(item,conc){const x=item.insulina,ui=redondear(x.ml*conc);item.presentacion=conc;item.slotAmounts=[0,1,2,3,4].map(i=>x.donde.includes(i)?ui:0);return ui;}
 function review(items){return{duplicates:duplicidades(items.filter(x=>x.kind==='drug'),normal,isInhaler)};}
-const api={ampliar,periodKind,parse,sort,exportText,formatted,review,warnings,status,displayName,setNameMode,nutritionSummary,getFrequency,unitsPerDose,mlDose,suggestedSchedule,isAvk,isInhaler,normal,lookup,scheduleInfo,chosenAmounts,weeklyData,unitName,TIME_SLOTS,DAYS,GROUPS,catalogue:meds};root.TreatmentAnalyzer=api;
+const api={ampliar,periodKind,parse,sort,exportText,formatted,review,warnings,status,displayName,setNameMode,nutritionSummary,getFrequency,unitsPerDose,mlDose,suggestedSchedule,isAvk,isInhaler,normal,lookup,scheduleInfo,chosenAmounts,weeklyData,unitName,TIME_SLOTS,DAYS,GROUPS,catalogue:meds,presentacion,unidadesDe:(ml,c)=>redondear(ml*c)};root.TreatmentAnalyzer=api;
 export {};

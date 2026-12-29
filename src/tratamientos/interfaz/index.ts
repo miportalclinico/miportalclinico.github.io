@@ -50,6 +50,27 @@ function toggleSlot(id,j){
  // Seleccionar una franja no abre ni cierra el editor de cantidades.
  renderAll();$('reviewStatus').textContent=counts[j]?'Toma seleccionada: comprueba la cantidad antes de copiar.':'Toma desactivada.';
 }
+// Insulina (pedido por Javier): un hueco por comida para escribir las unidades, sin pasos de 0,5.
+// Al escribir no se redibuja la tarjeta: se perdería el cursor.
+function ponerUI(m,j,campo){
+ const t=campo.value.trim().replace(',','.'),n=t===''?0:Number(t),mal=!Number.isFinite(n)||n<0||n>200;
+ campo.classList.toggle('mal',mal);if(mal){$('reviewStatus').textContent='Unidades de insulina: un número entre 0 y 200.';return;}
+ const c=activeAmounts(m);c[j]=n;m.slotAmounts=c;m.amountEdited=true;
+ campo.parentElement.classList.toggle('puesta',n>0);
+ const aviso=campo.closest('.medRow').querySelector('.avisoInsulina');if(aviso)aviso.hidden=c.some(x=>x>0);
+ $('reviewStatus').textContent='';renderOrder();renderChecks();
+}
+function huecosInsulina(m,todas){
+ const caja=el('div','uiHuecos'),q=activeAmounts(m);
+ for(let j=0;j<5;j++){
+  if((j===2||j===4)&&!todas&&!(q[j]>0))continue;
+  const l=el('label','uiHueco'+(q[j]>0?' puesta':'')),n=el('input');n.type='text';n.inputMode='decimal';n.maxLength=5;n.autocomplete='off';
+  n.value=q[j]>0?String(q[j]).replace('.',','):'';n.setAttribute('aria-label','Unidades en '+SLOT_NAMES[j]);
+  n.addEventListener('input',()=>ponerUI(m,j,n));n.addEventListener('focus',()=>n.select());
+  l.append(el('span','',SLOT_SHORT[j]),n);caja.append(l);
+ }
+ caja.append(el('span','uiUnidad','UI'));return caja;
+}
 function editSlot(id,j){const m=getItem(id);if(!m||A.isAvk(m))return;
  if(m.interval==='48'&&!m.verified48){m._choose48=true;renderReview();return;}
  m.editSlot=m.editSlot===j?null:j;renderReview();
@@ -94,7 +115,7 @@ function renderIrregular(row,m){
 function deviceOf(m){const n=A.normal(m.rawName);if(/nebuliz/.test(n)||m.family==='nebulizacion')return 'neb';if(/respimat/.test(n))return 'respimat';if(/envase a presion|presuriz|cartucho presurizado/.test(n))return 'pmdi';if(/capsula.*(?:inhal|polvo)|handihaler|breezhaler/.test(n))return 'capsule';if(/ellipta|turbuhaler|accuhaler|genuair|nexthaler|polvo para inhalacion/.test(n))return 'dpi';return '';}
 function inhalerInstructions(){if(!$('includeInhalerNotes').checked)return [];const notes=[];for(const m of orderedCopy()){if(m.route!=='IN')continue;const d=m.inhalerDevice??deviceOf(m);if(!d||d==='neb')continue;const withChamber=m.chamber===true;let t='';if(d==='pmdi')t=withChamber?'Acople el inhalador a una cámara compatible. Si el prospecto indica agitar, agítelo antes de cada pulsación. Administre una sola pulsación cada vez e inhale lentamente según la cámara. Repita para cada pulsación prescrita.':'Retire la tapa. Si el prospecto indica agitar, agítelo. Expulse el aire lejos de la boquilla. Inspire lenta y profundamente al mismo tiempo que pulsa; mantenga el aire unos 10 segundos si puede.';else if(d==='respimat')t=withChamber?'Use únicamente una cámara compatible confirmada por su profesional. Prepare la dosis según el prospecto del Respimat y administre una pulsación cada vez según las instrucciones de la cámara.':'Con la tapa cerrada, gire la base hasta el clic, abra la tapa y pulse mientras inspira lenta y profundamente. Retenga el aire unos 10 segundos si puede.';else if(d==='capsule')t='Introduzca una cápsula en el dispositivo y perfórela según su prospecto. No trague la cápsula. Expulse el aire lejos de la boquilla, inhale según el dispositivo y compruebe que la cápsula se ha vaciado.';else if(d==='dpi')t='Prepare una dosis según el prospecto del dispositivo. Expulse el aire lejos del inhalador, inspire de forma profunda y enérgica por la boquilla y mantenga el aire unos segundos. No sople dentro del dispositivo.';if(t)notes.push(A.displayName(m)+': '+t);}return notes;}
 // Tomas marcadas distintas de la frecuencia registrada (cada 24 h = 1, cada 12 h = 2…).
-function slotMismatch(m){if(A.isAvk(m)||m.excluded)return false;const expected={'24':1,'12':2,'8':3,'6':4}[m.interval];const count=activeAmounts(m).filter(x=>x>0).length;return !!(expected&&count&&count!==expected);}
+function slotMismatch(m){if(A.isAvk(m)||m.insulina||m.excluded)return false;const expected={'24':1,'12':2,'8':3,'6':4}[m.interval];const count=activeAmounts(m).filter(x=>x>0).length;return !!(expected&&count&&count!==expected);}
 // Todos los avisos juntos, junto al texto que se va a copiar. Pulsar uno lleva a su tarjeta.
 function renderChecks(){
  const box=$('checkBeforeCopy');if(!box)return;box.replaceChildren();
@@ -130,17 +151,28 @@ function renderReview(){
   const top=el('div','medSummary compactSummary');
   const grip=button('☰',()=>{},'reviewGrip','Arrastrar '+A.displayName(m));grip.setAttribute('aria-label','Arrastrar '+A.displayName(m));grip.addEventListener('pointerdown',e=>dragStart(e,m.id,grip));
   const omit=button(m.excluded?'↶':'×',()=>{m.excluded=!m.excluded;renderAll();if(m.suspended)renderClinical();},'omit'+(m.excluded?' inactive':''),m.excluded?'Incluir en copia':'Excluir solo del texto copiado');
-  const ident=el('div','medIdentity');const explicitDose=!m.strength&&!A.isAvk(m)&&!A.isInhaler(m)&&/^\d+(?:[.,]\d+)?\s*(?:mg|µg|mcg|g|UI)\b/i.test(m.dose||'')?m.dose:'';const displayStrength=m.strength||explicitDose;ident.append(el('strong','',(A.displayName(m)+(displayStrength?' '+displayStrength:'')).replace(/\//g,'/\u200b')));
+  const ident=el('div','medIdentity');const explicitDose=!m.strength&&!m.insulina&&!A.isAvk(m)&&!A.isInhaler(m)&&/^\d+(?:[.,]\d+)?\s*(?:mg|µg|mcg|g|UI)\b/i.test(m.dose||'')?m.dose:'';const displayStrength=m.strength||explicitDose;ident.append(el('strong','',(A.displayName(m)+(displayStrength?' '+displayStrength:'')).replace(/\//g,'/\u200b')));
   if(m.acute)ident.append(el('small','smallReview','Agudo · revisar si es tratamiento habitual.'));if(m.prnSuggested){ident.append(button('Confirmar pauta fija / si dolor',()=>{if(m.interval==='other'){m.interval=m.originalInterval;m.otherInterval='';}else{m.otherInterval='cada '+m.originalInterval+' h si precisa por dolor';m.interval='other';}m.slotAmounts=A.suggestedSchedule(m)||[0,0,0,0,0];renderAll();},'miniLinkButton'));}let freq=A.getFrequency(m)||'Pauta no identificada';
   if(m.verified48==='half')freq='0.5 comprimido cada 24 h · confirmado';
   if(m.verified48==='alternate')freq='cada 48 h · confirmado';
-  ident.append(el('div','detail',freq+(!A.isAvk(m)&&m.dose&&A.normal(m.dose)!==A.normal(displayStrength)?' · Dosis: '+m.dose:'')));
+  const fija=/confirmado$/.test(freq),detalle=()=>(fija?freq:A.getFrequency(m)||'Pauta no identificada')+(!A.isAvk(m)&&m.dose&&A.normal(m.dose)!==A.normal(displayStrength)?' · Dosis: '+m.dose:'');
+  const ml=m.insulina?.ml,num=x=>String(x).replace('.',',');
+  if(ml&&(m.presentacion||m.insulina.conc.length===1)){const c=m.presentacion||m.insulina.conc[0];ident.append(el('div','detail',freq+' · '+num(ml)+' ml de '+c+' UI/ml = '+num(A.unidadesDe(ml,c))+' UI'));}
+  else ident.append(el('div','detail',detalle()));
   const cambio=aplicadas.find(a=>a.nuevos.some(n=>n.id===m.id));
   if(cambio){const x=el('small','poliOrigen','Sustituye a '+nombresDe(cambio.ids)+'. ');x.append(button('↶ Deshacer',()=>deshacerPoli(cambio),'miniLinkButton','Volver a los fármacos de antes'));ident.append(x);}
+  if(ml&&m.insulina.conc.length>1){const w=el('div','dayPick');w.append(el('span','dayPickLabel',num(ml)+' ml, pluma de'));for(const c of m.insulina.conc){const b=button(c+' UI/ml',()=>{const u=A.presentacion(m,c);renderAll();$('reviewStatus').textContent=num(ml)+' ml son '+num(u)+' UI.';},'dayChip plumaChip'+(m.presentacion===c?' active':''));b.setAttribute('aria-pressed',String(m.presentacion===c));w.append(b);}ident.append(w);}
+  if(m.insulina?.aviso){const a=conIcono('aviso',el('small','smallReview avisoInsulina',m.insulina.aviso));a.hidden=activeAmounts(m).some(x=>x>0);ident.append(a);}
   // Día de la semana (semanales) o del mes (mensuales, semestrales…), pedido por Javier.
   const period=A.periodKind(m);
-  if(period==='week'){const w=el('div','dayPick');w.append(el('span','dayPickLabel','Día'));for(let j=0;j<7;j++){const on=m.weekDay===j;const b=button(DAYS_SHORT[j],()=>{m.weekDay=on?null:j;renderAll();},'dayChip'+(on?' active':''),A.DAYS[j]);b.setAttribute('aria-pressed',String(on));w.append(b);}ident.append(w);}
-  if(period==='month'){const w=el('label','dayPick');w.append(el('span','dayPickLabel','Día del mes'));const sel=el('select','daySelect');const o0=el('option','','—');o0.value='';sel.append(o0);for(let j=1;j<=31;j++){const o=el('option','',j);o.value=String(j);o.selected=m.monthDay===j;sel.append(o);}sel.addEventListener('change',()=>{m.monthDay=sel.value?Number(sel.value):null;renderAll();});w.append(sel);ident.append(w);}
+  if(period==='week'||period==='days'){
+   // Varias veces por semana: se marcan varios días; semanal, uno.
+   const varios=period==='days',dd=varios?(m.irregular.days.length<7?m.irregular.days:[]):[m.weekDay],w=el('div','dayPick');w.setAttribute('role','group');w.setAttribute('aria-label',varios?'Días de la semana':'Día de la semana');
+   for(let j=0;j<7;j++){const on=dd.includes(j);const b=button(DAYS_SHORT[j],()=>{if(varios){const n=on?dd.filter(x=>x!==j):[...dd,j].sort();m.irregular.days=n.length?n:[0,1,2,3,4,5,6];}else m.weekDay=on?null:j;renderAll();},'dayChip'+(on?' active':''),A.DAYS[j]);b.setAttribute('aria-pressed',String(on));w.append(b);}
+   ident.append(w);}
+  if(period==='month'){const w=el('label','dayPick');w.append(el('span','dayPickLabel','Día del mes'));const n=el('input','dayInput');n.type='text';n.inputMode='numeric';n.maxLength=2;n.autocomplete='off';n.value=m.monthDay?String(m.monthDay):'';
+   n.addEventListener('input',()=>{const t=n.value.trim(),d=Number(t),mal=t!==''&&!(Number.isInteger(d)&&d>=1&&d<=31);n.classList.toggle('mal',mal);m.monthDay=t===''||mal?null:d;$('reviewStatus').textContent=mal?'Día del mes: un número del 1 al 31.':'';w.closest('.medRow').querySelector('.detail').textContent=detalle();renderOrder();});
+   n.addEventListener('focus',()=>n.select());w.append(n);ident.append(w);}
   // Dudas del captador: se muestran en vez de adivinar la pauta.
   for(const n of (m.captureNotes||[]))ident.append(conIcono('aviso',el('small','smallReview captureDoubt',n)));
   if(!m.drugKey)ident.append(el('small','smallReview','No reconocido; comprueba el original.'));
@@ -155,12 +187,13 @@ function renderReview(){
   const handleCol=el('div','dragColumn');handleCol.append(grip,actions);
   // Tarjeta compacta: franjas en la misma línea que el nombre (se bajan solas si no caben)
   // y «Ajustar cantidades» + «Pauta irregular» detrás de «⋯».
-  const moreOpen=!!(m.moreOpen||m.editSlot!=null||m.irregularOpen||A.weeklyData(m));
+  const moreOpen=!!(m.moreOpen||m.editSlot!=null||m.irregularOpen||(A.weeklyData(m)&&A.periodKind(m)!=='days'));
   const more=button('⋯',()=>{m.moreOpen=!moreOpen;if(!moreOpen&&m.focoToma!=null&&activeAmounts(m)[m.focoToma]>0)m.editSlot=m.focoToma;if(moreOpen){m.editSlot=null;m.irregularOpen=false;}renderReview();},'moreBtn'+(moreOpen?' open':''),moreOpen?'Ocultar ajustes':'Ajustar cantidades o pauta irregular');more.setAttribute('aria-expanded',String(moreOpen));
   const extra=el('div','cardMore');
   {
    let burbuja:any=null;const slots=el('div','slotPills');const amounts=activeAmounts(m);
-   for(let j=0;j<5;j++){
+   if(m.insulina&&!isPrn(m)&&A.weeklyData(m)?.mode!=='text')slots.append(huecosInsulina(m,moreOpen));
+   for(let j=m.insulina?5:0;j<5;j++){
     const avk=A.isAvk(m), amount=avk?(m.avkSlot===j?1:0):amounts[j], small=j===2||j===4;
     const lab=SLOT_SHORT[j]+(!avk&&amount>0?' '+cantidad(m,amount)+(A.mlDose(m)?' ml':''):'');
     const b=button(lab,()=>toggleSlot(m.id,j),'slotPill'+(small?' minor':'')+(amount>0?' selected':''),SLOT_NAMES[j]+' · '+(avk?'según pauta':amount>0?cantidad(m,amount)+(A.mlDose(m)?' ml':' unidades'):'sin configurar'));
@@ -180,7 +213,7 @@ function renderReview(){
     }else slots.append(b);
    }const slotGroup=el('div','slotGroup');slotGroup.append(slots,more);top.append(handleCol,omit,ident,slotGroup);row.append(top);if(burbuja)row.append(burbuja);
    if(moreOpen)row.append(extra);
-   if(!A.isAvk(m)){
+   if(!A.isAvk(m)&&!m.insulina){
     const any=amounts.some(x=>x>0);
     if(true){
      const tools=el('div','amountTools');
@@ -333,6 +366,7 @@ root.append(pane);sync();
 function renderFractionWarnings(){
  const dest=$('fractionWarnings');if(!dest)return;dest.replaceChildren();
  for(const m of medicines()){
+  if(m.insulina)continue;
   const fractional=A.chosenAmounts(m).some(n=>n>0&&Math.abs(n-Math.round(n))>0.0001)||
    (m.verified48==='half')||(()=>{const n=A.unitsPerDose(m);return n!==null&&n>0&&Math.abs(n-Math.round(n))>0.0001;})();
   if(!fractional)continue;
@@ -654,7 +688,7 @@ function fold(dest,key:string,icon:string,title:string){
 function addAlert(target,title,text){const row=el('div','alertLine');row.append(el('strong','',title),el('span','',text));target.append(row);}
 function renderAll(){$('sendReview').hidden=!TACTIL||!medicines().length;$('sendReviewStatus').textContent='';renderReview();renderOrder();renderFractionWarnings();}
 function prescriptionKey(m){return JSON.stringify([m.rawName,m.rawPauta,m.drugKey,m.strength,m.dose,m.route,m.interval,m.otherInterval,m.components]);}
-const EDITABLES=['excluded','confirmed','manualOrder','schedule','extraSlot','avkText','verified48','timeSlots','slotTouched','slotAmounts','amountEdited','irregular','avkSlot','inhalerDevice','chamber','weekDay','monthDay'];
+const EDITABLES=['excluded','confirmed','manualOrder','schedule','extraSlot','avkText','verified48','timeSlots','slotTouched','slotAmounts','amountEdited','irregular','avkSlot','inhalerDevice','chamber','weekDay','monthDay','presentacion'];
 function preserveEdits(previous,previousOrder,previousPpi){const old=new Map(),fresh=new Map();for(const m of previous){const k=prescriptionKey(m);if(!old.has(k))old.set(k,[]);old.get(k).push(m);}for(const m of medicines()){const k=prescriptionKey(m);if(!fresh.has(k))fresh.set(k,[]);fresh.get(k).push(m);}const idMap=new Map();for(const [k,newItems] of fresh){const oldItems=old.get(k);if(newItems.length!==1||oldItems?.length!==1)continue;const a=oldItems[0],b=newItems[0];for(const field of EDITABLES)if(a[field]!==undefined)b[field]=JSON.parse(JSON.stringify(a[field]));idMap.set(a.id,b.id);if(previousPpi.has(a.id))ppiDecisions.set(b.id,JSON.parse(JSON.stringify(previousPpi.get(a.id))));}const retained=previousOrder.map(x=>idMap.get(x)).filter(Boolean);const sorted=A.sort(medicines().map(x=>({...x,excluded:false})),$('sortSelect').value).map(x=>x.id);order=[...retained,...sorted.filter(x=>!retained.includes(x))];return retained.length;}
 // Estado inicial de cada medicamento, antes de los cambios hechos en el apartado 2.
 function prepararItems(l){for(const m of l)if(m.kind==='drug'){m.verified48='';m.slotAmounts=A.suggestedSchedule(m)||[0,0,0,0,0];m._choose48=false;m._confirmHalfPending=false;m.avkSlot=null;m.irregularOpen=false;m.editSlot=null;m.amountEdited=false;}return l;}

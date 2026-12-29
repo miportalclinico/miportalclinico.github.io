@@ -28,10 +28,11 @@ function findCombo(item){const raw=normAlias(item.rawName||item.name||'');const 
  return combos.find(c=>c.aliases.some(a=>a&&startsAs(raw,a))||c.components.join('/')===key)||null;
 }
 function ingredientsFor(item){if(item.kind!=='drug')return {ingredientIds:[],combo:null,uncertain:true};
- if(item.components?.length>1){const resolved=item.components.map(c=>{const k=normAlias(c);return Array.from(catalogue.keys()).find(id=>normAlias(id)===k)||aliases.find(a=>a.alias===k)?.id;});return {ingredientIds:resolved.filter(Boolean),combo:item.components.join('/'),uncertain:resolved.some(x=>!x)||item.identificationComplete===false};}
+ if(item.components?.length>1){const resolved=item.components.map(c=>{const k=normAlias(c).replace(/^insulina .*/,'insulina');return Array.from(catalogue.keys()).find(id=>normAlias(id)===k)||aliases.find(a=>a.alias===k)?.id;});return {ingredientIds:resolved.filter(Boolean),combo:item.components.join('/'),uncertain:resolved.some(x=>!x)||item.identificationComplete===false};}
  const combo=findCombo(item);
  if(combo)return {ingredientIds:combo.components.filter(id=>catalogue.has(id)),combo:combo.id,uncertain:combo.components.some(id=>!catalogue.has(id))};
- const k=normAlias(item.drugKey||'');
+ // Todas las insulinas comparten reglas: «insulina lispro bifásica», «insulina NPH»…
+ const k=normAlias(item.drugKey||'').replace(/^insulina .*/,'insulina');
  let id=Array.from(catalogue.keys()).find(i=>normAlias(i)===k);
  if(!id){const raw=normAlias(item.rawName||'');const found=aliases.find(x=>startsAs(raw.replace(/^(?:cronico|agudo) /,''),x.alias));if(found)id=found.id;}
  // Las combinaciones no verificadas no se expanden por coincidencia de palabras.

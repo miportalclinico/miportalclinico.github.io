@@ -11,7 +11,7 @@ Bisoprolol | 2,5 mg | 0,5 unidad | VO | cada 24 h | franjas: de 0.5
 Digoxina | 0,25 mg | 1 unidad | VO | cada 24 h | días: lunes, miércoles, viernes
 Alendronato | 70 mg | 1 unidad | VO | semanal
 Metformina | 850 mg | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
-Insulina glargina | 100 UI | 18 UI | SC | cada 24 h
-Insulina aspart | - | 4 UI | SC | en desayuno, comida y cena
+Insulina glargina | - | 18 UI | SC | cada 24 h | franjas: ce 18
+Insulina aspart | - | 4 UI | SC | en desayuno, comida y cena | franjas: de 4, co 4, ce 4
 Salbutamol | 100 µg | 2 INHALACIONES | IN | cada 6 h
 Fentanilo | 25 µg | 1 unidad | TD | cada 72 h

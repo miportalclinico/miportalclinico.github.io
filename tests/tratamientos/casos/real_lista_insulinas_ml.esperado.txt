@@ -10,6 +10,7 @@ Hierro | 40 mg | 40 mg | VO | cada 24 h | franjas: de 1
 Linagliptina | 5 mg | 5 mg | VO | cada 24 h
 Megestrol | 160 mg | 160 mg | VO | cada 24 h
 Insulina aspart | - | 22 UI | SC | cada 24 h
+    {revisar: 22 UI cada 24 h: reparte las unidades entre las comidas.}
 Omeprazol | 20 mg | 20 mg | VO | cada 24 h
 Furosemida | 40 mg | 40 mg | VO | cada 24 h | franjas: de 1
-Insulina glargina | - | 34 UI | SC | cada 24 h
+Insulina glargina | - | 34 UI | SC | cada 24 h | franjas: ce 34
