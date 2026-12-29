@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 29/12/2026 (Claude, Analíticas: filtrado CKD-EPI 2021).
 > Última actualización: 29/12/2026 (Claude, Revisión de tratamientos: insulinas, semanales y mensuales).
 > Última actualización: 28/12/2026 (Claude, Vademécum: dudas 3 a 14 resueltas por Javier).
 > Última actualización: 28/12/2026 (Claude, Vademécum: perfusiones cotejadas con bibliografía).
@@ -72,6 +73,14 @@
 > Última actualización: 08/12/2026 (Claude).
 
 
+
+## 29/12/2026 · Claude · Analíticas: filtrado CKD-EPI 2021 (pedido por Javier)
+
+- Primera casilla de «Renal» en Mis preferencias (`optCkdEpi`, clave `ckdEpi`, desactivada de entrada). Escribe «FGe (CKD-EPI 2021) 37 mL/min/1,73 m2» detrás de la creatinina, en los tres perfiles y en el Evolucionador (ahí, solo con la edad y el sexo de cada informe).
+- Fórmula en `src/analiticas/filtrado.ts` (`LabEditor.egfr(items, edad, sexo)`), igual a la de `funcion_renal.html`; una prueba las compara.
+- **Edad y sexo** (`#patientBar`) están ahora en el apartado 2, sobre el informe, y aparecen al procesar. Si faltan, se piden ahí. En «Calculadoras» hay una copia del mismo dato (`data-patient`). Se borran con cada analítica nueva y se conservan al cambiar de fecha.
+- Si el laboratorio ya da un filtrado, el calculado no entra en el informe salvo «Añadir al informe» en Índices. No se calcula en menores de 18 años ni con creatinina «<x».
+- Se lee también «Edad: 72 años» cuando no hay fecha de nacimiento. Pruebas: `tests/analiticas_filtrado.test.js`.
 
 ## 29/12/2026 · Claude · Revisión de tratamientos: semanales y mensuales (pedido por Javier)
 

@@ -1,6 +1,6 @@
 
 'use strict';
-const $=x=>document.getElementById(x), L=window.LabEditor, KEYS={omitPending:'optOmitPending',normal:'optNormal',units:'optUnits',rnl:'optRnl',nonhdl:'optNonhdl',hemogramShort:'optHemogramShort',includeStandard:'optIncludeStandard',inferUnits:'optInferUnits',cmi:'optCmi',differentialPct:'optDifferentialPct',urineGap:'optUrineGap',fena:'optFena',feurea:'optFeurea',ureaRatio:'optUreaRatio',crRatio:'optCrRatio',rfi:'optRfi',anionGap:'optAnionGap',deltaRatio:'optDeltaRatio',tibc:'optTibc',ionSymbols:'optIonSymbols',sodiumCorr:'optSodiumCorr',light:'optLight',lightMod:'optLightMod',rFactor:'optRFactor',saag:'optSaag',mentzer:'optMentzer',lcrCorr:'optLcrCorr'};
+const $=x=>document.getElementById(x), L=window.LabEditor, KEYS={omitPending:'optOmitPending',normal:'optNormal',units:'optUnits',rnl:'optRnl',nonhdl:'optNonhdl',hemogramShort:'optHemogramShort',includeStandard:'optIncludeStandard',inferUnits:'optInferUnits',cmi:'optCmi',differentialPct:'optDifferentialPct',urineGap:'optUrineGap',fena:'optFena',feurea:'optFeurea',ureaRatio:'optUreaRatio',crRatio:'optCrRatio',rfi:'optRfi',anionGap:'optAnionGap',deltaRatio:'optDeltaRatio',tibc:'optTibc',ionSymbols:'optIonSymbols',sodiumCorr:'optSodiumCorr',light:'optLight',lightMod:'optLightMod',rFactor:'optRFactor',saag:'optSaag',mentzer:'optMentzer',lcrCorr:'optLcrCorr',ckdEpi:'optCkdEpi'};
 let importedMetadata=null;let lastNormalProfile='completo';let parsed=null,selected={},generated='',manual=false,confirmRegen=false;
 // Tabla con una columna por fecha: qué fecha se ve («evolucion» = todas, con «->»).
 let dateColumns=null,dateChoice=-1;
@@ -304,7 +304,7 @@ function plainReport(t){// Sin superíndices ni subíndices en el texto copiable
 function markStale(){if(parsed){if(manual)outputStatus('Has editado el texto. Las opciones han cambiado; pulsa Regenerar si deseas sustituirlo.');else regenerate(true);}window.dispatchEvent(new Event('lab-preferences-updated'));}
 function regenerate(force=false){if(!parsed){outputStatus('Procesa una analítica primero.');return;}
  if(manual&&!force&&!confirmRegen){confirmRegen=true;outputStatus('Tienes cambios manuales. Vuelve a pulsar Regenerar para sustituirlos, o usa «Deshacer cambios manuales».');return;}
- confirmRegen=false;syncOnDemand();const opts=readOpts();const fopts=formatOpts();if(opts.profile==='evolutivo'){fopts.units=false;fopts.inferUnits=false;fopts.gasFormat='barras';fopts.normal=false;}const res=L.format(parsed,fopts,selected,opts.profile==='evolutivo'?{}:automaticExtras());updateReview(res);$('parseAlert').hidden=!res.blocked;$('parseAlert').textContent=res.blocked||'';
+ confirmRegen=false;syncOnDemand();const opts=readOpts();const fopts=formatOpts();if(opts.profile==='evolutivo'){fopts.units=false;fopts.inferUnits=false;fopts.gasFormat='barras';fopts.normal=false;}const res=L.format(parsed,fopts,selected,opts.profile==='evolutivo'?{egfr:automaticExtras().egfr}:automaticExtras());updateReview(res);$('parseAlert').hidden=!res.blocked;$('parseAlert').textContent=res.blocked||'';
  if(res.blocked){outputStatus('Generación detenida: revisa el aviso.');return;}
  const reportExtras=[...addedResults.values()].filter(Boolean);const evolution=dateColumns&&dateChoice==='evolucion'?L.evolution(dateColumns,fopts,selected):'';generated=plainReport([evolution||res.output,...reportExtras].filter(Boolean).join('\n'));$('outputText').value=generated;manual=false;$('restoreBtn').hidden=true;outputStatus(res.pending.length?'Resultado generado. Revisa los '+res.pending.length+' elementos pendientes.':'Resultado generado. Puedes editarlo y copiarlo.');}
 function renderDateBar(){
@@ -317,12 +317,13 @@ function process(choice){let raw=$('rawInput').value;if(!raw.trim()){$('inputSta
  // De entrada, la fecha más reciente; en «Evolución», la revisión es también la de la más reciente.
  dateColumns=L.dateTable(raw);
  if(dateColumns){const last=dateColumns.columns.length-1;dateChoice=choice==='evolucion'||choice>=0?choice:last;raw=dateColumns.columns[dateChoice==='evolucion'?last:dateChoice].text;}
- parsed=L.parse(raw);if(dateColumns)parsed.unrecognized.push(...dateColumns.notes);renderDateBar();if(parsed.personal){$('outputText').value='';$('parseAlert').hidden=false;$('parseAlert').textContent='Posibles datos identificativos: se ha detenido la revisión y no se ha generado ningún informe. Retira esos datos del texto original.';$('inputStatus').textContent='Documento no procesado por protección de datos.';parsed=null;return;}selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();onDemandIndices.clear();resetPatientContext();const meta=importedMetadata||window.LabFileReader.metadata(raw);if(meta.age!==null&&meta.age!==undefined)setInput('patientAge',meta.age);if(meta.sex)$('patientSex').value=meta.sex;autoFillCalculators();synchronizePatientInputs();$('gasField').classList.toggle('hidden',!parsed.seenGas);$('gasType').value=parsed.gas.sourceType||'';buildSections();manual=false;confirmRegen=false;generated='';$('restoreBtn').hidden=true;$('outputText').value='';$('inputStatus').textContent='Análisis completado localmente: '+(parsed.items.length+parsed.cultures.length)+' valores o cultivos identificados.';regenerate(true);showTab('review');foldInput(true);if(meta.date||meta.sex||meta.age!=null||meta.service){$('inputStatus').textContent+=' '+[meta.date,meta.sex==='male'?'Hombre':meta.sex==='female'?'Mujer':'',meta.age!=null?meta.age+' años':'',meta.service].filter(Boolean).join(' · ');}}
+ parsed=L.parse(raw);if(dateColumns)parsed.unrecognized.push(...dateColumns.notes);renderDateBar();if(parsed.personal){$('outputText').value='';$('parseAlert').hidden=false;$('parseAlert').textContent='Posibles datos identificativos: se ha detenido la revisión y no se ha generado ningún informe. Retira esos datos del texto original.';$('inputStatus').textContent='Documento no procesado por protección de datos.';parsed=null;return;}selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();onDemandIndices.clear();const kept=choice===undefined?null:['patientAge','patientWeight','patientSex'].map(id=>[id,$(id).value]);resetPatientContext();const meta=importedMetadata||window.LabFileReader.metadata(raw);if(meta.age!==null&&meta.age!==undefined)setInput('patientAge',meta.age);if(meta.sex)$('patientSex').value=meta.sex;for(const [id,v] of kept||[])if(v)$(id).value=v;// otra fecha del mismo paciente
+ autoFillCalculators();synchronizePatientInputs();$('patientBar').hidden=false;if(egfrData()?.fromLab)suppressedIndices.add('ckdEpi');$('gasField').classList.toggle('hidden',!parsed.seenGas);$('gasType').value=parsed.gas.sourceType||'';buildSections();manual=false;confirmRegen=false;generated='';$('restoreBtn').hidden=true;$('outputText').value='';$('inputStatus').textContent='Análisis completado localmente: '+(parsed.items.length+parsed.cultures.length)+' valores o cultivos identificados.';regenerate(true);showTab('review');foldInput(true);if(meta.date||meta.sex||meta.age!=null||meta.service){$('inputStatus').textContent+=' '+[meta.date,meta.sex==='male'?'Hombre':meta.sex==='female'?'Mujer':'',meta.age!=null?meta.age+' años':'',meta.service].filter(Boolean).join(' · ');}}
 $('processBtn').addEventListener('click',()=>process());$('suggestAlert').addEventListener('click',()=>{showTab('review');$('suggestBlock').scrollIntoView({behavior:'smooth',block:'nearest'});});$('rawInput').addEventListener('input',()=>{importedMetadata=null;});
 function foldInput(on){$('inputPanel').classList.toggle('folded',on);$('inputFoldBar').hidden=!on;}
 $('editInputBtn').addEventListener('click',()=>{foldInput(false);$('rawInput').focus();});
 $('newInputBtn').addEventListener('click',()=>{$('clearBtn').click();$('rawInput').focus();});
-$('clearBtn').addEventListener('click',()=>{foldInput(false);importedMetadata=null;$('rawInput').value='';$('outputText').value='';$('documentFile').value='';$('retirePdfBtn').hidden=true;$('fileStatus').textContent='No lee escaneados.';$('inputStatus').textContent='';$('outputStatus').textContent='';$('parseAlert').hidden=true;$('gasField').classList.add('hidden');parsed=null;dateColumns=null;renderDateBar();selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();onDemandIndices.clear();generated='';manual=false;confirmRegen=false;$('restoreBtn').hidden=true;clearContext();$('issuesPreview').innerHTML='<span class="empty">Procesa una analítica para revisar sus resultados.</span>';$('indicesList').replaceChildren();$('indicesBadge').textContent='';$('readCheck').hidden=true;$('autoBlock').hidden=true;$('castBlock').hidden=true;$('smearBlock').hidden=true;$('fluidBlock').hidden=true;$('monoBlock').hidden=true;renderSuggestions([]);$('readCheck').replaceChildren();$('countWarning').textContent='0 alterados';$('countCritical').textContent='0 críticos';$('sectionChecks').innerHTML='<span class="empty">Primero procesa una analítica para ver sus apartados.</span>';});
+$('clearBtn').addEventListener('click',()=>{foldInput(false);importedMetadata=null;$('rawInput').value='';$('outputText').value='';$('documentFile').value='';$('retirePdfBtn').hidden=true;$('fileStatus').textContent='No lee escaneados.';$('inputStatus').textContent='';$('outputStatus').textContent='';$('parseAlert').hidden=true;$('gasField').classList.add('hidden');parsed=null;dateColumns=null;renderDateBar();selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();onDemandIndices.clear();generated='';manual=false;confirmRegen=false;$('restoreBtn').hidden=true;clearContext();$('patientBar').hidden=true;$('issuesPreview').innerHTML='<span class="empty">Procesa una analítica para revisar sus resultados.</span>';$('indicesList').replaceChildren();$('indicesBadge').textContent='';$('readCheck').hidden=true;$('autoBlock').hidden=true;$('castBlock').hidden=true;$('smearBlock').hidden=true;$('fluidBlock').hidden=true;$('monoBlock').hidden=true;renderSuggestions([]);$('readCheck').replaceChildren();$('countWarning').textContent='0 alterados';$('countCritical').textContent='0 críticos';$('sectionChecks').innerHTML='<span class="empty">Primero procesa una analítica para ver sus apartados.</span>';});
 $('outputText').addEventListener('input',()=>{manual=$('outputText').value!==generated;$('restoreBtn').hidden=!manual;confirmRegen=false;outputStatus(manual?'Texto modificado manualmente; tus cambios se conservarán hasta regenerar.':'Texto generado sin modificaciones.');});
 $('regenBtn').addEventListener('click',()=>regenerate());
 $('tabReview').addEventListener('click',()=>showTab('review'));$('tabIndices').addEventListener('click',()=>showTab('indices'));$('tabCalculators').addEventListener('click',()=>showTab('calculators'));
@@ -406,7 +407,20 @@ function synchronizePatientInputs(){
  renderCalculators();
 }
 $('fibAge').addEventListener('input',()=>{$('fibAge').dataset.fromPatient='no';renderCalculators();});
-for(const id of ['patientAge','patientWeight','patientSex'])$(id).addEventListener(id==='patientSex'?'change':'input',synchronizePatientInputs);
+// Edad y sexo se escriben en el apartado 2 (o en Calculadoras, que es el mismo dato) y rehacen el filtrado.
+function patientChanged(){synchronizePatientInputs();if(parsed&&$('optCkdEpi').checked)markStale();else renderPatientNote();}
+for(const id of ['patientAge','patientWeight','patientSex'])$(id).addEventListener(id==='patientSex'?'change':'input',id==='patientWeight'?synchronizePatientInputs:patientChanged);
+const patientCopies=[...document.querySelectorAll('[data-patient]')];
+for(const f of patientCopies)f.addEventListener(f.tagName==='SELECT'?'change':'input',()=>{$(f.dataset.patient).value=f.value;patientChanged();});
+function egfrData(){return parsed?L.egfr(parsed.items,getInput('patientAge'),$('patientSex').value):null;}
+function egfrStage(v){return v>=90?'G1: normal o alto.':v>=60?'G2: descenso leve.':v>=45?'G3a: descenso leve o moderado.':v>=30?'G3b: descenso moderado o grave.':v>=15?'G4: descenso grave.':'G5: fallo renal.';}
+function renderPatientNote(){
+ const g=$('optCkdEpi').checked?egfrData():null,ask=!!g&&!g.fromLab&&g.missing.length>0,note=$('patientNote');
+ $('patientAge').classList.toggle('missing',ask&&g.missing.includes('edad'));$('patientSex').classList.toggle('missing',ask&&g.missing.includes('sexo'));
+ note.classList.toggle('ask',ask);
+ const text=!g?'':ask?'Falta '+(g.missing.length>1?'la edad y el sexo':g.missing[0]==='edad'?'la edad':'el sexo')+' para calcular el filtrado.':g.fromLab?'El laboratorio ya da el filtrado.':g.child?'CKD-EPI 2021 solo sirve en adultos.':'';
+ if(note.textContent!==text)note.textContent=text;
+}
 function autoFillCalculators(){
  if(!parsed){clearContext();return;}
  const gas=firstKey('gasometria','hco3');const na=firstKey('bioquimica','sodio'),glu=firstKey('bioquimica','glucosa');
@@ -426,6 +440,7 @@ function autoFillCalculators(){
 function clearContext(){for(const id of ['patientAge','patientWeight','fibAge','fibAst','fibAlt','fibPlatelets','bicActual','bicWeight','bicTarget','naActual','naGlucose','waterNa','waterWeight','rpiRetic','rpiHct','lipTotal','lipHdl','lipLdl','lipTg'])setInput(id,'');$('patientSex').value='';$('waterSex').value='';$('waterAge').value='adult';renderCalculators();}
 function getInput(id){return tryNum($(id).value);}
 function renderCalculators(){
+ for(const f of patientCopies)if(f!==document.activeElement)f.value=$(f.dataset.patient).value;
  for(const id of ['bic','katz','hillier','water','fib4'])activeResults.delete(id);
  const a=getInput('bicActual'),w=getInput('bicWeight'),t=getInput('bicTarget');
  const bicDef=window.PCBicarbonato.deficit(w,a,t);
@@ -481,7 +496,7 @@ function firstVal(sec,key,kind){return unitValue(firstKey(sec,key),kind);}
 function makeIndex(id,label,value,unit,interpretation,ranges,dec=2,fixed=false){
  if(!Number.isFinite(value))return null;
  const formatted=fixed?Number(value).toLocaleString('es-ES',{minimumFractionDigits:dec,maximumFractionDigits:dec}):fmtNum(value,dec);
- const section=({rnl:'hemograma',rpi:'hemograma',urineGap:'orina',ammonium:'orina',fena:'orina',feurea:'orina',ureaRatio:'orina',crRatio:'orina',rfi:'orina',anionGap:'gasometria',anionGapCorr:'gasometria',deltaRatio:'gasometria',tibc:'ferrico',lipTotal:'lipidico',lipTg:'lipidico',lipLdl:'lipidico',nonhdl:'lipidico',sodiumCorr:'bioquimica',mentzer:'hemograma',rFactor:'bioquimica',saag:'liq_ascitico',lcrLeu:'liq_lcr',lcrProt:'liq_lcr'})[id]||'otros';
+ const section=({rnl:'hemograma',rpi:'hemograma',urineGap:'orina',ammonium:'orina',fena:'orina',feurea:'orina',ureaRatio:'orina',crRatio:'orina',rfi:'orina',anionGap:'gasometria',anionGapCorr:'gasometria',deltaRatio:'gasometria',tibc:'ferrico',lipTotal:'lipidico',lipTg:'lipidico',lipLdl:'lipidico',nonhdl:'lipidico',sodiumCorr:'bioquimica',mentzer:'hemograma',rFactor:'bioquimica',saag:'liq_ascitico',lcrLeu:'liq_lcr',lcrProt:'liq_lcr',ckdEpi:'bioquimica'})[id]||'otros';
  return {id,label,value:formatted,unit:unit||'',kind:'index',section,short:label+': '+formatted+(unit?' '+unit:''),inline:label+' '+formatted+(unit?' '+unit:''),interpretation,ranges};
 }
 function indexData(force=onDemandIndices){
@@ -495,6 +510,7 @@ function indexData(force=onDemandIndices){
   const corrected=pna+2.4*(glucose-100)/100;
   add(makeIndex('sodiumCorr','Sodio corregido por glucemia',corrected,'mmol/L',corrected<135?'Sigue bajo tras corregir: la hiperglucemia no explica por sí sola la hiponatremia.':corrected>145?'Alto tras corregir: orienta a déficit de agua libre.':pna<135?'Normal tras corregir: la hiponatremia medida se explica por la hiperglucemia.':'Normal tras corregir.','Suma 2,4 mmol/L por cada 100 mg/dL de glucosa por encima de 100. Con el factor clásico de 1,6 serían '+fmtNum(pna+1.6*(glucose-100)/100,1)+' mmol/L.',1));
  }
+ if(opts.ckdEpi){const g=egfrData();if(g&&g.value!==null)add(makeIndex('ckdEpi','Filtrado glomerular (CKD-EPI 2021)',Math.round(g.value),'mL/min/1,73 m²',egfrStage(Math.round(g.value))+(g.fromLab?' El laboratorio ya da un filtrado; este no entra en el informe si no lo añades.':'')+' No es fiable si la creatinina está cambiando (fracaso renal agudo).','Con creatinina '+fmtNum(g.creatinine,2)+' mg/dL, '+getInput('patientAge')+' años, '+($('patientSex').value==='male'?'hombre':'mujer')+'. La enfermedad renal crónica exige más de 3 meses.',0));}
  const una=firstVal('orina_bioq','sodio_orina','sodium'),ucr=firstVal('orina_bioq','creatinina_orina','creat'),uu=firstVal('orina_bioq','urea_orina','urea');
  const valid=(...xs)=>xs.every(x=>x!==null&&Number.isFinite(x)&&x>0);
  if(opts.urineGap){const g=L.urineGap(parsed.items);if(g){add(makeIndex('urineGap','Gap osmolar urinario',g.gap,'mOsm/kg (aprox.)',g.gap<0?'Valor negativo: revisar muestra, unidades y osmoles.':'En acidosis metabólica hiperclorémica: '+(g.gap<150?'sugiere amonio insuficiente.':g.gap<=200?'zona limítrofe, interpretar con cautela.':'sugiere respuesta de amonio conservada.'),'Basal 10–100; acidosis <150 orienta a defecto renal; >200 respuesta conservada. Misma muestra; interferencias por osmoles no medidos. EMCrit / Berend / Core Curriculum 2025.',1));if(g.ammonium!==null)add(makeIndex('ammonium','Amonio urinario estimado',g.ammonium,'mmol/L','Estimación por mitad del gap, no medición directa.','Interpretar junto a acidosis, diuresis y función renal.',1));}}
@@ -604,7 +620,7 @@ function waterForm(){
  const box=document.createElement('div'),grid=document.createElement('div');box.className='indexCard';grid.className='toolGrid suggestWater';
  for(const [id,label] of [['patientWeight','Peso (kg)'],['patientSex','Sexo'],['patientAge','Edad (años)']]){
   const l=document.createElement('label'),src=$(id),f=src.cloneNode(true);f.removeAttribute('id');f.dataset.from=id;f.value=src.value;
-  f.addEventListener(src.tagName==='SELECT'?'change':'input',()=>{src.value=f.value;synchronizePatientInputs();});
+  f.addEventListener(src.tagName==='SELECT'?'change':'input',()=>{src.value=f.value;if(id==='patientWeight')synchronizePatientInputs();else patientChanged();});
   l.append(document.createTextNode(label),f);grid.append(l);
  }
  const val=document.createElement('output');val.className='indexValue';const why=document.createElement('p');why.className='meaning';
@@ -636,14 +652,15 @@ function renderSuggestions(list){
  box.append(mk('p','autoFoot','Orientativo. Se sugieren según los valores de esta analítica; para calcular un índice siempre, actívalo en Mis preferencias.'));
 }
 function automaticExtras(){
- const bySection={};let sodiumCorrection=null;
- if(!parsed)return{bySection,sodiumCorrection};
+ const bySection={};let sodiumCorrection=null,egfr='';
+ if(!parsed)return{bySection,sodiumCorrection,egfr};
  for(const r of indexData()){
   if(suppressedIndices.has(r.id))continue;
   if(r.id==='sodiumCorr'){sodiumCorrection=r.value;continue;}
+  if(r.id==='ckdEpi'){egfr=r.value;continue;}
   (bySection[r.section]??=[]).push(r.inline);
  }
- return{bySection,sodiumCorrection};
+ return{bySection,sodiumCorrection,egfr};
 }
 function indexCard(r){
  const card=document.createElement('div');card.className='indexCard';
@@ -678,5 +695,5 @@ function renderIndices(){
  if(!out.length){const t=document.createElement('span');t.className='empty';t.textContent='No hay índices disponibles con las preferencias y datos actuales.';dest.append(t);}
  else for(const r of out){activeResults.set(r.id,r);dest.append(indexCard(r));}
  renderSuggestions(suggested);
- updateToolVisibility();updateAddedResults();renderAllActionButtons();
+ renderPatientNote();updateToolVisibility();updateAddedResults();renderAllActionButtons();
 }
