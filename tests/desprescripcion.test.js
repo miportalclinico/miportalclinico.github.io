@@ -33,18 +33,22 @@ const C = cargarAnalizador();
 const D = cargarModulo();
 const A = C.TreatmentAnalyzer;
 
-function avisos(texto, edad) {
+function avisos(texto, edad, diagnosticos = []) {
   const items = A.parse(texto).items;
   // La interfaz marca las franjas horarias antes de evaluar: aquí se hace igual.
   for (const m of items) if (m.kind === 'drug') m.slotAmounts = A.suggestedSchedule(m) || [0, 0, 0, 0, 0];
   return D.evaluar(items, edad, {
     nombre: (m) => A.displayName(m), prn: (m) => /a demanda|si precisa|\bprn\b/i.test(A.getFrequency(m)),
     unidades: (m) => A.unitsPerDose(m),
-  });
+  }, diagnosticos);
 }
-const ids = (texto, edad) => avisos(texto, edad).map((x) => x.id).sort();
+function faltan(texto, diagnosticos, edad = 84) {
+  const items = A.parse(texto).items;
+  return D.faltantes(items, edad, diagnosticos, {nombre: (m) => A.displayName(m)}).map((x) => x.id).sort();
+}
+const ids = (texto, edad, dx) => avisos(texto, edad, dx).map((x) => x.id).sort();
 // «ibp-dosis-plena-<id del medicamento>»: basta con que empiece por el nombre de la regla.
-const hay = (texto, id, edad = 84) => ids(texto, edad).some((x) => x === id || x.startsWith(id + '-'));
+const hay = (texto, id, edad = 84, dx = []) => ids(texto, edad, dx).some((x) => x === id || x.startsWith(id + '-'));
 
 test('Antiinflamatorio con anticoagulante, con antiagregante y con corticoide: aviso rojo', () => {
   assert.ok(hay('Acenocumarol 4 mg según pauta\nIbuprofeno 600 mg cada 8 horas', 'aine-anticoagulante'));
@@ -178,4 +182,110 @@ test('El bloque sale en la revisión y la edad añade sus avisos', () => con('an
   });
   assert.equal(await cuenta(), 1);
   assert.ok(!(await c.page.inputValue('#outputText')).includes('REVISIÓN DE LA MEDICACIÓN'));
+}));
+
+// ---- Segunda tanda: avisos que dependen de un diagnóstico marcado y tratamientos que podrían faltar ----
+
+test('Sin marcar nada, los avisos por diagnóstico no salen', () => {
+  const texto = 'Ibuprofeno 600 mg cada 8 horas\nLorazepam 1 mg 0-0-1\nSolifenacina 5 mg 1-0-0\nHidroclorotiazida 25 mg 1-0-0';
+  for (const id of ['caidas-sedantes', 'ic-aine', 'erc-aine', 'prostata-antimuscarinico', 'gota-tiazida']) {
+    assert.ok(!hay(texto, id), id + ' no debe salir sin marcar el diagnóstico');
+  }
+});
+
+test('Cada casilla saca su aviso', () => {
+  const casos = [
+    ['Lorazepam 1 mg 0-0-1', 'caidas', 'caidas-sedantes'],
+    ['Quetiapina 25 mg 0-0-1', 'demencia', 'demencia-antipsicotico'],
+    ['Ibuprofeno 600 mg cada 8 horas', 'ic', 'ic-aine'],
+    ['Verapamilo 120 mg cada 12 horas', 'ic', 'ic-inotropo-negativo'],
+    ['Ibuprofeno 600 mg cada 8 horas', 'erc', 'erc-aine'],
+    ['Ibuprofeno 600 mg cada 8 horas', 'ulcera', 'ulcera-aine'],
+    ['Acenocumarol 4 mg según pauta', 'ulcera', 'ulcera-sin-protector'],
+    ['Propranolol 40 mg cada 12 horas', 'epoc', 'epoc-betabloqueante'],
+    ['Lorazepam 1 mg 0-0-1', 'epoc', 'epoc-sedantes'],
+    ['Solifenacina 5 mg 1-0-0', 'prostata', 'prostata-antimuscarinico'],
+    ['Solifenacina 5 mg 1-0-0', 'glaucoma', 'glaucoma-antimuscarinico'],
+    ['Verapamilo 120 mg cada 12 horas', 'estrenimiento', 'estrenimiento-farmacos'],
+    ['Hidroclorotiazida 25 mg 1-0-0', 'gota', 'gota-tiazida'],
+    ['Prednisona 10 mg 1-0-0', 'osteoporosis', 'osteoporosis-corticoide'],
+  ];
+  for (const [texto, dx, id] of casos) {
+    assert.ok(hay(texto, id, 84, [dx]), id + ' debe salir con «' + dx + '»');
+  }
+});
+
+test('Con protección gástrica no se pide otra vez', () => {
+  assert.ok(!hay('Acenocumarol 4 mg según pauta\nOmeprazol 20 mg 1-0-0', 'ulcera-sin-protector', 84, ['ulcera']));
+});
+
+test('El antiinflamatorio deja de avisarse por «pauta fija» si ya hay un aviso rojo por diagnóstico', () => {
+  assert.ok(hay('Ibuprofeno 600 mg cada 8 horas', 'aine-cronico'));
+  assert.ok(!hay('Ibuprofeno 600 mg cada 8 horas', 'aine-cronico', 84, ['ic']));
+});
+
+test('Lo que podría faltar sale solo con su diagnóstico y solo si no lo lleva', () => {
+  assert.deepEqual(faltan('Paracetamol 1 g cada 8 horas', []), []);
+  assert.ok(faltan('Paracetamol 1 g cada 8 horas', ['fa']).includes('falta-anticoagulante'));
+  assert.ok(!faltan('Apixabán 5 mg cada 12 horas', ['fa']).includes('falta-anticoagulante'));
+  assert.ok(faltan('Paracetamol 1 g cada 8 horas', ['isquemica']).includes('falta-antiagregante'));
+  assert.ok(!faltan('Clopidogrel 75 mg 1-0-0', ['isquemica']).includes('falta-antiagregante'));
+  assert.ok(!faltan('Acenocumarol 4 mg según pauta', ['isquemica']).includes('falta-antiagregante'));
+  assert.ok(faltan('Paracetamol 1 g cada 8 horas', ['ictus']).includes('falta-estatina'));
+  assert.ok(!faltan('Atorvastatina 40 mg 0-0-1', ['ictus']).includes('falta-estatina'));
+  assert.ok(faltan('Paracetamol 1 g cada 8 horas', ['ic']).includes('falta-ieca'));
+  assert.ok(!faltan('Enalapril 5 mg 1-0-0', ['ic']).includes('falta-ieca'));
+  assert.ok(!faltan('Valsartán 80 mg 1-0-0', ['ic']).includes('falta-ieca'));
+  assert.ok(faltan('Paracetamol 1 g cada 8 horas', ['ic']).includes('falta-betabloqueante'));
+  assert.ok(!faltan('Bisoprolol 2,5 mg 1-0-0', ['ic']).includes('falta-betabloqueante'));
+  assert.ok(faltan('Metformina 850 mg 1-0-1', ['diabetes', 'erc']).includes('falta-isglt2'));
+  assert.ok(!faltan('Dapagliflozina 10 mg 1-0-0', ['diabetes', 'erc']).includes('falta-isglt2'));
+  assert.ok(!faltan('Metformina 850 mg 1-0-1', ['diabetes']).includes('falta-isglt2'));
+  assert.ok(faltan('Paracetamol 1 g cada 8 horas', ['epoc']).includes('falta-inhalador'));
+  assert.ok(!faltan('Spiriva Respimat 2,5 µg 2 inhalaciones al día', ['epoc']).includes('falta-inhalador'));
+  assert.ok(faltan('Paracetamol 1 g cada 8 horas', ['osteoporosis']).includes('falta-antirresortivo'));
+  assert.ok(!faltan('Ácido alendrónico 70 mg semanal', ['osteoporosis']).includes('falta-antirresortivo'));
+  assert.ok(faltan('Paracetamol 1 g cada 8 horas', ['depresion']).includes('falta-antidepresivo'));
+  assert.ok(!faltan('Sertralina 50 mg 1-0-0', ['depresion']).includes('falta-antidepresivo'));
+  assert.ok(faltan('Paracetamol 1 g cada 8 horas', ['gota']).includes('falta-hipouricemiante'));
+  assert.ok(!faltan('Alopurinol 100 mg 1-0-0', ['gota']).includes('falta-hipouricemiante'));
+});
+
+test('Cada propuesta trae qué, por qué y línea para copiar, sin citar guías', () => {
+  const items = A.parse('Paracetamol 1 g cada 8 horas').items;
+  const lista = D.faltantes(items, 84, ['fa', 'ic', 'epoc', 'osteoporosis', 'depresion', 'gota'], {});
+  assert.ok(lista.length >= 6);
+  const vistos = new Set();
+  for (const f of lista) {
+    for (const campo of ['titulo', 'que', 'porque', 'copia']) assert.ok(f[campo] && f[campo].length > 5, f.id + ' · ' + campo);
+    assert.ok(!vistos.has(f.id));
+    vistos.add(f.id);
+  }
+  const texto = lista.map((f) => [f.titulo, f.que, f.porque, f.copia].join(' ')).join(' ');
+  for (const palabra of ['STOPP', 'START', 'Beers', 'SEMI']) {
+    assert.ok(!new RegExp('\\b' + palabra + '\\b', 'i').test(texto), 'aparece «' + palabra + '»');
+  }
+});
+
+test('En la página: las casillas añaden avisos y lo que podría faltar, y llegan a la copia', () => con('analizador_tratamientos.html', async (c) => {
+  await c.page.fill('#rawInput', 'Ibuprofeno 600 mg cada 8 horas\nFurosemida 40 mg 1-0-0');
+  await c.page.click('#parseButton');
+  await c.page.waitForSelector('.dxChip', {state: 'attached'});
+  const bloque = () => c.page.evaluate(() => {
+    const d = [...document.querySelectorAll('.reviewFold')].find((x) => /evitar o revisar/.test(x.textContent));
+    return [...d.querySelectorAll('.docLabel')].map((n) => n.textContent);
+  });
+  const antes = await bloque();
+  assert.ok(!antes.some((t) => /insuficiencia cardiaca/.test(t)));
+  await c.page.evaluate(() => [...document.querySelectorAll('.dxChip')].find((b) => b.textContent === 'Insuficiencia cardiaca').click());
+  const despues = await bloque();
+  assert.ok(despues.some((t) => /Ibuprofeno · con insuficiencia cardiaca/.test(t)));
+  assert.ok(despues.includes('Inhibidor del eje renina-angiotensina'));
+  // La propuesta también se puede llevar a la copia.
+  await c.page.evaluate(() => {
+    const d = [...document.querySelectorAll('.reviewFold')].find((x) => /evitar o revisar/.test(x.textContent));
+    const ficha = [...d.querySelectorAll('.docInteraction')].find((n) => /renina-angiotensina/.test(n.textContent));
+    [...ficha.querySelectorAll('.despreAcciones button')].find((b) => b.textContent === 'Añadir a la copia').click();
+  });
+  assert.match(await c.page.inputValue('#outputText'), /REVISIÓN DE LA MEDICACIÓN\n- Valorar IECA o ARA-II por la insuficiencia cardiaca\./);
 }));
