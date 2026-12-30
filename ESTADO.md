@@ -76,6 +76,14 @@
 
 
 
+## 30/12/2026 · Claude · Revisión de tratamientos: tarjetas con el modelo A y parches (elegido por Javier)
+
+- **Casillas** (`zonaPauta()` en `src/tratamientos/interfaz/index.ts`): miden siempre lo mismo, con la toma arriba y la cantidad debajo (½, 1½). Tocar una vacía pone 1; tocar una marcada abre el menú flotante (`menuToma()`: ½, 1, 1½, 2, 3, «Otra» y «Quitar»). **Nada de la fila debe moverse al marcar tomas.** Sustituye a «− 1 +», «± Ajustar cantidades» y las flechas ▲▼ (se arrastra, o flechas del teclado en ⠿).
+- **En lugar de las casillas**, según la pauta: día del mes, «Cambiar cada 24 h / 72 h / 7 días» (parches), hora de poner y quitar (nitroglicerina) o la pauta escrita en un recuadro (por horas, descendentes, si precisa). «⋯» pasa a días sueltos, pauta escrita o casillas.
+- **Familias** como títulos, solo con ese orden y mientras cada una siga junta.
+- **Parches** (`parche()` en el núcleo): la copia conserva «/h» y «/24 h»; fentanilo sin frecuencia, cada 72 h; nitroglicerina, de 9 a 23 h salvo que traiga otras horas; «50 mcg/24 h» ya no se toma por la frecuencia (estradiol).
+- El límite de 200 KB al abrir sigue al justo (199,7). La bibliografía del protector gástrico se ha pasado a `ibp.ts`, que se carga después.
+
 ## 30/12/2026 · Claude · Lectores: revisión general de fallos (elegido por Javier)
 
 Casos raros inventados contra los lectores de analíticas, tratamientos y Evolucionador. Una prueba por fallo en `tests/analiticas_fallos.test.js`, `tests/tratamientos_fallos.test.js` y `tests/evolucionador.test.js`. Comparado con la versión anterior en unos 15.800 textos: solo cambia lo que se quería corregir.

@@ -61,3 +61,14 @@ export const INDICACIONES: [string, string[]][] = [
   ]],
   ['No justifican por sí solos', ['Polimedicación', 'AINE en menores de 60 años sin factores de riesgo']],
 ];
+
+/** Bibliografía del bloque (se carga con él, no al abrir la página). */
+export const REFERENCIAS: [string, string][] = [
+  ['AGA · Deprescripción de IBP', 'https://gastro.org/clinical-guidance/de-prescribing-proton-pump-inhibitors-ppis/'],
+  ['Guía de retirada · deprescribing.com', 'https://deprescribing.com/08-alimentary-tract-and-metabolism/01-proton-pump-inhibitors.html'],
+  ['SESCAM · Boletín 1/2023, deprescripción de IBP', 'https://sanidad.castillalamancha.es/sites/sescam.castillalamancha.es/files/documentos/farmacia/bft_2023_1_deprescripcion_ibp_.pdf'],
+  ['Ficha técnica de omeprazol (CIMA)', 'https://cima.aemps.es/cima/dochtml/ft/63983/FT_63983.html'],
+  ['Ficha técnica de famotidina (CIMA)', 'https://cima.aemps.es/cima/dochtml/ft/63319/FT_63319.html'],
+  ['Ficha técnica de almagato (CIMA)', 'https://cima.aemps.es/cima/dochtml/ft/55396/FT_55396.html'],
+  ['Ficha técnica de Gaviscon Forte (CIMA)', 'https://cima.aemps.es/cima/dochtml/ft/79018/FT_79018.html'],
+];
