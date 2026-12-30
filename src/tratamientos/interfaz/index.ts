@@ -35,23 +35,30 @@ const SLOT_NAMES=['Desayuno','Comida','Merienda','Cena','Antes de dormir'];
 const SLOT_SHORT=['Des','Com','Mer','Cena','Dorm'];
 const DAYS_SHORT=['L','M','X','J','V','S','D'];
 function activeAmounts(m){return A.chosenAmounts(m);}
-// Pastillas y jarabes: al tocar una toma salen «−» y «+» de 0,5 en 0,5: en el propio botón con ratón y en una burbuja debajo en el móvil (pedido por Javier).
 function ajustable(m){return !A.isAvk(m)&&!A.isInhaler(m)&&(!m.route||m.route==='VO')&&!/ui$/i.test(m.dose||'')&&!/insulin/.test(A.normal(m.drugKey||''))&&!/colirio|gotas|parche|pomada|crema|\bgel\b|supositorio|nebuliz|nasal|spray|pluma|jeringa|inyect/.test(A.normal(m.rawName));}
 const cantidad=(m,n:number)=>Math.round(n*(A.mlDose(m)||1)*1000)/1000;
+const coma=(n:number)=>String(n).replace('.',',');
+// Cantidad de una casilla: ½, 1½, 0,3; los jarabes, en ml.
+function cifra(m,n:number){const q=cantidad(m,n);if(A.mlDose(m))return coma(q)+' ml';const e=Math.floor(q),f=({25:'¼',50:'½',75:'¾'} as any)[Math.round((q-e)*100)];return f&&Number.isInteger(q*4)?(e||'')+f:coma(q);}
 function toggleSlot(id,j){
  const m=getItem(id);if(!m)return;
  for(const x of items)if(x!==m)x.focoToma=null;
  if(A.isAvk(m)){m.avkSlot=m.avkSlot===j?null:j;renderAll();$('reviewStatus').textContent='Antivitamina K: se indica el momento, siempre según pauta de INR, sin asignar dosis.';return;}
  if(m.interval==='48'&&!m.verified48){m._choose48=true;renderReview();$('reviewStatus').textContent='Confirma primero cómo se administra la pauta de 48 horas.';return;}
  const counts=activeAmounts(m);
- if(ajustable(m)&&counts[j]>0&&m.focoToma!==j){m.focoToma=j;renderReview();$('reviewStatus').textContent='Ajusta la cantidad; para quitar la toma, púlsala otra vez. Con «⋯» puedes escribirla.';return;}
- m.focoToma=counts[j]>0?null:j;
- counts[j]=counts[j]>0?0:(m.verified48==='half'?0.5:ajustable(m)?1:(normalUnitCount(m)||1));
+ // Marcada: se abre (o se cierra) el menú de cantidades, que flota sin mover la tarjeta (modelo elegido por Javier, 30/12/2026).
+ if(counts[j]>0){m.focoToma=m.focoToma===j?null:j;renderReview();enfocar(id,'.slotPill',j);if(m.focoToma===j)enfocar(id,'.menuToma .on');return;}
+ m.focoToma=null;
+ counts[j]=m.verified48==='half'?0.5:ajustable(m)?1:(normalUnitCount(m)||1);
  m.slotAmounts=counts;
  // Pastillas: al marcar una toma se empieza siempre en 1 (en jarabes, la dosis escrita). Lo captado del texto no cambia.
- // Seleccionar una franja no abre ni cierra el editor de cantidades.
- renderAll();$('reviewStatus').textContent=counts[j]?'Toma seleccionada: comprueba la cantidad antes de copiar.':'Toma desactivada.';
+ renderAll();enfocar(id,'.slotPill',j);$('reviewStatus').textContent='';
 }
+// La lista se redibuja entera: se devuelve el foco para seguir con el teclado.
+function enfocar(id,sel,n=0){($('tarjeta-'+id)?.querySelectorAll(sel)[n] as HTMLElement)?.focus({preventScroll:true});}
+function cerrarMenu(){for(const x of items)x.focoToma=null;document.querySelectorAll('.menuToma').forEach(x=>x.remove());document.querySelectorAll('.slotPill[aria-expanded=true]').forEach(x=>x.setAttribute('aria-expanded','false'));}
+document.addEventListener('click',e=>{if(!(e.target as Element).closest?.('.menuToma,.slotPill'))cerrarMenu();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const m=items.find(x=>x.focoToma!=null);if(m){const j=m.focoToma;cerrarMenu();enfocar(m.id,'.slotPill',j);}});
 // Insulina (pedido por Javier): un hueco por comida para escribir las unidades, sin pasos de 0,5.
 // Al escribir no se redibuja la tarjeta: se perdería el cursor.
 function ponerUI(m,j,campo){
@@ -62,58 +69,99 @@ function ponerUI(m,j,campo){
  const aviso=campo.closest('.medRow').querySelector('.avisoInsulina');if(aviso)aviso.hidden=c.some(x=>x>0);
  $('reviewStatus').textContent='';renderOrder();renderChecks();
 }
-function huecosInsulina(m,todas){
+function huecosInsulina(m){
  const caja=el('div','uiHuecos'),q=activeAmounts(m);
  for(let j=0;j<5;j++){
-  if((j===2||j===4)&&!todas&&!(q[j]>0))continue;
-  const l=el('label','uiHueco'+(q[j]>0?' puesta':'')),n=el('input');n.type='text';n.inputMode='decimal';n.maxLength=5;n.autocomplete='off';
+  const l=el('label','uiHueco'+(j===2||j===4?' minor':'')+(q[j]>0?' puesta':'')),n=el('input');n.type='text';n.inputMode='decimal';n.maxLength=5;n.autocomplete='off';
   n.value=q[j]>0?String(q[j]).replace('.',','):'';n.setAttribute('aria-label','Unidades en '+SLOT_NAMES[j]);
   n.addEventListener('input',()=>ponerUI(m,j,n));n.addEventListener('focus',()=>n.select());
   l.append(el('span','',SLOT_SHORT[j]),n);caja.append(l);
  }
- caja.append(el('span','uiUnidad','UI'));return caja;
-}
-function editSlot(id,j){const m=getItem(id);if(!m||A.isAvk(m))return;
- if(m.interval==='48'&&!m.verified48){m._choose48=true;renderReview();return;}
- m.editSlot=m.editSlot===j?null:j;renderReview();
+ return caja;
 }
 function setAmount(id,j,value){const m=getItem(id);if(!m)return;const n=Number(String(value).replace(',','.'));
- if(!Number.isFinite(n)||n<0||n>20){$('reviewStatus').textContent='Introduce entre 0 y 20 unidades, o elimina la toma con «Quitar».';return;}
- const counts=activeAmounts(m);counts[j]=Math.round(n*1e6)/1e6;m.slotAmounts=counts;m.amountEdited=true;if(m.editSlot!=null)m.editSlot=j;
- renderAll();renderClinical();$('reviewStatus').textContent=n?'Unidades actualizadas para los formatos correspondientes.':'Toma eliminada; puedes volver a activarla.';
+ if(!Number.isFinite(n)||n<0||n>20){$('reviewStatus').textContent='Introduce entre 0 y 20 unidades, o quita la toma.';return;}
+ const counts=activeAmounts(m);counts[j]=Math.round(n*1e6)/1e6;m.slotAmounts=counts;m.amountEdited=true;m.focoToma=null;
+ renderAll();renderClinical();enfocar(id,'.slotPill',j);$('reviewStatus').textContent='';
 }
 function confirm48(id,choice){
  const m=getItem(id);if(!m)return;
  if(choice==='half'&&!m._confirmHalfPending){m._confirmHalfPending=true;renderReview();$('reviewStatus').textContent='Comprueba que realmente toma medio comprimido diario (no 0.5 mg).';return;}
- m.verified48=choice;m.slotAmounts=[0,0,0,0,0];m.editSlot=null;m.amountEdited=false;m._choose48=false;m._confirmHalfPending=false;
+ m.verified48=choice;m.slotAmounts=[0,0,0,0,0];m.amountEdited=false;m._choose48=false;m._confirmHalfPending=false;
  renderAll();$('reviewStatus').textContent=choice==='half'?'Confirmado: medio comprimido cada 24 h. No se calculan mg si falta la presentación.':choice==='alternate'?'Pauta cada 48 horas confirmada.':'Pauta de 48 horas sin confirmar.';
 }
-function setDays(id,days){const m=getItem(id);if(!m)return;m.irregular.days=days.slice().sort((a,b)=>a-b);renderAll();}
-function irregularMode(id,mode){const m=getItem(id);if(!m)return;m.irregular.mode=mode;renderAll();}
-function renderIrregular(row,m){
- const toggle=button((m.irregularOpen?'▾':'▸')+' Pauta irregular',()=>{m.irregularOpen=!m.irregularOpen;renderReview();},'irregularToggle'+(A.weeklyData(m)?' active':'') );
- row.append(toggle);
- if(!m.irregularOpen)return;
- const panel=el('div','irregularPanel');
- const line=el('div','irregularMode');const legend=el('label','','Tipo de pauta');const select=el('select');
- [['days','Días concretos de la semana'],['text','Pauta variable por días (texto libre)']].forEach(([v,t])=>{const o=el('option','',t);o.value=v;o.selected=m.irregular.mode===v;select.append(o);});
- select.addEventListener('change',()=>irregularMode(m.id,select.value));line.append(legend,select);panel.append(line);
- if(m.irregular.mode==='days'){
-  panel.append(el('div','minorHeading','Días en que se administra (resto: descanso)'));
-  const buttons=el('div','daysButtons');for(let i=0;i<7;i++){
-   const selected=m.irregular.days.includes(i);const b=button(DAYS_SHORT[i],()=>{const d=new Set(m.irregular.days);selected?d.delete(i):d.add(i);setDays(m.id,[...d]);},'weekday'+(selected?' active':''),A.DAYS[i]);
-   b.setAttribute('aria-pressed',String(selected));buttons.append(b);
-  }panel.append(buttons);
-  const shortcuts=el('div','smallActions');shortcuts.append(button('L-X-V',()=>setDays(m.id,[0,2,4]),'quiet'),button('Todos',()=>setDays(m.id,[0,1,2,3,4,5,6]),'quiet'));panel.append(shortcuts);
-  panel.append(el('p','hint',m.irregular.days.length===0?'No hay días seleccionados: no se generará una pauta semanal.':m.irregular.days.length===7?'Todos los días: no se añade una restricción semanal.':'Se incluirán los días concretos en todos los formatos. Comprueba también las unidades por toma.'));
- }else{
-  panel.append(el('label','fieldLabel','Pauta exacta, con días y cantidades (sin inferencias)'));
-  const ta=el('textarea');ta.rows=3;ta.placeholder='Ej.: lunes 1 comprimido; martes 0.5; miércoles 1...';ta.value=m.irregular.text||'';
-  ta.addEventListener('input',()=>{m.irregular.text=ta.value;renderOrder();renderClinical();});panel.append(ta);
-  panel.append(el('p','hint','El texto se reproducirá tal cual en los tres formatos. Útil para dosis variables según días; comprueba el original.'));
- }
- row.append(panel);
+// «⋯»: de casillas a días sueltos o a la pauta escrita, y al revés.
+function tiposPauta(m){
+ const modo=m.irregular.mode==='text'?2:m.verDias||A.weeklyData(m)?1:0,fila=el('div','tiposPauta');fila.setAttribute('role','group');fila.setAttribute('aria-label','Tipo de pauta');
+ ['Casillas','Días sueltos','Escribir la pauta'].forEach((t,i)=>{const b=button(t,()=>{
+  m.irregular.mode=i===2?'text':'days';if(i!==1)m.irregular.days=[0,1,2,3,4,5,6];m.verDias=i===1;m.verTomas=i<2;m.moreOpen=false;renderAll();renderClinical();
+  if(i===2)enfocar(m.id,'.pautaLibre');
+ },'segBtn');b.setAttribute('aria-pressed',String(modo===i));fila.append(b);});
+ return fila;
 }
+// Pauta con palabras en el sitio de las casillas: por horas, dosis que cambian, si precisa.
+function pautaLibre(m){
+ const texto=m.irregular.mode==='text',ta=el('textarea','pautaLibre');ta.value=texto?m.irregular.text||'':m.otherInterval;ta.rows=ta.value.length>62?3:ta.value.length>30?2:1;
+ ta.placeholder='Ej.: lunes 1; martes ½…';ta.setAttribute('aria-label','Pauta de '+A.displayName(m));
+ if(texto)ta.addEventListener('input',()=>{m.irregular.text=ta.value;renderOrder();});
+ // Se redibuja solo si cambia el tipo de pauta: si no, se perdería el clic que quita el foco del texto.
+ ta.addEventListener('change',()=>{const tipo=()=>isPrn(m)+A.periodKind(m),antes=tipo(),v=ta.value.replace(/\s+/g,' ').trim();if(!texto&&v)m.otherInterval=v;tipo()===antes?(renderOrder(),renderChecks()):renderAll();renderClinical();});
+ return ta;
+}
+function campoNumero(valor,etiqueta:string,cambio:(n:any,campo:any)=>void,min:number,max:number){
+ const n=el('input','campoNum');n.type='text';n.inputMode='numeric';n.maxLength=2;n.autocomplete='off';n.value=valor??'';n.placeholder='–';n.setAttribute('aria-label',etiqueta);
+ n.addEventListener('focus',()=>n.select());
+ n.addEventListener('input',()=>{const t=n.value.trim(),d=Number(t),mal=t!==''&&!(Number.isInteger(d)&&d>=min&&d<=max);n.classList.toggle('mal',mal);$('reviewStatus').textContent=mal?etiqueta+': un número del '+min+' al '+max+'.':'';cambio(t===''||mal?null:d,n);});
+ return n;
+}
+const horasParche=m=>m.parche&&/^de (\d+) a (\d+) h$/.exec(m.otherInterval||'');
+// Lo que va a la derecha del nombre: casillas o lo que pida esa pauta.
+function zonaPauta(m){
+ const tira=el('div','tiraPauta'),marcadas=activeAmounts(m).some(x=>x>0)||m.verTomas,refrescar=()=>{$('tarjeta-'+m.id).querySelector('.detail').textContent=detallePauta(m);renderOrder();};
+ if(m.irregular.mode==='text')return pautaLibre(m);
+ if(m.insulina)return huecosInsulina(m);
+ if(!A.isAvk(m)&&!marcadas){
+  const h=horasParche(m);
+  if(h){const v=[h[1],h[2]],pon=i=>n=>{if(n===null)return;v[i]=n;m.otherInterval=`de ${v[0]} a ${v[1]} h`;refrescar();};
+   tira.append('Poner',campoNumero(h[1],'Hora de poner el parche',pon(0),0,23),'h · quitar',campoNumero(h[2],'Hora de quitar el parche',pon(1),0,23),'h');return tira;}
+  if(m.parche&&!isPrn(m)){
+   tira.append(el('span','','Cambiar cada'));
+   for(const [v,t] of [['24','24 h'],['72','72 h'],['','7 días']]){const on=v?m.interval===v:m.interval==='other'&&m.otherInterval==='semanal',b=button(t,()=>{m.interval=v||'other';m.otherInterval=v?'':'semanal';m.weekDay=null;renderAll();renderClinical();},'opcionParche'+(on?' selected':''));b.setAttribute('aria-pressed',String(on));tira.append(b);}
+   return tira;}
+  const p=A.periodKind(m);
+  if(p==='month'){tira.append('Día',campoNumero(m.monthDay,'Día del mes',n=>{m.monthDay=n;refrescar();},1,31),'del mes');return tira;}
+  if(!p&&m.interval==='other'&&m.otherInterval)return pautaLibre(m);
+ }
+ const slots=el('div','slotPills'),avk=A.isAvk(m);
+ for(let j=0;j<5;j++){
+  const q=avk?(m.avkSlot===j?1:0):activeAmounts(m)[j],t=avk?'✓':cifra(m,q);
+  const b=button('',()=>toggleSlot(m.id,j),'slotPill'+(j===2||j===4?' minor':'')+(q>0?' selected':'')+(A.mlDose(m)?' ml':''));
+  b.append(el('small','',SLOT_SHORT[j]),el('span','',q>0?t:'–'));b.setAttribute('aria-label',SLOT_NAMES[j]+': '+(q>0?avk?'según pauta':t:'sin marcar'));
+  b.setAttribute('aria-pressed',String(q>0));if(!avk&&q>0)b.setAttribute('aria-expanded',String(m.focoToma===j));slots.append(b);
+ }
+ return slots;
+}
+function menuToma(m,j){
+ const ml=A.mlDose(m)||1,q=activeAmounts(m)[j],ops=ml>1?[.5,1,1.5,2]:ajustable(m)?[.5,1,1.5,2,3]:[1,2,3,4],caja=el('div','menuToma');caja.setAttribute('role','group');caja.setAttribute('aria-label','Cantidad en '+SLOT_NAMES[j]);
+ for(const n of ops){const b=button(cifra(m,n).replace(' ml',''),()=>setAmount(m.id,j,n),n===q?'on':'');b.setAttribute('aria-pressed',String(n===q));caja.append(b);}
+ const o=el('input');o.type='text';o.inputMode='decimal';o.placeholder=ml>1?'ml':'Otra';o.value=ops.includes(q)?'':coma(cantidad(m,q));o.setAttribute('aria-label','Otra cantidad en '+SLOT_NAMES[j]);
+ o.addEventListener('change',()=>{if(o.value.trim())setAmount(m.id,j,Number(o.value.trim().replace(',','.'))/ml);});
+ caja.append(o,button('Quitar',()=>setAmount(m.id,j,0),'quitar'));return caja;
+}
+// Segunda línea de la tarjeta: la frecuencia o, si la pauta ya está escrita al lado, de qué tipo es.
+function detallePauta(m){
+ const f=A.getFrequency(m),marcadas=activeAmounts(m).some(x=>x>0);
+ if(m.irregular.mode==='text')return 'pauta escrita';
+ if(!marcadas&&!m.verTomas&&!m.insulina&&!A.isAvk(m)){
+  if(horasParche(m))return 'parche con descanso nocturno';
+  if(m.parche&&f&&!isPrn(m))return 'parche '+f;
+  if(m.interval==='other'&&!A.periodKind(m)&&f)return (isPrn(m)?'si precisa':/\d\s*h\b/.test(f)&&!/cada/.test(f)?'por horas':'pauta escrita')+dosisAparte(m);
+ }
+ return (f||'Pauta no identificada')+dosisAparte(m);
+}
+// La dosis solo si añade algo: ni la misma del nombre ni «1 unidad» con las casillas ya marcadas.
+function dosisAparte(m){const c=fuerza(m),d=m.dose||'';return !d||A.isAvk(m)||[c,m.strength].some(x=>x&&A.normal(x)===A.normal(d))||/unidad/i.test(d)&&activeAmounts(m).some(x=>x>0)?'':' · Dosis: '+(parseFloat(d)>1?d.replace(/unidad$/,'$&es'):d);}
+function fuerza(m){return m.strength?m.strength+(m.tasa||''):!m.insulina&&!A.isAvk(m)&&!A.isInhaler(m)&&/^\d+(?:[.,]\d+)?\s*(?:mg|µg|mcg|g|UI)\b/i.test(m.dose||'')?m.dose:'';}
 function deviceOf(m){const n=A.normal(m.rawName);if(/nebuliz/.test(n)||m.family==='nebulizacion')return 'neb';if(/respimat/.test(n))return 'respimat';if(/envase a presion|presuriz|cartucho presurizado/.test(n))return 'pmdi';if(/capsula.*(?:inhal|polvo)|handihaler|breezhaler/.test(n))return 'capsule';if(/ellipta|turbuhaler|accuhaler|genuair|nexthaler|polvo para inhalacion/.test(n))return 'dpi';return '';}
 function inhalerInstructions(){if(!$('includeInhalerNotes').checked)return [];const notes=[];for(const m of orderedCopy()){if(m.route!=='IN')continue;const d=m.inhalerDevice??deviceOf(m);if(!d||d==='neb')continue;const withChamber=m.chamber===true;let t='';if(d==='pmdi')t=withChamber?'Acople el inhalador a una cámara compatible. Si el prospecto indica agitar, agítelo antes de cada pulsación. Administre una sola pulsación cada vez e inhale lentamente según la cámara. Repita para cada pulsación prescrita.':'Retire la tapa. Si el prospecto indica agitar, agítelo. Expulse el aire lejos de la boquilla. Inspire lenta y profundamente al mismo tiempo que pulsa; mantenga el aire unos 10 segundos si puede.';else if(d==='respimat')t=withChamber?'Use únicamente una cámara compatible confirmada por su profesional. Prepare la dosis según el prospecto del Respimat y administre una pulsación cada vez según las instrucciones de la cámara.':'Con la tapa cerrada, gire la base hasta el clic, abra la tapa y pulse mientras inspira lenta y profundamente. Retenga el aire unos 10 segundos si puede.';else if(d==='capsule')t='Introduzca una cápsula en el dispositivo y perfórela según su prospecto. No trague la cápsula. Expulse el aire lejos de la boquilla, inhale según el dispositivo y compruebe que la cápsula se ha vaciado.';else if(d==='dpi')t='Prepare una dosis según el prospecto del dispositivo. Expulse el aire lejos del inhalador, inspire de forma profunda y enérgica por la boquilla y mantenga el aire unos segundos. No sople dentro del dispositivo.';if(t)notes.push(A.displayName(m)+': '+t);}return notes;}
 // Tomas marcadas distintas de la frecuencia registrada (cada 24 h = 1, cada 12 h = 2…).
@@ -146,95 +194,55 @@ function renderReview(){
  $('medCount').replaceChildren(el('span','',meds.length+' medicamentos'),el('span','',meds.filter(x=>!x.excluded).length+' para copiar'),el('span','',meds.filter(x=>!A.isAvk(x)&&x.interval==='48'&&!x.verified48).length+' pautas de 48 h pendientes'));
  if(!meds.length){dest.append(el('p','muted','No se han identificado medicamentos.'));return;}
  // Separadores de bloque (crónicos / agudos / si precisa) solo si hay más de uno.
- const blockOf=m=>(isPrn(m)?'Si precisa':'Pauta fija')+(m.acute?' · agudos':' · crónicos');const blocks=new Set(meds.map(blockOf));let lastBlock='';
+ const blockOf=m=>(isPrn(m)?'Si precisa':'Pauta fija')+(m.acute?' · agudos':' · crónicos');const blocks=new Set(meds.map(blockOf));let lastBlock='',familia='';
+ // Familias: solo con ese orden y mientras cada una siga junta (al arrastrar pueden separarse).
+ const claves=meds.map(m=>blockOf(m)+m.group),porFamilias=$('sortSelect').value==='group'&&claves.filter((c,i)=>c!==claves[i-1]).length===new Set(claves).size,NOMBRES=Object.fromEntries(A.GROUPS);
  for(const m of meds){
-  if(blocks.size>1&&blockOf(m)!==lastBlock){lastBlock=blockOf(m);dest.append(el('div','listDivider',lastBlock));}
+  if(blocks.size>1&&blockOf(m)!==lastBlock)dest.append(el('div','listDivider',blockOf(m)));
+  if(porFamilias&&blockOf(m)+m.group!==familia)dest.append(el('div','familia',NOMBRES[m.group]||'Otros'));
+  lastBlock=blockOf(m);familia=lastBlock+m.group;
   const row=el('div','medRow compactMed'+(m.acute?' acuteMed':'')+(m.excluded?' excluded':''));row.dataset.id=m.id;row.id='tarjeta-'+m.id;
   const top=el('div','medSummary compactSummary');
-  const grip=button('☰',()=>{},'reviewGrip','Arrastrar '+A.displayName(m));grip.setAttribute('aria-label','Arrastrar '+A.displayName(m));grip.addEventListener('pointerdown',e=>dragStart(e,m.id,grip));
+  const grip=button('⠿',()=>{},'reviewGrip','Arrastrar para cambiar el orden');grip.setAttribute('aria-label','Mover '+A.displayName(m)+': arrastrar o flechas arriba y abajo');grip.addEventListener('pointerdown',e=>dragStart(e,m.id,grip));
+  grip.addEventListener('keydown',e=>{const d=({ArrowUp:-1,ArrowDown:1} as any)[e.key];if(d){e.preventDefault();move(m.id,d);enfocar(m.id,'.reviewGrip');}});
   const omit=button(m.excluded?'↶':'×',()=>{m.excluded=!m.excluded;renderAll();if(m.suspended)renderClinical();},'omit'+(m.excluded?' inactive':''),m.excluded?'Incluir en copia':'Excluir solo del texto copiado');
-  const ident=el('div','medIdentity');const explicitDose=!m.strength&&!m.insulina&&!A.isAvk(m)&&!A.isInhaler(m)&&/^\d+(?:[.,]\d+)?\s*(?:mg|µg|mcg|g|UI)\b/i.test(m.dose||'')?m.dose:'';const displayStrength=m.strength||explicitDose;ident.append(el('strong','',(A.displayName(m)+(displayStrength?' '+displayStrength:'')).replace(/\//g,'/\u200b')));
+  const ident=el('div','medIdentity');const con=fuerza(m).replace(/\//g,'/\u200b'),nombre=el('strong','',A.displayName(m).replace(/\//g,'/\u200b')+(con?' ':''));if(con)nombre.append(el('span','fuerza',con));ident.append(nombre);
   if(m.acute)ident.append(el('small','smallReview','Agudo · revisar si es tratamiento habitual.'));if(m.prnSuggested){ident.append(button('Confirmar pauta fija / si dolor',()=>{if(m.interval==='other'){m.interval=m.originalInterval;m.otherInterval='';}else{m.otherInterval='cada '+m.originalInterval+' h si precisa por dolor';m.interval='other';}m.slotAmounts=A.suggestedSchedule(m)||[0,0,0,0,0];renderAll();},'miniLinkButton'));}let freq=A.getFrequency(m)||'Pauta no identificada';
   if(m.verified48==='half')freq='0.5 comprimido cada 24 h · confirmado';
   if(m.verified48==='alternate')freq='cada 48 h · confirmado';
-  const fija=/confirmado$/.test(freq),detalle=()=>(fija?freq:A.getFrequency(m)||'Pauta no identificada')+(!A.isAvk(m)&&m.dose&&A.normal(m.dose)!==A.normal(displayStrength)?' · Dosis: '+m.dose:'');
   const ml=m.insulina?.ml,num=x=>String(x).replace('.',',');
   if(ml&&(m.presentacion||m.insulina.conc.length===1)){const c=m.presentacion||m.insulina.conc[0];ident.append(el('div','detail',freq+' · '+num(ml)+' ml de '+c+' UI/ml = '+num(A.unidadesDe(ml,c))+' UI'));}
-  else ident.append(el('div','detail',detalle()));
+  else ident.append(el('div','detail',/confirmado$/.test(freq)?freq:detallePauta(m)));
   const cambio=aplicadas.find(a=>a.nuevos.some(n=>n.id===m.id));
   if(cambio){const x=el('small','poliOrigen','Sustituye a '+nombresDe(cambio.ids)+'. ');x.append(button('↶ Deshacer',()=>deshacerPoli(cambio),'miniLinkButton','Volver a los fármacos de antes'));ident.append(x);}
   if(ml&&m.insulina.conc.length>1){const w=el('div','dayPick');w.append(el('span','dayPickLabel',num(ml)+' ml, pluma de'));for(const c of m.insulina.conc){const b=button(c+' UI/ml',()=>{const u=A.presentacion(m,c);renderAll();$('reviewStatus').textContent=num(ml)+' ml son '+num(u)+' UI.';},'dayChip plumaChip'+(m.presentacion===c?' active':''));b.setAttribute('aria-pressed',String(m.presentacion===c));w.append(b);}ident.append(w);}
   if(m.insulina?.aviso){const a=conIcono('aviso',el('small','smallReview avisoInsulina',m.insulina.aviso));a.hidden=activeAmounts(m).some(x=>x>0);ident.append(a);}
   // Día de la semana (semanales) o del mes (mensuales, semestrales…), pedido por Javier.
   const period=A.periodKind(m);
-  if(period==='week'||period==='days'){
+  const sueltos=!period&&(m.verDias||A.weeklyData(m)?.mode==='days');
+  if(period==='week'||period==='days'||sueltos){
    // Varias veces por semana: se marcan varios días; semanal, uno.
-   const varios=period==='days',dd=varios?(m.irregular.days.length<7?m.irregular.days:[]):[m.weekDay],w=el('div','dayPick');w.setAttribute('role','group');w.setAttribute('aria-label',varios?'Días de la semana':'Día de la semana');
+   const varios=period!=='week',dd=varios?(m.irregular.days.length<7?m.irregular.days:[]):[m.weekDay],w=el('div','dayPick');w.setAttribute('role','group');w.setAttribute('aria-label',varios?'Días de la semana':'Día de la semana');
    for(let j=0;j<7;j++){const on=dd.includes(j);const b=button(DAYS_SHORT[j],()=>{if(varios){const n=on?dd.filter(x=>x!==j):[...dd,j].sort();m.irregular.days=n.length?n:[0,1,2,3,4,5,6];}else m.weekDay=on?null:j;renderAll();},'dayChip'+(on?' active':''),A.DAYS[j]);b.setAttribute('aria-pressed',String(on));w.append(b);}
    ident.append(w);}
-  if(period==='month'){const w=el('label','dayPick');w.append(el('span','dayPickLabel','Día del mes'));const n=el('input','dayInput');n.type='text';n.inputMode='numeric';n.maxLength=2;n.autocomplete='off';n.value=m.monthDay?String(m.monthDay):'';
-   n.addEventListener('input',()=>{const t=n.value.trim(),d=Number(t),mal=t!==''&&!(Number.isInteger(d)&&d>=1&&d<=31);n.classList.toggle('mal',mal);m.monthDay=t===''||mal?null:d;$('reviewStatus').textContent=mal?'Día del mes: un número del 1 al 31.':'';w.closest('.medRow').querySelector('.detail').textContent=detalle();renderOrder();});
-   n.addEventListener('focus',()=>n.select());w.append(n);ident.append(w);}
+  if(period==='month'&&activeAmounts(m).some(x=>x>0)){const w=el('div','dayPick');w.append('Día del mes',campoNumero(m.monthDay,'Día del mes',n=>{m.monthDay=n;ident.querySelector('.detail').textContent=detallePauta(m);renderOrder();},1,31));ident.append(w);}
   // Dudas del captador: se muestran en vez de adivinar la pauta.
   for(const n of (m.captureNotes||[]))ident.append(conIcono('aviso',el('small','smallReview captureDoubt',n)));
   if(!m.drugKey)ident.append(el('small','smallReview','No reconocido; comprueba el original.'));
-  else if(!A.isAvk(m)&&m.interval==='48'&&!m.verified48)ident.append(conIcono('aviso',button('Confirmar pauta',()=>{m._choose48=!m._choose48;renderReview();},'interval48')));
-  else if(!A.isAvk(m)&&m.interval==='48')ident.append(button('Cambiar pauta',()=>{m._choose48=!m._choose48;renderReview();},'miniLinkButton'));
+  else if(!A.isAvk(m)&&m.interval==='48'&&!m.verified48&&!m.parche)ident.append(conIcono('aviso',button('Confirmar pauta',()=>{m._choose48=!m._choose48;renderReview();},'interval48')));
+  else if(!A.isAvk(m)&&m.interval==='48'&&!m.parche)ident.append(button('Cambiar pauta',()=>{m._choose48=!m._choose48;renderReview();},'miniLinkButton'));
   if(A.isAvk(m))ident.append(el('small','smallReview','Dosis según pauta individual de INR; selecciona solo el momento de toma.'));
   // En la misma línea de la frecuencia; si falta sitio se recorta la dosis, no el aviso. La tarjeta no crece ni se mueven las tomas.
   if(slotMismatch(m)){const d=ident.querySelector('.detail'),n=activeAmounts(m).filter(x=>x>0).length,f=A.getFrequency(m),resto=d.textContent.slice(f.length);d.replaceChildren(el('span','',f),conIcono('aviso',el('span','tomasMal',n+(n>1?' tomas':' toma'))),el('span','tomasResto',resto));d.classList.add('mismatch');d.title='Tomas marcadas distintas de la frecuencia';}
-  const actions=el('div','moveButtons');const i=meds.findIndex(x=>x.id===m.id);
-  const up=button('▲',()=>move(m.id,-1),'','Subir');const down=button('▼',()=>move(m.id,1),'','Bajar');
-  const same=(a,b)=>isPrn(a)===isPrn(b)&&!!a.acute===!!b.acute;up.disabled=i===0||!same(m,meds[i-1]);down.disabled=i===meds.length-1||!same(m,meds[i+1]);actions.append(up,down);
-  // Flechas debajo del símbolo de arrastrar (a la izquierda): más sitio para las franjas.
-  const handleCol=el('div','dragColumn');handleCol.append(grip,actions);
-  // Tarjeta compacta: franjas en la misma línea que el nombre (se bajan solas si no caben)
-  // y «Ajustar cantidades» + «Pauta irregular» detrás de «⋯».
-  const moreOpen=!!(m.moreOpen||m.editSlot!=null||m.irregularOpen||(A.weeklyData(m)&&A.periodKind(m)!=='days'));
-  const more=button('⋯',()=>{m.moreOpen=!moreOpen;if(!moreOpen&&m.focoToma!=null&&activeAmounts(m)[m.focoToma]>0)m.editSlot=m.focoToma;if(moreOpen){m.editSlot=null;m.irregularOpen=false;}renderReview();},'moreBtn'+(moreOpen?' open':''),moreOpen?'Ocultar ajustes':'Ajustar cantidades o pauta irregular');more.setAttribute('aria-expanded',String(moreOpen));
-  const extra=el('div','cardMore');
-  {
-   let burbuja:any=null;const slots=el('div','slotPills');const amounts=activeAmounts(m);
-   if(m.insulina&&!isPrn(m)&&A.weeklyData(m)?.mode!=='text')slots.append(huecosInsulina(m,moreOpen));
-   for(let j=m.insulina?5:0;j<5;j++){
-    const avk=A.isAvk(m), amount=avk?(m.avkSlot===j?1:0):amounts[j], small=j===2||j===4;
-    const lab=SLOT_SHORT[j]+(!avk&&amount>0?' '+cantidad(m,amount)+(A.mlDose(m)?' ml':''):'');
-    const b=button(lab,()=>toggleSlot(m.id,j),'slotPill'+(small?' minor':'')+(amount>0?' selected':''),SLOT_NAMES[j]+' · '+(avk?'según pauta':amount>0?cantidad(m,amount)+(A.mlDose(m)?' ml':' unidades'):'sin configurar'));
-    b.setAttribute('aria-pressed',String(amount>0));
-    if(m.focoToma===j&&ajustable(m)&&amount>0){
-     // Los signos van por CSS para que el texto del botón siga siendo la toma y su cantidad.
-     const paso=0.5/(A.mlDose(m)||1),caja=el('div','tomaAjuste'+(TACTIL?' burbuja':'')),u=A.mlDose(m)?' ml':'';
-     const menos=button('',()=>setAmount(m.id,j,amount-paso<1e-4?0:amount-paso),'tomaPaso menos'),mas=button('',()=>setAmount(m.id,j,amount+paso),'tomaPaso mas');
-     menos.setAttribute('aria-label','Restar 0,5'+u+' en '+SLOT_NAMES[j]);mas.setAttribute('aria-label','Añadir 0,5'+u+' en '+SLOT_NAMES[j]);
-     if(TACTIL){
-      const n=el('input');n.type='text';n.inputMode='decimal';n.value=String(cantidad(m,amount)).replace('.',',');n.setAttribute('aria-label','Cantidad en '+SLOT_NAMES[j]+(u||', unidades'));
-      n.addEventListener('change',()=>setAmount(m.id,j,Number(n.value.replace(',','.'))/(A.mlDose(m)||1)));
-      caja.append(menos,n,mas);slots.append(b);burbuja=caja;
-      // Centrada bajo su toma, sin salirse de la tarjeta.
-      requestAnimationFrame(()=>{const f=row.getBoundingClientRect(),t=b.getBoundingClientRect(),w=caja.offsetWidth,c=t.left+t.width/2-f.left,x=Math.max(8,Math.min(c-w/2,f.width-w-8));caja.style.left=x+'px';caja.style.setProperty('--pico',(c-x)+'px');});
-     }else{caja.append(menos,b,mas);slots.append(caja);}
-    }else slots.append(b);
-   }const slotGroup=el('div','slotGroup');slotGroup.append(slots,more);top.append(handleCol,omit,ident,slotGroup);row.append(top);if(burbuja)row.append(burbuja);
-   if(moreOpen)row.append(extra);
-   if(!A.isAvk(m)&&!m.insulina){
-    const any=amounts.some(x=>x>0);
-    if(true){
-     const tools=el('div','amountTools');
-     tools.append(button(m.editSlot!==null?'Cerrar ajuste de cantidades':'± Ajustar cantidades',()=>{
-      m.editSlot=m.editSlot!==null?null:Math.max(0,amounts.findIndex(x=>x>0));renderReview();
-     },'quiet miniAction'));tools.firstChild.disabled=!any&&m.editSlot==null;extra.append(tools);
-    }
-    if(m.editSlot!=null){const j=m.editSlot,amount=amounts[j];const editor=el('div','amountEditor');
-     const select=el('select');select.setAttribute('aria-label','Franja a ajustar');
-     SLOT_NAMES.forEach((name,i)=>{const op=el('option','',name);op.value=String(i);op.selected=i===j;select.append(op);});
-     select.addEventListener('change',()=>{m.editSlot=Number(select.value);renderReview();});editor.append(select);
-     const minus=button('−',()=>setAmount(m.id,j,Math.max(0,amount-0.5/(A.mlDose(m)||1))),'qtyBtn','Restar 0.5');minus.setAttribute('aria-label','Restar 0.5 unidades');editor.append(minus);
-     const n=el('input');n.type='number';n.step='any';n.min='0';n.max='20';n.value=cantidad(m,amount);n.setAttribute('aria-label','Unidades en '+SLOT_NAMES[j]);
-     n.addEventListener('change',()=>setAmount(m.id,j,Number(String(n.value).replace(',','.'))/(A.mlDose(m)||1)));editor.append(n);
-     const plus=button('+',()=>setAmount(m.id,j,amount+0.5/(A.mlDose(m)||1)),'qtyBtn','Añadir 0.5');plus.setAttribute('aria-label','Añadir 0.5 unidades');editor.append(plus);
-     extra.append(editor);
-    }
-   }
+  const zona=zonaPauta(m);top.append(grip,ident,zona);
+  // «⋯»: otro tipo de pauta.
+  if(A.isAvk(m))top.append(el('span','moreBtn'));
+  else{const more=button('⋯',()=>{m.moreOpen=!m.moreOpen;renderReview();},'moreBtn'+(m.moreOpen?' open':''),'Días sueltos o pauta escrita');more.setAttribute('aria-label','Otro tipo de pauta para '+A.displayName(m));more.setAttribute('aria-expanded',String(!!m.moreOpen));top.append(more);}
+  top.append(omit);row.append(top);if(m.moreOpen)row.append(tiposPauta(m));
+  if(m.focoToma!=null&&activeAmounts(m)[m.focoToma]>0&&zona.className==='slotPills'){
+   const caja=menuToma(m,m.focoToma),b=zona.children[m.focoToma];row.append(caja);
+   // Flota bajo su casilla, sin salirse de la tarjeta.
+   requestAnimationFrame(()=>{const f=row.getBoundingClientRect(),t=b.getBoundingClientRect(),w=caja.offsetWidth;caja.style.top=(t.bottom-f.top+5)+'px';caja.style.left=Math.max(0,Math.min(t.left+t.width/2-f.left-w/2,f.width-w))+'px';});
   }
   if(!A.isAvk(m)&&m._choose48){const p=el('div','confirm48');p.append(el('span','','¿Cómo toma realmente este medicamento?'));
    const actions=el('div','choice48');const half=button('0.5 comprimido cada 24 h',()=>confirm48(m.id,'half'),'quiet');
@@ -245,7 +253,7 @@ function renderReview(){
     p.append(confirm);
    }row.append(p);
   }
-  if(m.route==='IN'&&deviceOf(m)!=='neb'){const dev=el('div','amountTools');const select=el('select');select.setAttribute('aria-label','Tipo de inhalador');for(const [v,label] of [['','Confirmar dispositivo'],['pmdi','Presurizado'],['dpi','Polvo seco multidosis'],['capsule','Polvo seco (cápsulas)'],['respimat','Respimat'],['neb','Nebulizador']]){const opt=el('option','',label);opt.value=v;select.append(opt);}select.value=m.inhalerDevice??deviceOf(m);select.onchange=()=>{m.inhalerDevice=select.value;m.chamber=false;renderAll()};dev.append(select);if(['pmdi','respimat'].includes(select.value)){const label=el('label','checkline'),ck=el('input');ck.type='checkbox';ck.checked=!!m.chamber;ck.onchange=()=>{m.chamber=ck.checked;renderOrder()};label.append(ck,document.createTextNode(' Con cámara compatible'));dev.append(label);}row.append(dev);}if(!A.isAvk(m)&&moreOpen)renderIrregular(extra,m);dest.append(row);
+  if(m.route==='IN'&&deviceOf(m)!=='neb'){const dev=el('div','amountTools');const select=el('select');select.setAttribute('aria-label','Tipo de inhalador');for(const [v,label] of [['','Confirmar dispositivo'],['pmdi','Presurizado'],['dpi','Polvo seco multidosis'],['capsule','Polvo seco (cápsulas)'],['respimat','Respimat'],['neb','Nebulizador']]){const opt=el('option','',label);opt.value=v;select.append(opt);}select.value=m.inhalerDevice??deviceOf(m);select.onchange=()=>{m.inhalerDevice=select.value;m.chamber=false;renderAll()};dev.append(select);if(['pmdi','respimat'].includes(select.value)){const label=el('label','checkline'),ck=el('input');ck.type='checkbox';ck.checked=!!m.chamber;ck.onchange=()=>{m.chamber=ck.checked;renderOrder()};label.append(ck,document.createTextNode(' Con cámara compatible'));dev.append(label);}row.append(dev);}dest.append(row);
  }
 }
 function supplementalLines(){
@@ -310,7 +318,7 @@ function dragStart(ev,id,handle){if(ev.pointerType==='mouse'&&ev.button!==0)retu
  handle.addEventListener('pointermove',onMove);handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',finish);
 }
 function clearSchedules(){
- for(const m of medicines()){m.slotAmounts=[0,0,0,0,0];m.avkSlot=null;m.amountEdited=false;m.editSlot=null;}
+ for(const m of medicines()){m.slotAmounts=[0,0,0,0,0];m.avkSlot=null;m.amountEdited=false;}
  renderAll();$('reviewStatus').textContent='Franjas desmarcadas. En los formatos no horarios se conservará cada frecuencia original.';
 }
 // Apoyo a la revisión, sin modificar nunca prescripciones ni presentarse como verificador completo.
@@ -342,14 +350,7 @@ function renderOptimization(){
   for(const o of ibp().OPCIONES)opcion(o.boton,()=>state.opciones.includes(o.id),()=>{state.opciones=state.opciones.includes(o.id)?state.opciones.filter((x:string)=>x!==o.id):[...state.opciones,o.id];});
   const sync=()=>{for(const b of [...fila.children] as any[])b.setAttribute('aria-pressed',String(b.activa()));renderOrder();};
   pane.append(el('p','ibpTitulo','Añadir a la copia'),fila,el('p','','Antiácido y alginato: evitar en insuficiencia renal grave; el alginato aporta sodio. Famotidina: reducir la dosis con aclaramiento < 50 ml/min.'));
-  const B='Optimización: protector gástrico';
-  citar(B,'AGA · Deprescripción de IBP','https://gastro.org/clinical-guidance/de-prescribing-proton-pump-inhibitors-ppis/');
-  citar(B,'Guía de retirada · deprescribing.com','https://deprescribing.com/08-alimentary-tract-and-metabolism/01-proton-pump-inhibitors.html');
-  citar(B,'SESCAM · Boletín 1/2023, deprescripción de IBP','https://sanidad.castillalamancha.es/sites/sescam.castillalamancha.es/files/documentos/farmacia/bft_2023_1_deprescripcion_ibp_.pdf');
-  citar(B,'Ficha técnica de omeprazol (CIMA)','https://cima.aemps.es/cima/dochtml/ft/63983/FT_63983.html');
-  citar(B,'Ficha técnica de famotidina (CIMA)','https://cima.aemps.es/cima/dochtml/ft/63319/FT_63319.html');
-  citar(B,'Ficha técnica de almagato (CIMA)','https://cima.aemps.es/cima/dochtml/ft/55396/FT_55396.html');
-  citar(B,'Ficha técnica de Gaviscon Forte (CIMA)','https://cima.aemps.es/cima/dochtml/ft/79018/FT_79018.html');
+  for(const [t,u] of ibp().REFERENCIAS)citar('Optimización: protector gástrico',t,u);
 root.append(pane);sync();
  }
  const combination=[];
@@ -669,7 +670,7 @@ function prescriptionKey(m){return JSON.stringify([m.rawName,m.rawPauta,m.drugKe
 const EDITABLES=['excluded','confirmed','manualOrder','schedule','extraSlot','avkText','verified48','timeSlots','slotTouched','slotAmounts','amountEdited','irregular','avkSlot','inhalerDevice','chamber','weekDay','monthDay','presentacion'];
 function preserveEdits(previous,previousOrder,previousPpi){const old=new Map(),fresh=new Map();for(const m of previous){const k=prescriptionKey(m);if(!old.has(k))old.set(k,[]);old.get(k).push(m);}for(const m of medicines()){const k=prescriptionKey(m);if(!fresh.has(k))fresh.set(k,[]);fresh.get(k).push(m);}const idMap=new Map();for(const [k,newItems] of fresh){const oldItems=old.get(k);if(newItems.length!==1||oldItems?.length!==1)continue;const a=oldItems[0],b=newItems[0];for(const field of EDITABLES)if(a[field]!==undefined)b[field]=JSON.parse(JSON.stringify(a[field]));idMap.set(a.id,b.id);if(previousPpi.has(a.id))ppiDecisions.set(b.id,JSON.parse(JSON.stringify(previousPpi.get(a.id))));}const retained=previousOrder.map(x=>idMap.get(x)).filter(Boolean);const sorted=A.sort(medicines().map(x=>({...x,excluded:false})),$('sortSelect').value).map(x=>x.id);order=[...retained,...sorted.filter(x=>!retained.includes(x))];return retained.length;}
 // Estado inicial de cada medicamento, antes de los cambios hechos en el apartado 2.
-function prepararItems(l){for(const m of l)if(m.kind==='drug'){m.verified48='';m.slotAmounts=A.suggestedSchedule(m)||[0,0,0,0,0];m._choose48=false;m._confirmHalfPending=false;m.avkSlot=null;m.irregularOpen=false;m.editSlot=null;m.amountEdited=false;}return l;}
+function prepararItems(l){for(const m of l)if(m.kind==='drug'){m.verified48='';m.slotAmounts=A.suggestedSchedule(m)||[0,0,0,0,0];m._choose48=false;m._confirmHalfPending=false;m.avkSlot=null;m.amountEdited=false;}return l;}
 let textoLeido='',lineasIgnoradas=0;
 // ---- Pasar el apartado 2 del móvil al ordenador ----
 // Viaja el texto reconocido y solo lo que se ha cambiado sobre él; el ordenador lo vuelve a leer y aplica los cambios.

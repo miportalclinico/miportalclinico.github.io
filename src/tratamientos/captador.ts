@@ -324,7 +324,7 @@ function via(t: string, nombre: string): string {
   const uiOral = /\b(?:mg|comprimidos?|c[aá]psulas?|sobres?|ampollas? bebibles?|gotas)\b|colecalciferol|vitamina\s*d/i.test(todo);
   if (/\binsulina\b|\b(?:novorapid|humalog|lantus|toujeo|abasaglar|tresiba|fiasp|levemir|apidra|humulina|mixtard|actrapid|lyumjev|xultophy|suliqua)\b|\b(?:enoxaparina|bemiparina|tinzaparina|heparina)\b|\bpluma\b|\bjeringa\b/i.test(todo) || (!uiOral && /\b(?:ui|u)\b/i.test(todo))) return 'SC';
   if (/\binhalador|\bbreezhaler|\bellipta|\bturbuhaler|\baccuhaler|\bgenuair|\brespimat|\bspiromax|\bnexthaler/i.test(todo)) return 'IN';
-  if (/\bparche\b|\b(?:mcg|µg)\s*\/\s*h\b/i.test(todo)) return 'TD';
+  if (/\bparches?\b|transd[eé]rmic|\b(?:mcg|µg)\s*\/\s*h\b/i.test(todo)) return 'TD';
   if (/\bcolirio\b|\bgel\b|\bcrema\b|\bpomada\b|\bsupositorio|\benema\b|\bnebuliz/i.test(todo)) return '';
   return 'VO';
 }
@@ -348,6 +348,8 @@ function leerPautaLibre(p: string, concentracion: string, e: Entrada, nombre = '
   // Las horas se apartan antes de leer lo demás: «7-11-15-19 h» no son comprimidos ni «9 de la noche» una franja.
   const horas = horasReloj(t), conHoras = t;
   if (horas) t = t.replace(horas.quitar, ' ');
+  // Parche de «50 mcg/24 h»: eso es lo que libera, no cada cuánto se cambia (salvo los que se cambian a diario).
+  if (/^\s*\/\s*24\s*h/i.test(t) && /\bparches?\b|transd[eé]rmic/i.test(nombre + t) && !/rivastigmina|exelon|prometax|rotigotina|neupro|nitro|nicotin/i.test(nombre)) t = t.replace(/\/\s*24\s*h(?:oras?)?/i, ' ');
   const maximo = tope ? 'máximo ' + tope[1].trim() + ' al día' : '';
   const prn = MOTIVO_PRN.exec(t) || /\b(?:s\/p|a\s+demanda|prn)\b/i.exec(t);
   // Franjas «1-0-1»

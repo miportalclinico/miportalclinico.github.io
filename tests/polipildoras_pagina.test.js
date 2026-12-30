@@ -31,56 +31,85 @@ test('Apartado 4: orden, equivalentes, suspendidos, protector gástrico y biblio
   await page.close();
 });
 
-test('Apartado 2 en el móvil: burbuja bajo la toma, sin tapar nombres, y se empieza en 1', async () => {
+test('Apartado 2 en el móvil: el menú de cantidades flota sin mover la tarjeta, y se empieza en 1', async () => {
   const { page, errores } = await abrir('analizador_tratamientos.html', { viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true });
   await page.fill('#rawInput', '- EPLERENONA 25 MG: Medio comprimido en comida.\n- ENALAPRIL 20 MG: 1-0-0');
   await page.click('#parseButton');
   await page.selectOption('#copyMode', 'compact', { force: true });
-  const med = page.locator('.medRow').filter({ hasText: 'Eplerenona' }), caja = page.locator('.tomaAjuste.burbuja');
-  const copia = () => page.inputValue('#outputText');
+  const med = page.locator('.medRow').filter({ hasText: 'Eplerenona' }), menu = page.locator('.menuToma'), toma = (i) => med.locator('.slotPill').nth(i);
+  const copia = () => page.inputValue('#outputText'), alto = () => med.evaluate((f) => f.offsetHeight);
   assert.match(await copia(), /Eplerenona 25 mg: 0-0\.5-0/);
+  assert.equal(await toma(1).textContent(), 'Com½');
+  const antes = await alto();
   for (const i of [1, 0, 4]) {
-    await med.locator('.slotPill').nth(i).tap(); await page.waitForTimeout(60);
-    const r = await caja.evaluate((c) => {
-      const b = c.getBoundingClientRect(), f = c.closest('.medRow').getBoundingClientRect();
-      const pisa = [...document.querySelectorAll('.medRow .slotPill, .medRow strong, .medRow .moreBtn')].some((e) => { const o = e.getBoundingClientRect(); return o.width && o.left < b.right && o.right > b.left && o.top < b.bottom && o.bottom > b.top; });
-      return { pisa, dentro: b.left >= f.left && b.right <= f.right && b.bottom <= f.bottom, zonas: [...c.querySelectorAll('button')].map((x) => { const q = x.getBoundingClientRect(); return Math.min(q.width, q.height); }) };
+    if (i !== 1) { await toma(i).tap(); assert.equal(await menu.count(), 0); } // sin marcar: queda en 1, sin menú
+    await toma(i).tap(); await page.waitForTimeout(60);
+    const r = await menu.evaluate((c) => {
+      const b = c.getBoundingClientRect(), f = c.closest('.medRow').getBoundingClientRect(), t = c.closest('.medRow').querySelector('[aria-expanded=true].slotPill').getBoundingClientRect();
+      return { dentro: b.left >= f.left - 1 && b.right <= f.right + 1, bajo: b.top >= t.bottom, alto: [...c.querySelectorAll('button')].map((x) => x.offsetHeight) };
     });
-    assert.equal(r.pisa, false); assert.ok(r.dentro); assert.ok(r.zonas.every((z) => z >= 44), String(r.zonas));
-    assert.equal(await caja.locator('input').inputValue(), i === 1 ? '0,5' : '1');
+    assert.ok(r.dentro && r.bajo, JSON.stringify(r)); assert.ok(r.alto.every((z) => z >= 44), String(r.alto));
+    assert.equal(await menu.locator('.on').textContent(), i === 1 ? '½' : '1');
+    assert.equal(await alto(), antes);
+    await toma(i).tap(); assert.equal(await menu.count(), 0); // otro toque lo cierra
   }
-  await caja.getByRole('button', { name: /Restar/ }).tap();
-  await caja.locator('input').fill('0,25'); await caja.locator('input').press('Enter');
+  // Pantalla estrecha y letra ancha (cada móvil trae la suya): el menú se encoge, no se sale.
+  await page.setViewportSize({ width: 320, height: 800 }); await page.addStyleTag({ content: '.menuToma *{letter-spacing:.6px!important}' });
+  await toma(4).tap(); await page.waitForTimeout(60);
+  assert.ok(await menu.evaluate((c) => { const b = c.getBoundingClientRect(), f = c.closest('.medRow').getBoundingClientRect(); return b.left >= f.left - 1 && b.right <= f.right + 1 && c.scrollWidth <= c.clientWidth + 1 && [...c.querySelectorAll('button')].every((x) => x.offsetWidth >= 26); }));
+  await toma(4).tap();
+  await toma(4).tap(); await menu.locator('input').fill('0,25'); await menu.locator('input').press('Enter');
   assert.match(await copia(), /Eplerenona 25 mg: .*0\.25/);
-  // Otro toque en la misma toma la quita.
-  await med.locator('.slotPill').nth(4).tap(); assert.equal(await caja.count(), 0); assert.ok(!/0\.25/.test(await copia()));
+  await toma(4).tap(); await menu.getByRole('button', { name: 'Quitar' }).tap(); assert.equal(await menu.count(), 0); assert.ok(!/0\.25/.test(await copia()));
   assert.deepEqual(errores, []);
   await page.close();
 });
 
-test('Apartado 2: «−» y «+» en el botón al tocar una toma (pastillas y ml, no inhaladores ni insulina)', async () => {
+test('Apartado 2: menú de cantidades (pastillas, ml, inhaladores), teclado y más de 2 por toma', async () => {
   const { page, errores } = await abrir('analizador_tratamientos.html');
   await page.fill('#rawInput', 'Enalapril 20 mg: 1-0-0\n(LACTULOSA) VO,15 ML,C12H\n(BISOPROLOL) VO,5 MG,C24H\nSpiriva 18 mcg inhalado 1-0-0\nLantus 10 UI 0-0-1');
   await page.click('#parseButton');
   await page.selectOption('#copyMode', 'compact', { force: true });
   const med = (n) => page.locator('.medRow').filter({ hasText: n }), toma = (n, i) => med(n).locator('.slotPill').nth(i).click();
-  const copia = () => page.inputValue('#outputText'), caja = page.locator('.tomaAjuste');
-  assert.equal(await caja.count(), 0);
-  // Marcada: el primer toque abre el ajuste; el segundo la quita.
-  await toma('Enalapril', 0); assert.equal(await caja.count(), 1); assert.match(await copia(), /Enalapril 20 mg: 1-0-0/);
-  await caja.getByRole('button', { name: /Restar/ }).click(); assert.match(await copia(), /Enalapril 20 mg: 0\.5-0-0/);
-  // Dosis menos habitual: «⋯» abre la cantidad de esa toma para escribirla.
-  await med('Enalapril').locator('.moreBtn').click(); await page.locator('.amountEditor input').fill('0.25'); await page.locator('.amountEditor input').press('Enter');
-  assert.match(await copia(), /Enalapril 20 mg: 0\.25-0-0/); await med('Enalapril').locator('.moreBtn').click();
-  await toma('Enalapril', 0); assert.equal(await caja.count(), 0);
-  // Sin marcar: se marca y sale ya el ajuste.
-  await toma('Enalapril', 3); assert.equal(await caja.count(), 1); assert.match(await copia(), /Enalapril 20 mg: 0-0-1/);
-  await toma('Lactulosa', 0); await caja.getByRole('button', { name: /Añadir/ }).click();
-  assert.equal(await caja.textContent(), 'Des 15.5 ml'); assert.match(await copia(), /Lactulosa: 15\.5-0-15 mL/);
+  const copia = () => page.inputValue('#outputText'), menu = page.locator('.menuToma'), poner = (t) => menu.getByRole('button', { name: t, exact: true }).click();
+  await toma('Enalapril', 0); assert.equal(await menu.count(), 1); assert.match(await copia(), /Enalapril 20 mg: 1-0-0/);
+  await poner('½'); assert.equal(await menu.count(), 0); assert.match(await copia(), /Enalapril 20 mg: 0\.5-0-0/);
+  // Más de 3 se escribe; Escape y pulsar fuera cierran el menú.
+  await toma('Enalapril', 0); await menu.locator('input').fill('4'); await menu.locator('input').press('Enter'); assert.match(await copia(), /Enalapril 20 mg: 4-0-0/);
+  await toma('Enalapril', 0); await menu.locator('input').fill('40'); await menu.locator('input').press('Enter'); assert.match(await copia(), /Enalapril 20 mg: 4-0-0/);
+  await page.keyboard.press('Escape'); assert.equal(await menu.count(), 0);
+  await toma('Enalapril', 0); await page.locator('#medCount').click(); assert.equal(await menu.count(), 0);
+  await toma('Enalapril', 0); await poner('Quitar'); await toma('Enalapril', 3); assert.equal(await menu.count(), 0); assert.match(await copia(), /Enalapril 20 mg: 0-0-1/);
+  await toma('Lactulosa', 0); await poner('22,5'); assert.match(await copia(), /Lactulosa: 22\.5-0-15 mL/);
+  assert.equal(await med('Lactulosa').locator('.slotPill').first().textContent(), 'Des22,5 ml');
   // Sin concentración no se pierden los mg.
-  await toma('Bisoprolol', 0); await caja.getByRole('button', { name: /Añadir/ }).click(); assert.match(await copia(), /Bisoprolol 5 mg: 1\.5-0-0/);
-  await toma('Spiriva', 1); assert.equal(await caja.count(), 0);
+  await toma('Bisoprolol', 0); await poner('1½'); assert.match(await copia(), /Bisoprolol 5 mg: 1\.5-0-0/);
+  await toma('Spiriva', 0); assert.equal(await menu.getByRole('button', { name: '½' }).count(), 0); await poner('2'); assert.match(await copia(), /Spiriva[^\n]*: 2-0-0/);
   assert.equal(await med('Lantus').locator('.slotPill').count(), 0); // huecos para escribir: tests/insulinas_tratamientos.test.js
+  assert.deepEqual(errores, []);
+  await page.close();
+});
+
+test('Apartado 2: parches, pauta escrita, días sueltos y familias', async () => {
+  const { page, errores } = await abrir('analizador_tratamientos.html');
+  await page.fill('#rawInput', 'Fentanilo 25 mcg/h parche\nNitroglicerina parche 10 mg\nMadopar 200/50 1/2 comp a las 7-11-15-19 h\nParacetamol 1 g cada 8 horas si dolor\nEnalapril 20 mg 1-0-0\nLosartán 50 mg 1-0-0');
+  await page.click('#parseButton');
+  const med = (n) => page.locator('.medRow').filter({ hasText: n }), copia = () => page.inputValue('#outputText');
+  assert.deepEqual((await page.locator('.familia').allTextContents()).slice(0, 2), ['HTA', 'Neurología']);
+  assert.match(await copia(), /Fentanilo 25 µg\/h: cambiar el parche cada 72 h/);
+  await med('Fentanilo').getByRole('button', { name: '7 días' }).click(); await med('Fentanilo').getByRole('button', { name: 'J', exact: true }).click();
+  assert.match(await copia(), /Fentanilo 25 µg\/h: semanal, los jueves/);
+  await med('Nitroglicerina').getByLabel('Hora de poner el parche').fill('8'); assert.match(await copia(), /Nitroglicerina 10 mg: de 8 a 23 h/);
+  await med('Madopar').locator('.pautaLibre').fill('a las 8, 12 y 20 h'); await page.keyboard.press('Tab'); assert.match(await copia(), /Madopar[^\n]*a las 8, 12 y 20 h/);
+  await med('Paracetamol').locator('.pautaLibre').fill('cada 6 h si precisa por fiebre'); await page.keyboard.press('Tab'); assert.match(await copia(), /A DEMANDA\n[^\n]*cada 6 h si precisa por fiebre/);
+  // «⋯»: días sueltos, pauta escrita y vuelta a casillas.
+  const tipo = async (t) => { await med('Enalapril').locator('.moreBtn').click(); await med('Enalapril').getByRole('button', { name: t }).click(); };
+  await tipo('Días sueltos'); await med('Enalapril').getByRole('button', { name: 'L', exact: true }).click(); assert.match(await copia(), /Enalapril 20 mg: [^\n]*los lunes/);
+  await tipo('Escribir la pauta'); await page.keyboard.type('lunes 1; martes 2'); assert.match(await copia(), /Enalapril 20 mg: lunes 1; martes 2/);
+  await tipo('Casillas'); assert.equal(await med('Enalapril').locator('.slotPill').count(), 5); assert.doesNotMatch(await copia(), /lunes/);
+  // Orden con el teclado; con las familias separadas no se repiten títulos.
+  await med('Enalapril').locator('.reviewGrip').press('ArrowDown'); assert.match(await page.locator('.medRow').first().textContent(), /Losartán/);
+  await page.selectOption('#sortSelect', 'alphabetical', { force: true }); assert.equal(await page.locator('.familia').count(), 0);
   assert.deepEqual(errores, []);
   await page.close();
 });
