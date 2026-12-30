@@ -4,6 +4,11 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 30/12/2026 (Claude, calculadora de insulina ampliada y en Farmacología clínica).
+
+> Última actualización: 30/12/2026 (Claude, Antimicrobianos: apartado «Variable» en el espectro de las fichas).
+
+> Última actualización: 30/12/2026 (Claude, Revisión de tratamientos: casillas de diagnóstico y «Podría faltar»).
 > Última actualización: 30/12/2026 (Claude, inicio de sesión: la sesión mantenida ya no se pierde por un corte).
 > Última actualización: 30/12/2026 (Claude, lectores: revisión general de fallos).
 > Última actualización: 29/12/2026 (Claude, Analíticas: filtrado CKD-EPI 2021).
@@ -83,6 +88,20 @@
 - **Familias** como títulos, solo con ese orden y mientras cada una siga junta.
 - **Parches** (`parche()` en el núcleo): la copia conserva «/h» y «/24 h»; fentanilo sin frecuencia, cada 72 h; nitroglicerina, de 9 a 23 h salvo que traiga otras horas; «50 mcg/24 h» ya no se toma por la frecuencia (estradiol).
 - El límite de 200 KB al abrir sigue al justo (199,7). La bibliografía del protector gástrico se ha pasado a `ibp.ts`, que se carga después.
+
+## 30/12/2026 · Claude · Insulina: calculadora ampliada y en Farmacología clínica (pedido por Javier)
+- `pautas_insulina.html` se llama «Insulina» y pasa de Calculadoras › Diabetes a Farmacología clínica (misma dirección, los favoritos siguen valiendo). `pautas_insulina.js` = cálculos sin DOM (los usa también `formacion_insulina.js`); `pautas_insulina_ui.js` (nuevo) = interfaz. Pruebas en `tests/insulina.test.js`.
+- **Pauta en planta:** basal, basal plus o basal-bolo, calculadas por peso o escritas a mano. Las columnas de la tabla de corrección se eligen y se copian solas. La tabla de ajuste de la basal no se copia: al marcar una fila cambia la dosis del texto.
+- **Para casa:** hoja en frases cortas para que el paciente ajuste la basal y las comidas. Se parte de la pauta de planta (pasada o escrita) o de un cálculo por peso. Al pasar a casa se reduce según HbA1c e insulina previa (Umpierrez 2014), con opción de dejar la misma dosis.
+- **Insulina IV:** concentración y pauta 1, 2 o las dos. Sin suero por defecto; el glucosado solo si está en ayunas. No sirve para CAD ni EHH.
+- **Cambiar insulina:** cambios entre basales según ficha técnica; mezcla a basal-bolo con −20 % solo en la parte NPH.
+- **Dosis de basal sola:** 0,2 UI/kg, o 0,15 si >70 años, frágil, creatinina >2, IMC <20 o glucemia inicial <150, igual en planta y en casa (decisión de Javier, 30/12). En casa, 0,1 con FG <15 o muy frágil (criterio de Claude).
+- **Nombres (Javier):** basal, basal plus, basal-bolo y bolos; en la hoja del paciente, «insulina basal» e «insulina de las comidas». Nunca «lenta» ni «rápida». Las guías, solo en Referencias.
+
+## 30/12/2026 · Claude · Antimicrobianos: «Variable» en el espectro (pedido por Javier)
+
+- Campo opcional `variable` en cada ficha, entre `cubre` y `noCubre`: recuadro ámbar en «Espectro». Lo que era variable, escaso o solo combinado ha salido de las otras dos listas. `tests/espectro.test.js` exige que coincida con los 1 de `espectro_datos.js`.
+- Respuesta de Javier a las 7 casillas dudosas de la tabla: penicilina G cubre E. faecalis; tedizolid y oritavancina cubren E. faecium con asterisco (activos in vitro, evidencia clínica limitada, no equivalen a linezolid o daptomicina); en ERV, oritavancina «cubre*» y tedizolid «variable*». El asterisco es el cuarto dato de la fila. Las otras cinco no cambian de valor y ganan su matiz.
 
 ## 30/12/2026 · Claude · Lectores: revisión general de fallos (elegido por Javier)
 
@@ -241,6 +260,16 @@ Casos raros inventados contra los lectores de analíticas, tratamientos y Evoluc
 - Los retos superados se guardan solo en el navegador (`miportal.vmni_retos`).
 - **Pendiente:** enlazarlo con la ficha de VMNI del manual de planta cuando el manual esté en la web.
 
+## 30/12/2026 · Claude · Revisión de tratamientos: casillas de diagnóstico y «Podría faltar» (segunda tanda)
+
+- Fila de 16 casillas dentro del bloque «Fármacos a evitar o revisar» (`DIAGNOSTICOS` en `src/tratamientos/desprescripcion.ts`): caídas, demencia, fibrilación auricular, insuficiencia cardiaca, cardiopatía isquémica, ictus o AIT, enfermedad renal crónica, úlcera o hemorragia digestiva, EPOC o asma, diabetes, hiperplasia prostática, estreñimiento, glaucoma de ángulo cerrado, osteoporosis o fractura, depresión y gota. Sin marcar nada, el bloque funciona igual que antes.
+- `evaluar(...)` recibe un cuarto argumento con los diagnósticos marcados y añade 14 avisos: sedantes y alfabloqueantes con caídas; antipsicótico con demencia; antiinflamatorio con insuficiencia cardiaca, con enfermedad renal o con úlcera previa; pioglitazona, verapamilo o diltiazem con insuficiencia cardiaca; antitrombótico sin protector con úlcera previa; betabloqueante no cardioselectivo y sedantes con EPOC; antimuscarínico con próstata o con glaucoma; anticolinérgicos, verapamilo y opioides con estreñimiento; tiazida con gota; corticoide con osteoporosis.
+- `faltantes(medicamentos, edad, diagnosticos, ayudas)` es nuevo y devuelve lo que **podría faltar**, en una sección aparte y en verde dentro del mismo bloque: anticoagulante, antiagregante, estatina, IECA o ARA-II, betabloqueante, iSGLT2, inhalador, tratamiento del hueso, calcio y vitamina D, antidepresivo e hipouricemiante. Cada propuesta mira primero si ya lo lleva.
+- Si el antiinflamatorio ya tiene un aviso rojo por un diagnóstico, se calla el de «pauta fija», para no decir dos veces lo mismo.
+- El dibujo del bloque vive en `src/tratamientos/desprescripcion_ui.ts` (`pintar`), dentro del módulo que se descarga aparte: en la interfaz se pasaba del límite de 200 KB de los archivos que se cargan al abrir la página.
+- Las propuestas de «Podría faltar» también tienen «Añadir a la copia» y «Descartar», y escriben en la misma sección «REVISIÓN DE LA MEDICACIÓN» del texto final.
+- **Pendiente:** tercera tanda con el filtrado glomerular, el potasio, el sodio y la HbA1c de Analíticas.
+
 ## 26/12/2026 · Claude · Revisión de tratamientos: «Fármacos a evitar o revisar» (primera tanda, pedida por Javier)
 
 - Bloque nuevo en el apartado 4, entre «Carga anticolinérgica» y «Optimización terapéutica». Código en `src/tratamientos/desprescripcion.ts` (`evaluar(medicamentos, edad, ayudas)`), dibujado desde `src/tratamientos/interfaz/index.ts`; pruebas en `tests/desprescripcion.test.js`.
@@ -326,7 +355,6 @@ Casos raros inventados contra los lectores de analíticas, tratamientos y Evoluc
 - Orden de la tabla en `secciones` (familias agrupadas, de menor a mayor espectro).
 - AmpC (24/12, aprobado por Javier): las fichas de ceftriaxona, cefotaxima, ceftazidima, piperacilina-tazobactam y cefepima separan riesgo alto (Enterobacter, K. aerogenes, C. freundii) y bajo (Serratia, Morganella, Providencia).
 - **Al añadir una ficha o cambiar su espectro, revisar su fila en `espectro_datos.js`**: `tests/espectro.test.js` falla si falta o si contradice a la ficha.
-- **Pendiente de Javier:** casillas que su ficha no menciona y se han completado aparte.
 
 ## 24/12/2026 · Claude · Evolucionador rehecho (pedido por Javier)
 
