@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 30/12/2026 (Claude, inicio de sesión: la sesión mantenida ya no se pierde por un corte).
 > Última actualización: 30/12/2026 (Claude, lectores: revisión general de fallos).
 > Última actualización: 29/12/2026 (Claude, Analíticas: filtrado CKD-EPI 2021).
 > Última actualización: 29/12/2026 (Claude, Revisión de tratamientos: insulinas, semanales y mensuales).
@@ -394,6 +395,15 @@ Casos raros inventados contra los lectores de analíticas, tratamientos y Evoluc
 - Terapia inhalada: el subtítulo de la cabecera no se leía en claro.
 - Portada rehecha (`css/portada.css`): buscador en la cabecera, favoritos y recientes en pastillas (en el móvil, plegados tras dos botones) y secciones en el orden que eligió Javier: Farmacología, Analíticas, Tratamientos, Calculadoras, Consultas, Directorio. Las pastillas las pinta `portal_preferences_v70.js`; el icono de cada herramienta sale de `PROPIOS` o de su sección.
 - Pruebas en `tests/iconos.test.js` y `tests/portada.test.js`.
+
+## 30/12/2026 · Claude · Inicio de sesión: no perder la sesión mantenida (pedido por Javier)
+
+- La sesión mantenida (7 días) solo se borra si el servidor la rechaza, pasan los 7 días o se cierra. Antes `acceso.js` la borraba si la renovación fallaba por la conexión (equipo que despierta, corte de red) o si fallaba la comprobación de permisos de cada minuto. En el código, `e.red` = fallo sin respuesta válida del servidor (sin conexión, 5xx, 429): **nunca debe cerrar la sesión**.
+- `acceso.js` v93: ante un 401 con sesión mantenida renueva y repite una vez; sin conexión al abrir, reintenta solo tres veces; si se vuelve a entrar en otra pestaña, recarga en vez de enseñar el formulario.
+- `cuenta.js` v7: al entrar, si la contraseña es correcta pero la comprobación posterior falla por la conexión, se entra igual. Un fallo de red inmediato se repite una vez. La contraseña no se vacía mientras se entra (solo si es incorrecta). Abre la conexión con el servidor al enseñar el formulario.
+- `servicio_portal.js` v6: renueva la sesión mantenida con la página abierta (antes caducaba a la hora).
+- La caducidad se calcula con la duración del token, no con el reloj del equipo. Sin cambios en Supabase. Sin marcar «mantener», igual que antes: 15 min de inactividad y 1 h como máximo.
+- Pruebas en `tests/sesion.test.js`.
 
 ## 27/12/2026 · Claude · Menú de cuenta y área privada más rápidos (pedido por Javier)
 
