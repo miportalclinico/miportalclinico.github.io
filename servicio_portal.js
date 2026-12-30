@@ -26,7 +26,17 @@ function actividad(){
 let ultimaActividad=0;
 ['click','keydown','touchstart'].forEach(e=>addEventListener(e,()=>{if(Date.now()-ultimaActividad>30000){ultimaActividad=Date.now();actividad();}},{passive:true}));
 
+const usuarioDe=t=>{try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||'';}catch{return '';}};
+// La sesión mantenida se renueva también con la página abierta (el token dura una hora). Sin conexión no se da por caducada.
+async function renovar(){
+  if(!ses?.persistente||ses.x.expiry>Date.now()+60000||!window.PCCuenta)return;
+  await window.PCCuenta.llave();
+  const n=leerSesion();
+  if(n&&usuarioDe(n.x.token)===usuarioDe(ses.x.token))ses=n;
+  else if(!n&&ses.x.expiry<=Date.now()&&window.PCCuenta.sesion())throw Error('No se ha podido conectar con el servidor.');
+}
 async function api(ruta,{method='GET',body,prefer}={}){
+  await renovar();
   if(!ses||ses.x.expiry<=Date.now())throw Object.assign(Error('Sesión caducada.'),{sesion:true});
   const headers={apikey:KEY,Authorization:'Bearer '+ses.x.token,'Content-Type':'application/json'};
   if(prefer)headers.Prefer=prefer;
