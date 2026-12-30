@@ -68,6 +68,19 @@ test('ACOD: las tablas coinciden con el cálculo', () => {
   }
 });
 
+test('ACOD: criterios de reducción en fibrilación auricular y comparativa', () => {
+  const KS = Object.keys(A.FARMACOS), txt = (c) => (Array.isArray(c) ? c[0] : c), fila = (t, n) => t.find((f) => f[0] === n).slice(1).map(txt);
+  const pauta = (k, x) => calc(x)[k].pauta.replace(/^\S+ ([\d,]+ mg) VO cada (\d+ h).*/, '$1/$2');
+  KS.forEach((k, i) => assert.equal(pauta(k, {}), fila(A.FA_CRITERIOS, 'Dosis habitual')[i], k));
+  const reducen = { api: [{ edad: 'e80', peso: 'p0' }, { edad: 'e80', creat: 'c1' }, { peso: 'p0', creat: 'c1' }, { renal: 'bajo' }], riv: [{ renal: 'medio' }, { renal: 'bajo' }],
+    edo: [{ renal: 'medio' }, { renal: 'bajo' }, { peso: 'p0' }, ...['ciclo', 'drone', 'eri', 'keto'].map((x) => ({ asoc: [x] }))], dab: [{ edad: 'e80' }, { asoc: ['vera'] }] };
+  KS.forEach((k, i) => reducen[k].forEach((x) => assert.equal(pauta(k, x), fila(A.FA_CRITERIOS, 'Dosis reducida')[i], k + JSON.stringify(x))));
+  for (const x of [{ edad: 'e75' }, { renal: 'medio' }, { situa: ['sang'] }]) assert.equal(calc(x).dab.estado, 'valorar');
+  for (const t of [A.FA_CRITERIOS, A.COMPARATIVA, A.SANGRADO]) for (const f of t) assert.equal(f.length, 5, f[0]);
+  KS.forEach((k, i) => assert.ok(A.cambios(k).a[0][1].includes(fila(A.COMPARATIVA, 'Pasar desde acenocumarol o warfarina')[i].replace('Con INR ', '')), k));
+  assert.match(fila(A.SANGRADO, 'Antídoto específico')[3], /Idarucizumab 5 g/);
+});
+
 test('ACOD: tramos de Cockcroft-Gault y cambios', () => {
   assert.equal(A.tramos(80, 60, 1.5, 50).renal, 'medio');
   assert.deepEqual(A.tramos(80, 60, 1.5, 29.9), { edad: 'e80', peso: 'p0', creat: 'c1', renal: 'bajo' });

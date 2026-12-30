@@ -8,9 +8,11 @@ Bisoprolol | 2,5 mg | 0,5 unidad | VO | cada 24 h | franjas: de 0.5
 Apixabán | 5 mg | 5 mg | VO | cada 12 h | franjas: de 1, ce 1
 Lorazepam | 1 mg | 1 mg | VO | antes de dormir si precisa por insomnio
 Prednisona | 30 mg | 1 unidad | VO | cada 24 h | franjas: de 1
+    {revisar: No se copia: «durante 5 días».}
 Amoxicilina/ácido clavulánico (Amoxicilina + ácido clavulánico) | 875/125 mg | 875/125 mg | VO | cada 8 h
+    {revisar: No se copia: «durante 7 días».}
 Levotiroxina | 75 µg | 1 unidad | VO | cada 24 h | franjas: de 1
 Espironolactona | 25 mg | 1 unidad | VO | cada 24 h | franjas: de 1 | días: lunes, miércoles, viernes
-Insulina glargina | - | 16 UI | SC | en la cena
+Insulina glargina | - | 16 UI | SC | en la cena | franjas: ce 16
 Sertralina | 50 mg | 0,5 unidad | VO | cada 24 h | franjas: de 0.5
 Tramadol/paracetamol (Tramadol + Paracetamol) | 37,5/325 mg | 1 unidad | VO | cada 8 h | franjas: de 1, co 1, ce 1

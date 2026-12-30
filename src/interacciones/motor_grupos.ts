@@ -16,6 +16,8 @@ export function cumple(selector: string, id: string): boolean {
 }
 
 function tema(r: Regla): string { return r.id.split('-')[1]; }
+// Cuántos de sus selectores nombran un fármaco concreto («=amiodarona») en vez de un grupo.
+function concrecion(r: Regla): number { return [r.a, r.b, r.c].filter((x) => x && x.startsWith('=')).length; }
 
 // Las fichas técnicas citadas son las de los fármacos implicados; las fuentes generales, siempre.
 const FT_DE: Record<string, string> = {odefsey: 'rilpivirina', biktarvy: 'bictegravir', dovato: 'dolutegravir', entresto: 'sacubitrilo'};
@@ -52,10 +54,13 @@ export function analizar(entries: Entrada[], tienePar: (a: string, b: string) =>
             if (cumple(r.a, x) && cumple(r.b, y)) { a = x; b = y; }
             else if (cumple(r.a, y) && cumple(r.b, x)) { a = y; b = x; }
             else continue;
-            // Una sola coincidencia por pareja de medicamentos y tema (QT, 3A4…): la más grave.
+            // Una sola coincidencia por pareja de medicamentos y tema (QT, 3A4…): la más grave y,
+            // a igual gravedad, la más concreta (la escrita para esos dos fármacos, con «=»).
             const clave = i + '|' + j + '|' + tema(r);
             const previa = mejores.get(clave);
-            if (!previa || PRIORIDAD[r.categoria] < PRIORIDAD[previa.r.categoria]) mejores.set(clave, {r, i, j, x: a, y: b});
+            const mejor = !previa || PRIORIDAD[r.categoria] < PRIORIDAD[previa.r.categoria] ||
+              (PRIORIDAD[r.categoria] === PRIORIDAD[previa.r.categoria] && concrecion(r) > concrecion(previa.r));
+            if (mejor) mejores.set(clave, {r, i, j, x: a, y: b});
           }
         }
       }

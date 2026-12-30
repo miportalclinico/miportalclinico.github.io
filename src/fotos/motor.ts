@@ -154,9 +154,22 @@ async function leerRect(m: Modelos, img: Imagen, r: Rect) {
   return descifrar(s.datos, s.dims[1], s.dims[2], m.letras);
 }
 
-export async function leerFoto(m: Modelos, img: Imagen, avance?: (hechas: number, total: number) => void): Promise<Linea[]> {
+/** Gira la foto un cuarto de vuelta a la izquierda: el texto que baja queda en horizontal. */
+function girar(img: Imagen): Imagen {
+  const { width: w, height: h } = img, de = new Uint32Array(img.data.buffer, img.data.byteOffset, w * h), a = new Uint32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) a[(w - 1 - x) * h + y] = de[y * w + x];
+  return { data: new Uint8ClampedArray(a.buffer), width: h, height: w };
+}
+async function buscarLineas(m: Modelos, img: Imagen): Promise<Rect[]> {
   const e = entradaDeteccion(img), s = await m.deteccion(e.t, [1, 3, e.h, e.w]);
-  const rects = unirTrozos(zonas(s.datos, e.w, e.h).map((r) => orientar({ ...r, cx: r.cx * e.sx, cy: r.cy * e.sy, w: r.w * (e.sx + e.sy) / 2, h: r.h * (e.sx + e.sy) / 2 })));
+  return unirTrozos(zonas(s.datos, e.w, e.h).map((r) => orientar({ ...r, cx: r.cx * e.sx, cy: r.cy * e.sy, w: r.w * (e.sx + e.sy) / 2, h: r.h * (e.sx + e.sy) / 2 })));
+}
+
+export async function leerFoto(m: Modelos, foto: Imagen, avance?: (hechas: number, total: number) => void): Promise<Linea[]> {
+  let img = foto, rects = await buscarLineas(m, img);
+  // Foto de lado: los modelos encuentran y leen mejor el texto en horizontal, así que se busca otra vez con la foto girada.
+  const largo = (l: Rect[]) => l.reduce((t, r) => t + r.w, 0), girada = foto.data.byteOffset % 4 === 0 && largo(rects.filter((r) => Math.abs(r.ang) > Math.PI / 4)) > largo(rects) * .6;
+  if (girada) { img = girar(foto); rects = await buscarLineas(m, img); }
   const out: Linea[] = [];
   for (let i = 0; i < rects.length; i++) {
     let r = rects[i], l = await leerRect(m, img, r);
@@ -168,5 +181,6 @@ export async function leerFoto(m: Modelos, img: Imagen, avance?: (hechas: number
     if (l.texto && l.conf >= .5) out.push({ ...l, cx: r.cx, cy: r.cy, ancho: r.w, alto: r.h, angulo: r.ang });
     avance?.(i + 1, rects.length);
   }
-  return out;
+  if (!girada) return out;
+  return out.map((l) => ({ ...l, cx: foto.width - 1 - l.cy, cy: l.cx, angulo: l.angulo > Math.PI / 2 ? l.angulo - 1.5 * Math.PI : l.angulo + Math.PI / 2 }));
 }

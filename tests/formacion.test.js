@@ -10,7 +10,7 @@ test('Portada: acceso a Formación en «Otros accesos»', () => con('index.html'
 
 test('Formación: cinco apartados y Anamnesis enlazada', () => con('formacion.html', async (c) => {
   const nombres = await c.page.$$eval('.grid .card .name', (els) => els.map((e) => e.textContent.trim()));
-  assert.deepEqual(nombres, ['Anamnesis e historia clínica', 'Exploración física', 'Pruebas complementarias', 'Tratamientos', 'Autoevaluación']);
+  assert.deepEqual(nombres, ['Anamnesis e historia clínica', 'Pruebas complementarias', 'Tratamientos', 'Exploración física', 'Autoevaluación']);
   assert.equal(await c.page.locator('a.card[href="formacion_anamnesis.html"]').count(), 1);
 }));
 
@@ -206,3 +206,120 @@ test('Chuleta de hemograma: dos tarjetas de doble cara en una sola página A4, s
   const pdf = await c.page.pdf({ preferCSSPageSize: true });
   assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, 1);
 }));
+
+test('Gasometría: las respuestas de cada caso son las previstas y las tablas siguen las reglas', () => con('formacion_pruebas.html', async (c) => {
+  assert.equal(await c.page.locator('a.card[href="formacion_gasometria.html"]').count(), 1);
+  await c.page.goto(c.page.url().replace('formacion_pruebas.html', 'formacion_gasometria.html'));
+  const r = await c.page.evaluate(() => {
+    const G = window.GASOMETRIA, F = window.FORMACION_GASOMETRIA, out = {}, mal = [];
+    for (const k of G.CASOS) {
+      const L = G.leer(k);
+      out[k.id] = [L.ph, L.prim, L.pco2, L.tiempo || '-', L.ag, L.met].join(' ');
+      for (const p of F.pasos(k).lista) if (!(p.opciones || F.OPC[p.k]).some((o) => o[0] === (p.k === 'dx' ? k.dx[0] : L[p.k]))) mal.push(k.id + ':' + p.k);
+      if (new Set(k.dx).size !== 4) mal.push(k.id + ': dx');
+    }
+    return { out, mal };
+  });
+  assert.deepEqual(r.mal, []);
+  assert.deepEqual(r.out, {
+    cad: 'acidemia ac_met esperable - 26 ag', diarrea: 'acidemia ac_met esperable - 10 cl', vomitos: 'alcalemia alc_met esperable - 10 alc',
+    opioide: 'acidemia ac_resp alta aguda 10 normal', epoc: 'acidemia ac_resp alta sobre 10 alc', tep: 'alcalemia alc_resp baja aguda 11 normal',
+    sepsis: 'normal mixto baja - 22 ag', tipo4: 'acidemia ac_met esperable - 9 cl', alcoholica: 'normal ninguno esperable - 25 ag_alc',
+    mixta: 'acidemia ac_met esperable - 18 ag_cl', agotamiento: 'acidemia ac_met alta - 21 ag', obesidad: 'acidemia ac_resp alta cronica 10 alc',
+  });
+  assert.match(await c.texto('tablaMet'), /10\s*23/);
+  assert.match(await c.texto('tablaResp'), /60\s*26\s*31/);
+}));
+
+test('Gasometría: un caso completo (sepsis con pH normal)', () => con('formacion_gasometria.html', async (c) => {
+  await c.pulsar('#casos [data-caso="6"]');
+  const elegir = async (k, v) => { await c.page.click(`#pasos button.opcion[data-k="${k}"][data-v="${v}"]`); await c.pulsar('#comprobar'); };
+  await elegir('ph', 'normal'); await elegir('prim', 'mixto');
+  assert.match(await c.texto('informe'), /Cloro\s*Pendiente/); // el cloro no se necesita hasta el paso 4
+  await elegir('pco2', 'esperable'); // error a propósito
+  assert.match(await c.texto('informe'), /Cloro\s*102/);
+  await elegir('ag_', 'alto');
+  assert.doesNotMatch(await c.texto('pasos'), /tiritona/); // la clínica no aparece hasta el final
+  await elegir('met', 'ag');
+  assert.match(await c.texto('pasos'), /tiritona/);
+  await elegir('dx', 'Sepsis con acidosis láctica y alcalosis respiratoria');
+  const t = await c.texto('pasos');
+  assert.match(t, /Resultado: 5 de 6/);
+  assert.match(t, /Acidosis metabólica con anión gap alto, con alcalosis respiratoria añadida \(pH 7,42, pCO₂ 22/);
+}));
+
+test('Chuleta de gasometría: dos tarjetas de doble cara en una sola página A4, sin desbordarse', () => con('formacion_gasometria_chuleta.html', async (c) => {
+  assert.equal(await c.page.locator('.cara').count(), 4);
+  assert.equal(await c.page.evaluate(() => [...document.querySelectorAll('.cara')].some((x) => x.scrollHeight > x.clientHeight + 1)), false);
+  await c.page.emulateMedia({ media: 'print' });
+  const pdf = await c.page.pdf({ preferCSSPageSize: true });
+  assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, 1);
+}));
+
+// ── Simulador de VMNI ──
+const VMNI = require('../formacion_vmni_motor.js');
+const VMNI_DATOS = require('../formacion_vmni_datos.js');
+
+test('VMNI: cada reto muestra su error y la solución propuesta lo corrige', () => {
+  const LEVES = ['satalta', 'ipapalta'];
+  const crear = (r, aj, op) => VMNI.crear(r.caso, { ...r.ajustes, ...aj }, { ...r.opciones, ...op });
+  for (const r of VMNI_DATOS.RETOS) {
+    const x = crear(r); let visto = 0;
+    for (let i = 0; i < 8; i++) { x.correr(i ? 5 : 25); if (x.problemas().some((p) => p.id === r.dx)) visto++; }
+    assert.ok(visto >= 7, `${r.id}: se ve «${r.dx}» ${visto}/8`);
+    const { mascarilla, ...ajustes } = r.solucion;
+    // Como en la página: se corrige sobre la marcha, en cualquier momento, y se avanza dos veces 30 min.
+    for (let i = 0; i < 12; i++) {
+      const y = crear(r); y.correr(25 + i * 3.7);
+      Object.assign(y.s.aj, ajustes); if (mascarilla) y.s.op.fuga = 0.1;
+      y.correr(3); y.adelantar(30); y.correr(2); y.adelantar(30);
+      const quedan = y.problemas().map((p) => p.id);
+      assert.ok(!quedan.includes(r.dx) && quedan.every((q) => LEVES.includes(q)), `${r.id}: tras corregir queda ${quedan}`);
+    }
+    for (const id of [r.dx, ...r.otras]) assert.ok(VMNI_DATOS.ERRORES[id], `${r.id}: ${id} sin texto`);
+  }
+});
+
+test('VMNI: los mandos en sus extremos no rompen el modelo', () => {
+  for (const caso of Object.keys(VMNI.CASOS)) for (const [mando, r] of Object.entries(VMNI.RANGOS)) for (const v of [r.min, r.max]) {
+    const x = VMNI.crear(caso, { ...VMNI_DATOS.LIBRES[caso].ajustes, [mando]: v }), g = x.adelantar(60);
+    assert.ok([g.ph, g.pco2, g.spo2, x.medir().vm].every(Number.isFinite), `${caso} ${mando}=${v}`);
+  }
+});
+
+test('VMNI: acceso desde Tratamientos y un reto completo', () => con('formacion_tratamientos.html', async (c) => {
+  await c.pulsar('a.card[href="formacion_vmni.html"]');
+  await c.page.waitForURL(/formacion_vmni\.html/);
+  await c.pulsar('#tabs [data-v="retos"]');
+  const n = VMNI_DATOS.RETOS.findIndex((r) => !r.solucion.mascarilla), r = VMNI_DATOS.RETOS[n];
+  await c.pulsar(`#lista [data-r="${n}"]`);
+  assert.match(await c.texto('avisos'), /Responde primero/);
+  await c.pulsar(`#ops [data-i="${r.otras[0]}"]`);
+  assert.match(await c.texto('resp'), /No es lo principal/);
+  await c.pulsar(`#ops [data-i="${r.dx}"]`);
+  assert.match(await c.texto('resp'), /Correcto/);
+  for (const [k, v] of Object.entries(r.solucion)) {
+    const pasos = Math.round((v - r.ajustes[k]) / VMNI.RANGOS[k].paso);
+    for (let i = 0; i < Math.abs(pasos); i++) await c.pulsar(`#mandos [data-m="${k}"][data-d="${Math.sign(pasos)}"]`);
+  }
+  await c.pulsar('#avanza'); await c.pulsar('#avanza');
+  assert.match(await c.texto('veredicto'), /Reto superado/);
+  await c.pulsar('#tabs [data-v="retos"]');
+  assert.match(await c.page.locator(`#lista [data-r="${n}"]`).innerText(), /superado/);
+}));
+
+for (const width of [320, 390]) test(`VMNI: sin desplazamiento horizontal a ${width} px`, () => con('formacion_vmni.html', async (c) => {
+  for (const v of ['libre', 'retos', 'errores']) {
+    await c.pulsar(`#tabs [data-v="${v}"]`);
+    assert.ok(await c.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), v);
+  }
+}, { viewport: { width, height: 700 } }));
+
+test('VMNI: las curvas cambian de color con el modo oscuro', () => con('formacion_vmni.html', async (c) => {
+  const hay = (r, g, b) => c.page.waitForFunction(([r, g, b]) => {
+    const cv = document.getElementById('curvas'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    for (let i = 0; i < d.length; i += 4) if (d[i] === r && d[i + 1] === g && d[i + 2] === b) return true;
+    return false;
+  }, [r, g, b], { timeout: 5000 });
+  await hay(0xd9, 0x59, 0x1f); await c.pulsar('.pcTema'); await hay(0xe0, 0x70, 0x3a);
+}, { colorScheme: 'light' }));

@@ -48,3 +48,23 @@ test('Los formatos anteriores siguen igual (extracción manda sobre orden, CIP/N
   assert.equal(m.time, '09:15');
   assert.equal(m.service, 'Medicina Interna');
 });
+
+test('El servicio acaba en su renglón: no arrastra la analítica ni otras etiquetas', () => {
+  const s = (t) => meta(t).service;
+  assert.equal(s('Fecha orden: 01/03/2026\nServicio: MEDICINA INTERNA\nHEMOGRAMA\nHemoglobina: 10,1 g/dL (12-16)'), 'MEDICINA INTERNA');
+  assert.equal(s('Servicio: MEDICINA INTERNA\r\nHemoglobina 10,1 g/dL'), 'MEDICINA INTERNA');
+  assert.equal(s('Servicio:\tURGENCIAS\tMédico: PRUEBA\nCreatinina 1'), 'URGENCIAS');
+  assert.equal(s('Servicio: Medicina Interna Fecha orden: 02/01/2026 Hemoglobina 10'), 'Medicina Interna');
+  assert.equal(s('Servicio: Medicina Interna HEMOGRAMA Hemoglobina: 10,1'), 'Medicina Interna');
+  assert.equal(s('Servicio:\nURGENCIAS\nHemoglobina 10,1'), 'URGENCIAS');
+  assert.equal(s('Servicio:\nHemoglobina 10,1'), '');
+  assert.equal(s('Solicitado por: HEMATOLOGÍA\nHemoglobina 10,1'), 'HEMATOLOGÍA');
+});
+
+test('Edad escrita sin fecha de nacimiento: solo si es una y va en años', () => {
+  assert.equal(meta('Sexo: Mujer Edad: 72 años').age, 72);
+  assert.equal(meta('Edad : 72').age, 72);
+  assert.equal(meta('Edad: 8 meses').age, null);
+  assert.equal(meta('Edad: 72 años\nEdad: 45 años').age, null);
+  assert.equal(meta('Edad: 10/03/1950').age, null);
+});

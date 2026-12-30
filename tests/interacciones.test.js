@@ -1,4 +1,4 @@
-/* Interacciones: base por parejas (portal_interacciones_data.js) + grupos de riesgo
+/* Interacciones: base de grupos de riesgo y reglas concretas
  * (src/interacciones/ → interacciones_grupos.js), cruzadas por interacciones_motor_v05.js
  * con lo que reconoce el captador. Listas inventadas, nunca de pacientes. */
 'use strict';
@@ -12,8 +12,8 @@ const RAIZ = path.join(__dirname, '..');
 function cargar() {
   const ctx = vm.createContext({console});
   ctx.window = ctx;
-  for (const f of ['analizador_tratamientos_datos.js', 'analizador_tratamientos_captador.js', 'analizador_tratamientos_core.js',
-    'portal_interacciones_data.js', 'interacciones_grupos.js', 'interacciones_motor_v05.js']) {
+  for (const f of ['analizador_tratamientos_datos.js', 'analizador_tratamientos_captador.js', 'analizador_tratamientos_core.js', 'analizador_tratamientos_marcas.js',
+    'interacciones_grupos.js', 'interacciones_motor_v05.js']) {
     vm.runInContext(fs.readFileSync(path.join(RAIZ, f), 'utf8'), ctx, {filename: f});
   }
   return ctx;
@@ -38,7 +38,6 @@ function hay(texto, farmacos, nivel) {
 
 test('Grupos: datos coherentes (fuentes, grupos usados, fármacos de la base)', () => {
   const G = C.PCInteractionGroups;
-  const seed = new Set(C.PCInteractionSeed.medicamentos.map((m) => m.id));
   const props = new Set(Object.values(G.FARMACOS).flatMap((f) => [...f.p]));
   for (const r of G.REGLAS) {
     assert.ok(r.fuentes.length, r.id + ' sin fuentes');
@@ -49,7 +48,9 @@ test('Grupos: datos coherentes (fuentes, grupos usados, fármacos de la base)', 
     }
     assert.ok(/^(contraindicacion|interaccion_clinicamente_relevante|precaucion_monitorizacion)$/.test(r.categoria), r.id);
   }
-  for (const [id, f] of Object.entries(G.FARMACOS)) assert.ok(f.nombre || seed.has(id), 'Fármaco ' + id + ' sin nombre y fuera de la base');
+  // Desde la retirada de la base por parejas, cada fármaco lleva su propio nombre.
+  for (const [id, f] of Object.entries(G.FARMACOS)) assert.ok(f.nombre, 'Fármaco ' + id + ' sin nombre');
+  assert.equal(new Set(G.COMBINACIONES.map((c) => c.id)).size, G.COMBINACIONES.length, 'combinaciones repetidas');
   assert.equal(new Set(G.REGLAS.map((r) => r.id)).size, G.REGLAS.length, 'ids de regla repetidos');
 });
 
@@ -79,6 +80,60 @@ test('Interacciones frecuentes en primaria y medicina interna', () => {
   hay('Calcio 500 mg 0-1-0\nLevotiroxina 75 mcg 1-0-0', ['Carbonato calcico', 'Levotiroxina'], 'precaución');
 });
 
+test('Tanda cardiovascular, anticoagulantes y antiagregantes (26/12/2026)', () => {
+  // Fármacos que antes no se reconocían.
+  hay('Entresto 24/26 mg 1-0-1\nZofenopril 30 mg 1-0-0', ['Sacubitrilo/valsartán', 'Zofenopril'], 'contraindicación');
+  hay('Trandolapril 2 mg 1-0-0\nCandesartán 8 mg 1-0-0', ['Trandolapril', 'Candesartan'], 'relevante');
+  hay('Eprosartán 600 mg 1-0-0\nIbuprofeno 600 mg cada 8 horas', ['Eprosartán', 'Ibuprofeno'], 'precaución');
+  hay('Acenocumarol según pauta\nPiroxicam 20 mg 1-0-0', ['Acenocumarol', 'Piroxicam'], 'relevante');
+  hay('Mononitrato de isosorbida 40 mg 1-0-0\nAvanafilo 100 mg si precisa', ['Mononitrato de isosorbida', 'Avanafilo'], 'contraindicación');
+  hay('Apixabán 5 mg 1-0-1\nFondaparinux 2,5 mg sc cada 24 horas', ['Apixaban', 'Fondaparinux'], 'contraindicación');
+  hay('Dabigatrán 110 mg 1-0-1\nMaviret 1-0-0', ['Dabigatran', 'Glecaprevir'], 'contraindicación');
+  hay('Eplerenona 25 mg 1-0-0\nNelfinavir 1250 mg cada 12 horas', ['Eplerenona', 'Nelfinavir'], 'contraindicación');
+  // Reglas nuevas.
+  hay('Digoxina 0,25 mg 1-0-0\nHidroclorotiazida 25 mg 1-0-0', ['Digoxina', 'Hidroclorotiazida'], 'precaución');
+  hay('Acenocumarol según pauta\nEritromicina 500 mg cada 8 horas', ['Acenocumarol', 'Eritromicina'], 'relevante');
+  // La ficha técnica de amiodarona contraindica asociarla con los de riesgo conocido de torsade.
+  hay('Amiodarona 200 mg 1-0-0\nSulpirida 50 mg 1-0-1', ['Amiodarona', 'Sulpirida'], 'contraindicación');
+  hay('Ticagrelor 90 mg 1-0-1\nAtazanavir 300 mg 1-0-0', ['Ticagrelor', 'Atazanavir'], 'contraindicación');
+});
+
+test('Tanda 2: antidiabéticos, hipolipemiantes y antibióticos orales (26/12/2026)', () => {
+  hay('Metformina 850 mg 1-0-1\nIbuprofeno 600 mg cada 8 horas', ['Metformina', 'Ibuprofeno'], 'precaución');
+  hay('Metformina 850 mg 1-0-1\nRamipril 5 mg 1-0-0', ['Metformina', 'Ramipril'], 'precaución');
+  hay('Dapagliflozina 10 mg 1-0-0\nFurosemida 40 mg 1-0-0', ['Dapagliflozina', 'Furosemida'], 'precaución');
+  hay('Jardiance 10 mg 1-0-0\nLantus 20 unidades 0-0-1', ['Empagliflozina', 'Insulina glargina'], 'precaución');
+  hay('Insulina glargina 20 unidades 0-0-1\nGlimepirida 2 mg 1-0-0', ['Insulina glargina', 'Glimepirida'], 'precaución');
+  hay('Repaglinida 1 mg 1-1-1\nGemfibrozilo 600 mg 1-0-1', ['Repaglinida', 'Gemfibrozilo'], 'contraindicación');
+  hay('Repaglinida 1 mg 1-1-1\nTrimetoprim 100 mg cada 12 horas', ['Repaglinida', 'Trimetoprim'], 'precaución');
+  hay('Pioglitazona 30 mg 1-0-0\nRifampicina 600 mg cada 24 horas', ['Pioglitazona', 'Rifampicina'], 'precaución');
+  hay('Fenofibrato 145 mg 0-0-1\nAtorvastatina 40 mg 0-0-1', ['Fenofibrato', 'Atorvastatina'], 'relevante');
+  hay('Fenofibrato 145 mg 0-0-1\nAcenocumarol según pauta', ['Fenofibrato', 'Acenocumarol'], 'relevante');
+  hay('Acenocumarol según pauta\nAmoxicilina/clavulánico 875/125 mg cada 8 horas', ['Acenocumarol', 'Amoxicilina/ácido clavulánico'], 'relevante');
+  hay('Acenocumarol según pauta\nCefuroxima 500 mg cada 12 horas', ['Acenocumarol', 'Cefuroxima'], 'relevante');
+  // Un solo aviso para gemfibrozilo con simvastatina, aunque haya regla de pareja y de grupo.
+  const r = interacciones('Gemfibrozilo 600 mg 1-0-1\nSimvastatina 20 mg 0-0-1');
+  assert.equal(r.length, 1);
+  assert.equal(r[0].nivel, 'contraindicación');
+});
+
+test('Tanda 3: psicofármacos, antiepilépticos y antiparkinsonianos (26/12/2026)', () => {
+  hay('Clozapina 100 mg 0-0-1\nCarbamazepina 200 mg 1-0-1', ['Clozapina', 'Carbamazepina'], 'contraindicación');
+  hay('Clozapina 100 mg 0-0-1\nNolotil 575 mg cada 8 horas si precisa', ['Clozapina', 'Metamizol'], 'contraindicación');
+  hay('Donepezilo 10 mg 0-0-1\nSolifenacina 5 mg 1-0-0', ['Donepezilo', 'Solifenacina'], 'precaución');
+  hay('Rivastigmina parche 9,5 mg/24 h\nOxibutinina 5 mg 1-0-1', ['Rivastigmina', 'Oxibutinina'], 'precaución');
+  hay('Lamotrigina 100 mg 1-0-1\nEtinilestradiol 30 mcg 1-0-0', ['Lamotrigina', 'Anticonceptivo hormonal'], 'relevante');
+  hay('Sinemet plus 1-1-1\nFerroglicina sulfato 100 mg 1-0-0', ['Carbidopa/levodopa', 'Ferroglicina sulfato'], 'precaución');
+});
+
+test('Tanda 4: urología y respiratorio (26/12/2026)', () => {
+  hay('Sildenafilo 50 mg si precisa\nTamsulosina 0,4 mg 0-0-1', ['Sildenafilo', 'Tamsulosina'], 'precaución');
+  hay('Tadalafilo 5 mg 1-0-0\nDoxazosina 4 mg 0-0-1', ['Tadalafilo', 'Doxazosina'], 'precaución');
+  hay('Carvedilol 6,25 mg 1-0-1\nFormoterol 12 µg 1-0-1 inhalado', ['Carvedilol', 'Formoterol'], 'relevante');
+  // Cardioselectivo: sin aviso.
+  assert.equal(interacciones('Bisoprolol 5 mg 1-0-0\nSalbutamol 100 µg inhalado si precisa').length, 0);
+});
+
 test('Sin duplicados: una coincidencia por pareja y tema, la más grave', () => {
   const r = interacciones('Citalopram 20 mg 1-0-0\nEscitalopram 10 mg 1-0-0');
   const qt = r.filter((x) => /^G-QT/.test(x.id));
@@ -93,12 +148,14 @@ test('Tratamiento sin interacciones conocidas: nada', () => {
 test('La base de interacciones no se descarga al abrir la página', () => {
   const html = fs.readFileSync(path.join(RAIZ, 'analizador_tratamientos.html'), 'utf8');
   const fuera = html.replace(/<template id="interaccionesDiferidas">[\s\S]*?<\/template>/, '');
-  for (const f of ['portal_interacciones_data.js', 'interacciones_grupos.js', 'interacciones_motor_v05.js']) {
+  for (const f of ['interacciones_grupos.js', 'interacciones_motor_v05.js']) {
     assert.ok(!fuera.includes(f), f + ' se carga al abrir');
     assert.ok(html.includes(f), f + ' no está en la carga diferida');
   }
   const tam = ['analizador_tratamientos_datos.js', 'analizador_tratamientos_captador.js', 'analizador_tratamientos_core.js', 'analizador_tratamientos_ui.js']
     .reduce((s, f) => s + fs.statSync(path.join(RAIZ, f)).size, 0);
+  // Las marcas ampliadas se piden sin bloquear la página.
+  assert.match(html, /<script async src="analizador_tratamientos_marcas\.js/);
   assert.ok(tam < 200000, 'Scripts al abrir: ' + tam + ' bytes');
 });
 

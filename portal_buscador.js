@@ -9,7 +9,7 @@
   // Páginas que no están en portal_index_v70.js.
   var PAGINAS=[
     {title:'Anamnesis e historia clínica',desc:'Cómo hacer la historia clínica en planta',href:'formacion_anamnesis.html',cat:'Formación',group:'Formación',aliases:'anamnesis exploración antecedentes entrevista docencia residentes estudiantes'},
-    {title:'Pruebas complementarias',desc:'ECG, hemograma y otras pruebas',href:'formacion_pruebas.html',cat:'Formación',group:'Formación',aliases:'pruebas ecg hemograma docencia residentes estudiantes'},
+    {title:'Pruebas complementarias',desc:'ECG, hemograma, gasometría y otras pruebas',href:'formacion_pruebas.html',cat:'Formación',group:'Formación',aliases:'pruebas ecg hemograma gasometría docencia residentes estudiantes'},
     {title:'Tratamientos (Formación)',desc:'Pautas explicadas para estudiantes y residentes',href:'formacion_tratamientos.html',cat:'Formación',group:'Formación',aliases:'tratamiento insulina docencia residentes estudiantes'},
     {title:'Directorio hospitalario',desc:'Teléfonos y buscas · Acceso restringido',href:'acceso.html?vista=directorio',cat:'Directorio hospitalario',group:'Directorio hospitalario',aliases:'teléfonos busca buscas extensiones contactos'},
     {title:'Metadona · Tabla de referencia',desc:'Equivalencias de opioides',href:'equivalencias.html#metadona-reference',cat:'Equivalencias farmacológicas',group:'Farmacología clínica',aliases:'opioide conversión'}

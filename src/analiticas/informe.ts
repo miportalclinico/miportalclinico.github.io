@@ -9,12 +9,19 @@ export function historicalLabel(e: Item): string{return e.historical?' ('+(e.his
 export function textValue(e: Item,showUnits: boolean): string{return e.raw+(showUnits&&e.unit?' '+e.unit:'')+historicalLabel(e);}
 export function fullValue(e: Item,opts): string{if(e.qualitative)return (e.raw?e.short+': '+e.raw:e.short)+historicalLabel(e);if(opts.normal&&opts.profile!=='alterados'&&e.abnormal==='normal'&&!e.historical)return e.short+' normal';return e.short+' '+textValue(e,opts.units);}
 export function formattedCell(n,units=true){return displayNum(Math.round(n),0)+(units?'/mm3':'');}
+// VCM y HCM en palabras: manda el intervalo del laboratorio; si no lo trae, 80–100 fL y 27–33 pg.
+const RED_CELL={vcm:{low:'microcitosis',normal:'normocitosis',high:'macrocitosis',min:80,max:100},hcm:{low:'hipocromía',normal:'normocromía',high:'hipercromía',min:27,max:33}};
+export function redCellText(e: Item,opts): string{
+ const w=RED_CELL[e.key];
+ if(!w||!opts.redCellWords||e.historical||!Number.isFinite(e.num)||(!e.abnormal&&/[<>≤≥]/.test(e.raw)))return fullValue(e,opts);
+ return w[e.abnormal||(e.num<w.min?'low':e.num>w.max?'high':'normal')]||fullValue(e,opts);
+}
 export function makeHemogram(items,opts,profile){
  // «Resumido» es una plantilla cerrada y no añade parámetros adicionales.
  if(opts.hemogramShort){
   const pick=k=>items.find(e=>e.key===k&&(k==='neutro'||k==='linfo'||k==='leucocitos'||k==='plaquetas'?asCells(e)!==null:true));
   const parts=[];
-  for(const k of ['hb','vcm','hcm']){const e=pick(k);if(e)parts.push(fullValue(e,opts));}
+  for(const k of ['hb','vcm','hcm']){const e=pick(k);if(e)parts.push(redCellText(e,opts));}
   const w=pick('leucocitos');const n=pick('neutro'),l=pick('linfo');
   if(w){let line='Leucocitos '+formattedCell(asCells(w),true)+historicalLabel(w);const differ=[];
    if(n)differ.push('neutrófilos '+formattedCell(asCells(n),true)+historicalLabel(n));
@@ -34,7 +41,7 @@ export function makeHemogram(items,opts,profile){
   if(['leucocitos','neutro','linfo','mono','eos','baso','plaquetas','retic_abs'].includes(e.key)){
    const n=asCells(e);if(n!==null)arr.push((label||e.short)+(opts.normal&&opts.profile!=='alterados'&&e.abnormal==='normal'&&!e.historical?' normal':' '+formattedCell(n,true)+historicalLabel(e)));
    else if(e.unit!=='%')arr.push((label||e.short)+' '+textValue(e,true));
-  }else arr.push(fullValue(e,opts));
+  }else arr.push(redCellText(e,opts));
  };
  for(const k of ['hb','hematocrito','vcm','hcm','chcm','ade'])add(choose(k));
  // En hemograma completo, el diferencial absoluto forma parte de la línea
@@ -73,14 +80,14 @@ export function makeBio(items,opts,profile,needsReview){const arr=[];const norma
 }
 // Iones de sangre, orina y líquidos biológicos: con símbolos (por defecto) o con su nombre.
 const ION_LABELS: Record<string, Record<string, string>>={
- simbolos:{sodio:'Na',potasio:'K',cloro:'Cl',calcio:'Ca',calcio_corr:'Ca corregido',magnesio:'Mg',fosforo:'P',zinc:'Zn',cobre:'Cu',selenio:'Se',plomo:'Pb'},
- nombres:{sodio:'sodio',potasio:'potasio',cloro:'cloro',calcio:'calcio',calcio_corr:'calcio corregido',magnesio:'magnesio',fosforo:'fosfato',zinc:'zinc',cobre:'cobre',selenio:'selenio',plomo:'plomo'},
+ simbolos:{sodio:'Na',potasio:'K',cloro:'Cl',calcio:'Ca',calcio_corr:'Ca corregido',calcio_ionico:'Ca iónico',calcio_ionico_ph:'Ca iónico a pH 7,4',magnesio:'Mg',fosforo:'P',zinc:'Zn',cobre:'Cu',selenio:'Se',plomo:'Pb'},
+ nombres:{sodio:'sodio',potasio:'potasio',cloro:'cloro',calcio:'calcio',calcio_corr:'calcio corregido',calcio_ionico:'calcio iónico',calcio_ionico_ph:'calcio iónico a pH 7,4',magnesio:'magnesio',fosforo:'fosfato',zinc:'zinc',cobre:'cobre',selenio:'selenio',plomo:'plomo'},
 };
 export function labelIons(items: Item[],symbols: unknown): Item[]{
  const labels=symbols===false?ION_LABELS.nombres:ION_LABELS.simbolos;
  return items.map(e=>{
   // sodio, sodio_orina, sodio_creat_orina (cociente) y liq_pleural_sodio son el mismo ion.
-  const m=e.key.match(/^(?:liq_[a-z]+_)?(sodio|potasio|cloro|calcio_corr|calcio|magnesio|fosforo|zinc|cobre|selenio|plomo)(_creat)?(?:_orina)?$/);
+  const m=e.key.match(/^(?:liq_[a-z]+_)?(sodio|potasio|cloro|calcio_corr|calcio_ionico_ph|calcio_ionico|calcio|magnesio|fosforo|zinc|cobre|selenio|plomo)(_creat)?(?:_orina)?$/);
   return m?{...e,short:labels[m[1]]+(m[2]?'/creatinina':'')}:e;
  });
 }
@@ -133,6 +140,8 @@ export function makeGas(items,opts,gasType){
    detail=['ph','pco2','po2','hco3'].map(k=>k==='hco3'?standard('hco3','hco3_std'):(find(k)?fullValue(find(k),opts):'')) .filter(Boolean).join(', ');
   }
  }
+ // En los formatos breves, COHb y MetHb solo si están altas (o si es lo único que se pidió).
+ if(fmt!=='completo')for(const [k,top] of [['cohb',5],['methb',1.5]] as [string,number][]){const e=find(k);if(e&&(!find('ph')||(e.abnormal?e.abnormal==='high':e.num>top)))detail+=(detail?', ':'')+fullValue(e,opts);}
  if(gasType==='arterial'&&fio)detail+=(detail?', ':'')+'FiO₂ '+textValue(fio,opts.units);
  if(lact)detail+=(detail?', ':'')+'lactato '+textValue(lact,opts.units);
  return detail;
@@ -207,7 +216,7 @@ export function urineGap(items){
 }
 export function summaryParts(elems,sec){const e=k=>elems.find(x=>x.key===k&&!x.historical),val=x=>x.short+' '+x.raw+historicalLabel(x),out=[];const normal=x=>x.abnormal==='normal'&&!x.rangeInferred;const cells=k=>elems.find(x=>x.key===k&&asCells(x)!==null&&!x.historical);if(sec==='hemograma'){const hb=e('hb');if(hb){const morph=[];if(e('vcm')?.abnormal==='low')morph.push('microcítica');else if(e('vcm')?.abnormal==='high')morph.push('macrocítica');if(e('hcm')?.abnormal==='low')morph.push('hipocrómica');out.push('Hb '+hb.raw+(morph.length?' ('+morph.join(' e ')+')':''));}const w=cells('leucocitos'),n=cells('neutro'),pl=cells('plaquetas');if(w)out.push('Leucocitos '+formattedCell(asCells(w),false)+(n?' (neutrófilos '+formattedCell(asCells(n),false)+')':''));else if(n)out.push('Neutrófilos '+formattedCell(asCells(n),false));if(pl)out.push('Plaquetas '+formattedCell(asCells(pl),false));return out;}
  if(sec==='coagulacion'){const relevant=elems.filter(x=>!x.historical),ab=relevant.filter(x=>!normal(x));return [...ab.map(val),...(relevant.some(normal)?[ab.length?'resto normal':'normal']:[])];}
- if(sec==='bioquimica'){for(const k of ['glucosa','urea','creatinina','fg']){const x=e(k);if(x&&(k!=='urea'||!normal(x)))out.push(k==='fg'&&(x.num>60||x.num===60&&/^>/.test(x.raw))&&!/^</.test(x.raw)?'FG normal':val(x));}const ions=['sodio','potasio','cloro','calcio','calcio_corr','magnesio','fosforo','zinc','cobre','selenio','plomo'].map(e).filter(Boolean);out.push(...ions.filter(x=>!normal(x)).map(val));if(ions.some(normal))out.push(ions.some(x=>!normal(x))?'resto de iones determinados normales':'iones determinados normales');const enz=['ast','alt','ggt','alp','ldh','cpk','bili_total','bili_directa','bili_indirecta'].map(e).filter(Boolean);out.push(...enz.filter(x=>!normal(x)).map(val));if(enz.some(normal))out.push(enz.filter(normal).map(x=>x.short).join(', ')+' normal'+(enz.filter(normal).length>1?'es':''));return out;}
+ if(sec==='bioquimica'){for(const k of ['glucosa','urea','creatinina','fg']){const x=e(k);if(x&&(k!=='urea'||!normal(x)))out.push(k==='fg'&&(x.num>60||x.num===60&&/^>/.test(x.raw))&&!/^</.test(x.raw)?'FG normal':val(x));}const ions=['sodio','potasio','cloro','calcio','calcio_corr','calcio_ionico','calcio_ionico_ph','magnesio','fosforo','zinc','cobre','selenio','plomo'].map(e).filter(Boolean);out.push(...ions.filter(x=>!normal(x)).map(val));if(ions.some(normal))out.push(ions.some(x=>!normal(x))?'resto de iones determinados normales':'iones determinados normales');const enz=['ast','alt','ggt','alp','ldh','cpk','bili_total','bili_directa','bili_indirecta'].map(e).filter(Boolean);out.push(...enz.filter(x=>!normal(x)).map(val));if(enz.some(normal))out.push(enz.filter(normal).map(x=>x.short).join(', ')+' normal'+(enz.filter(normal).length>1?'es':''));out.push(...['amonio','haptoglobina'].map(e).filter(x=>x&&!normal(x)).map(val));return out;}
  if(sec==='ferrico')return ['ferritina','sat_trans'].map(e).filter(Boolean).map(val);
  if(sec==='gasometria'){const a=['ph','pco2','po2','hco3'].map(e);return a.some(Boolean)?['pH/pCO₂/pO₂/HCO₃ '+a.map(x=>x?x.raw:'—').join('/')+(e('lactato')?', lactato '+e('lactato').raw:'')]:[];}
  if(sec==='cardiacos')return elems.filter(x=>x.key==='ntprobnp').map(x=>x.raw);if(['pcr','pct'].includes(sec))return elems.map(val);return null;
@@ -256,7 +265,7 @@ function stripNormal(e: Item): boolean{
  if(e.flag||e.abnormal==='high'||e.abnormal==='low')return false;
  return e.abnormal==='normal'||e.num===0||/^\s*[<≤]/.test(e.raw);
 }
-const isPending=(e: Item)=>/^\s*PENDIENTE\b/i.test(String(e.raw||''));
+export const isPending=(e: Item)=>/^\s*PENDIENTE\b/i.test(String(e.raw||''));
 export function urineForReport(elems: Item[],pendingStrip=false): Item[]{
  const isStrip=(e: Item)=>e.section!=='orina_bioq'&&STRIP_ONLY_ALTERED.has(e.key);
  const kept=elems.filter(e=>!(isStrip(e)&&stripNormal(e)));
@@ -314,12 +323,12 @@ export function makeFluids(items: Item[],allItems: Item[],opts): string[]{
 }
 // Ayudas para los criterios de Light: solo cifras exactas y actuales, en unidades conocidas.
 function exactItem(e: Item|undefined|null): Item|null{return e&&Number.isFinite(e.num)&&!/[<>≤≥]/.test(e.raw)&&!e.historical?e:null;}
-function gdl(e: Item|null): number|null{if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');return u==='g/dl'?e.num:u==='g/l'?e.num/10:null;}
-function uL(e: Item|null): number|null{if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');return /^(?:u|ui|iu)\/l$/.test(u)?e.num:null;}
-function mgdl(e: Item|null): number|null{if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');return u==='mg/dl'?e.num:u==='mmol/l'?e.num*38.67:null;}
+export function gdl(e: Item|null): number|null{if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');return u==='g/dl'?e.num:u==='g/l'?e.num/10:null;}
+export function uL(e: Item|null): number|null{if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');return /^(?:u|ui|iu)\/l$/.test(u)?e.num:null;}
+export function mgdl(e: Item|null): number|null{if(!e)return null;const u=clean(e.unit).replace(/\s/g,'');return u==='mg/dl'?e.num:u==='mmol/l'?e.num*38.67:null;}
 function pleuralItem(fluid: Item[],k: string): Item|null{return exactItem(fluid.find(e=>e.key==='liq_pleural_'+k));}
 // Valor en sangre: solo si hay uno, del apartado de bioquímica y de esta analítica.
-function serumItem(all: Item[],k: string): Item|null{const a=all.filter(e=>e.section==='bioquimica'&&e.key===k&&!e.historical);return a.length===1?exactItem(a[0]):null;}
+export function serumItem(all: Item[],k: string): Item|null{const a=all.filter(e=>e.section==='bioquimica'&&e.key===k&&!e.historical);return a.length===1?exactItem(a[0]):null;}
 const n2=(n: number)=>displayNum(n,2);
 // Criterios de Light: con proteínas y LDH medidas en sangre en el mismo texto.
 // Exudado si se cumple cualquiera: proteínas L/S > 0,5; LDH L/S > 0,6; LDH del
@@ -357,7 +366,8 @@ export function lightModified(fluid: Item[],allItems: Item[]): string{
 }
 export const URINE_SECTIONS=new Set(['orina','orina_bioq','orina_sistema','indices_renales']);
 export function reportSection(section){return URINE_SECTIONS.has(section)?'orina':section;}
-export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<string, boolean>,extras: {calculationItems?: Item[]; sodiumCorrection?: any; bySection?: any}={}): FormatResult{
+export const EGFR_LABEL='FGe (CKD-EPI 2021)';
+export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<string, boolean>,extras: {calculationItems?: Item[]; sodiumCorrection?: any; egfr?: string; bySection?: any}={}): FormatResult{
  const sections: Record<string, string>={},ignored=[],pending=parsed.personal?[]:[...parsed.unrecognized],out=[];
  if(parsed.personal)return{output:'',sections:{},pending,ignored,blocked:'Se han detectado posibles datos identificativos. Elimina la información personal antes de procesar.'};
  if(parsed.multipleDates)return{output:'',sections:{},pending,ignored,blocked:'Se han encontrado varias fechas fuera de microbiología. Separa las analíticas para impedir que se mezclen resultados.'};
@@ -377,6 +387,8 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
  // Nunca combinar resultados históricos y actuales para cálculos derivados.
  const currentForCalculations=(extras.calculationItems||processedItems).filter(e=>!e.historical);
  const urinaryDerived=derivedUrine(currentForCalculations,opts),gasDerived=derivedGas(currentForCalculations,opts),tibcDerived=derivedTibc(currentForCalculations,opts);
+ // Pedido por Javier: «- Bioquímica (muestra hemolizada): …»; sin bioquímica, en el primer apartado de esa muestra.
+ const hemolysedIn=new Set((parsed.issues||[]).filter(x=>x.kind==='hemolizada').flatMap(x=>x.sections.map(reportSection)));let hemolysedDone=false;
  for(const sec of ORDER){
   const all=labelIons(sorted(bySec[sec]||[],sec),opts.ionSymbols),elems=sec==='orina'?urineForReport(all,processedItems.some(e=>e.section!=='orina_bioq'&&STRIP_ONLY_ALTERED.has(e.key)&&isPending(e))):all;let parts=[];
   const summary=opts.profile==='evolutivo'?summaryParts(elems,sec):null;if(summary!==null){parts=summary;}else if(sec==='hemograma')parts=makeHemogram(elems,opts,opts.profile);
@@ -390,11 +402,15 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
   else if(sec==='microbiologia')parts=elems.map(e=>fullValue(e,opts));
   else if(sec==='serologias')parts=serologyParts(elems);
   else if(sec==='frotis')parts=parsed.texts.frotis?[parsed.texts.frotis]:[];
-  else if(sec==='proteinograma')parts=parsed.texts.proteinograma?[parsed.texts.proteinograma]:[];
+  else if(sec==='proteinograma'){
+   // Con la interpretación del laboratorio delante, de las fracciones basta con las alteradas.
+   const text=parsed.texts.proteinograma,list=elems.filter(e=>e.abnormal!=='normal'||opts.profile!=='alterados'&&!(text&&e.key.startsWith('frac_')));
+   parts=[...(text?[list.length?text.replace(/[.\s]+$/,''):text]:[]),...list.map(e=>fullValue(e,opts))];}
   else if(sec==='liquidos'){const lines=makeFluids(elems,currentForCalculations,opts);
-   // Índices de líquidos calculados en la página (p. ej. GASA): al final de la línea del líquido ascítico.
-   const fx=opts.profile!=='evolutivo'&&extras.bySection&&Array.isArray(extras.bySection.liquidos)?extras.bySection.liquidos:[];
-   if(fx.length){const i=lines.findIndex(l=>/^- L[ií]quido asc[ií]tico/.test(l));if(i>=0)lines[i]=lines[i].replace(/\.?$/,', '+fx.join(', ')+'.');}
+   // Índices de líquidos calculados en la página (GASA, LCR corregido): al final de la línea de su líquido.
+   if(opts.profile!=='evolutivo'&&extras.bySection)for(const id of Object.keys(FLUID_TITLES)){
+    const fx=extras.bySection['liq_'+id];if(!Array.isArray(fx)||!fx.length)continue;
+    const i=lines.findIndex(l=>l.startsWith('- '+FLUID_TITLES[id]));if(i>=0)lines[i]=lines[i].replace(/\.?$/,', '+fx.join(', ')+'.');}
    if(lines.length)sections[sec]=lines.join('\n');continue;}
   else parts=elems.filter(e=>!NEVER.has(e.key)).map(e=>fullValue(e,opts));
   // Modo alterados: resumir exclusivamente los resultados con intervalo de referencia.
@@ -439,14 +455,20 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
     if(idx>=0)parts[idx]=corrected;else parts.push(corrected);
    }
   }
+  // El filtrado calculado (CKD-EPI 2021) va detrás de la creatinina o, si no se muestra, al final de lo medido.
+  if(sec==='bioquimica'&&extras.egfr){
+   const text=EGFR_LABEL+' '+extras.egfr+(opts.units?' mL/min/1,73 m²':''),after=parts.findIndex(x=>/^creatinina\s/i.test(x)),rest=parts.indexOf('resto normal');
+   parts.splice(after>=0?after+1:rest>=0?rest:parts.length,0,text);
+  }
   if(opts.profile!=='evolutivo'&&extras.bySection&&Array.isArray(extras.bySection[sec]))parts.push(...extras.bySection[sec]);
   if(sec==='orina'){const sediment=sedimentText(all);if(sediment)parts.push(sediment);}
   if(!parts.length)continue;
-  const title=sec==='gasometria'?'Gasometría'+(opts.gasType?' '+opts.gasType:''):opts.profile==='evolutivo'&&sec==='cardiacos'?'NT-proBNP':TITLES[sec];
+  const title=sec==='gasometria'?'Gasometría'+(opts.gasType?' '+opts.gasType:''):opts.profile==='evolutivo'&&sec==='cardiacos'?'NT-proBNP':sec==='proteinograma'&&!parsed.texts.proteinograma&&!elems.some(e=>e.key==='cm'||e.key==='inmunofijacion'||e.key.startsWith('frac_'))?'Inmunoglobulinas y cadenas ligeras':TITLES[sec];
+  const mark=hemolysedIn.has(sec)&&!hemolysedDone&&(sec==='bioquimica'||!reportItems.some(e=>e.section==='bioquimica'))?' (muestra hemolizada)':'';if(mark)hemolysedDone=true;
   sections[sec]=['serologias','autoinmunidad','cultivos','microbiologia'].includes(sec)?'- '+(sec==='cultivos'?'Microbiología':title)+':\n    '+parts.map(v=>'• '+v).join('\n    '):
-   sec==='gasometria'&&parsed.gas?.comment?'- '+title+': '+parts.join(', ')+'. '+parsed.gas.comment:
+   sec==='gasometria'&&parsed.gas?.comment?'- '+title+mark+': '+parts.join(', ')+'. '+parsed.gas.comment:
    sec==='tumorales'?'- '+parts.join(', ')+'.':
-   '- '+title+': '+((sec==='pcr'||sec==='vsg'||sec==='pct')?parts.join(', ').replace(/^(?:PCR|VSG|Procalcitonina)[: ]+/, ''):parts.join(sec==='cultivos'?'; ':', '))+( ['proteinograma','frotis'].includes(sec)&&/[.!?]$/.test(parts[parts.length-1])?'':'.');
+   '- '+title+mark+': '+((sec==='pcr'||sec==='vsg'||sec==='pct')?parts.join(', ').replace(/^(?:PCR|VSG|Procalcitonina)[: ]+/, ''):parts.join(sec==='cultivos'?'; ':', '))+( ['proteinograma','frotis'].includes(sec)&&/[.!?]$/.test(parts[parts.length-1])?'':'.');
  }
  // Incidencias y pruebas no realizadas se descartan sin introducirse en revisión.
  for(const e of parsed.items){if(NEVER.has(e.key))ignored.push({line:e.line,reason:'Omitido por regla fija'});}

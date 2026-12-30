@@ -1,0 +1,4 @@
+	Prueba	12/12/26	13/12/26	14/12/26	Unidad	Ref
+	Creatinina	2,1	1,8	1,4	mg/dL	0,7-1,2
+	Potasio	5,9	5,1	4,4	mEq/L	3,5-5,1
+	Hemoglobina	8,1	9,0	9,2	g/dL	12-16

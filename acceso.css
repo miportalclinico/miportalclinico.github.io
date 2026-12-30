@@ -26,3 +26,15 @@ button{background:#4A7556}.tabs{display:flex;gap:6px;margin:14px 0;flex-wrap:wra
 /* Con dos botones (copiar y avisar) caben en la fila del número; con editar y eliminar, debajo */
 .entry{gap:6px}.entry .entry-actions:not(:has(button:nth-child(3))){width:auto;flex-wrap:nowrap;gap:0}.entry .entry-actions:not(:has(button:nth-child(3))) .pc-dir-action{width:36px;padding:7px}}
 .entry button.star{width:39px;min-width:0;overflow:hidden}@media(max-width:550px){.entry button.star{width:37px}}
+.servicio-perfil{border:1px solid #dbe4eb;border-radius:9px;padding:12px;margin:12px 0}.servicio-perfil select{width:100%}
+
+/* Estilo común del área privada. La lista de contactos no cambia: nombre y número en la misma fila, número a la derecha */
+body{background:#f7f8fb}main.wrap,header .wrap{max-width:880px}
+.tabs button,.tabs a.tabLink{border-color:#e2e8ee;border-radius:10px}.tabs button[aria-pressed=true]{background:#edf5ee;color:#2f5c3c;border-color:#4A7556;box-shadow:inset 0 0 0 1px #4A7556}
+.card{border-color:#e2e8ee;border-radius:15px;box-shadow:0 5px 20px #1a2e4410;padding:18px 22px}
+#directory>label:first-of-type{margin:0 0 10px}#directory input,#directory select{font-size:15px;font-weight:400;border-color:#cfd9e2;border-radius:10px}#directory #search{margin:0}
+#directoryFilters label{font-size:13px;margin:0 0 10px}
+.filterbar{gap:7px}.filterbar button,.filterbar button.secondary{min-height:36px;padding:6px 13px;border-radius:20px;font-size:13.5px;background:#fff;border-color:#d5dee6}.filterbar button[aria-pressed=false]{background:#fff}.filterbar button[aria-pressed=true]{background:#4A7556;color:#fff}
+#entryCount{margin:8px 0 4px}.entry{border-top-color:#e9edf2}
+.portalNotice{max-width:840px}
+@media(max-width:600px){.filterbar{gap:6px}.filterbar button,.filterbar button.secondary{font-size:12.5px;padding:6px 10px}.card{padding:14px 16px}#toggleFilters{background:#fff;border-color:#cfd9e2;border-radius:10px;font-weight:600;margin-bottom:10px}}

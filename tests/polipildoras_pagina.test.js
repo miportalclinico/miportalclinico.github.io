@@ -9,9 +9,9 @@ test('Apartado 4: orden, equivalentes, suspendidos, protector gástrico y biblio
   const { page, errores } = await abrir('analizador_tratamientos.html');
   await page.fill('#rawInput', '*** SUSPENDER TRINOMIA 20 MG/100 MG/2.5 MG\n- ADIRO 100 MG: 0-1-0\n- ATORVASTATINA 40 MG: 0-0-1\n- DAPAGLIFLOZINA 10 MG: 1-0-0\n- JANUMET 50/1000 MG: 1-0-1\n- TICAGRELOR 90 MG: 1-0-1\n- OMEPRAZOL 20 MG: 1-0-0');
   await page.click('#parseButton');
-  await page.waitForFunction(() => window.DocumentalInteractionEngine && document.querySelectorAll('.reviewFold').length === 6);
+  await page.waitForFunction(() => window.DocumentalInteractionEngine && document.querySelectorAll('.reviewFold').length === 7);
   assert.deepEqual((await page.locator('.reviewFold .foldTitle').allTextContents()).map((t) => t.trim()),
-    ['Duplicidades', 'Interacciones', 'Polipíldoras', 'Carga anticolinérgica', 'Optimización terapéutica', 'Bibliografía']);
+    ['Duplicidades', 'Interacciones', 'Polipíldoras', 'Carga anticolinérgica', 'Fármacos a evitar o revisar', 'Optimización terapéutica', 'Bibliografía']);
   const copia = () => page.inputValue('#outputText');
   assert.ok(!/Trinomia/i.test(await copia()));
   const poli = page.locator('.reviewFold', { hasText: 'Polipíldoras' }).first();
@@ -79,7 +79,8 @@ test('Apartado 2: «−» y «+» en el botón al tocar una toma (pastillas y ml
   assert.equal(await caja.textContent(), 'Des 15.5 ml'); assert.match(await copia(), /Lactulosa: 15\.5-0-15 mL/);
   // Sin concentración no se pierden los mg.
   await toma('Bisoprolol', 0); await caja.getByRole('button', { name: /Añadir/ }).click(); assert.match(await copia(), /Bisoprolol 5 mg: 1\.5-0-0/);
-  for (const n of ['Spiriva', 'Lantus']) { await toma(n, 1); assert.equal(await caja.count(), 0, n); }
+  await toma('Spiriva', 1); assert.equal(await caja.count(), 0);
+  assert.equal(await med('Lantus').locator('.slotPill').count(), 0); // huecos para escribir: tests/insulinas_tratamientos.test.js
   assert.deepEqual(errores, []);
   await page.close();
 });
@@ -157,4 +158,23 @@ test('Una polipíldora con otra dosis avisa en su tarjeta', async () => {
   await t.poli.getByRole('button', { name: 'Poner', exact: true }).first().click();
   assert.match(await t.page.locator('.medRow', { hasText: 'Olmesartán/' }).first().textContent(), /otra dosis: comprobar/);
   assert.deepEqual(t.errores, []); await t.page.close();
+});
+
+test('Apartado 2: el aviso de tomas distintas de la frecuencia no cambia el alto de la tarjeta ni se corta', async () => {
+  for (const viewport of [{ width: 360, height: 800 }, { width: 900, height: 800 }, { width: 1366, height: 800 }]) {
+    const { page, errores } = await abrir('analizador_tratamientos.html', { viewport });
+    await page.fill('#rawInput', 'Enalapril 10 mg cada 12 h\nAtorvastatina 40 mg 0-0-1');
+    await page.click('#parseButton');
+    for (const [nombre, toma, aviso] of [['Enalapril', 1, '3 tomas'], ['Atorvastatina', 0, '2 tomas']]) {
+      const med = page.locator('.medRow').filter({ hasText: nombre }), malo = med.locator('.tomasMal');
+      const medida = () => med.evaluate((f) => [f.offsetHeight, f.querySelectorAll('.slotPill')[3].getBoundingClientRect().top - f.getBoundingClientRect().top]);
+      const antes = await medida();
+      await med.locator('.slotPill').nth(toma).click();
+      assert.equal(limpio(await malo.textContent()), aviso);
+      assert.ok(await malo.evaluate((t) => t.getBoundingClientRect().right <= t.closest('.medIdentity').getBoundingClientRect().right + 0.5), nombre + ' cortado a ' + viewport.width);
+      assert.deepEqual(await medida(), antes, nombre + ' a ' + viewport.width);
+    }
+    assert.deepEqual(errores, []);
+    await page.close();
+  }
 });

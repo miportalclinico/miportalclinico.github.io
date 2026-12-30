@@ -1,6 +1,7 @@
 cajas
 ✓ Omeprazol 20 mg
 ✓ Duodart 0,5/0,4 mg (dutasterida + tamsulosina) | Dosis no leída: es la única presentación (0,5/0,4 mg)
+✓ Casenlax (macrogol 4000) | No se ha leído la dosis
 ? Furosemida 40 mg {Furosemida} | Leído «furoemda»
 ? Ramipril {Ramipril} | No se ha leído la dosis · Leído «ramiprilsucz» · Lectura poco nítida
 ✓ Turbet 1000 mg (metamizol)

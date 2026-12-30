@@ -53,7 +53,7 @@ const PRIMERO = {
   'equivalencia corticoides': 'equivalencias.html#corticoides', EPOC: 'terapia_inhalada.html',
   ANA: 'editor_analiticas.html', 'función renal': 'funcion_renal.html', 'funcion renal': 'funcion_renal.html',
   'codigo infarto': 'documentos.html?doc=' + ctx.PC_DOCUMENTS.find((d) => /^Código Infarto · actualización/.test(d.title)).id,
-  bartel: 'barthel.html', directorio: 'acceso.html?vista=directorio',
+  insulina: 'pautas_insulina.html', bartel: 'barthel.html', directorio: 'acceso.html?vista=directorio',
 };
 test('siglas, marcas, erratas y tildes: sale primero lo que se busca', () => {
   for (const [q, esperado] of Object.entries(PRIMERO)) assert.equal(hrefs(q)[0], esperado, q);
@@ -78,7 +78,7 @@ test('en la página: diccionario al final, Intro abre el primero y Escape borra'
     assert.match(await dtme.getAttribute('href'), /=EPOC$/);
     assert.equal(await dtme.getAttribute('target'), '_blank');
     assert.match(await filas.last().innerText(), /EPOC: Enfermedad pulmonar obstructiva crónica/);
-    assert.match(await page.locator('#resultCount').innerText(), /^3 resultados/);
+    assert.match(await page.locator('#resultCount').innerText(), /^4 resultados/); // terapia inhalada, simulador de VMNI y siglas
     await q.press('Escape');
     assert.equal(await page.locator('#globalResults').isVisible(), false);
     await q.fill('xyzxyz');

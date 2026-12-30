@@ -1,0 +1,13 @@
+Memantina | 10 mg | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
+Betahistina | 16 mg | 1 unidad | VO | cada 8 h | franjas: de 1, co 1, ce 1
+Letrozol | 2,5 mg | 1 unidad | VO | cada 24 h | franjas: de 1
+Eprosartán | 600 mg | 1 unidad | VO | cada 24 h | franjas: de 1
+Pioglitazona | 30 mg | 1 unidad | VO | cada 24 h
+Bilastina | 20 mg | 1 unidad | VO | cada 24 h
+Baclofeno | 10 mg | 1 unidad | VO | cada 8 h | franjas: de 1, co 1, ce 1
+Ácido ascórbico/codeína/paracetamol (Ácido ascórbico + codeína + paracetamol) | - | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
+Paracetamol/tramadol (Paracetamol + tramadol) | - | 37,5/325 mg | VO | cada 8 h si precisa por dolor
+    {revisar: Concentraciones de la combinación pendientes de comprobar.}
+Brimonidina | - | 1 gota | - | cada 12 h
+¿Suero glucosado 5% 500 ml? | - | - | - | -
+    {revisar: Medicamento no reconocido: confirmar nombre/principio activo. / No se ha recuperado una dosis o pauta completa; no inferirla del envase.}

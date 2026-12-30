@@ -7,7 +7,7 @@
    El servidor (Supabase, supabase/servicio.sql) aplica las mismas reglas; esto solo adapta la pantalla. */
 (function(){
 const P=window.ServicioPortal;
-const PERFILES=[['','Sin acceso'],['internista','Internista'],['coordinador','Coordinador HTB'],['jefe','Jefe de servicio']];
+const PERFILES=[['','Sin acceso'],['internista','Internista HME/HTB'],['coordinador','Coordinador HTB'],['jefe','Jefe de servicio']];
 const vinculado=()=>!!(P.persona&&person(P.persona));
 const SIN_VINCULO='Tu cuenta no está vinculada a ningún profesional. Pide al jefe de servicio que añada tu correo en Profesionales.';
 
@@ -27,7 +27,7 @@ peopleModal=function(id){
   const actual=person(id)?.perfil||'';
   const bloque=document.createElement('div');
   bloque.className='perfil15';
-  bloque.innerHTML='<label>Correo con el que entra en el portal<input id="pemail" type="email" autocomplete="off"></label><label>Perfil en el organizador<select id="pperfil">'+PERFILES.map(([v,t])=>`<option value="${v}" ${actual===v?'selected':''}>${t}</option>`).join('')+'</select></label><small class="muted">Se aplica cuando esa persona entra en el área privada con ese correo.</small>';
+  bloque.innerHTML='<label>Correo con el que entra en el portal<input id="pemail" type="email" autocomplete="off"></label><label>Perfil en el organizador<select id="pperfil">'+PERFILES.map(([v,t])=>`<option value="${v}" ${actual===v?'selected':''}>${t}</option>`).join('')+'</select></label><small class="muted">Esa persona debe tener ya cuenta o invitación en el portal con ese correo. También puedes hacerlo en Área privada → Administración → Gestión de usuarios.</small>';
   bloque.querySelector('#pemail').value=correo.value;
   correo.replaceWith(bloque);
 };

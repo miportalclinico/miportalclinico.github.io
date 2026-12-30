@@ -35,7 +35,7 @@ test('Una escala abierta desde la consulta vuelve a la consulta; abierta sola, a
   await c.page.click('#relacionadas a[href="tep_escalas.html#spesi"]');
   await c.page.waitForURL(/tep_escalas/);
   const volver = c.page.locator('a.pcBack');
-  assert.equal(await volver.textContent(), '← Consulta de ETEV');
+  assert.equal(await volver.textContent(), 'Consulta de ETEV');
   await volver.click();
   await c.page.waitForURL(/etv_largo_plazo/);
 }));

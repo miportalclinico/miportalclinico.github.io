@@ -1,8 +1,7 @@
-Carbonato calcico | - | - | - | -
-    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+Carbonato calcico | - | 1 unidad | VO | cada 24 h | franjas: co 1
 Megestrol | - | 1 unidad | VO | cada 24 h | franjas: co 1
 Darbepoetina alfa | 30 µg | 1 vial | SC | cada 15 días
-Candesartán/hidroclorotiazida (Candesartán + hidroclorotiazida) | - | 1 unidad | VO | cada 24 h | franjas: de 1
+Candesartán/hidroclorotiazida (Candesartán + hidroclorotiazida) | 16/12,5 | 1 unidad | VO | cada 24 h | franjas: de 1
 Calcifediol | 0,266 mg | - | - | -
     {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
 Hierro | - | 1 vial | VO | cada 24 h
@@ -10,13 +9,13 @@ Manidipino | 10 mg | 1 unidad | VO | cada 24 h | franjas: ce 1
 Bicarbonato sódico | 500 mg | 1 unidad | VO | cada 24 h
 Linagliptina | 5 mg | 1 unidad | VO | cada 24 h | franjas: de 1
 Omeprazol | 20 mg | 1 unidad | VO | cada 24 h | franjas: ce 1
-Atorvastatina | - | 1 unidad | VO | cada 24 h | franjas: ce 1
-Furosemida | - | 1 unidad | VO | cada 24 h | franjas: de 1
+Atorvastatina | 20 | 1 unidad | VO | cada 24 h | franjas: ce 1
+Furosemida | 40 | 1 unidad | VO | cada 24 h | franjas: de 1
 Alendronato | - | - | VO | semanal
     {revisar: Cantidad por toma no indicada: confirmar. / No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
-Bisoprolol | - | 1 unidad | VO | cada 24 h | franjas: de 1
-Ácido acetilsalicílico | - | 1 unidad | VO | cada 24 h | franjas: ce 1
+Bisoprolol | 2,5 | 1 unidad | VO | cada 24 h | franjas: de 1
+Ácido acetilsalicílico | 100 | 1 unidad | VO | cada 24 h | franjas: ce 1
 Insulina aspart | - | - | SC | según pauta
-    {revisar: Pauta variable («según…»): confirmar en la prescripción. / Cantidad por toma no indicada: confirmar. / No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+    {revisar: Pauta variable: escribe las unidades si las sabes.}
 Insulina glargina | - | - | SC | según pauta
-    {revisar: Pauta variable («según…»): confirmar en la prescripción. / Cantidad por toma no indicada: confirmar. / No se ha recuperado una dosis o pauta completa; no inferirla del envase.}
+    {revisar: Pauta variable: escribe las unidades si las sabes.}

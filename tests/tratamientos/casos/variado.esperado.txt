@@ -1,10 +1,11 @@
 Levofloxacino | 500 mg | 1 unidad | VO | cada 24 h
+    {revisar: No se copia: «x 7 días».}
 Claritromicina | 500 mg | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
     {revisar: Antiinfeccioso: duración o fecha de finalización no disponible.}
 Mirtazapina | 15 mg | 1 unidad | VO | cada 24 h | franjas: no 1
 Risperidona | 1 mg | 1 unidad | VO | cada 24 h | franjas: ce 1
 Enoxaparina | 40 mg | 40 mg | SC | cada 24 h
-Ibuprofeno | 600 mg | 600 mg | VO | cada 8 h si precisa por dolor
+Ibuprofeno | 600 mg | 1 unidad | VO | cada 8 h si precisa por dolor
 Budesonida/formoterol (Budesonida + formoterol) | 160/4,5 µg | 2 inhalaciones | IN | cada 12 h
 Tiotropio | 2,5 µg | 2 inhalaciones | IN | cada 24 h
 Prednisona | 30 mg | 30 mg | VO | según hoja adjunta

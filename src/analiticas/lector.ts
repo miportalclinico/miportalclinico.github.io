@@ -1,11 +1,15 @@
 import type {Alias, Item, Parsed, Culture, Note, SampleIssue, Value} from './tipos';
-import {sampleIssue} from './muestra';
+import {anaPattern} from './autoinmunidad';
+import {hemolysisOf, sampleIssue, withoutHemolysis} from './muestra';
 import {isCastLine, castContinues, castText} from './sedimento';
 import {ADMIN_LINE, LAB_CANCELLED, LAB_NOTES, PERSONAL_LINE, isHeader, matchEntry, normalizeSESLine, normalizeSource, splitAnalytes} from './filas';
-import {addSusceptibility, emptyCulture, microAdd, microDrugName, microOrganism, serologyResult} from './micro';
-import {CULTURE_RE, DATE_RE, clean} from './texto';
+import {addSusceptibility, bloodCultureName, cultureStatus, drugRow, emptyCulture, organismComments, organismsIn, microAdd, microDrugName, microOrganism, serologyResult} from './micro';
+import {CULTURE_RE, DATE_RE, cellUnit, clean} from './texto';
+import {looseSmear} from './frotis';
+import {MONO_KEYS, monoNumeric, monoText} from './monoclonal';
+import {DRUG_KEYS, MAS_KEYS, drugMoment, isLevelUnit, proteinFraction} from './mas_pruebas';
 import {explicitPending, extractValue, implausible, numericOrQualitative, resolveThousands} from './valor';
-import {FLUID_TEXT_KEYS, fluidAnalytePrefix, fluidAspect, fluidCellUnit, fluidHeader, splitFluidLine} from './liquidos';
+import {FLUID_TEXT_KEYS, crystalText, fluidAnalytePrefix, fluidAspect, fluidCellUnit, fluidHeader, splitFluidLine} from './liquidos';
 
 /** Resultado de un autoanticuerpo: texto, título (1/160) o cifra. Conserva el isotipo en el nombre. */
 function autoValue(a: Alias,line: string){
@@ -38,6 +42,9 @@ function isThresholdComment(tail: string,val: Value): boolean{
  return val.num>=40&&/^[<>]/.test(val.raw)&&!val.range&&!val.limit;
 }
 
+// Unidad de laboratorio de verdad («mg/dL», «kU/L», «%»): entonces lo que va delante es el nombre de una prueba.
+const LAB_UNIT=/^(?:%|(?:[mnpfkµμu]?(?:g|mol|ui|iu|u|kat|eq|osm)|copias|c[eé]lulas)\s*\/\s*(?:\d*\s*)?(?:d|m|µ|μ|u|k)?(?:l|g|kg|h)\b)/i;
+
 export function parse(source: string): Parsed{
  const text=normalizeSource(source)
  // A copied PDF/table may join the chemistry heading to the end of a previous range.
@@ -52,12 +59,13 @@ export function parse(source: string): Parsed{
  // Apartado de un líquido biológico abierto («LÍQUIDO PLEURAL»): sus filas no son de sangre.
  let fluidCtx: {id: string; title: string}|null=null,fluidItems=0;
  // Dentro del sistemático (tira) de orina, no de la bioquímica de orina.
- let urineStrip=false;
+ let urineStrip=false,proteinTotal: Item|null=null;
  // Ya no se detiene la lectura por datos personales: se han quitado arriba.
  const personal=false;
  if(personalLines)unrecognized.push({line:'[Datos del paciente]',reason:'Se '+(personalLines===1?'ha ignorado 1 línea':'han ignorado '+personalLines+' líneas')+' con datos del paciente: no se usan ni aparecen en el informe'});
+ const hemolysedLines=new Set<string>();
  for(let lineIndex=0;lineIndex<lines.length;lineIndex++){
-  const line=lines[lineIndex];if(/^[-|:\s]+$/.test(line))continue;if(/(?:resultados obtenidos|parecen corresponder).*(?:muestra|sangre)\s+(?:venosa|arterial)/i.test(line)){gas.comment='El laboratorio advierte que el tipo de muestra podría no corresponder al solicitado.';continue;}const ds=/\b(?:extracci[oó]n|toma de muestra|fecha (?:de )?realizaci[oó]n)\b/i.test(line)?line.match(DATE_RE):null;if(ds)for(const d of ds)dates.add(d.replace(/[.-]/g,'/'));
+  let line=lines[lineIndex];if(/^[-|:\s]+$/.test(line))continue;if(/(?:resultados obtenidos|parecen corresponder).*(?:muestra|sangre)\s+(?:venosa|arterial)/i.test(line)){gas.comment='El laboratorio advierte que el tipo de muestra podría no corresponder al solicitado.';continue;}const ds=/\b(?:extracci[oó]n|toma de muestra|fecha (?:de )?realizaci[oó]n)\b/i.test(line)?line.match(DATE_RE):null;if(ds)for(const d of ds)dates.add(d.replace(/[.-]/g,'/'));
   // El laboratorio puede reutilizar un resultado previo en la petición actual.
   // Asociar la fecha SOLO a la determinación inmediatamente anterior; jamás
   // a la fecha de solicitud, nacimiento o firma del informe.
@@ -78,8 +86,15 @@ export function parse(source: string): Parsed{
    continue;
   }
   // Hemólisis, coágulo, error de extracción…: se anota sin alterar la lectura de la línea.
-  if(narrative!=='frotis'){const issue=sampleIssue(line,currentCulture?'cultivos':fluidCtx?'liquidos':sectionHint);if(issue&&!issues.some(x=>x.kind===issue.kind&&x.sections.join()===issue.sections.join()))issues.push(issue);}
-  if(LAB_CANCELLED.test(line)){if(sectionHint==='coagulacion'&&/prueba\s+anulada|anulada\s+por\s+regla/i.test(line))coagAnnulledCount++;skipped.push({line:'Incidencia o prueba no realizada',reason:'Excluido por estado del laboratorio'});continue;}
+  // Pedido por Javier (30/12/2026): el resultado de una muestra hemolizada se incluye; lo dice el título de su apartado.
+  const hemolysed=currentCulture||fluidCtx||narrative?null:withoutHemolysis(line);
+  if(hemolysed&&matchEntry(hemolysed)){line=hemolysed;hemolysedLines.add(line);}
+  else if(narrative!=='frotis'){const issue=sampleIssue(line,currentCulture?'cultivos':fluidCtx?'liquidos':sectionHint);if(issue&&!issues.some(x=>x.kind===issue.kind&&x.sections.join()===issue.sections.join()))issues.push(issue);}
+  if(LAB_CANCELLED.test(line)){if(sectionHint==='coagulacion'&&/prueba\s+anulada|anulada\s+por\s+regla/i.test(line))coagAnnulledCount++;
+   // Resultado con cifra en una muestra con incidencia: no se copia, pero se dice de qué prueba es.
+   const hit=matchEntry(line),value=hit&&numericOrQualitative(line.slice(hit.alias.length));
+   if(hit&&value&&!value.qualitative&&!/anulad|no\s+procede|no\s+se\s+(?:realiza|ha)|insuficiente/i.test(line)){unrecognized.push({line:hit.name+' '+value.raw,reason:'Muestra con incidencia (hemólisis, coágulo…): no se incluye en el informe'});continue;}
+   skipped.push({line:'Incidencia o prueba no realizada',reason:'Excluido por estado del laboratorio'});continue;}
   // Imagen del proteinograma u otras rutas de archivo: nunca al informe (pueden llevar fechas).
   if(/^imagen\b/i.test(line)||/\.(?:jpe?g|png|bmp|gif|tiff?)\s*$/i.test(line)){skipped.push({line:'Imagen o archivo adjunto',reason:'Ruta de archivo excluida'});continue;}
   // Tinciones (Gram, auramina, Ziehl): resultado en texto.
@@ -114,7 +129,7 @@ export function parse(source: string): Parsed{
     const named=(a: {key: string; name: string})=>({key:'liq_'+fluid.id+'_'+a.key,name:a.name.charAt(0).toUpperCase()+a.name.slice(1)+' ('+fluid.title.charAt(0).toLowerCase()+fluid.title.slice(1)+')',short:a.name});
     if(!analyte){unrecognized.push({line:'[Determinación de líquido no catalogada]',reason:fluid.title+': comprobar en el informe de origen'});fluidItems++;continue;}
     if(FLUID_TEXT_KEYS.has(analyte.key)){
-     const txt=analyte.key==='aspecto'?fluidAspect(tail):tail.replace(/\s+/g,' ').trim();
+     const txt=analyte.key==='aspecto'?fluidAspect(tail):analyte.key==='cristales'?crystalText(tail):tail.replace(/\s+/g,' ').trim();
      if(txt)items.push({...named(analyte),...base,num:NaN,raw:txt,unit:'',range:null,abnormal:null,qualitative:true});
      else unrecognized.push({line:named(analyte).name,reason:'Determinación reconocida, valor no identificado'});
      fluidItems++;continue;
@@ -143,17 +158,56 @@ export function parse(source: string): Parsed{
   const headerMatch=narrativeNorm.match(proteinInterp)||narrativeNorm.match(smearInterp)||narrativeNorm.match(proteinTitle)||narrativeNorm.match(smearTitle);
   if(headerMatch){
    narrative=proteinInterp.test(narrativeNorm)||proteinTitle.test(narrativeNorm)?'proteinograma':'frotis';
-   currentCulture=null;microGroup='';microTable=false;microPending='';sectionHint=narrative;
+   currentCulture=null;microGroup='';microTable=false;microPending='';sectionHint=narrative;fluidCtx=null;
    const desc=line.slice(headerMatch[0].length).replace(/^[\s:=–—-]+/,'').trim();
    captureNarrative=narrative==='frotis'||proteinInterp.test(narrativeNorm)||!!(desc&&/(?:normal|patron|componente|pico|gammapat|hiper|hipo|sin alteraciones|monoclonal|policlonal|no se observa|no se detecta)/i.test(clean(desc)));
    if(desc&&captureNarrative&&!/^\d/.test(desc))addNarrative(narrative,desc);continue;
+  }
+  // Componente monoclonal, inmunofijación, inmunoglobulinas y cadenas ligeras libres: con cifra, valor propio;
+  // sin ella, la frase del laboratorio se conserva entera. No cierran la interpretación del proteinograma.
+  if(!fluidCtx&&!currentCulture&&sectionHint!=='serologias'){
+   const a=matchEntry(line);
+   if(a&&MONO_KEYS.has(a.key)){
+    const tail=line.replace(/^[\-•\s]+/,'').slice(a.alias.length),bence=/bence/.test(a.alias),base={key:a.key,name:bence?'Proteína de Bence Jones':a.name,short:bence?'proteína de Bence Jones':a.short,section:a.section,line};
+    const text=(raw: string)=>{items.push({...base,num:NaN,raw,unit:'',range:null,abnormal:null,qualitative:true});};
+    if(explicitPending(monoText(tail))){text('PENDIENTE');continue;}
+    if(/^inmunofijacion/.test(a.key)){
+     const next=lines[lineIndex+1]||'',own=monoText(tail);
+     if(own)text(own);else if(/monoclonal|\big\s?[gamde]\b|kappa|lambda|negativ|no se |policlonal/i.test(next)&&!matchEntry(next)){text(monoText(next));lineIndex++;}
+     continue;
+    }
+    const cm=a.key==='cm'||a.key==='cm_orina',phrase=cm&&!monoNumeric(tail);
+    if(phrase){
+     if(a.key==='cm_orina'){text(monoText(tail)||'sin valor');continue;}
+     if(monoText(tail)){addNarrative('proteinograma',line);continue;}
+    }else{
+     const val=numericOrQualitative(tail.replace(/^[\s:=*–—-]+/,m=>m.includes('*')?'* ':''));
+     if(val?.columns)unrecognized.push({line,reason:'Varios resultados en la misma fila (¿columnas de varias fechas?): copia solo la columna que quieras'});
+     else if(val){
+      if(resolveThousands(a.key,val)==='ambiguous')unrecognized.push({line,reason:'Cifra ambigua ('+val.raw+'): puede ser decimal o miles; comprueba el informe original'});
+      else{
+       delete val.previous;
+       // Un componente monoclonal medible ya es un hallazgo, aunque el laboratorio no dé intervalo.
+       if(cm&&!val.abnormal&&val.num>0&&!/^[<≤]/.test(val.raw))val.abnormal='high';
+       const kind=cm?(tail.match(/\big\s?[gamde]\b/i)||[''])[0]+' '+(tail.match(/kappa|lambda|κ|λ/i)||[''])[0]:'';
+       items.push({...base,short:(base.short+' '+kind.trim()).trim(),...val});
+      }
+     }else unrecognized.push({line,reason:'Determinación reconocida, valor no identificado'});
+     continue;
+    }
+   }
   }
   if(narrative){
    const known=matchEntry(line),hdr=isHeader(narrativeNorm);
    const boundary=hdr||ADMIN_LINE.test(narrativeNorm)||LAB_NOTES.test(narrativeNorm)||CULTURE_RE.test(line);
    const knownValue=known&&numericOrQualitative(line.slice(known.alias.length).replace(/^[\s:=–—-]+/,''));
    const numericKnown=knownValue&&(!knownValue.qualitative||narrative==='proteinograma');
-   if(narrative==='proteinograma'&&fraction.test(narrativeNorm)&&/\d/.test(narrativeNorm)){continue;}
+   if(narrative==='proteinograma'){
+    const fr=proteinFraction(line,true);if(fr){items.push(fr);continue;}
+    // Proteínas totales del proteinograma: solo si la bioquímica no las trae (se decide al final).
+    if(known?.key==='proteinas'&&/^proteinas totales/.test(narrativeNorm)&&knownValue&&!knownValue.qualitative&&!knownValue.columns){delete knownValue.previous;proteinTotal={...knownValue,key:'proteinas',name:known.name,short:known.short,section:'bioquimica',line};continue;}
+    if(fraction.test(narrativeNorm)&&/\d/.test(narrativeNorm)&&!numericKnown)continue;
+   }
    if(boundary||numericKnown||/^(?:procalcitonina|pct)\b/i.test(narrativeNorm)){narrative='';captureNarrative=false;if(!hdr)sectionHint='';}
    else{
     const ex=narrativeNorm.match(explicit);
@@ -165,6 +219,8 @@ export function parse(source: string): Parsed{
     if(narrative==='proteinograma'){unrecognized.push({line,reason:'Proteinograma: no se ha identificado una interpretación textual'});continue;}
    }
   }
+  // Alteración de los hematíes en una fila suelta del hemograma: pasa al frotis en lugar de perderse.
+  if(!fluidCtx&&!currentCulture&&(sectionHint===''||sectionHint==='hemograma')&&looseSmear(line)){texts.frotis=[texts.frotis,line.replace(/^[\s•·*-]+/,'').replace(/[.\s]+$/,'')].filter(Boolean).join('\n');continue;}
   // PCT alone is accepted only with a concentration unit or clear serum context;
   // a percent is plateletcrit, never procalcitonin. Preserve comparator and unit.
   const pctLabel=/^(?:procalcitonina(?:\s+s[eé]rica)?(?:\s*\(PCT\))?|PCT)(?=$|\s|[:=(])/i;
@@ -220,6 +276,10 @@ export function parse(source: string): Parsed{
    const norm=clean(line).replace(/^[\s*•-]+/,'').trim();
    if(isHeader(norm)||/^(?:bioquimica|hemograma|coagulacion|gasometria|hematologia|micobacterias|analisis de heces|heces|parasitos|virologia|serologia|tincion\b|sangre oculta|calprotectina|antigeno)\b/.test(norm)){currentCulture=null;microGroup='';microTable=false;microPending='';}
    else{
+    const known=matchEntry(line),kv=known&&!microDrugName(line)&&!drugRow(line)&&!/ufc|campo|\bcmi\b/.test(norm)?extractValue(line.slice(known.alias.length)):null;
+    // Una determinación con su cifra ya no es del cultivo: sin esto se perdía el resto de la analítica.
+    if(known&&kv&&!DRUG_KEYS.has(known.key)){currentCulture=null;microGroup='';microTable=false;microPending='';}
+    else{
     const org=microOrganism(line);
     if(org){if(currentCulture.organism&&clean(currentCulture.organism)!==clean(org))currentCulture.ambiguous=true;
      currentCulture.organism=org;currentCulture.status='positivo';if(currentCulture.raw.some(x=>microOrganism(x))) {microTable=true;microGroup='';}currentCulture.raw.push(line);continue;}
@@ -234,19 +294,59 @@ export function parse(source: string): Parsed{
     currentCulture.raw.push(line);
     if(/(?:interpretacion|blee|carbapenemasa|betalactamasa de espectro extendido)/.test(norm))currentCulture.comments.push(line);
     continue;
+    }
    }
   }
   if(/^\s*(?:hemocultivos?|urocultivos?|exudados?|esputos?|cultivo de |liquido (?:pleural|ascitico|cefalorraquideo)|líquido (?:pleural|ascítico|cefalorraquídeo)|lcr)\b/i.test(line)){
    const m=line.match(CULTURE_RE);const name=m?m[0]:'Cultivo';currentCulture=emptyCulture(name,line);cultures.push(currentCulture);
    const rem=line.slice(m?m.index+m[0].length:0);const remClean=clean(rem);
+   // Hemocultivo: el germen puede venir en la misma fila o en las siguientes («Se aísla…»), con su antibiograma.
+   if(/^hemocultivo/i.test(name)){
+    currentCulture.name=bloodCultureName(name,rem);
+    const empty=cultures[cultures.length-2];
+    // Título y, debajo, el frasco con su resultado: es el mismo cultivo.
+    if(empty&&/^hemocultivos?$/i.test(empty.name)&&!empty.status&&!empty.organism&&cultures.length>1){currentCulture.date=currentCulture.date||empty.date;cultures.splice(cultures.length-2,1);}
+    currentCulture.organism=organismsIn(rem).join(' y ')||(rem.match(/:\s*([A-Z]\.\s?[a-z]{4,})/)||[])[1]||'';
+    currentCulture.status=currentCulture.organism?'positivo':cultureStatus(rem);
+    if(currentCulture.organism)currentCulture.comments.push(...organismComments(rem));
+    continue;
+   }
    if(/pendiente|en estudio|preliminar/.test(remClean))currentCulture.status='pendiente';
    else if(/negativ|sin crecimiento|no se aisla|esteril/.test(remClean))currentCulture.status='negativo';
    else if(/positiv|aislamient|se aisla/.test(remClean))currentCulture.status='positivo';
    const org=rem.match(/(?:positivo(?:s)?\s*(?::|para)?|aislamiento de|se aisla)\s*:?\s*(?:[\d.]+\s*ufc\/ml\s*)?([A-ZÁÉÍÓÚa-záéíóú]+\s+[a-z][\w.-]+(?:\s+subsp\.\s+\w+)?)/i);
-   if(org)currentCulture.organism=org[1].trim();continue;
+   if(org)currentCulture.organism=org[1].trim();
+   // «Urocultivo: E. coli BLEE», «Cultivo de herida: Staphylococcus aureus»: germen sin la palabra «positivo».
+   if(!currentCulture.organism&&currentCulture.status!=='negativo'){
+    const found=organismsIn(rem).join(' y ')||(rem.match(/^[^:]{0,40}:\s*([A-Z]\.\s?[a-z]{4,}(?:\s+[a-z]{4,})?)|^\s*:?\s*([A-Z]\.\s?[a-z]{4,})/)||[]).slice(1).find(Boolean)||'';
+    if(found){currentCulture.organism=found;currentCulture.status='positivo';currentCulture.comments.push(...organismComments(rem));}
+   }
+   continue;
   }
   if(currentCulture){
    const cn=clean(line);
+   if(/^hemocultivo/i.test(currentCulture.name)&&!isHeader(cn)){
+    const c=currentCulture,single=/^(?:[sir]|sensible|resistente|intermedio)$/i,next=lines[lineIndex+1]||'';
+    const row=drugRow(line)||(single.test(next.trim())&&microDrugName(line)?drugRow(line+' '+next):null);
+    if(row){
+     if(row.key&&!drugRow(line))lineIndex++;
+     // Dos gérmenes en la misma fila y un solo antibiograma: no se sabe de cuál es.
+     if(/ y /.test(c.organism))c.ambiguous=true;
+     microAdd(c,row.drug,row.key);c.status='positivo';c.raw.push(line);continue;
+    }
+    const orgs=organismsIn(line),fresh=orgs.filter(o=>!clean(c.organism).includes(clean(o)));
+    if(orgs.length){
+     const tested=c.sens.S.length+c.sens.I.length+c.sens.R.length>0;
+     // Otro germen detrás de un antibiograma ya leído: aislamiento aparte, con el suyo.
+     if(fresh.length&&c.organism&&tested){currentCulture=emptyCulture(c.name,line);currentCulture.date=c.date;currentCulture.organism=fresh.join(' y ');currentCulture.status='positivo';cultures.push(currentCulture);}
+     else{if(fresh.length)c.organism=[c.organism,...fresh].filter(Boolean).join(' y ');c.status='positivo';c.raw.push(line);}
+     for(const x of organismComments(line))if(!currentCulture.comments.includes(x))currentCulture.comments.push(x);
+     continue;
+    }
+    if(/^(?:resultado\s*:?\s*)?(?:positiv|negativ|pendiente|en curso|en estudio|sin crecimiento|no se aisla|no (?:se observa |se detecta )?crec|esteril|preliminar)/.test(cn)){const st=cultureStatus(line);if(st&&!c.organism)c.status=st;c.raw.push(line);continue;}
+    if(/^(?:tiempo (?:de|hasta)|horas? (?:de|hasta)|antibiograma|microorganismos?|cmi|antibiotico|interpretacion|frascos?|aerobio|anaerobio|muestra|informe (?:definitivo|preliminar|final|provisional)|resultado (?:definitivo|preliminar|final|provisional))\b/.test(cn)&&!matchEntry(line)){c.raw.push(line);continue;}
+   }
+   if(!/^hemocultivo/i.test(currentCulture.name)&&!isHeader(cn)){const row=drugRow(line);if(row){microAdd(currentCulture,row.drug,row.key);currentCulture.status='positivo';currentCulture.raw.push(line);continue;}}
    if(addSusceptibility(currentCulture,line)){currentCulture.raw.push(line);continue;}
    if(/^(?:microorganismo|germen|aislamiento|identificacion|resultado|antibiograma|comentarios?|blee|carbapenemasa)/.test(cn)||/\b(?:escherichia coli|klebsiella|staphylococcus|enterococcus|pseudomonas|proteus)\b/.test(cn)){
     currentCulture.raw.push(line);
@@ -294,22 +394,30 @@ export function parse(source: string): Parsed{
    gas.sourceType=/arterial/.test(gn)?'arterial':'venosa';gas.suppliedType=true;seenGas=true;sectionHint='gasometria';if(/^gasometria\b/.test(gn)||!/[\d]/.test(line))continue;
   }
   if(/^gasometria\b/.test(gn)){seenGas=true;sectionHint='gasometria';continue;}
-  if(/^\s*pcr\s+(?:sars|influenza|vrs|cmv|ebv|vih|virus|respiratoria|bacteriana|mycoplasma|legionella|chlamydia)/i.test(gn)){
-   const matches=line.match(/^(.*?)(?:[:=]\s*)(.*?)$/);items.push({key:'other_'+items.length,name:matches?matches[1]:line,short:matches?matches[1]:line,section:'microbiologia',num:NaN,raw:matches?matches[2]:'',unit:'',range:null,abnormal:null,line,qualitative:true});continue;
+  if(/^\s*pcr\s+(?:sars|influenza|vrs|cmv|ebv|vih|vhc|vhb|vsr|gripe|covid|coronavirus|metapneumo|rinovirus|adenovirus|parvovirus|herpes|vhs|virus|respiratoria|bacteriana|mycoplasma|mycobacterium|tuberculosis|bordetella|pneumocystis|clostri|legionella|chlamydia)/i.test(gn)){
+   const matches=(line.match(/^(.*?)(?:[:=]\s*)(.*?)$/)||line.match(/^(.*?)\s+((?:no\s+)?(?:positiv|negativ|detectad|indetectab)\S*.*)$/i));items.push({key:'other_'+items.length,name:matches?matches[1]:line,short:matches?matches[1]:line,section:'microbiologia',num:NaN,raw:matches?matches[2]:'',unit:'',range:null,abnormal:null,line,qualitative:true});continue;
   }
   // Administrative lines, rejected tests and narrative notes are excluded from the formatted report.
   if(/(?:prueba rechazada|no procede|no se realiza la determinaci[oó]n|no se ha realizado|periodicidad de realizaci[oó]n|objetivo terap[eé]utico|indicador erc|resultado no disponible|muestra insuficiente|recomendaciones de gu[ií]as cl[ií]nicas)/i.test(gn)||/^\s*(?:al existir|la periodicidad|en un periodo|moderado rcv|muy alto rcv)/.test(gn)){
    skipped.push({line,reason:/prueba rechazada|no procede|no se ha realizado|no se realiza|muestra insuficiente/.test(gn)?'Prueba no realizada o sin resultado':'Texto administrativo / comentario del laboratorio'});continue;
   }
   if(/^\s*(?:fecha|paciente|solicitante|peticion|petici[oó]n|numero|n[uú]mero|laboratorio|hospital|muestra|sexo|edad|unidad|identificador|secci[oó]n|observaciones|comentarios generales)\b/i.test(gn)||/^[\-=_\s]+$/.test(line)||/^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}$/.test(line)){skipped.push({line,reason:'Cabecera o metadato'});continue;}
+  // «Patrón: moteado» en su propia línea: va con los ANA.
+  {
+   const pt=line.match(/^\s*patr[oó]n(?:\s+(?:de\s+)?(?:los\s+)?(?:ana|fluorescencia|ifi|nuclear|antinuclear))?\s*:?\s+([a-záéíóúñ][^\d]{4,60})$/i),ana=pt&&[...items].reverse().find(e=>e.key==='ana'&&!e.historical);
+   if(ana&&anaPattern(pt[1]).length&&!/patr[oó]n/i.test(ana.raw)){ana.raw+=' patrón '+pt[1].trim().replace(/\.$/,'').toLowerCase();continue;}
+  }
   {
    const a=matchEntry(line);
    if(a&&a.section==='autoinmunidad'){const v=autoValue(a,line);if(v){items.push({...v,key:a.key,section:'autoinmunidad',line});continue;}}
   }
-  if(/^(?:serologia|serolog[ií]a|antigeno|ant[ií]geno|pcr viral|pcr de|anticuerpos|ac\.|anti-|vih|hbsag|vhc|anti-hbc|anti-hbs|anti-hcv)/i.test(gn)||sectionHint==='serologias'){
-   const isSerology=sectionHint==='serologias'||/^(?:serologia|serolog[ií]a|ant[ií]geno|antigeno|anticuerpos|ac\.|vih|hbsag|vhc|anti-hbc|anti-hbs|anti-hcv)/i.test(gn);
+  if(!MAS_KEYS.has(matchEntry(line)?.key||'')&&matchEntry(line)?.key!=='folato'&&matchEntry(line)?.key!=='urato'&&/^(?:rpr|vdrl|sifilis|treponema|toxoplasma|rubeola|sarampion|parotiditis|varicela|cmv|citomegalovirus|epstein|veb|ebv|vh[abce]|hepatitis|rosa de bengala|brucella|quantiferon|igra|paul.?bunnell|monotest|mononucleosis|borrelia|coxiella|rickettsia|leishmania|strongyloides|htlv)\b.*\b(?:positiv|negativ|reactiv|detectad|indeterminad|pendiente)|^(?:serologia|serolog[ií]a|antigeno|ant[ií]geno|pcr viral|pcr de|anticuerpos|ac\.|anti-|vih|hbsag|vhc|anti-hbc|anti-hbs|anti-hcv)/i.test(gn)||sectionHint==='serologias'){
+   const isSerology=sectionHint==='serologias'||!/^(?:serologia|serolog[ií]a|antigeno|ant[ií]geno|pcr viral|pcr de|anticuerpos|ac\.|anti-|vih|hbsag|vhc)/i.test(gn)||/^(?:ac\.?\s*)?anti-?\s?(?:vh[abcde]|vih|h[abci]v|hb[sce]|cmv|vca|ebna|treponema|toxoplasma)\b/.test(gn)||/^(?:serologia|serolog[ií]a|ant[ií]geno|antigeno|anticuerpos|ac\.|vih|hbsag|vhc|anti-hbc|anti-hbs|anti-hcv)/i.test(gn);
    const section=/^pcr (?:viral|de)/i.test(gn)?'microbiologia':isSerology?'serologias':'autoinmunidad';
    const sr=serologyResult(line);
+   // «Anti-HBs 120 mUI/mL»: título sin «positivo».
+   const titer=sr?null:line.match(/^\s*((?:ac\S*\s+)?anti-?\s?hbs(?:\s*\(?ag\)?)?)[\s:]+([<>]?\s*\d[\d.,]*\s*m?[UI]+\s*\/\s*m?L)/i);
+   if(titer){items.push({key:'other_'+items.length,name:titer[1].trim(),short:titer[1].trim(),section:'serologias',num:NaN,raw:titer[2].trim(),unit:'',range:null,abnormal:null,line,qualitative:true});continue;}
    if(sr)items.push({key:'other_'+items.length,name:sr.name,short:sr.name,section,num:NaN,raw:sr.raw,unit:'',range:null,abnormal:null,line,qualitative:true});
    else if(/\b(?:pendiente|positivo|negativo|reactivo|detectado|indeterminado)\b/i.test(line)&&/^(?:anticuerpos|ac\.|ant[ií]geno|anti-|vih)/i.test(gn))unrecognized.push({line,reason:'Serología con resultado ambiguo; verificar'});
    // Comentarios de técnica o ensayos anulados nunca pasan a revisión.
@@ -317,10 +425,24 @@ export function parse(source: string): Parsed{
   }
   let normalized=normalizeSESLine(line);
   let mapped=matchEntry(normalized.line);
+  // Albúmina y globulinas en %, sin el título «Proteinograma» delante.
+  if(!fluidCtx&&sectionHint!=='orina'&&!/\b(?:orina|urinari[ao])\b/.test(gn)){const fr=proteinFraction(normalized.line,false);if(fr){items.push(fr);continue;}}
+  if(mapped&&fluidCtx&&MONO_KEYS.has(mapped.key)){unrecognized.push({line:'[Determinación de líquido no catalogada]',reason:fluidCtx.title+': comprobar en el informe de origen'});continue;}
   if(mapped){
    const tail=normalized.line.slice(mapped.alias.length).replace(/^[\s:=–—]+/,'').replace(/^(?:orina|urinari[oa])\s+/i,'');
-   let val=explicitPending(tail)?{num:NaN,raw:'PENDIENTE',unit:'',range:null,abnormal:null,qualitative:true}:numericOrQualitative(tail);
+   let tailValue=tail;
+   if(DRUG_KEYS.has(mapped.key)){const {moment,rest}=drugMoment(tail);if(moment){mapped={...mapped,name:mapped.name+' ('+moment+')',short:mapped.short+' '+moment};tailValue=rest;}}
+   let val=explicitPending(tail)?{num:NaN,raw:'PENDIENTE',unit:'',range:null,abnormal:null,qualitative:true}:numericOrQualitative(tailValue);
+   // «Hb previa 9,5», «creatinina basal 1,1»: no es el resultado de hoy.
+   if(/^\s*(?:previ[oa]s?|anterior|habitual|de hace)\b/i.test(tail)||mapped.key==='creatinina'&&/^\s*basal\b/i.test(tail)){skipped.push({line,reason:'Resultado anterior, no incluido'});continue;}
    if(!val){unrecognized.push({line,reason:'Determinación reconocida, valor no identificado'});continue;}
+   // «Creatinina-1,2»: el guion separa el nombre del valor; solo el exceso de bases puede ser negativo.
+   if(val.num<0&&!/^be/.test(mapped.key)){val.num=-val.num;val.raw=val.raw.replace(/^-\s*/,'');if(val.range)val.abnormal=val.num<val.range.low?'low':val.num>val.range.high?'high':'normal';}
+   if(['leucocitos','neutro','linfo','mono','eos','baso','plaquetas','retic','retic_abs'].includes(mapped.key))val.unit=cellUnit(val.unit||'');
+   // Cifras detrás del resultado, en la misma línea, que no son de una prueba conocida.
+   if(val.rest){if(/\d/.test(val.rest)&&!/^\s*(?:sin|igual|estable|similar|previ|desde|en\s)/i.test(val.rest))unrecognized.push({line:'[Detrás de '+mapped.name+']',reason:'Hay más cifras en esa línea que no se han leído: comprobar en el original'});delete val.rest;}
+   // «Filtrado glomerular < 60 durante más de 3 meses»: explicación del laboratorio.
+   if(mapped.key==='fg'&&/^(?:entre|menor|mayor|inferior|superior|si|de)\b|\b(?:meses|estadio|persist)/i.test(tail)&&!/^[<>]?\s*\d[\d.,]*\s*m[lL]/.test(tail)){skipped.push({line,reason:'Texto del laboratorio sobre el filtrado, no resultado'});continue;}
    // «<175 en ayunas» es un umbral de referencia de triglicéridos, NO un resultado.
    // Si hay una cifra real (ej. 210 mg/dL) mantenemos la medición y retiramos
    // exclusivamente la anotación de referencia de su campo de unidades.
@@ -340,17 +462,23 @@ export function parse(source: string): Parsed{
    if(COMMENTED_KEYS.has(mapped.key)&&!val.qualitative&&isThresholdComment(tail,val)){
     skipped.push({line,reason:'Umbral u objetivo del laboratorio, no resultado del paciente'});continue;
    }
+   // Dosis de un tratamiento o antibiograma suelto: no es un nivel en sangre.
+   if(DRUG_KEYS.has(mapped.key)&&!val.qualitative&&!(val.unit?isLevelUnit(val.unit):val.range||sectionHint==='farmacos')){
+    unrecognized.push({line:mapped.name,reason:'Fármaco sin unidad de concentración: no se ha tomado como nivel en sangre'});continue;
+   }
    let key=mapped.key,section=mapped.section;
    if(key==='neutro'||key==='linfo'||key==='retic'){
     if(key==='retic'&&/\b(?:abs|absolutos?)\b/i.test(line))key='retic_abs';
     if((key==='neutro'||key==='linfo')&&!val.unit&&line.includes('%'))val.unit='%';
    }
-   if(sectionHint==='orina'||/\b(?:en orina|orina|urinari[ao]s?)\b/i.test(line)){
+   if(sectionHint==='orina'||/\b(?:en orina|orina|urinari[ao]s?)\b/i.test(line)||/\/\s*24\s*h/i.test(val.unit)){
+     const day=/\/\s*24\s*h/i.test(val.unit);if(day&&key==='proteinas'){key='prot_orina';mapped={...mapped,name:'Proteínas totales en orina',short:'proteínas totales'};}
      // Proteínas en orina: cociente con creatinina y proteínas totales (bioquímica) aparte de la tira.
      if(key==='proteinas'&&/\/\s*creatinina|creatinina/i.test(gn.split(/\s{2,}|\d/)[0])){key='upcr';mapped={...mapped,name:'Cociente proteínas/creatinina en orina',short:'proteínas/creatinina'};}
      else if(key==='proteinas'&&/totales/i.test(gn.split(/\s{2,}|\d/)[0])){key='prot_orina';mapped={...mapped,name:'Proteínas totales en orina',short:'proteínas totales'};}
      if(key==='upcr'||key==='prot_orina'){section='orina_bioq';}
      else if(key==='uacr'){section='orina_bioq';}
+     else if(MAS_KEYS.has(key)&&/orina|urinari/i.test(line)){section='orina_bioq';key+='_orina';mapped={...mapped,name:mapped.name+' en orina'};}
      else if(['sodio_creat_orina','potasio_creat_orina','bun_creat_orina'].includes(key)){section='orina_bioq';}
      else if(['creatinina','urea','albumina','sodio','potasio','cloro','calcio','magnesio','fosforo','zinc','cobre','selenio','plomo','glucosa','osmol'].includes(key)){
        section='orina_bioq';key=key+'_orina';
@@ -391,11 +519,14 @@ export function parse(source: string): Parsed{
   const generic=line.match(/^([A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9()\/+.\- ]{3,85}?)\s+([<>]?\s*-?\d+(?:[.,]\d+)?)\s+([A-Za-zµμ%°][A-Za-zµμ%°0-9^\/\-]*)(?:\s+\([^()]{3,40}\))?$/);
   if(generic&&!/\b(?:fecha|firma|peticion|diagnostico|referencia|pagina|página)\b/i.test(generic[1])){
    const result=extractValue(line.slice(generic[1].length).trim());
-   if(result&&result.unit){unrecognized.push({line:'[Determinación no catalogada]',reason:'Valor no incorporado automáticamente por protección frente a datos identificativos'});continue;}
+   if(result&&result.unit){unrecognized.push(LAB_UNIT.test(result.unit)&&!PERSONAL_LINE.test(generic[1])&&!ADMIN_LINE.test(clean(generic[1]))?{line:generic[1].trim(),reason:'Prueba que no está en el catálogo: su valor no entra en el informe; añádelo a mano si lo necesitas'}:{line:'[Determinación no catalogada]',reason:'Valor no incorporado automáticamente por protección frente a datos identificativos'});continue;}
   }
   if(/\d+\s*(?:mg\/dL|g\/dL|mmol\/L|UI\/L|µg\/dL|ng\/mL|uUI\/mL|%)\b/i.test(line) && !ADMIN_LINE.test(gn))unrecognized.push({line:'[Determinación no catalogada]',reason:'Comprobar en el informe de origen; el texto no se reproduce para proteger datos identificativos'});
+  // «T3 80 ng/dL», «Anion gap 18»: fila corta «nombre cifra» que no se conoce. Se avisa; antes se perdía sin decirlo.
+  else if(!ADMIN_LINE.test(gn)&&/^[a-zñ][a-zñ0-9 .+()\/-]{0,28}?[\s:=]+[<>]?\d{1,5}(?:[.,]\d+)?(?:\s*(?:%|[a-zµ]{0,6}\s*\/\s*[a-z0-9]{1,6}))?$/.test(gn)&&!/\d\/\d{1,2}(?:\/|\s|$)|\b(?:hora|parametro|pagina|informe|registro|codigo|habitacion|cama|box|planta|telefono|dia|ano|anos|dias|meses|horas|estadio|fase|grado)\b/.test(gn))unrecognized.push({line:'[Determinación no catalogada]',reason:'Comprobar en el informe de origen; el texto no se reproduce para proteger datos identificativos'});
   else skipped.push({line:'Comentario o encabezado',reason:'Texto no analítico excluido'});
  }
+ if(proteinTotal&&!items.some(e=>e.key==='proteinas'&&e.section==='bioquimica'))items.push(proteinTotal);
  // En un mismo bloque de coagulación con numerosas determinaciones anuladas y
  // constancia de muestra coagulada, un TP ratio aislado como «Pendiente» es
  // incoherente. Se excluye del informe, SIN transformarlo en un resultado anulado.
@@ -413,5 +544,6 @@ export function parse(source: string): Parsed{
  // Cociente del laboratorio: solo si no se puede calcular con los valores del propio informe.
  for(const e of lipidRatios){const has=(k: string)=>items.some(x=>x.key===k&&Number.isFinite(x.num));if(!(has('col_hdl')&&has(e.key==='ratio_ct_hdl'?'col_total':'col_ldl')))items.push(e);}
  if(gas.comment){gas.sourceType='';gas.suppliedType=false;}
+ hemolysisOf(items.filter(e=>hemolysedLines.has(e.line)).map(e=>e.section),issues);
  return{items,cultures,unrecognized,skipped,dates:[...dates],multipleDates:dates.size>1,gas,seenGas,texts,personal,issues};
 }

@@ -1,12 +1,4 @@
 {
- "bicarbonato_1m": [
-  "nota-editorial",
-  "cerrada-con-pendiente"
- ],
- "bicarbonato_1_6m": [
-  "nota-editorial",
-  "cerrada-con-pendiente"
- ],
  "cloruro_sodico": [
   "sin-ficha-tecnica"
  ],
@@ -27,10 +19,6 @@
  ],
  "terlipresina": [
   "nota-editorial"
- ],
- "nitroprusiato": [
-  "nota-editorial",
-  "cerrada-con-pendiente"
  ],
  "morfina": [
   "administracion-otro-apartado",

@@ -18,22 +18,45 @@ const GENERICAS = new Set(('COMPRIMIDO COMPRIMIDOS CAPSULA CAPSULAS DURAS BLANDA
   + 'SOLUCION SUSPENSION INYECTABLE POLVO SOBRES PARCHES SODICA SODICO SODIO CALCICA CALCIO POTASIO POTASICO MAGNESIO CLORURO ACETATO FOSFATO SULFATO CITRATO HIDROCLORURO '
   + 'MEDICAMENTO MEDICAMENTOS TRATAMIENTO HABITUAL DOSIS PAUTA INICIO DESAYUNO COMIDA CENA NOCHE CADA HORAS DOLOR PRECISA PACIENTE NOMBRE FECHA CENTRO MEDICO MEDICINA SALUD HOSPITAL '
   + 'ACIDO AGUA VITAMINA INSULINA EXTRACTO ACCION FORTE PLUS RETARD PHARMA FARMA ADULTOS INFANTIL SABOR LIMON NARANJA MENTA EXCIPIENTES LACTOSA CONTIENE LEER PROSPECTO COMPOSICION '
-  + 'CONSERVAR TEMPERATURA NINOS ALCANCE LABORATORIOS LABORATORIO TITULAR ESPANA MADRID BARCELONA RECETA MEDICA COMUNIDAD FACTOR GLUCOSA HIERRO CARDIO SEMANAL DIARIO MASTICABLES BUCODISPERSABLES').split(' '));
+  + 'CONSERVAR TEMPERATURA NINOS ALCANCE LABORATORIOS LABORATORIO TITULAR ESPANA MADRID BARCELONA RECETA MEDICA COMUNIDAD FACTOR GLUCOSA HIERRO CARDIO SEMANAL DIARIO MASTICABLES BUCODISPERSABLES '
+  // Palabras corrientes que también son marcas o componentes de productos sin receta.
+  + 'ACEITE ALCOHOL CALMANTE LAXANTE UNGUENTO ENTERO RECTO RADIO RESPIR PASTA CARDO ESPINO ENEMA CASCARA EVACUANTE NUCLEO ULTRA COLA COR SOR NANI DANIELLE MARIONA HIERBA HOJA HOJAS SEMILLA FLOR FLORES ESENCIA CARBON PLATA ROMERO ROBLE NOGAL DIENTE ANGELICA MELISSA LAVANDA GELATINA TOMILLO BALSAMO OXIDO HIDROXIDO').split(' '));
 
-/** Lee el catálogo generado con tests/fotos/catalogo.js. */
-export function abrirCatalogo(texto: string): Catalogo {
+/** Laboratorios que salen impresos en las cajas: nunca son el medicamento. */
+const LABS = new Set(('SANDOZ CINFA NORMON TEVA RIMAFAR STADA RATIOPHARM MYLAN VIATRIS KERN APOTEX AUROVITAS AUROBINDO ALTER PENSA QUALIGEN ZENTIVA TARBIS RANBAXY ACCORD CIPLA TECNIGEN COMBIX DAVUR BEXAL '
+  + 'PFIZER MERCK SHARP DOHME MSD SANOFI AVENTIS NOVARTIS ROCHE BAYER ASTRAZENECA BOEHRINGER INGELHEIM LILLY GLAXOSMITHKLINE GSK JANSSEN CILAG ABBOTT ABBVIE AMGEN SERVIER MENARINI ESTEVE ALMIRALL FERRER '
+  + 'ROVI FAES LACER URIACH ORGANON BRISTOL MYERS SQUIBB TAKEDA DAIICHI SANKYO GRUNENTHAL CHIESI ZAMBON ITALFARMACO JUSTE GEBRO LUNDBECK OPELLA HALEON RECKITT NOVO NORDISK').split(' '));
+/** Texto de la presentación y vía, que no dice qué medicamento es. */
+const ENVASE = ('COMPRIMIDO COMPRIMIDOS CAPSULA CAPSULAS DURAS BLANDAS RECUBIERTO RECUBIERTOS RECUBIERTAS PELICULA GASTRORRESISTENTE GASTRORRESISTENTES LIBERACION PROLONGADA MODIFICADA BUCODISPERSABLES EFERVESCENTES '
+  + 'MASTICABLES RANURADOS SOLUCION SUSPENSION INYECTABLE GRANULADO POLVO SOBRES PARCHES TRANSDERMICOS ORAL CUTANEA RECTAL OFTALMICA MICROGRAMOS MILIGRAMOS HIDROCLORURO CLORHIDRATO').split(' ');
+const TOMA_A_MANO = 'MANANA NOCHE MEDIODIA TARDE DESAYUNO COMIDA CENA DORMIR MITAD SOLO'.split(' ');
+/** ¿Una palabra es (casi) una de la lista, o un trozo suyo cortado por el borde? */
+const esDe = (lista: Iterable<string>, w: string) => { for (const g of lista) if (w === g || (w.length >= 4 && (g.endsWith(w) || g.startsWith(w))) || (g.length >= 6 && w.length >= 5 && distancia(w, g, 2) <= (g.length < 8 ? 1 : 2))) return true; return false; };
+/** Línea sin nada del nombre: presentación, vía, laboratorio o la toma escrita a mano. */
+export function sobra(t: string): boolean {
+  const w = (limpio(t).match(/[A-Z]+/g) || []).filter((x) => x.length >= 4);
+  // La cantidad a mano se pega a la toma: «1MANANA» se lee «IMANANA».
+  return w.every((x) => esDe(ENVASE, x) || esDe(LABS, x) || LABS.has(x.slice(1)) || esDe(TOMA_A_MANO, x) || esDe(TOMA_A_MANO, x.slice(1)));
+}
+/** Líneas que solo salen en una caja: «28 comprimidos recubiertos», «Vía oral», «EFG» o el código nacional suelto. */
+const deCaja = (t: string) => { const s = limpio(t).trim(); return /^\W*(?:\d+\s*(?:X\s*\d+\s*)?)?(?:COMPRIMIDOS?|CAPSULAS?|SOBRES|PARCHES|RECUBIERTOS|VIA ORAL|CON PELICULA)\b/.test(s) && sobra(s) && !dosisDe(s).length || /^\W*\d{6}[.,]\d\W*(?:TLD)?\W*O?$/.test(s); };
+
+/** Lee el catálogo generado con tests/fotos/catalogo.js; `otros`, los no financiados (tests/fotos/no_financiados.js). */
+export function abrirCatalogo(texto: string, otros = ''): Catalogo {
   const porPalabra = new Map<string, Producto[]>(), porCN = new Map<number, Producto>();
   const poner = (w: string, p: Producto) => { const a = porPalabra.get(w); if (!a) porPalabra.set(w, [p]); else if (!a.includes(p)) a.push(p); };
-  for (const l of texto.split('\n')) {
+  for (const [t, financiado] of [[texto, true], [otros, false]] as const) for (const l of t ? t.split('\n') : []) {
     const [nombre, dosis, forma, pas, cns] = l.split('|'), p: Producto = { nombre, dosis, forma, pas: pas.split('+') };
     let c = 0; for (const d of cns.split(',')) { c += parseInt(d, 36); porCN.set(c, p); }
     const w = nombre.split(/[\s/]+/), i = w[0] === 'ACIDO' && w[1] ? 1 : 0;
     if (w[i].length > 2) poner(w[i], p);
+    if (w[i].includes('-')) for (const x of w[i].split('-')) if (x.length > 4 && !LABS.has(x)) poner(x, p); // «CO-RENITEC» se lee en dos palabras
     // Los componentes de una asociación («OLMESARTAN/AMLODIPINO») y los principios activos también valen de pista.
-    for (const a of p.pas) for (const x of a.split(/[\s-]+/)) if (x.length > 4 && !GENERICAS.has(x)) poner(x, p);
+    // En los no financiados hay plantas y mezclas con descripciones largas: de cada principio solo cuenta la primera palabra.
+    for (const a of p.pas) for (const x of financiado ? a.split(/[\s-]+/) : a.replace(/^ACIDO /, '').split(/[\s-]+/, 1)) if (x.length > 4 && !GENERICAS.has(x)) poner(x, p);
   }
   const palabras = new Map<number, string[]>();
-  for (const w of porPalabra.keys()) { if (GENERICAS.has(w)) { porPalabra.delete(w); continue; } if (!palabras.has(w.length)) palabras.set(w.length, []); palabras.get(w.length)!.push(w); }
+  for (const w of porPalabra.keys()) { if (GENERICAS.has(w) || LABS.has(w)) { porPalabra.delete(w); continue; } if (!palabras.has(w.length)) palabras.set(w.length, []); palabras.get(w.length)!.push(w); }
   return { porPalabra, porCN, palabras };
 }
 
@@ -64,10 +87,10 @@ export function parecidos(cat: Catalogo, w: string, max: number): Hallazgo[] {
 }
 /** Busca una palabra de medicamento; si hay dos igual de parecidas no elige ninguna. */
 export function buscar(cat: Catalogo, w: string): Hallazgo | null {
-  if (w.length < 3 || GENERICAS.has(w)) return null;
+  if (w.length < 3 || GENERICAS.has(w) || LABS.has(w)) return null;
   if (cat.porPalabra.has(w)) return { palabra: w, leida: w, d: 0 };
   if (w.length < 7) return null; // en palabras cortas, una letra cambia de fármaco
-  for (const g of GENERICAS) if (Math.abs(g.length - w.length) < 2 && distancia(w, g, 1) <= 1) return null;
+  for (const g of GENERICAS) if (g.startsWith(w) || (Math.abs(g.length - w.length) < 2 && distancia(w, g, 1) <= 1)) return null;
   // Nombre abreviado («ATORVAST») o pegado a otra cosa («RAMIPRILHCTZ»): solo si la raíz es única.
   const largas: string[] = [];
   for (const [n, vs] of cat.palabras) for (const v of vs) if (n >= 7 && (v.startsWith(w) || w.startsWith(v))) largas.push(v);
@@ -84,7 +107,7 @@ interface Dosis { texto: string; valores: string }
 export function dosisDe(t: string): Dosis[] {
   const s = limpio(t).replace(/\b[IL]\s?G\b/g, '1 G').replace(/(\d)[.](\d{3})(?=\s*(?:MG|UI|U\.I|MCG|MICRO))/g, '$1$2').replace(/Μ/g, 'µ');
   return [...s.matchAll(DOSIS)].map((m) => {
-    const x = m[0].replace(/,/g, '.').replace(/\b(?:MICROGRAMOS?|UG)\b|µG/g, 'MCG').replace(/MILIGRAMOS?/g, 'MG').replace(/GRAMOS?/g, 'G').replace(/U\.I\.?|UNIDADES/g, 'UI').replace(/(\d)\s*([A-Z%])/g, '$1 $2').replace(/\s*[/+]\s*/g, '/').trim();
+    const x = m[0].replace(/,/g, '.').replace(/(?<![A-Z])(?:MICROGRAMOS?|UG)\b|µG/g, 'MCG').replace(/MILIGRAMOS?/g, 'MG').replace(/GRAMOS?/g, 'G').replace(/U\.I\.?|UNIDADES/g, 'UI').replace(/(\d)\s*([A-Z%])/g, '$1 $2').replace(/\s*[/+]\s*/g, '/').trim();
     return { texto: x, valores: valores(x) };
   });
 }
@@ -159,8 +182,17 @@ function dosisSinUnidad(cat: Catalogo, palabra: string, t: string): string {
   return dosis.length === 1 ? dosis[0] : '';
 }
 
+const conTildes = (w: string) => w.split('').map((c) => c + '[\u0300-\u036f]*').join('');
+const RE_LAB = new RegExp(`(?<=\\S\\s+|[-/])(?:LABORATORIOS?\\s+)?(?:${[...LABS].map(conTildes).join('|')})(?![\\p{L}\\u0300-\\u036f])[®™]?`, 'giu');
+const RE_ENVASE = new RegExp(`(?:\\b\\d{2,3}\\s*)?\\b(?:comprimidos?|c[aá]psulas?)(?:\\s+(?:${['duras?', 'blandas?', 'recubiert[oa]s?', 'gastrorresistentes?', 'bucodispersables?', 'efervescentes?', 'masticables?', 'de liberaci[oó]n (?:prolongada|modificada)', 'con pel[ií]cula'].join('|')}))+|\\b\\d{2,3}\\s*(?:comprimidos|c[aá]psulas|sobres|parches)\\b|\\bEFG\\b`, 'gi');
+/** Deja el nombre, la dosis y la pauta: fuera el laboratorio y la presentación. */
+function soloNombre(t: string): string {
+  return t.normalize('NFD').replace(RE_LAB, ' ').normalize('NFC').replace(RE_ENVASE, ' ').replace(/([/+]\s*)(?:HIDRO|HCTZ?)(?![A-Za-zÁ-ú])/gi, '$1hidroclorotiazida').replace(/\s+/g, ' ').replace(/([A-Za-zÁ-ú])\s*\/\s+(?=[A-Za-zÁ-ú]{4})/g, '$1/').replace(/\s+([,;.])/g, '$1').replace(/[\s\-/]+$/, '').trim();
+}
+
 /** Medicamento leído en una fila de una lista. */
 function deFila(cat: Catalogo, texto: string, h: Hallazgo[], lineas: number[], conf: number, vistas: Set<string>): Medicamento {
+  texto = soloNombre(texto);
   const dudas: string[] = []; let seguro = true, opciones: string[] | undefined;
   let sin = ''; const ds = dosisDe(texto).filter((x) => /MG|MCG/.test(x.valores));
   for (const x of h) {
@@ -196,6 +228,13 @@ function leerLista(cat: Catalogo, l: Linea[], fs: number[][]): Lectura {
   const meds: Medicamento[] = [], sueltas: Lectura['sueltas'] = [], por = l.map((x) => hallazgos(cat, x.texto)), vistas = new Set(por.flat().filter((x) => !x.d).map((x) => x.palabra));
   let ultima: Medicamento | null = null, base: Linea | null = null;
   const unir = (f: number[]) => f.map((i) => l[i].texto).join(' ').replace(FECHA, ' ').replace(/\s+/g, ' ').replace(/^[•·\-*–\s]+/, '').trim();
+  // Asociación partida en dos renglones («Valsartán/» · «Hidroclorotiazida 160/25»): es un solo medicamento.
+  fs = fs.map((f) => f.slice());
+  for (const f of fs) for (let n = 0; n < f.length; n++) {
+    const i = f[n]; if (!por[i].length || !/[/+]\s*$/.test(l[i].texto)) continue;
+    const sig = fs.find((g) => g !== f && g.length && por[g[0]].length && giro(l[i], l[g[0]]) < .2 && (({ u, v }) => v > 0 && v < l[i].alto * 2.2 && Math.abs(u) < (l[i].ancho + l[g[0]].ancho) / 2)(relativa(l[i], l[g[0]])));
+    if (sig) f.splice(n + 1, 0, ...sig.splice(0));
+  }
   for (const f of fs) {
     // En tarjetas de farmacia hay dos columnas de medicamentos en la misma fila: se separan
     // cuando el segundo nombre no es el principio activo del primero.
@@ -281,9 +320,18 @@ export function codigoNacional(t: string): number[] {
 }
 
 const minus = (s: string) => s.toLowerCase().replace(/\bacido\b/g, 'ácido').replace(/(^|[\s/])([a-zñ])/g, (_, a, b) => a + b.toUpperCase()).replace(/\b(Hct|Aas)\b/g, (x) => x.toUpperCase());
-function nombrar(p: Producto, dosis: string): string {
-  const marca = !p.pas.some((a) => a.split(' ').some((x) => x.length > 4 && p.nombre.includes(x)));
-  return minus(p.nombre) + (dosis ? ' ' + bonita(dosis) : '') + (marca ? ` (${p.pas.join(' + ').toLowerCase().replace(/\bacido\b/g, 'ácido')})` : '');
+/** Principios en el orden en que están escritos en la caja, que es el de las dosis («20 mg/10 mg»). */
+function enOrden(pas: string[], leido: string): string[] {
+  const t = limpio(leido), sitio = (a: string) => t.indexOf(a.replace(/^ACIDO /, '').split(/[\s-]/)[0].slice(0, 7));
+  return pas.every((a) => sitio(a) >= 0) ? [...pas].sort((a, b) => sitio(a) - sitio(b)) : pas;
+}
+function nombrar(p: Producto, dosis: string, leido = ''): string {
+  // Asociación genérica: los principios unidos con «/», en el orden de la caja, para que se lea como un solo medicamento.
+  const sitio = (a: string) => p.nombre.indexOf(a.replace(/^ACIDO /, '').split(/[\s-]/)[0].slice(0, 7));
+  if (p.pas.length > 1 && p.pas.every((a) => sitio(a) >= 0)) return minus([...p.pas].sort((a, b) => sitio(a) - sitio(b)).join('/')) + (dosis ? ' ' + bonita(dosis) : '');
+  const marca = p.pas.length > 1 || !p.pas.some((a) => a.split(' ').some((x) => x.length > 4 && p.nombre.includes(x)));
+  const corto = p.nombre.split(' ').map((w, i) => (i ? w.split('-').filter((x) => !LABS.has(x)).join('-') : w)).filter(Boolean).join(' ');
+  return minus(corto) + (dosis ? ' ' + bonita(dosis) : '') + (marca ? ` (${enOrden(p.pas, leido).join(' + ').toLowerCase().replace(/\bacido\b/g, 'ácido')})` : '');
 }
 
 function leerCajas(cat: Catalogo, l: Linea[]): Lectura {
@@ -314,7 +362,7 @@ function leerCajas(cat: Catalogo, l: Linea[]): Lectura {
     for (const i of resto) if (!usada.has(i)) for (const g of grupos) { const d = cerca(g, i); if (d < bd) { bd = d; bi = i; bg = g; } }
     if (bg) { bg.lineas.push(bi); usada.add(bi); cambio = true; }
   }
-  const meds: Medicamento[] = [], sueltas: Lectura['sueltas'] = [];
+  const meds: Medicamento[] = [], sueltas: Lectura['sueltas'] = [], pasDe = new Map<Medicamento, string>();
   const porCodigo = (is: number[]) => is.flatMap((i) => codigoNacional(l[i].texto)).map((c) => cat.porCN.get(c)).find(Boolean);
   for (const g of grupos) {
     const dudas: string[] = [], conf = Math.min(...g.lineas.filter((i) => hallazgos(cat, l[i].texto).length || dosisDe(l[i].texto).length).map((i) => l[i].conf));
@@ -331,7 +379,7 @@ function leerCajas(cat: Catalogo, l: Linea[]): Lectura {
       for (const x of g.h) w.add(x.palabra);
       const principal = g.h[0].palabra;
       const punt = (q: Producto) => {
-        const n = q.nombre.split(/[\s/]+/); let s = n.includes(principal) ? 6 : 0;
+        const [marca0, ...mas] = q.nombre.split(/[\s/]+/), n = [...marca0.split('-'), ...mas]; let s = n.includes(principal) ? 6 : 0;
         for (const x of n) s += w.has(x) ? 2 : -2;
         if (ds.some((d) => d.valores === valores(q.dosis))) s += 5; else if (ds.some((d) => valores(q.dosis).split('/').includes(d.valores))) s += 1;
         return s;
@@ -351,9 +399,9 @@ function leerCajas(cat: Catalogo, l: Linea[]): Lectura {
       // Un nombre corregido sin otra pista (principio activo o dosis que exista) no se da por bueno.
       if (f && !g.h.some((x) => !x.d)) { dudas.push(`Leído «${f.leida.toLowerCase()}»`); if (!exacta && f.d > .5) { seguro = false; opciones = [titulo(f.palabra)]; } }
       const primera = p.nombre.replace(/^ACIDO /, '').split(/[\s/]+/)[0], generico = p.pas.some((x) => x.includes(primera));
-      if (generico || !g.h.some((y) => y.palabra === primera)) {
+      if (generico || !g.h.some((y) => y.palabra === primera || primera.split('-').includes(y.palabra))) {
         // Solo se ha leído el principio activo: se busca la marca entre las suyas y, si no, no se inventa.
-        const pas = p.pas.map((x) => x.toLowerCase()).join(' + '), grande = g.lineas.filter((i) => l[i].alto > l[g.lineas[0]].alto * 1.15 && /[A-Za-z]{5}/.test(l[i].texto) && !hallazgos(cat, l[i].texto).length).sort((x, y) => l[y].alto - l[x].alto)[0];
+        const pas = enOrden(p.pas, orden0.map((i) => l[i].texto).join(' ')).join('/'), grande = g.lineas.filter((i) => l[i].alto > l[g.lineas[0]].alto * 1.15 && /[A-Za-z]{5}/.test(l[i].texto) && !hallazgos(cat, l[i].texto).length).sort((x, y) => l[y].alto - l[x].alto)[0];
         const leida = grande === undefined ? '' : (limpio(l[grande].texto).match(/[A-Z]{5,}/) || [''])[0];
         const marca = leida && [...g.ps].map((q) => ({ q, d: distancia(leida, q.nombre.split(' ')[0], 3) })).filter((x) => x.d <= Math.min(3, leida.length * (generico ? .3 : .4))).sort((x, y) => x.d - y.d)[0];
         const numero = g.lineas.map((i) => limpio(l[i].texto).trim()).filter((x) => /^\d+([.,]\d+)?$/.test(x));
@@ -362,27 +410,35 @@ function leerCajas(cat: Catalogo, l: Linea[]): Lectura {
           p = q || marca.q; dosis = q ? q.dosis : ''; dudas.length = 0; dudas.push(`Marca leída «${leida.toLowerCase()}»`); if (!q) dudas.push('No se ha leído la dosis');
         } else if (!generico) {
           dudas.length = 0; dudas.push(leida ? 'Marca fuera del catálogo' : 'Solo se ha leído el principio activo');
-          const txt = leida ? titulo(l[grande!].texto.match(/[A-Za-zÁ-ú]{4,}/)![0].toUpperCase()) : titulo(pas.toUpperCase()), leidos = [...new Set(g.h.map((x) => x.palabra.toLowerCase()))].join(' + ');
+          const txt = leida ? titulo(l[grande!].texto.match(/[A-Za-zÁ-ú]{4,}/)![0].toUpperCase()) : minus(pas), leidos = [...new Set(g.h.map((x) => x.palabra.toLowerCase()))].join(' + ');
           if (!ds.length) dudas.push('No se ha leído la dosis');
           meds.push({ texto: txt + (ds.length ? ' ' + bonita(ds[0].texto) : '') + (leida ? ` (${leidos})` : ''), dudas, lineas: g.lineas, conf, seguro: true }); continue;
         }
       }
     }
     if (conf < .85) dudas.push('Lectura poco nítida');
-    const nombre = nombrar(p, dosis), igual = meds.find((m) => m.texto === nombre);
-    if (!igual) meds.push({ texto: nombre, dudas, lineas: g.lineas, conf, seguro, opciones });
+    const nombre = nombrar(p, dosis, orden0.map((i) => l[i].texto).join(' ')), igual = meds.find((m) => m.texto === nombre);
+    if (!igual) { const m = { texto: nombre, dudas, lineas: g.lineas, conf, seguro, opciones }; meds.push(m); pasDe.set(m, p.pas.join('+')); }
   }
   for (const i of resto) if (!usada.has(i)) {
     const p = porCodigo([i]);
     if (p) { const nombre = nombrar(p, p.dosis); if (!meds.some((m) => m.texto === nombre)) meds.push({ texto: nombre, dudas: [], lineas: [i], conf: l[i].conf, seguro: true }); } else if (conLetras(l[i].texto) && !/^C\.?\s*N/i.test(l[i].texto)) sueltas.push({ texto: l[i].texto, lineas: [i] });
   }
   meds.sort((a, b) => l[a.lineas[0]].cy - l[b.lineas[0]].cy);
-  return { modo: 'cajas', medicamentos: meds, sueltas };
+  // El lateral de la caja repite el nombre: si está al lado y no aporta una dosis, es el mismo medicamento.
+  const dosisLeida = (m: Medicamento) => m.lineas.some((i) => dosisDe(l[i].texto).length), activos = (m: Medicamento) => pasDe.get(m) || '';
+  const juntas = (a: Medicamento, b: Medicamento) => a.lineas.some((i) => b.lineas.some((j) => Math.hypot(l[i].cx - l[j].cx, l[i].cy - l[j].cy) < (l[i].ancho + l[j].ancho) / 2 + 3 * Math.max(l[i].alto, l[j].alto)));
+  const unicos = meds.filter((m) => dosisLeida(m) || !meds.some((x) => x !== m && dosisLeida(x) && activos(x) === activos(m) && juntas(x, m)));
+  return { modo: 'cajas', medicamentos: unicos, sueltas: sueltas.filter((x) => l[x.lineas[0]].conf >= .8 && !sobra(x.texto)) };
 }
 
 export function interpretar(cat: Catalogo, l: Linea[]): Lectura {
   if (!l.length) return { modo: 'cajas', medicamentos: [], sueltas: [] };
   const fs = filas(l), conPauta = fs.filter((f) => PAUTA.test(f.map((i) => l[i].texto).join(' '))).length;
+  // Las tomas escritas a mano en las cajas («1 mañana») no la convierten en una lista de tratamiento.
+  const pautaClara = fs.filter((f) => /\d\s*-\s*[\d½]\s*-\s*[\d½]|\bCADA\s*\d|\bC\/?\s*\d+\s*H/i.test(f.map((i) => l[i].texto).join(' '))).length;
+  const cajas = l.filter((x) => deCaja(x.texto)).length;
+  if (cajas > pautaClara) return leerCajas(cat, l);
   const heads = new Set(l.map((x) => tomaDe(x.texto)).filter((t) => t >= 0));
   const texto = l.filter((x) => tomaDe(x.texto) < 0 && /[A-Za-z]{4}/.test(x.texto)), nombres = texto.filter((x) => hallazgos(cat, x.texto).length).length;
   if (heads.size >= 2 && conPauta < 2 && nombres >= 3 && nombres >= texto.length * .4) return leerTomas(cat, l);

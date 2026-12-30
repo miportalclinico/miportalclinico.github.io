@@ -4,8 +4,36 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 30/12/2026 (Claude, calculadora de insulina ampliada y en Farmacología clínica).
+> Última actualización: 30/12/2026 (Claude, inicio de sesión: la sesión mantenida ya no se pierde por un corte).
+> Última actualización: 30/12/2026 (Claude, lectores: revisión general de fallos).
+> Última actualización: 29/12/2026 (Claude, Analíticas: filtrado CKD-EPI 2021).
+> Última actualización: 29/12/2026 (Claude, Revisión de tratamientos: insulinas, semanales y mensuales).
+> Última actualización: 28/12/2026 (Claude, Vademécum: dudas 3 a 14 resueltas por Javier).
+> Última actualización: 28/12/2026 (Claude, Vademécum: perfusiones cotejadas con bibliografía).
+> Última actualización: 27/12/2026 (Claude, lectores: más pruebas, hemocultivos y horas del reloj).
+> Última actualización: 27/12/2026 (Claude, Analíticas: interpretación del frotis).
+> Última actualización: 27/12/2026 (Claude, Analíticas: componente monoclonal, patrones de LCR y autoanticuerpos ampliados).
+> Última actualización: 27/12/2026 (Claude, ACOD: criterios de dosis, comparativa y sangrado).
+> Última actualización: 27/12/2026 (Claude, Antimicrobianos: vía subcutánea).
+> Última actualización: 27/12/2026 (Claude, Analíticas: mismo estilo en Analizador y Evolucionador).
+> Última actualización: 27/12/2026 (Claude, Formación: gasometría paso a paso).
+> Última actualización: 27/12/2026 (Claude, lectores: tratamientos en prosa y analíticas con varias fechas).
+> Última actualización: 27/12/2026 (Claude, estilo común en las páginas antiguas y Novedades).
+> Última actualización: 27/12/2026 (Claude, menú de cuenta y área privada más rápidos).
+> Última actualización: 26/12/2026 (Claude, Revisión de tratamientos: fármacos a evitar o revisar en el mayor).
+> Última actualización: 26/12/2026 (Claude, icono de las pestañas y cabecera de Terapia inhalada).
+> Última actualización: 26/12/2026 (Claude, Interacciones: retirada de la base por parejas).
+> Última actualización: 26/12/2026 (Claude, Formación: simulador de VMNI).
+> Última actualización: 26/12/2026 (Claude, Revisión de tratamientos: catálogo ampliado e interacciones, tanda 1).
+> Última actualización: 26/12/2026 (Claude, Analíticas: orientación de líquidos biológicos).
+> Última actualización: 26/12/2026 (Claude, Analíticas: índices sugeridos y LCR corregido por hematíes).
+> Última actualización: 26/12/2026 (Claude, Consulta de ETEV: pestaña «Oncológicos»).
+> Última actualización: 26/12/2026 (Claude, perfiles del Servicio en Gestión de usuarios).
+> Última actualización: 25/12/2026 (Claude, Vademécum: presentaciones según las guías de los hospitales).
 > Última actualización: 24/12/2026 (Claude, Nutrición clínica en Farmacología).
 > Última actualización: 24/12/2026 (Claude, Espectro de antimicrobianos).
+> Última actualización: 26/12/2026 (Claude, cabecera ligera en toda la web).
 > Última actualización: 24/12/2026 (Claude, Evolucionador rehecho y «sistemático normal» en la orina).
 > Última actualización: 23/12/2026 (Claude, Analíticas: orina solo con lo alterado y sedimento al final).
 > Última actualización: 23/12/2026 (Claude, Evolucionador: marcar urgencias, ingreso, evolución o alta).
@@ -48,6 +76,241 @@
 > Última actualización: 08/12/2026 (Claude).
 
 
+
+## 30/12/2026 · Claude · Insulina: calculadora ampliada y en Farmacología clínica (pedido por Javier)
+- `pautas_insulina.html` se llama «Insulina» y pasa de Calculadoras › Diabetes a Farmacología clínica (misma dirección, los favoritos siguen valiendo). `pautas_insulina.js` = cálculos sin DOM (los usa también `formacion_insulina.js`); `pautas_insulina_ui.js` (nuevo) = interfaz. Pruebas en `tests/insulina.test.js`.
+- **Pauta en planta:** basal, basal plus o basal-bolo, calculadas por peso o escritas a mano. Las columnas de la tabla de corrección se eligen y se copian solas. La tabla de ajuste de la basal no se copia: al marcar una fila cambia la dosis del texto.
+- **Para casa:** hoja en frases cortas para que el paciente ajuste la basal y las comidas. Se parte de la pauta de planta (pasada o escrita) o de un cálculo por peso. Al pasar a casa se reduce según HbA1c e insulina previa (Umpierrez 2014), con opción de dejar la misma dosis.
+- **Insulina IV:** concentración y pauta 1, 2 o las dos. Sin suero por defecto; el glucosado solo si está en ayunas. No sirve para CAD ni EHH.
+- **Cambiar insulina:** cambios entre basales según ficha técnica; mezcla a basal-bolo con −20 % solo en la parte NPH.
+- **Dosis de basal sola:** 0,2 UI/kg, o 0,15 si >70 años, frágil, creatinina >2, IMC <20 o glucemia inicial <150, igual en planta y en casa (decisión de Javier, 30/12). En casa, 0,1 con FG <15 o muy frágil (criterio de Claude).
+- **Nombres (Javier):** basal, basal plus, basal-bolo y bolos; en la hoja del paciente, «insulina basal» e «insulina de las comidas». Nunca «lenta» ni «rápida». Las guías, solo en Referencias.
+
+## 30/12/2026 · Claude · Lectores: revisión general de fallos (elegido por Javier)
+
+Casos raros inventados contra los lectores de analíticas, tratamientos y Evolucionador. Una prueba por fallo en `tests/analiticas_fallos.test.js`, `tests/tratamientos_fallos.test.js` y `tests/evolucionador.test.js`. Comparado con la versión anterior en unos 15.800 textos: solo cambia lo que se quería corregir.
+
+- **Analíticas:** unidad pegada a la cifra, abreviaturas (Glu, Cr, Ca, Mg, P, leucos…), listas separadas por punto, «;», «/» o «|», «GOT/GPT 45/60», `K/µL`, `miles/mm3` y `G/L` (`cellUnit` en `texto.ts`; antes «12,5 K/µL» salía 13/mm3), valor previo entre paréntesis, «1,2 -> 1,8» como columnas, resultados detrás de un cultivo. Las cifras sin leer se nombran en «No reconocidas».
+- **Muestra hemolizada (decidido por Javier):** el resultado se incluye y lo dice el título, «- Bioquímica (muestra hemolizada): …»; sin bioquímica, en el primer apartado de esa muestra (`withoutHemolysis`/`hemolysisOf` en `muestra.ts`). Lo anulado, lo coagulado y «repetir por hemólisis» siguen fuera. En el evolucionador, el título solo se marca si todos los valores del apartado son de muestra hemolizada.
+- **Tratamientos:** `src/tratamientos/normalizar.ts` (nuevo) pasa a una sola forma las distintas escrituras (guiones largos, «1 y 1/2», «1/0/0», «1c/12h», «/día», «L-X-V», tablas con una columna por toma, pauta en la línea siguiente) y quita lo que no es medicación (alergias, dieta, controles). En `captador.ts`: «875/125 MG» ya no se divide, listas con « / » y « + », «alternando con», dosis entre paréntesis («antes 5 mg»), comentarios de la pauta estructurada.
+- **Dosis sin unidad** («Eutirox 88», «Adiro 100»): se copia la cifra como está escrita, sin suponer la unidad (`strengthOf` en el núcleo).
+- **Evolucionador:** separa por «Analítica 01/03/2026», «Fecha: 01/03/26», la fecha sola, «1 de marzo de 2026» y «AS 01/03» (`freeDates`), y admite tablas con una columna por fecha. Antes mezclaba todos los días en un bloque.
+- **Peso al abrir (límite de 200 KB):** los textos del IBP y las equivalencias de polipíldoras se descargan con `desprescripcion.js`, al abrir el apartado 4. El núcleo ya no lleva la lectura antigua sin captador. Quedan unos 175 bytes libres.
+- Sin tocar, a la espera del modelo de tarjeta: parches y diseño de las tarjetas.
+
+## 29/12/2026 · Claude · Revisión de tratamientos: el aviso de tomas no mueve la tarjeta (pedido por Javier)
+
+- Si las tomas marcadas no cuadran con la frecuencia, la frecuencia se pone en rojo y al lado sale «⚠ 3 tomas», en la misma línea (si falta sitio se recorta la dosis, no el aviso). Ya no hay una línea aparte que hacía crecer la tarjeta. El aviso completo sigue en «Revisar antes de copiar».
+
+## 29/12/2026 · Claude · Analíticas: filtrado CKD-EPI 2021 (pedido por Javier)
+
+- Primera casilla de «Renal» en Mis preferencias (`optCkdEpi`, clave `ckdEpi`, desactivada de entrada). Escribe «FGe (CKD-EPI 2021) 37 mL/min/1,73 m2» detrás de la creatinina, en los tres perfiles y en el Evolucionador (ahí, solo con la edad y el sexo de cada informe).
+- Fórmula en `src/analiticas/filtrado.ts` (`LabEditor.egfr(items, edad, sexo)`), igual a la de `funcion_renal.html`; una prueba las compara.
+- **Edad y sexo** (`#patientBar`) están ahora en el apartado 2, sobre el informe, y aparecen al procesar. Si faltan, se piden ahí. En «Calculadoras» hay una copia del mismo dato (`data-patient`). Se borran con cada analítica nueva y se conservan al cambiar de fecha.
+- Si el laboratorio ya da un filtrado, el calculado no entra en el informe salvo «Añadir al informe» en Índices. No se calcula en menores de 18 años ni con creatinina «<x».
+- Se lee también «Edad: 72 años» cuando no hay fecha de nacimiento. Pruebas: `tests/analiticas_filtrado.test.js`.
+- **FIB-4** (Calculadoras): ya recoge GOT/AST y GPT/ALT en «UI/L» (la unidad de los informes del SES), «IU/L», «mU/mL» o sin unidad; antes solo en «U/L».
+- **Mis preferencias**: orden Hemograma, Bioquímica, **Hepático** (factor R, que estaba en Bioquímica, y FIB-4), Renal, Perfil lipídico… El FIB-4 (`optFib4`, clave `fib4`) va al final de la bioquímica y usa los datos de Calculadoras (`fib4Now()`). Los cálculos están en `src/analiticas/hepatico.ts`. En el Evolucionador salen en cada bloque si la casilla está marcada y todos los valores son de la misma analítica; no se ofrecen en el seguimiento (Javier). Si el informe no trae la edad o el sexo, se avisa.
+- **«VCM y HCM en palabras»** (`redCellWords`, `redCellText()` en `informe.ts`), con hemograma completo o resumido: microcitosis, normocitosis, macrocitosis, hipocromía, normocromía o hipercromía. Manda el intervalo del laboratorio; sin él, 80–100 fL y 27–33 pg.
+- «Porcentajes leucocitarios» se bloquea con el hemograma resumido, que no los lleva (`syncDifferential()`).
+- **Índices**: el factor R lleva una regla de colores como la del RNL (`GAUGES` y `gaugeNode()`, para añadir más), y cada tarjeta muestra el resultado una sola vez. Los índices sugeridos pasan de «Revisión» a «Índices», y el aviso del apartado 3 lleva allí. «Añadir al informe» en verde y «Quitar del informe» en rojo suave (`putIn`, `takeOut`).
+
+## 29/12/2026 · Claude · Revisión de tratamientos: semanales y mensuales (pedido por Javier)
+
+- **`src/tratamientos/periodos.ts`**: unifica las formas de escribir una pauta semanal o mensual («1 comp a la semana», «1/semana», «semanalmente», «SEMANA», «C 1 MES», «cada 2 meses»…) antes de leerla. Una duración («durante 1 semana») no es una frecuencia. Una forma nueva se añade ahí.
+- **Tarjeta**: semanal, los siete días para marcar uno; «2 veces por semana» o bisemanal, varios; mensual o más largo, un recuadro para escribir el día (1 a 31). Si el texto ya trae el día («los lunes», «el día 5 de cada mes»), sale puesto.
+- **Corregido**: al marcar una toma en un fármaco semanal, la copia perdía «semanal» y se leía como diario. Ahora «1-0-0 semanal, los lunes».
+- El catálogo ligero ya no lleva las familias que no sirven para elegir grupo (`tests/construir.js`): 199,5 KB al abrir, con límite de 200. Pruebas: `tests/tratamientos_semanales.test.js`.
+
+## 29/12/2026 · Claude · Revisión de tratamientos: insulinas (pedido por Javier)
+
+- **`src/tratamientos/insulinas.ts`**: tabla única de marcas, nombres, tipo (basal, rápida, mezcla) y concentración, contrastada con CIMA. Las insulinas ya no pasan por el catálogo general: el captador deja `insulina` en la entrada y el núcleo toma de ahí nombre y marca. Una insulina nueva se añade en `TABLA`.
+- **mL a unidades** con la concentración escrita o la de la marca. Si hay más de una posible (Tresiba, Humalog, Lyumjev o el genérico sin concentración), se elige la pluma en la tarjeta. Nunca se copia una insulina en mL.
+- **Tarjeta**: huecos de desayuno, comida y cena para escribir las unidades (merienda y al acostarse, con «⋯»); sin pasos de 0,5.
+- **Basales cada 24 h, en la cena por defecto**; lo escrito en la receta manda.
+- **Lo que no consta no se inventa**: sale «__» en la copia y un aviso. Una rápida «22 UI cada 24 h» se toma como total del día y no se reparte sola. «100 UI» detrás de una marca de 100 UI/ml, «1 C/U» o un volumen de envase no se toman como dosis.
+- La carga anticolinérgica se descarga ahora con `desprescripcion.js` (apartado 4), y el catálogo ligero no repite lo que ya trae el núcleo: sigue por debajo de 200 KB al abrir. Pruebas: `tests/insulinas_tratamientos.test.js`.
+
+## 28/12/2026 · Claude · Vademécum: dudas 3 a 10 y 12 a 14 (respondidas por Javier)
+- Datos v130, app v126. Estos sí son cambios de dosis, cada uno con su fuente en `sources` o `sourcesNotes`.
+- Calcio: gluconato 30 ml y cloruro 15 ml (6,8 mmol) en hiperpotasemia; 20 ml de gluconato = 10 ml de cloruro de Braun. El cloruro de otros países aporta 6,8 mmol en 10 ml y el de Braun 4,6: no copiar ml de guías extranjeras.
+- `cloruro_sodico`: solo la preparación del bolo inicial de 150 ml, por decisión de Javier. No añadir tratamiento de la hiponatremia ni perfusiones.
+- Tenecteplasa en IAM: media dosis con ≥75 años, también en la calculadora. Clopidogrel sin carga en >75 años con fibrinólisis. Prasugrel 5 mg con ≥75 años.
+- Cifras nuevas en propofol, diltiazem (con retard) y magnesio (torsades, asma y EPOC). Bicarbonato 1/6 M en hiperpotasemia: validado. Ajuste renal y hepático de adrenalina y albúmina.
+- Sin aplicar, a la espera de Javier: zoledronato (1 y 2), ácido tranexámico (11) y de la 17 en adelante.
+
+## 28/12/2026 · Claude · Vademécum: perfusiones cotejadas con bibliografía (pedido por Javier)
+- Javier aportó 15 documentos (perfusiones y manuales de urgencias, Cardiología CHUB, protocolo de alto riesgo de Toledo…) y pidió validar con ellos, o con otras fuentes fiables, todas las perfusiones.
+- Datos v129. Ninguna dosis ni dilución cambia. Se quita la marca `pending` a preparaciones con fuente: adrenalina 1 mg/100 ml, isoprenalina (las cuatro), milrinona (las dos) y nitroprusiato 50 mg/250 ml. Se quitan los avisos «a validar» de nicardipino, rocuronio 100 mg/100 ml y octreotida.
+- 32 fichas llevan en `sourcesNotes` la frase «Cotejo de las perfusiones (12/2026)» con la fuente de cada preparación. Al añadir una preparación nueva, añadir ahí su fuente.
+- Sin fuente publicada con esa preparación, a la espera de Javier: labetalol 200 mg/250 ml, ketamina 400 mg/50 ml, valproato 400 mg/250 ml, naloxona 4 mg/40 ml y terlipresina 4, 8 y 12 mg/250 ml (sigue `pending`).
+- Noradrenalina: varias guías cuentan la ampolla de 10 ml como 10 mg de bitartrato; en la ficha son 5 mg de base. No mezclar las dos unidades al comparar.
+
+## 27/12/2026 · Claude · Lectores: más pruebas, hemocultivos y horas del reloj (aprobado por Javier)
+
+- **Analíticas, pruebas nuevas** (`src/analiticas/mas_pruebas.ts`): hormonas (PTH, prolactina, FSH, LH, ACTH, aldosterona, renina, testosterona…), amonio, haptoglobina, ceruloplasmina, homocisteína, ECA, IL-6, IgE, antitrombina, COHb y MetHb. Las que vengan se añaden en `MAS_DEF`.
+- **Niveles de fármacos**: apartado propio (`farmacos`), con «valle» o «pico» junto al nombre. Solo si la unidad es una concentración: «Amikacina 500 mg» o «Gentamicina 1 S» se avisan y no entran.
+- **Calcio iónico**: clave `calcio_ionico`, «Ca iónico»; nunca como «Ca». Con pH 7,4, aparte. No lo usan los índices de calcio.
+- **COHb y MetHb** en gasometría: en el formato breve solo si están altas (sin intervalo, COHb >5 % y MetHb >1,5 %).
+- **Proteinograma**: fracciones con claves `frac_*`; su albúmina en % no es la del suero. Si el laboratorio da interpretación, solo las alteradas. Las proteínas totales pasan a bioquímica si no estaban.
+- **Hemocultivos** (`organismsIn`, `drugRow` en `micro.ts`): «Se aísla…», «Crece E. coli», «Oxacilina S», «Vancomicina S CMI 1». «Coagulasa negativo» y «gramnegativos» ya no dan el cultivo por negativo. Un segundo germen tras un antibiograma es un aislamiento aparte; dos gérmenes con un solo antibiograma se bloquean, como en los demás cultivos.
+- **Aviso de prueba no catalogada**: dice cuál es si lleva unidad de laboratorio.
+- **Tratamientos**: «a las 22 h», «a las 8, 12, 16 y 20 h», «a las 9 de la noche» y «7-11-15-19 h» se copian como horas; «(0-0-1)» y «cada semana» se entienden. Una hora que no cuadra con la frecuencia escrita se avisa. Pruebas: `analiticas_mas_pruebas.test.js` y `tratamientos_pautas.test.js`.
+
+## 27/12/2026 · Claude · Analíticas: interpretación del frotis (pedido por Javier)
+
+- `src/analiticas/frotis.ts`, `LabEditor.smearReview(items, texts)`: comenta en «Revisión» solo las alteraciones que describe el frotis (hematíes, blastos, neutrófilos hipersegmentados, sombras de Gumprecht y agregados de plaquetas), con lo que sugieren, sus causas y los valores de la misma analítica que encajan. Solo en pantalla; sin consejos de manejo, como los cilindros.
+- Lo negado («no se observan blastos ni esquistocitos») no se comenta. Equinocitos, estomatocitos, policromasia y anisocitosis no cuentan como alterados.
+- Las filas sueltas del hemograma («Esquistocitos 3 %», «Anisocitosis ++») antes se perdían; ahora salen en el informe, en el apartado del frotis. Los eritroblastos sueltos no, porque muchos contadores los dan siempre con cifras normales.
+- `renderCastBlock` pasa a `renderMeaningBlock(id, título, datos)`, común a cilindros y frotis. Pruebas: `tests/analiticas_frotis.test.js`.
+
+## 27/12/2026 · Claude · Analíticas: componente monoclonal, LCR y autoanticuerpos (pedido por Javier)
+
+- **Componente monoclonal** (`src/analiticas/monoclonal.ts`, `LabEditor.monoclonalReview(items, texts)`): se leen componente (g/dL, g/L o %), inmunofijación, IgG/IgA/IgM, cadenas ligeras libres y su cociente, Bence Jones y beta-2 microglobulina. Antes las cifras del proteinograma no llegaban al informe; ahora sí, detrás de la interpretación.
+- Bloque nuevo en «Revisión» (solo en pantalla): GMSI, mieloma, Waldenström o cadenas ligeras, riesgo a 20 años por tres factores (≈5, 21, 37 y 58 %) y tablas con ✓. Un dato que falta nunca cuenta como normal. Progresión anual: no IgM ≈1 %; IgM ≈2 % los primeros 10 años y ≈1 % después; cadenas ligeras ≈0,3 %.
+- El cociente κ/λ se compara además con el intervalo de su filtrado si es <60 mL/min. Calcio >11 mg/dL (no 11,5).
+- «IgG», «IgA» e «IgM» sueltos solo se leen con cifra en mg/dL o g/L, para no confundirlos con serologías ni anticuerpos.
+- **LCR**: presión de apertura, columna «Carcinomatosa», citología con células malignas, y proteínas de 50–60 mg/dL como límite (la disociación albuminocitológica empieza en >60).
+- **Autoanticuerpos**: patrón de los ANA, clínica de cada enfermedad y valores de la misma analítica que encajan (C3/C4 bajos, CPK alta…). Sin tratamientos.
+- El **manual de planta** debe llevar estas mismas cifras. Pruebas: `tests/analiticas_monoclonal.test.js`, `analiticas_liquidos.test.js` y `analiticas_autoinmunidad.test.js`.
+
+## 27/12/2026 · Claude · ACOD: criterios de dosis, comparativa y sangrado (pedido por Javier)
+
+- Pestaña «Tablas» de `acod.html`: tarjeta nueva «Fibrilación auricular: cuándo reducir la dosis», «Diferencias prácticas» pasa a «Comparativa» (añade pico, semivida, pruebas de coagulación y cambio con acenocumarol) y tarjeta nueva «Sangrado grave». En Interacciones, fluconazol y diltiazem.
+- Datos en `acod.js`: `FA_CRITERIOS`, `COMPARATIVA` y `SANGRADO`. Las pruebas contrastan los criterios con el cálculo.
+- Manda la ficha técnica (CIMA, 27/12/2026): edoxabán se reduce con ClCr 15–50 y apixabán también con ClCr 15–29 aislado. Andexanet, autorizado sin comercializar: revisar si cambia. La dosis de complejo protrombínico es la de la ficha `prothromplex`; si cambia allí, cambiarla aquí.
+
+## 27/12/2026 · Claude · Antimicrobianos: vía subcutánea (pedido por Javier)
+
+- Campo nuevo `subcutanea` en ampicilina, ceftriaxona, cefepima, ertapenem, teicoplanina, tobramicina y amikacina; sale en «Preparación», bajo «Administración». El aviso común (fuera de ficha técnica, paciente estable, sitio) está en `antibioticos.js`.
+- Tobramicina y amikacina salen como «Evitar» (necrosis de la piel y pico bajo). Pendiente de validar por Javier en las siete fichas.
+
+## 27/12/2026 · Claude · Formación: gasometría paso a paso (pedido por Javier)
+- `formacion_gasometria.html` + `.js` (Formación › Pruebas complementarias): versión docente y sencilla, con texto propio y los capítulos del IBCC enlazados en Referencias. **Orden (decidido por Javier): pH, qué lo explica (pCO₂ o HCO₃), compensación y, al final, anión gap**, porque en urgencias el cloro no suele estar al principio. El manual de planta sí empieza por el anión gap: la diferencia es deliberada. Doce casos; el cloro sale como pendiente hasta su paso.
+- `formacion_gasometria_datos.js`: reglas de compensación, lectura automática (`GASOMETRIA.leer`) y casos, sin DOM. El pH de cada caso se calcula (Henderson-Hasselbalch) y las tablas de la página y de la chuleta salen de las mismas reglas que corrigen los casos.
+- `formacion_gasometria_chuleta.html` + `.js`: tarjeta de bolsillo, dos por A4.
+- Rangos y tablas iguales a los de la ficha de gasometría del manual de planta (HCO₃ 21–28, pCO₂ 35–48, gap ≤12). Si se cambian en un sitio, cambiarlos en el otro. **Pendiente:** enlazarlas cuando el manual esté en la web.
+
+## 27/12/2026 · Claude · Lectores: tratamientos en prosa y analíticas con varias fechas (elegido por Javier)
+
+- **Tratamientos (`src/tratamientos/captador.ts`):** lista separada por comas, puntos o «y» (`partirLista`); pautas que cambian, copiadas tal cual como pauta irregular de texto (`cambia`, campo `texto`); «salvo jueves», «de lunes a viernes» (`diasPauta`); cantidades distintas por toma (`tomasDesiguales`); máximo diario; «2 al día»; «25.000 UI» como miles.
+- **Aviso «No se copia: «…»»:** `sinInterpretar()` quita de la pauta lo que se entiende (`ENTENDIDO`) y avisa del resto si lleva cifras o palabras como «alternando», «hasta» o «aumentar». Al enseñar una forma nueva al captador, añadirla también ahí.
+- **Analíticas (`src/analiticas/columnas.ts`):** si hay una fila con dos o más fechas, `LabEditor.dateTable()` hace una analítica por fecha y `LabEditor.evolution()` las une con «->». En la página, botones `#dateBar` en el apartado 2; de entrada, la fecha más reciente. Revisión, índices y calculadoras usan la fecha elegida (en «Evolución», la más reciente). Una fila sin una cifra por fecha no se reparte: se avisa.
+- Sin fila de fechas, varias cifras antes de la unidad ya no entran juntas en el informe: se avisa.
+- `construir.js` usa también `minifySyntax` en los archivos de tratamientos, para no pasar de 200 KB al abrir.
+- Javier: «BID» o «PRN» no se usan en español; no hace falta leerlos. Comparar tratamiento previo y al alta, y el ajuste renal, de momento no.
+- Pruebas: `tests/tratamientos_pautas.test.js`, `tests/analiticas_columnas.test.js`.
+
+## 27/12/2026 · Claude · Estilo común en las páginas antiguas y Novedades (pedido por Javier)
+- **`css/tarjetas_seccion.css`**: portadas con tarjetas compactas como Farmacología (Formación, sus tres apartados y Consultas). Lo pendiente va al final, tras `<p class="pronto">Próximamente</p>`, sin «Abrir →».
+- **`css/formacion.css`**: fondo, tarjetas y desplegables (`details.panel`, con la flecha a la derecha) de todas las guías de Formación. No afecta a la impresión.
+- **`css/pagina_texto.css`**: Novedades, Sobre el proyecto y legales, con `<body class="paginaTexto">`. Las tablas llevan `data-t` en cada celda: en el móvil cada fila es una ficha.
+- **Directorio:** cambian buscador, pestañas y botones; la lista de contactos y los filtros en una fila, no (decisión de Javier).
+- **Child-Pugh, MELD y MELD-Na:** el resultado va en su propia tarjeta (`.card.lado`).
+- Documentos, Diccionario y Duke: mismos fondos, tarjetas y tamaños que el resto.
+- **Los estilos nuevos se enlazan antes de `tema_oscuro.js`**; si van después, el modo oscuro no los convierte.
+- **Novedades** está escrita para quien usa la web, por secciones y sin números de versión. Al añadir algo importante, sumar una línea.
+
+## 27/12/2026 · Claude · Analíticas: mismo estilo en Analizador y Evolucionador (pedido por Javier)
+
+- Los apartados 1, 2 y 3 de los dos modos comparten medidas (títulos, botones, cuadros de texto, márgenes y color azul de la sección). Las reglas comunes están en `editor_analiticas.html`, bajo «Analizador y Evolucionador: mismas medidas»; un cambio de tamaño se hace ahí y vale para los dos. Lo que solo tiene el Evolucionador (lista de analíticas, seguimiento) sigue compacto en las clases `evo…`.
+- Retirada la frase «Puedes modificarlo a mano; «Regenerar» vuelve a aplicar el formato».
+- El Evolucionador tiene ahora el mismo botón «Elegir PDF o TXT», «Deshacer cambios manuales», enlace a Copilot y nota final que el Analizador (los dos últimos se clonan de él), y los avisos de copiar y de cambios manuales salen bajo el informe.
+- Corregido después: con texto pegado, el resumen del apartado 1 repetía la analítica entera detrás del servicio. `metadata()` (pdf_local_reader.js) lee ahora el servicio solo hasta el final de su renglón o la etiqueta siguiente.
+
+## 26/12/2026 · Claude · Icono de las pestañas y cabecera de Terapia inhalada (pedido por Javier)
+
+- `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png` y las copias de `icons/`: esquinas transparentes (antes, blancas). Se enlazan con `?v=2` en todas las páginas; si cambia el dibujo, subir ese número.
+- Terapia inhalada: sin icono junto al título, como el resto de páginas.
+- Estrella de favoritos: faltaba en las páginas que cargaban `portal_registry_v70.js?v=77`, porque el dispositivo conservaba un índice antiguo. Ahora todas usan la misma versión, y `sw.js` renueva ese archivo en segundo plano aunque no cambie el número. En páginas nuevas, usar la misma versión que las demás (lo comprueba `tests/cabecera.test.js`).
+
+## 26/12/2026 · Claude · Cabecera ligera en toda la web (pedido por Javier)
+**Norma para todas las páginas, también las nuevas** (sustituye a lo dicho más abajo sobre el botón «← Volver», el rótulo de sección y `pcNavExtra`):
+- **El logotipo va siempre a la izquierda y siempre lleva al inicio.** En las páginas que cuelgan de la portada, logotipo + «Inicio» son un solo botón (`pcHomeLink pcHomeLink--texto`) y no hay `pcBack`. En las interiores, al lado del logotipo va el enlace para volver a la sección (`pcBack`), sin «←»: la flecha la pone el CSS.
+- **Cuenta y modo oscuro** van juntos a la derecha, dentro de `<span class="pcAcciones"></span>` (vacío en el HTML; lo rellenan `cuenta.js` y `tema_oscuro.js`). No poner más botones en esa fila.
+- **Subtítulo:** una frase corta, de unos 45 caracteres, para que quepa en una línea en el móvil. Las instrucciones y advertencias van en la primera tarjeta, no en la cabecera. Sin rótulo de sección encima del título.
+- **Título corto**, que quepa en una línea en el móvil (el nombre de la escala; el detalle lo da el subtítulo). **Sin etiquetas** bajo el subtítulo: si alguna dice algo útil (un punto de corte), va en la primera tarjeta.
+- **Textos de las tarjetas:** solo lo que ayuda a elegir un valor u otro, a medir bien o a no equivocarse. Nada de «introduzca peso y talla», «seleccione una respuesta por apartado» o «el resultado se genera al completar los datos». Si el encabezado «Datos y criterios» no aporta, se deja solo para lectores de pantalla (`class="pcOculto"`). Encabezados en minúscula, salvo siglas.
+- El marcado exacto está al principio de `css/navegacion.css` (v87), que también fija el alto de la cabecera y el tamaño del título. `tests/cabecera.test.js` comprueba la norma en todas las páginas.
+- Al acortar subtítulos, lo que era una instrucción, una fórmula o una advertencia pasó a la primera tarjeta (NIHSS, AUDIT-C, SARC-F, déficit de agua libre, déficit de bicarbonato y sodio corregido).
+- **Analíticas:** «Ir a Copilot» pasa debajo de «Copiar resultado»; privacidad en una línea; elegir archivo en una fila (en el ordenador se sigue pudiendo arrastrar).
+
+## 26/12/2026 · Claude · Formación: simulador de VMNI (pedido por Javier)
+- `formacion_vmni.html`, en Formación › Tratamientos. Solo el modo S/T de la Philips V60, con los mandos en español (IPAP, EPAP, Frecuencia, T. Insp., Subida, O₂). Tres pestañas: Práctica libre (EPOC, edema agudo de pulmón, obesidad-hipoventilación), Retos (12) y Errores en la curva (10).
+- `formacion_vmni_motor.js`: modelo pulmonar, sin DOM. `formacion_vmni_datos.js`: textos, casos y retos. `formacion_vmni.js`: interfaz. Es un modelo docente, no predice la respuesta de un paciente.
+- **Al tocar el modelo o un reto:** `tests/formacion.test.js` comprueba que cada reto muestra su error y que la solución propuesta lo corrige.
+- En S/T el T. Insp. solo actúa en las respiraciones de rescate; las del paciente terminan por flujo. Los tiempos de cada nivel de Subida son aproximados (el fabricante no los publica).
+- Los retos superados se guardan solo en el navegador (`miportal.vmni_retos`).
+- **Pendiente:** enlazarlo con la ficha de VMNI del manual de planta cuando el manual esté en la web.
+
+## 26/12/2026 · Claude · Revisión de tratamientos: «Fármacos a evitar o revisar» (primera tanda, pedida por Javier)
+
+- Bloque nuevo en el apartado 4, entre «Carga anticolinérgica» y «Optimización terapéutica». Código en `src/tratamientos/desprescripcion.ts` (`evaluar(medicamentos, edad, ayudas)`), dibujado desde `src/tratamientos/interfaz/index.ts`; pruebas en `tests/desprescripcion.test.js`.
+- **Solo usa la lista de fármacos y la edad**, que se escribe en el propio bloque (campo `#edadPaciente`). Sin edad salen únicamente los avisos que no dependen de ella. A partir de 65 años se añaden los demás (`EDAD_MAYOR`).
+- Trece criterios: antiinflamatorio con anticoagulante, con antiagregante o con corticoide; antiinflamatorio en pauta fija; benzodiacepina o hipnótico Z; antipsicótico en una sola toma al final del día; opioide fijo sin laxante; hierro oral repartido en varias tomas; teofilina; protector gástrico a dosis plena; digoxina por encima de 0,125 mg al día; ácido acetilsalicílico por encima de 160 mg al día; sulfonilurea de acción larga.
+- **Dos colores, con regla fija acordada con Javier:** rojo (`alta`) cuando el fármaco multiplica el riesgo de un evento grave e inmediato (sangrado, hipoglucemia grave, caída con fractura, toxicidad por acumulación); ámbar (`media`) cuando conviene retirarlo o ajustarlo pero el daño es acumulativo. No hay un tercer color, para no tener dos escalas distintas junto a la de interacciones.
+- No se repite aquí lo que ya dicen otros bloques: duplicidades, interacciones (p. ej. solifenacina con donepezilo) y carga anticolinérgica.
+- Se descarga con la base de interacciones (`desprescripcion.js`, dentro de `<template id="interaccionesDiferidas">`): al abrir la página pesaría de más y la prueba del límite de 200 KB falla.
+- Cada aviso tiene «Añadir a la copia» (va al texto final bajo «REVISIÓN DE LA MEDICACIÓN») y «Descartar», que lo apaga sin quitarlo.
+- **Pendiente, acordado con Javier:** segunda tanda con unas quince casillas de diagnóstico (caídas, demencia, fibrilación auricular, insuficiencia cardiaca, enfermedad renal crónica, úlcera, EPOC, diabetes, próstata, estreñimiento, glaucoma, osteoporosis, cardiopatía isquémica, ictus, depresión, gota), que son además las que permiten avisar de lo que falta (anticoagulante, estatina, calcio y vitamina D, inhalador); tercera tanda con el filtrado glomerular, el potasio, el sodio y la HbA1c de Analíticas.
+
+## 26/12/2026 · Claude · Interacciones: retirada de la base por parejas (decidido por Javier)
+
+- **`portal_interacciones_data.js` (414 KB) BORRADO.** Toda la base está en `src/interacciones/datos.ts` → `interacciones_grupos.js` (159 reglas, 371 fármacos, 10 asociaciones) y el motor `interacciones_motor_v05.js` pasa a la versión 0.7: solo cruza grupos, sin índice de parejas ni condiciones por régimen. La página ya no descarga esos 414 KB.
+- Qué se movió antes de borrar: `nombre`, `familias` y `alias` de los 263 medicamentos de la base antigua (41 de ellos solo servían para reconocer el nombre y van con `p: []`), y las 10 asociaciones a dosis fijas, ahora en `COMBINACIONES`.
+- **El motor prefiere, a igual gravedad, la regla más concreta** (la que nombra los dos fármacos con `=`) frente a la de grupo: así se pueden escribir ajustes de dosis exactos sin que los tape la regla general. Se comprobó que solo 7 reglas antiguas llevaban cifras que el grupo no recogía; se portaron las útiles: `G-QT-05` amiodarona + flecainida (reducir a la mitad), `G-PGP-07` dabigatrán + verapamilo (110 mg/12 h y en la misma toma) y `G-PGP-08` edoxabán + los cuatro inhibidores de P-gp de su ficha (30 mg/24 h).
+- De las 17 parejas que quedaban sin cubrir, Javier aprobó portar cuatro (`G-ABS-04` diurético + sucralfato, `G-3A4-23` calcineurínico + azitromicina, `G-3A4-24/25` valproico con eritromicina o fluoxetina) y dejar caer el resto por ser de «efecto variable»: digoxina con trazodona, captopril o salbutamol; furosemida con fenitoína, carbamazepina o enalapril (esta última es tratamiento habitual y no debía avisar); metamizol con clorpromazina, bupropion o sertralina; valproico con metotrexato o quetiapina; azatioprina + ribavirina; fenitoína + ibuprofeno.
+- Comprobado en el navegador con una lista de 8 fármacos: avisos correctos en los tres niveles y sin errores de página.
+
+## 26/12/2026 · Claude · Revisión de tratamientos: más fármacos y marcas (pedido por Javier)
+
+- `analizador_tratamientos_marcas.js` (GENERADO, no editar): 376 líneas de principios activos y 2.142 marcas. Se carga sin bloquear la página y amplía el catálogo con `TreatmentAnalyzer.ampliar()`; lo que ya se reconocía no cambia.
+- Los principios se añaden en `tests/tratamientos/catalogo_ampliado.js` (una línea cada uno). Las marcas salen solas de `fotos_medicamentos.json`. Nombres que son palabras corrientes: `tests/tratamientos/marcas_excluidas.js`. Después, `cd tests && node construir.js && node lista_offline.js`.
+- Asociaciones cuyo orden de dosis no se conoce: se muestran los principios, pero no la concentración, con aviso para comprobarla.
+- Que un fármaco se reconozca no significa que tenga interacciones cargadas: esa ampliación va aparte.
+- **Interacciones, tanda 1 (cardiovascular, anticoagulantes y antiagregantes).** Lista redactada por ChatGPT a partir de fichas técnicas; Claude comprobó los enlaces y la incorporó a `src/interacciones/datos.ts` (grupos de riesgo). La mayoría de las reglas ya existían: lo que faltaba eran fármacos. Añadidos a sus grupos: IECA (trandolapril, fosinopril, quinapril, benazepril, cilazapril, zofenopril), eprosartán, ketoprofeno, piroxicam, avanafilo, nelfinavir, quinidina, hidroquinidina, disopiramida, tinzaparina, dalteparina, nadroparina, fondaparinux, glecaprevir/pibrentasvir; alias «aliskireno» y «trimetoprima/sulfametoxazol»; atazanavir pasa a inhibidor potente de CYP3A4 (FT de ticagrelor) y amiodarona a `qtX` (su FT 4.3 contraindica asociarla con los de riesgo conocido de torsade).
+- Reglas nuevas: `G-FC-06` digoxina + diurético (hipopotasemia), `G-PGP-06` dabigatrán + inhibidor potente de P-gp, `G-2C9-04` AVK + macrólido.
+- El catálogo ligero (`analizador_tratamientos_datos.js`) iba a rebasar el límite de 200 KB de scripts al abrir: ahora se genera sin repetir el nombre cuando coincide con el id y sin listas vacías (36 → 25 KB).
+- **Interacciones, tanda 2 (antidiabéticos, hipolipemiantes y antibióticos orales).** Sacada de las fichas técnicas de CIMA directamente (metformina 68167, Forxiga 112795007, fenofibrato 88287, repaglinida 73142, pioglitazona 76481). Grupos nuevos: `metf`, `isglt2`, `hipoglu` (insulina y secretagogos), `fibrato`, `estatina`, `i2c8`/`i2c8M`/`v2c8`/`v2c8X`, `atbAVK`. Fármacos nuevos: metformina, los cuatro iSGLT2, insulina (con sus marcas), pioglitazona, repaglinida, fenofibrato, bezafibrato, pitavastatina, fluvastatina, amoxicilina (y clavulánico), cefuroxima, cefditoreno, cefixima, cefalexina.
+- Reglas de la tanda 2: `G-DM-01/02/03` metformina con AINE, IECA/ARA-II o diurético (acidosis láctica), `G-DM-04` iSGLT2 + diurético, `G-DM-05` iSGLT2 + insulina o secretagogo, `G-DM-06` dos hipoglucemiantes, `G-2C8-01..04` (repaglinida con gemfibrozilo contraindicada; pioglitazona con gemfibrozilo o rifampicina), `G-3A4-18` fibrato + estatina, `G-2C9-04` AVK + antibiótico de amplio espectro, `G-2C9-05` AVK + fibrato, `G-OTR-14` fibrato + ciclosporina.
+- **Interacciones, tanda 3 (psicofármacos, antiepilépticos y antiparkinsonianos).** También de CIMA (clozapina 88019, donepezilo 73152, Sinemet Plus 55866, lamotrigina, valproico). Grupos nuevos: `mielo` (carbamazepina, cotrimoxazol, metamizol), `acei` (donepezilo, rivastigmina, galantamina), `antimusc`, `anticonc`. Fármacos nuevos: oxibutinina, tolterodina, solifenacina, fesoterodina, trospio, biperideno, trihexifenidilo, ferroglicina sulfato y hierro gluconato (como fármacos aparte, para no cambiar el nombre que se muestra).
+- Reglas de la tanda 3: `G-OTR-15` clozapina + depresor de la médula ósea (contraindicación de su ficha; incluye el metamizol como pirazolona), `G-OTR-16` anticolinesterásico + anticolinérgico (antagonismo), `G-OTR-17` lamotrigina + anticonceptivo hormonal, `G-OTR-18` levodopa + hierro o calcio.
+- Valproico + fenitoína ya tenía regla por pareja (INT-0278), más vaga que la que se escribió: la de grupo se quitó porque la pareja manda y nunca se vería.
+- **Interacciones, tanda 4 (urología y respiratorio).** Fichas de propranolol 77174 y sildenafilo 09595008. Grupos nuevos: `alfa`, `bbNoSel`, `beta2`. Fármacos nuevos: doxazosina, terazosina, silodosina, mirabegrón (inhibidor moderado de CYP2D6), salbutamol, terbutalina, formoterol, indacaterol, olodaterol, vilanterol. Reglas: `G-OTR-20` iPDE5 + alfabloqueante (hipotensión), `G-OTR-21` betabloqueante no selectivo + agonista beta-2 (broncoespasmo; incluye el timolol en colirio).
+- **Migración de la base por parejas a la de grupos (26/12/2026, decidida por Javier).** De las 342 reglas de `portal_interacciones_data.js`, los grupos cubrían 244; tras esta tanda cubren 325 y quedan 17 sin cubrir. Grupos nuevos: `teo`, `adiab`, `calcineu`, `nefrotox`, `ototox`, `lama`, `tpmt`. Propiedades añadidas a fármacos que ya estaban: teofilina (`v3a4M`, `vIndR`), valproico y corticoides (`vIndR`), metamizol y dexametasona (`ind3a4M`), amiodarona (`i3a4M`), cotrimoxazol (`qtP`, `nefrotox`), azitromicina (`ipgp`), AINE (`nefrotox`), azatioprina/mercaptopurina/metotrexato/colchicina (`mielo`). Fármacos nuevos: aminoglucósidos, vancomicina, famotidina, ranitidina, dexlansoprazol, mesalazina, sulfasalazina y los anticolinérgicos inhalados.
+- Reglas de la migración: `G-REN-06` diurético + AINE, `G-REN-07` calcineurínico + nefrotóxico, `G-REN-08` diurético + ototóxico, `G-REN-09` digoxina + AINE, `G-REN-10` litio + antialdosterónico, `G-REN-11` antialdosterónico + AINE, `G-REN-03` pasa de tiazida a cualquier diurético, `G-K-11` dos antialdosterónicos, `G-FC-07/08` digoxina con antialdosterónico o corticoide, `G-MIE-01..05` tiopurinas (mielosupresores, TPMT, calcineurínicos, IECA/ARA-II, antivitamina K), `G-HEM-10` metamizol + AAS, `G-HEM-11` dos AINE, `G-HEM-12` corticoide + AVK, `G-HEM-13/14` valproico con AVK o antiagregante, `G-DM-07` corticoide + antidiabético, `G-ABS-03` antiH2 + fármaco dependiente del pH, `G-2C19-02/03` clopidogrel con inductor o potenciador, `G-3A4-19/20/21` inhibidor moderado con ACOD o sustrato, potenciador + estatina, `G-IND-10/11` lamotrigina con inductores, `G-OTR-22..29` teofilina + alopurinol, colchicina (estatina, inhibidor de P-gp, digoxina), duplicidad de anticolinérgicos inhalados, metotrexato (IBP, quinolona) y valproico + topiramato.
+- Quedan sin cubrir 17 parejas, casi todas de efecto variable o poco relevantes (digoxina con trazodona, captopril o salbutamol; furosemida con fenitoína, carbamazepina, sucralfato o enalapril; metamizol con clorpromazina, bupropion o sertralina; valproico con fluoxetina, eritromicina, metotrexato o quetiapina; azitromicina + ciclosporina; azatioprina + ribavirina; fenitoína + ibuprofeno). Pendiente de que Javier diga si se portan o se dejan caer antes de borrar la base antigua. Al borrarla habrá que pasar antes `nombre` y `familias` de `PCInteractionSeed.medicamentos` a `FARMACOS`, porque el catálogo ligero y `tests/interacciones.test.js` los sacan de ahí.
+- OJO al añadir fármacos a `src/interacciones/datos.ts`: un alias que el núcleo ya reconoce como fármaco propio (p. ej. «ferroglicina sulfato» o la asociación «amoxicilina/ácido clavulánico») pisa ese reconocimiento y cambia el nombre mostrado o pierde el orden de dosis. Añadirlo como fármaco aparte.
+- El «tema» para no repetir avisos de una misma pareja sale del prefijo del id (`G-XXX-nn`): por eso la regla de fibrato + estatina se llama `G-3A4-18`, para compartir tema con gemfibrozilo + simvastatina.
+- Sin tocar: las reglas por pareja de `portal_interacciones_data.js`, que mandan sobre las de grupo. Hay niveles distintos entre fármacos del mismo grupo (apixabán con ibuprofeno sale «precaución» y con dexketoprofeno «relevante»): pendiente de decidir con Javier.
+
+## 26/12/2026 · Claude · Analíticas: índices sugeridos (pedido por Javier)
+
+- Pestaña «Revisión»: bloque `#suggestBlock` «Índices sugeridos» con botón «Calcular» (resultado e interpretación en el sitio), y aviso ⚠ `#suggestAlert` en la cabecera del apartado 3. Las preferencias siguen igual: lo que ya está activado no se sugiere.
+- Reglas en `suggestedIndices()` de `editor_ui.js`: sodio corregido (glucosa ≥200), déficit de agua libre (Na ≥150; pide peso y sexo), factor R (GPT/ALT o FA sobre su límite), anion gap (HCO3 <22), delta-delta (además AG >12), gap osmolar urinario (además AG normal), FeNa/FeUrea (creatinina alta con orina), Mentzer (VCM <80), IPR (Hb baja con reticulocitos), GASA, LCR con ≥500 hematíes/µL.
+- Lo calculado así (`onDemandIndices`) no entra en el informe hasta pulsar «Añadir al informe» y se olvida con la siguiente analítica.
+- **LCR corregido por hematíes** (nuevo; clave `lcrCorr`, también en Mis preferencias): leucocitos − hematíes LCR × (leucocitos/hematíes en sangre), o 1 por cada 1.000 hematíes sin hemograma; proteínas − 1 mg/dL por cada 1.000 hematíes/µL. Fuentes: AAFP 2021;103(7):422-428 y PMC5607637 (proteínas, estudio en lactantes).
+- `format()`: los índices de líquidos van en `extras.bySection['liq_<líquido>']` (antes `liquidos`, solo ascítico). `firstKey()` ya no usa resultados históricos.
+- Pruebas: `tests/analiticas_sugeridos.test.js`.
+
+## 26/12/2026 · Claude · ETEV en cáncer: pestaña «Oncológicos» (pedido por Javier)
+
+- `etv_largo_plazo.html` tiene dos pestañas: «Largo plazo» (sin cambios clínicos) y «Oncológicos» (`#oncologicos`, código en `etv_oncologicos.js`), con primer evento (Khorana, CATS/MICA, COMPASS-CAT), sangrado (Hokusai) y recurrencia (Ottawa original). Cada escala tiene enlace directo: `#khorana`, `#cats-mica`, `#compass-cat`, `#hokusai`, `#ottawa`.
+- Tarjeta en Calculadoras › ETEV y entrada en el buscador, las dos abren la misma pestaña. Favorito propio.
+- CATS/MICA usa la fórmula publicada; el grupo tumoral se codifica 0/1/2 (el artículo no lo explicita; es lo que cuadra con el riesgo medio de la cohorte). Hokusai procede de ETV en general, no solo de cáncer.
+- Pruebas en `tests/etev.test.js`.
+
+## 26/12/2026 · Claude · Perfiles del Servicio en Gestión de usuarios (pedido por Javier)
+
+- `acceso.html` → Administración → Gestión de usuarios: el administrador elige en cada cuenta el profesional y el perfil (Sin acceso, Internista HME/HTB, Coordinador HTB, Jefe de servicio). Es el mismo dato que Servicio → Configuración → Profesionales: `saveServiceProfile()` escribe `email` y `perfil` en `service_state` (con control de versión) y el disparador `service_sync_members` actualiza los accesos. Sin cambios en Supabase.
+- El disparador solo enlaza correos que ya tienen cuenta o invitación al guardar: primero invitar, después dar el perfil. Pruebas: `tests/servicio_permisos.test.js`.
+
+## 25/12/2026 · Claude · Vademécum: presentaciones según las guías de los hospitales (pedido por Javier)
+- Javier envía un listado de medicamentos en Word y la guía farmacoterapéutica de Badajoz (web, 2.077 productos). Las 88 fichas se han comparado con ambos y con las presentaciones de la AEMPS. Sin cambios de dosis ni de preparaciones.
+- Cambios (datos v128): alteplasa sin vial de 10 mg (no comercializado); vial de esmolol 100 mg/10 ml; jeringa de adrenalina 1 mg/ml; formas orales de lacosamida, levetiracetam, ácido tranexámico, furosemida y verapamilo 80 mg. Aviso en «Nota importante» de que hay ampollas de morfina de 40 mg/2 ml y de midazolam de 50 mg/10 ml.
+- Se mantienen por estar en la guía de Badajoz, aunque falten en el Word: fenilefrina 10 mg/1 ml, fosfato monosódico 1 M, Fosfato NM, dexmedetomidina 200 µg, remifentanilo 2 mg, fondaparinux 1,5 y 5 mg, prasugrel 5 mg y dronedarona.
+- Pendiente de Javier: cuál de las dos listas del Word es la disponible, y si se añaden pantoprazol 20 mg oral y las fenilefrinas diluidas.
+
 ## 24/12/2026 · Claude · Nutrición clínica en Farmacología (pedido por Javier)
 
 - `nutricion_clinica.html` + `nutricion_clinica.js` es ahora una sola página, en Farmacología clínica, con cuatro pestañas y enlace directo a cada una: `#desnutricion` (MNA-SF o MUST, y GLIM, independientes y plegados), `#suplementos`, `#sonda` (necesidades y nutrición por sonda) y `#vademecum`. Los cálculos siguen en `desnutricion.js`, `suplementos.js`, `sonda.js` y `productos_nutricion.js`.
@@ -72,7 +335,7 @@
 - Sustituye al comportamiento descrito el 23/12. Tres bloques: «Urgencias (dd/mm)», «Hospitalización» (sin fecha) y «Al alta (dd/mm)». Cada analítica tiene casilla para incluirla (`f.use`) y tres botones (`f.mark`; lo deducido queda en `f.phase`). Desaparecen «Ingreso», «Evolución» y el desplegable «Seleccionar analíticas».
 - **Deducción (`classify()`):** Urgencias = las primeras del episodio con servicio Urgencias; Al alta = la última analítica general de la hospitalización en un día posterior a la primera, y lo que venga después. Lo posterior a un alta marcada a mano queda fuera si no se marca.
 - **Unión (`mergeGroup()`):** de cada prueba, un solo resultado: el primero (al alta, el último). La gasometría, la tira de orina y cada líquido van enteros, sin mezclar muestras. Un «pendiente» cede ante el resultado. Los cálculos usan solo una muestra.
-- **Incidencias de muestra:** `parse()` devuelve ahora `issues: [{kind, sections}]` (`src/analiticas/muestra.ts`: hemolizada, coagulada, lipémica, contaminada, diluida, error de extracción). Se prefiere otra muestra sin incidencia del mismo día o del contiguo; si no la hay, aviso en pantalla, nunca en el texto.
+- **Incidencias de muestra:** `parse()` devuelve ahora `issues: [{kind, sections}]` (`src/analiticas/muestra.ts`: hemolizada, coagulada, lipémica, contaminada, diluida, error de extracción). Se prefiere otra muestra sin incidencia del mismo día o del contiguo; si no la hay, aviso en pantalla (y la hemólisis, además, en el título del apartado).
 - **Seguimiento (`TRACK`):** casillas sin marcar al empezar y sin guardar, en Urgencias, en Hospitalización o en las dos, nunca en Al alta (cada sitio lleva solo sus valores; Hospitalización, desde el ingreso hasta el alta, sin los de Urgencias). Sin resumir, con «->» (no flechas Unicode), sin fechas, con sangría tras su apartado. Sin glucosa ni albúmina (Javier). «Gasometrías enteras»: una por renglón con día y hora; la de Urgencias y la del alta no se repiten.
 - Evolucionador compacto (Javier: botones demasiado grandes): estilos `.evoPanel`; apartados del seguimiento plegados.
 - El cuadro de texto desactiva las ligaduras: la letra Inter dibujaba «->» como una flecha.
@@ -142,6 +405,22 @@
 - Terapia inhalada: el subtítulo de la cabecera no se leía en claro.
 - Portada rehecha (`css/portada.css`): buscador en la cabecera, favoritos y recientes en pastillas (en el móvil, plegados tras dos botones) y secciones en el orden que eligió Javier: Farmacología, Analíticas, Tratamientos, Calculadoras, Consultas, Directorio. Las pastillas las pinta `portal_preferences_v70.js`; el icono de cada herramienta sale de `PROPIOS` o de su sección.
 - Pruebas en `tests/iconos.test.js` y `tests/portada.test.js`.
+
+## 30/12/2026 · Claude · Inicio de sesión: no perder la sesión mantenida (pedido por Javier)
+
+- La sesión mantenida (7 días) solo se borra si el servidor la rechaza, pasan los 7 días o se cierra. Antes `acceso.js` la borraba si la renovación fallaba por la conexión (equipo que despierta, corte de red) o si fallaba la comprobación de permisos de cada minuto. En el código, `e.red` = fallo sin respuesta válida del servidor (sin conexión, 5xx, 429): **nunca debe cerrar la sesión**.
+- `acceso.js` v93: ante un 401 con sesión mantenida renueva y repite una vez; sin conexión al abrir, reintenta solo tres veces; si se vuelve a entrar en otra pestaña, recarga en vez de enseñar el formulario.
+- `cuenta.js` v7: al entrar, si la contraseña es correcta pero la comprobación posterior falla por la conexión, se entra igual. Un fallo de red inmediato se repite una vez. La contraseña no se vacía mientras se entra (solo si es incorrecta). Abre la conexión con el servidor al enseñar el formulario.
+- `servicio_portal.js` v6: renueva la sesión mantenida con la página abierta (antes caducaba a la hora).
+- La caducidad se calcula con la duración del token, no con el reloj del equipo. Sin cambios en Supabase. Sin marcar «mantener», igual que antes: 15 min de inactividad y 1 h como máximo.
+- Pruebas en `tests/sesion.test.js`.
+
+## 27/12/2026 · Claude · Menú de cuenta y área privada más rápidos (pedido por Javier)
+
+- `cuenta.js` v6: el menú sale al instante con los últimos permisos conocidos (`miportal.permisos.v1`, junto a la sesión y borrados con ella) y se corrige al contestar el servidor. Solo decide qué enlaces se ven; el acceso lo sigue comprobando Supabase. `PCCuenta.rolServicio()` da el último rol del Servicio.
+- `acceso.js` v92: identidad, permisos, áreas, centros y favoritos se piden a la vez; el directorio se enseña en cuanto llega y lo de Mi cuenta y Administración se carga después (`loadRest`). Mientras tanto pone «Cargando tu cuenta…», no el formulario de entrar.
+- Un fallo de conexión al abrir el área privada, o salir de ella a media carga, ya no cierra la sesión (`openFailed`).
+- `servicio_portal.js` v5: con el último rol conocido pide la planilla a la vez que comprueba el acceso. Sin cambios en Supabase.
 
 ## 22/12/2026 · Claude · Favoritos y preferencias en la cuenta (pedido por Javier)
 
@@ -241,8 +520,8 @@
 
 - Botón «📷 Foto» en el apartado 1 de `analizador_tratamientos.html`, solo con la sesión del área privada iniciada. Hace o elige fotos de cajas y listas, las lee **en el propio dispositivo** (la foto no se envía ni se guarda) y enseña cada medicamento junto a su recorte antes de pasarlo al cuadro de texto. En el ordenador también se puede pegar una imagen.
 - Código en `src/fotos/`: `motor.ts` (lectura), `farmacos.ts` (de líneas a medicamentos), `trabajador.ts` y `interfaz.ts` → `fotos_trabajador.js` y `fotos.js`, generados con `cd tests && node construir.js`. Estilos en `fotos.css`. Se cargan al pulsar el botón; el lector (`vendor/ocr`, `vendor/ort`, unos 15 MB comprimido) se descarga la primera vez y `sw.js` lo deja guardado sin volver a pedirlo (`FIJOS`; si cambian esos archivos, carpeta con otro nombre).
-- `fotos_medicamentos.json`: nombres, dosis y códigos nacionales del Nomenclátor de facturación. Se rehace con `tests/fotos/catalogo.js` (instrucciones dentro). No incluye medicamentos sin receta no financiados.
-- Tres formatos: cajas, lista con pautas y lista por tomas (desayuno/comida/cena, en columnas o apartados). Reglas de seguridad: no se inventan dosis; un nombre solo parecido queda sin marcar y con propuesta; se avisa si la dosis no existe en el catálogo; las líneas con datos de personas no se proponen.
+- `fotos_medicamentos.json`: nombres, dosis y códigos nacionales del Nomenclátor de facturación. Se rehace con `tests/fotos/catalogo.js` (instrucciones dentro). Los comercializados no financiados (sin receta, receta no financiada y diagnóstico hospitalario; sin uso hospitalario ni vacunas) van en el campo `otros`, desde CIMA, con `tests/fotos/no_financiados.js` (24/12/2026, pedido por Javier).
+- Tres formatos: cajas, lista con pautas y lista por tomas (desayuno/comida/cena, en columnas o apartados). Reglas de seguridad: no se inventan dosis; un nombre solo parecido queda sin marcar y con propuesta; se avisa si la dosis no existe en el catálogo; las líneas con datos de personas no se proponen. 28/12/2026 (Javier): si hay texto de envase («28 comprimidos», «Vía oral», código nacional) manda el modo cajas aunque lleven la toma escrita a mano, que se ignora; laboratorio y presentación no salen nunca; las asociaciones van unidas con «/» en el orden de la caja; el lateral que repite el nombre no cuenta como otro medicamento; las fotos de lado se giran antes de leerlas.
 - Pruebas: `tests/fotos.test.js`. Los casos de `tests/fotos/casos` son solo el texto leído, sin fotos ni datos de personas: **no subir nunca fotos al repositorio**.
 - **Bandeja móvil → ordenador** (`src/fotos/bandeja.ts`, tabla `photo_inbox`, SQL en `supabase/bandeja_movil_2026-12-22.sql`): en el móvil, «Enviar al ordenador» manda solo el texto; en el ordenador, con la misma cuenta, sale «Lectura del móvil» con «Cargar» y «Descartar». Se borra al cargarla o a las 8 horas (elegido por Javier; tarea `photo-inbox-expire` cada 15 min). Fila añadida en `privacidad.html`.
 - Quitado el aviso inicial de la página (Javier): «La revisión no es exhaustiva» pasa al pie y desaparece la mención a STOPP/START.
@@ -408,6 +687,14 @@
 
 ## 14/12/2026 · Edoxabán y dabigatrán: cierre de revisión de ACOD (Javier solicita completar todos, excepto acenocumarol)
 - Alcance: revisión clínica y propuesta de contenido para consulta de adultos, no implementación de fichas, sin ZIP ni publicación. Aplicar §18: dosis por indicación, fases, ajustes visibles y sin cálculos ni copia. Acenocumarol queda excluido de esta revisión. Usar ClCr por Cockcroft-Gault con función renal estable; reevaluar en deterioro agudo. Verificar medicación concomitante y evitar reducciones empíricas. Fuentes europeas prioritarias; tabla SEMI aportada, prontuario Cáceres 2019 (dabigatrán p.31 y edoxabán pp.38–39 impresas), guía IC p.77, Toledo 5.ª edición tabla 36.3 como complementos. Corregir límites de fuentes antiguas: edoxabán ≤60 kg, dabigatrán ≥80 años y ClCr 30–50 no implica reducción obligatoria para FANV/ETEV. No usar FGe en lugar de ClCr para aplicar estos límites. Incluir las presentaciones ambulatorias relevantes; catálogo hospitalario aportado recoge dabigatrán 150 mg, sin coincidencia para edoxabán; no excluye las otras dosis.
+### 26/12/2026 · Claude · rama `claude/orientacion-liquidos` (Analíticas: orientación de líquidos)
+- Bloque `#fluidBlock` «Orientación de los líquidos» al final de «Revisión» (LCR, sinovial, ascítico y pleural): a qué patrón se parece, datos que lo apoyan y qué falta. No entra en el informe. Pericárdico no: sin criterios bioquímicos fiables.
+- Reglas y fuentes en `src/analiticas/orientacion.ts` (`LabEditor.fluidReview`). La corrección del LCR por hematíes también está ahí (`LabEditor.csfCorrection`) y la usan los dos sitios.
+- Al pulsar el nombre del líquido se abre su tabla de rangos (`src/analiticas/tablas_liquidos.ts`), con ✓ donde cae cada valor. Si se cambia un umbral, cambiarlo en los dos archivos.
+- El lector ya lee «Cristales» en los líquidos (antes se perdían sin aviso): salen en el informe y en la orientación.
+- Pruebas: `tests/analiticas_liquidos.test.js`.
+- Revisión de tratamientos (`fold()` en `src/tratamientos/interfaz/index.ts`): un apartado recién abierto podía cerrarse solo si en ese instante terminaba de cargar la base de interacciones. Corregido; prueba `tests/analizador_plegados.test.js`.
+
 ### Edoxabán (Lixiana)
 - Presentaciones 15, 30 y 60 mg VO. Dosis habitual FANV y tratamiento/prevención de recurrencia TVP/TEP: 60 mg/24 h; para ETEV iniciar después de ≥5 días de anticoagulación parenteral efectiva, sin solapar edoxabán con el tratamiento parenteral inicial. No hay dosis de prevención extendida reducida específica por duración ni indicación habitual de profilaxis quirúrgica en FT española.
 - En ambas indicaciones usar **30 mg/24 h si al menos uno**: ClCr 15–50 ml/min (incluido exactamente 50), peso ≤60 kg, tratamiento con ciclosporina, dronedarona, eritromicina o ketoconazol. ClCr >50: 60 mg/24 h si no concurre otro criterio. No acumular reducciones: 15 mg NO es monoterapia de mantenimiento (solo para transición de 30 mg a AVK según FT). Edad avanzada aislada no exige reducción; tampoco verapamilo, amiodarona o quinidina por sí solos. ClCr <15 o diálisis: no recomendado. En FANV con ClCr elevado, valorar cuidadosamente beneficio/riesgo por posible menor eficacia relativa; no convertir el umbral estadounidense >95 ml/min en contraindicación europea ni aumentar dosis.
@@ -1227,6 +1514,14 @@ Cada zona tiene un responsable. Fuera de su zona, solo cambios pequeños y avisa
 4. TypeScript: los `.ts` van en `src/` (primera: `src/analiticas/`); los `.js` se generan con `node tests/construir.js` y no se editan a mano.
 
 ## Últimos cambios
+
+### 28/12/2026 · Claude · Revisión de tratamientos: duplicidades por clase (pedido por Javier)
+
+- «Duplicidades» avisa de dos fármacos distintos de la misma clase (linagliptina + sitagliptina: «dos iDPP-4»), también dentro de asociaciones. Antes solo vigilaba AINE, IECA, ARA II, AVK, ACOD e IBP, y no todos sus fármacos (faltaban captopril o rabeprazol). Reglas en `src/tratamientos/nucleo/duplicidades.ts`: la clase sale del principio activo; para añadir una, una línea en `CLASES`.
+- También iDPP-4 con agonista del GLP-1. Fuera a propósito: AAS + clopidogrel, insulina basal + rápida, tópicos y colirios.
+- «Insulina» a secas (Levemir + Apidra) ya no se da por repetida.
+- Núcleo: retirado código sin uso (lista antigua de interacciones, `optionsFor`, `selectedNames`) para no pasar de 200 KB al abrir. Quedan unos 900 bytes de margen.
+- Pruebas en `tests/tratamientos.test.js`.
 
 ### 22/12/2026 · Claude · Analíticas: comentario de los cilindros del sedimento (pedido por Javier)
 

@@ -8,7 +8,7 @@
  * - Con equivalentes (evaluarEquivalentes): cambiando un fármaco por otro de su clase a dosis
  *   comparable (equivalentes.ts), con los comprimidos al día antes y después. */
 import {ASOCIACIONES, NOMBRES, CLASE_INH, FECHA_NOMENCLATOR, ETIQUETAS, type Asociacion, type Presentacion} from './polipildoras_datos';
-import {avisos, claseDe, descensoLdl, enRango, equivalente} from './equivalentes';
+import type * as Equivalencias from './equivalentes';
 
 export interface Medicamento {
   id?: string; kind?: string; excluded?: boolean; acute?: boolean; drugKey?: string; name?: string; rawName?: string;
@@ -184,6 +184,10 @@ const CON_COMIDA = ['aas', 'metformina'];
 /** Polipíldoras cambiando un fármaco por otro de su clase. Un solo cambio; dos solo en la
  * asociación de iSGLT2 + iDPP4. La metformina de una asociación puede quedar aparte. */
 export function evaluarEquivalentes(items: Medicamento[], ayudas: Ayudas = {}): PropuestaEquivalente[] {
+  // Las tablas llegan con desprescripcion.js, al abrir el apartado 4 (no al abrir la página).
+  const E = (globalThis as any).TreatmentEquivalencias as typeof Equivalencias | undefined;
+  if (!E) return [];
+  const {avisos, claseDe, descensoLdl, enRango, equivalente} = E;
   const nombre = (m: Medicamento) => (ayudas.displayName ? ayudas.displayName(m) : '') || m.name || m.rawName || '';
   const texto = normal(items.filter((m) => !m.excluded).map((m) => [m.rawName, m.name, m.drugKey].join(' ')).join(' / '));
   const directas = evaluar(items, ayudas).filter((p) => p.coincide);

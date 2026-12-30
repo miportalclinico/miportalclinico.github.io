@@ -245,3 +245,8 @@ test('Insulina: la página calcula en cada apartado', () => con('pautas_insulina
   await c.escribir('tr24', 40);
   assert.match(await orden(), /PASO A INSULINA SUBCUTÁNEA/); assert.match(await c.texto('verdict'), /subcutánea 20 UI/i);
 }));
+
+test('Insulina: está en Farmacología clínica y ya no en Calculadoras', async () => {
+  await con('vademecum.html', async (c) => assert.equal(await c.page.locator('a.card[href="pautas_insulina.html"]').count(), 1));
+  await con('calculadoras.html#/categoria/nutricion', async (c) => assert.equal(await c.page.locator('a[href^="pautas_insulina"]').count(), 0));
+});

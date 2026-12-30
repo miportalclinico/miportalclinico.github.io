@@ -23,12 +23,16 @@
   }
   const olvidar = () => { try { sessionStorage.removeItem(SESION); localStorage.removeItem(RECORDADA); } catch { /* sin almacenamiento */ } };
 
+  /** Caducidad según el reloj de este equipo, con la duración del token: da igual que vaya adelantado o atrasado. */
+  const caduca = (d, segundos) => (d.iat && d.exp ? Date.now() + (d.exp - d.iat) * 1000 : Number(d.exp) * 1000 || Date.now() + Math.min(Number(segundos) || 3600, 3600) * 1000);
+
+  /** Los fallos sin respuesta válida del servidor (sin conexión, 5xx) llevan `red`: no dicen nada de la sesión ni de la contraseña. */
   async function pedir(ruta, body, token, extra) {
     let r;
     try {
       r = await fetch(API + ruta, { method: body === undefined ? 'GET' : 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...extra }, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: AbortSignal.timeout(20000) });
-    } catch { throw Error('No se ha podido conectar. Comprueba la conexión.'); }
-    if (!r.ok) throw Error(r.status === 429 ? 'Demasiados intentos. Inténtalo más tarde.' : r.status >= 500 ? 'Servicio temporalmente no disponible.' : 'Usuario o contraseña incorrectos.');
+    } catch { throw Object.assign(Error('No se ha podido conectar. Comprueba la conexión.'), { red: true }); }
+    if (!r.ok) throw Object.assign(Error(token && r.status === 401 ? 'La sesión ha caducado.' : r.status === 429 ? 'Demasiados intentos. Inténtalo más tarde.' : r.status >= 500 ? 'Servicio temporalmente no disponible.' : 'Usuario o contraseña incorrectos.'), { red: r.status >= 500 || r.status === 429, espera: r.status === 429, rechazo: [400, 401, 403].includes(r.status) });
     const t = await r.text(); return t ? JSON.parse(t) : null;
   }
 
@@ -39,22 +43,33 @@
     return navigator.locks.request('miportal-auth-refresh', async () => {
       const x = leer(localStorage, RECORDADA); if (!x) return '';
       if (x.expiry > Date.now() + 60000) return x.token; // ya la ha renovado otra pestaña
-      const n = await pedir('/auth/v1/token?grant_type=refresh_token', { refresh_token: x.refreshToken }), y = leer(localStorage, RECORDADA);
+      let n;
+      try { n = await pedir('/auth/v1/token?grant_type=refresh_token', { refresh_token: x.refreshToken }); }
+      catch (e) { if (e.rechazo && leer(localStorage, RECORDADA)?.refreshToken === x.refreshToken) { olvidar(); setTimeout(pintar); } return ''; } // solo se borra si el servidor la rechaza
+      const y = leer(localStorage, RECORDADA);
       // Si entretanto se ha cerrado o cambiado la sesión, no se vuelve a guardar.
       if (!n?.access_token || !n.refresh_token || !y || datos(y.token).session_id !== datos(n.access_token).session_id) return '';
-      localStorage.setItem(RECORDADA, JSON.stringify({ ...y, token: n.access_token, refreshToken: n.refresh_token, expiry: Number(datos(n.access_token).exp) * 1000 || Date.now() + Number(n.expires_in || 3600) * 1000 }));
+      localStorage.setItem(RECORDADA, JSON.stringify({ ...y, token: n.access_token, refreshToken: n.refresh_token, expiry: caduca(datos(n.access_token), n.expires_in) }));
       return n.access_token;
     }).catch(() => '');
   }
 
+  /** Repite una vez lo que falle enseguida por la conexión (red recién recuperada, equipo que despierta). */
+  const otraVez = async (f) => { const t = Date.now(); try { return await f(); } catch (e) { if (!e.red || e.espera || Date.now() - t > 5000) throw e; return f(); } };
+  /** Abre ya la conexión con el servidor mientras se escribe la contraseña. */
+  function preparar() { if (document.querySelector('link[data-cuenta]')) return; const l = document.createElement('link'); l.rel = 'preconnect'; l.href = API; l.crossOrigin = 'anonymous'; l.dataset.cuenta = ''; document.head.append(l); }
+
   async function iniciar(usuario, clave, mantener) {
     const correo = usuario.includes('@');
     if (!correo && !/^[a-z0-9._-]{3,32}$/i.test(usuario)) throw Error('Usuario o contraseña incorrectos.');
-    const x = await (correo ? pedir('/auth/v1/token?grant_type=password', { email: usuario, password: clave }) : pedir('/functions/v1/portal-login', { username: usuario.toLowerCase(), password: clave }));
+    const credenciales = () => (correo ? pedir('/auth/v1/token?grant_type=password', { email: usuario, password: clave }) : pedir('/functions/v1/portal-login', { username: usuario.toLowerCase(), password: clave }));
+    const x = await otraVez(credenciales);
     if (!x?.access_token) throw Error('No se ha podido iniciar sesión.');
-    const d = datos(x.access_token), perfil = await pedir('/rest/v1/profiles?select=id,is_active&id=' + encodeURIComponent('eq.' + d.sub), undefined, x.access_token).catch(() => { throw Error('No se ha podido comprobar la cuenta. Inténtalo de nuevo.'); });
-    if (!perfil?.[0]?.is_active) throw Object.assign(Error('Tu cuenta aún no está activa: entra en el área privada para completar el registro.'), { area: true });
-    const ahora = Date.now(), s = { token: x.access_token, expiry: Number(d.exp) * 1000 || ahora + Math.min(Number(x.expires_in) || 3600, 3600) * 1000, idle: ahora };
+    const d = datos(x.access_token);
+    // La contraseña ya es correcta: si esta comprobación falla por la conexión se entra igual, porque el servidor vuelve a mirarlo en cada petición.
+    const perfil = await otraVez(() => pedir('/rest/v1/profiles?select=id,is_active&id=' + encodeURIComponent('eq.' + d.sub), undefined, x.access_token)).catch((e) => { if (e.red) return null; throw Error('No se ha podido comprobar la cuenta. Inténtalo de nuevo.'); });
+    if (perfil && !perfil[0]?.is_active) throw Object.assign(Error('Tu cuenta aún no está activa: entra en el área privada para completar el registro.'), { area: true });
+    const ahora = Date.now(), s = { token: x.access_token, expiry: caduca(d, x.expires_in), idle: ahora };
     olvidar();
     try {
       if (mantener) localStorage.setItem(RECORDADA, JSON.stringify({ ...s, refreshToken: navigator.locks ? x.refresh_token || null : null, rememberUntil: ahora + SIETE_DIAS }));
@@ -142,8 +157,8 @@
   }
   function revisarUsuario(s) {
     const id = idDe(s); if (id === usuario && id) return;
-    if (!id) { try { sessionStorage.removeItem(COPIA); if (!leer(localStorage, RECORDADA)) localStorage.removeItem(COPIA); } catch { /* sin almacenamiento */ } }
-    usuario = id; avisar(); if (id) sincronizar();
+    if (!id) { try { sessionStorage.removeItem(COPIA); if (!leer(localStorage, RECORDADA)) localStorage.removeItem(COPIA); quitarPermisos(); } catch { /* sin almacenamiento */ } }
+    usuario = id; avisar(); if (id) { sincronizar(); if (!permisos()) comprobar().catch(() => { /* se volverá a pedir al abrir el menú */ }); }
   }
   window.PCPreferencias = { leer: leerPreferencia, guardar: guardarPreferencia, enCuenta: () => !!copia(), sueltos: () => sueltos().n, pasar };
 
@@ -186,34 +201,49 @@
       const olvido = el('a', 'cuentaEnlace', '¿Has olvidado tu contraseña?'); olvido.href = 'acceso.html'; olvido.target = '_blank'; olvido.rel = 'noopener';
       aviso.setAttribute('role', 'alert'); b.type = 'submit'; f.append(l1, l2, l3, aviso, b, olvido); if (motivo) d.append(el('p', 'cuentaMotivo', motivo)); d.append(f);
       f.addEventListener('submit', async (e) => {
-        e.preventDefault(); if (b.disabled) return; const p = clave.value; clave.value = ''; b.disabled = true; b.textContent = 'Entrando…'; aviso.textContent = '';
+        e.preventDefault(); if (b.disabled) return; const p = clave.value; b.disabled = true; b.textContent = 'Entrando…'; aviso.textContent = '';
         try { await iniciar(usuario.value.trim(), p, mantener.checked); d.close(); }
-        catch (err) { aviso.textContent = err.message; if (err.area) { const a = el('a', 'cuentaEnlace', 'Ir al área privada'); a.href = 'acceso.html'; a.target = '_blank'; a.rel = 'noopener'; aviso.append(' ', a); } clave.focus(); }
+        catch (err) { if (!err.red) clave.value = ''; aviso.textContent = err.message; if (err.area) { const a = el('a', 'cuentaEnlace', 'Ir al área privada'); a.href = 'acceso.html'; a.target = '_blank'; a.rel = 'noopener'; aviso.append(' ', a); } clave.focus(); }
         b.disabled = false; b.textContent = 'Entrar';
       });
       d.addEventListener('close', () => { cambio(); ok(!!sesion()); });
-      d.showModal(); usuario.focus();
+      d.showModal(); usuario.focus(); preparar();
     });
   }
 
   // ---- Menú con sesión ----
   let menu = null;
   function cerrarMenu(foco) { if (!menu) return; menu.remove(); menu = null; if (boton) { boton.setAttribute('aria-expanded', 'false'); if (foco) boton.focus(); } }
-  /** Partes del área privada que puede usar la cuenta; las mismas reglas que acceso.js (el servidor vuelve a comprobarlas). */
-  async function partes() {
-    const t = await llave(); if (!t) throw Error('La sesión ha caducado.');
+  // Últimos permisos conocidos, para pintar el menú al instante. Viven junto a la sesión, como la copia de las
+  // preferencias, y se borran con ella. Solo deciden qué enlaces se ven: el servidor comprueba cada acceso.
+  const PERMISOS = 'miportal.permisos.v1';
+  function permisos() { const s = sesion(), c = s && json(almacen(s), PERMISOS); return c && c.u === idDe(s) ? c : null; }
+  function quitarPermisos() { sessionStorage.removeItem(PERMISOS); if (!leer(localStorage, RECORDADA)) localStorage.removeItem(PERMISOS); }
+  const partes = (c) => [c.directorio && ['Directorio', 'acceso.html?vista=directorio'], c.servicio && ['Servicio', 'servicio.html'], c.gestion && ['Administración', 'acceso.html?vista=administracion']].filter(Boolean);
+  /** Pregunta al servidor qué partes del área privada puede usar la cuenta; las mismas reglas que acceso.js. */
+  async function comprobar() {
+    const t = await llave(); if (!t) throw Error(sesion() ? 'No se ha podido conectar. Comprueba la conexión.' : 'La sesión ha caducado.');
     const campos = 'is_active,is_admin,can_access_directory,can_edit_directory,can_manage_dictionary,can_manage_users,can_invite_users,can_manage_permissions';
-    const [perfil, servicio] = await Promise.all([pedir('/rest/v1/profiles?select=' + campos + '&id=' + encodeURIComponent('eq.' + datos(t).sub), undefined, t), pedir('/rest/v1/rpc/service_role', {}, t).catch(() => null)]);
-    const p = perfil?.[0]; if (!p?.is_active) return [];
+    const [perfil, servicio] = await Promise.all([pedir('/rest/v1/profiles?select=' + campos + '&id=' + encodeURIComponent('eq.' + datos(t).sub), undefined, t), pedir('/rest/v1/rpc/service_role', {}, t).catch(() => permisos()?.servicio || null)]);
+    const p = perfil?.[0]?.is_active ? perfil[0] : {};
     const directorio = p.is_admin || p.can_access_directory, gestion = p.is_admin || p.can_manage_users || p.can_manage_permissions || p.can_invite_users || p.can_manage_dictionary || (directorio && p.can_edit_directory);
-    return [directorio && ['Directorio', 'acceso.html?vista=directorio'], servicio && ['Servicio', 'servicio.html'], gestion && ['Administración', 'acceso.html?vista=administracion']].filter(Boolean);
+    const s = sesion(), c = { u: datos(t).sub, directorio: !!directorio, servicio: p.is_active ? servicio : null, gestion: !!gestion };
+    if (s && idDe(s) === c.u) try { almacen(s).setItem(PERMISOS, JSON.stringify(c)); } catch { /* se pedirán otra vez */ }
+    return c;
   }
   function abrirMenu() {
     const s = sesion(); if (!s) { cambio(); entrar(); return; }
     const m = menu = el('div', 'cuentaMenu'), lista = el('div', 'cuentaPartes'), enlace = ([t, h]) => { const a = el('a', 'cuentaParte', t); a.href = h; return a; };
     const aviso = el('p', 'cuentaAviso'), salir = el('button', 'cuentaSalir', 'Cerrar sesión'), carga = el('p', 'cuentaCarga', 'Cargando…');
     m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Mi cuenta'); aviso.setAttribute('role', 'alert'); salir.type = 'button';
-    lista.append(enlace(['Mi cuenta', 'acceso.html?vista=cuenta'])); m.append(el('p', 'cuentaCorreo', datos(s.token).email || 'Sesión iniciada'), carga, lista, aviso, salir);
+    let puestas = null;
+    const poner = (c) => {
+      const l = [...partes(c), ['Mi cuenta', 'acceso.html?vista=cuenta']], firma = JSON.stringify(l); if (firma === puestas) return;
+      const foco = lista.contains(document.activeElement) && document.activeElement.getAttribute('href'); puestas = firma;
+      lista.replaceChildren(...l.map(enlace)); if (foco) ([...lista.children].find((a) => a.getAttribute('href') === foco) || lista.firstChild).focus({ preventScroll: true });
+    };
+    const sabidos = permisos(); poner(sabidos || {}); m.setAttribute('aria-busy', 'true');
+    m.append(el('p', 'cuentaCorreo', datos(s.token).email || 'Sesión iniciada'), ...(sabidos ? [] : [carga]), lista, aviso, salir);
     salir.addEventListener('click', () => {
       // Una página con cambios a medio guardar (Servicio) puede pedir que se espere.
       if (!document.dispatchEvent(new CustomEvent('pc-salir', { cancelable: true }))) { aviso.textContent = 'Se están guardando cambios. Espera unos segundos y vuelve a pulsar.'; return; }
@@ -222,20 +252,20 @@
     const r = boton.getBoundingClientRect(); document.body.append(m); boton.setAttribute('aria-expanded', 'true');
     m.style.top = r.bottom + scrollY + 8 + 'px'; m.style.left = Math.max(12, Math.min(r.right - m.offsetWidth, document.documentElement.clientWidth - m.offsetWidth - 12)) + scrollX + 'px';
     m.querySelector('a').focus({ preventScroll: true });
-    partes().then((l) => { if (menu !== m) return; carga.remove(); lista.prepend(...l.map(enlace)); }).catch((e) => { if (menu !== m) return; carga.remove(); aviso.textContent = e.message; pintar(); });
+    comprobar().then((c) => { if (menu !== m) return; carga.remove(); m.removeAttribute('aria-busy'); poner(c); }).catch((e) => { if (menu !== m) return; carga.remove(); m.removeAttribute('aria-busy'); aviso.textContent = e.message; pintar(); });
   }
 
   function poner() {
     const nav = document.querySelector('.pcNav');
     if (nav) {
-      boton = el('button', 'pcCuenta'); boton.type = 'button'; nav.insertBefore(boton, nav.querySelector('.pcTema') || nav.querySelector('.pcHomeLink'));
+      boton = el('button', 'pcCuenta'); boton.type = 'button'; (nav.querySelector('.pcAcciones') || nav).prepend(boton);
       boton.addEventListener('click', () => { if (menu) cerrarMenu(); else if (sesion()) abrirMenu(); else { cambio(); entrar(); } });
       document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(e.target) && !boton.contains(e.target)) cerrarMenu(); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu) cerrarMenu(true); }); window.addEventListener('resize', () => cerrarMenu());
       document.addEventListener('focusin', (e) => { if (menu && !menu.contains(e.target) && e.target !== boton) cerrarMenu(); });
     }
     vista = CLAVES.map((k) => firmaDe(local(k))).join('|'); // lo que han leído las páginas que cargan antes que este archivo
-    pintar();
+    pintar(); if (document.getElementById('loginForm') && !sesion()) preparar();
     // Usar la página cuenta como actividad, igual que en el área privada.
     for (const t of ['pointerdown', 'keydown']) document.addEventListener(t, () => {
       const s = leer(sessionStorage, SESION), ahora = Date.now();
@@ -245,6 +275,6 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { pintar(); if (sesion()) sincronizar(); } }); window.addEventListener('pageshow', pintar);
     document.addEventListener('pc-cuenta', pintar); // acceso.js avisa al entrar o salir allí
   }
-  window.PCCuenta = { entrar, llave, sesion: () => !!sesion() };
+  window.PCCuenta = { entrar, llave, sesion: () => !!sesion(), rolServicio: () => permisos()?.servicio || null };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poner, { once: true }); else poner();
 })();

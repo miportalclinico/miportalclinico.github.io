@@ -92,14 +92,14 @@ test('Hospitalización: la primera más lo no hecho antes, con el resultado y no
   assert.doesNotMatch(t, /3,9|PENDIENTE/);
 }));
 
-test('Muestra hemolizada: usa la cercana sin incidencia y avisa si no la hay, fuera del texto', () => con('editor_analiticas.html', async (c) => {
+test('Muestra hemolizada: usa la cercana sin incidencia; si no la hay, lo dice el título y se avisa', () => con('editor_analiticas.html', async (c) => {
   const k = (fecha, v, nota = '') => `Fecha orden: ${fecha}\nServicio: MEDICINA INTERNA\nBIOQUÍMICA\nPotasio: ${v} mmol/L (3,5-5,1)\n${nota}`;
   await cargar(c, k('01/03/2026', '6,8', 'Muestra hemolizada'), k('02/03/2026', '4,1'));
   assert.equal(await informe(c), 'Hospitalización:\n- Bioquímica: K 4,1 mmol/L.');
   assert.match(await c.page.locator('.evoItem').nth(0).innerText(), /Muestra hemolizada/);
   assert.deepEqual(await avisos(c), []);
   await usar(c, 1, false);
-  assert.equal(await informe(c), 'Hospitalización:\n- Bioquímica: K 6,8 mmol/L.');
+  assert.equal(await informe(c), 'Hospitalización:\n- Bioquímica (muestra hemolizada): K 6,8 mmol/L.');
   assert.match((await avisos(c)).join(), /muestra hemolizada/);
 }));
 
@@ -150,7 +150,7 @@ test('Los cambios escritos a mano no se pierden al cambiar una marca', () => con
   await marcar(c, 0, 'Urgencias');
   await seguir(c, 'PCR');
   assert.equal(await informe(c), 'Texto mío');
-  assert.match(await c.page.locator('#evolucionador .status').innerText(), /Regenerar/);
+  assert.match(await c.page.locator('.evoPanel.outputPanel .status').innerText(), /Regenerar/);
 }));
 
 test('Seguimiento en los dos sitios: cada uno con lo suyo', () => con('editor_analiticas.html', async (c) => {
@@ -164,4 +164,49 @@ test('Seguimiento en los dos sitios: cada uno con lo suyo', () => con('editor_an
   await escribir(c, 'Urgencias', false); await escribir(c, 'Hospitalización', false);
   assert.doesNotMatch(await informe(c), /->/);
   assert.match((await avisos(c)).join(), /Elige si el seguimiento/);
+}));
+
+test('Analizador y Evolucionador: mismas medidas, y los cambios a mano se pueden deshacer', () => con('editor_analiticas.html', async (c) => {
+  const medidas = () => c.page.evaluate(() => ['.inputPanel', '.outputPanel', '.outputPanel h2', '.inputPanel .filePick', '.inputPanel > textarea', '.outputPanel > textarea', '.inputPanel .btn.primary', '.outputPanel .btn.primary', '.sectionChooser > summary'].map((q) => {
+    const e = [...document.querySelectorAll('.editorLayout ' + q)].find((x) => x.offsetParent), s = getComputedStyle(e);
+    return [q, s.padding, s.fontSize, s.borderRadius, s.minHeight, s.color, s.backgroundColor].join(' ');
+  }));
+  const analizador = await medidas();
+  await cargar(c, A, B);
+  assert.deepEqual(await medidas(), analizador);
+  const antes = await informe(c), deshacer = c.page.locator('.evoPanel').getByRole('button', { name: 'Deshacer cambios manuales' });
+  assert.equal(await deshacer.isVisible(), false);
+  await c.page.getByLabel('Informe evolutivo editable').fill('Texto mío');
+  await deshacer.click();
+  assert.equal(await informe(c), antes);
+  assert.equal(await deshacer.isVisible(), false);
+}));
+
+// Revisión del 30/12/2026: sin la cabecera del laboratorio, los días salían mezclados en un solo bloque.
+const cuerpo = (hb) => analitica('', hb, 20);
+for (const [nombre, una, otra] of [
+  ['«Analítica 01/03/2026»', 'Analítica 01/03/2026', 'Analítica 04/03/2026'],
+  ['«Fecha: 01/03/26»', 'Fecha: 01/03/26', 'Fecha: 04/03/26'],
+  ['la fecha sola', '01/03/2026:', '04/03/2026:'],
+  ['«1 de marzo de 2026»', '1 de marzo de 2026', '4 de marzo de 2026'],
+  ['«AS 01/03», sin año', 'AS 01/03', 'AS 04/03'],
+]) test('Separa las analíticas con ' + nombre, () => con('editor_analiticas.html', async (c) => {
+  await cargar(c, `${una}\n${cuerpo('10,1')}\n${otra}\n${cuerpo('11,1')}`);
+  assert.deepEqual(await marcas(c), ['hospital', 'alta']);
+  const t = await informe(c);
+  assert.match(bloque(t, 'Hospitalización:\n'), /Hb 10,1/);
+  assert.match(bloque(t, 'Al alta (04/03):\n'), /Hb 11,1/);
+}));
+test('«Analítica de urgencias (01/03/2026)» va a Urgencias; la fecha de nacimiento no separa', () => con('editor_analiticas.html', async (c) => {
+  await cargar(c, `Analítica de urgencias (01/03/2026)\n${cuerpo('10,1')}\nAnalítica de control (03/03/2026)\n${cuerpo('10,6')}`);
+  assert.equal((await marcas(c))[0], 'urg');
+  await c.page.getByRole('button', { name: 'Borrar todo' }).last().click();
+  await cargar(c, `Fecha de nacimiento: 01/03/1950\nFecha: 04/03/2026\n${cuerpo('11,1')}`);
+  assert.equal((await marcas(c)).length, 1);
+}));
+test('Tabla con una columna por fecha: una analítica por fecha', () => con('editor_analiticas.html', async (c) => {
+  await cargar(c, 'Parámetro\t01/03/2026\t04/03/2026\nHemoglobina\t10,1\t11,1\nCreatinina\t1,1\t0,9\nPotasio\t4,2\t4,4');
+  const t = await informe(c);
+  assert.match(t, /Hb 10,1[\s\S]*Hb 11,1/);
+  assert.equal((await marcas(c)).length, 2);
 }));

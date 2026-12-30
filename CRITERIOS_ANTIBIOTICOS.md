@@ -29,7 +29,7 @@
    - ⧉ para copiar, solo perfusiones IV;
    - `notaDosis`, nota práctica breve;
    - **Situaciones especiales** al final: solo lo que **cambia la pauta** de ese fármaco, y siempre «Paso a vía oral».
-3. **Preparación**: presentación, diluyentes (distintivos de color) y administración.
+3. **Preparación**: presentación, diluyentes (distintivos de color), administración y vía subcutánea si hay datos.
 4. **Espectro** (abierto): «Cubre» y «No cubre».
 5. **Contraindicaciones** (plegado).
 6. **Efectos adversos** (plegado).
@@ -67,6 +67,7 @@ Una entrada por antibiótico dentro de `window.ANTIBIOTICOS = [ … ]`, en este 
 | `especiales` | `[['Obesidad', 'Usar la dosis alta.'], …]`: solo lo que cambia la pauta. |
 | `pasoVO` | texto de «Paso a vía oral» (siempre). |
 | `presentacion`, `diluyentes`, `diluNota`, `administracion` | como en el vademécum. `diluyentes` con los nombres de los distintivos: `SF 0,9 %`, `SG 5 %`, `SG 10 %`, `Glucosalino`, `Ringer lactato`, `NaCl 0,45 %`, `Agua para inyección`, `Sin diluir`. |
+| `subcutanea` | opcional: `{ pauta: 'dosis, dilución y tiempo', nota: 'cuándo sirve y qué vigilar', evitar: true }`. `evitar` pinta la pauta en ámbar. Sin pauta para copiar (fuera de ficha técnica). El aviso común lo pone la app. |
 | `cubre`, `noCubre`, `espectroNota` | listas cortas; nota opcional. |
 | `contra` | texto de contraindicaciones. |
 | `adversos`, `interacciones` | listas; cada interacción con qué hacer. |

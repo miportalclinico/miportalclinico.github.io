@@ -38,7 +38,8 @@ test('Revisión: neutrófilos % y absolutos no son «dos valores para la misma d
 }));
 
 test('Revisión: lo dudoso o pendiente sale en «Revisa en el original»; los datos del paciente, como nota', () => con('editor_analiticas.html', async (c) => {
-  await procesar(c, caso('varias_fechas'));
+  // Sin la fila de fechas no se sabe de cuándo es cada columna (con ella: analiticas_columnas.test.js).
+  await procesar(c, caso('varias_fechas').split('\n').slice(1).join('\n'));
   assert.match(await c.texto('readCheck'), /^Revisa en el original \(2\) Pendiente: Creatinina 1,2 1,6 2,1 — Varios resultados/);
   await procesar(c, caso('datos_personales'));
   assert.match(await c.texto('readCheck'), /^✓ Lectura sin dudas.*Se han ignorado 2 líneas con datos del paciente/);
@@ -55,7 +56,7 @@ test('Revisión: los hematíes (omitidos del informe a propósito) tampoco salen
 }));
 
 test('Apartado 1: se pliega al procesar y se recupera con «Ver o editar el texto»; botón de archivo en español; sin motor experimental', () => con('editor_analiticas.html', async (c) => {
-  assert.equal(await c.page.locator('label.filePick[for=documentFile]').innerText(), 'Elegir archivo');
+  assert.equal(await c.page.locator('label.filePick[for=documentFile]').innerText(), 'Elegir PDF o TXT');
   assert.equal(await c.page.locator('#experimentalLabBtn, #experimentalLabPanel, script[src*="motor_clinico"]').count(), 0);
   await procesar(c, caso('bioquimica'));
   assert.equal(await c.page.locator('#rawInput').isVisible(), false);
