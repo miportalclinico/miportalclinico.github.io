@@ -83,7 +83,7 @@ Casos raros inventados contra los lectores de analíticas, tratamientos y Evoluc
 - **Tratamientos:** `src/tratamientos/normalizar.ts` (nuevo) pasa a una sola forma las distintas escrituras (guiones largos, «1 y 1/2», «1/0/0», «1c/12h», «/día», «L-X-V», tablas con una columna por toma, pauta en la línea siguiente) y quita lo que no es medicación (alergias, dieta, controles). En `captador.ts`: «875/125 MG» ya no se divide, listas con « / » y « + », «alternando con», dosis entre paréntesis («antes 5 mg»), comentarios de la pauta estructurada.
 - **Dosis sin unidad** («Eutirox 88», «Adiro 100»): se copia la cifra como está escrita, sin suponer la unidad (`strengthOf` en el núcleo).
 - **Evolucionador:** separa por «Analítica 01/03/2026», «Fecha: 01/03/26», la fecha sola, «1 de marzo de 2026» y «AS 01/03» (`freeDates`), y admite tablas con una columna por fecha. Antes mezclaba todos los días en un bloque.
-- **Peso al abrir (límite de 200 KB):** los textos del IBP y las equivalencias de polipíldoras se descargan con `desprescripcion.js`, al abrir el apartado 4. El núcleo ya no lleva la lectura antigua sin captador. Quedan unos 300 bytes libres.
+- **Peso al abrir (límite de 200 KB):** los textos del IBP y las equivalencias de polipíldoras se descargan con `desprescripcion.js`, al abrir el apartado 4. El núcleo ya no lleva la lectura antigua sin captador. Quedan unos 175 bytes libres.
 - Sin tocar, a la espera del modelo de tarjeta: parches y diseño de las tarjetas.
 
 ## 29/12/2026 · Claude · Revisión de tratamientos: el aviso de tomas no mueve la tarjeta (pedido por Javier)
