@@ -120,7 +120,8 @@
 
       // 3–8. Espectro, contraindicaciones, efectos adversos, interacciones, farmacología práctica y fuentes.
       h += '<div class="folds">' +
-        fold('esp', 'Espectro', 'Cubre: ' + a.cubre.slice(0, 3).join(', ') + '…', '<div class="espG"><div class="si"><h4>✓ Cubre</h4>' + li(a.cubre) + '</div><div class="no"><h4>✕ No cubre</h4>' + li(a.noCubre) + '</div></div>' + (a.espectroNota ? '<p class="espN">' + esc(a.espectroNota) + '</p>' : '') + (a.familia === 'Antivirales' || SIN_ESPECTRO.includes(a.id) ? '' : '<a class="espT" href="espectro.html?ab=' + a.id + '">Comparar en la tabla de espectro →</a>'), true) +
+        fold('esp', 'Espectro', 'Cubre: ' + a.cubre.slice(0, 3).join(', ') + '…', '<div class="espG">' + [['si', '✓ Cubre', a.cubre], ['va', '± Variable', a.variable], ['no', '✕ No cubre', a.noCubre]].filter((x) => x[2] && x[2].length)
+          .map(([c, t, xs]) => '<div class="' + c + '"><h4>' + t + '</h4>' + li(xs) + '</div>').join('') + '</div>' + (a.espectroNota ? '<p class="espN">' + esc(a.espectroNota) + '</p>' : '') + (a.familia === 'Antivirales' || SIN_ESPECTRO.includes(a.id) ? '' : '<a class="espT" href="espectro.html?ab=' + a.id + '">Comparar en la tabla de espectro →</a>'), true) +
         fold('contra', ico('contra') + 'Contraindicaciones', a.contra, '<p>' + esc(a.contra) + '</p>') +
         fold('ady', ico('aviso') + 'Efectos adversos', a.adversos.join(' '), li(a.adversos)) +
         fold('int', ico('inter') + 'Interacciones', a.interacciones.join(' '), li(a.interacciones)) +

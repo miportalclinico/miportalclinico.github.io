@@ -30,7 +30,7 @@
    - `notaDosis`, nota práctica breve;
    - **Situaciones especiales** al final: solo lo que **cambia la pauta** de ese fármaco, y siempre «Paso a vía oral».
 3. **Preparación**: presentación, diluyentes (distintivos de color), administración y vía subcutánea si hay datos.
-4. **Espectro** (abierto): «Cubre» y «No cubre».
+4. **Espectro** (abierto): «Cubre», «Variable» (si hay algo) y «No cubre».
 5. **Contraindicaciones** (plegado).
 6. **Efectos adversos** (plegado).
 7. **Interacciones** (plegado).
@@ -69,6 +69,7 @@ Una entrada por antibiótico dentro de `window.ANTIBIOTICOS = [ … ]`, en este 
 | `presentacion`, `diluyentes`, `diluNota`, `administracion` | como en el vademécum. `diluyentes` con los nombres de los distintivos: `SF 0,9 %`, `SG 5 %`, `SG 10 %`, `Glucosalino`, `Ringer lactato`, `NaCl 0,45 %`, `Agua para inyección`, `Sin diluir`. |
 | `subcutanea` | opcional: `{ pauta: 'dosis, dilución y tiempo', nota: 'cuándo sirve y qué vigilar', evitar: true }`. `evitar` pinta la pauta en ámbar. Sin pauta para copiar (fuera de ficha técnica). El aviso común lo pone la app. |
 | `cubre`, `noCubre`, `espectroNota` | listas cortas; nota opcional. |
+| `variable` | opcional: actividad variable, escasa o solo combinada, con el motivo entre paréntesis. Lo que va aquí no se repite en `cubre` ni `noCubre`, y en la tabla de espectro es un 1. |
 | `contra` | texto de contraindicaciones. |
 | `adversos`, `interacciones` | listas; cada interacción con qué hacer. |
 | `farma` | `[['Objetivo', …], ['Vida media', …], ['Vía oral', …], ['Difusión', …], ['Respuesta esperable', …]]`; añadir `['Niveles', …]` solo si se monitorizan (vancomicina, aminoglucósidos). Empieza siempre por Objetivo y Vida media. |
@@ -94,6 +95,6 @@ Una entrada por antibiótico dentro de `window.ANTIBIOTICOS = [ … ]`, en este 
 - [ ] Todos los campos obligatorios; tramos de la ficha técnica; habitual, alta y vía oral si existe.
 - [ ] Pautas para copiar solo en perfusiones IV y con tiempo.
 - [ ] Ninguna guía o sociedad fuera de `fuentes`.
-- [ ] Fila de la tabla de espectro (`espectro_datos.js`) añadida o revisada, coherente con `cubre` y `noCubre`.
+- [ ] Fila de la tabla de espectro (`espectro_datos.js`) añadida o revisada, coherente con `cubre`, `variable` y `noCubre`.
 - [ ] Dudas en `pendiente` y anotadas en ESTADO.md.
 - [ ] `node --test tests/antibioticos.test.js` en verde y `?v=` subido.

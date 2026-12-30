@@ -5,6 +5,8 @@
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
 > Última actualización: 30/12/2026 (Claude, calculadora de insulina ampliada y en Farmacología clínica).
+
+> Última actualización: 30/12/2026 (Claude, Antimicrobianos: apartado «Variable» en el espectro de las fichas).
 > Última actualización: 30/12/2026 (Claude, inicio de sesión: la sesión mantenida ya no se pierde por un corte).
 > Última actualización: 30/12/2026 (Claude, lectores: revisión general de fallos).
 > Última actualización: 29/12/2026 (Claude, Analíticas: filtrado CKD-EPI 2021).
@@ -93,6 +95,11 @@
 - **Cambiar insulina:** cambios entre basales según ficha técnica; mezcla a basal-bolo con −20 % solo en la parte NPH.
 - **Dosis de basal sola:** 0,2 UI/kg, o 0,15 si >70 años, frágil, creatinina >2, IMC <20 o glucemia inicial <150, igual en planta y en casa (decisión de Javier, 30/12). En casa, 0,1 con FG <15 o muy frágil (criterio de Claude).
 - **Nombres (Javier):** basal, basal plus, basal-bolo y bolos; en la hoja del paciente, «insulina basal» e «insulina de las comidas». Nunca «lenta» ni «rápida». Las guías, solo en Referencias.
+
+## 30/12/2026 · Claude · Antimicrobianos: «Variable» en el espectro (pedido por Javier)
+
+- Campo opcional `variable` en cada ficha, entre `cubre` y `noCubre`: recuadro ámbar en «Espectro». Lo que era variable, escaso o solo combinado ha salido de las otras dos listas. `tests/espectro.test.js` exige que coincida con los 1 de `espectro_datos.js`.
+- Respuesta de Javier a las 7 casillas dudosas de la tabla: penicilina G cubre E. faecalis; tedizolid y oritavancina cubren E. faecium con asterisco (activos in vitro, evidencia clínica limitada, no equivalen a linezolid o daptomicina); en ERV, oritavancina «cubre*» y tedizolid «variable*». El asterisco es el cuarto dato de la fila. Las otras cinco no cambian de valor y ganan su matiz.
 
 ## 30/12/2026 · Claude · Lectores: revisión general de fallos (elegido por Javier)
 
@@ -336,7 +343,6 @@ Casos raros inventados contra los lectores de analíticas, tratamientos y Evoluc
 - Orden de la tabla en `secciones` (familias agrupadas, de menor a mayor espectro).
 - AmpC (24/12, aprobado por Javier): las fichas de ceftriaxona, cefotaxima, ceftazidima, piperacilina-tazobactam y cefepima separan riesgo alto (Enterobacter, K. aerogenes, C. freundii) y bajo (Serratia, Morganella, Providencia).
 - **Al añadir una ficha o cambiar su espectro, revisar su fila en `espectro_datos.js`**: `tests/espectro.test.js` falla si falta o si contradice a la ficha.
-- **Pendiente de Javier:** casillas que su ficha no menciona y se han completado aparte.
 
 ## 24/12/2026 · Claude · Evolucionador rehecho (pedido por Javier)
 

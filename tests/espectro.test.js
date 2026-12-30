@@ -31,13 +31,15 @@ test('Espectro: cada ficha tiene una sola fila, con un valor por columna', () =>
 // Cómo se nombra cada columna en las fichas.
 const NOMBRES = {
   faecium: /E(\.|nterococcus) faecium|Enterococcus( \(|$|, también)/, sarm: /SARM/, sasm: /sensibles? a meticilina|^S\. aureus(,| \(|$)/,
-  strep: /[Ee]streptococos/, faecalis: /faecalis|Enterococcus( \(|$|, también)/, hi: /H\. influenzae/, entero: /^Enterobacterias( \(|$| sin BLEE| sensibles| y Pseudo)|^E\. coli/,
+  strep: /[Ee]streptococos/, faecalis: /faecalis|Enterococcus( \(|$|, también)/, hi: /H\. influenzae/, entero: /^Enterobacterias( \(|$| sin BLEE| sensibles| y Pseudo|, también)|^E\. coli/,
   ampc: /AmpC/, blee: /BLEE/, carba: /carbapenemasa|KPC/i, pseudo: /Pseudomonas/, acine: /Acinetobacter/, boca: /Anaerobios (de (la )?boca)|^Anaerobios$/, frag: /B\. fragilis|^Anaerobios$/,
   atip: /^Atípicos/, albicans: /^Candida( albicans|,| \(|$)/, tropicalis: /tropicalis|^Candida(,| \(|$)/, parapsilosis: /parapsilosis|^Candida(,| \(|$)/, krusei: /krusei/, glabrata: /glabrata/, auris: /auris/,
-  crypto: /Cryptococcus/, fumigatus: /^Aspergillus( \(|$| y)/, terreus: /terreus/, muco: /[Mm]ucorales/, fusa: /Fusarium/, histo: /dimórficos|Histoplasma/, blasto: /dimórficos|Blastomyces/, cocci: /dimórficos|Coccidioides/
+  crypto: /Cryptococcus/, fumigatus: /^Aspergillus( \(|$| y|,)/, terreus: /terreus/, muco: /[Mm]ucorales/, fusa: /Fusarium/, histo: /dimórficos|Histoplasma/, blasto: /dimórficos|Blastomyces/, cocci: /dimórficos|Coccidioides/
 };
 // La ficha nombra el grupo, pero la frase no habla de cobertura útil de esa columna.
 const EXCEPCIONES = new Set(['aztreonam/blee', 'clindamicina/frag']);
+// Variable en la tabla porque depende de la especie o de la enzima: la ficha las reparte entre «Cubre» y «No cubre».
+const POR_ESPECIES = new Set(['colistina/entero', 'colistina/ampc', 'tigeciclina/entero', 'tigeciclina/ampc', 'nitrofurantoina/entero', 'norfloxacino/entero', 'cazavi/carba']);
 const SIN = /sin BLEE ni AmpC|sin carbapenemasa|no frente a BLEE|sin ganancia/g;
 const MATIZ = /\(|:|resistentes? a |^Bacteriemia|^Infecciones/;
 
@@ -49,7 +51,10 @@ test('Espectro: no contradice «cubre» ni «no cubre» de las fichas', () => {
       if (EXCEPCIONES.has(a.id + '/' + c.id)) continue;
       const v = M.valores(t.filas[a.id])[i];
       const si = a.cubre.filter((x) => re.test(x.replace(SIN, 'sin BLEE').replace(/ sin BLEE.*$/, c.id === 'entero' ? ' sin BLEE' : '')));
-      const no = a.noCubre.filter((x) => re.test(x));
+      const no = a.noCubre.filter((x) => re.test(x)), va = (a.variable || []).filter((x) => re.test(x));
+      if (va.length && v !== 1) fallos.push(`${a.id}/${c.id}: la ficha lo da por variable (${va[0]}) y la tabla no`);
+      // Variable en la tabla: la ficha lo pone en «Variable», o una parte en «Cubre» y otra en «No cubre».
+      if (v === 1 && !va.length && !(si.length && no.length) && !POR_ESPECIES.has(a.id + '/' + c.id)) fallos.push(`${a.id}/${c.id}: variable en la tabla y sin nombrar en «Variable» de la ficha`);
       if (si.length && !v) fallos.push(`${a.id}/${c.id}: la ficha lo cubre (${si[0]}) y la tabla no`);
       if (no.length && !si.length && v === 2) fallos.push(`${a.id}/${c.id}: la ficha no lo cubre (${no[0]}) y la tabla sí`);
       if (no.some((x) => !MATIZ.test(x)) && !si.length && v) fallos.push(`${a.id}/${c.id}: la ficha no lo cubre, sin matices (${no[0]})`);
@@ -97,6 +102,11 @@ for (const [nombre, opciones] of [['escritorio', { viewport: { width: 1280, heig
       assert.equal(await p.locator('tr.f:not(.ap)').count(), Object.values(E.bacterias.filas).filter((f) => M.valores(f)[k]).length);
       await p.click('#panel [data-fila=linezolid]');
       assert.match(await p.innerText('#panel'), /Linezolid y S\. aureus[\s\S]*Cubre/);
+      // Asterisco: activo in vitro con evidencia clínica limitada.
+      await p.click('#panel .cerrar');
+      await p.selectOption('#micro', 'erv');
+      assert.match(await p.innerText('#panel'), /Linezolid[\s\S]*Oritavancina\*|Oritavancina\*[\s\S]*Linezolid/);
+      assert.match(await p.innerText('#panel'), /Variable[\s\S]*Tedizolid\*[\s\S]*No equivale a linezolid/);
       // Varios microorganismos: los que cubren todos; si no hay ninguno, los de cada uno.
       await p.click('#panel .cerrar');
       await p.selectOption('#micro', 'blee');
@@ -140,6 +150,9 @@ test('Espectro: enlace desde la ficha y fármaco ya seleccionado', async () => {
     assert.equal(await c.page.locator('tr.f.sel').getAttribute('data-id'), 'fluconazol');
     assert.deepEqual(c.errores, []);
   });
+  // La ficha separa lo variable; sin nada variable no sale el recuadro.
+  await con('antibioticos.html?ab=ceftazidima', async (c) => assert.match(await c.page.innerText('.espG .va'), /variable[\s\S]*Acinetobacter/i));
+  await con('antibioticos.html?ab=ertapenem', async (c) => { await c.page.waitForSelector('.espG'); assert.equal(await c.page.locator('.espG .va').count(), 0); });
   // Sin fila en la tabla, la ficha no enlaza.
   await con('antibioticos.html?ab=rifaximina', async (c) => { await c.page.waitForSelector('.espG', { state: 'attached' }); assert.equal(await c.page.locator('.espT').count(), 0); });
 });
