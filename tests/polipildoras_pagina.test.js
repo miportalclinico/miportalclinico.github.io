@@ -53,6 +53,11 @@ test('Apartado 2 en el móvil: el menú de cantidades flota sin mover la tarjeta
     assert.equal(await alto(), antes);
     await toma(i).tap(); assert.equal(await menu.count(), 0); // otro toque lo cierra
   }
+  // Pantalla estrecha y letra ancha (cada móvil trae la suya): el menú se encoge, no se sale.
+  await page.setViewportSize({ width: 320, height: 800 }); await page.addStyleTag({ content: '.menuToma *{letter-spacing:.6px!important}' });
+  await toma(4).tap(); await page.waitForTimeout(60);
+  assert.ok(await menu.evaluate((c) => { const b = c.getBoundingClientRect(), f = c.closest('.medRow').getBoundingClientRect(); return b.left >= f.left - 1 && b.right <= f.right + 1 && c.scrollWidth <= c.clientWidth + 1 && [...c.querySelectorAll('button')].every((x) => x.offsetWidth >= 26); }));
+  await toma(4).tap();
   await toma(4).tap(); await menu.locator('input').fill('0,25'); await menu.locator('input').press('Enter');
   assert.match(await copia(), /Eplerenona 25 mg: .*0\.25/);
   await toma(4).tap(); await menu.getByRole('button', { name: 'Quitar' }).tap(); assert.equal(await menu.count(), 0); assert.ok(!/0\.25/.test(await copia()));

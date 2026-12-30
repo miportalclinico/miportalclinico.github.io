@@ -279,11 +279,12 @@ footer{font-size:11px;color:#677d7a;padding-top:10px;padding-bottom:28px;line-he
 .slotPill.minor{width:36px;border-style:dashed}
 .slotPill.selected{background:#e5f4e9;border:1px solid #4d9b68;color:#075d32}
 .slotPill[aria-expanded=true]{box-shadow:0 0 0 2px #4d9b68}
-.menuToma{position:absolute;z-index:5;display:flex;gap:3px;padding:5px;background:#fff;border:1px solid #9cc7ad;border-radius:11px;box-shadow:0 4px 14px rgba(20,60,40,.22)}
-.menuToma button{min-width:36px;height:36px;padding:0 4px;border:0;border-radius:7px;background:#f1f8f4;color:#075d32;font-size:14px;font-weight:700}
+.menuToma{position:absolute;box-sizing:border-box;width:306px;max-width:100%;z-index:5;display:flex;gap:3px;padding:5px;background:#fff;border:1px solid #9cc7ad;border-radius:11px;box-shadow:0 4px 14px rgba(20,60,40,.22)}
+.menuToma button{flex:1 1 36px;min-width:min-content;height:36px;padding:0 3px;border:0;border-radius:7px;background:#f1f8f4;color:#075d32;font-size:14px;font-weight:700}
 .menuToma .on{background:#08723b;color:#fff}
-.menuToma .quitar{background:none;color:#a1382c;font-size:12.5px;font-weight:650}
+.menuToma .quitar{flex:none;background:none;color:#a1382c;font-size:12.5px;font-weight:650}
 .menuToma input,.campoNum{width:48px;height:36px;padding:2px;text-align:center;font-size:16px;font-weight:700;border:1px solid #b9cdc2;border-radius:7px;background:#fff;color:#075d32}
+.menuToma input{flex:0 1 48px;min-width:36px}
 .menuToma input::placeholder{font-size:12.5px;font-weight:600;color:#60767c}
 .tiraPauta,.pautaLibre{width:214px;flex:none}
 .tiraPauta{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#557069;line-height:1.1}
