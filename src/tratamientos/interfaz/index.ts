@@ -1,7 +1,8 @@
 /* MI Portal Clínico · Analizador de tratamientos. Interfaz compacta y procesamiento local. */
 // Fuente TypeScript de la interfaz (antes analizador_tratamientos_ui.js). Genera ese .js con
 // node tests/construir.js.
-import {gastroproteccion, retirada, OPCIONES, INDICACIONES} from '../ibp';
+// Los textos del IBP (ibp.ts) llegan con desprescripcion.js, al abrir el apartado 4.
+const ibp=()=>(window as any).TreatmentIbp;
 const A:any=(globalThis as any).TreatmentAnalyzer;
 // Elementos de la página: tipados laxos (value, checked, hidden…) de momento.
 const $=(id:string):any=>document.getElementById(id);
@@ -281,8 +282,8 @@ function exportFinal(){
  const retiradas=[],ardor=new Set<string>();
  for(const m of medicines()){
   const d=ppiDecisions.get(m.id);if(m.excluded||!d)continue;
-  if(d.pauta)retiradas.push('- '+A.displayName(m)+': '+retirada(m));
-  for(const o of OPCIONES)if(d.opciones.includes(o.id))ardor.add('- '+o.texto);
+  if(d.pauta)retiradas.push('- '+A.displayName(m)+': '+ibp().retirada(m));
+  for(const o of ibp().OPCIONES)if(d.opciones.includes(o.id))ardor.add('- '+o.texto);
  }
  const protector=[...retiradas,...ardor];
  const revision=avisosDespre().filter(a=>despreCopia.has(a.id)&&!despreDescartados.has(a.id)).map(a=>'- '+a.copia);
@@ -326,17 +327,18 @@ function renderOptimization(){
  const host=$('optimizationReview');host.replaceChildren();if(!items.length)return;
  const fo=fold(host,'opt','ajustes','Optimización terapéutica');const root=fo.body;
  const drugs=medicines().filter(x=>activos().includes(x)),found=new Set(drugs.map(x=>x.drugKey)),ibps=drugs.filter(x=>x.family==='ibp');
- const motivo=gastroproteccion(drugs,(m:any)=>m.brand||m.name);
- for(const med of ibps){
+ if(ibps.length&&!ibp())root.append(el('p','hint','Cargando la revisión del protector gástrico…'));
+ const motivo=ibp()?ibp().gastroproteccion(drugs,(m:any)=>m.brand||m.name):'';
+ if(ibp())for(const med of ibps){
   const state=ppiDecisions.get(med.id)||{pauta:false,opciones:[]};ppiDecisions.set(med.id,state);
   const clave='ibp-'+med.id,pane=el('details','clinicalTool');pane.open=openFolds.has(clave);pane.addEventListener('toggle',()=>{pane.open?openFolds.add(clave):openFolds.delete(clave);});
   pane.append(el('summary','','¿Sigue necesitando '+(med.drugKey||med.name).toLowerCase()+'?'));
   if(motivo){const x=el('p','caution');x.append(el('strong','','A favor de mantenerlo: '),document.createTextNode('toma '+motivo+'.'));pane.append(x);}
-  for(const [titulo,casos] of INDICACIONES){pane.append(el('p','ibpTitulo',titulo));const ul=el('ul','poliList');for(const c of casos)ul.append(el('li','',c));pane.append(ul);}
+  for(const [titulo,casos] of ibp().INDICACIONES){pane.append(el('p','ibpTitulo',titulo));const ul=el('ul','poliList');for(const c of casos)ul.append(el('li','',c));pane.append(ul);}
   const fila=el('div','ibpFila');
   const opcion=(texto:string,activa:()=>boolean,pulsar:()=>void)=>{const b=button(texto,()=>{pulsar();sync();},'segBtn');b.activa=activa;fila.append(b);};
   opcion('Pauta descendente',()=>state.pauta,()=>{state.pauta=!state.pauta;});
-  for(const o of OPCIONES)opcion(o.boton,()=>state.opciones.includes(o.id),()=>{state.opciones=state.opciones.includes(o.id)?state.opciones.filter((x:string)=>x!==o.id):[...state.opciones,o.id];});
+  for(const o of ibp().OPCIONES)opcion(o.boton,()=>state.opciones.includes(o.id),()=>{state.opciones=state.opciones.includes(o.id)?state.opciones.filter((x:string)=>x!==o.id):[...state.opciones,o.id];});
   const sync=()=>{for(const b of [...fila.children] as any[])b.setAttribute('aria-pressed',String(b.activa()));renderOrder();};
   pane.append(el('p','ibpTitulo','Añadir a la copia'),fila,el('p','','Antiácido y alginato: evitar en insuficiencia renal grave; el alginato aporta sodio. Famotidina: reducir la dosis con aclaramiento < 50 ml/min.'));
   const B='Optimización: protector gástrico';

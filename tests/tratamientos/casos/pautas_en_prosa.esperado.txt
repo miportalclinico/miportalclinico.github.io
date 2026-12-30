@@ -43,14 +43,14 @@ Carbonato calcico | 500 mg/400 UI | 1 unidad | VO | cada 24 h | franjas: de 1
 Omeprazol | 20 mg | 20 mg | VO | cada 24 h
 Atorvastatina | 40 mg | 40 mg | VO | cada 24 h | franjas: ce 1
 Bisoprolol | 2,5 mg | 2.5 mg | VO | cada 12 h | franjas: de 1, ce 1
-Sacubitrilo/valsartán (Sacubitrilo + valsartán) | - | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
+Sacubitrilo/valsartán (Sacubitrilo + valsartán) | 24/26 | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
 Dapagliflozina | 10 mg | 1 unidad | VO | cada 24 h | franjas: de 1
 Furosemida | 40 mg | 1 unidad | VO | cada 12 h | franjas: de 1, co 1
 Omeprazol | 20 mg | 20 mg | VO | cada 24 h
 Atorvastatina | 40 mg | 1 unidad | VO | cada 24 h | franjas: no 1
 Bisoprolol | 2,5 mg | 2.5 mg | VO | cada 12 h | franjas: de 1, ce 1
 Eplerenona | 25 mg | 0,5 unidad | VO | cada 24 h | franjas: de 0.5
-Sacubitrilo/valsartán (Sacubitrilo + valsartán) | - | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
+Sacubitrilo/valsartán (Sacubitrilo + valsartán) | 24/26 | 1 unidad | VO | cada 12 h | franjas: de 1, ce 1
 Dapagliflozina | 10 mg | 1 unidad | VO | cada 24 h | franjas: de 1
 Furosemida | 40 mg | 1 unidad | VO | cada 12 h | franjas: de 1, co 1
 Furosemida | 40 mg | 40 mg | VO | pauta 2-1-0 | franjas: de 2, co 1
@@ -59,3 +59,5 @@ Levotiroxina | - | - | VO | pauta variable
 Metamizol | 575 mg | 575 mg | VO | si precisa por dolor, máximo 3 al día
 Paracetamol | 1 g | 1 g | VO | cada 8 h | franjas: de 1, co 1, ce 1
     {revisar: No se copia: «alternando con metamizol».}
+Metamizol | - | - | - | -
+    {revisar: No se ha recuperado una dosis o pauta completa; no inferirla del envase.}

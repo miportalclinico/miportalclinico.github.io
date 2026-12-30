@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 30/12/2026 (Claude, lectores: revisión general de fallos).
 > Última actualización: 29/12/2026 (Claude, Analíticas: filtrado CKD-EPI 2021).
 > Última actualización: 29/12/2026 (Claude, Revisión de tratamientos: insulinas, semanales y mensuales).
 > Última actualización: 28/12/2026 (Claude, Vademécum: dudas 3 a 14 resueltas por Javier).
@@ -73,6 +74,18 @@
 > Última actualización: 08/12/2026 (Claude).
 
 
+
+## 30/12/2026 · Claude · Lectores: revisión general de fallos (elegido por Javier)
+
+Casos raros inventados contra los lectores de analíticas, tratamientos y Evolucionador. Una prueba por fallo en `tests/analiticas_fallos.test.js`, `tests/tratamientos_fallos.test.js` y `tests/evolucionador.test.js`. Comparado con la versión anterior en unos 15.800 textos: solo cambia lo que se quería corregir.
+
+- **Analíticas:** unidad pegada a la cifra, abreviaturas (Glu, Cr, Ca, Mg, P, leucos…), listas separadas por punto, «;», «/» o «|», «GOT/GPT 45/60», `K/µL`, `miles/mm3` y `G/L` (`cellUnit` en `texto.ts`; antes «12,5 K/µL» salía 13/mm3), valor previo entre paréntesis, «1,2 -> 1,8» como columnas, resultados detrás de un cultivo. Las cifras sin leer se nombran en «No reconocidas».
+- **Muestra hemolizada (decidido por Javier):** el resultado se incluye y lo dice el título, «- Bioquímica (muestra hemolizada): …»; sin bioquímica, en el primer apartado de esa muestra (`withoutHemolysis`/`hemolysisOf` en `muestra.ts`). Lo anulado, lo coagulado y «repetir por hemólisis» siguen fuera. En el evolucionador, el título solo se marca si todos los valores del apartado son de muestra hemolizada.
+- **Tratamientos:** `src/tratamientos/normalizar.ts` (nuevo) pasa a una sola forma las distintas escrituras (guiones largos, «1 y 1/2», «1/0/0», «1c/12h», «/día», «L-X-V», tablas con una columna por toma, pauta en la línea siguiente) y quita lo que no es medicación (alergias, dieta, controles). En `captador.ts`: «875/125 MG» ya no se divide, listas con « / » y « + », «alternando con», dosis entre paréntesis («antes 5 mg»), comentarios de la pauta estructurada.
+- **Dosis sin unidad** («Eutirox 88», «Adiro 100»): se copia la cifra como está escrita, sin suponer la unidad (`strengthOf` en el núcleo).
+- **Evolucionador:** separa por «Analítica 01/03/2026», «Fecha: 01/03/26», la fecha sola, «1 de marzo de 2026» y «AS 01/03» (`freeDates`), y admite tablas con una columna por fecha. Antes mezclaba todos los días en un bloque.
+- **Peso al abrir (límite de 200 KB):** los textos del IBP y las equivalencias de polipíldoras se descargan con `desprescripcion.js`, al abrir el apartado 4. El núcleo ya no lleva la lectura antigua sin captador. Quedan unos 175 bytes libres.
+- Sin tocar, a la espera del modelo de tarjeta: parches y diseño de las tarjetas.
 
 ## 29/12/2026 · Claude · Revisión de tratamientos: el aviso de tomas no mueve la tarjeta (pedido por Javier)
 
@@ -311,7 +324,7 @@
 - Sustituye al comportamiento descrito el 23/12. Tres bloques: «Urgencias (dd/mm)», «Hospitalización» (sin fecha) y «Al alta (dd/mm)». Cada analítica tiene casilla para incluirla (`f.use`) y tres botones (`f.mark`; lo deducido queda en `f.phase`). Desaparecen «Ingreso», «Evolución» y el desplegable «Seleccionar analíticas».
 - **Deducción (`classify()`):** Urgencias = las primeras del episodio con servicio Urgencias; Al alta = la última analítica general de la hospitalización en un día posterior a la primera, y lo que venga después. Lo posterior a un alta marcada a mano queda fuera si no se marca.
 - **Unión (`mergeGroup()`):** de cada prueba, un solo resultado: el primero (al alta, el último). La gasometría, la tira de orina y cada líquido van enteros, sin mezclar muestras. Un «pendiente» cede ante el resultado. Los cálculos usan solo una muestra.
-- **Incidencias de muestra:** `parse()` devuelve ahora `issues: [{kind, sections}]` (`src/analiticas/muestra.ts`: hemolizada, coagulada, lipémica, contaminada, diluida, error de extracción). Se prefiere otra muestra sin incidencia del mismo día o del contiguo; si no la hay, aviso en pantalla, nunca en el texto.
+- **Incidencias de muestra:** `parse()` devuelve ahora `issues: [{kind, sections}]` (`src/analiticas/muestra.ts`: hemolizada, coagulada, lipémica, contaminada, diluida, error de extracción). Se prefiere otra muestra sin incidencia del mismo día o del contiguo; si no la hay, aviso en pantalla (y la hemólisis, además, en el título del apartado).
 - **Seguimiento (`TRACK`):** casillas sin marcar al empezar y sin guardar, en Urgencias, en Hospitalización o en las dos, nunca en Al alta (cada sitio lleva solo sus valores; Hospitalización, desde el ingreso hasta el alta, sin los de Urgencias). Sin resumir, con «->» (no flechas Unicode), sin fechas, con sangría tras su apartado. Sin glucosa ni albúmina (Javier). «Gasometrías enteras»: una por renglón con día y hora; la de Urgencias y la del alta no se repiten.
 - Evolucionador compacto (Javier: botones demasiado grandes): estilos `.evoPanel`; apartados del seguimiento plegados.
 - El cuadro de texto desactiva las ligaduras: la letra Inter dibujaba «->» como una flecha.

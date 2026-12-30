@@ -30,6 +30,10 @@
     const integer = pair[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     return integer + (pair.length > 1 ? "," + pair[1] : "");
   }
+  function cellUnit(u) {
+    if (/(?:10\^?3|10³|10e3|10\^?9|10⁹)/.test(clean(u).replace(/\s/g, ""))) return u;
+    return /^(?:x\s*)?(?:10\s*(?:\*{1,2}|\^|e|exp)?\s*[39]|1\.?000|miles?|mil|k|g(?=\s*\/\s*l$))\s*(?:c[eé]l\S*)?\s*\/\s*(?:mm3|mm³|[uµμ]l|l)$/i.test(u.trim()) ? /\/\s*l$/i.test(u) ? "x10^9/L" : "x10^3/µL" : u;
+  }
   function asCells(v) {
     if (!v || !Number.isFinite(v.num)) return null;
     const unit = clean(v.unit).replace(/\s/g, "");
@@ -572,12 +576,20 @@
   var BARE_LIMIT = /^([a-zµμ%°][^\s<>≤≥]*(?:\s+[a-z*][^\s<>≤≥]*)*\s+)([<>≤≥])\s*=?\s*(\d+(?:[.,]\d+)*)\s*$/i;
   var FLAG_RE = /(?:^|\s)(HH|LL|H|L|\*{1,3})(?=\s|$)/;
   function extractValue(line) {
-    const m = line.match(/(?:^|\s|[:=\[])([<>]?\s*-?\d+(?:[.,]\d+)*)(?=\s|$|[%µuUI/\(\[*])/);
+    const m = line.match(/(?:^|\s|[:=\[])([<>]?\s*-?\d+(?:[.,]\d+)*)(?=\s|$|[%µuUI/\(\[*]|[,.;](?=\s|$)|(?:[mnpfkμ]?(?:g|mol|eq|osm|kat)|mm|fl|seg|s|x\s?10)(?![a-z]))/i);
     if (!m) return null;
     let n4 = numberOf(m[1]);
     if (!Number.isFinite(n4)) return null;
     const prefix = line.slice(0, m.index);
     let after = line.slice(m.index + m[0].length).trim();
+    let rest0 = "";
+    const cut = after.match(/^(?:[^\s\d,.;]{0,12}(?:\/[^\s,;]{1,14})?)?[,.;]\s+(?=[A-Za-zÁÉÍÓÚáéíóúñ])/);
+    if (cut) {
+      rest0 = after.slice(cut[0].length);
+      after = cut[0].replace(/[,.;]\s+$/, "");
+    }
+    const arrow = after.match(/^[^\d]{0,14}(?:-+>|→|=>)\s*([<>]?\d[\d.,]*)/);
+    after = after.replace(/[(\[]\s*(?:previ[oa]|anterior|ant\.)[^)\]]*[)\]]/i, " ").replace(/\(\s*(?:el\s+)?(?:\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|\d{1,2}-\d{1,2}-\d{4})\s*\)\s*$|\s+el\s+\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*$/i, "").replace(/\b(?:v\.?\s?[rn]\b\.?|valor(?:es)?\s+(?:de\s+)?(?:ref\S*|normal(?:es)?)|(?:intervalo|rango)(?:\s+de\s+ref\S*)?|normal|ref\S*)\s*:?\s*(?=[<>≤≥]?\s*\d|hasta|desde)/i, "").replace(/(\d)\s+a\s+(?=\d)/i, "$1 - ").replace(/\bhasta\s+(?=\d)/i, "<").replace(/\bdesde\s+(?=\d)/i, ">").trim();
     const more = after.match(/^((?:[<>]?-?\d+(?:[.,]\d+)?[*HL]?\s+)+)(?=[a-zµμ%])/i);
     const several = more && !/^10\s/.test(more[1]) ? more[1].trim() : "";
     let ref = detectRange(after), limit = null;
@@ -607,10 +619,10 @@
     if (ref && ref.text) rest = rest.replace(ref.text, " ");
     if (limit) rest = rest.replace(limit.text, " ");
     let flag = null;
-    const fm = rest.match(FLAG_RE);
+    const fm = rest.replace(/\([^()]*\)/g, (x) => " ".repeat(x.length)).match(FLAG_RE);
     if (fm) {
       flag = fm[1];
-      rest = rest.replace(FLAG_RE, " ");
+      rest = rest.slice(0, fm.index) + " " + rest.slice(fm.index + fm[0].length);
     }
     let unit = rest.replace(/(?:\b(?:alto|bajo|elevado|disminuido|normal|anormal|critico|crítico)\b|[↑↓!])/gi, "").trim();
     let extra = "";
@@ -623,7 +635,7 @@
       const pu = prefix.match(/\(([^()]{1,25})\)/);
       if (pu && !/\d+\s*[-–]/.test(pu[1])) unit = pu[1];
     }
-    unit = unit.replace(/^\(?CKD-EPI\)?$/i, "").replace(/\s*\(?[<>]\s*[\d.,]+\)?/g, "").replace(/^\s*\(CKD-EPI\)\s*/i, "").replace(/^\s*en funci[oó]n de la alb[uú]mina\s*/i, "").replace(/^\s*\((?:CK|ALP)\)\s*/i, "").replace(/\s+Densidad\b.*$/i, "").replace(/\s+NEG(?:ATIVO)?\s*$/i, "").replace(/^[\s:=;]+|[;,\.\s]+$/g, "").replace(/^\[|\]$/g, "").replace(/\s+/g, " ").slice(0, 44);
+    unit = unit.replace(/^\(?CKD-EPI\)?$/i, "").replace(/\s*\(?[<>]\s*[\d.,]+\)?/g, "").replace(/^\s*\(CKD-EPI\)\s*/i, "").replace(/^\s*en funci[oó]n de la alb[uú]mina\s*/i, "").replace(/^\s*\((?:CK|ALP)\)\s*/i, "").replace(/\s+Densidad\b.*$/i, "").replace(/\s+NEG(?:ATIVO)?\s*$/i, "").replace(/^[\s:=;]+|[;,\.\s]+$/g, "").replace(/^\[|\]$/g, "").replace(/\s+/g, " ").replace(/^(\S+) \1$/, "$1").slice(0, 44);
     const status = /\b(alto|elevado|high)\b|↑/.test(after) || flag === "H" || flag === "HH" ? "high" : /\b(bajo|disminuido|low)\b|↓/.test(after) || flag === "L" || flag === "LL" ? "low" : null;
     let abnormal = status;
     const comparator = (m[1].match(/^[<>]/) || [""])[0];
@@ -637,6 +649,8 @@
     const out = { num: n4, raw: m[1].trim(), unit, range: ref ? { low: ref.low, high: ref.high } : limit && limit.op === "<" ? { low: 0, high: limit.value } : null, abnormal, critical };
     if (limit) out.limit = limit.op + " " + displayNum(limit.value, 4);
     if (flag) out.flag = flag;
+    if (arrow) out.columns = arrow[1];
+    if (rest0) out.rest = rest0;
     if (several && !extra) out.columns = several;
     if (extra) {
       if (ref || limit) out.previous = extra;
@@ -645,12 +659,12 @@
     return out;
   }
   function numericOrQualitative(tail) {
-    const qual = tail.match(/^\s*\*{0,3}\s*(Negativo|Positivo|Normal|Trazas|Indicios|No detectado|Detectado)\b/i) || tail.match(/^\s*\*{0,3}\s*(\+{1,4})(?=\s|$)/);
+    const qual = tail.match(/^\s*\*{0,3}\s*(Negativ[oa]s?|Positiv[oa]s?|Normal(?!\s*:?\s*\d)|Trazas|Indicios|No detectad[oa]|Detectad[oa]|Indetectable)\b/i) || tail.match(/^\s*\*{0,3}\s*(\+{1,4})(?=\s|$)/);
     if (qual) return { num: NaN, raw: qual[1], unit: "", range: null, abnormal: null, qualitative: true };
     return extractValue(tail);
   }
   function explicitPending(line) {
-    return /^(?:pendiente|en\s+estudio|en\s+proceso|pendiente\s+de\s+resultado)\b/i.test(line.trim());
+    return /^(?:pendiente|en\s+estudio|en\s+proceso|en\s+curso|pendiente\s+de\s+resultado)\b/i.test(line.trim());
   }
   var THOUSANDS_KEYS = /* @__PURE__ */ new Set(["dimero_d", "ntprobnp", "bnp", "ferritina", "cpk", "ldh", "tg", "col_total", "b12", "troponina", "plaquetas", "leucocitos", "neutro", "linfo", "retic_abs", "fibrinogeno", "ast", "alt", "ggt", "alp", "amilasa", "lipasa", "glucosa", "urea", "psa", "ca125", "ca199", "cea", "igE", "ige", "pth", "haptoglobina", "paracetamol", "etanol"]);
   var DECIMAL3_KEYS = /* @__PURE__ */ new Set(["densidad", "ph", "ph_orina", "inr", "creatinina", "tsh", "ft4", "ft3", "pct", "hb", "lactato", "potasio", "magnesio", "fosforo", "calcio", "bili_total", "bili_directa", "vitd"]);
@@ -811,7 +825,7 @@
     ["chcm", "CHCM", "CHCM", "hemograma", "concentracion de hemoglobina corpuscular media|concentracion de hemoglobina corpuscular|chcm|mchc"],
     ["ade", "ADE", "ADE", "hemograma", "amplitud de distribucion eritrocitaria|ancho de distribucion eritrocitaria|rdw-cv|rdw|ade"],
     ["hematíes", "Hematíes", "Hematíes", "hemograma", "hematies|eritrocitos|rbc"],
-    ["leucocitos", "Leucocitos", "Leucocitos", "hemograma", "recuento de leucocitos|globulos blancos|leucocitos|wbc"],
+    ["leucocitos", "Leucocitos", "Leucocitos", "hemograma", "recuento de leucocitos|globulos blancos|leucocitos|leucos|wbc"],
     ["neutro", "Neutrófilos", "Neutrófilos", "hemograma", "neutrofilos absolutos|neutrofilos|neutros"],
     ["linfo", "Linfocitos", "Linfocitos", "hemograma", "linfocitos absolutos|linfocitos|linfos"],
     ["mono", "Monocitos", "Monocitos", "hemograma", "monocitos"],
@@ -843,30 +857,31 @@
     ["tp_act", "Actividad de protrombina", "actividad de protrombina", "coagulacion", "actividad de protrombina"],
     ["fibrinogeno", "Fibrinógeno", "fibrinógeno", "coagulacion", "fibrinogeno"],
     ["dimero_d", "Dímero D", "dímero D", "coagulacion", "dimero d|d-dimero"],
-    ["glucosa", "Glucosa", "glucosa", "bioquimica", "glucosa|glucemia"],
+    ["glucosa", "Glucosa", "glucosa", "bioquimica", "glucosa|glucemia|glu"],
     ["urea", "Urea", "urea", "bioquimica", "urea"],
-    ["creatinina", "Creatinina", "creatinina", "bioquimica", "creatinina|creat"],
-    ["fg", "Filtrado glomerular", "FGe", "bioquimica", "filtrado glomerular estimado|tasa de filtracion glomerular|fg estimado|fg-e|egfr|ckd-epi|fge"],
+    ["creatinina", "Creatinina", "creatinina", "bioquimica", "creatinina|creat|cr"],
+    ["fg", "Filtrado glomerular", "FGe", "bioquimica", "filtrado glomerular estimado|tasa de filtracion glomerular|tasa de filtrado glomerular|filtrado glomerular|fg estimado|fg-e|egfr|ckd-epi|fge|fg"],
     ["sodio", "Sodio", "Na", "bioquimica", "sodio|na+|na"],
+    ["sodio_corr", "Sodio corregido", "sodio corregido", "bioquimica", "sodio corregido por glucosa|sodio corregido por glucemia|sodio corregido por la glucemia|sodio corregido|na corregido"],
     ["potasio", "Potasio", "K", "bioquimica", "potasio|k+|k"],
     ["cloro", "Cloro", "Cl", "bioquimica", "cloruro|cloro|cl-|cl"],
     ["osmol_calc", "Osmolalidad calculada", "osmolalidad calculada", "bioquimica", "osmolalidad calculada|osmolaridad calculada|osmolalidad plasmatica calculada|osmolalidad serica calculada"],
     ["osmol", "Osmolalidad", "osmolalidad", "bioquimica", "osmolalidad serica|osmolalidad plasmatica|osmolalidad en suero|osmolalidad|osmolaridad serica|osmolaridad plasmatica|osmolaridad"],
-    ["calcio", "Calcio", "calcio", "bioquimica", "calcio total|calcio"],
+    ["calcio", "Calcio", "calcio", "bioquimica", "calcio total|calcio|ca"],
     ["calcio_corr", "Calcio corregido", "calcio corregido", "bioquimica", "calcio corregido"],
-    ["magnesio", "Magnesio", "magnesio", "bioquimica", "magnesio"],
-    ["fosforo", "Fosfato", "fosfato", "bioquimica", "fosforo|fosfato"],
+    ["magnesio", "Magnesio", "magnesio", "bioquimica", "magnesio|mg"],
+    ["fosforo", "Fosfato", "fosfato", "bioquimica", "fosforo|fosfato|p"],
     // «Se» no es alias del selenio: se confundiría con frases como «Se reciben 2 tubos».
     ["zinc", "Zinc", "zinc", "bioquimica", "zinc en suero|zinc serico|zinc plasmatico|zinc|cinc|zn"],
     ["cobre", "Cobre", "cobre", "bioquimica", "cobre en suero|cobre serico|cobre plasmatico|cobre|cu"],
     ["selenio", "Selenio", "selenio", "bioquimica", "selenio en suero|selenio serico|selenio plasmatico|selenio"],
     ["plomo", "Plomo", "plomo", "bioquimica", "plomo en sangre total|plomo en sangre|plomo|pb"],
-    ["proteinas", "Proteínas totales", "proteínas", "bioquimica", "proteinas totales|proteinas sericas totales|proteinas"],
+    ["proteinas", "Proteínas totales", "proteínas", "bioquimica", "proteinas totales|proteinas sericas totales|prot. totales|prot totales|proteinas"],
     ["albumina", "Albúmina", "albúmina", "bioquimica", "albumina serica|albumina"],
     ["urato", "Urato", "urato", "bioquimica", "acido urico|urato|uricemia"],
-    ["bili_total", "Bilirrubina total", "bilirrubina total", "bioquimica", "bilirrubina total|bilirrubina"],
-    ["bili_directa", "Bilirrubina directa", "bilirrubina directa", "bioquimica", "bilirrubina directa|bilirrubina conjugada"],
-    ["bili_indirecta", "Bilirrubina indirecta", "bilirrubina indirecta", "bioquimica", "bilirrubina indirecta|bilirrubina no conjugada"],
+    ["bili_total", "Bilirrubina total", "bilirrubina total", "bioquimica", "bilirrubina total|bilirrubina t|bili total|bili t|bt|bilirrubina"],
+    ["bili_directa", "Bilirrubina directa", "bilirrubina directa", "bioquimica", "bilirrubina directa|bilirrubina conjugada|bilirrubina d|bili directa|bili d"],
+    ["bili_indirecta", "Bilirrubina indirecta", "bilirrubina indirecta", "bioquimica", "bilirrubina indirecta|bilirrubina no conjugada|bilirrubina i|bili indirecta|bili i"],
     ["cpk", "CPK", "CPK", "bioquimica", "creatinfosfoquinasa|creatinquinasa|creatin quinasa|creatina quinasa|ck total|cpk|ck"],
     ["ldh", "LDH", "LDH", "bioquimica", "lactato deshidrogenasa|ldh|ld"],
     ["ast", "GOT/AST", "GOT", "bioquimica", "aspartato aminotransferasa|transaminasa got|got|ast|asat"],
@@ -874,12 +889,12 @@
     ["ggt", "GGT", "GGT", "bioquimica", "gamma glutamil transferasa|gamma gt|gamma-gt|ggt"],
     ["amilasa", "Amilasa", "amilasa", "bioquimica", "amilasa serica|amilasa"],
     ["lipasa", "Lipasa", "lipasa", "bioquimica", "lipasa serica|lipasa"],
-    ["alp", "Fosfatasa alcalina", "FA", "bioquimica", "fosfatasa alcalina|alp|fa"],
+    ["alp", "Fosfatasa alcalina", "FA", "bioquimica", "fosfatasa alcalina|f. alcalina|f alcalina|alp|fa"],
     ["ferritina", "Ferritina", "ferritina", "ferrico", "ferritina"],
     ["transferrina", "Transferrina", "transferrina", "ferrico", "transferrina"],
     ["sat_trans", "Índice de saturación de transferrina", "IST", "ferrico", "indice de saturacion de la transferrina|indice de saturacion de transferrina|saturacion de transferrina|saturacion transferrina|ist"],
     ["hierro", "Hierro", "hierro", "ferrico", "hierro serico|sideremia|hierro"],
-    ["col_total", "Colesterol total", "colesterol total", "lipidico", "colesterol total|colesterol"],
+    ["col_total", "Colesterol total", "colesterol total", "lipidico", "colesterol total|col. total|col total|colesterol"],
     ["col_hdl", "Colesterol HDL", "HDL", "lipidico", "colesterol hdl|colesterol de hdl|colesterol-hdl|hdl-colesterol|hdl colesterol|c-hdl|chdl|hdl"],
     ["col_ldl", "Colesterol LDL", "LDL", "lipidico", "colesterol ldl calculado|colesterol ldl directo|colesterol ldl|colesterol de ldl|colesterol-ldl|ldl-colesterol|ldl colesterol|ldl calculado|ldl directo|c-ldl|cldl|ldl"],
     ["col_vldl", "Colesterol VLDL", "VLDL", "lipidico", "colesterol vldl calculado|colesterol vldl|colesterol de vldl|vldl-colesterol|vldl colesterol|c-vldl|vldl"],
@@ -888,7 +903,7 @@
     ["lpa", "Lipoproteína (a)", "Lp(a)", "lipidico", "lipoproteina (a)|lipoproteina a|lp(a)"],
     ["apoa", "Apolipoproteína A", "Apo-A", "lipidico", "apolipoproteina a1|apolipoproteina a|apo-a1|apo-a"],
     ["apob", "Apolipoproteína B", "Apo-B", "lipidico", "apolipoproteina b|apo-b"],
-    ["hba1c", "HbA1c", "HbA1c", "diabetico", "hemoglobina glicosilada|hemoglobina glicada|hba1c"],
+    ["hba1c", "HbA1c", "HbA1c", "diabetico", "hemoglobina glicosilada|hemoglobina glicada|hemoglobina a1c|hb glicosilada|hb glicada|hb a1c|hba1c|a1c"],
     ["cpeptido", "Péptido C", "péptido C", "diabetico", "peptido c"],
     ["upcr", "Cociente proteínas/creatinina en orina", "proteínas/creatinina", "orina_bioq", "cociente proteinas/creatinina|relacion proteinas creatinina|proteinas/creatinina|upcr|rpc"],
     ["prot_orina", "Proteínas totales en orina", "proteínas totales", "orina_bioq", "proteinas totales en orina|proteinas totales orina"],
@@ -897,10 +912,12 @@
     ["ft4", "T4 libre", "T4L", "hormonas", "tiroxina libre|t4 libre|t4l|ft4"],
     ["ft3", "T3 libre", "T3L", "hormonas", "triyodotironina libre|t3 libre|t3l|ft3"],
     ["cortisol", "Cortisol", "cortisol", "hormonas", "cortisol"],
-    ["vitd", "25-OH vitamina D", "25-OH vitamina D", "vitaminas", "25-oh vitamina d|25 hidroxi vitamina d|vitamina d"],
-    ["b12", "Vitamina B12", "vitamina B12", "vitaminas", "vitamina b12|cobalamina|b12"],
+    ["vitd", "25-OH vitamina D", "25-OH vitamina D", "vitaminas", "25-oh vitamina d|25 hidroxi vitamina d|vit. d|vit d|vitamina d"],
+    ["b12", "Vitamina B12", "vitamina B12", "vitaminas", "vitamina b12|vit. b12|vit b12|cobalamina|b12"],
     ["folato", "Folato", "folato", "vitaminas", "acido folico|folato|folico"],
-    ["troponina", "Troponina", "troponina", "cardiacos", "troponina t ultrasensible|troponina i ultrasensible|troponina t|troponina i|troponina"],
+    ["troponina", "Troponina", "troponina", "cardiacos", "troponina t ultrasensible|troponina i ultrasensible|hs-ctnt|hs-ctni|hs-tnt|hs-tni|tnt-hs|tni-hs|ctnt|ctni|tnt|tni|troponina t|troponina i|troponina"],
+    ["ck_mb", "CK-MB", "CK-MB", "cardiacos", "creatinquinasa mb|creatinquinasa-mb|creatina quinasa mb|cpk-mb|cpk mb|ck-mb masa|ck-mb|ck mb"],
+    ["mioglobina", "Mioglobina", "mioglobina", "cardiacos", "mioglobina"],
     ["ntprobnp", "NT-proBNP", "NT-proBNP", "cardiacos", "nt-probnp|nt probnp"],
     ["bnp", "BNP", "BNP", "cardiacos", "bnp"],
     ["ana", "ANA", "ANA", "autoinmunidad", "anticuerpos antinucleares|ana"],
@@ -933,7 +950,7 @@
     ["lactato", "Lactato", "lactato", "gasometria", "acido lactico|lactato"],
     ["co2_total", "CO₂ total", "CO₂ total", "gasometria", "dioxido de carbono total|dioxido carbono total|co2 total"],
     ["be_std", "Exceso de bases estándar", "EB estándar", "gasometria", "exceso de bases estandar"],
-    ["be", "Exceso de bases", "EB", "gasometria", "exceso de bases"],
+    ["be", "Exceso de bases", "EB", "gasometria", "exceso de bases|exceso de base|eb|be"],
     ["pcr", "Proteína C reactiva", "PCR", "pcr", "proteina c reactiva|proteina c-reactiva|pcr|crp"],
     ["pct", "Procalcitonina", "Procalcitonina", "pct", "procalcitonina serica (pct)|procalcitonina (pct)|procalcitonina serica|procalcitonina"]
   ];
@@ -978,9 +995,33 @@
     }
     ALIASES.sort((a, b) => b.alias.length - a.alias.length);
   }
+  var OTHER_TEST = {
+    cpk: /^[\s-]*(?:mb|bb|mm)\b|^\s*isoenzim/,
+    hb: /^\s*(?:fetal|libre|plasmatica|a1c?\b|a2\b|[acfs]\b|reticuloc|glic)/,
+    albumina: /^\s*(?:glic|modific)/,
+    glucosa: /^\s*(?:media|estimada|postpr|curva|(?:a\s+l[ao]s\s+|tras\s+)?\d+\s*(?:h|horas?|min|minutos|')(?![a-z]))/,
+    linfo: /^\s*(?:atip|reactiv|t\b|b\b|nk\b|cd\d)/,
+    plaquetas: /^\s*(?:inmad|gigant|reticul)/,
+    amilasa: /^\s*pancrea/,
+    transferrina: /^\s*(?:receptor|soluble|deficiente)/,
+    tsh: /^\s*(?:receptor|recept)/,
+    vitd: /^\s*1[.,]25\s*(?:-|\(|oh|dihid)/,
+    bili_total: /^\s*(?:direct|indirect|conjug|no conj|esterif|delta)/
+  };
+  var RATIO_SECTIONS = /* @__PURE__ */ new Set(["bioquimica", "hemograma", "gasometria", "lipidico", "coagulacion", "ferrico"]);
+  var SHORT_CASE = { ca: /^Ca/, mg: /^Mg/, p: /^P/, cr: /^Cr/, glu: /^(?:Glu|GLU|glu)/, bt: /^BT/, be: /^BE/, eb: /^EB/, fg: /^FG/, a1c: /^[Aa]1[Cc]/, "bilirrubina i": /^./, "bilirrubina d": /^./, "bilirrubina t": /^./, "bili i": /^./, "bili d": /^./, "bili t": /^./, tnt: /^TnT/i, tni: /^TnI/i };
+  function aliasOk(a, norm, src) {
+    const rest = norm.slice(a.alias.length);
+    const same = SHORT_CASE[a.alias];
+    if (same && (!same.test(src) || !/^\s*(?:$|(?:\([^()\d]{1,20}\)|\((?:mmol|m?eq)\/l\))?\s*[:=]?\s*\*{0,3}\s*(?:[<>]?\s*-?\d|pendiente))/.test(rest))) return false;
+    if (a.alias === "ca" && /^\s*(?:19|15|72|27|50|125|242)(?![\d]*[.,]?\d*\s*mg)/.test(rest)) return false;
+    if (OTHER_TEST[a.key]?.test(rest)) return false;
+    if (RATIO_SECTIONS.has(a.section) && !a.alias.includes("/") && /^\s*\/\s*[a-z][a-z0-9]/.test(rest) && !/^\s*\/\s*(?:s?got|s?gpt|ast|alt|asat|alat|tg[op])\b/.test(rest) && !/^\s*\/\s*(?:mm3|ul|l|dl|ml)\b/.test(rest)) return false;
+    return true;
+  }
   var NEVER = /* @__PURE__ */ new Set(["hematíes"]);
   var ENZYMES = /* @__PURE__ */ new Set(["cpk", "ldh", "ast", "alt", "ggt", "alp", "amilasa", "lipasa"]);
-  var FIELD_ORDER = { bioquimica: ["glucosa", "urea", "creatinina", "fg", "urato", "proteinas", "albumina", "sodio", "potasio", "cloro", "calcio", "calcio_corr", "calcio_ionico", "calcio_ionico_ph", "magnesio", "fosforo", "zinc", "cobre", "selenio", "plomo", "osmol", "osmol_calc", "cpk", "ldh", "ast", "alt", "bili_total", "bili_directa", "bili_indirecta", "ggt", "alp", "amilasa", "lipasa", "amonio", "haptoglobina", "prealbumina", "ceruloplasmina", "homocisteina", "cistatina", "alfa1at", "eca", "il6"], proteinograma: FRACTION_ORDER, ferrico: ["hierro", "ferritina", "transferrina", "sat_trans"], lipidico: ["col_total", "col_hdl", "col_ldl", "col_non_hdl", "col_vldl", "tg", "lpa", "apoa", "apob", "ratio_ct_hdl", "ratio_ldl_hdl"], diabetico: ["hba1c", "cpeptido"], orina: ["densidad", "ph_orina", "leucocitos_orina", "hematíes_orina", "nitrito_orina", "glucosa", "glucosa_orina", "proteinas", "cetonas_orina", "urobilinogeno_orina", "bili_orina", "creatinina_orina", "prot_orina", "upcr", "urea_orina", "albumina_orina", "uacr", "sodio_orina", "sodio_creat_orina", "potasio_orina", "potasio_creat_orina", "cloro_orina", "calcio_orina", "magnesio_orina", "fosforo_orina", "zinc_orina", "cobre_orina", "selenio_orina", "plomo_orina", "bun_creat_orina"], coagulacion: ["tp", "tp_ratio", "tp_act", "inr", "tpta", "tpta_ratio", "fibrinogeno", "dimero_d", "antitrombina"], hormonas: ["tsh", "ft4", "ft3", "tiroglobulina", "pth", "cortisol", "acth", "aldosterona", "renina", "prolactina", "fsh", "lh", "estradiol", "progesterona", "testo", "testo_libre", "shbg", "dheas", "oh17p", "gh", "igf1", "insulina"], vitaminas: ["b12", "folato", "vitd"], cardiacos: ["troponina", "ntprobnp", "bnp"], tumorales: ["cea", "ca199", "ca125", "ca153", "afp", "psa_total", "psa_libre", "bhcg", "nse", "cyfra211", "cromogranina_a", "calcitonina", "scc"] };
+  var FIELD_ORDER = { bioquimica: ["glucosa", "urea", "creatinina", "fg", "urato", "proteinas", "albumina", "sodio", "sodio_corr", "potasio", "cloro", "calcio", "calcio_corr", "calcio_ionico", "calcio_ionico_ph", "magnesio", "fosforo", "zinc", "cobre", "selenio", "plomo", "osmol", "osmol_calc", "cpk", "ldh", "ast", "alt", "bili_total", "bili_directa", "bili_indirecta", "ggt", "alp", "amilasa", "lipasa", "amonio", "haptoglobina", "prealbumina", "ceruloplasmina", "homocisteina", "cistatina", "alfa1at", "eca", "il6"], proteinograma: FRACTION_ORDER, ferrico: ["hierro", "ferritina", "transferrina", "sat_trans"], lipidico: ["col_total", "col_hdl", "col_ldl", "col_non_hdl", "col_vldl", "tg", "lpa", "apoa", "apob", "ratio_ct_hdl", "ratio_ldl_hdl"], diabetico: ["hba1c", "cpeptido"], orina: ["densidad", "ph_orina", "leucocitos_orina", "hematíes_orina", "nitrito_orina", "glucosa", "glucosa_orina", "proteinas", "cetonas_orina", "urobilinogeno_orina", "bili_orina", "creatinina_orina", "prot_orina", "upcr", "urea_orina", "albumina_orina", "uacr", "sodio_orina", "sodio_creat_orina", "potasio_orina", "potasio_creat_orina", "cloro_orina", "calcio_orina", "magnesio_orina", "fosforo_orina", "zinc_orina", "cobre_orina", "selenio_orina", "plomo_orina", "bun_creat_orina"], coagulacion: ["tp", "tp_ratio", "tp_act", "inr", "tpta", "tpta_ratio", "fibrinogeno", "dimero_d", "antitrombina"], hormonas: ["tsh", "ft4", "ft3", "tiroglobulina", "pth", "cortisol", "acth", "aldosterona", "renina", "prolactina", "fsh", "lh", "estradiol", "progesterona", "testo", "testo_libre", "shbg", "dheas", "oh17p", "gh", "igf1", "insulina"], vitaminas: ["b12", "folato", "vitd"], cardiacos: ["troponina", "ntprobnp", "bnp"], tumorales: ["cea", "ca199", "ca125", "ca153", "afp", "psa_total", "psa_libre", "bhcg", "nse", "cyfra211", "cromogranina_a", "calcitonina", "scc"] };
   function sorted(items, section) {
     const order = FIELD_ORDER[section];
     if (!order) return items;
@@ -996,6 +1037,15 @@
   var URINE = ["orina", "orina_sistema", "orina_bioq"];
   var SPECIMEN = /\b(?:muestra|suero|plasma|tubo|especimen)\b/;
   var NEGATED = /\b(?:no|sin|ausencia|ausente|negativ[oa]|descart\w*)\b|\bindice\b(?!.*(?:\+|ligera|moderada|intensa|marcada|positiv))|\bhemolisis\s*[:=]?\s*\d/;
+  var HEMOLYSED = /[\s(\[,;:.*-]*(?:(?:muestra|suero|plasma|tubo|esp[eé]cimen)\s+)?(?:(?:muy|algo|ligera(?:mente)?|leve(?:mente)?|moderada(?:mente)?|intensa(?:mente)?|con|presenta)\s+)*(?:hemolizad[ao]|muestra\s+hemol[ií]tica|hem[oó]lisis(?:\s+(?:ligera|leve|moderada|intensa|marcada))?)[\s)\].+]*$/i;
+  function withoutHemolysis(line) {
+    const between2 = line.replace(/\s*\(?(?:muestra\s+)?hemolizad[ao]\)?\s*:?\s*(?=[<>]?\d)/i, " ");
+    if (between2 !== line && !/anulad/i.test(line)) return between2;
+    const m = HEMOLYSED.exec(line);
+    if (!m || !m.index || NEGATED.test(clean(line))) return null;
+    const rest = line.slice(0, m.index).trim();
+    return /[a-z]\S*.*\d/i.test(rest) && !/anulad|no\s+procede|repetir|no\s+se\b|\bpor$|\b(?:sugiere|sugestiv[oa]|compatible|posible|probable|anemia|de|a)$|\bindice\b/i.test(clean(rest)) ? rest : null;
+  }
   function sampleIssue(line, section) {
     const t = clean(line);
     let kind = "", sections = [];
@@ -1020,6 +1070,9 @@
     else if (section === "cultivos" || section === "liquidos") return null;
     else if (section === "gasometria" || section === "coagulacion" || section === "hemograma") sections = [section];
     return { kind, sections };
+  }
+  function hemolysisOf(sections, issues) {
+    for (const s of sections) if (!issues.some((x) => x.kind === "hemolizada" && x.sections.includes(s))) issues.push({ kind: "hemolizada", sections: SERUM.includes(s) ? SERUM : [s] });
   }
 
   // ../src/analiticas/sedimento.ts
@@ -1268,12 +1321,12 @@
 
   // ../src/analiticas/filas.ts
   function matchEntry(line) {
-    const norm = clean(line).replace(/^[\-•\s]+/, "");
+    const norm = clean(line).replace(/^[\-•\s]+/, ""), src = line.replace(/^[\-•\s]+/, "");
     let found = null;
     for (const a of ALIASES) {
       if (norm.startsWith(a.alias)) {
         const next = norm[a.alias.length] || "";
-        if (next && !/[^\p{L}\p{N}]/u.test(next) || !monoAliasOk(a.key, a.alias, norm)) continue;
+        if (next && !/[^\p{L}\p{N}]/u.test(next) || !monoAliasOk(a.key, a.alias, norm) || !aliasOk(a, norm, src)) continue;
         found = a;
         break;
       }
@@ -1314,13 +1367,14 @@
       const idx = n4.indexOf(a.alias);
       if (idx !== 0) continue;
       const next = n4[a.alias.length] || "";
-      if (next && /[\p{L}\p{N}]/u.test(next) || !monoAliasOk(a.key, a.alias, n4)) continue;
+      if (next && /[\p{L}\p{N}]/u.test(next) || !monoAliasOk(a.key, a.alias, n4) || !aliasOk(a, n4, line.trim())) continue;
       return { ...a, pos: idx, length: a.alias.length };
     }
     return null;
   }
   function isHeader(gn) {
     if (/^(?:hemograma)(?:\s+hemograma)?$/.test(gn)) return "hemograma";
+    if (/^orina\s+(?:de\s+|en\s+)?24\s*h(?:oras)?$|^bioquimica\s+(?:de|en)\s+orina\s+(?:de\s+)?24\s*h(?:oras)?$/.test(gn)) return "orina";
     if (/^(?:sistematico orina|sistematico de orina|sedimento urinario)$/.test(gn)) return "orina";
     if (/^(?:analisis de orina|urianalisis|sedimento microscopico)(?:\s|$)/.test(gn)) return "orina";
     if (/^coacgoualgaucliaocnion$/.test(gn)) return "coagulacion";
@@ -1339,8 +1393,15 @@
     if (/^(?:coagulacion|vitaminas|perfil ferrico|autoinmunidad|gasometria)(?:\s+.*)?$/.test(gn)) return gn.split(" ")[0];
     return "";
   }
+  function tidyRows(t) {
+    return t.replace(/^[ \t]*(?:[-•*·▪●–]+[ \t]+|\d{1,2}[.)][ \t]+)(?=[A-Za-zÁÉÍÓÚáéíóú])(?!(?:prevenci|rcv|riesgo|muy alto|moderado))/gmi, "").replace(/^[^;\n]{2,80};\s*[<>*]?\s*-?\d[\d.,]*\s*;[^\n]*$/gm, (x) => x.replace(/\s*;\s*/g, " ")).replace(/(^|[\s:])(\d{1,3})[ \u202f\u2009](\d{3})(?=[ \t]*(?:c[eé]l\S*)?\/[ \t]*(?:mm3|mm³|[uµμ]l))/gim, "$1$2.$3").replace(/\bac\.?[ \t]+(?=(?:f[oó]lico|[uú]rico|l[aá]ctico|valproico|micofen[oó]lico)\b)/gi, "ácido ").replace(/^([ \t]*gasometr[ií]a\b[^:\n]{0,40}):?[ \t]+(?=pH\b[\s:]*\d)/gim, "$1\n").replace(/^[ \t]*((?:anal[ií]tica|laboratorio|as|hemograma|bioqu[ií]mica|coagulaci[oó]n|orina|gasometr[ií]a)[^:\n\d]{0,30}):[ \t]*(?=\S)([^\n]*)$/gim, (x, h, b) => matchEntry(b) && /\d/.test(b) && numericOrQualitative(b.slice(matchEntry(b).alias.length)) ? (/^(?:anal|labor|as\b)/i.test(h) ? "" : h + "\n") + b : x).replace(/^[ \t]*(l[ií]quido\s+[a-záéíóú]+|LCR)[ \t]*:[ \t]*([^\n]+)$/gim, (x, h, b) => {
+      const p = b.split(/[,;]\s+(?=[A-Za-zÁÉÍÓÚáéíóú])/);
+      return p.length > 1 && fluidHeader(h) && p.every((y) => fluidAnalytePrefix(y) && /\d/.test(y)) ? p.map((y) => h + ": " + y.replace(/\.\s*$/, "")).join("\n") : x;
+    });
+  }
   function normalizeSource(source) {
     let t = String(source || "").replace(/&#x([0-9a-f]+);/gi, (_, n4) => String.fromCodePoint(parseInt(n4, 16))).replace(/&#(\d+);/g, (_, n4) => String.fromCodePoint(+n4)).replace(/&nbsp;/gi, " ").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&amp;/gi, "&").replace(/\\\*/g, "*").replace(/\*\*/g, "").replace(/\\\|/g, "|").replace(/\r/g, "").replace(/[\u00a0\u200b\u200c\u200d]/g, " ").replace(/([\p{L})\]])\s*\.{3,}\s*(?=[<>≤≥]?\s*-?\d)/gu, "$1 ").replace(/(^|[ \t|])(\*{1,3})(?=[<>≤≥]?\s*-?\d)/gm, "$1$2 ").replace(/^(.*\bfiltrado glomerular\b.*\d.*?)\s+indicador\s+erc\b.*$/gim, "$1");
+    t = tidyRows(t);
     const copiedViewer = /(?:\|[^\n]*\bTEL\s*:|\|\s*[-:]+\s*\|)/i.test(t);
     t = t.split("\n").map((l) => {
       if (/^\s*\|.*\|\s*$/.test(l)) {
@@ -1547,9 +1608,14 @@
   var ADMIN_LINE = /^(?:fecha(?:\s+de)?|f\.?(?:\s*ingr|\s*firma)|paciente|solicitante|solicitado\s+por|procedencia|petici[oó]n|n[º°uú]mero|laboratorio|hospital|servicio\s+(?:extreme[nñ]o|de)|muestra|sexo|edad|unidad|identificador|secci[oó]n|observaciones|comentarios\s+generales|nombre|apellidos|cip|dni|nss|domicilio|poblaci[oó]n|provincia|cama|centro\s+solicitante|diagn[oó]stico|categ\.?)\b/i;
   var PERSONAL_LINE = /(?:\b(?:dni|nie|cip|nss|nhc|n\.?\s*h\.?\s*c|fn|f\.?\s*nac(?:imiento)?|fecha\s+de\s+nacimiento|domicilio|direcci[oó]n|tlf|tel[eé]fono|m[oó]vil|nombre|apellidos?|paciente|identificador|n[ºo°]?\s*(?:de\s+)?historia|historia\s+cl[ií]nica|cama|habitaci[oó]n|solicitante|validado\s+por|m[eé]dico|facultativo)\s*[:.]|\b(?:nhc|dni|nie|cip|nss)\b\s*[:.\-]?\s*[A-Z]{0,4}\d|\bdatos\s+del\s+paciente\b|\bnombre\s+y\s+apellidos\b|\b\d{8}\s?[A-HJ-NP-TV-Z]\b|\b[XYZ]\d{7}\s?[A-Z]\b)/i;
   function splitAnalytes(line) {
+    const RNG = "(?:\\s*[(\\[][^()\\[\\]]*[)\\]])?";
+    const both = line.match(new RegExp("^([A-Za-zÁÉÍÓÚáéíóúñ ]{4,24}?)[\\s:]+([\\d.,]+\\s*%" + RNG + ")[\\s,;]+\\(?([\\d.,]+\\s*(?:x\\s*)?(?:10|\\/|miles|k\\/)[^()]*" + RNG + ")\\)?\\s*$", "i")) || line.match(new RegExp("^([A-Za-zÁÉÍÓÚáéíóúñ ]{4,24}?)[\\s:]+([\\d.,]+\\s*(?:x\\s*)?(?:10|\\/|miles|k\\/)[^()%]*?" + RNG + ")[\\s,;]+\\(?([\\d.,]+\\s*%" + RNG + ")\\)?\\s*$", "i"));
+    if (both && ["neutro", "linfo", "mono", "eos", "baso", "retic"].includes(matchEntry(both[1])?.key || "")) return [both[1] + " " + both[2], both[1] + " " + both[3]];
+    const pair = line.match(/^\s*(GOT|AST|GPT|ALT)\s*\/\s*(GOT|AST|GPT|ALT)\s*:?\s*(\d[\d.,]*)\s*\/\s*(\d[\d.,]*)\s*(\S*)\s*$/i);
+    if (pair && /ast|got/i.test(pair[1]) !== /ast|got/i.test(pair[2])) return [pair[1] + " " + pair[3] + " " + pair[5], pair[2] + " " + pair[4] + " " + pair[5]].map((x) => x.trim());
     if (line.length > 220 || !/\d/.test(line)) return [line];
     const cuts = [0];
-    const re = /([,;]\s*|\d(?:\s*[a-zµμ%°\/^0-9]{1,12})?\s+)(?=[A-Za-zÁÉÍÓÚáéíóúÑñ])/g;
+    const re = /([,;]\s*|\.\s+|\s[\/|–-]\s+|\d(?:\s*[a-zµμ%°\/^0-9]{1,12})?\s+)(?=[A-Za-zÁÉÍÓÚáéíóúÑñ])/g;
     let m;
     while (m = re.exec(line)) {
       const at = m.index + m[0].length;
@@ -1558,7 +1624,7 @@
       re.lastIndex = at;
     }
     if (cuts.length < 2) return [line];
-    const parts = cuts.map((c, i) => line.slice(c, cuts[i + 1]).replace(/[,;\s]+$/, "").trim());
+    const parts = cuts.map((c, i) => line.slice(c, cuts[i + 1]).replace(/(?:[,;.\s]|\s[\/|–-])+$/, "").trim());
     const ok = parts.every((p) => {
       const a = matchEntry(p);
       if (!a) return false;
@@ -2153,6 +2219,8 @@
     }
     const currentForCalculations = (extras.calculationItems || processedItems).filter((e) => !e.historical);
     const urinaryDerived = derivedUrine(currentForCalculations, opts), gasDerived = derivedGas(currentForCalculations, opts), tibcDerived = derivedTibc(currentForCalculations, opts);
+    const hemolysedIn = new Set((parsed.issues || []).filter((x) => x.kind === "hemolizada").flatMap((x) => x.sections.map(reportSection)));
+    let hemolysedDone = false;
     for (const sec of ORDER) {
       const all = labelIons(sorted(bySec[sec] || [], sec), opts.ionSymbols), elems = sec === "orina" ? urineForReport(all, processedItems.some((e) => e.section !== "orina_bioq" && STRIP_ONLY_ALTERED.has(e.key) && isPending(e))) : all;
       let parts = [];
@@ -2237,7 +2305,9 @@
       }
       if (!parts.length) continue;
       const title = sec === "gasometria" ? "Gasometría" + (opts.gasType ? " " + opts.gasType : "") : opts.profile === "evolutivo" && sec === "cardiacos" ? "NT-proBNP" : sec === "proteinograma" && !parsed.texts.proteinograma && !elems.some((e) => e.key === "cm" || e.key === "inmunofijacion" || e.key.startsWith("frac_")) ? "Inmunoglobulinas y cadenas ligeras" : TITLES[sec];
-      sections[sec] = ["serologias", "autoinmunidad", "cultivos", "microbiologia"].includes(sec) ? "- " + (sec === "cultivos" ? "Microbiología" : title) + ":\n    " + parts.map((v) => "• " + v).join("\n    ") : sec === "gasometria" && parsed.gas?.comment ? "- " + title + ": " + parts.join(", ") + ". " + parsed.gas.comment : sec === "tumorales" ? "- " + parts.join(", ") + "." : "- " + title + ": " + (sec === "pcr" || sec === "vsg" || sec === "pct" ? parts.join(", ").replace(/^(?:PCR|VSG|Procalcitonina)[: ]+/, "") : parts.join(sec === "cultivos" ? "; " : ", ")) + (["proteinograma", "frotis"].includes(sec) && /[.!?]$/.test(parts[parts.length - 1]) ? "" : ".");
+      const mark = hemolysedIn.has(sec) && !hemolysedDone && (sec === "bioquimica" || !reportItems.some((e) => e.section === "bioquimica")) ? " (muestra hemolizada)" : "";
+      if (mark) hemolysedDone = true;
+      sections[sec] = ["serologias", "autoinmunidad", "cultivos", "microbiologia"].includes(sec) ? "- " + (sec === "cultivos" ? "Microbiología" : title) + ":\n    " + parts.map((v) => "• " + v).join("\n    ") : sec === "gasometria" && parsed.gas?.comment ? "- " + title + mark + ": " + parts.join(", ") + ". " + parsed.gas.comment : sec === "tumorales" ? "- " + parts.join(", ") + "." : "- " + title + mark + ": " + (sec === "pcr" || sec === "vsg" || sec === "pct" ? parts.join(", ").replace(/^(?:PCR|VSG|Procalcitonina)[: ]+/, "") : parts.join(sec === "cultivos" ? "; " : ", ")) + (["proteinograma", "frotis"].includes(sec) && /[.!?]$/.test(parts[parts.length - 1]) ? "" : ".");
     }
     for (const e of parsed.items) {
       if (NEVER.has(e.key)) ignored.push({ line: e.line, reason: "Omitido por regla fija" });
@@ -2800,8 +2870,9 @@
     let urineStrip = false, proteinTotal = null;
     const personal = false;
     if (personalLines) unrecognized.push({ line: "[Datos del paciente]", reason: "Se " + (personalLines === 1 ? "ha ignorado 1 línea" : "han ignorado " + personalLines + " líneas") + " con datos del paciente: no se usan ni aparecen en el informe" });
+    const hemolysedLines = /* @__PURE__ */ new Set();
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
-      const line = lines[lineIndex];
+      let line = lines[lineIndex];
       if (/^[-|:\s]+$/.test(line)) continue;
       if (/(?:resultados obtenidos|parecen corresponder).*(?:muestra|sangre)\s+(?:venosa|arterial)/i.test(line)) {
         gas.comment = "El laboratorio advierte que el tipo de muestra podría no corresponder al solicitado.";
@@ -2825,12 +2896,21 @@
         if (previous && lines.slice(Math.max(0, lineIndex - 3), lineIndex).includes(previous.line)) previous.historical = true;
         continue;
       }
-      if (narrative !== "frotis") {
+      const hemolysed = currentCulture || fluidCtx || narrative ? null : withoutHemolysis(line);
+      if (hemolysed && matchEntry(hemolysed)) {
+        line = hemolysed;
+        hemolysedLines.add(line);
+      } else if (narrative !== "frotis") {
         const issue = sampleIssue(line, currentCulture ? "cultivos" : fluidCtx ? "liquidos" : sectionHint);
         if (issue && !issues.some((x) => x.kind === issue.kind && x.sections.join() === issue.sections.join())) issues.push(issue);
       }
       if (LAB_CANCELLED.test(line)) {
         if (sectionHint === "coagulacion" && /prueba\s+anulada|anulada\s+por\s+regla/i.test(line)) coagAnnulledCount++;
+        const hit = matchEntry(line), value = hit && numericOrQualitative(line.slice(hit.alias.length));
+        if (hit && value && !value.qualitative && !/anulad|no\s+procede|no\s+se\s+(?:realiza|ha)|insuficiente/i.test(line)) {
+          unrecognized.push({ line: hit.name + " " + value.raw, reason: "Muestra con incidencia (hemólisis, coágulo…): no se incluye en el informe" });
+          continue;
+        }
         skipped.push({ line: "Incidencia o prueba no realizada", reason: "Excluido por estado del laboratorio" });
         continue;
       }
@@ -3155,62 +3235,70 @@
           microTable = false;
           microPending = "";
         } else {
-          const org = microOrganism(line);
-          if (org) {
-            if (currentCulture.organism && clean(currentCulture.organism) !== clean(org)) currentCulture.ambiguous = true;
-            currentCulture.organism = org;
-            currentCulture.status = "positivo";
-            if (currentCulture.raw.some((x) => microOrganism(x))) {
-              microTable = true;
-              microGroup = "";
-            }
-            currentCulture.raw.push(line);
-            continue;
-          }
-          if (/^[<>≤≥]?\s*[\d.,]+\s*ufc\s*\/\s*ml/i.test(line)) {
-            currentCulture.count = line.trim();
-            continue;
-          }
-          if (/negativ|sin crecimiento|no se aisla/.test(norm)) {
-            currentCulture.status = "negativo";
-            continue;
-          }
-          if (/^(?:estado|cmi|comentario|antibiograma|microorganismo)$/.test(norm)) {
-            microTable = true;
-            continue;
-          }
-          if (/^\s*S\s*:\s*Sensible/i.test(line)) continue;
-          const inline = line.match(/^(.+?)\s+(S|I|R)\s*$/i);
-          if (inline) {
-            const drug = microDrugName(inline[1]);
-            if (drug) {
-              microAdd(currentCulture, drug, inline[2].toUpperCase());
+          const known2 = matchEntry(line), kv = known2 && !microDrugName(line) && !drugRow(line) && !/ufc|campo|\bcmi\b/.test(norm) ? extractValue(line.slice(known2.alias.length)) : null;
+          if (known2 && kv && !DRUG_KEYS.has(known2.key)) {
+            currentCulture = null;
+            microGroup = "";
+            microTable = false;
+            microPending = "";
+          } else {
+            const org = microOrganism(line);
+            if (org) {
+              if (currentCulture.organism && clean(currentCulture.organism) !== clean(org)) currentCulture.ambiguous = true;
+              currentCulture.organism = org;
+              currentCulture.status = "positivo";
+              if (currentCulture.raw.some((x) => microOrganism(x))) {
+                microTable = true;
+                microGroup = "";
+              }
+              currentCulture.raw.push(line);
               continue;
             }
-          }
-          const group = { sensible: "S", intermedio: "I", "sensible con exposicion incrementada": "I", resistente: "R", susceptible: "S" }[norm];
-          if (group) {
-            if (microPending) {
-              microAdd(currentCulture, microPending, group);
-              microPending = "";
-            } else microGroup = group;
-            continue;
-          }
-          const d = microDrugName(line);
-          if (d) {
-            if (microTable) {
-              microPending = d;
-            } else if (microGroup) {
-              microAdd(currentCulture, d, microGroup);
-            } else {
-              microPending = d;
+            if (/^[<>≤≥]?\s*[\d.,]+\s*ufc\s*\/\s*ml/i.test(line)) {
+              currentCulture.count = line.trim();
+              continue;
             }
+            if (/negativ|sin crecimiento|no se aisla/.test(norm)) {
+              currentCulture.status = "negativo";
+              continue;
+            }
+            if (/^(?:estado|cmi|comentario|antibiograma|microorganismo)$/.test(norm)) {
+              microTable = true;
+              continue;
+            }
+            if (/^\s*S\s*:\s*Sensible/i.test(line)) continue;
+            const inline = line.match(/^(.+?)\s+(S|I|R)\s*$/i);
+            if (inline) {
+              const drug = microDrugName(inline[1]);
+              if (drug) {
+                microAdd(currentCulture, drug, inline[2].toUpperCase());
+                continue;
+              }
+            }
+            const group = { sensible: "S", intermedio: "I", "sensible con exposicion incrementada": "I", resistente: "R", susceptible: "S" }[norm];
+            if (group) {
+              if (microPending) {
+                microAdd(currentCulture, microPending, group);
+                microPending = "";
+              } else microGroup = group;
+              continue;
+            }
+            const d = microDrugName(line);
+            if (d) {
+              if (microTable) {
+                microPending = d;
+              } else if (microGroup) {
+                microAdd(currentCulture, d, microGroup);
+              } else {
+                microPending = d;
+              }
+              continue;
+            }
+            if (!norm || /^(?:-+|\|+)$/.test(norm)) continue;
+            currentCulture.raw.push(line);
+            if (/(?:interpretacion|blee|carbapenemasa|betalactamasa de espectro extendido)/.test(norm)) currentCulture.comments.push(line);
             continue;
           }
-          if (!norm || /^(?:-+|\|+)$/.test(norm)) continue;
-          currentCulture.raw.push(line);
-          if (/(?:interpretacion|blee|carbapenemasa|betalactamasa de espectro extendido)/.test(norm)) currentCulture.comments.push(line);
-          continue;
         }
       }
       if (/^\s*(?:hemocultivos?|urocultivos?|exudados?|esputos?|cultivo de |liquido (?:pleural|ascitico|cefalorraquideo)|líquido (?:pleural|ascítico|cefalorraquídeo)|lcr)\b/i.test(line)) {
@@ -3227,7 +3315,7 @@
             currentCulture.date = currentCulture.date || empty.date;
             cultures.splice(cultures.length - 2, 1);
           }
-          currentCulture.organism = organismsIn(rem).join(" y ");
+          currentCulture.organism = organismsIn(rem).join(" y ") || (rem.match(/:\s*([A-Z]\.\s?[a-z]{4,})/) || [])[1] || "";
           currentCulture.status = currentCulture.organism ? "positivo" : cultureStatus(rem);
           if (currentCulture.organism) currentCulture.comments.push(...organismComments(rem));
           continue;
@@ -3237,6 +3325,14 @@
         else if (/positiv|aislamient|se aisla/.test(remClean)) currentCulture.status = "positivo";
         const org = rem.match(/(?:positivo(?:s)?\s*(?::|para)?|aislamiento de|se aisla)\s*:?\s*(?:[\d.]+\s*ufc\/ml\s*)?([A-ZÁÉÍÓÚa-záéíóú]+\s+[a-z][\w.-]+(?:\s+subsp\.\s+\w+)?)/i);
         if (org) currentCulture.organism = org[1].trim();
+        if (!currentCulture.organism && currentCulture.status !== "negativo") {
+          const found = organismsIn(rem).join(" y ") || (rem.match(/^[^:]{0,40}:\s*([A-Z]\.\s?[a-z]{4,}(?:\s+[a-z]{4,})?)|^\s*:?\s*([A-Z]\.\s?[a-z]{4,})/) || []).slice(1).find(Boolean) || "";
+          if (found) {
+            currentCulture.organism = found;
+            currentCulture.status = "positivo";
+            currentCulture.comments.push(...organismComments(rem));
+          }
+        }
         continue;
       }
       if (currentCulture) {
@@ -3277,6 +3373,15 @@
           }
           if (/^(?:tiempo (?:de|hasta)|horas? (?:de|hasta)|antibiograma|microorganismos?|cmi|antibiotico|interpretacion|frascos?|aerobio|anaerobio|muestra|informe (?:definitivo|preliminar|final|provisional)|resultado (?:definitivo|preliminar|final|provisional))\b/.test(cn) && !matchEntry(line)) {
             c.raw.push(line);
+            continue;
+          }
+        }
+        if (!/^hemocultivo/i.test(currentCulture.name) && !isHeader(cn)) {
+          const row = drugRow(line);
+          if (row) {
+            microAdd(currentCulture, row.drug, row.key);
+            currentCulture.status = "positivo";
+            currentCulture.raw.push(line);
             continue;
           }
         }
@@ -3362,8 +3467,8 @@
         sectionHint = "gasometria";
         continue;
       }
-      if (/^\s*pcr\s+(?:sars|influenza|vrs|cmv|ebv|vih|virus|respiratoria|bacteriana|mycoplasma|legionella|chlamydia)/i.test(gn)) {
-        const matches = line.match(/^(.*?)(?:[:=]\s*)(.*?)$/);
+      if (/^\s*pcr\s+(?:sars|influenza|vrs|cmv|ebv|vih|vhc|vhb|vsr|gripe|covid|coronavirus|metapneumo|rinovirus|adenovirus|parvovirus|herpes|vhs|virus|respiratoria|bacteriana|mycoplasma|mycobacterium|tuberculosis|bordetella|pneumocystis|clostri|legionella|chlamydia)/i.test(gn)) {
+        const matches = line.match(/^(.*?)(?:[:=]\s*)(.*?)$/) || line.match(/^(.*?)\s+((?:no\s+)?(?:positiv|negativ|detectad|indetectab)\S*.*)$/i);
         items.push({ key: "other_" + items.length, name: matches ? matches[1] : line, short: matches ? matches[1] : line, section: "microbiologia", num: NaN, raw: matches ? matches[2] : "", unit: "", range: null, abnormal: null, line, qualitative: true });
         continue;
       }
@@ -3392,10 +3497,15 @@
           }
         }
       }
-      if (!MAS_KEYS.has(matchEntry(line)?.key || "") && /^(?:serologia|serolog[ií]a|antigeno|ant[ií]geno|pcr viral|pcr de|anticuerpos|ac\.|anti-|vih|hbsag|vhc|anti-hbc|anti-hbs|anti-hcv)/i.test(gn) || sectionHint === "serologias") {
-        const isSerology = sectionHint === "serologias" || /^(?:serologia|serolog[ií]a|ant[ií]geno|antigeno|anticuerpos|ac\.|vih|hbsag|vhc|anti-hbc|anti-hbs|anti-hcv)/i.test(gn);
+      if (!MAS_KEYS.has(matchEntry(line)?.key || "") && matchEntry(line)?.key !== "folato" && matchEntry(line)?.key !== "urato" && /^(?:rpr|vdrl|sifilis|treponema|toxoplasma|rubeola|sarampion|parotiditis|varicela|cmv|citomegalovirus|epstein|veb|ebv|vh[abce]|hepatitis|rosa de bengala|brucella|quantiferon|igra|paul.?bunnell|monotest|mononucleosis|borrelia|coxiella|rickettsia|leishmania|strongyloides|htlv)\b.*\b(?:positiv|negativ|reactiv|detectad|indeterminad|pendiente)|^(?:serologia|serolog[ií]a|antigeno|ant[ií]geno|pcr viral|pcr de|anticuerpos|ac\.|anti-|vih|hbsag|vhc|anti-hbc|anti-hbs|anti-hcv)/i.test(gn) || sectionHint === "serologias") {
+        const isSerology = sectionHint === "serologias" || !/^(?:serologia|serolog[ií]a|antigeno|ant[ií]geno|pcr viral|pcr de|anticuerpos|ac\.|anti-|vih|hbsag|vhc)/i.test(gn) || /^(?:ac\.?\s*)?anti-?\s?(?:vh[abcde]|vih|h[abci]v|hb[sce]|cmv|vca|ebna|treponema|toxoplasma)\b/.test(gn) || /^(?:serologia|serolog[ií]a|ant[ií]geno|antigeno|anticuerpos|ac\.|vih|hbsag|vhc|anti-hbc|anti-hbs|anti-hcv)/i.test(gn);
         const section = /^pcr (?:viral|de)/i.test(gn) ? "microbiologia" : isSerology ? "serologias" : "autoinmunidad";
         const sr = serologyResult(line);
+        const titer = sr ? null : line.match(/^\s*((?:ac\S*\s+)?anti-?\s?hbs(?:\s*\(?ag\)?)?)[\s:]+([<>]?\s*\d[\d.,]*\s*m?[UI]+\s*\/\s*m?L)/i);
+        if (titer) {
+          items.push({ key: "other_" + items.length, name: titer[1].trim(), short: titer[1].trim(), section: "serologias", num: NaN, raw: titer[2].trim(), unit: "", range: null, abnormal: null, line, qualitative: true });
+          continue;
+        }
         if (sr) items.push({ key: "other_" + items.length, name: sr.name, short: sr.name, section, num: NaN, raw: sr.raw, unit: "", range: null, abnormal: null, line, qualitative: true });
         else if (/\b(?:pendiente|positivo|negativo|reactivo|detectado|indeterminado)\b/i.test(line) && /^(?:anticuerpos|ac\.|ant[ií]geno|anti-|vih)/i.test(gn)) unrecognized.push({ line, reason: "Serología con resultado ambiguo; verificar" });
         continue;
@@ -3424,8 +3534,26 @@
           }
         }
         let val = explicitPending(tail) ? { num: NaN, raw: "PENDIENTE", unit: "", range: null, abnormal: null, qualitative: true } : numericOrQualitative(tailValue);
+        if (/^\s*(?:previ[oa]s?|anterior|habitual|de hace)\b/i.test(tail) || mapped.key === "creatinina" && /^\s*basal\b/i.test(tail)) {
+          skipped.push({ line, reason: "Resultado anterior, no incluido" });
+          continue;
+        }
         if (!val) {
           unrecognized.push({ line, reason: "Determinación reconocida, valor no identificado" });
+          continue;
+        }
+        if (val.num < 0 && !/^be/.test(mapped.key)) {
+          val.num = -val.num;
+          val.raw = val.raw.replace(/^-\s*/, "");
+          if (val.range) val.abnormal = val.num < val.range.low ? "low" : val.num > val.range.high ? "high" : "normal";
+        }
+        if (["leucocitos", "neutro", "linfo", "mono", "eos", "baso", "plaquetas", "retic", "retic_abs"].includes(mapped.key)) val.unit = cellUnit(val.unit || "");
+        if (val.rest) {
+          if (/\d/.test(val.rest) && !/^\s*(?:sin|igual|estable|similar|previ|desde|en\s)/i.test(val.rest)) unrecognized.push({ line: "[Detrás de " + mapped.name + "]", reason: "Hay más cifras en esa línea que no se han leído: comprobar en el original" });
+          delete val.rest;
+        }
+        if (mapped.key === "fg" && /^(?:entre|menor|mayor|inferior|superior|si|de)\b|\b(?:meses|estadio|persist)/i.test(tail) && !/^[<>]?\s*\d[\d.,]*\s*m[lL]/.test(tail)) {
+          skipped.push({ line, reason: "Texto del laboratorio sobre el filtrado, no resultado" });
           continue;
         }
         if (mapped.key === "tg") {
@@ -3453,7 +3581,12 @@
           if (key === "retic" && /\b(?:abs|absolutos?)\b/i.test(line)) key = "retic_abs";
           if ((key === "neutro" || key === "linfo") && !val.unit && line.includes("%")) val.unit = "%";
         }
-        if (sectionHint === "orina" || /\b(?:en orina|orina|urinari[ao]s?)\b/i.test(line)) {
+        if (sectionHint === "orina" || /\b(?:en orina|orina|urinari[ao]s?)\b/i.test(line) || /\/\s*24\s*h/i.test(val.unit)) {
+          const day = /\/\s*24\s*h/i.test(val.unit);
+          if (day && key === "proteinas") {
+            key = "prot_orina";
+            mapped = { ...mapped, name: "Proteínas totales en orina", short: "proteínas totales" };
+          }
           if (key === "proteinas" && /\/\s*creatinina|creatinina/i.test(gn.split(/\s{2,}|\d/)[0])) {
             key = "upcr";
             mapped = { ...mapped, name: "Cociente proteínas/creatinina en orina", short: "proteínas/creatinina" };
@@ -3549,6 +3682,7 @@
         }
       }
       if (/\d+\s*(?:mg\/dL|g\/dL|mmol\/L|UI\/L|µg\/dL|ng\/mL|uUI\/mL|%)\b/i.test(line) && !ADMIN_LINE.test(gn)) unrecognized.push({ line: "[Determinación no catalogada]", reason: "Comprobar en el informe de origen; el texto no se reproduce para proteger datos identificativos" });
+      else if (!ADMIN_LINE.test(gn) && /^[a-zñ][a-zñ0-9 .+()\/-]{0,28}?[\s:=]+[<>]?\d{1,5}(?:[.,]\d+)?(?:\s*(?:%|[a-zµ]{0,6}\s*\/\s*[a-z0-9]{1,6}))?$/.test(gn) && !/\d\/\d{1,2}(?:\/|\s|$)|\b(?:hora|parametro|pagina|informe|registro|codigo|habitacion|cama|box|planta|telefono|dia|ano|anos|dias|meses|horas|estadio|fase|grado)\b/.test(gn)) unrecognized.push({ line: "[Determinación no catalogada]", reason: "Comprobar en el informe de origen; el texto no se reproduce para proteger datos identificativos" });
       else skipped.push({ line: "Comentario o encabezado", reason: "Texto no analítico excluido" });
     }
     if (proteinTotal && !items.some((e) => e.key === "proteinas" && e.section === "bioquimica")) items.push(proteinTotal);
@@ -3569,6 +3703,7 @@
       gas.sourceType = "";
       gas.suppliedType = false;
     }
+    hemolysisOf(items.filter((e) => hemolysedLines.has(e.line)).map((e) => e.section), issues);
     return { items, cultures, unrecognized, skipped, dates: [...dates], multipleDates: dates.size > 1, gas, seenGas, texts, personal, issues };
   }
 

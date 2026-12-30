@@ -17,7 +17,7 @@ export const DEF: string[][]=[
 ['chcm','CHCM','CHCM','hemograma','concentracion de hemoglobina corpuscular media|concentracion de hemoglobina corpuscular|chcm|mchc'],
 ['ade','ADE','ADE','hemograma','amplitud de distribucion eritrocitaria|ancho de distribucion eritrocitaria|rdw-cv|rdw|ade'],
 ['hematíes','Hematíes','Hematíes','hemograma','hematies|eritrocitos|rbc'],
-['leucocitos','Leucocitos','Leucocitos','hemograma','recuento de leucocitos|globulos blancos|leucocitos|wbc'],
+['leucocitos','Leucocitos','Leucocitos','hemograma','recuento de leucocitos|globulos blancos|leucocitos|leucos|wbc'],
 ['neutro','Neutrófilos','Neutrófilos','hemograma','neutrofilos absolutos|neutrofilos|neutros'],
 ['linfo','Linfocitos','Linfocitos','hemograma','linfocitos absolutos|linfocitos|linfos'],
 ['mono','Monocitos','Monocitos','hemograma','monocitos'],
@@ -49,30 +49,31 @@ export const DEF: string[][]=[
 ['tp_act','Actividad de protrombina','actividad de protrombina','coagulacion','actividad de protrombina'],
 ['fibrinogeno','Fibrinógeno','fibrinógeno','coagulacion','fibrinogeno'],
 ['dimero_d','Dímero D','dímero D','coagulacion','dimero d|d-dimero'],
-['glucosa','Glucosa','glucosa','bioquimica','glucosa|glucemia'],
+['glucosa','Glucosa','glucosa','bioquimica','glucosa|glucemia|glu'],
 ['urea','Urea','urea','bioquimica','urea'],
-['creatinina','Creatinina','creatinina','bioquimica','creatinina|creat'],
-['fg','Filtrado glomerular','FGe','bioquimica','filtrado glomerular estimado|tasa de filtracion glomerular|fg estimado|fg-e|egfr|ckd-epi|fge'],
+['creatinina','Creatinina','creatinina','bioquimica','creatinina|creat|cr'],
+['fg','Filtrado glomerular','FGe','bioquimica','filtrado glomerular estimado|tasa de filtracion glomerular|tasa de filtrado glomerular|filtrado glomerular|fg estimado|fg-e|egfr|ckd-epi|fge|fg'],
 ['sodio','Sodio','Na','bioquimica','sodio|na+|na'],
+['sodio_corr','Sodio corregido','sodio corregido','bioquimica','sodio corregido por glucosa|sodio corregido por glucemia|sodio corregido por la glucemia|sodio corregido|na corregido'],
 ['potasio','Potasio','K','bioquimica','potasio|k+|k'],
 ['cloro','Cloro','Cl','bioquimica','cloruro|cloro|cl-|cl'],
 ['osmol_calc','Osmolalidad calculada','osmolalidad calculada','bioquimica','osmolalidad calculada|osmolaridad calculada|osmolalidad plasmatica calculada|osmolalidad serica calculada'],
 ['osmol','Osmolalidad','osmolalidad','bioquimica','osmolalidad serica|osmolalidad plasmatica|osmolalidad en suero|osmolalidad|osmolaridad serica|osmolaridad plasmatica|osmolaridad'],
-['calcio','Calcio','calcio','bioquimica','calcio total|calcio'],
+['calcio','Calcio','calcio','bioquimica','calcio total|calcio|ca'],
 ['calcio_corr','Calcio corregido','calcio corregido','bioquimica','calcio corregido'],
-['magnesio','Magnesio','magnesio','bioquimica','magnesio'],
-['fosforo','Fosfato','fosfato','bioquimica','fosforo|fosfato'],
+['magnesio','Magnesio','magnesio','bioquimica','magnesio|mg'],
+['fosforo','Fosfato','fosfato','bioquimica','fosforo|fosfato|p'],
 // «Se» no es alias del selenio: se confundiría con frases como «Se reciben 2 tubos».
 ['zinc','Zinc','zinc','bioquimica','zinc en suero|zinc serico|zinc plasmatico|zinc|cinc|zn'],
 ['cobre','Cobre','cobre','bioquimica','cobre en suero|cobre serico|cobre plasmatico|cobre|cu'],
 ['selenio','Selenio','selenio','bioquimica','selenio en suero|selenio serico|selenio plasmatico|selenio'],
 ['plomo','Plomo','plomo','bioquimica','plomo en sangre total|plomo en sangre|plomo|pb'],
-['proteinas','Proteínas totales','proteínas','bioquimica','proteinas totales|proteinas sericas totales|proteinas'],
+['proteinas','Proteínas totales','proteínas','bioquimica','proteinas totales|proteinas sericas totales|prot. totales|prot totales|proteinas'],
 ['albumina','Albúmina','albúmina','bioquimica','albumina serica|albumina'],
 ['urato','Urato','urato','bioquimica','acido urico|urato|uricemia'],
-['bili_total','Bilirrubina total','bilirrubina total','bioquimica','bilirrubina total|bilirrubina'],
-['bili_directa','Bilirrubina directa','bilirrubina directa','bioquimica','bilirrubina directa|bilirrubina conjugada'],
-['bili_indirecta','Bilirrubina indirecta','bilirrubina indirecta','bioquimica','bilirrubina indirecta|bilirrubina no conjugada'],
+['bili_total','Bilirrubina total','bilirrubina total','bioquimica','bilirrubina total|bilirrubina t|bili total|bili t|bt|bilirrubina'],
+['bili_directa','Bilirrubina directa','bilirrubina directa','bioquimica','bilirrubina directa|bilirrubina conjugada|bilirrubina d|bili directa|bili d'],
+['bili_indirecta','Bilirrubina indirecta','bilirrubina indirecta','bioquimica','bilirrubina indirecta|bilirrubina no conjugada|bilirrubina i|bili indirecta|bili i'],
 ['cpk','CPK','CPK','bioquimica','creatinfosfoquinasa|creatinquinasa|creatin quinasa|creatina quinasa|ck total|cpk|ck'],
 ['ldh','LDH','LDH','bioquimica','lactato deshidrogenasa|ldh|ld'],
 ['ast','GOT/AST','GOT','bioquimica','aspartato aminotransferasa|transaminasa got|got|ast|asat'],
@@ -80,12 +81,12 @@ export const DEF: string[][]=[
 ['ggt','GGT','GGT','bioquimica','gamma glutamil transferasa|gamma gt|gamma-gt|ggt'],
 ['amilasa','Amilasa','amilasa','bioquimica','amilasa serica|amilasa'],
 ['lipasa','Lipasa','lipasa','bioquimica','lipasa serica|lipasa'],
-['alp','Fosfatasa alcalina','FA','bioquimica','fosfatasa alcalina|alp|fa'],
+['alp','Fosfatasa alcalina','FA','bioquimica','fosfatasa alcalina|f. alcalina|f alcalina|alp|fa'],
 ['ferritina','Ferritina','ferritina','ferrico','ferritina'],
 ['transferrina','Transferrina','transferrina','ferrico','transferrina'],
 ['sat_trans','Índice de saturación de transferrina','IST','ferrico','indice de saturacion de la transferrina|indice de saturacion de transferrina|saturacion de transferrina|saturacion transferrina|ist'],
 ['hierro','Hierro','hierro','ferrico','hierro serico|sideremia|hierro'],
-['col_total','Colesterol total','colesterol total','lipidico','colesterol total|colesterol'],
+['col_total','Colesterol total','colesterol total','lipidico','colesterol total|col. total|col total|colesterol'],
 ['col_hdl','Colesterol HDL','HDL','lipidico','colesterol hdl|colesterol de hdl|colesterol-hdl|hdl-colesterol|hdl colesterol|c-hdl|chdl|hdl'],
 ['col_ldl','Colesterol LDL','LDL','lipidico','colesterol ldl calculado|colesterol ldl directo|colesterol ldl|colesterol de ldl|colesterol-ldl|ldl-colesterol|ldl colesterol|ldl calculado|ldl directo|c-ldl|cldl|ldl'],
 ['col_vldl','Colesterol VLDL','VLDL','lipidico','colesterol vldl calculado|colesterol vldl|colesterol de vldl|vldl-colesterol|vldl colesterol|c-vldl|vldl'],
@@ -94,7 +95,7 @@ export const DEF: string[][]=[
 ['lpa','Lipoproteína (a)','Lp(a)','lipidico','lipoproteina (a)|lipoproteina a|lp(a)'],
 ['apoa','Apolipoproteína A','Apo-A','lipidico','apolipoproteina a1|apolipoproteina a|apo-a1|apo-a'],
 ['apob','Apolipoproteína B','Apo-B','lipidico','apolipoproteina b|apo-b'],
-['hba1c','HbA1c','HbA1c','diabetico','hemoglobina glicosilada|hemoglobina glicada|hba1c'],
+['hba1c','HbA1c','HbA1c','diabetico','hemoglobina glicosilada|hemoglobina glicada|hemoglobina a1c|hb glicosilada|hb glicada|hb a1c|hba1c|a1c'],
 ['cpeptido','Péptido C','péptido C','diabetico','peptido c'],
 ['upcr','Cociente proteínas/creatinina en orina','proteínas/creatinina','orina_bioq','cociente proteinas/creatinina|relacion proteinas creatinina|proteinas/creatinina|upcr|rpc'],
 ['prot_orina','Proteínas totales en orina','proteínas totales','orina_bioq','proteinas totales en orina|proteinas totales orina'],
@@ -103,10 +104,12 @@ export const DEF: string[][]=[
 ['ft4','T4 libre','T4L','hormonas','tiroxina libre|t4 libre|t4l|ft4'],
 ['ft3','T3 libre','T3L','hormonas','triyodotironina libre|t3 libre|t3l|ft3'],
 ['cortisol','Cortisol','cortisol','hormonas','cortisol'],
-['vitd','25-OH vitamina D','25-OH vitamina D','vitaminas','25-oh vitamina d|25 hidroxi vitamina d|vitamina d'],
-['b12','Vitamina B12','vitamina B12','vitaminas','vitamina b12|cobalamina|b12'],
+['vitd','25-OH vitamina D','25-OH vitamina D','vitaminas','25-oh vitamina d|25 hidroxi vitamina d|vit. d|vit d|vitamina d'],
+['b12','Vitamina B12','vitamina B12','vitaminas','vitamina b12|vit. b12|vit b12|cobalamina|b12'],
 ['folato','Folato','folato','vitaminas','acido folico|folato|folico'],
-['troponina','Troponina','troponina','cardiacos','troponina t ultrasensible|troponina i ultrasensible|troponina t|troponina i|troponina'],
+['troponina','Troponina','troponina','cardiacos','troponina t ultrasensible|troponina i ultrasensible|hs-ctnt|hs-ctni|hs-tnt|hs-tni|tnt-hs|tni-hs|ctnt|ctni|tnt|tni|troponina t|troponina i|troponina'],
+['ck_mb','CK-MB','CK-MB','cardiacos','creatinquinasa mb|creatinquinasa-mb|creatina quinasa mb|cpk-mb|cpk mb|ck-mb masa|ck-mb|ck mb'],
+['mioglobina','Mioglobina','mioglobina','cardiacos','mioglobina'],
 ['ntprobnp','NT-proBNP','NT-proBNP','cardiacos','nt-probnp|nt probnp'],
 ['bnp','BNP','BNP','cardiacos','bnp'],
 ['ana','ANA','ANA','autoinmunidad','anticuerpos antinucleares|ana'],
@@ -139,7 +142,7 @@ export const DEF: string[][]=[
 ['lactato','Lactato','lactato','gasometria','acido lactico|lactato'],
 ['co2_total','CO₂ total','CO₂ total','gasometria','dioxido de carbono total|dioxido carbono total|co2 total'],
 ['be_std','Exceso de bases estándar','EB estándar','gasometria','exceso de bases estandar'],
-['be','Exceso de bases','EB','gasometria','exceso de bases'],
+['be','Exceso de bases','EB','gasometria','exceso de bases|exceso de base|eb|be'],
 ['pcr','Proteína C reactiva','PCR','pcr','proteina c reactiva|proteina c-reactiva|pcr|crp'],
 ['pct','Procalcitonina','Procalcitonina','pct','procalcitonina serica (pct)|procalcitonina (pct)|procalcitonina serica|procalcitonina'],
 ];
@@ -181,8 +184,33 @@ if((globalThis as any).LabCatalog?.entries){
  ALIASES.sort((a,b)=>b.alias.length-a.alias.length);
 }
 
+// Mismo comienzo, otra prueba: «CK-MB» no es la CK ni «hemoglobina fetal» la hemoglobina.
+const OTHER_TEST: Record<string,RegExp>={
+ cpk:/^[\s-]*(?:mb|bb|mm)\b|^\s*isoenzim/,
+ hb:/^\s*(?:fetal|libre|plasmatica|a1c?\b|a2\b|[acfs]\b|reticuloc|glic)/,
+ albumina:/^\s*(?:glic|modific)/,glucosa:/^\s*(?:media|estimada|postpr|curva|(?:a\s+l[ao]s\s+|tras\s+)?\d+\s*(?:h|horas?|min|minutos|')(?![a-z]))/,
+ linfo:/^\s*(?:atip|reactiv|t\b|b\b|nk\b|cd\d)/,plaquetas:/^\s*(?:inmad|gigant|reticul)/,
+ amilasa:/^\s*pancrea/,transferrina:/^\s*(?:receptor|soluble|deficiente)/,tsh:/^\s*(?:receptor|recept)/,
+ vitd:/^\s*1[.,]25\s*(?:-|\(|oh|dihid)/,bili_total:/^\s*(?:direct|indirect|conjug|no conj|esterif|delta)/,
+};
+const RATIO_SECTIONS=new Set(['bioquimica','hemograma','gasometria','lipidico','coagulacion','ferrico']);
+// Abreviaturas de una a tres letras: solo con la cifra detrás y, si se confunden con unidades o palabras, con sus mayúsculas.
+const SHORT_CASE: Record<string,RegExp>={ca:/^Ca/,mg:/^Mg/,p:/^P/,cr:/^Cr/,glu:/^(?:Glu|GLU|glu)/,bt:/^BT/,be:/^BE/,eb:/^EB/,fg:/^FG/,a1c:/^[Aa]1[Cc]/,'bilirrubina i':/^./,'bilirrubina d':/^./,'bilirrubina t':/^./,'bili i':/^./,'bili d':/^./,'bili t':/^./,tnt:/^TnT/i,tni:/^TnI/i};
+/** ¿El alias encontrado al principio de la línea nombra de verdad esa prueba? `norm`: línea con clean(); `src`: la misma sin limpiar. */
+export function aliasOk(a: Alias,norm: string,src: string): boolean{
+ const rest=norm.slice(a.alias.length);
+ const same=SHORT_CASE[a.alias];
+ if(same&&(!same.test(src)||!/^\s*(?:$|(?:\([^()\d]{1,20}\)|\((?:mmol|m?eq)\/l\))?\s*[:=]?\s*\*{0,3}\s*(?:[<>]?\s*-?\d|pendiente))/.test(rest)))return false;
+ // «CA 72-4», «Ca 19.9»: marcadores tumorales, no calcio.
+ if(a.alias==='ca'&&/^\s*(?:19|15|72|27|50|125|242)(?![\d]*[.,]?\d*\s*mg)/.test(rest))return false;
+ if(OTHER_TEST[a.key]?.test(rest))return false;
+ // «Urea/creatinina», «pO2/FiO2», «Colesterol/HDL»: cociente, salvo los dos nombres de una transaminasa.
+ if(RATIO_SECTIONS.has(a.section)&&!a.alias.includes('/')&&/^\s*\/\s*[a-z][a-z0-9]/.test(rest)&&!/^\s*\/\s*(?:s?got|s?gpt|ast|alt|asat|alat|tg[op])\b/.test(rest)&&!/^\s*\/\s*(?:mm3|ul|l|dl|ml)\b/.test(rest))return false;
+ return true;
+}
+
 export const NEVER=new Set(['hematíes']);
 export const HEMO=new Set(['hb','vcm','hcm','ade','leucocitos','neutro','linfo','plaquetas','retic','retic_abs']);
 export const ENZYMES=new Set(['cpk','ldh','ast','alt','ggt','alp','amilasa','lipasa']);
-export const FIELD_ORDER={bioquimica:['glucosa','urea','creatinina','fg','urato','proteinas','albumina','sodio','potasio','cloro','calcio','calcio_corr','calcio_ionico','calcio_ionico_ph','magnesio','fosforo','zinc','cobre','selenio','plomo','osmol','osmol_calc','cpk','ldh','ast','alt','bili_total','bili_directa','bili_indirecta','ggt','alp','amilasa','lipasa','amonio','haptoglobina','prealbumina','ceruloplasmina','homocisteina','cistatina','alfa1at','eca','il6'],proteinograma:FRACTION_ORDER,ferrico:['hierro','ferritina','transferrina','sat_trans'],lipidico:['col_total','col_hdl','col_ldl','col_non_hdl','col_vldl','tg','lpa','apoa','apob','ratio_ct_hdl','ratio_ldl_hdl'],diabetico:['hba1c','cpeptido'],orina:['densidad','ph_orina','leucocitos_orina','hematíes_orina','nitrito_orina','glucosa','glucosa_orina','proteinas','cetonas_orina','urobilinogeno_orina','bili_orina','creatinina_orina','prot_orina','upcr','urea_orina','albumina_orina','uacr','sodio_orina','sodio_creat_orina','potasio_orina','potasio_creat_orina','cloro_orina','calcio_orina','magnesio_orina','fosforo_orina','zinc_orina','cobre_orina','selenio_orina','plomo_orina','bun_creat_orina'],coagulacion:['tp','tp_ratio','tp_act','inr','tpta','tpta_ratio','fibrinogeno','dimero_d','antitrombina'],hormonas:['tsh','ft4','ft3','tiroglobulina','pth','cortisol','acth','aldosterona','renina','prolactina','fsh','lh','estradiol','progesterona','testo','testo_libre','shbg','dheas','oh17p','gh','igf1','insulina'],vitaminas:['b12','folato','vitd'],cardiacos:['troponina','ntprobnp','bnp'],tumorales:['cea','ca199','ca125','ca153','afp','psa_total','psa_libre','bhcg','nse','cyfra211','cromogranina_a','calcitonina','scc']};
+export const FIELD_ORDER={bioquimica:['glucosa','urea','creatinina','fg','urato','proteinas','albumina','sodio','sodio_corr','potasio','cloro','calcio','calcio_corr','calcio_ionico','calcio_ionico_ph','magnesio','fosforo','zinc','cobre','selenio','plomo','osmol','osmol_calc','cpk','ldh','ast','alt','bili_total','bili_directa','bili_indirecta','ggt','alp','amilasa','lipasa','amonio','haptoglobina','prealbumina','ceruloplasmina','homocisteina','cistatina','alfa1at','eca','il6'],proteinograma:FRACTION_ORDER,ferrico:['hierro','ferritina','transferrina','sat_trans'],lipidico:['col_total','col_hdl','col_ldl','col_non_hdl','col_vldl','tg','lpa','apoa','apob','ratio_ct_hdl','ratio_ldl_hdl'],diabetico:['hba1c','cpeptido'],orina:['densidad','ph_orina','leucocitos_orina','hematíes_orina','nitrito_orina','glucosa','glucosa_orina','proteinas','cetonas_orina','urobilinogeno_orina','bili_orina','creatinina_orina','prot_orina','upcr','urea_orina','albumina_orina','uacr','sodio_orina','sodio_creat_orina','potasio_orina','potasio_creat_orina','cloro_orina','calcio_orina','magnesio_orina','fosforo_orina','zinc_orina','cobre_orina','selenio_orina','plomo_orina','bun_creat_orina'],coagulacion:['tp','tp_ratio','tp_act','inr','tpta','tpta_ratio','fibrinogeno','dimero_d','antitrombina'],hormonas:['tsh','ft4','ft3','tiroglobulina','pth','cortisol','acth','aldosterona','renina','prolactina','fsh','lh','estradiol','progesterona','testo','testo_libre','shbg','dheas','oh17p','gh','igf1','insulina'],vitaminas:['b12','folato','vitd'],cardiacos:['troponina','ntprobnp','bnp'],tumorales:['cea','ca199','ca125','ca153','afp','psa_total','psa_libre','bhcg','nse','cyfra211','cromogranina_a','calcitonina','scc']};
 export function sorted(items,section){const order=FIELD_ORDER[section];if(!order)return items;return [...items].sort((a,b)=>{const ai=order.indexOf(a.key),bi=order.indexOf(b.key);return (ai<0?999:ai)-(bi<0?999:bi)});}

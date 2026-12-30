@@ -16,6 +16,7 @@ export interface Value {
   flag?: string;          // H, L, *
   previous?: string;      // resultado anterior impreso detrás del intervalo
   columns?: string;       // otras columnas de la misma fila (varias fechas)
+  rest?: string;          // texto detrás de «valor, …» que no es de este resultado
   unitInferred?: boolean;
   rangeInferred?: boolean;
 }
