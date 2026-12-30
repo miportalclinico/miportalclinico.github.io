@@ -1,6 +1,6 @@
 import type {Alias, Item, Parsed, Culture, Note, SampleIssue, Value} from './tipos';
 import {anaPattern} from './autoinmunidad';
-import {sampleIssue} from './muestra';
+import {hemolysisOf, sampleIssue, withoutHemolysis} from './muestra';
 import {isCastLine, castContinues, castText} from './sedimento';
 import {ADMIN_LINE, LAB_CANCELLED, LAB_NOTES, PERSONAL_LINE, isHeader, matchEntry, normalizeSESLine, normalizeSource, splitAnalytes} from './filas';
 import {addSusceptibility, bloodCultureName, cultureStatus, drugRow, emptyCulture, organismComments, organismsIn, microAdd, microDrugName, microOrganism, serologyResult} from './micro';
@@ -63,8 +63,9 @@ export function parse(source: string): Parsed{
  // Ya no se detiene la lectura por datos personales: se han quitado arriba.
  const personal=false;
  if(personalLines)unrecognized.push({line:'[Datos del paciente]',reason:'Se '+(personalLines===1?'ha ignorado 1 línea':'han ignorado '+personalLines+' líneas')+' con datos del paciente: no se usan ni aparecen en el informe'});
+ const hemolysedLines=new Set<string>();
  for(let lineIndex=0;lineIndex<lines.length;lineIndex++){
-  const line=lines[lineIndex];if(/^[-|:\s]+$/.test(line))continue;if(/(?:resultados obtenidos|parecen corresponder).*(?:muestra|sangre)\s+(?:venosa|arterial)/i.test(line)){gas.comment='El laboratorio advierte que el tipo de muestra podría no corresponder al solicitado.';continue;}const ds=/\b(?:extracci[oó]n|toma de muestra|fecha (?:de )?realizaci[oó]n)\b/i.test(line)?line.match(DATE_RE):null;if(ds)for(const d of ds)dates.add(d.replace(/[.-]/g,'/'));
+  let line=lines[lineIndex];if(/^[-|:\s]+$/.test(line))continue;if(/(?:resultados obtenidos|parecen corresponder).*(?:muestra|sangre)\s+(?:venosa|arterial)/i.test(line)){gas.comment='El laboratorio advierte que el tipo de muestra podría no corresponder al solicitado.';continue;}const ds=/\b(?:extracci[oó]n|toma de muestra|fecha (?:de )?realizaci[oó]n)\b/i.test(line)?line.match(DATE_RE):null;if(ds)for(const d of ds)dates.add(d.replace(/[.-]/g,'/'));
   // El laboratorio puede reutilizar un resultado previo en la petición actual.
   // Asociar la fecha SOLO a la determinación inmediatamente anterior; jamás
   // a la fecha de solicitud, nacimiento o firma del informe.
@@ -85,7 +86,10 @@ export function parse(source: string): Parsed{
    continue;
   }
   // Hemólisis, coágulo, error de extracción…: se anota sin alterar la lectura de la línea.
-  if(narrative!=='frotis'){const issue=sampleIssue(line,currentCulture?'cultivos':fluidCtx?'liquidos':sectionHint);if(issue&&!issues.some(x=>x.kind===issue.kind&&x.sections.join()===issue.sections.join()))issues.push(issue);}
+  // Pedido por Javier (30/12/2026): el resultado de una muestra hemolizada se incluye; lo dice el título de su apartado.
+  const hemolysed=currentCulture||fluidCtx||narrative?null:withoutHemolysis(line);
+  if(hemolysed&&matchEntry(hemolysed)){line=hemolysed;hemolysedLines.add(line);}
+  else if(narrative!=='frotis'){const issue=sampleIssue(line,currentCulture?'cultivos':fluidCtx?'liquidos':sectionHint);if(issue&&!issues.some(x=>x.kind===issue.kind&&x.sections.join()===issue.sections.join()))issues.push(issue);}
   if(LAB_CANCELLED.test(line)){if(sectionHint==='coagulacion'&&/prueba\s+anulada|anulada\s+por\s+regla/i.test(line))coagAnnulledCount++;
    // Resultado con cifra en una muestra con incidencia: no se copia, pero se dice de qué prueba es.
    const hit=matchEntry(line),value=hit&&numericOrQualitative(line.slice(hit.alias.length));
@@ -540,5 +544,6 @@ export function parse(source: string): Parsed{
  // Cociente del laboratorio: solo si no se puede calcular con los valores del propio informe.
  for(const e of lipidRatios){const has=(k: string)=>items.some(x=>x.key===k&&Number.isFinite(x.num));if(!(has('col_hdl')&&has(e.key==='ratio_ct_hdl'?'col_total':'col_ldl')))items.push(e);}
  if(gas.comment){gas.sourceType='';gas.suppliedType=false;}
+ hemolysisOf(items.filter(e=>hemolysedLines.has(e.line)).map(e=>e.section),issues);
  return{items,cultures,unrecognized,skipped,dates:[...dates],multipleDates:dates.size>1,gas,seenGas,texts,personal,issues};
 }

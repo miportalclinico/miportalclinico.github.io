@@ -9,6 +9,16 @@ const SPECIMEN=/\b(?:muestra|suero|plasma|tubo|especimen)\b/;
 // «Hemólisis: no», «Índice de hemólisis 5», «suero no hemolizado» no son incidencias.
 const NEGATED=/\b(?:no|sin|ausencia|ausente|negativ[oa]|descart\w*)\b|\bindice\b(?!.*(?:\+|ligera|moderada|intensa|marcada|positiv))|\bhemolisis\s*[:=]?\s*\d/;
 
+// «Potasio 6,8 mmol/L (muestra hemolizada)»: el aviso detrás de un resultado.
+const HEMOLYSED=/[\s(\[,;:.*-]*(?:(?:muestra|suero|plasma|tubo|esp[eé]cimen)\s+)?(?:(?:muy|algo|ligera(?:mente)?|leve(?:mente)?|moderada(?:mente)?|intensa(?:mente)?|con|presenta)\s+)*(?:hemolizad[ao]|muestra\s+hemol[ií]tica|hem[oó]lisis(?:\s+(?:ligera|leve|moderada|intensa|marcada))?)[\s)\].+]*$/i;
+/** La línea sin el aviso de hemólisis, si lo trae detrás de una cifra y no dice que se haya anulado. */
+export function withoutHemolysis(line: string): string|null{
+ const between=line.replace(/\s*\(?(?:muestra\s+)?hemolizad[ao]\)?\s*:?\s*(?=[<>]?\d)/i,' ');if(between!==line&&!/anulad/i.test(line))return between;
+ const m=HEMOLYSED.exec(line);if(!m||!m.index||NEGATED.test(clean(line)))return null;
+ const rest=line.slice(0,m.index).trim();
+ return /[a-z]\S*.*\d/i.test(rest)&&!/anulad|no\s+procede|repetir|no\s+se\b|\bpor$|\b(?:sugiere|sugestiv[oa]|compatible|posible|probable|anemia|de|a)$|\bindice\b/i.test(clean(rest))?rest:null;
+}
+
 /** Incidencia avisada en una línea del informe. `section` es el apartado en el que aparece. */
 export function sampleIssue(line: string,section: string): SampleIssue|null{
  const t=clean(line);
@@ -24,4 +34,8 @@ export function sampleIssue(line: string,section: string): SampleIssue|null{
  else if(section==='cultivos'||section==='liquidos')return null;
  else if(section==='gasometria'||section==='coagulacion'||section==='hemograma')sections=[section];
  return {kind,sections};
+}
+/** Añade el aviso de hemólisis a los apartados de los resultados que lo traían en su propia línea. */
+export function hemolysisOf(sections: string[],issues: SampleIssue[]): void{
+ for(const s of sections)if(!issues.some(x=>x.kind==='hemolizada'&&x.sections.includes(s)))issues.push({kind:'hemolizada',sections:SERUM.includes(s)?SERUM:[s]});
 }

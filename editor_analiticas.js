@@ -1037,6 +1037,15 @@
   var URINE = ["orina", "orina_sistema", "orina_bioq"];
   var SPECIMEN = /\b(?:muestra|suero|plasma|tubo|especimen)\b/;
   var NEGATED = /\b(?:no|sin|ausencia|ausente|negativ[oa]|descart\w*)\b|\bindice\b(?!.*(?:\+|ligera|moderada|intensa|marcada|positiv))|\bhemolisis\s*[:=]?\s*\d/;
+  var HEMOLYSED = /[\s(\[,;:.*-]*(?:(?:muestra|suero|plasma|tubo|esp[eé]cimen)\s+)?(?:(?:muy|algo|ligera(?:mente)?|leve(?:mente)?|moderada(?:mente)?|intensa(?:mente)?|con|presenta)\s+)*(?:hemolizad[ao]|muestra\s+hemol[ií]tica|hem[oó]lisis(?:\s+(?:ligera|leve|moderada|intensa|marcada))?)[\s)\].+]*$/i;
+  function withoutHemolysis(line) {
+    const between2 = line.replace(/\s*\(?(?:muestra\s+)?hemolizad[ao]\)?\s*:?\s*(?=[<>]?\d)/i, " ");
+    if (between2 !== line && !/anulad/i.test(line)) return between2;
+    const m = HEMOLYSED.exec(line);
+    if (!m || !m.index || NEGATED.test(clean(line))) return null;
+    const rest = line.slice(0, m.index).trim();
+    return /[a-z]\S*.*\d/i.test(rest) && !/anulad|no\s+procede|repetir|no\s+se\b|\bpor$|\b(?:sugiere|sugestiv[oa]|compatible|posible|probable|anemia|de|a)$|\bindice\b/i.test(clean(rest)) ? rest : null;
+  }
   function sampleIssue(line, section) {
     const t = clean(line);
     let kind = "", sections = [];
@@ -1061,6 +1070,9 @@
     else if (section === "cultivos" || section === "liquidos") return null;
     else if (section === "gasometria" || section === "coagulacion" || section === "hemograma") sections = [section];
     return { kind, sections };
+  }
+  function hemolysisOf(sections, issues) {
+    for (const s of sections) if (!issues.some((x) => x.kind === "hemolizada" && x.sections.includes(s))) issues.push({ kind: "hemolizada", sections: SERUM.includes(s) ? SERUM : [s] });
   }
 
   // ../src/analiticas/sedimento.ts
@@ -2207,6 +2219,8 @@
     }
     const currentForCalculations = (extras.calculationItems || processedItems).filter((e) => !e.historical);
     const urinaryDerived = derivedUrine(currentForCalculations, opts), gasDerived = derivedGas(currentForCalculations, opts), tibcDerived = derivedTibc(currentForCalculations, opts);
+    const hemolysedIn = new Set((parsed.issues || []).filter((x) => x.kind === "hemolizada").flatMap((x) => x.sections.map(reportSection)));
+    let hemolysedDone = false;
     for (const sec of ORDER) {
       const all = labelIons(sorted(bySec[sec] || [], sec), opts.ionSymbols), elems = sec === "orina" ? urineForReport(all, processedItems.some((e) => e.section !== "orina_bioq" && STRIP_ONLY_ALTERED.has(e.key) && isPending(e))) : all;
       let parts = [];
@@ -2291,7 +2305,9 @@
       }
       if (!parts.length) continue;
       const title = sec === "gasometria" ? "Gasometría" + (opts.gasType ? " " + opts.gasType : "") : opts.profile === "evolutivo" && sec === "cardiacos" ? "NT-proBNP" : sec === "proteinograma" && !parsed.texts.proteinograma && !elems.some((e) => e.key === "cm" || e.key === "inmunofijacion" || e.key.startsWith("frac_")) ? "Inmunoglobulinas y cadenas ligeras" : TITLES[sec];
-      sections[sec] = ["serologias", "autoinmunidad", "cultivos", "microbiologia"].includes(sec) ? "- " + (sec === "cultivos" ? "Microbiología" : title) + ":\n    " + parts.map((v) => "• " + v).join("\n    ") : sec === "gasometria" && parsed.gas?.comment ? "- " + title + ": " + parts.join(", ") + ". " + parsed.gas.comment : sec === "tumorales" ? "- " + parts.join(", ") + "." : "- " + title + ": " + (sec === "pcr" || sec === "vsg" || sec === "pct" ? parts.join(", ").replace(/^(?:PCR|VSG|Procalcitonina)[: ]+/, "") : parts.join(sec === "cultivos" ? "; " : ", ")) + (["proteinograma", "frotis"].includes(sec) && /[.!?]$/.test(parts[parts.length - 1]) ? "" : ".");
+      const mark = hemolysedIn.has(sec) && !hemolysedDone && (sec === "bioquimica" || !reportItems.some((e) => e.section === "bioquimica")) ? " (muestra hemolizada)" : "";
+      if (mark) hemolysedDone = true;
+      sections[sec] = ["serologias", "autoinmunidad", "cultivos", "microbiologia"].includes(sec) ? "- " + (sec === "cultivos" ? "Microbiología" : title) + ":\n    " + parts.map((v) => "• " + v).join("\n    ") : sec === "gasometria" && parsed.gas?.comment ? "- " + title + mark + ": " + parts.join(", ") + ". " + parsed.gas.comment : sec === "tumorales" ? "- " + parts.join(", ") + "." : "- " + title + mark + ": " + (sec === "pcr" || sec === "vsg" || sec === "pct" ? parts.join(", ").replace(/^(?:PCR|VSG|Procalcitonina)[: ]+/, "") : parts.join(sec === "cultivos" ? "; " : ", ")) + (["proteinograma", "frotis"].includes(sec) && /[.!?]$/.test(parts[parts.length - 1]) ? "" : ".");
     }
     for (const e of parsed.items) {
       if (NEVER.has(e.key)) ignored.push({ line: e.line, reason: "Omitido por regla fija" });
@@ -2854,8 +2870,9 @@
     let urineStrip = false, proteinTotal = null;
     const personal = false;
     if (personalLines) unrecognized.push({ line: "[Datos del paciente]", reason: "Se " + (personalLines === 1 ? "ha ignorado 1 línea" : "han ignorado " + personalLines + " líneas") + " con datos del paciente: no se usan ni aparecen en el informe" });
+    const hemolysedLines = /* @__PURE__ */ new Set();
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
-      const line = lines[lineIndex];
+      let line = lines[lineIndex];
       if (/^[-|:\s]+$/.test(line)) continue;
       if (/(?:resultados obtenidos|parecen corresponder).*(?:muestra|sangre)\s+(?:venosa|arterial)/i.test(line)) {
         gas.comment = "El laboratorio advierte que el tipo de muestra podría no corresponder al solicitado.";
@@ -2879,7 +2896,11 @@
         if (previous && lines.slice(Math.max(0, lineIndex - 3), lineIndex).includes(previous.line)) previous.historical = true;
         continue;
       }
-      if (narrative !== "frotis") {
+      const hemolysed = currentCulture || fluidCtx || narrative ? null : withoutHemolysis(line);
+      if (hemolysed && matchEntry(hemolysed)) {
+        line = hemolysed;
+        hemolysedLines.add(line);
+      } else if (narrative !== "frotis") {
         const issue = sampleIssue(line, currentCulture ? "cultivos" : fluidCtx ? "liquidos" : sectionHint);
         if (issue && !issues.some((x) => x.kind === issue.kind && x.sections.join() === issue.sections.join())) issues.push(issue);
       }
@@ -3682,6 +3703,7 @@
       gas.sourceType = "";
       gas.suppliedType = false;
     }
+    hemolysisOf(items.filter((e) => hemolysedLines.has(e.line)).map((e) => e.section), issues);
     return { items, cultures, unrecognized, skipped, dates: [...dates], multipleDates: dates.size > 1, gas, seenGas, texts, personal, issues };
   }
 

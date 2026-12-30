@@ -44,10 +44,18 @@ test('Analíticas: unidades de células escritas de otra forma', () => {
 test('Analíticas: fila con porcentaje y valor absoluto', () => {
   assert.match(texto('Leucocitos 12,5 10^3/µL\nNeutrófilos 85 % 10,6 10^3/µL'), /neutrófilos 10\.600\/mm3/);
 });
-test('Analíticas: un potasio de muestra hemolizada se nombra en lugar de perderse', () => {
-  const t = 'Potasio 6,8 mmol/L (muestra hemolizada)\nCreatinina 1,1 mg/dL';
-  assert.equal(val(t, 'potasio').length, 0);
-  assert.match(avisos(t), /Potasio 6,8 .*incidencia/);
+test('Analíticas: el resultado de una muestra hemolizada se incluye y lo dice el título', () => {
+  const uno = '- Bioquímica (muestra hemolizada): K 6,8 mmol/L.';
+  for (const t of ['Potasio 6,8 mmol/L (muestra hemolizada)', 'Potasio 6,8 mmol/L (3,5-5,1) Hemólisis moderada', 'Potasio 6,8 mmol/L\nMuestra hemolizada', 'Potasio hemolizado 6,8 mmol/L', 'K 6,8 mmol/L (hemólisis +++)', uno])
+    assert.equal(texto(t), uno, t);
+  assert.equal(texto('HEMOGRAMA\nHemoglobina 12 g/dL\nPotasio 6,8 mmol/L (muestra hemolizada)'), '- Hemograma: Hb 12 g/dL.\n' + uno);
+  assert.equal(texto('Troponina T 20 ng/L (muestra hemolizada)'), '- Marcadores cardíacos (muestra hemolizada): troponina 20 ng/L.');
+});
+test('Analíticas: sin hemólisis no se marca, y lo anulado o por repetir sigue fuera', () => {
+  assert.equal(texto('Sodio 140 mmol/L\nHemólisis: no'), '- Bioquímica: Na 140 mmol/L.');
+  assert.doesNotMatch(texto('Haptoglobina 10 mg/dL. Anemia hemolítica'), /hemolizada/);
+  for (const t of ['Potasio 6,8 mmol/L anulada por muestra hemolizada', 'Potasio 6,8 mmol/L. Repetir por hemólisis', 'Potasio 6,8 mmol/L muestra coagulada'])
+    assert.equal(val(t, 'potasio').length, 0, t);
 });
 test('Analíticas: lo que va detrás de un cultivo no se pierde', () => {
   assert.deepEqual([...val('UROCULTIVO\nEscherichia coli >100.000 UFC/mL\nBIOQUÍMICA\nCreatinina 1,2 mg/dL', 'creatinina')], ['1,2 mg/dL']);

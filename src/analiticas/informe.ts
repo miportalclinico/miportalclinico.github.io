@@ -387,6 +387,8 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
  // Nunca combinar resultados históricos y actuales para cálculos derivados.
  const currentForCalculations=(extras.calculationItems||processedItems).filter(e=>!e.historical);
  const urinaryDerived=derivedUrine(currentForCalculations,opts),gasDerived=derivedGas(currentForCalculations,opts),tibcDerived=derivedTibc(currentForCalculations,opts);
+ // Pedido por Javier: «- Bioquímica (muestra hemolizada): …»; sin bioquímica, en el primer apartado de esa muestra.
+ const hemolysedIn=new Set((parsed.issues||[]).filter(x=>x.kind==='hemolizada').flatMap(x=>x.sections.map(reportSection)));let hemolysedDone=false;
  for(const sec of ORDER){
   const all=labelIons(sorted(bySec[sec]||[],sec),opts.ionSymbols),elems=sec==='orina'?urineForReport(all,processedItems.some(e=>e.section!=='orina_bioq'&&STRIP_ONLY_ALTERED.has(e.key)&&isPending(e))):all;let parts=[];
   const summary=opts.profile==='evolutivo'?summaryParts(elems,sec):null;if(summary!==null){parts=summary;}else if(sec==='hemograma')parts=makeHemogram(elems,opts,opts.profile);
@@ -462,10 +464,11 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
   if(sec==='orina'){const sediment=sedimentText(all);if(sediment)parts.push(sediment);}
   if(!parts.length)continue;
   const title=sec==='gasometria'?'Gasometría'+(opts.gasType?' '+opts.gasType:''):opts.profile==='evolutivo'&&sec==='cardiacos'?'NT-proBNP':sec==='proteinograma'&&!parsed.texts.proteinograma&&!elems.some(e=>e.key==='cm'||e.key==='inmunofijacion'||e.key.startsWith('frac_'))?'Inmunoglobulinas y cadenas ligeras':TITLES[sec];
+  const mark=hemolysedIn.has(sec)&&!hemolysedDone&&(sec==='bioquimica'||!reportItems.some(e=>e.section==='bioquimica'))?' (muestra hemolizada)':'';if(mark)hemolysedDone=true;
   sections[sec]=['serologias','autoinmunidad','cultivos','microbiologia'].includes(sec)?'- '+(sec==='cultivos'?'Microbiología':title)+':\n    '+parts.map(v=>'• '+v).join('\n    '):
-   sec==='gasometria'&&parsed.gas?.comment?'- '+title+': '+parts.join(', ')+'. '+parsed.gas.comment:
+   sec==='gasometria'&&parsed.gas?.comment?'- '+title+mark+': '+parts.join(', ')+'. '+parsed.gas.comment:
    sec==='tumorales'?'- '+parts.join(', ')+'.':
-   '- '+title+': '+((sec==='pcr'||sec==='vsg'||sec==='pct')?parts.join(', ').replace(/^(?:PCR|VSG|Procalcitonina)[: ]+/, ''):parts.join(sec==='cultivos'?'; ':', '))+( ['proteinograma','frotis'].includes(sec)&&/[.!?]$/.test(parts[parts.length-1])?'':'.');
+   '- '+title+mark+': '+((sec==='pcr'||sec==='vsg'||sec==='pct')?parts.join(', ').replace(/^(?:PCR|VSG|Procalcitonina)[: ]+/, ''):parts.join(sec==='cultivos'?'; ':', '))+( ['proteinograma','frotis'].includes(sec)&&/[.!?]$/.test(parts[parts.length-1])?'':'.');
  }
  // Incidencias y pruebas no realizadas se descartan sin introducirse en revisión.
  for(const e of parsed.items){if(NEVER.has(e.key))ignored.push({line:e.line,reason:'Omitido por regla fija'});}

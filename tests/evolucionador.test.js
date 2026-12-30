@@ -92,14 +92,14 @@ test('Hospitalización: la primera más lo no hecho antes, con el resultado y no
   assert.doesNotMatch(t, /3,9|PENDIENTE/);
 }));
 
-test('Muestra hemolizada: usa la cercana sin incidencia y avisa si no la hay, fuera del texto', () => con('editor_analiticas.html', async (c) => {
+test('Muestra hemolizada: usa la cercana sin incidencia; si no la hay, lo dice el título y se avisa', () => con('editor_analiticas.html', async (c) => {
   const k = (fecha, v, nota = '') => `Fecha orden: ${fecha}\nServicio: MEDICINA INTERNA\nBIOQUÍMICA\nPotasio: ${v} mmol/L (3,5-5,1)\n${nota}`;
   await cargar(c, k('01/03/2026', '6,8', 'Muestra hemolizada'), k('02/03/2026', '4,1'));
   assert.equal(await informe(c), 'Hospitalización:\n- Bioquímica: K 4,1 mmol/L.');
   assert.match(await c.page.locator('.evoItem').nth(0).innerText(), /Muestra hemolizada/);
   assert.deepEqual(await avisos(c), []);
   await usar(c, 1, false);
-  assert.equal(await informe(c), 'Hospitalización:\n- Bioquímica: K 6,8 mmol/L.');
+  assert.equal(await informe(c), 'Hospitalización:\n- Bioquímica (muestra hemolizada): K 6,8 mmol/L.');
   assert.match((await avisos(c)).join(), /muestra hemolizada/);
 }));
 
