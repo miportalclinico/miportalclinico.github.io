@@ -74,6 +74,10 @@
 
 
 
+## 29/12/2026 · Claude · Revisión de tratamientos: el aviso de tomas no mueve la tarjeta (pedido por Javier)
+
+- Si las tomas marcadas no cuadran con la frecuencia, la frecuencia se pone en rojo y al lado sale «⚠ 3 tomas», en la misma línea (si falta sitio se recorta la dosis, no el aviso). Ya no hay una línea aparte que hacía crecer la tarjeta. El aviso completo sigue en «Revisar antes de copiar».
+
 ## 29/12/2026 · Claude · Analíticas: filtrado CKD-EPI 2021 (pedido por Javier)
 
 - Primera casilla de «Renal» en Mis preferencias (`optCkdEpi`, clave `ckdEpi`, desactivada de entrada). Escribe «FGe (CKD-EPI 2021) 37 mL/min/1,73 m2» detrás de la creatinina, en los tres perfiles y en el Evolucionador (ahí, solo con la edad y el sexo de cada informe).

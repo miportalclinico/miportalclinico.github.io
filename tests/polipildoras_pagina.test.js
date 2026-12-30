@@ -159,3 +159,22 @@ test('Una polipíldora con otra dosis avisa en su tarjeta', async () => {
   assert.match(await t.page.locator('.medRow', { hasText: 'Olmesartán/' }).first().textContent(), /otra dosis: comprobar/);
   assert.deepEqual(t.errores, []); await t.page.close();
 });
+
+test('Apartado 2: el aviso de tomas distintas de la frecuencia no cambia el alto de la tarjeta ni se corta', async () => {
+  for (const viewport of [{ width: 360, height: 800 }, { width: 900, height: 800 }, { width: 1366, height: 800 }]) {
+    const { page, errores } = await abrir('analizador_tratamientos.html', { viewport });
+    await page.fill('#rawInput', 'Enalapril 10 mg cada 12 h\nAtorvastatina 40 mg 0-0-1');
+    await page.click('#parseButton');
+    for (const [nombre, toma, aviso] of [['Enalapril', 1, '3 tomas'], ['Atorvastatina', 0, '2 tomas']]) {
+      const med = page.locator('.medRow').filter({ hasText: nombre }), malo = med.locator('.tomasMal');
+      const medida = () => med.evaluate((f) => [f.offsetHeight, f.querySelectorAll('.slotPill')[3].getBoundingClientRect().top - f.getBoundingClientRect().top]);
+      const antes = await medida();
+      await med.locator('.slotPill').nth(toma).click();
+      assert.equal(limpio(await malo.textContent()), aviso);
+      assert.ok(await malo.evaluate((t) => t.getBoundingClientRect().right <= t.closest('.medIdentity').getBoundingClientRect().right + 0.5), nombre + ' cortado a ' + viewport.width);
+      assert.deepEqual(await medida(), antes, nombre + ' a ' + viewport.width);
+    }
+    assert.deepEqual(errores, []);
+    await page.close();
+  }
+});

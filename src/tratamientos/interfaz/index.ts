@@ -179,7 +179,8 @@ function renderReview(){
   else if(!A.isAvk(m)&&m.interval==='48'&&!m.verified48)ident.append(conIcono('aviso',button('Confirmar pauta',()=>{m._choose48=!m._choose48;renderReview();},'interval48')));
   else if(!A.isAvk(m)&&m.interval==='48')ident.append(button('Cambiar pauta',()=>{m._choose48=!m._choose48;renderReview();},'miniLinkButton'));
   if(A.isAvk(m))ident.append(el('small','smallReview','Dosis según pauta individual de INR; selecciona solo el momento de toma.'));
-  if(slotMismatch(m))ident.append(conIcono('aviso',el('small','smallReview mismatch','Tomas marcadas ('+activeAmounts(m).filter(x=>x>0).length+') distintas de la frecuencia ('+A.getFrequency(m)+').')));
+  // En la misma línea de la frecuencia; si falta sitio se recorta la dosis, no el aviso. La tarjeta no crece ni se mueven las tomas.
+  if(slotMismatch(m)){const d=ident.querySelector('.detail'),n=activeAmounts(m).filter(x=>x>0).length,f=A.getFrequency(m),resto=d.textContent.slice(f.length);d.replaceChildren(el('span','',f),conIcono('aviso',el('span','tomasMal',n+(n>1?' tomas':' toma'))),el('span','tomasResto',resto));d.classList.add('mismatch');d.title='Tomas marcadas distintas de la frecuencia';}
   const actions=el('div','moveButtons');const i=meds.findIndex(x=>x.id===m.id);
   const up=button('▲',()=>move(m.id,-1),'','Subir');const down=button('▼',()=>move(m.id,1),'','Bajar');
   const same=(a,b)=>isPrn(a)===isPrn(b)&&!!a.acute===!!b.acute;up.disabled=i===0||!same(m,meds[i-1]);down.disabled=i===meds.length-1||!same(m,meds[i+1]);actions.append(up,down);

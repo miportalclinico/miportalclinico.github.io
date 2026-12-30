@@ -57,6 +57,8 @@ for (const [nombre, sistema, eleccion] of [['sistema oscuro', 'dark', null], ['e
   const fallos = [];
   try {
     for (const p of todas) {
+      // Páginas que solo redirigen: la redirección podía saltar a mitad de la medida. Se revisa la página de destino.
+      if (/http-equiv="refresh"/.test(fs.readFileSync(path.join(RAIZ, p), 'utf8'))) continue;
       const page = await contexto.newPage();
       await page.route(/^https?:\/\//, (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
       await page.goto(base + p);
