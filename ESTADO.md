@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 30/12/2026 (Claude, Antimicrobianos: apartado «Variable» en el espectro de las fichas).
 > Última actualización: 30/12/2026 (Claude, inicio de sesión: la sesión mantenida ya no se pierde por un corte).
 > Última actualización: 30/12/2026 (Claude, lectores: revisión general de fallos).
 > Última actualización: 29/12/2026 (Claude, Analíticas: filtrado CKD-EPI 2021).
@@ -75,6 +76,11 @@
 > Última actualización: 08/12/2026 (Claude).
 
 
+
+## 30/12/2026 · Claude · Antimicrobianos: «Variable» en el espectro (pedido por Javier)
+
+- Campo opcional `variable` en cada ficha, entre `cubre` y `noCubre`: recuadro ámbar en «Espectro». Lo que era variable, escaso o solo combinado ha salido de las otras dos listas. `tests/espectro.test.js` exige que coincida con los 1 de `espectro_datos.js`.
+- Respuesta de Javier a las 7 casillas dudosas de la tabla: penicilina G cubre E. faecalis; tedizolid y oritavancina cubren E. faecium (con aviso de poca experiencia en bacteriemia y endocarditis). Las otras cinco no cambian de valor y ganan su matiz.
 
 ## 30/12/2026 · Claude · Lectores: revisión general de fallos (elegido por Javier)
 
@@ -318,7 +324,6 @@ Casos raros inventados contra los lectores de analíticas, tratamientos y Evoluc
 - Orden de la tabla en `secciones` (familias agrupadas, de menor a mayor espectro).
 - AmpC (24/12, aprobado por Javier): las fichas de ceftriaxona, cefotaxima, ceftazidima, piperacilina-tazobactam y cefepima separan riesgo alto (Enterobacter, K. aerogenes, C. freundii) y bajo (Serratia, Morganella, Providencia).
 - **Al añadir una ficha o cambiar su espectro, revisar su fila en `espectro_datos.js`**: `tests/espectro.test.js` falla si falta o si contradice a la ficha.
-- **Pendiente de Javier:** casillas que su ficha no menciona y se han completado aparte.
 
 ## 24/12/2026 · Claude · Evolucionador rehecho (pedido por Javier)
 

@@ -1,5 +1,5 @@
 /* Espectro de antimicrobianos · datos (window.ESPECTRO). Los dibuja espectro.js.
-   Resumen por grupos de microorganismos de «cubre» y «noCubre» de cada ficha de antibioticos_datos.js.
+   Resumen por grupos de microorganismos de «cubre», «variable» y «noCubre» de cada ficha de antibioticos_datos.js.
    Un dígito por columna, en el orden de `cols`; los espacios separan los grupos y no cuentan:
      2 = cubre · 1 = variable, escasa o solo combinado · 0 = no cubre.
    `secciones`: orden de la tabla, [título, fichas de menor a mayor espectro].
@@ -65,18 +65,18 @@ window.ESPECTRO = {
       ampicilina: ['000022 1100000 10 0'],
       piptazo: ['020022 2201020 22 0', '', 'BLEE: no fiable en bacteriemia.'],
       cloxacilina: ['020001 0000000 00 0'],
-      penicilinag: ['000012 0000000 20 0'],
+      penicilinag: ['000022 0000000 20 0', '', 'E. faecalis: casi siempre sensible; confirmar en el antibiograma.'],
       penicilinav: ['000002 0000000 20 0'],
       cefalexina: ['020002 0100000 00 0'],
       cefazolina: ['020002 0100000 00 0'],
       cefuroxima: ['020002 2200000 00 0'],
       cefoxitina: ['010001 1201000 21 0'],
-      ceftriaxona: ['010002 2200000 10 0', '', 'S. aureus sensible a meticilina: menos activa que cefazolina o cloxacilina.'],
-      cefotaxima: ['010002 2200000 10 0', '', 'S. aureus sensible a meticilina: menos activa que cefazolina o cloxacilina.'],
+      ceftriaxona: ['010002 2200000 10 0', '', 'S. aureus sensible a meticilina: menos activa que cefazolina o cloxacilina. Anaerobios de la boca: cobertura incompleta, no basta sola.'],
+      cefotaxima: ['010002 2200000 10 0', '', 'S. aureus sensible a meticilina: menos activa que cefazolina o cloxacilina. Anaerobios de la boca: cobertura incompleta, no basta sola.'],
       ceftazidima: ['000000 2200021 00 0'],
       cefixima: ['000001 2200000 00 0', '', 'S. pyogenes sí; neumococo, poco fiable.'],
       cefditoreno: ['020002 2100000 00 0'],
-      cefepima: ['020002 2220021 00 0'],
+      cefepima: ['020002 2220021 00 0', '', 'Acinetobacter: solo si es sensible en el antibiograma; rara vez si resiste a carbapenémicos.'],
       ceftarolina: ['220002 2200000 00 0'],
       cazavi: ['000000 2222120 00 0', '', 'Carbapenemasas: KPC y OXA-48 sí; NDM, VIM e IMP no.'],
       ceftotazo: ['000001 2212020 00 0'],
@@ -91,21 +91,21 @@ window.ESPECTRO = {
       ciprofloxacino: ['000000 2110020 00 1', '', 'Atípicos: Legionella.'],
       moxifloxacino: ['020002 2110000 21 2'],
       norfloxacino: ['000000 0110010 00 0', 'solo orina e intestino'],
-      gentamicina: ['110110 0221121 00 0', '', 'Grampositivos: solo combinada.'],
-      tobramicina: ['110000 0221121 00 0', '', 'S. aureus: solo combinada.'],
-      amikacina: ['110000 0221121 00 0', '', 'S. aureus: solo combinada.'],
+      gentamicina: ['110110 0221121 00 0', '', 'Grampositivos: solo combinada. Carbapenemasas y Acinetobacter: comprobar cada aminoglucósido en el antibiograma.'],
+      tobramicina: ['110000 0221121 00 0', '', 'S. aureus: solo combinada. Carbapenemasas y Acinetobacter: comprobar cada aminoglucósido en el antibiograma.'],
+      amikacina: ['110000 0221121 00 0', '', 'S. aureus: solo combinada. Carbapenemasas y Acinetobacter: comprobar cada aminoglucósido en el antibiograma.'],
       azitromicina: ['000001 2000000 00 2', '', 'Entre las enterobacterias, solo las intestinales (Salmonella, Shigella).'],
       claritromicina: ['010001 1000000 00 2'],
       clindamicina: ['120002 0000000 20 0'],
-      cotrimoxazol: ['220000 2111000 00 0'],
+      cotrimoxazol: ['220000 2111000 00 0', '', 'AmpC y BLEE no lo inactivan: depende del antibiograma. En infección invasiva por BLEE no sustituye sin más a un carbapenémico.'],
       colistina: ['000000 0112222 00 0', '', 'Proteus, Morganella, Providencia y Serratia son resistentes.'],
       vancomicina: ['220222 0000000 00 0'],
       teicoplanina: ['221222 0000000 00 0', '', 'Enterococo resistente a vancomicina: VanB sí, VanA no.'],
       dalbavancina: ['220122 0000000 00 0'],
-      oritavancina: ['221122 0000000 00 0'],
+      oritavancina: ['221222 0000000 00 0', '', 'E. faecium: activa en el laboratorio; poca experiencia en bacteriemia y endocarditis. No equivale a linezolid o daptomicina.'],
       daptomicina: ['222222 0000000 00 0', 'no en neumonía'],
       linezolid: ['222222 0000000 00 0'],
-      tedizolid: ['221122 0000000 00 0'],
+      tedizolid: ['221222 0000000 00 0', '', 'E. faecium: activo en el laboratorio; poca experiencia en bacteriemia y endocarditis. No equivale a linezolid o daptomicina.'],
       fosfomicina: ['220020 0212110 00 0', '', 'E. coli sí; Klebsiella y Proteus, variable. Pseudomonas: solo combinada.'],
       doxiciclina: ['120001 2000000 00 2'],
       tigeciclina: ['222222 2112202 22 2', '', 'Proteus, Morganella y Providencia son resistentes.'],
@@ -146,8 +146,8 @@ window.ESPECTRO = {
       itraconazol: ['2221102 2200 222'],
       voriconazol: ['2222112 2202 222'],
       isavuconazol: ['2221112 2221 222'],
-      caspofungina: ['2222220 1100 000', '', 'Aspergillus: solo de rescate. C. parapsilosis: algo menos activa que en el resto de Candida.'],
-      micafungina: ['2222220 1100 000', '', 'Aspergillus: solo de rescate o combinada. C. parapsilosis: algo menos activa que en el resto de Candida.']
+      caspofungina: ['2222220 1100 000', '', 'Aspergillus: solo de rescate. C. parapsilosis: algo menos activa que en el resto de Candida. C. auris: de primera elección, pero hay cepas resistentes; pedir sensibilidad.'],
+      micafungina: ['2222220 1100 000', '', 'Aspergillus: solo de rescate o combinada. C. parapsilosis: algo menos activa que en el resto de Candida. C. auris: de primera elección, pero hay cepas resistentes; pedir sensibilidad.']
     }
   }
 };
