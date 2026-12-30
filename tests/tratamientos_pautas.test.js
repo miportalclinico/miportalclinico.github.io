@@ -70,3 +70,18 @@ test('Pauta entre paréntesis y «cada semana»', () => {
   assert.deepEqual(copia('Pantoprazol 40 mg (0-0-1)'), ['Pantoprazol 40 mg: 0-0-1']);
   assert.deepEqual(copia('Mounjaro 5 mg cada semana'), ['Mounjaro (tirzepatida) 5 mg: semanal']);
 });
+
+test('Parches: la dosis conserva «/h» o «/24 h», y las pautas por defecto son las de Javier', () => {
+  assert.match(copia('Fentanilo 25 mcg/h parche')[0], /^Fentanilo 25 µg\/h: cambiar el parche cada 72 h/);
+  assert.match(copia('FENTANILO MATRIX 50 MICROGRAMOS/HORA PARCHES TRANSDERMICOS')[0], /^Fentanilo 50 µg\/h: .*72 h/);
+  assert.deepEqual(copia('Fentanilo 50 mcg/h parche cada 48 h'), ['Fentanilo 50 µg/h: cada 48 h']);
+  assert.deepEqual(copia('Rivastigmina 9,5 mg/24 h parche'), ['Rivastigmina 9,5 mg/24 h: cada 24 h']);
+  assert.deepEqual(copia('Nitroglicerina 5 mg/24 h parche 1-0-0'), ['Nitroglicerina 5 mg/24 h: de 9 a 23 h']);
+  assert.deepEqual(copia('Nitroglicerina 10 mg parche de 8 a 20 h'), ['Nitroglicerina 10 mg: de 8 a 20 h']);
+  // «/24 h» es lo que libera, no la frecuencia.
+  assert.deepEqual(copia('Estradiol 50 mcg/24 h parche 2 veces por semana'), ['Estradiol 50 µg/24 h: 2 veces por semana']);
+  assert.match(copia('Estradiol 50 mcg/24 h parche')[0], /pauta no disponible/);
+  // Lo que no es parche sigue igual.
+  assert.deepEqual(copia('Abstral 100 mcg si dolor'), ['Abstral (fentanilo) 100 µg: si precisa por dolor']);
+  assert.deepEqual(copia('Omeprazol 20 mg/24 h'), ['Omeprazol 20 mg: cada 24 h']);
+});

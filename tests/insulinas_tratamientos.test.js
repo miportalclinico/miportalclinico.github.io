@@ -77,12 +77,12 @@ test('Tarjeta: huecos para escribir, sin pasos de 0,5, y elección de pluma', as
   const med = (n) => page.locator('.medRow').filter({ hasText: n }), hueco = (n, t) => med(n).getByLabel('Unidades en ' + t);
   const valores = (n) => med(n).locator('.uiHueco input').evaluateAll((l) => l.map((x) => x.value));
   const texto = () => page.inputValue('#outputText');
-  assert.deepEqual(await valores('Novorapid'), ['', '', '']);
-  assert.deepEqual(await valores('Toujeo'), ['', '', '34']);
+  assert.deepEqual(await valores('Novorapid'), ['', '', '', '', '']);
+  assert.deepEqual(await valores('Toujeo'), ['', '', '', '34', '']);
   assert.match(await med('Toujeo').textContent(), /0,114 ml de 300 UI\/ml = 34 UI/);
   // Se escribe seguido, pasando de un hueco a otro con el tabulador.
   await hueco('Novorapid', 'Desayuno').click();
-  await page.keyboard.type('6'); await page.keyboard.press('Tab'); await page.keyboard.type('10'); await page.keyboard.press('Tab'); await page.keyboard.type('6');
+  await page.keyboard.type('6'); await page.keyboard.press('Tab'); await page.keyboard.type('10'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.type('6');
   assert.match(await texto(), /Novorapid \(insulina aspart\): 6-10-6 UI/);
   assert.equal(await med('Novorapid').locator('.avisoInsulina').isVisible(), false);
   await hueco('Novorapid', 'Comida').fill('abc');
@@ -90,11 +90,8 @@ test('Tarjeta: huecos para escribir, sin pasos de 0,5, y elección de pluma', as
   await hueco('Novorapid', 'Comida').fill('');
   assert.match(await texto(), /Novorapid \(insulina aspart\): 6-0-6 UI/);
   await med('Tresiba').getByRole('button', { name: '200 UI/ml' }).click();
-  assert.deepEqual(await valores('Tresiba'), ['', '', '20']);
+  assert.deepEqual(await valores('Tresiba'), ['', '', '', '20', '']);
   assert.match(await texto(), /Tresiba \(insulina degludec\): 0-0-20 UI/);
-  // Merienda y al acostarse, con «⋯».
-  await med('Toujeo').locator('.moreBtn').click();
-  assert.equal((await valores('Toujeo')).length, 5);
   assert.deepEqual(errores, []);
   await page.close();
 });
