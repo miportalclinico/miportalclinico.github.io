@@ -356,3 +356,9 @@ footer{font-size:11px;color:#677d7a;padding-top:10px;padding-bottom:28px;line-he
 .avisoInsulina[hidden]{display:none}
 .medRow .compactSummary .slotGroup:has(.uiHuecos){align-items:flex-end}
 @media(pointer:coarse){.dayChip{min-width:34px;min-height:34px;font-size:13px}.dayInput{width:52px;height:36px}}
+/* Casillas de diagnóstico de «Fármacos a evitar o revisar». */
+.dxCasillas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+.dxTitulo{font-size:.78rem;color:#5f6a71;font-weight:650;flex-basis:100%;margin-bottom:2px}
+.dxChip{border:1px solid #d4dce6;background:#fff;color:#4b6266;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer}
+.dxChip:hover{border-color:#6E5A80;color:#6E5A80}
+.dxChip.activa{background:#6E5A80;border-color:#6E5A80;color:#fff}

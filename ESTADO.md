@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 30/12/2026 (Claude, Revisión de tratamientos: casillas de diagnóstico y «Podría faltar»).
 > Última actualización: 30/12/2026 (Claude, inicio de sesión: la sesión mantenida ya no se pierde por un corte).
 > Última actualización: 30/12/2026 (Claude, lectores: revisión general de fallos).
 > Última actualización: 29/12/2026 (Claude, Analíticas: filtrado CKD-EPI 2021).
@@ -232,6 +233,16 @@ Casos raros inventados contra los lectores de analíticas, tratamientos y Evoluc
 - En S/T el T. Insp. solo actúa en las respiraciones de rescate; las del paciente terminan por flujo. Los tiempos de cada nivel de Subida son aproximados (el fabricante no los publica).
 - Los retos superados se guardan solo en el navegador (`miportal.vmni_retos`).
 - **Pendiente:** enlazarlo con la ficha de VMNI del manual de planta cuando el manual esté en la web.
+
+## 30/12/2026 · Claude · Revisión de tratamientos: casillas de diagnóstico y «Podría faltar» (segunda tanda)
+
+- Fila de 16 casillas dentro del bloque «Fármacos a evitar o revisar» (`DIAGNOSTICOS` en `src/tratamientos/desprescripcion.ts`): caídas, demencia, fibrilación auricular, insuficiencia cardiaca, cardiopatía isquémica, ictus o AIT, enfermedad renal crónica, úlcera o hemorragia digestiva, EPOC o asma, diabetes, hiperplasia prostática, estreñimiento, glaucoma de ángulo cerrado, osteoporosis o fractura, depresión y gota. Sin marcar nada, el bloque funciona igual que antes.
+- `evaluar(...)` recibe un cuarto argumento con los diagnósticos marcados y añade 14 avisos: sedantes y alfabloqueantes con caídas; antipsicótico con demencia; antiinflamatorio con insuficiencia cardiaca, con enfermedad renal o con úlcera previa; pioglitazona, verapamilo o diltiazem con insuficiencia cardiaca; antitrombótico sin protector con úlcera previa; betabloqueante no cardioselectivo y sedantes con EPOC; antimuscarínico con próstata o con glaucoma; anticolinérgicos, verapamilo y opioides con estreñimiento; tiazida con gota; corticoide con osteoporosis.
+- `faltantes(medicamentos, edad, diagnosticos, ayudas)` es nuevo y devuelve lo que **podría faltar**, en una sección aparte y en verde dentro del mismo bloque: anticoagulante, antiagregante, estatina, IECA o ARA-II, betabloqueante, iSGLT2, inhalador, tratamiento del hueso, calcio y vitamina D, antidepresivo e hipouricemiante. Cada propuesta mira primero si ya lo lleva.
+- Si el antiinflamatorio ya tiene un aviso rojo por un diagnóstico, se calla el de «pauta fija», para no decir dos veces lo mismo.
+- El dibujo del bloque vive en `src/tratamientos/desprescripcion_ui.ts` (`pintar`), dentro del módulo que se descarga aparte: en la interfaz se pasaba del límite de 200 KB de los archivos que se cargan al abrir la página.
+- Las propuestas de «Podría faltar» también tienen «Añadir a la copia» y «Descartar», y escriben en la misma sección «REVISIÓN DE LA MEDICACIÓN» del texto final.
+- **Pendiente:** tercera tanda con el filtrado glomerular, el potasio, el sodio y la HbA1c de Analíticas.
 
 ## 26/12/2026 · Claude · Revisión de tratamientos: «Fármacos a evitar o revisar» (primera tanda, pedida por Javier)
 

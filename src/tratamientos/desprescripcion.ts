@@ -19,6 +19,13 @@ export interface Aviso {
   porque: string;      // por qué
   copia: string;       // línea para el informe
 }
+export interface Falta {
+  id: string;
+  titulo: string;      // lo que podría faltar
+  que: string;
+  porque: string;
+  copia: string;
+}
 export interface Ayudas {
   nombre?: (m: Medicamento) => string;
   prn?: (m: Medicamento) => boolean;
@@ -46,7 +53,44 @@ const GRUPOS: Record<string, RegExp> = {
   ibp: /omeprazol|esomeprazol|pantoprazol|lansoprazol|rabeprazol/,
   digoxina: /digoxina|lanacordin|digitoxina/,
   sulfonilureaLarga: /glibenclamida|daonil|euglucon|glimepirida|amaryl|roname|clorpropamida/,
+  // Grupos que solo hacen falta con un diagnóstico marcado.
+  alfabloqueante: /doxazosina|carduran|terazosina|alfuzosina|tamsulosina|omnic|silodosina|urorec|prazosin/,
+  antimuscarinico: /solifenacina|vesicare|fesoterodina|toviaz|tolterodina|oxibutinina|ditropan|trospio|propiverina|flavoxato|darifenacina|butilescopolamina|buscapina|biperideno|akineton|trihexifenidilo|amitriptilina|tryptizol|clomipramina|nortriptilina|imipramina|hidroxizina|atarax|difenhidramina|dexclorfeniramina|polaramine|doxilamina|dormidina/,
+  calcioNoDhp: /verapamilo|manidon|diltiazem|masdil|dinisor/,
+  tiazida: /hidroclorotiazida|clortalidona|indapamida|xantersin|altermol|esidrex/,
+  betaNoSelectivo: /propranolol|sumial|nadolol|sotalol|sotapor|carteolol|timolol/,
+  glitazona: /pioglitazona|actos/,
+  estatina: /atorvastatina|simvastatina|rosuvastatina|pravastatina|fluvastatina|pitavastatina|lovastatina|livazo|crestor|zarator/,
+  ieca: /enalapril|lisinopril|ramipril|captopril|perindopril|quinapril|fosinopril|trandolapril|zofenopril|benazepril/,
+  ara2: /losartan|valsartan|candesartan|irbesartan|telmisartan|olmesartan|eprosartan|azilsartan|sacubitrilo|entresto/,
+  betabloqueante: /bisoprolol|emconcor|metoprolol|carvedilol|nebivolol|atenolol|propranolol|sumial|labetalol|nadolol|sotalol/,
+  isglt2: /dapagliflozina|forxiga|empagliflozina|jardiance|canagliflozina|invokana|ertugliflozina|steglatro/,
+  bifosfonato: /alendronico|alendronato|fosamax|risedronico|risedronato|actonel|ibandronico|ibandronato|bonviva|zoledronico|aclasta|denosumab|prolia|teriparatida|forsteo|raloxifeno|romosozumab/,
+  calcioVitD: /colecalciferol|calcifediol|hidroferol|vitamina d|carbonato calcico|calcio\s*\/|mastical|natecal|ideos|calcium|ergocalciferol/,
+  alopurinol: /alopurinol|zyloric|febuxostat|adenuric/,
+  antidepresivo: /sertralina|besitran|escitalopram|cipralex|citalopram|fluoxetina|prozac|paroxetina|seroxat|fluvoxamina|venlafaxina|vandral|desvenlafaxina|duloxetina|cymbalta|mirtazapina|rexer|trazodona|deprax|vortioxetina|brintellix|bupropion|amitriptilina|nortriptilina|imipramina|clomipramina/,
+  metformina: /metformina|dianben|metfor/,
 };
+
+/** Casillas de diagnóstico de la segunda tanda, en el orden en que se muestran. */
+export const DIAGNOSTICOS: {id: string; nombre: string}[] = [
+  {id: 'caidas', nombre: 'Caídas'},
+  {id: 'demencia', nombre: 'Demencia'},
+  {id: 'fa', nombre: 'Fibrilación auricular'},
+  {id: 'ic', nombre: 'Insuficiencia cardiaca'},
+  {id: 'isquemica', nombre: 'Cardiopatía isquémica'},
+  {id: 'ictus', nombre: 'Ictus o AIT'},
+  {id: 'erc', nombre: 'Enfermedad renal crónica'},
+  {id: 'ulcera', nombre: 'Úlcera o hemorragia digestiva'},
+  {id: 'epoc', nombre: 'EPOC o asma'},
+  {id: 'diabetes', nombre: 'Diabetes'},
+  {id: 'prostata', nombre: 'Hiperplasia prostática'},
+  {id: 'estrenimiento', nombre: 'Estreñimiento'},
+  {id: 'glaucoma', nombre: 'Glaucoma de ángulo cerrado'},
+  {id: 'osteoporosis', nombre: 'Osteoporosis o fractura'},
+  {id: 'depresion', nombre: 'Depresión'},
+  {id: 'gota', nombre: 'Gota'},
+];
 
 // Dosis plena de cada IBP (mg al día); por encima o igual, se considera dosis alta mantenida.
 const IBP_PLENA: Record<string, number> = {omeprazol: 40, esomeprazol: 40, pantoprazol: 40, lansoprazol: 30, rabeprazol: 20};
@@ -83,7 +127,7 @@ function claveIbp(m: Medicamento): string {
 }
 
 /** Avisos de la primera tanda. `edad` en años; con null solo salen los que no dependen de ella. */
-export function evaluar(meds: Medicamento[], edad: number | null, ayudas: Ayudas = {}): Aviso[] {
+export function evaluar(meds: Medicamento[], edad: number | null, ayudas: Ayudas = {}, diagnosticos: string[] = []): Aviso[] {
   const nombre = (m: Medicamento) => (ayudas.nombre ? ayudas.nombre(m) : m.name || m.drugKey || m.rawName || '');
   const prn = (m: Medicamento) => (ayudas.prn ? ayudas.prn(m) : false);
   const lista = meds.filter((m) => m.kind !== 'nutrition' && !m.excluded);
@@ -235,6 +279,236 @@ export function evaluar(meds: Medicamento[], edad: number | null, ayudas: Ayudas
     });
   }
 
+  // ---- Avisos que dependen de un diagnóstico marcado (segunda tanda) ----
+  const dx = new Set(diagnosticos);
+  const con = (...grupos: string[]) => grupos.flatMap(del);
+  const sedantes = [...benzos, ...del('antipsicotico'), ...opioidesFijos];
+
+  if (dx.has('caidas')) {
+    const riesgo = [...benzos, ...del('antipsicotico'), ...del('hipnoticoZ'), ...del('alfabloqueante')];
+    if (riesgo.length) {
+      avisos.push({
+        id: 'caidas-sedantes', nivel: 'alta', titulo: une(riesgo), matiz: 'con caídas',
+        que: 'Revisar si se puede retirar o cambiar; si se mantiene, a la dosis más baja y por poco tiempo.',
+        porque: 'Son los fármacos que más contribuyen a caer otra vez y a la fractura que viene después.',
+        copia: une(riesgo) + ': revisar por el riesgo de caídas.',
+      });
+    }
+  }
+  if (dx.has('demencia')) {
+    const psico = del('antipsicotico');
+    if (psico.length) {
+      avisos.push({
+        id: 'demencia-antipsicotico', nivel: 'alta', titulo: une(psico), matiz: 'con demencia',
+        que: 'Mantenerlo solo si hay síntomas graves que no ceden de otro modo, y revisar la retirada cada poco tiempo.',
+        porque: 'En la demencia aumenta el riesgo de ictus y la mortalidad.',
+        copia: une(psico) + ': revisar la indicación y la retirada, por el riesgo en la demencia.',
+      });
+    }
+  }
+  if (dx.has('ic') && aines.length) {
+    avisos.push({
+      id: 'ic-aine', nivel: 'alta', titulo: une(aines), matiz: 'con insuficiencia cardiaca',
+      que: 'Retirarlo.',
+      porque: 'Retiene sal y agua y descompensa la insuficiencia cardiaca.',
+      copia: 'Retirar ' + une(aines).toLowerCase() + ': empeora la insuficiencia cardiaca.',
+    });
+  }
+  if (dx.has('ic')) {
+    const malos = con('glitazona', 'calcioNoDhp');
+    if (malos.length) {
+      avisos.push({
+        id: 'ic-inotropo-negativo', nivel: 'media', titulo: une(malos), matiz: 'con insuficiencia cardiaca',
+        que: 'Buscar una alternativa.',
+        porque: 'Empeoran la congestión o reducen la fuerza del corazón.',
+        copia: une(malos) + ': cambiar por otra opción, por la insuficiencia cardiaca.',
+      });
+    }
+  }
+  if (dx.has('erc') && aines.length) {
+    avisos.push({
+      id: 'erc-aine', nivel: 'alta', titulo: une(aines), matiz: 'con enfermedad renal crónica',
+      que: 'Retirarlo y usar paracetamol para el dolor.',
+      porque: 'Empeora el filtrado de forma rápida, a veces sin que dé síntomas.',
+      copia: 'Retirar ' + une(aines).toLowerCase() + ': empeora la función renal.',
+    });
+  }
+  if (dx.has('ulcera')) {
+    const sangrado = [...aines, ...anticoagulantes, ...antiagregantes];
+    if (aines.length) {
+      avisos.push({
+        id: 'ulcera-aine', nivel: 'alta', titulo: une(aines), matiz: 'con antecedente de úlcera o sangrado',
+        que: 'Retirarlo; si no se puede, siempre con protección gástrica.',
+        porque: 'Con una úlcera o un sangrado previos, vuelve a sangrar con facilidad.',
+        copia: 'Retirar ' + une(aines).toLowerCase() + ': antecedente de úlcera o sangrado digestivo.',
+      });
+    } else if (sangrado.length && !del('ibp').length) {
+      avisos.push({
+        id: 'ulcera-sin-protector', nivel: 'media', titulo: une(sangrado), matiz: 'sin protección gástrica',
+        que: 'Añadir un protector gástrico mientras lo tome.',
+        porque: 'Con antecedente de úlcera o sangrado, el riesgo de volver a sangrar es alto.',
+        copia: 'Añadir protección gástrica mientras tome ' + une(sangrado).toLowerCase() + '.',
+      });
+    }
+  }
+  if (dx.has('epoc')) {
+    const peligro = con('betaNoSelectivo');
+    if (peligro.length) {
+      avisos.push({
+        id: 'epoc-betabloqueante', nivel: 'media', titulo: une(peligro), matiz: 'con EPOC o asma',
+        que: 'Cambiar a uno cardioselectivo.',
+        porque: 'Los no cardioselectivos pueden cerrar el bronquio.',
+        copia: une(peligro) + ': cambiar a un betabloqueante cardioselectivo.',
+      });
+    }
+    if (sedantes.length) {
+      avisos.push({
+        id: 'epoc-sedantes', nivel: 'media', titulo: une(sedantes), matiz: 'con enfermedad respiratoria',
+        que: 'Usar la dosis más baja posible y vigilar la somnolencia diurna.',
+        porque: 'Deprimen la respiración y empeoran la retención de carbónico.',
+        copia: une(sedantes) + ': vigilar la sedación por la enfermedad respiratoria.',
+      });
+    }
+  }
+  if (dx.has('prostata')) {
+    const anti = con('antimuscarinico');
+    if (anti.length) {
+      avisos.push({
+        id: 'prostata-antimuscarinico', nivel: 'media', titulo: une(anti), matiz: 'con hiperplasia prostática',
+        que: 'Valorar retirarlo o cambiarlo.',
+        porque: 'Puede provocar retención de orina.',
+        copia: une(anti) + ': riesgo de retención urinaria con la próstata.',
+      });
+    }
+  }
+  if (dx.has('glaucoma')) {
+    const anti = con('antimuscarinico');
+    if (anti.length) {
+      avisos.push({
+        id: 'glaucoma-antimuscarinico', nivel: 'alta', titulo: une(anti), matiz: 'con glaucoma de ángulo cerrado',
+        que: 'Evitarlo.',
+        porque: 'Puede desencadenar un ataque agudo de glaucoma.',
+        copia: 'Evitar ' + une(anti).toLowerCase() + ': glaucoma de ángulo cerrado.',
+      });
+    }
+  }
+  if (dx.has('estrenimiento')) {
+    const culpables = [...con('antimuscarinico', 'calcioNoDhp'), ...del('opioide')];
+    if (culpables.length) {
+      avisos.push({
+        id: 'estrenimiento-farmacos', nivel: 'media', titulo: une(culpables), matiz: 'con estreñimiento',
+        que: 'Revisar si alguno se puede quitar o cambiar antes de añadir más laxantes.',
+        porque: 'Son causa frecuente de estreñimiento mantenido.',
+        copia: une(culpables) + ': revisar como causa del estreñimiento.',
+      });
+    }
+  }
+  if (dx.has('gota')) {
+    const tiazidas = con('tiazida');
+    if (tiazidas.length) {
+      avisos.push({
+        id: 'gota-tiazida', nivel: 'media', titulo: une(tiazidas), matiz: 'con gota',
+        que: 'Cambiar a otro antihipertensivo.',
+        porque: 'Sube el ácido úrico y favorece nuevas crisis.',
+        copia: une(tiazidas) + ': cambiar de antihipertensivo por la gota.',
+      });
+    }
+  }
+  if (dx.has('osteoporosis')) {
+    const cortis = corticoides.filter((m) => Number(m.interval) > 0);
+    if (cortis.length) {
+      avisos.push({
+        id: 'osteoporosis-corticoide', nivel: 'media', titulo: une(cortis), matiz: 'con osteoporosis o fractura',
+        que: 'Revisar si sigue haciendo falta y, si se mantiene, asegurar el tratamiento del hueso.',
+        porque: 'El corticoide mantenido acelera la pérdida de hueso.',
+        copia: une(cortis) + ': revisar la indicación y proteger el hueso.',
+      });
+    }
+  }
+
+  // Si el antiinflamatorio ya tiene un aviso rojo por un diagnóstico, sobra el de «pauta fija».
+  const fuerte = avisos.some((a) => ['ic-aine', 'erc-aine', 'ulcera-aine'].includes(a.id));
+  const finales = fuerte ? avisos.filter((a) => a.id !== 'aine-cronico') : avisos;
+
   const PRIORIDAD: Record<Nivel, number> = {alta: 0, media: 1};
-  return avisos.sort((a, b) => PRIORIDAD[a.nivel] - PRIORIDAD[b.nivel]);
+  return finales.sort((a, b) => PRIORIDAD[a.nivel] - PRIORIDAD[b.nivel]);
+}
+
+/** Tratamientos que podrían faltar según los diagnósticos marcados (segunda tanda). */
+export function faltantes(meds: Medicamento[], edad: number | null, diagnosticos: string[], ayudas: Ayudas = {}): Falta[] {
+  const dx = new Set(diagnosticos);
+  if (!dx.size) return [];
+  const lista = meds.filter((m) => m.kind !== 'nutrition' && !m.excluded);
+  const hay = (grupo: string) => lista.some((m) => es(m, grupo));
+  const inhalado = lista.some((m) => (m.route || '') === 'IN' || /inhal|turbuhaler|ellipta|respimat|handihaler|breezhaler|genuair|accuhaler/.test(texto(m)));
+  const faltas: Falta[] = [];
+  const pon = (id: string, titulo: string, que: string, porque: string, copia: string) => faltas.push({id, titulo, que, porque, copia});
+
+  if (dx.has('fa') && !hay('anticoagulante')) {
+    pon('falta-anticoagulante', 'Anticoagulante',
+      'Valorar anticoagular, salvo que haya un motivo claro para no hacerlo.',
+      'Es lo que evita el ictus en la fibrilación auricular; el antiagregante no lo sustituye.',
+      'Valorar anticoagulación por la fibrilación auricular.');
+  }
+  if ((dx.has('isquemica') || dx.has('ictus')) && !hay('antiagregante') && !hay('anticoagulante')) {
+    pon('falta-antiagregante', 'Antiagregante',
+      'Valorar añadir un antiagregante.',
+      'Reduce los episodios nuevos tras un infarto o un ictus.',
+      'Valorar antiagregante por el antecedente cardiovascular.');
+  }
+  if ((dx.has('isquemica') || dx.has('ictus') || dx.has('diabetes')) && !hay('estatina')) {
+    pon('falta-estatina', 'Estatina',
+      'Valorar una estatina si la expectativa de vida y la situación del paciente lo justifican.',
+      'Es el tratamiento con más efecto sobre los episodios nuevos en estas situaciones.',
+      'Valorar estatina por el riesgo cardiovascular.');
+  }
+  if (dx.has('ic') && !hay('ieca') && !hay('ara2')) {
+    pon('falta-ieca', 'Inhibidor del eje renina-angiotensina',
+      'Valorar añadirlo si la tensión y el potasio lo permiten.',
+      'Mejora los síntomas y la supervivencia en la insuficiencia cardiaca.',
+      'Valorar IECA o ARA-II por la insuficiencia cardiaca.');
+  }
+  if (dx.has('ic') && !hay('betabloqueante')) {
+    pon('falta-betabloqueante', 'Betabloqueante',
+      'Valorar añadirlo cuando esté estable.',
+      'Reduce los ingresos y la mortalidad en la insuficiencia cardiaca.',
+      'Valorar betabloqueante por la insuficiencia cardiaca.');
+  }
+  if (dx.has('diabetes') && (dx.has('ic') || dx.has('erc')) && !hay('isglt2')) {
+    pon('falta-isglt2', 'Inhibidor de SGLT2',
+      'Valorar añadirlo.',
+      'Protege el riñón y el corazón, además de bajar la glucemia.',
+      'Valorar un inhibidor de SGLT2 por el riñón y el corazón.');
+  }
+  if (dx.has('epoc') && !inhalado) {
+    pon('falta-inhalador', 'Broncodilatador inhalado',
+      'Valorar un broncodilatador de larga duración.',
+      'Es el tratamiento de base de la EPOC y del asma, por delante de lo oral.',
+      'Valorar broncodilatador inhalado de larga duración.');
+  }
+  if (dx.has('osteoporosis') && !hay('bifosfonato')) {
+    pon('falta-antirresortivo', 'Tratamiento del hueso',
+      'Valorar un tratamiento para el hueso.',
+      'Tras una fractura por fragilidad es lo que más reduce la siguiente.',
+      'Valorar tratamiento antirresortivo por la osteoporosis.');
+  }
+  if (dx.has('osteoporosis') && !hay('calcioVitD')) {
+    pon('falta-calcio-vitd', 'Calcio y vitamina D',
+      'Valorar añadirlos, sobre todo si la ingesta o la exposición al sol son bajas.',
+      'Acompañan al tratamiento del hueso; solos no bastan.',
+      'Valorar calcio y vitamina D.');
+  }
+  if (dx.has('depresion') && !hay('antidepresivo')) {
+    pon('falta-antidepresivo', 'Antidepresivo',
+      'Valorar tratamiento si los síntomas son moderados o graves.',
+      'La depresión sin tratar empeora la función y el pronóstico de todo lo demás.',
+      'Valorar tratamiento antidepresivo.');
+  }
+  if (dx.has('gota') && !hay('alopurinol')) {
+    pon('falta-hipouricemiante', 'Hipouricemiante',
+      'Valorar bajar el ácido úrico si tiene crisis repetidas o tofos.',
+      'Evita nuevas crisis; no se empieza durante el ataque agudo sin cubrirlo.',
+      'Valorar tratamiento hipouricemiante por las crisis repetidas.');
+  }
+  return faltas;
 }
