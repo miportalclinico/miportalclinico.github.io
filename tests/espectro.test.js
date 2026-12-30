@@ -102,6 +102,11 @@ for (const [nombre, opciones] of [['escritorio', { viewport: { width: 1280, heig
       assert.equal(await p.locator('tr.f:not(.ap)').count(), Object.values(E.bacterias.filas).filter((f) => M.valores(f)[k]).length);
       await p.click('#panel [data-fila=linezolid]');
       assert.match(await p.innerText('#panel'), /Linezolid y S\. aureus[\s\S]*Cubre/);
+      // Asterisco: activo in vitro con evidencia clínica limitada.
+      await p.click('#panel .cerrar');
+      await p.selectOption('#micro', 'erv');
+      assert.match(await p.innerText('#panel'), /Linezolid[\s\S]*Oritavancina\*|Oritavancina\*[\s\S]*Linezolid/);
+      assert.match(await p.innerText('#panel'), /Variable[\s\S]*Tedizolid\*[\s\S]*No equivale a linezolid/);
       // Varios microorganismos: los que cubren todos; si no hay ninguno, los de cada uno.
       await p.click('#panel .cerrar');
       await p.selectOption('#micro', 'blee');

@@ -21,8 +21,8 @@
   // Filas de una tabla, en el orden de `secciones`.
   function filas(tabla, fichas) {
     return tabla.secciones.flatMap(([seccion, ids]) => ids.map((id) => {
-      const [, aviso = '', matiz = ''] = tabla.filas[id];
-      return { ficha: fichas.find((f) => f.id === id), seccion, vals: valores(tabla.filas[id]), aviso, matiz };
+      const [, aviso = '', matiz = '', ast = ''] = tabla.filas[id];
+      return { ficha: fichas.find((f) => f.id === id), seccion, vals: valores(tabla.filas[id]), aviso, matiz, ast: ast.split(' ').filter(Boolean) };
     })).filter((x) => x.ficha);
   }
   // Reparte columnas o filas según su cobertura: { 2: cubre, 1: variable, 0: no cubre }.
@@ -34,6 +34,7 @@
   function iniciar(E, D) {
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const ASTERISCO = '* Activo in vitro, con evidencia clínica limitada: confirmar la CMI. No equivale a linezolid o daptomicina.';
     const DICE = ['No cubre', 'Variable', 'Cubre'];
     const estado = { tabla: 'bacterias', cols: [], fila: '' };   // cols: microorganismos elegidos, en el orden en que se eligen
     let cols = [], fs = [];
@@ -56,7 +57,7 @@
         if (x.seccion !== seccion) h += '<tr class="fam"><th scope="rowgroup" colspan="' + n + '"><span>' + esc(seccion = x.seccion) + '</span></th></tr>';
         h += '<tr class="f" data-id="' + x.ficha.id + '"><th scope="row" class="n"><button type="button" aria-pressed="false">' + esc(x.ficha.nombre) + (x.aviso ? '<small>' + esc(x.aviso) + '</small>' : '') + '</button></th>' +
           tramos(cols, x.vals).map((c, i) => '<td class="b-' + cols[i].grupo + g0(cols[i]) + '" data-c="' + cols[i].id + '" title="' + esc(x.ficha.nombre + ' · ' + cols[i].largo + ': ' + DICE[c.v].toLowerCase()) + '">' +
-            '<i class="v' + c.v + (c.ini ? ' ini' : '') + (c.fin ? ' fin' : '') + '"></i><span class="oc">' + DICE[c.v] + '</span></td>').join('') + '</tr>';
+            '<i class="v' + c.v + (c.ini ? ' ini' : '') + (c.fin ? ' fin' : '') + '">' + (x.ast.includes(cols[i].id) ? '*' : '') + '</i><span class="oc">' + DICE[c.v] + '</span></td>').join('') + '</tr>';
       }
       $('tabla').className = 'esp t-' + estado.tabla;
       $('tabla').innerHTML = h + '</tbody>';
@@ -90,18 +91,18 @@
       const caja = $('panel'), cs = ics.map((i) => cols[i]), c = cs[0], varios = cs.length > 1;
       const linea = (v, xs) => (xs.length ? '<div class="pl"><dt><i class="v' + v + ' ini fin"></i>' + DICE[v] + '</dt><dd>' + xs.map((x, i) => '<span>' + x + (i < xs.length - 1 ? ',' : '') + '</span>').join(' ') + '</dd></div>' : '');
       const ficha = fila ? '<a class="abrir" href="antibioticos.html?ab=' + fila.ficha.id + '">Abrir su ficha →</a>' : '';
-      const micro = (x) => '<button type="button" data-col="' + x.id + '">' + esc(x.etq) + '</button>';
-      const farmaco = (x) => '<button type="button" data-fila="' + x.ficha.id + '">' + esc(x.ficha.nombre) + '</button>' + (x.aviso ? ' (' + esc(x.aviso) + ')' : '');
+      const micro = (x) => '<button type="button" data-col="' + x.id + '">' + esc(x.etq) + (fila && fila.ast.includes(x.id) ? '*' : '') + '</button>';
+      const farmaco = (x) => '<button type="button" data-fila="' + x.ficha.id + '">' + esc(x.ficha.nombre) + (cs.some((k) => x.ast.includes(k.id)) ? '*' : '') + '</button>' + (x.aviso ? ' (' + esc(x.aviso) + ')' : '');
       const parrafos = (xs) => xs.map(([t, x]) => '<p><b>' + esc(t) + ':</b> ' + esc(x) + '</p>').join('');
       const notas = cs.map((x) => (E[estado.tabla].notas || {})[x.id]).filter(Boolean);
       const nota = (parte) => (notas.length ? '<div class="nota">' + notas.map((n) => parrafos(n[parte])).join('') + '</div>' : '');
       const elegidos = varios ? '<div class="chips">' + cs.map((x) => '<button type="button" data-quita="' + x.id + '" aria-label="Quitar ' + esc(x.etq) + '" class="b-' + x.grupo + '">' + esc(x.etq) + ' ✕</button>').join('') + '</div>' : '';
       const volver = fila && c ? '<button type="button" class="volver" data-fila="">Ver todas las opciones</button>' : '';
       let h = '';
-      if (fila && c && !varios) h = '<h2>' + esc(fila.ficha.nombre) + ' y ' + esc(c.largo) + '</h2>' + ficha + volver + '<dl>' + linea(fila.vals[ics[0]], [['Sin actividad útil.', 'Actividad variable, escasa o solo en combinación.', 'Actividad habitual.'][fila.vals[ics[0]]]]) + '</dl>';
+      if (fila && c && !varios) h = '<h2>' + esc(fila.ficha.nombre) + ' y ' + esc(c.largo) + '</h2>' + ficha + volver + '<dl>' + linea(fila.vals[ics[0]], [['Sin actividad útil.', 'Actividad variable, escasa o solo en combinación.', 'Actividad habitual.'][fila.vals[ics[0]]] + (fila.ast.includes(c.id) ? ' *' : '')]) + '</dl>';
       else if (fila) {
         const r = reparto(varios ? cs : cols, (x) => fila.vals[cols.indexOf(x)]);
-        h = '<h2>' + esc(fila.ficha.nombre) + '</h2>' + ficha + volver + elegidos + '<dl>' + [2, 1, 0].map((v) => linea(v, r[v].map(varios ? (x) => esc(x.etq) : micro))).join('') + '</dl>';
+        h = '<h2>' + esc(fila.ficha.nombre) + '</h2>' + ficha + volver + elegidos + '<dl>' + [2, 1, 0].map((v) => linea(v, r[v].map(varios ? (x) => esc(x.etq) + (fila.ast.includes(x.id) ? '*' : '') : micro))).join('') + '</dl>';
       } else if (c) {
         const r = reparto(fs, (x) => conjunta(x.vals, ics));
         h = '<h2>' + (varios ? 'Opciones que cubren los ' + cs.length + ' microorganismos' : esc(c.largo)) + '</h2>' + elegidos + nota('antes') +
@@ -111,6 +112,7 @@
           cs.map((x, k) => '<div class="pl"><dt>' + esc(x.etq) + '</dt><dd>' + (fs.filter((f) => f.vals[ics[k]] === 2).map(farmaco).join(', ') || 'ninguno con actividad habitual') + '</dd></div>').join('') + '</dl>';
         h += nota('despues') + (varios ? '' : '<p class="pista">Toca otro microorganismo para ver qué cubre los dos.</p>');
       }
+      if (h.includes('*')) h += '<p class="matiz">' + ASTERISCO + '</p>';
       if (fila) h += (fila.matiz ? '<p class="matiz">' + esc(fila.matiz) + '</p>' : '');
       caja.hidden = !h;
       caja.innerHTML = h && '<button type="button" class="cerrar" aria-label="Quitar la selección">✕</button>' + h;

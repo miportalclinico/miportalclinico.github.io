@@ -80,7 +80,7 @@
 ## 30/12/2026 · Claude · Antimicrobianos: «Variable» en el espectro (pedido por Javier)
 
 - Campo opcional `variable` en cada ficha, entre `cubre` y `noCubre`: recuadro ámbar en «Espectro». Lo que era variable, escaso o solo combinado ha salido de las otras dos listas. `tests/espectro.test.js` exige que coincida con los 1 de `espectro_datos.js`.
-- Respuesta de Javier a las 7 casillas dudosas de la tabla: penicilina G cubre E. faecalis; tedizolid y oritavancina cubren E. faecium (con aviso de poca experiencia en bacteriemia y endocarditis). Las otras cinco no cambian de valor y ganan su matiz.
+- Respuesta de Javier a las 7 casillas dudosas de la tabla: penicilina G cubre E. faecalis; tedizolid y oritavancina cubren E. faecium con asterisco (activos in vitro, evidencia clínica limitada, no equivalen a linezolid o daptomicina); en ERV, oritavancina «cubre*» y tedizolid «variable*». El asterisco es el cuarto dato de la fila. Las otras cinco no cambian de valor y ganan su matiz.
 
 ## 30/12/2026 · Claude · Lectores: revisión general de fallos (elegido por Javier)
 

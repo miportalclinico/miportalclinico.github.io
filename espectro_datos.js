@@ -5,7 +5,8 @@
    `secciones`: orden de la tabla, [título, fichas de menor a mayor espectro].
    Columna: [id, nombre corto, nombre largo, 'esp' si es resistente o especial y se destaca (opcional)].
    No van en esta tabla los antivirales, C. difficile, fidaxomicina ni rifaximina (decisión de Javier, 24/12/2026).
-   Cada fila: id de la ficha: [cobertura, aviso corto junto al nombre (opcional), matiz que se ve al seleccionar el fármaco (opcional)].
+   Cada fila: id de la ficha: [cobertura, aviso corto junto al nombre (opcional), matiz que se ve al seleccionar el fármaco (opcional), columnas con asterisco (opcional)].
+   Asterisco: actividad in vitro con evidencia clínica limitada (la nota común está en espectro.js).
    Regla: si la ficha pone algo en «No cubre» sin matices, aquí va 0; lo comprueba tests/espectro.test.js.
    Al cambiar el espectro de una ficha o añadir una, revisar también su fila. */
 'use strict';
@@ -102,10 +103,10 @@ window.ESPECTRO = {
       vancomicina: ['220222 0000000 00 0'],
       teicoplanina: ['221222 0000000 00 0', '', 'Enterococo resistente a vancomicina: VanB sí, VanA no.'],
       dalbavancina: ['220122 0000000 00 0'],
-      oritavancina: ['221222 0000000 00 0', '', 'E. faecium: activa en el laboratorio; poca experiencia en bacteriemia y endocarditis. No equivale a linezolid o daptomicina.'],
+      oritavancina: ['222222 0000000 00 0', '', '', 'erv faecium'],
       daptomicina: ['222222 0000000 00 0', 'no en neumonía'],
       linezolid: ['222222 0000000 00 0'],
-      tedizolid: ['221222 0000000 00 0', '', 'E. faecium: activo en el laboratorio; poca experiencia en bacteriemia y endocarditis. No equivale a linezolid o daptomicina.'],
+      tedizolid: ['221222 0000000 00 0', '', 'ERV: activo in vitro frente a muchas cepas, con CMI más altas en E. faecium.', 'erv faecium'],
       fosfomicina: ['220020 0212110 00 0', '', 'E. coli sí; Klebsiella y Proteus, variable. Pseudomonas: solo combinada.'],
       doxiciclina: ['120001 2000000 00 2'],
       tigeciclina: ['222222 2112202 22 2', '', 'Proteus, Morganella y Providencia son resistentes.'],
