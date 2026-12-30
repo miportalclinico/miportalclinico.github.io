@@ -53,7 +53,7 @@ const PRIMERO = {
   'equivalencia corticoides': 'equivalencias.html#corticoides', EPOC: 'terapia_inhalada.html',
   ANA: 'editor_analiticas.html', 'función renal': 'funcion_renal.html', 'funcion renal': 'funcion_renal.html',
   'codigo infarto': 'documentos.html?doc=' + ctx.PC_DOCUMENTS.find((d) => /^Código Infarto · actualización/.test(d.title)).id,
-  bartel: 'barthel.html', directorio: 'acceso.html?vista=directorio',
+  insulina: 'pautas_insulina.html', bartel: 'barthel.html', directorio: 'acceso.html?vista=directorio',
 };
 test('siglas, marcas, erratas y tildes: sale primero lo que se busca', () => {
   for (const [q, esperado] of Object.entries(PRIMERO)) assert.equal(hrefs(q)[0], esperado, q);
