@@ -14,6 +14,11 @@ export function numberOf(input: unknown,unit=''): number{
 }
 export function displayNum(n: number,dec=2): string{if(!Number.isFinite(n))return '';const value=Number(n.toFixed(dec));const pair=String(value).split('.');const integer=pair[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return integer+(pair.length>1?','+pair[1]:'');}
 export function isCellUnit(u: string): boolean{const s=clean(u).replace(/\s/g,'');return /(?:10\s*\^?\s*3|10³|x10\^3|x10³|10e3|10\^9|10⁹)/.test(s)||/mm3|mm³|\/ul|\/uL/i.test(u);}
+/** Miles de células escritos de otra forma («K/µL», «miles/mm3», «10*3/µL», «G/L»): una sola unidad. */
+export function cellUnit(u: string): string{
+ if(/(?:10\^?3|10³|10e3|10\^?9|10⁹)/.test(clean(u).replace(/\s/g,'')))return u;
+ return /^(?:x\s*)?(?:10\s*(?:\*{1,2}|\^|e|exp)?\s*[39]|1\.?000|miles?|mil|k|g(?=\s*\/\s*l$))\s*(?:c[eé]l\S*)?\s*\/\s*(?:mm3|mm³|[uµμ]l|l)$/i.test(u.trim())?(/\/\s*l$/i.test(u)?'x10^9/L':'x10^3/µL'):u;
+}
 export function asCells(v: {num: number; unit: string}|null|undefined): number|null{if(!v||!Number.isFinite(v.num))return null;const unit=clean(v.unit).replace(/\s/g,'');
  if(/(?:10\^?3|10³|x10\^?3|10e3|10\^?9|10⁹)/.test(unit))return v.num*1000;
  if(/\/(?:ul|mm3|mm³)|celulas\/ul/.test(unit))return v.num;

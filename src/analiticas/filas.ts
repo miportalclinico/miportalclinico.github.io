@@ -1,13 +1,13 @@
 import type {Alias} from './tipos';
-import {ALIASES, NOT_AUTO, matchAuto} from './catalogo';
+import {ALIASES, NOT_AUTO, aliasOk, matchAuto} from './catalogo';
 import {monoAliasOk} from './monoclonal';
 import {clean} from './texto';
 import {explicitPending, numericOrQualitative} from './valor';
-import {FLUID_TEXT_KEYS, fluidHeader, splitFluidLine} from './liquidos';
+import {FLUID_TEXT_KEYS, fluidAnalytePrefix, fluidHeader, splitFluidLine} from './liquidos';
 
 export function matchEntry(line: string): Alias|null{
- const norm=clean(line).replace(/^[\-•\s]+/,'');let found: Alias|null=null;
- for(const a of ALIASES){if(norm.startsWith(a.alias)){const next=norm[a.alias.length]||'';if(next&&!/[^\p{L}\p{N}]/u.test(next)||!monoAliasOk(a.key,a.alias,norm))continue;found=a;break;}}
+ const norm=clean(line).replace(/^[\-•\s]+/,''),src=line.replace(/^[\-•\s]+/,'');let found: Alias|null=null;
+ for(const a of ALIASES){if(norm.startsWith(a.alias)){const next=norm[a.alias.length]||'';if(next&&!/[^\p{L}\p{N}]/u.test(next)||!monoAliasOk(a.key,a.alias,norm)||!aliasOk(a,norm,src))continue;found=a;break;}}
  // Anticuerpos: gana la coincidencia más larga («Anti-SSA/Ro60» no es «Anti-SSA»).
  if(!found||found.section==='autoinmunidad'){const auto=matchAuto(norm);if(auto&&(!found||auto.alias.length>found.alias.length))found=auto;}
  if(found&&found.section==='autoinmunidad'&&NOT_AUTO.test(norm.slice(found.alias.length)))return null;
@@ -29,9 +29,10 @@ export function normalizeSESLine(line){
  if(ref){const match=findEntryAnywhere(body);if(match&&match.pos===0)return{line:body+' ('+ref+')',prefixed:false};}
  return{line:src,prefixed:false};
 }
-export function findEntryAnywhere(line){const n=clean(line);for(const a of ALIASES){const idx=n.indexOf(a.alias);if(idx!==0)continue;const next=n[a.alias.length]||'';if(next&&/[\p{L}\p{N}]/u.test(next)||!monoAliasOk(a.key,a.alias,n))continue;return {...a,pos:idx,length:a.alias.length};}return null;}
+export function findEntryAnywhere(line){const n=clean(line);for(const a of ALIASES){const idx=n.indexOf(a.alias);if(idx!==0)continue;const next=n[a.alias.length]||'';if(next&&/[\p{L}\p{N}]/u.test(next)||!monoAliasOk(a.key,a.alias,n)||!aliasOk(a,n,line.trim()))continue;return {...a,pos:idx,length:a.alias.length};}return null;}
 export function isHeader(gn: string): string{
  if(/^(?:hemograma)(?:\s+hemograma)?$/.test(gn))return 'hemograma';
+ if(/^orina\s+(?:de\s+|en\s+)?24\s*h(?:oras)?$|^bioquimica\s+(?:de|en)\s+orina\s+(?:de\s+)?24\s*h(?:oras)?$/.test(gn))return 'orina';
  if(/^(?:sistematico orina|sistematico de orina|sedimento urinario)$/.test(gn))return 'orina';
  if(/^(?:analisis de orina|urianalisis|sedimento microscopico)(?:\s|$)/.test(gn))return 'orina';
  if(/^coacgoualgaucliaocnion$/.test(gn))return 'coagulacion';
@@ -50,6 +51,19 @@ export function isHeader(gn: string): string{
  if(/^(?:coagulacion|vitaminas|perfil ferrico|autoinmunidad|gasometria)(?:\s+.*)?$/.test(gn))return gn.split(' ')[0];
  return '';
 }
+// Formas de escribir la fila que no cambian el resultado: viñetas, CSV, miles con espacio, título y resultados juntos.
+function tidyRows(t: string): string{
+ return t.replace(/^[ \t]*(?:[-•*·▪●–]+[ \t]+|\d{1,2}[.)][ \t]+)(?=[A-Za-zÁÉÍÓÚáéíóú])(?!(?:prevenci|rcv|riesgo|muy alto|moderado))/gmi,'')
+ .replace(/^[^;\n]{2,80};\s*[<>*]?\s*-?\d[\d.,]*\s*;[^\n]*$/gm,x=>x.replace(/\s*;\s*/g,' '))
+ .replace(/(^|[\s:])(\d{1,3})[ \u202f\u2009](\d{3})(?=[ \t]*(?:c[eé]l\S*)?\/[ \t]*(?:mm3|mm³|[uµμ]l))/gim,'$1$2.$3')
+ .replace(/\bac\.?[ \t]+(?=(?:f[oó]lico|[uú]rico|l[aá]ctico|valproico|micofen[oó]lico)\b)/gi,'ácido ')
+ .replace(/^([ \t]*gasometr[ií]a\b[^:\n]{0,40}):?[ \t]+(?=pH\b[\s:]*\d)/gim,'$1\n')
+ // «Bioquímica: glucosa 110 mg/dL, urea 45»: el título en su línea.
+ .replace(/^[ \t]*((?:anal[ií]tica|laboratorio|as|hemograma|bioqu[ií]mica|coagulaci[oó]n|orina|gasometr[ií]a)[^:\n\d]{0,30}):[ \t]*(?=\S)([^\n]*)$/gim,(x,h,b)=>matchEntry(b)&&/\d/.test(b)&&numericOrQualitative(b.slice(matchEntry(b)!.alias.length))?(/^(?:anal|labor|as\b)/i.test(h)?'':h+'\n')+b:x)
+ // «Líquido ascítico: albúmina 1,1 g/dL, PMN 350/mm3»: una fila por determinación.
+ .replace(/^[ \t]*(l[ií]quido\s+[a-záéíóú]+|LCR)[ \t]*:[ \t]*([^\n]+)$/gim,(x,h,b)=>{
+  const p=b.split(/[,;]\s+(?=[A-Za-zÁÉÍÓÚáéíóú])/);return p.length>1&&fluidHeader(h)&&p.every((y: string)=>fluidAnalytePrefix(y)&&/\d/.test(y))?p.map((y: string)=>h+': '+y.replace(/\.\s*$/,'')).join('\n'):x;});
+}
 export function normalizeSource(source: unknown): string{
  let t=String(source||'').replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16)))
  .replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(+n))
@@ -62,6 +76,7 @@ export function normalizeSource(source: unknown): string{
  .replace(/(^|[ \t|])(\*{1,3})(?=[<>≤≥]?\s*-?\d)/gm,'$1$2 ')
  // Nota del laboratorio detrás del filtrado, en la misma fila: se quita la nota, no el resultado.
  .replace(/^(.*\bfiltrado glomerular\b.*\d.*?)\s+indicador\s+erc\b.*$/gim,'$1');
+ t=tidyRows(t);
  // Copias del visor: determinación | vacío | valor | intervalo | técnico | muestra.
  // Nunca importar columnas de profesionales ni otras columnas no clínicas.
  const copiedViewer=/(?:\|[^\n]*\bTEL\s*:|\|\s*[-:]+\s*\|)/i.test(t);
@@ -252,15 +267,23 @@ export const PERSONAL_MARKERS = /(?:\b(?:dni|cip|nss|domicilio|nombre|apellidos|
 // o «Na 131 K 5,6 Cl 98 mmol/L». Solo se separa si CADA trozo empieza por una
 // prueba conocida y tiene su propio valor; si no, la línea queda como estaba.
 export function splitAnalytes(line: string): string[]{
+ // «Neutrófilos 85 % 10,5 x10^3/µL»: porcentaje y absoluto en la misma fila.
+ const RNG='(?:\\s*[(\\[][^()\\[\\]]*[)\\]])?';
+ const both=line.match(new RegExp('^([A-Za-zÁÉÍÓÚáéíóúñ ]{4,24}?)[\\s:]+([\\d.,]+\\s*%'+RNG+')[\\s,;]+\\(?([\\d.,]+\\s*(?:x\\s*)?(?:10|\\/|miles|k\\/)[^()]*'+RNG+')\\)?\\s*$','i'))
+  ||line.match(new RegExp('^([A-Za-zÁÉÍÓÚáéíóúñ ]{4,24}?)[\\s:]+([\\d.,]+\\s*(?:x\\s*)?(?:10|\\/|miles|k\\/)[^()%]*?'+RNG+')[\\s,;]+\\(?([\\d.,]+\\s*%'+RNG+')\\)?\\s*$','i'));
+ if(both&&['neutro','linfo','mono','eos','baso','retic'].includes(matchEntry(both[1])?.key||''))return [both[1]+' '+both[2],both[1]+' '+both[3]];
+ // «GOT/GPT 45/60 U/L»: dos resultados.
+ const pair=line.match(/^\s*(GOT|AST|GPT|ALT)\s*\/\s*(GOT|AST|GPT|ALT)\s*:?\s*(\d[\d.,]*)\s*\/\s*(\d[\d.,]*)\s*(\S*)\s*$/i);
+ if(pair&&/ast|got/i.test(pair[1])!==/ast|got/i.test(pair[2]))return [pair[1]+' '+pair[3]+' '+pair[5],pair[2]+' '+pair[4]+' '+pair[5]].map(x=>x.trim());
  if(line.length>220||!/\d/.test(line))return [line];
  const cuts=[0];
  // Posibles cortes: tras una coma o punto y coma, o tras «cifra [unidad]» y un espacio.
  // (Sin lookbehind: Safari antiguo no lo admite.)
- const re=/([,;]\s*|\d(?:\s*[a-zµμ%°\/^0-9]{1,12})?\s+)(?=[A-Za-zÁÉÍÓÚáéíóúÑñ])/g;
+ const re=/([,;]\s*|\.\s+|\s[\/|–-]\s+|\d(?:\s*[a-zµμ%°\/^0-9]{1,12})?\s+)(?=[A-Za-zÁÉÍÓÚáéíóúÑñ])/g;
  let m;
  while((m=re.exec(line))){const at=m.index+m[0].length;const a=matchEntry(line.slice(at));if(a)cuts.push(at);re.lastIndex=at;}
  if(cuts.length<2)return [line];
- const parts=cuts.map((c,i)=>line.slice(c,cuts[i+1]).replace(/[,;\s]+$/,'').trim());
+ const parts=cuts.map((c,i)=>line.slice(c,cuts[i+1]).replace(/(?:[,;.\s]|\s[\/|–-])+$/,'').trim());
  const ok=parts.every(p=>{const a=matchEntry(p);if(!a)return false;const v=numericOrQualitative(p.slice(a.alias.length).replace(/^[\s:=–—]+/,''));return v&&!v.columns;});
  return ok?parts:[line];
 }

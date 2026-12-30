@@ -9,9 +9,20 @@ export const LIMIT_RANGE=/(?:[(\[]\s*|\bref(?:erencia)?\s*[:=]?\s*)([<>≤≥])\
 export const BARE_LIMIT=/^([a-zµμ%°][^\s<>≤≥]*(?:\s+[a-z*][^\s<>≤≥]*)*\s+)([<>≤≥])\s*=?\s*(\d+(?:[.,]\d+)*)\s*$/i;
 // Banderas del laboratorio: H/L (alto/bajo) o asterisco, sueltas.
 export const FLAG_RE=/(?:^|\s)(HH|LL|H|L|\*{1,3})(?=\s|$)/;
-export function extractValue(line: string): Value|null{const m=line.match(/(?:^|\s|[:=\[])([<>]?\s*-?\d+(?:[.,]\d+)*)(?=\s|$|[%µuUI/\(\[*])/);
+export function extractValue(line: string): Value|null{const m=line.match(/(?:^|\s|[:=\[])([<>]?\s*-?\d+(?:[.,]\d+)*)(?=\s|$|[%µuUI/\(\[*]|[,.;](?=\s|$)|(?:[mnpfkμ]?(?:g|mol|eq|osm|kat)|mm|fl|seg|s|x\s?10)(?![a-z]))/i);
  if(!m)return null;let n=numberOf(m[1]);if(!Number.isFinite(n))return null;
  const prefix=line.slice(0,m.index);let after=line.slice(m.index+m[0].length).trim();
+ // «1,8, sin cambios desde 2023»: tras coma o punto empieza otra frase, que no es del resultado.
+ let rest0='';const cut=after.match(/^(?:[^\s\d,.;]{0,12}(?:\/[^\s,;]{1,14})?)?[,.;]\s+(?=[A-Za-zÁÉÍÓÚáéíóúñ])/);
+ if(cut){rest0=after.slice(cut[0].length);after=cut[0].replace(/[,.;]\s+$/,'');}
+ // «1,2 -> 1,8 mg/dL»: dos fechas en una fila.
+ const arrow=after.match(/^[^\d]{0,14}(?:-+>|→|=>)\s*([<>]?\d[\d.,]*)/);
+ after=after.replace(/[(\[]\s*(?:previ[oa]|anterior|ant\.)[^)\]]*[)\]]/i,' ')
+ // Fecha detrás del resultado («(12/12/2026)», «el 12/12»).
+ .replace(/\(\s*(?:el\s+)?(?:\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|\d{1,2}-\d{1,2}-\d{4})\s*\)\s*$|\s+el\s+\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*$/i,'')
+ // Rótulos del intervalo: «(V.R.: 70 - 110)», «VN 0,7-1,2», «70 a 110», «hasta 4,2», «desde 30».
+ .replace(/\b(?:v\.?\s?[rn]\b\.?|valor(?:es)?\s+(?:de\s+)?(?:ref\S*|normal(?:es)?)|(?:intervalo|rango)(?:\s+de\s+ref\S*)?|normal|ref\S*)\s*:?\s*(?=[<>≤≥]?\s*\d|hasta|desde)/i,'')
+ .replace(/(\d)\s+a\s+(?=\d)/i,'$1 - ').replace(/\bhasta\s+(?=\d)/i,'<').replace(/\bdesde\s+(?=\d)/i,'>').trim();
  // «2,1  1,8  1,4 mg/dL»: más cifras antes de la unidad son columnas de otras fechas, no un resultado
  // («14,3 10 3/µL» sí es uno solo). Con el intervalo detrás también.
  const more=after.match(/^((?:[<>]?-?\d+(?:[.,]\d+)?[*HL]?\s+)+)(?=[a-zµμ%])/i);
@@ -24,7 +35,7 @@ export function extractValue(line: string): Value|null{const m=line.match(/(?:^|
  // Límite sin paréntesis al final de la fila, tras la unidad: «132 mg/dL   <170». No es otra columna.
  if(!ref&&!limit){const b=after.match(BARE_LIMIT);if(b&&!/\d\s*$/.test(b[1])&&Number.isFinite(numberOf(b[3])))limit={op:/[<≤]/.test(b[2])?'<':'>',value:numberOf(b[3]),text:after.slice(b[1].length)};}
  let rest=after;if(ref&&ref.text)rest=rest.replace(ref.text,' ');if(limit)rest=rest.replace(limit.text,' ');
- let flag=null;const fm=rest.match(FLAG_RE);if(fm){flag=fm[1];rest=rest.replace(FLAG_RE,' ');}
+ let flag=null;const fm=rest.replace(/\([^()]*\)/g,x=>' '.repeat(x.length)).match(FLAG_RE);if(fm){flag=fm[1];rest=rest.slice(0,fm.index)+' '+rest.slice(fm.index+fm[0].length);}
  let unit=rest.replace(/(?:\b(?:alto|bajo|elevado|disminuido|normal|anormal|critico|crítico)\b|[↑↓!])/gi,'').trim();
  // Cifras sueltas detrás de la unidad: resultado anterior (si hay intervalo) o varias columnas de fechas.
  let extra='';const tailNums=unit.match(/^(.*?)((?:\s*\(?[<>]?-?\d+(?:[.,]\d+)?\)?)+)$/);
@@ -33,7 +44,7 @@ export function extractValue(line: string): Value|null{const m=line.match(/(?:^|
  }
  // If the laboratory writes the unit before the value, e.g. "Glucosa (mg/dL): 90".
  if(!unit){const pu=prefix.match(/\(([^()]{1,25})\)/);if(pu&&!/\d+\s*[-–]/.test(pu[1]))unit=pu[1];}
- unit=unit.replace(/^\(?CKD-EPI\)?$/i,'').replace(/\s*\(?[<>]\s*[\d.,]+\)?/g,'').replace(/^\s*\(CKD-EPI\)\s*/i,'').replace(/^\s*en funci[oó]n de la alb[uú]mina\s*/i,'').replace(/^\s*\((?:CK|ALP)\)\s*/i,'').replace(/\s+Densidad\b.*$/i,'').replace(/\s+NEG(?:ATIVO)?\s*$/i,'').replace(/^[\s:=;]+|[;,\.\s]+$/g,'').replace(/^\[|\]$/g,'').replace(/\s+/g,' ').slice(0,44);
+ unit=unit.replace(/^\(?CKD-EPI\)?$/i,'').replace(/\s*\(?[<>]\s*[\d.,]+\)?/g,'').replace(/^\s*\(CKD-EPI\)\s*/i,'').replace(/^\s*en funci[oó]n de la alb[uú]mina\s*/i,'').replace(/^\s*\((?:CK|ALP)\)\s*/i,'').replace(/\s+Densidad\b.*$/i,'').replace(/\s+NEG(?:ATIVO)?\s*$/i,'').replace(/^[\s:=;]+|[;,\.\s]+$/g,'').replace(/^\[|\]$/g,'').replace(/\s+/g,' ').replace(/^(\S+) \1$/,'$1').slice(0,44);
  const status=/\b(alto|elevado|high)\b|↑/.test(after)||flag==='H'||flag==='HH'?'high':/\b(bajo|disminuido|low)\b|↓/.test(after)||flag==='L'||flag==='LL'?'low':null;
  let abnormal: Abnormal=status;
  const comparator=(m[1].match(/^[<>]/)||[''])[0];
@@ -48,16 +59,18 @@ export function extractValue(line: string): Value|null{const m=line.match(/(?:^|
  const out: Value={num:n,raw:m[1].trim(),unit,range:ref?{low:ref.low,high:ref.high}:limit&&limit.op==='<'?{low:0,high:limit.value}:null,abnormal,critical};
  if(limit)out.limit=limit.op+' '+displayNum(limit.value,4);
  if(flag)out.flag=flag;
+ if(arrow)out.columns=arrow[1];
+ if(rest0)out.rest=rest0;
  if(several&&!extra)out.columns=several;
  if(extra){if(ref||limit)out.previous=extra;else out.columns=extra;}
  return out;
 }
 export function numericOrQualitative(tail: string): Value|null{
- const qual=tail.match(/^\s*\*{0,3}\s*(Negativo|Positivo|Normal|Trazas|Indicios|No detectado|Detectado)\b/i)||tail.match(/^\s*\*{0,3}\s*(\+{1,4})(?=\s|$)/);
+ const qual=tail.match(/^\s*\*{0,3}\s*(Negativ[oa]s?|Positiv[oa]s?|Normal(?!\s*:?\s*\d)|Trazas|Indicios|No detectad[oa]|Detectad[oa]|Indetectable)\b/i)||tail.match(/^\s*\*{0,3}\s*(\+{1,4})(?=\s|$)/);
  if(qual)return {num:NaN,raw:qual[1],unit:'',range:null,abnormal:null,qualitative:true};
  return extractValue(tail);
 }
-export function explicitPending(line: string): boolean{return /^(?:pendiente|en\s+estudio|en\s+proceso|pendiente\s+de\s+resultado)\b/i.test(line.trim());}
+export function explicitPending(line: string): boolean{return /^(?:pendiente|en\s+estudio|en\s+proceso|en\s+curso|pendiente\s+de\s+resultado)\b/i.test(line.trim());}
 // «2.350» puede ser 2,35 o 2350. Se decide por la prueba y por el intervalo del
 // laboratorio; las células por mm3 ya se resuelven antes.
 export const THOUSANDS_KEYS=new Set(['dimero_d','ntprobnp','bnp','ferritina','cpk','ldh','tg','col_total','b12','troponina','plaquetas','leucocitos','neutro','linfo','retic_abs','fibrinogeno','ast','alt','ggt','alp','amilasa','lipasa','glucosa','urea','psa','ca125','ca199','cea','igE','ige','pth','haptoglobina','paracetamol','etanol']);

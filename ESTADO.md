@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 30/12/2026 (Claude, lectores: revisión general de fallos).
 > Última actualización: 29/12/2026 (Claude, Analíticas: filtrado CKD-EPI 2021).
 > Última actualización: 29/12/2026 (Claude, Revisión de tratamientos: insulinas, semanales y mensuales).
 > Última actualización: 28/12/2026 (Claude, Vademécum: dudas 3 a 14 resueltas por Javier).
@@ -73,6 +74,17 @@
 > Última actualización: 08/12/2026 (Claude).
 
 
+
+## 30/12/2026 · Claude · Lectores: revisión general de fallos (elegido por Javier)
+
+Casos raros inventados contra los lectores de analíticas, tratamientos y Evolucionador. Una prueba por fallo en `tests/analiticas_fallos.test.js`, `tests/tratamientos_fallos.test.js` y `tests/evolucionador.test.js`. Comparado con la versión anterior en unos 15.800 textos: solo cambia lo que se quería corregir.
+
+- **Analíticas:** unidad pegada a la cifra, abreviaturas (Glu, Cr, Ca, Mg, P, leucos…), listas separadas por punto, «;», «/» o «|», «GOT/GPT 45/60», `K/µL`, `miles/mm3` y `G/L` (`cellUnit` en `texto.ts`; antes «12,5 K/µL» salía 13/mm3), valor previo entre paréntesis, «1,2 -> 1,8» como columnas, resultados detrás de un cultivo. La muestra hemolizada y las cifras sin leer se nombran en «No reconocidas».
+- **Tratamientos:** `src/tratamientos/normalizar.ts` (nuevo) pasa a una sola forma las distintas escrituras (guiones largos, «1 y 1/2», «1/0/0», «1c/12h», «/día», «L-X-V», tablas con una columna por toma, pauta en la línea siguiente) y quita lo que no es medicación (alergias, dieta, controles). En `captador.ts`: «875/125 MG» ya no se divide, listas con « / » y « + », «alternando con», dosis entre paréntesis («antes 5 mg»), comentarios de la pauta estructurada.
+- **Dosis sin unidad** («Eutirox 88», «Adiro 100»): se copia la cifra como está escrita, sin suponer la unidad (`strengthOf` en el núcleo).
+- **Evolucionador:** separa por «Analítica 01/03/2026», «Fecha: 01/03/26», la fecha sola, «1 de marzo de 2026» y «AS 01/03» (`freeDates`), y admite tablas con una columna por fecha. Antes mezclaba todos los días en un bloque.
+- **Peso al abrir (límite de 200 KB):** los textos del IBP y las equivalencias de polipíldoras se descargan con `desprescripcion.js`, al abrir el apartado 4. El núcleo ya no lleva la lectura antigua sin captador. Quedan unos 300 bytes libres.
+- Sin tocar, a la espera del modelo de tarjeta: parches y diseño de las tarjetas.
 
 ## 29/12/2026 · Claude · Revisión de tratamientos: el aviso de tomas no mueve la tarjeta (pedido por Javier)
 

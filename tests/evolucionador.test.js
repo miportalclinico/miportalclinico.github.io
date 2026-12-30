@@ -181,3 +181,32 @@ test('Analizador y Evolucionador: mismas medidas, y los cambios a mano se pueden
   assert.equal(await informe(c), antes);
   assert.equal(await deshacer.isVisible(), false);
 }));
+
+// Revisión del 30/12/2026: sin la cabecera del laboratorio, los días salían mezclados en un solo bloque.
+const cuerpo = (hb) => analitica('', hb, 20);
+for (const [nombre, una, otra] of [
+  ['«Analítica 01/03/2026»', 'Analítica 01/03/2026', 'Analítica 04/03/2026'],
+  ['«Fecha: 01/03/26»', 'Fecha: 01/03/26', 'Fecha: 04/03/26'],
+  ['la fecha sola', '01/03/2026:', '04/03/2026:'],
+  ['«1 de marzo de 2026»', '1 de marzo de 2026', '4 de marzo de 2026'],
+  ['«AS 01/03», sin año', 'AS 01/03', 'AS 04/03'],
+]) test('Separa las analíticas con ' + nombre, () => con('editor_analiticas.html', async (c) => {
+  await cargar(c, `${una}\n${cuerpo('10,1')}\n${otra}\n${cuerpo('11,1')}`);
+  assert.deepEqual(await marcas(c), ['hospital', 'alta']);
+  const t = await informe(c);
+  assert.match(bloque(t, 'Hospitalización:\n'), /Hb 10,1/);
+  assert.match(bloque(t, 'Al alta (04/03):\n'), /Hb 11,1/);
+}));
+test('«Analítica de urgencias (01/03/2026)» va a Urgencias; la fecha de nacimiento no separa', () => con('editor_analiticas.html', async (c) => {
+  await cargar(c, `Analítica de urgencias (01/03/2026)\n${cuerpo('10,1')}\nAnalítica de control (03/03/2026)\n${cuerpo('10,6')}`);
+  assert.equal((await marcas(c))[0], 'urg');
+  await c.page.getByRole('button', { name: 'Borrar todo' }).last().click();
+  await cargar(c, `Fecha de nacimiento: 01/03/1950\nFecha: 04/03/2026\n${cuerpo('11,1')}`);
+  assert.equal((await marcas(c)).length, 1);
+}));
+test('Tabla con una columna por fecha: una analítica por fecha', () => con('editor_analiticas.html', async (c) => {
+  await cargar(c, 'Parámetro\t01/03/2026\t04/03/2026\nHemoglobina\t10,1\t11,1\nCreatinina\t1,1\t0,9\nPotasio\t4,2\t4,4');
+  const t = await informe(c);
+  assert.match(t, /Hb 10,1[\s\S]*Hb 11,1/);
+  assert.equal((await marcas(c)).length, 2);
+}));
