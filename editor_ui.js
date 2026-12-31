@@ -1,6 +1,6 @@
 
 'use strict';
-const $=x=>document.getElementById(x), L=window.LabEditor, KEYS={omitPending:'optOmitPending',normal:'optNormal',units:'optUnits',rnl:'optRnl',nonhdl:'optNonhdl',hemogramShort:'optHemogramShort',includeStandard:'optIncludeStandard',inferUnits:'optInferUnits',cmi:'optCmi',differentialPct:'optDifferentialPct',urineGap:'optUrineGap',fena:'optFena',feurea:'optFeurea',ureaRatio:'optUreaRatio',crRatio:'optCrRatio',rfi:'optRfi',anionGap:'optAnionGap',deltaRatio:'optDeltaRatio',tibc:'optTibc',ionSymbols:'optIonSymbols',sodiumCorr:'optSodiumCorr',light:'optLight',lightMod:'optLightMod',rFactor:'optRFactor',saag:'optSaag',mentzer:'optMentzer',lcrCorr:'optLcrCorr',ckdEpi:'optCkdEpi',fib4:'optFib4',redCellWords:'optRedCellWords'};
+const $=x=>document.getElementById(x), L=window.LabEditor, KEYS={omitPending:'optOmitPending',normal:'optNormal',units:'optUnits',rnl:'optRnl',nonhdl:'optNonhdl',hemogramShort:'optHemogramShort',includeStandard:'optIncludeStandard',inferUnits:'optInferUnits',cmi:'optCmi',differentialPct:'optDifferentialPct',urineGap:'optUrineGap',fena:'optFena',feurea:'optFeurea',ureaRatio:'optUreaRatio',crRatio:'optCrRatio',rfi:'optRfi',anionGap:'optAnionGap',deltaRatio:'optDeltaRatio',tibc:'optTibc',ionSymbols:'optIonSymbols',sodiumCorr:'optSodiumCorr',light:'optLight',lightMod:'optLightMod',rFactor:'optRFactor',saag:'optSaag',mentzer:'optMentzer',lcrCorr:'optLcrCorr',ckdEpi:'optCkdEpi',fib4:'optFib4',redCellWords:'optRedCellWords',osm:'optOsm',tonicity:'optTonicity',osmGap:'optOsmGap',astAlt:'optAstAlt',meldNa:'optMeldNa',ureaCreat:'optUreaCreat',ldlCalc:'optLdlCalc'};
 let importedMetadata=null;let lastNormalProfile='completo';let parsed=null,selected={},generated='',manual=false,confirmRegen=false;
 // Tabla con una columna por fecha: qué fecha se ve («evolucion» = todas, con «->»).
 let dateColumns=null,dateChoice=-1;
@@ -525,7 +525,7 @@ function firstVal(sec,key,kind){return unitValue(firstKey(sec,key),kind);}
 function makeIndex(id,label,value,unit,interpretation,ranges,dec=2,fixed=false){
  if(!Number.isFinite(value))return null;
  const formatted=fixed?Number(value).toLocaleString('es-ES',{minimumFractionDigits:dec,maximumFractionDigits:dec}):fmtNum(value,dec);
- const section=({rnl:'hemograma',rpi:'hemograma',urineGap:'orina',ammonium:'orina',fena:'orina',feurea:'orina',ureaRatio:'orina',crRatio:'orina',rfi:'orina',anionGap:'gasometria',anionGapCorr:'gasometria',deltaRatio:'gasometria',tibc:'ferrico',lipTotal:'lipidico',lipTg:'lipidico',lipLdl:'lipidico',nonhdl:'lipidico',sodiumCorr:'bioquimica',mentzer:'hemograma',rFactor:'bioquimica',saag:'liq_ascitico',lcrLeu:'liq_lcr',lcrProt:'liq_lcr',ckdEpi:'bioquimica',fib4:'bioquimica'})[id]||'otros';
+ const section=({rnl:'hemograma',rpi:'hemograma',urineGap:'orina',ammonium:'orina',fena:'orina',feurea:'orina',ureaRatio:'orina',crRatio:'orina',rfi:'orina',anionGap:'gasometria',anionGapCorr:'gasometria',deltaRatio:'gasometria',tibc:'ferrico',lipTotal:'lipidico',lipTg:'lipidico',lipLdl:'lipidico',nonhdl:'lipidico',sodiumCorr:'bioquimica',mentzer:'hemograma',rFactor:'bioquimica',saag:'liq_ascitico',lcrLeu:'liq_lcr',lcrProt:'liq_lcr',ckdEpi:'bioquimica',fib4:'bioquimica',osm:'bioquimica',tonicity:'bioquimica',osmGap:'bioquimica',astAlt:'bioquimica',meldNa:'bioquimica',ureaCreat:'bioquimica',ldlCalc:'lipidico'})[id]||'otros';
  return {id,label,value:formatted,unit:unit||'',kind:'index',section,short:label+': '+formatted+(unit?' '+unit:''),inline:label+' '+formatted+(unit?' '+unit:''),interpretation:[interpretation].flat()[0],detail:[interpretation].flat()[1]||'',ranges};
 }
 function indexData(force=onDemandIndices){
@@ -569,6 +569,16 @@ function indexData(force=onDemandIndices){
  if(opts.rFactor){const v=L.rFactor(parsed.items);
   if(v!==null)add(makeIndex('rFactor','Factor R',v,'',v>=5?'Patrón hepatocelular.':v<=2?'Patrón colestásico.':'Patrón mixto.','≥5 hepatocelular · 2–5 mixto · ≤2 colestásico. GPT/ALT y FA expresadas en veces su límite superior.',1));}
  if(opts.fib4){const f=fib4Now();if(f)add(makeIndex('fib4','FIB-4',f.value,'',f.meaning,'Con edad, GOT/AST, GPT/ALT y plaquetas (se pueden cambiar en «Calcular con más datos»). Bajo: <1,3 (<2 desde los 65 años) · Alto: >2,67.',2));}
+ const calc=L.calculated(parsed.items);
+ if(opts.osm&&calc.osm!==null)add(makeIndex('osm','Osmolalidad calculada',calc.osm,'mOsm/kg',calc.osm<275?'Baja.':calc.osm<=295?'Normal.':calc.osm<=320?'Alta.':'Muy alta.','2 × Na + glucosa/18 + urea/6 (urea, no BUN). Normal: 275–295. >320 en el estado hiperosmolar.',0));
+ if(opts.tonicity&&calc.tonicity!==null)add(makeIndex('tonicity','Tonicidad',calc.tonicity,'mOsm/kg',calc.tonicity<275?'Hipotónico.':calc.tonicity<=295?'Isotónico.':calc.tonicity<=300?'Hipertónico.':'Hipertónico, en rango de estado hiperosmolar.','Osmolalidad efectiva: 2 × Na + glucosa/18, sin la urea. Normal: 275–295. >300 en el estado hiperosmolar.',0));
+ if(opts.osmGap&&calc.osmGap!==null)add(makeIndex('osmGap','Gap osmolar',calc.osmGap,'mOsm/kg',calc.osmGap>10?['Alto: sugiere osmoles no medidos.','Etanol, metanol, etilenglicol, manitol, cetoacidosis…']:'No elevado.','Osmolalidad medida − calculada. Normal: hasta 10. Un gap normal no descarta intoxicación.',0));
+ if(opts.astAlt&&calc.astAlt!==null){const v=calc.astAlt,normal=calc.ast<=50;
+  add(makeIndex('astAlt','GOT/GPT',v,'',normal?'Sin valor con GOT normal.':calc.ast>=400||calc.alt>=400?'Con cifras ≥400 U/L, hepatitis alcohólica poco probable.':v>1.5?'Sugiere hepatitis alcohólica.':v>1?'Inespecífico.':'No sugiere origen alcohólico.','Hepatitis alcohólica: >1,5 con GOT >50 y las dos <400 U/L. >1 también en cirrosis y daño muscular.',1));}
+ if(opts.meldNa&&calc.meldNa!==null)add(makeIndex('meldNa','MELD-Na',calc.meldNa,'',calc.meldNa>=15?'≥15: mayor mortalidad; umbral habitual para valorar trasplante.':'Por debajo de 15.','Solo en cirrosis. De 6 a 40 (clásico, no MELD 3.0). No vale con anticoagulantes orales; en diálisis, usar la calculadora completa.',0));
+ if(opts.ureaCreat&&calc.ureaCreat!==null){const v=calc.ureaCreat;
+  add(makeIndex('ureaCreat','Urea/creatinina',v,'',v>=75?'Muy alto: prerrenal o hemorragia digestiva alta.':v>40?'Orienta a causa prerrenal.':'No orienta a causa prerrenal.','Con urea, no BUN: >40 prerrenal (BUN/creatinina >20) · ≥75 apoya hemorragia digestiva alta si hay sangrado, menos fiable con fracaso renal. También sube con corticoides y catabolismo.',0));}
+ if(opts.ldlCalc&&calc.ldl!==null)add(makeIndex('ldlCalc','LDL calculado',calc.ldl,'mg/dL',calc.ldl<70?'Poco fiable por debajo de 70.':'','Friedewald: total − HDL − triglicéridos/5. No se calcula con triglicéridos ≥400. Objetivo según el riesgo cardiovascular.',0));
  // GASA: albúmina sérica − albúmina en líquido ascítico (g/dL), idealmente del mismo día.
  const albS=firstVal('bioquimica','albumina','albumin'),albA=firstVal('liquidos','liq_ascitico_albumina','albumin');
  if(opts.saag&&albS!==null&&albA!==null&&albS>0&&albA>=0){const v=albS-albA;
@@ -636,6 +646,15 @@ function suggestedIndices(){
   ['saag','GASA','albúmina en sangre y en líquido ascítico'],
   ['lcrCorr','LCR corregido por hematíes',rbc&&'LCR con hematíes '+show(rbc)],
  ];
+ const calc=L.calculated(parsed.items),ureaItem=item('bioquimica','urea'),ast=item('bioquimica','ast'),ct=item('lipidico','col_total');
+ rules.push(
+  ['tonicity','Tonicidad',calc.tonicity!==null&&(na<135||numUnit(glu,'glucose')>250)&&(na<135?'sodio '+show(naItem):'glucosa '+show(glu))],
+  ['osmGap','Gap osmolar',calc.osmGap!==null&&'osmolalidad medida '+show(item('bioquimica','osmol'))],
+  ['ureaCreat','Urea/creatinina',calc.ureaCreat>40&&altered(ureaItem,'↑')&&'urea '+show(ureaItem)],
+  ['astAlt','GOT/GPT',calc.astAlt>1.5&&calc.ast>50&&calc.ast<400&&calc.alt<400&&'GOT '+show(ast)],
+  ['meldNa','MELD-Na',calc.meldNa!==null&&calc.bilirubin>=2&&calc.inr>=1.3&&'bilirrubina '+show(item('bioquimica','bili_total'))+', INR '+fmtNum(calc.inr,2)+'; solo en cirrosis'],
+  ['ldlCalc','LDL calculado',calc.ldl!==null&&ct&&'colesterol '+show(ct)+', sin LDL'],
+ );
  const opts=readOpts(),results=indexData(rules.map(x=>x[0]));
  return rules.filter(([k,,why])=>why&&!opts[k]).map(([key,title,why])=>({key,title,why,results:results.filter(x=>indexIds(key).includes(x.id))})).filter(x=>x.results.length||x.key==='water');
 }

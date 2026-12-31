@@ -133,7 +133,7 @@ const HEMO = 'HEMOGRAMA\nHemoglobina 8,9 g/dL (12-16)\nVCM 72 fL (80-100)\nHCM 2
 test('Preferencias: orden de los apartados y qué lleva Hepático', () => con('editor_analiticas.html', async (c) => {
   const orden = await c.page.$$eval('.prefsAccordions > details > summary', (l) => l.map((e) => e.textContent));
   assert.deepEqual(orden.slice(0, 6), ['Hemograma', 'Bioquímica', 'Hepático', 'Renal', 'Perfil lipídico', 'Perfil férrico']);
-  assert.deepEqual(await c.page.$$eval('#optFib4', ([e]) => [...e.closest('.prefBody').querySelectorAll('input')].map((x) => x.id)), ['optRFactor', 'optFib4']);
+  assert.deepEqual(await c.page.$$eval('#optFib4', ([e]) => [...e.closest('.prefBody').querySelectorAll('input')].map((x) => x.id)), ['optRFactor', 'optFib4', 'optAstAlt', 'optMeldNa']);
 }));
 
 test('Los porcentajes leucocitarios se bloquean con el hemograma resumido', () => con('editor_analiticas.html', async (c) => {

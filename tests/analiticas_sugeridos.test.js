@@ -48,7 +48,7 @@ test('Analítica normal: ninguna sugerencia', () => con('editor_analiticas.html'
 
 test('Sodio corregido con glucosa >250: interpreta si la hiponatremia se explica por la glucosa', () => con('editor_analiticas.html', async (c) => {
   await procesar(c, 'BIOQUÍMICA\nGlucosa 600 mg/dL (70-110)\nSodio 128 mmol/L (135-145)');
-  assert.deepEqual(await sugeridos(c), ['sodiumCorr']);
+  assert.deepEqual(await sugeridos(c), ['sodiumCorr', 'tonicity']);
   await calcular(c, 'sodiumCorr');
   // 128 + 2,4 × 5 = 140; con 1,6, 136.
   assert.match(await fila(c, 'sodiumCorr'), /140 mmol\/L ?Normal: lo explica la hiperglucemia.*136 mmol\/L/);
@@ -85,7 +85,7 @@ test('Acidosis metabólica: anion gap y delta-delta; con anion gap normal no se 
 test('Umbrales de sugerencia: glucosa >250 y sodio >145; con la preferencia, el sodio corregido sale desde 200', () => con('editor_analiticas.html', async (c) => {
   const con2 = async (glucosa, sodio) => { await procesar(c, `BIOQUÍMICA\nGlucosa ${glucosa} mg/dL (70-110)\nSodio ${sodio} mmol/L (135-145)`); const s = await sugeridos(c); await c.pulsar('#newInputBtn'); return s; };
   assert.deepEqual(await con2(250, 145), []);
-  assert.deepEqual(await con2(251, 145), ['sodiumCorr']);
+  assert.deepEqual(await con2(251, 145), ['sodiumCorr', 'tonicity']);
   assert.deepEqual(await con2(100, 146), ['water']);
   await c.page.evaluate(() => document.getElementById('optSodiumCorr').click());
   await procesar(c, 'BIOQUÍMICA\nGlucosa 220 mg/dL (70-110)\nSodio 130 mmol/L (135-145)');
@@ -94,7 +94,7 @@ test('Umbrales de sugerencia: glucosa >250 y sodio >145; con la preferencia, el 
 
 test('Creatinina alta con orina: FeNa y FeUrea', () => con('editor_analiticas.html', async (c) => {
   await procesar(c, 'BIOQUÍMICA\nCreatinina 3,0 mg/dL (0,5-1,1)\nUrea 150 mg/dL (17-43)\nSodio 138 mmol/L (135-145)\nBIOQUÍMICA DE ORINA\nSodio en orina 15 mmol/L\nCreatinina en orina 120 mg/dL\nUrea en orina 1200 mg/dL');
-  assert.deepEqual(await sugeridos(c), ['fena', 'feurea']);
+  assert.deepEqual(await sugeridos(c), ['fena', 'feurea', 'ureaCreat']);
 }));
 
 test('LCR con hematíes: usa el hemograma si lo hay; si no, 1 por cada 1.000; proteínas 1 mg/dL por cada 1.000', () => con('editor_analiticas.html', async (c) => {
