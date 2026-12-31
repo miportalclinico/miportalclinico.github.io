@@ -17,7 +17,7 @@ $('optHemogramShort').addEventListener('change',syncDifferential);
 $('optFib4').addEventListener('change',()=>{addedResults.delete('fib4');renderCalculators();});
 function formatOpts(){const o=readOpts();for(const k of ['rnl','nonhdl','fena','feurea','ureaRatio','crRatio','rfi','anionGap','deltaRatio','tibc','rFactor','saag','mentzer','lcrCorr'])o[k]=false;return o;}
 const activeResults=new Map(), addedResults=new Map(), suppressedIndices=new Set();
-// Índices pedidos con «Calcular» en Índices sugeridos, solo para esta analítica; no cambian las preferencias.
+// Índices sugeridos para esta analítica: salen ya calculados, fuera del informe hasta «Añadir al informe»; no cambian las preferencias.
 const onDemandIndices=new Set();
 function fmtLine(record){return plainReport(record?.short||'');}
 function replaceLineIn(text,oldLine,newLine){
@@ -67,7 +67,7 @@ function renderAllActionButtons(){
  }
  for(const id of ['bicActions','naActions','waterActions','fibActions'])$(id).replaceChildren();
  resultActionRow('bic',$('bicActions'));resultActionRow('katz',$('naActions'));resultActionRow('hillier',$('naActions'));resultActionRow('water',$('waterActions'));resultActionRow('fib4',$('fibActions'));
- for(const node of document.querySelectorAll('#indicesList [data-actions-for],#suggestBlock [data-actions-for]')){node.replaceChildren();resultActionRow(node.dataset.actionsFor,node);}
+ for(const node of document.querySelectorAll('#indicesDetails [data-actions-for]')){node.replaceChildren();resultActionRow(node.dataset.actionsFor,node);}
 }
 function updateAddedResults(){
  for(const [id,old] of [...addedResults]){
@@ -181,17 +181,25 @@ function renderReadCheck(res,doubts){
 // Autoanticuerpos positivos: por anticuerpo (enfermedades y frecuencias) o por enfermedad (qué apoya, qué es negativo, qué no consta).
 // Solo orienta en pantalla: nunca entra en el texto del informe.
 let autoView='ab';
+// Los bloques de orientación salen plegados: título y, debajo, lo principal en una línea.
+function blockSummary(title,gist){
+ const s=document.createElement('summary'),h=document.createElement('h3');h.textContent=title;s.className='blockSummary';s.append(h);
+ if(gist){const g=document.createElement('span');g.className='autoMain';g.textContent=gist;s.append(g);}
+ return s;
+}
+const ORIENTATION=['autoBlock','smearBlock','castBlock','monoBlock','fluidBlock'];
 function renderAutoBlock(data){
  const box=$('autoBlock');box.replaceChildren();
  const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
  box.hidden=!data.antibodies.length&&!data.unrated.length&&!data.doubtful.length;if(box.hidden)return;
- const n=data.antibodies.length,head=mk('div','autoHead');head.append(mk('h3','',n?'Autoanticuerpos positivos ('+n+')':'Autoanticuerpos sin valorar'));box.append(head);
+ const n=data.antibodies.length,[d1,d2]=data.diseases,top=d1&&(!d2||d1.count>d2.count)?d1.name:'';
+ box.append(blockSummary(n?'Autoanticuerpos positivos ('+n+')':'Autoanticuerpos sin valorar',data.antibodies.map(a=>a.name).join(', ')+(top?' · Orienta a '+top.charAt(0).toLowerCase()+top.slice(1):'')));
  if(n){
   const byAb=mk('div','autoList'),byDis=mk('div','autoList'),tabs=mk('div','autoTabs'),views={ab:byAb,dis:byDis};
   tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Agrupar autoanticuerpos');
   const show=v=>{autoView=v;for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.view===v));byAb.hidden=v!=='ab';byDis.hidden=v!=='dis';};
   for(const [v,t] of [['ab','Por anticuerpo'],['dis','Por enfermedad']]){const b=mk('button','',t);b.type='button';b.dataset.view=v;b.addEventListener('click',()=>show(v));tabs.append(b);}
-  head.append(tabs);
+  box.append(tabs);
   for(const a of data.antibodies){
    const d=mk('details','autoRow'),s=mk('summary'),l=mk('span','autoName');l.append(mk('b','',a.name),document.createTextNode(': '+a.value+(a.high?' ↑':'')));s.append(l,mk('span','autoMain',a.main));d.append(s);
    if(a.rows.length){const dl=mk('dl');for(const r of a.rows){const row=mk('div');row.append(mk('dt','',r.label),mk('dd','',r.pct||'asociado'));dl.append(row);}d.append(dl);}
@@ -226,7 +234,7 @@ function renderAutoBlock(data){
 function renderMeaningBlock(id,heading,data){
  const box=$(id);box.replaceChildren();box.hidden=!data.casts.length;if(box.hidden)return;
  const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
- const head=mk('div','autoHead');head.append(mk('h3','',heading));box.append(head);
+ box.append(blockSummary(heading,data.casts.map(c=>c.name).join(', ')));
  for(const c of data.casts){
   const d=mk('details','autoRow'),s=mk('summary'),l=mk('span','autoName');l.append(mk('b','',c.name));s.append(l,mk('span','autoMain',c.main));d.append(s);
   d.open=data.casts.length===1;
@@ -255,7 +263,7 @@ function fluidTableNode(t,title){
 function renderOrientation(id,heading,foot,data){
  const box=$(id);box.replaceChildren();box.hidden=!data.fluids.length;if(box.hidden)return;
  const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
- const head=mk('div','autoHead');head.append(mk('h3','',heading));box.append(head);
+ box.append(blockSummary(heading,data.fluids.flatMap(f=>f.conclusions.map(c=>c.title.replace(/[.:]\s*$/,''))).join(' · ')));
  for(const f of data.fluids){
   const row=mk('div','fluidRow');row.dataset.fluid=f.id;
   const btn=mk('button','fluidTitle'),panel=mk('div','fluidPanel'),label=mk('span','fluidMore');btn.type='button';panel.id='fluidTable-'+f.id;btn.setAttribute('aria-controls',panel.id);btn.append(mk('span','',f.title),label);
@@ -273,32 +281,48 @@ function renderOrientation(id,heading,foot,data){
  for(const [t,u] of data.sources){const li=mk('li'),a=mk('a','',t);a.href=u;a.target='_blank';a.rel='noopener noreferrer';li.append(a);ul.append(li);}
  src.append(ul);box.append(src);
 }
+// Valores alterados: plegados de entrada, en pastillas por apartado; al pulsar una se ve la unidad y la referencia.
+const SHORT_NAMES={hb:'Hb',hematocrito:'Hto',alp:'FA',pcr:'PCR',hco3:'HCO₃'};
+function alteredChip(name,value,dir,severity,ref,why){
+ const chip=document.createElement(ref?'button':'span'),val=document.createElement('span');
+ chip.className='issueItem '+severity;val.className='val';val.textContent=value;chip.append(document.createTextNode(name+(value?' ':'')),val);
+ if(dir){const d=document.createElement('span');d.className='dir';d.textContent=dir;d.setAttribute('aria-label',dir==='↑'?'alto':'bajo');chip.append(d);}
+ if(ref){
+  const r=document.createElement('span');r.className='ref';r.textContent=ref;r.hidden=true;chip.append(r);chip.type='button';chip.title=why;chip.setAttribute('aria-expanded','false');
+  chip.addEventListener('click',()=>{r.hidden=!r.hidden;chip.setAttribute('aria-expanded',String(!r.hidden));});
+ }
+ return chip;
+}
+function clearReview(text){// sin valores alterados (o sin analítica) no hay nada que plegar
+ const box=$('alteredDetails'),t=document.createElement('span');t.className='empty';t.textContent=text;$('issuesPreview').replaceChildren(t);box.classList.add('none');box.open=true;
+}
+function resetReview(){$('alteredDetails').open=false;for(const id of ORIENTATION)$(id).open=false;$('calculatorContent').open=false;}
 function updateReview(res){
- let warnings=0,critical=0;const groups=new Map();
- const auto=L.autoReview(parsed.items),autoItems=new Set(auto.antibodies.map(a=>a.item.name+'|'+a.item.line));// salen en su propio bloque
+ const critical=[],groups=new Map();let warnings=0;
+ const push=(sec,chip)=>{if(!groups.has(sec))groups.set(sec,[]);groups.get(sec).push(chip);};
+ const auto=L.autoReview(parsed.items),autoItems=new Set(auto.antibodies.map(a=>a.item.name+'|'+a.item.line));// con su propio criterio, más abajo
  const ignored=new Set((res.ignored||[]).map(x=>x.line));// p. ej. hematíes: fuera del informe, fuera de la revisión
  for(const e of (res.processedItems||parsed.items)){
   if(e.line&&ignored.has(e.line)||autoItems.has(e.name+'|'+e.line))continue;
   const sig=clinicalSignal(e);if(sig.severity==='none')continue;
-  if(sig.severity==='critical')critical++;else warnings++;
-  const sec=L.TITLES[e.section]||e.section;if(!groups.has(sec))groups.set(sec,[]);groups.get(sec).push([e,sig]);
+  const name=SHORT_NAMES[e.key]||e.name,dir=reviewDirection(e,sig);
+  if(sig.severity==='critical')critical.push(name+' '+e.raw+(dir?' '+dir:''));else warnings++;
+  push(L.TITLES[e.section]||e.section,alteredChip(name,e.raw,dir,sig.severity,[e.unit,reviewRef(e,sig)].filter(Boolean).join(' · '),sig.why));
  }
  const cast=L.castReview(parsed.items);// los hialinos no cuentan como alterados
  const smear=L.smearReview(parsed.items,parsed.texts);
- warnings+=auto.antibodies.length+[...cast.casts,...smear.casts].filter(c=>!c.mild).length;$('countWarning').textContent=warnings+' alterados';$('countCritical').textContent=critical+' críticos';
+ for(const [sec,list] of [['Frotis',smear.casts],['Sedimento urinario',cast.casts]])for(const c of list)if(!c.mild){warnings++;push(sec,alteredChip(c.name,'','','warning'));}
+ for(const a of auto.antibodies){warnings++;push('Autoinmunidad',alteredChip(a.name,a.value,a.high?'↑':'','warning'));}
  const mono=L.monoclonalReview(parsed.items,parsed.texts);
- const list=$('issuesPreview');list.replaceChildren();
- for(const [sec,rows] of groups){
-  const h=document.createElement('div');h.className='reviewGroup';h.textContent=sec;list.append(h);
-  for(const [e,sig] of rows){
-   const item=document.createElement('div');item.className='issueItem '+sig.severity;item.title=sig.why;
-   const left=document.createElement('span');const val=document.createElement('span');val.className='val';val.textContent=e.raw+(e.unit?' '+e.unit:'');
-   left.append(document.createTextNode(e.name+': '),val);const dir=reviewDirection(e,sig);if(dir){const d=document.createElement('span');d.className='dir';d.textContent=dir;d.setAttribute('aria-label',dir==='↑'?'alto':'bajo');left.append(d);}
-   const ref=document.createElement('span');ref.className='ref';ref.textContent=reviewRef(e,sig);
-   item.append(left,ref);list.append(item);
+ $('countWarning').textContent=warnings+(warnings===1?' alterado':' alterados');$('countWarning').hidden=!warnings;
+ $('countCritical').textContent=critical.length+(critical.length===1?' crítico':' críticos')+(critical.length?': '+critical.join(', '):'');$('countCritical').hidden=!critical.length;
+ if(groups.size){
+  const box=$('alteredDetails'),list=$('issuesPreview');if(box.classList.contains('none')){box.classList.remove('none');box.open=false;}
+  list.replaceChildren();
+  for(const [sec,chips] of groups){
+   const row=document.createElement('div'),h=document.createElement('div'),values=document.createElement('div');row.className='reviewRow';h.className='reviewGroup';h.textContent=sec;values.className='reviewValues';values.append(...chips);row.append(h,values);list.append(row);
   }
- }
- if(!groups.size&&!auto.antibodies.length&&!cast.casts.some(c=>!c.mild)){list.innerHTML='<span class="empty">'+(smear.casts.length?'Sin otros valores alterados. El frotis se valora más abajo.':mono.fluids.length?'Sin otros valores alterados. El componente monoclonal se valora más abajo.':parsed.items.some(e=>e.section==='liquidos')?'Sin valores alterados fuera de los líquidos, que se valoran más abajo.':'Sin valores alterados. Comprueba siempre el informe original.')+'</span>';}
+ }else clearReview(mono.fluids.length?'Sin otros valores alterados. El componente monoclonal se valora más abajo.':parsed.items.some(e=>e.section==='liquidos')?'Sin valores alterados fuera de los líquidos, que se valoran más abajo.':'Sin valores alterados. Comprueba siempre el informe original.');
  renderAutoBlock(auto);
  renderMeaningBlock('smearBlock','Frotis: alteraciones descritas',smear);
  renderMeaningBlock('castBlock','Cilindros en el sedimento',cast);
@@ -327,16 +351,14 @@ function process(choice){let raw=$('rawInput').value;if(!raw.trim()){$('inputSta
  dateColumns=L.dateTable(raw);
  if(dateColumns){const last=dateColumns.columns.length-1;dateChoice=choice==='evolucion'||choice>=0?choice:last;raw=dateColumns.columns[dateChoice==='evolucion'?last:dateChoice].text;}
  parsed=L.parse(raw);if(dateColumns)parsed.unrecognized.push(...dateColumns.notes);renderDateBar();if(parsed.personal){$('outputText').value='';$('parseAlert').hidden=false;$('parseAlert').textContent='Posibles datos identificativos: se ha detenido la revisión y no se ha generado ningún informe. Retira esos datos del texto original.';$('inputStatus').textContent='Documento no procesado por protección de datos.';parsed=null;return;}selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();onDemandIndices.clear();const kept=choice===undefined?null:['patientAge','patientWeight','patientSex'].map(id=>[id,$(id).value]);resetPatientContext();const meta=importedMetadata||window.LabFileReader.metadata(raw);if(meta.age!==null&&meta.age!==undefined)setInput('patientAge',meta.age);if(meta.sex)$('patientSex').value=meta.sex;for(const [id,v] of kept||[])if(v)$(id).value=v;// otra fecha del mismo paciente
- autoFillCalculators();synchronizePatientInputs();$('patientBar').hidden=false;if(egfrData()?.fromLab)suppressedIndices.add('ckdEpi');$('gasField').classList.toggle('hidden',!parsed.seenGas);$('gasType').value=parsed.gas.sourceType||'';buildSections();manual=false;confirmRegen=false;generated='';$('restoreBtn').hidden=true;$('outputText').value='';$('inputStatus').textContent='Análisis completado localmente: '+(parsed.items.length+parsed.cultures.length)+' valores o cultivos identificados.';regenerate(true);showTab('review');foldInput(true);if(meta.date||meta.sex||meta.age!=null||meta.service){$('inputStatus').textContent+=' '+[meta.date,meta.sex==='male'?'Hombre':meta.sex==='female'?'Mujer':'',meta.age!=null?meta.age+' años':'',meta.service].filter(Boolean).join(' · ');}}
-$('processBtn').addEventListener('click',()=>process());$('suggestAlert').addEventListener('click',()=>{showTab('indices');$('suggestBlock').scrollIntoView({behavior:'smooth',block:'nearest'});});$('rawInput').addEventListener('input',()=>{importedMetadata=null;});
+ autoFillCalculators();synchronizePatientInputs();$('patientBar').hidden=false;if(egfrData()?.fromLab)suppressedIndices.add('ckdEpi');$('gasField').classList.toggle('hidden',!parsed.seenGas);$('gasType').value=parsed.gas.sourceType||'';buildSections();manual=false;confirmRegen=false;generated='';$('restoreBtn').hidden=true;$('outputText').value='';$('inputStatus').textContent='Análisis completado localmente: '+(parsed.items.length+parsed.cultures.length)+' valores o cultivos identificados.';if(choice===undefined)resetReview();regenerate(true);foldInput(true);if(meta.date||meta.sex||meta.age!=null||meta.service){$('inputStatus').textContent+=' '+[meta.date,meta.sex==='male'?'Hombre':meta.sex==='female'?'Mujer':'',meta.age!=null?meta.age+' años':'',meta.service].filter(Boolean).join(' · ');}}
+$('processBtn').addEventListener('click',()=>process());$('rawInput').addEventListener('input',()=>{importedMetadata=null;});
 function foldInput(on){$('inputPanel').classList.toggle('folded',on);$('inputFoldBar').hidden=!on;}
 $('editInputBtn').addEventListener('click',()=>{foldInput(false);$('rawInput').focus();});
 $('newInputBtn').addEventListener('click',()=>{$('clearBtn').click();$('rawInput').focus();});
-$('clearBtn').addEventListener('click',()=>{foldInput(false);importedMetadata=null;$('rawInput').value='';$('outputText').value='';$('documentFile').value='';$('retirePdfBtn').hidden=true;$('fileStatus').textContent='No lee escaneados.';$('inputStatus').textContent='';$('outputStatus').textContent='';$('parseAlert').hidden=true;$('gasField').classList.add('hidden');parsed=null;dateColumns=null;renderDateBar();selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();onDemandIndices.clear();generated='';manual=false;confirmRegen=false;$('restoreBtn').hidden=true;clearContext();$('patientBar').hidden=true;$('issuesPreview').innerHTML='<span class="empty">Procesa una analítica para revisar sus resultados.</span>';$('indicesList').replaceChildren();$('indicesBadge').textContent='';$('readCheck').hidden=true;$('autoBlock').hidden=true;$('castBlock').hidden=true;$('smearBlock').hidden=true;$('fluidBlock').hidden=true;$('monoBlock').hidden=true;renderSuggestions([]);$('readCheck').replaceChildren();$('countWarning').textContent='0 alterados';$('countCritical').textContent='0 críticos';$('sectionChecks').innerHTML='<span class="empty">Primero procesa una analítica para ver sus apartados.</span>';});
+$('clearBtn').addEventListener('click',()=>{foldInput(false);importedMetadata=null;$('rawInput').value='';$('outputText').value='';$('documentFile').value='';$('retirePdfBtn').hidden=true;$('fileStatus').textContent='No lee escaneados.';$('inputStatus').textContent='';$('outputStatus').textContent='';$('parseAlert').hidden=true;$('gasField').classList.add('hidden');parsed=null;dateColumns=null;renderDateBar();selected={};addedResults.clear();activeResults.clear();suppressedIndices.clear();onDemandIndices.clear();generated='';manual=false;confirmRegen=false;$('restoreBtn').hidden=true;clearContext();$('patientBar').hidden=true;resetReview();clearReview('Procesa una analítica para revisar sus resultados.');$('indicesList').replaceChildren();$('indicesDetails').hidden=true;$('readCheck').hidden=true;for(const id of ORIENTATION)$(id).hidden=true;renderSuggestions([]);$('readCheck').replaceChildren();$('countWarning').textContent='0 alterados';$('countCritical').textContent='';$('sectionChecks').innerHTML='<span class="empty">Primero procesa una analítica para ver sus apartados.</span>';});
 $('outputText').addEventListener('input',()=>{manual=$('outputText').value!==generated;$('restoreBtn').hidden=!manual;confirmRegen=false;outputStatus(manual?'Texto modificado manualmente; tus cambios se conservarán hasta regenerar.':'Texto generado sin modificaciones.');});
 $('regenBtn').addEventListener('click',()=>regenerate());
-$('tabReview').addEventListener('click',()=>showTab('review'));$('tabIndices').addEventListener('click',()=>showTab('indices'));$('tabCalculators').addEventListener('click',()=>showTab('calculators'));
-for(const [i,id] of ['tabReview','tabIndices','tabCalculators'].entries())$(id).addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const keys=['review','indices','calculators'];let next=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowLeft'?-1:1)+3)%3;showTab(keys[next]);$(['tabReview','tabIndices','tabCalculators'][next]).focus();});
 $('restoreBtn').addEventListener('click',()=>{$('outputText').value=generated;manual=false;$('restoreBtn').hidden=true;confirmRegen=false;outputStatus('Restaurado el último resultado generado, sin modificar la analítica original.');});
 $('copyBtn').addEventListener('click',async()=>{const txt=$('outputText').value;if(!txt){outputStatus('No hay texto que copiar.');return;}try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{$('outputText').focus();$('outputText').select();if(!document.execCommand('copy'))throw Error('No disponible')}outputStatus('Texto copiado.')}catch(e){outputStatus('No se ha podido copiar automáticamente. Selecciona el texto y utiliza Ctrl+C.');}});
 $('profile').addEventListener('change',()=>{if($('profile').value!=='evolutivo')lastNormalProfile=$('profile').value;if($('profile').value==='alterados'&&$('optNormal').checked){$('prefsStatus').textContent='El perfil de resultados alterados muestra las determinaciones fuera de rango y resume las restantes como «resto normal» cuando procede.';}markStale();});$('gasFormat').addEventListener('change',markStale);$('microFormat').addEventListener('change',markStale);$('gasType').addEventListener('change',markStale);for(const id of Object.values(KEYS))$(id).addEventListener('change',()=>{if(parsed){buildSections();if(!manual)regenerate(true);else{renderIndices();markStale();}}});
@@ -370,7 +392,6 @@ for(const id of ['showRpi','showLipTotal','showLipTg','showLipLdl'])$(id).addEve
 for(const el of document.querySelectorAll('.toolBody input,.toolBody select')){el.addEventListener(el.tagName==='SELECT'?'change':'input',renderCalculators);}
 for(const id of ['rpiRetic','rpiHct','lipTotal','lipHdl','lipLdl','lipTg'])$(id).addEventListener('change',()=>{if(parsed&&!manual)regenerate(true);else markStale();});
 updateToolVisibility();
-showTab('review');
 
 // Calculadoras contextuales: la entrada se procesa en memoria y NUNCA entra en el informe.
 function setInput(id,val){$(id).value=val===null||val===undefined?'':String(val);}
@@ -417,7 +438,7 @@ function synchronizePatientInputs(){
  renderCalculators();
 }
 $('fibAge').addEventListener('input',()=>{$('fibAge').dataset.fromPatient='no';renderCalculators();});
-// Edad y sexo se escriben en el apartado 2 (o en Calculadoras, que es el mismo dato) y rehacen el filtrado.
+// Edad y sexo se escriben en el apartado 2 (o en «Calcular con más datos», que es el mismo dato) y rehacen el filtrado.
 function patientChanged(){synchronizePatientInputs();if(parsed&&($('optCkdEpi').checked||$('optFib4').checked))markStale();else renderPatientNote();}
 for(const id of ['patientAge','patientWeight','patientSex'])$(id).addEventListener(id==='patientSex'?'change':'input',id==='patientWeight'?synchronizePatientInputs:patientChanged);
 const patientCopies=[...document.querySelectorAll('[data-patient]')];
@@ -491,11 +512,6 @@ function updateToolVisibility(){
  $('lipidsDetails').hidden=!['showLipTotal','showLipTg','showLipLdl'].some(id=>$(id).checked);
 }
 
-function showTab(name){
- for(const [key,button,content] of [['review','tabReview','reviewContent'],['indices','tabIndices','indicesContent'],['calculators','tabCalculators','calculatorContent']]){
-  const active=name===key;$(content).hidden=!active;$(button).classList.toggle('active',active);$(button).setAttribute('aria-selected',String(active));$(button).tabIndex=active?0:-1;
- }
-}
 function unitValue(e,kind){if(!e||!Number.isFinite(e.num))return null;const u=L.clean(e.unit||'').replace(/\s/g,'').replace(/µ/g,'u');const n=e.num;
  if(kind==='creat'){if(u==='mg/dl')return n;if(u==='mg/l')return n/10;if(u==='umol/l')return n/88.4;if(u==='mmol/l')return n*11.312;}
  if(kind==='urea'){if(u==='mg/dl')return n;if(u==='mg/l')return n/10;if(u==='mmol/l')return n*6.006;}
@@ -551,7 +567,7 @@ function indexData(force=onDemandIndices){
  // Factor R: (GPT/ALT ÷ LSN) / (FA ÷ LSN), con los LSN del propio laboratorio; solo si alguna está elevada.
  if(opts.rFactor){const v=L.rFactor(parsed.items);
   if(v!==null)add(makeIndex('rFactor','Factor R',v,'',v>=5?'Patrón hepatocelular.':v<=2?'Patrón colestásico.':'Patrón mixto.','≥5 hepatocelular · 2–5 mixto · ≤2 colestásico. GPT/ALT y FA expresadas en veces su límite superior.',1));}
- if(opts.fib4){const f=fib4Now();if(f)add(makeIndex('fib4','FIB-4',f.value,'',f.meaning,'Con edad, GOT/AST, GPT/ALT y plaquetas (se pueden cambiar en Calculadoras). Bajo: <1,3 (<2 desde los 65 años) · Alto: >2,67.',2));}
+ if(opts.fib4){const f=fib4Now();if(f)add(makeIndex('fib4','FIB-4',f.value,'',f.meaning,'Con edad, GOT/AST, GPT/ALT y plaquetas (se pueden cambiar en «Calcular con más datos»). Bajo: <1,3 (<2 desde los 65 años) · Alto: >2,67.',2));}
  // GASA: albúmina sérica − albúmina en líquido ascítico (g/dL), idealmente del mismo día.
  const albS=firstVal('bioquimica','albumina','albumin'),albA=firstVal('liquidos','liq_ascitico_albumina','albumin');
  if(opts.saag&&albS!==null&&albA!==null&&albS>0&&albA>=0){const v=albS-albA;
@@ -589,8 +605,8 @@ function lcrCorrection(on=true){
  }
  return out;
 }
-// Índices sugeridos (pestaña Índices): solo si hay datos para calcularlos, los valores los justifican
-// y no están ya activados en Mis preferencias. «Calcular» no toca el informe hasta que se añadan.
+// Índices sugeridos: solo si hay datos para calcularlos, los valores los justifican
+// y no están ya activados en Mis preferencias. No tocan el informe hasta que se añadan.
 const INDEX_IDS={anionGap:['anionGap','anionGapCorr'],urineGap:['urineGap','ammonium'],showRpi:['rpi'],lcrCorr:['lcrLeu','lcrProt']};
 const indexIds=k=>INDEX_IDS[k]||[k];
 // Si el índice se activa después en Mis preferencias, manda la preferencia y entra en el informe.
@@ -622,11 +638,7 @@ function suggestedIndices(){
  const opts=readOpts(),results=indexData(rules.map(x=>x[0]));
  return rules.filter(([k,,why])=>why&&!opts[k]).map(([key,title,why])=>({key,title,why,results:results.filter(x=>indexIds(key).includes(x.id))})).filter(x=>x.results.length||x.key==='water');
 }
-function calculateSuggested(key){
- onDemandIndices.add(key);if(key!=='water')for(const id of indexIds(key))suppressedIndices.add(id);
- renderIndices();$('suggestBlock').querySelector('[data-suggest="'+key+'"]')?.focus();
-}
-// Déficit de agua libre sugerido: pide aquí peso y sexo, y usa la misma cuenta que la pestaña Calculadoras.
+// Déficit de agua libre sugerido: pide aquí peso y sexo, y usa la misma cuenta que «Calcular con más datos».
 function waterForm(){
  const box=document.createElement('div'),grid=document.createElement('div');box.className='indexCard';grid.className='toolGrid suggestWater';
  for(const [id,label] of [['patientWeight','Peso (kg)'],['patientSex','Sexo'],['patientAge','Edad (años)']]){
@@ -645,22 +657,17 @@ function updateWaterForm(){
 }
 let suggestSignature='';
 function renderSuggestions(list){
- const box=$('suggestBlock'),jump=$('suggestAlert'),left=list.filter(x=>!onDemandIndices.has(x.key)).length;
- jump.hidden=!left;$('suggestCount').textContent=left+(left===1?' índice sugerido':' índices sugeridos');
+ const box=$('suggestBlock');
  // Si nada ha cambiado no se rehace, para no perder el foco mientras se escribe el peso.
- const signature=JSON.stringify(list.map(x=>[x,onDemandIndices.has(x.key)]));if(list.length&&signature===suggestSignature){updateWaterForm();return;}
- suggestSignature=signature;box.replaceChildren();box.hidden=!list.length;if(!list.length)return;
- const mk=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
- const head=mk('div','autoHead');head.append(mk('h3','','Índices sugeridos'));box.append(head);
+ const signature=JSON.stringify(list);if(list.length&&signature===suggestSignature){updateWaterForm();return;}
+ suggestSignature=signature;box.replaceChildren();box.hidden=!list.length;
  for(const x of list){
-  const row=mk('div','suggestRow'),top=mk('div','suggestTop'),txt=mk('div');row.dataset.suggest=x.key;row.tabIndex=-1;
-  txt.append(mk('b','autoName',x.title),mk('span','autoMain',x.why));top.append(txt);row.append(top);
-  if(onDemandIndices.has(x.key)){const res=mk('div','indexList');res.append(...(x.key==='water'?[waterForm()]:x.results.map(indexCard)));row.append(res);}
-  else{const b=mk('button','btn','Calcular');b.type='button';b.setAttribute('aria-label','Calcular '+x.title);b.addEventListener('click',()=>calculateSuggested(x.key));top.append(b);}
+  const row=document.createElement('div');row.className='suggestRow';row.dataset.suggest=x.key;
+  if(x.key==='water'){const t=document.createElement('strong'),w=document.createElement('p'),form=waterForm();t.textContent=x.title;w.className='range';w.textContent='Datos: '+x.why+'.';form.classList.add('suggestWaterCard');form.prepend(t,w);row.append(form);}
+  else row.append(...x.results.map(r=>indexCard(r,x.why)));
   box.append(row);
  }
  updateWaterForm();
- box.append(mk('p','autoFoot','Orientativo. Se sugieren según los valores de esta analítica; para calcular un índice siempre, actívalo en Mis preferencias.'));
 }
 function automaticExtras(){
  const bySection={};let sodiumCorrection=null,egfr='';
@@ -688,10 +695,10 @@ function gaugeNode(value,g){
  for(const t of [...g.ticks,g.max]){const tick=document.createElement('span');tick.textContent=t===g.max?t+'+':t;tick.style.left=Math.max(2,Math.min(98,t/g.max*100))+'%';ticks.append(tick);}
  wrap.append(badge,pointer,bar,ticks);return wrap;
 }
-function indexCard(r){
+function indexCard(r,cause){// interpretación y regla de colores siempre a la vista (Javier)
  const card=document.createElement('div');card.className='indexCard';
  const hd=document.createElement('div');hd.className='indexHead';const name=document.createElement('strong');name.textContent=r.label;hd.append(name);
- const range=document.createElement('p');range.className='range';range.textContent=r.ranges;
+ const range=document.createElement('p');range.className='range';range.textContent=(cause?'Datos: '+cause+'. ':'')+r.ranges;
  const val=document.createElement('div');val.className='indexValue';val.textContent=r.value+(r.unit?' '+r.unit:'');
  const why=document.createElement('p');why.className='meaning';why.textContent=r.interpretation;
  const controls=document.createElement('div');controls.dataset.actionsFor=r.id;card.append(hd,range,val);
@@ -702,13 +709,13 @@ function renderIndices(){
  if(!parsed){return;}
  for(const [id,r] of [...activeResults])if(!['bic','katz','hillier','water','fib4'].includes(id))activeResults.delete(id);
  syncOnDemand();const suggested=suggestedIndices();
+ for(const {key} of suggested)if(!onDemandIndices.has(key)){onDemandIndices.add(key);if(key!=='water')for(const id of indexIds(key))suppressedIndices.add(id);}
  const out=indexData(),dest=$('indicesList');dest.replaceChildren();
- // Los calculados desde «Índices sugeridos» ya salen en ese bloque, encima de la lista.
- const inBlock=new Set(suggested.filter(x=>onDemandIndices.has(x.key)).flatMap(x=>x.results.map(r=>r.id)));
+ // Primero los activados en Mis preferencias; los sugeridos van detrás, en su propia lista.
+ const inBlock=new Set(suggested.flatMap(x=>x.results.map(r=>r.id)));
  for(const r of out){activeResults.set(r.id,r);if(!inBlock.has(r.id))dest.append(indexCard(r));}
- $('indicesBadge').textContent=dest.children.length?'('+dest.children.length+')':'';
- $('indicesDetails').hidden=!dest.children.length&&suggested.length>0&&$('rpiDetails').hidden&&$('lipidsDetails').hidden;
- if(!dest.children.length){const t=document.createElement('span');t.className='empty';t.textContent='No hay índices disponibles con las preferencias y datos actuales.';dest.append(t);}
  renderSuggestions(suggested);
- renderPatientNote();updateToolVisibility();updateAddedResults();renderAllActionButtons();
+ renderPatientNote();updateToolVisibility();
+ $('indicesDetails').hidden=!dest.children.length&&!suggested.length&&$('rpiDetails').hidden&&$('lipidsDetails').hidden;
+ updateAddedResults();renderAllActionButtons();
 }

@@ -74,6 +74,7 @@ test('En pantalla: bloque con tablas, no entra en el informe y se borra al empez
   await c.escribir('rawInput', BASE + 'PROTEINOGRAMA\nComponente monoclonal 1,8 g/dL\nInmunofijación en suero: Componente monoclonal IgA lambda' + FLC(5, 80));
   await c.pulsar('#processBtn');
   assert.match(limpio(await c.page.$eval('#monoBlock', (e) => e.innerText)), /Compatible con GMSI.*Riesgo alto de progresión/);
+  await c.pulsar('#monoBlock > summary');
   await c.page.click('#monoBlock .fluidTitle');
   assert.match(limpio(await c.page.$eval('#fluidTable-cm', (e) => e.innerText)), /✓ <3.*✓ ≥1,5.*✓ ≈58 %/s);
   assert.doesNotMatch(await c.page.$eval('#outputText', (e) => e.value), /GMSI|Riesgo/);

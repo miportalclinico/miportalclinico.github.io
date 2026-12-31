@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 31/12/2026 (Claude, Analíticas: apartado 3 en una sola vista).
 > Última actualización: 30/12/2026 (Claude, calculadora de insulina ampliada y en Farmacología clínica).
 
 > Última actualización: 30/12/2026 (Claude, Antimicrobianos: apartado «Variable» en el espectro de las fichas).
@@ -80,6 +81,13 @@
 > Última actualización: 08/12/2026 (Claude).
 
 
+
+## 31/12/2026 · Claude · Analíticas: apartado 3 en una sola vista (elegido por Javier)
+
+- El apartado 3 del Analizador pasa a llamarse «3. Revisión» y no tiene pestañas. Orden: lectura (`#readCheck`), alterados (`#alteredDetails`), índices (`#indicesDetails`), orientación (autoanticuerpos, frotis, cilindros, componente monoclonal y líquidos) y «Calcular con más datos» (`#calculatorContent`). El Evolucionador no cambia.
+- **Alterados plegados de entrada** (Javier), en pastillas por apartado; al pulsar una sale la unidad y la referencia. Los **críticos** se ven sin desplegar. Los autoanticuerpos, cilindros y hallazgos del frotis que cuentan como alterados salen también como pastilla, para que el número cuadre.
+- **Índices:** se mantiene la tarjeta con interpretación y regla de colores (Javier la quiere así). Los sugeridos salen ya calculados, sin botón «Calcular» ni aviso ⚠, y siguen fuera del informe hasta «Añadir al informe». El déficit de agua libre pide peso y sexo en su tarjeta.
+- Los bloques de orientación salen plegados con lo principal en una línea (`blockSummary()` en `editor_ui.js`).
 
 ## 30/12/2026 · Claude · Revisión de tratamientos: tarjetas con el modelo A y parches (elegido por Javier)
 
