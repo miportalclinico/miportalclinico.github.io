@@ -415,7 +415,7 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
   else parts=elems.filter(e=>!NEVER.has(e.key)).map(e=>fullValue(e,opts));
   // Modo alterados: resumir exclusivamente los resultados con intervalo de referencia.
   // No se recortan gasometrías, cultivos, microbiología, serologías ni textos descriptivos.
-  if(opts.profile==='alterados'&&!(sec==='hemograma'&&opts.hemogramShort)&&!['cultivos','microbiologia','serologias','gasometria','frotis','proteinograma'].includes(sec)){
+  if(opts.profile==='alterados'&&!(sec==='hemograma'&&opts.hemogramShort)&&!['cultivos','microbiologia','serologias','genetica','gasometria','frotis','proteinograma'].includes(sec)){
    const eligible=elems.filter(e=>!NEVER.has(e.key)&&!(sec==='hemograma'&&['neutro','linfo','mono','eos','baso'].includes(e.key)&&e.unit.includes('%')));
    // En la orina, densidad, pH y «sistemático normal» salen también en este perfil.
    const always=eligible.filter(e=>sec==='orina'&&(STRIP_ALWAYS.has(e.key)||e.key==='sistematico_normal'));
@@ -465,7 +465,7 @@ export function format(parsed: Parsed,opts: FormatOptions,selected?: Record<stri
   if(!parts.length)continue;
   const title=sec==='gasometria'?'Gasometría'+(opts.gasType?' '+opts.gasType:''):opts.profile==='evolutivo'&&sec==='cardiacos'?'NT-proBNP':sec==='proteinograma'&&!parsed.texts.proteinograma&&!elems.some(e=>e.key==='cm'||e.key==='inmunofijacion'||e.key.startsWith('frac_'))?'Inmunoglobulinas y cadenas ligeras':TITLES[sec];
   const mark=hemolysedIn.has(sec)&&!hemolysedDone&&(sec==='bioquimica'||!reportItems.some(e=>e.section==='bioquimica'))?' (muestra hemolizada)':'';if(mark)hemolysedDone=true;
-  sections[sec]=['serologias','autoinmunidad','cultivos','microbiologia'].includes(sec)?'- '+(sec==='cultivos'?'Microbiología':title)+':\n    '+parts.map(v=>'• '+v).join('\n    '):
+  sections[sec]=['serologias','autoinmunidad','cultivos','microbiologia','genetica'].includes(sec)?'- '+(sec==='cultivos'?'Microbiología':title)+':\n    '+parts.map(v=>'• '+v).join('\n    '):
    sec==='gasometria'&&parsed.gas?.comment?'- '+title+mark+': '+parts.join(', ')+'. '+parsed.gas.comment:
    sec==='tumorales'?'- '+parts.join(', ')+'.':
    '- '+title+mark+': '+((sec==='pcr'||sec==='vsg'||sec==='pct')?parts.join(', ').replace(/^(?:PCR|VSG|Procalcitonina)[: ]+/, ''):parts.join(sec==='cultivos'?'; ':', '))+( ['proteinograma','frotis'].includes(sec)&&/[.!?]$/.test(parts[parts.length-1])?'':'.');

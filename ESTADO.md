@@ -4,7 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
-> Última actualización: 31/12/2026 (Claude, Analíticas: sin comentarios de rechazo del laboratorio).
+> Última actualización: 31/12/2026 (Claude, Analíticas: sin comentarios de rechazo ni de los estudios genéticos).
 > Última actualización: 31/12/2026 (Claude, Analíticas: apartado 3 en una sola vista).
 > Última actualización: 30/12/2026 (Claude, calculadora de insulina ampliada y en Farmacología clínica).
 
@@ -86,6 +86,7 @@
 ## 31/12/2026 · Claude · Analíticas: sin comentarios de rechazo del laboratorio (pedido por Javier)
 - Los comentarios en que el laboratorio justifica no hacer una prueba («No se considera indicada la repetición del proteinograma…») no se transcriben, ni en el informe ni en los avisos, en ninguna prueba y aunque ocupen varias líneas. Los hallazgos y valores del mismo comentario se conservan.
 - `src/analiticas/rechazos.ts` (`dropRejections`, antes de leer las líneas). Pruebas: `tests/analiticas_rechazos.test.js`, con textos inventados; falta el texto real que vio Javier.
+- Estudios genéticos (pedido por Javier): apartado nuevo «Genética» solo con los resultados; guías, interpretación, metodología, limitaciones y bibliografía no se transcriben. Si no se identifica el resultado, sale un aviso. `src/analiticas/genetica.ts` (`takeGenetics`); pruebas en `tests/analiticas_genetica.test.js`, también con textos inventados.
 
 ## 31/12/2026 · Claude · Analíticas: apartado 3 en una sola vista (elegido por Javier)
 
