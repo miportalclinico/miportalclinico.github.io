@@ -76,9 +76,12 @@ test('Revisión: bloque de autoanticuerpos con las dos vistas; no entra en el in
   await c.escribir('rawInput', 'AUTOINMUNIDAD\nANA 1/640\nAnti-dsDNA 85 UI/mL (0 - 15)\nAnti-La Negativo\nAnticardiolipina IgG 90 GPL (0 - 20)\nAnticardiolipina IgM 50 MPL (0 - 20)\nComplemento C3 52 mg/dL (90 - 180)');
   await c.pulsar('#processBtn');
   const bloque = () => c.page.$eval('#autoBlock', (e) => e.innerText).then(limpio);
+  assert.equal(await c.page.$eval('#autoBlock', (e) => e.open), false); // plegado de entrada
+  await c.pulsar('#autoBlock > summary');
   assert.match(await bloque(), /Autoanticuerpos positivos \(4\)/);
   assert.equal(await c.texto('countWarning'), '5 alterados');
-  assert.doesNotMatch(await c.page.$eval('#issuesPreview', (e) => e.innerText), /dsDNA/);
+  assert.equal(await c.page.locator('#issuesPreview .issueItem').count(), 5);
+  assert.match(await c.page.$eval('#issuesPreview', (e) => e.textContent), /Anti-dsDNA 85/);
   assert.doesNotMatch(await c.texto('readCheck'), /Dos valores/);
   await c.page.locator('.autoRow summary', { hasText: 'Anti-dsDNA' }).click();
   assert.match(await bloque(), /Lupus eritematoso sistémico\s40-70\s%/);

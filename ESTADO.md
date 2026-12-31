@@ -4,6 +4,7 @@
 > Léelo al empezar cada sesión y actualízalo al terminar.
 > **Vademécum:** antes de crear, revisar o modificar una ficha, leer [CRITERIOS_VADEMECUM.md](CRITERIOS_VADEMECUM.md), manual común de contenido, estilo, calculadoras, copia, seguridad y revisión. ESTADO.md conserva las decisiones específicas y pendientes.
 > **Antibióticos:** antes de crear o corregir una ficha, leer [CRITERIOS_ANTIBIOTICOS.md](CRITERIOS_ANTIBIOTICOS.md). ChatGPT añade fichas editando solo `antibioticos_datos.js`; Claude mantiene página, motor y pruebas.
+> Última actualización: 31/12/2026 (Claude, Analíticas: apartado 3 en una sola vista).
 > Última actualización: 30/12/2026 (Claude, calculadora de insulina ampliada y en Farmacología clínica).
 
 > Última actualización: 30/12/2026 (Claude, Antimicrobianos: apartado «Variable» en el espectro de las fichas).
@@ -80,6 +81,17 @@
 > Última actualización: 08/12/2026 (Claude).
 
 
+
+## 31/12/2026 · Claude · Analíticas: apartado 3 en una sola vista (elegido por Javier)
+
+- El apartado 3 del Analizador pasa a llamarse «3. Revisión» y no tiene pestañas. Orden: lectura (`#readCheck`), alterados (`#alteredDetails`), índices (`#indicesDetails`), orientación (autoanticuerpos, frotis, cilindros, componente monoclonal y líquidos) y «Calcular con más datos» (`#calculatorContent`). El Evolucionador no cambia.
+- **Alterados plegados de entrada** (Javier), en pastillas por apartado; al pulsar una sale la unidad y la referencia. Los **críticos** se ven sin desplegar. Los autoanticuerpos, cilindros y hallazgos del frotis que cuentan como alterados salen también como pastilla, para que el número cuadre.
+- **Índices sugeridos** (`#suggestBlock`): pastillas con el nombre y el dato que lo justifica; **se calculan al pulsarlas**, no solas (Javier). La tarjeta pasa entonces a «Índices» y no entra en el informe hasta «Añadir al informe». Umbrales de Javier: sodio corregido con glucemia >250 mg/dL (activado en Mis preferencias se calcula desde 200), déficit de agua libre con sodio >145 (antes ≥150) y factor R con GPT/ALT o fosfatasa alcalina altas.
+- **Tarjetas de índice escuetas** (Javier): nombre y resultado en una línea, interpretación breve o regla de colores (factor R y RNL), y botones. El resto del texto está en «Rangos», plegado. En `makeIndex` la interpretación puede ser `[breve, detalle]`.
+- **Índices nuevos en Mis preferencias** (pedidos por Javier; desactivados de entrada), en `src/analiticas/calculados.ts`, `LabEditor.calculated(items)`: Bioquímica, osmolalidad calculada (2 × Na + glucosa/18 + urea/6), tonicidad (sin urea) y gap osmolar; Hepático, GOT/GPT y MELD-Na (misma fórmula que `meld_na.html`; una prueba las compara); Renal, urea/creatinina; Perfil lipídico, LDL calculado (Friedewald, no con triglicéridos ≥400). **La urea es urea, no BUN**: cortes >40 (prerrenal) y ≥75 (hemorragia digestiva alta). Si el laboratorio ya da la osmolalidad calculada o el LDL, no se repiten. Valen también en el Evolucionador si todos los datos son del mismo informe.
+- Se sugieren: tonicidad (Na <135 o glucosa >250), gap osmolar (si hay osmolalidad medida), urea/creatinina (>40 con urea alta), GOT/GPT (>1,5, GOT >50 y ambas <400), MELD-Na (bilirrubina ≥2 e INR ≥1,3) y LDL (si falta).
+- Fuentes: hepatitis alcohólica, Am Fam Physician 2022;105:412; estado hiperosmolar, consenso 2024 (efectiva >300, total >320; Cleve Clin J Med 2025;92:152); urea/creatinina con las dos en mg/dL, PMC12359887; límite de Friedewald, PMC7240357.
+- Los bloques de orientación salen plegados con lo principal en una línea (`blockSummary()` en `editor_ui.js`).
 
 ## 30/12/2026 · Claude · Revisión de tratamientos: tarjetas con el modelo A y parches (elegido por Javier)
 

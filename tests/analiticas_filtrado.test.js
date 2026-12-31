@@ -58,8 +58,8 @@ test('Sin edad ni sexo los pide junto al resultado y se completa al escribirlos'
   await c.page.selectOption('#patientSex', 'female');
   assert.equal(await c.texto('patientNote'), '');
   assert.match(await c.texto('outputText'), /FGe \(CKD-EPI 2021\) 37/);
-  // En Calculadoras es el mismo dato, en los dos sentidos.
-  await c.pulsar('#tabCalculators');
+  // En «Calcular con más datos» es el mismo dato, en los dos sentidos.
+  await c.pulsar('#calculatorContent > summary');
   assert.equal(await c.page.inputValue('[data-patient="patientAge"]'), '76');
   await c.page.fill('[data-patient="patientAge"]', '40');
   assert.equal(await c.page.inputValue('#patientAge'), '40');
@@ -89,7 +89,6 @@ test('Si el laboratorio ya da el filtrado no se duplica, pero se puede añadir',
   assert.match(await c.texto('outputText'), /FGe 34/);
   assert.doesNotMatch(await c.texto('outputText'), /CKD-EPI 2021/);
   assert.equal(await c.texto('patientNote'), 'El laboratorio ya da el filtrado.');
-  await c.pulsar('#tabIndices');
   await c.page.click('[data-result-id="ckdEpi"] button');
   assert.match(await c.texto('outputText'), /FGe \(CKD-EPI 2021\) 37/);
 }));
@@ -134,7 +133,7 @@ const HEMO = 'HEMOGRAMA\nHemoglobina 8,9 g/dL (12-16)\nVCM 72 fL (80-100)\nHCM 2
 test('Preferencias: orden de los apartados y qué lleva Hepático', () => con('editor_analiticas.html', async (c) => {
   const orden = await c.page.$$eval('.prefsAccordions > details > summary', (l) => l.map((e) => e.textContent));
   assert.deepEqual(orden.slice(0, 6), ['Hemograma', 'Bioquímica', 'Hepático', 'Renal', 'Perfil lipídico', 'Perfil férrico']);
-  assert.deepEqual(await c.page.$$eval('#optFib4', ([e]) => [...e.closest('.prefBody').querySelectorAll('input')].map((x) => x.id)), ['optRFactor', 'optFib4']);
+  assert.deepEqual(await c.page.$$eval('#optFib4', ([e]) => [...e.closest('.prefBody').querySelectorAll('input')].map((x) => x.id)), ['optRFactor', 'optFib4', 'optAstAlt', 'optMeldNa']);
 }));
 
 test('Los porcentajes leucocitarios se bloquean con el hemograma resumido', () => con('editor_analiticas.html', async (c) => {
@@ -172,7 +171,7 @@ test('VCM y HCM en palabras, con hemograma completo y resumido', () => con('edit
 test('FIB-4 como preferencia: entra en la bioquímica, pide la edad y no se duplica', () => con('editor_analiticas.html', async (c) => {
   await procesar(c, 'HEMOGRAMA\nPlaquetas 200 x10^9/L\nBIOQUÍMICA\nGOT 40 UI/L\nGPT 64 UI/L');
   await c.page.fill('#patientAge', '60');
-  await c.pulsar('#tabCalculators');
+  await c.pulsar('#calculatorContent > summary');
   await clic(c, 'fib4Card').catch(() => {});
   await c.page.evaluate(() => document.querySelector('#fibActions .resultActions button').click());
   assert.match(await c.texto('outputText'), /FIB-4: 1,5/);
@@ -196,21 +195,22 @@ test('Índices: regla de colores del factor R y resultado sin repetir', () => co
   for (const [gpt, grado, izquierda] of [['300', 'Hepatocelular', 55], ['165', 'Mixto', 30], ['5500', 'Hepatocelular', 99]]) {
     await clic(c, 'newInputBtn');
     await procesar(c, `BIOQUÍMICA\nGPT ${gpt} U/L (0-55)\nFosfatasa alcalina 151 U/L (40-151)`);
-    await c.pulsar('#tabIndices');
     assert.equal(await c.texto('indicesList').then((t) => t.includes(grado)), true, gpt);
     assert.ok(Math.abs(await c.page.$eval('#indicesList .rnlPointer', (e) => parseFloat(e.style.left)) - izquierda) < 1, gpt);
     assert.equal(await c.page.isVisible('#indicesList .actionLabel'), false);
   }
 }));
 
-test('El aviso de índices sugeridos lleva a Índices, donde se calculan sin repetirse', () => con('editor_analiticas.html', async (c) => {
+test('Índices sugeridos: al pulsar sale la tarjeta escueta, con su regla de colores y los rangos plegados', () => con('editor_analiticas.html', async (c) => {
   await procesar(c, 'BIOQUÍMICA\nGPT 300 U/L (0-55)\nFosfatasa alcalina 150 U/L (40-150)');
-  assert.equal(await c.page.isVisible('#suggestBlock'), false);// Revisión abierta
-  await c.pulsar('#suggestAlert');
   assert.equal(await c.page.isVisible('#suggestBlock'), true);
-  await c.pulsar('[data-suggest="rFactor"] .suggestTop button');
-  assert.equal(await c.page.$$eval('#indicesContent .indexCard', (l) => l.length), 1);
-  const boton = '#suggestBlock .resultActions button';
+  await c.pulsar('[data-suggest="rFactor"]');
+  assert.equal(await c.page.isVisible('#indicesList .rnlGaugeWrap'), true);
+  assert.equal(await c.page.isVisible('#indicesList .range'), false);
+  await c.pulsar('.indexToggle');
+  assert.match(await c.page.locator('#indicesList .range').innerText(), /≥5 hepatocelular/);
+  assert.equal(await c.page.$$eval('#indicesDetails .indexCard', (l) => l.length), 1);
+  const boton = '#indicesList .resultActions button';
   assert.match(await c.page.$eval(boton, (e) => e.className + e.textContent), /putIn.*Añadir al informe/);
   await c.page.click(boton + ' >> nth=0');
   assert.match(await c.page.$eval(boton, (e) => e.className + e.textContent), /takeOut.*Quitar del informe/);

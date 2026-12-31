@@ -15,12 +15,12 @@ const indices = async (c) => limpio(await c.page.$eval('#indicesList', (e) => e.
 test('Factor R con los LSN del laboratorio: hepatocelular, mixto, colestásico; sin elevación no se calcula', () => con('editor_analiticas.html', async (c) => {
   // (300/55)/(150/150) = 5,45 → hepatocelular.
   await procesar(c, 'BIOQUÍMICA\nGOT 180 U/L (5-34)\nGPT 300 U/L (0-55)\nFosfatasa alcalina 150 U/L (40-150)', ['optRFactor']);
-  assert.match(await indices(c), /Factor R.*5,5.*Patrón hepatocelular/);
+  assert.match(await indices(c), /Factor R.*5,5.*Hepatocelular/);
   assert.match(await c.texto('outputText'), /GPT 300 U\/L, FA 150 U\/L, Factor R 5,5\./);
   await c.pulsar('#newInputBtn');
   // (110/55)/(450/150) = 0,67 → colestásico.
   await procesar(c, 'BIOQUÍMICA\nGPT 110 U/L (0-55)\nFosfatasa alcalina 450 U/L (40-150)', ['optRFactor']);
-  assert.match(await indices(c), /Factor R.*0,7.*Patrón colestásico/);
+  assert.match(await indices(c), /Factor R.*0,7.*Colestásico/);
   await c.pulsar('#newInputBtn');
   await procesar(c, 'BIOQUÍMICA\nGPT 30 U/L (0-55)\nFosfatasa alcalina 90 U/L (40-150)', ['optRFactor']);
   assert.doesNotMatch(await indices(c), /Factor R/);

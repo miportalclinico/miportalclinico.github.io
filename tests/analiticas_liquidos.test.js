@@ -102,6 +102,7 @@ test('En pantalla: la tabla se abre al pulsar el nombre del líquido y sigue abi
   await c.escribir('rawInput', sin('18.000', 80));
   await c.pulsar('#processBtn');
   assert.equal(await c.page.isVisible('#fluidTable-sinovial'), false);
+  await c.pulsar('#fluidBlock > summary');
   await c.page.click('[data-fluid="sinovial"] .fluidTitle');
   assert.equal(await c.page.isVisible('#fluidTable-sinovial'), true);
   assert.match(limpio(await c.page.$eval('#fluidTable-sinovial', (e) => e.textContent)), /18\.000.*✓ 2\.000–50\.000/);

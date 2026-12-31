@@ -51,10 +51,11 @@ test('Cilindros: en línea propia no se pierden y van con el resto del sedimento
 test('Revisión: bloque de cilindros; no entra en el informe y se borra al empezar otra', () => con('editor_analiticas.html', async (c) => {
   await c.escribir('rawInput', 'Sedimento urinario: moderados cilindros hemáticos, escasos cilindros hialinos');
   await c.pulsar('#processBtn');
-  assert.match(limpio(await c.page.$eval('#castBlock', (e) => e.innerText)), /Cilindros en el sedimento Hemáticos .*glomerulonefritis.* Hialinos Inespecíficos/);
-  assert.equal(await c.texto('countWarning'), '1 alterados');
+  await c.pulsar('#castBlock > summary');
+  assert.match(limpio(await c.page.$eval('#castBlock', (e) => e.innerText)), /Cilindros en el sedimento Hemáticos, Hialinos Hemáticos .*glomerulonefritis.* Hialinos Inespecíficos/);
+  assert.equal(await c.texto('countWarning'), '1 alterado');
   assert.doesNotMatch(await c.texto('issuesPreview'), /Sin valores alterados/);
-  await c.page.locator('#castBlock summary', { hasText: 'Hemáticos' }).click();
+  await c.page.locator('#castBlock .autoRow summary', { hasText: 'Hemáticos' }).click();
   assert.match(await c.page.$eval('#castBlock', (e) => e.innerText), /Puede relacionarse con\s+Glomerulonefritis/);
   // Javier: solo significado y relaciones, sin sugerencias de manejo.
   assert.doesNotMatch(JSON.stringify(L.castReview(L.parse('ORINA\nCilindros hemáticos, leucocitarios, grasos y céreos').items).casts), /pedir|revisar|valorar|completar|preferente/i);

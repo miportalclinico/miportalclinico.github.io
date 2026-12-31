@@ -25,6 +25,7 @@ import {smearReview} from './frotis';
 import {monoclonalReview} from './monoclonal';
 import {egfr} from './filtrado';
 import {enzymeUnits, fib4Data, fib4Value, rFactor} from './hepatico';
+import {calculated} from './calculados';
 import {csfCorrection, fluidReview} from './orientacion';
 import {dateTable, evolution} from './columnas';
 import {clean, numberOf, asCells} from './texto';
@@ -32,6 +33,6 @@ import type {FormatOptions} from './tipos';
 
 export const defaults: FormatOptions={profile:'completo',normal:false,inferUnits:true,units:true,omitPending:false,rnl:false,nonhdl:false,retic:false,sodiumCorr:false,ckdEpi:false,fib4:false,redCellWords:false,fena:false,feurea:false,ureaRatio:false,crRatio:false,rfi:false,anionGap:false,deltaRatio:false,tibc:false,cmi:false,microDetail:false,vpm:true,differentialPct:false,gasFormat:'barras',includeStandard:false,hemogramShort:false,gasType:'',light:true,lightMod:true};
 
-const LabEditor = {parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, autoReview, castReview, smearReview, fluidReview, monoclonalReview, csfCorrection, egfr, rFactor, enzymeUnits, fib4Value, fib4Data, asCells, dateTable, evolution};
+const LabEditor = {parse, format, clean, numberOf, defaults, ORDER, TITLES, urineGap, autoAssociations, autoReview, castReview, smearReview, fluidReview, monoclonalReview, csfCorrection, egfr, rFactor, enzymeUnits, fib4Value, fib4Data, calculated, asCells, dateTable, evolution};
 (globalThis as any).LabEditor = LabEditor;
 export default LabEditor;
