@@ -813,8 +813,8 @@
   }
 
   // ../src/analiticas/catalogo.ts
-  var ORDER = ["hemograma", "vsg", "frotis", "coagulacion", "bioquimica", "tumorales", "pcr", "pct", "cardiacos", "gasometria", "orina", "liquidos", "diabetico", "lipidico", "ferrico", "vitaminas", "hormonas", "farmacos", "proteinograma", "autoinmunidad", "cultivos", "microbiologia", "serologias", "otros"];
-  var TITLES = { hemograma: "Hemograma", vsg: "VSG", frotis: "Frotis de sangre periférica", coagulacion: "Coagulación", bioquimica: "Bioquímica", tumorales: "CEA, CA 19-9 y otros", pcr: "PCR", pct: "Procalcitonina", cardiacos: "Marcadores cardíacos", gasometria: "Gasometría", orina: "Orina", liquidos: "Líquidos biológicos", orina_bioq: "Orina", orina_sistema: "Orina", indices_renales: "Orina", diabetico: "Perfil diabético", lipidico: "Perfil lipídico", ferrico: "Perfil férrico", vitaminas: "Vitaminas", hormonas: "Hormonas", farmacos: "Niveles de fármacos", proteinograma: "Proteinograma", autoinmunidad: "Autoinmunidad", cultivos: "Cultivos", microbiologia: "Microbiología", serologias: "Serología", otros: "Otros resultados" };
+  var ORDER = ["hemograma", "vsg", "frotis", "coagulacion", "bioquimica", "tumorales", "pcr", "pct", "cardiacos", "gasometria", "orina", "liquidos", "diabetico", "lipidico", "ferrico", "vitaminas", "hormonas", "farmacos", "proteinograma", "autoinmunidad", "cultivos", "microbiologia", "serologias", "genetica", "otros"];
+  var TITLES = { hemograma: "Hemograma", vsg: "VSG", frotis: "Frotis de sangre periférica", coagulacion: "Coagulación", bioquimica: "Bioquímica", tumorales: "CEA, CA 19-9 y otros", pcr: "PCR", pct: "Procalcitonina", cardiacos: "Marcadores cardíacos", gasometria: "Gasometría", orina: "Orina", liquidos: "Líquidos biológicos", orina_bioq: "Orina", orina_sistema: "Orina", indices_renales: "Orina", diabetico: "Perfil diabético", lipidico: "Perfil lipídico", ferrico: "Perfil férrico", vitaminas: "Vitaminas", hormonas: "Hormonas", farmacos: "Niveles de fármacos", proteinograma: "Proteinograma", autoinmunidad: "Autoinmunidad", cultivos: "Cultivos", microbiologia: "Microbiología", serologias: "Serología", genetica: "Genética", otros: "Otros resultados" };
   var DEF = [
     ["calprotectina", "Calprotectina fecal", "calprotectina fecal", "otros", "calprotectina en heces|calprotectina fecal|calprotectina"],
     ["soh", "Sangre oculta en heces", "SOH", "otros", "sangre oculta en heces|sangre oculta heces|test de sangre oculta en heces|sangre oculta"],
@@ -1634,6 +1634,208 @@
     return ok ? parts : [line];
   }
 
+  // ../src/analiticas/genetica.ts
+  var TITLE = /^(?:(?:area|seccion|unidad|laboratorio|informe|servicio)\s+(?:de\s+)?)?(?:genetica\b|citogenetica|farmacogenetica|farmacogenomica|(?:estudio|analisis|diagnostico|test|prueba|panel)s?\s+(?:de\s+)?(?:genetic|farmacogenetic|citogenetic|mutacion|genotip))/;
+  var MAYBE_TITLE = /^(?:biologia molecular|(?:estudio\s+)?molecular\b|(?:estudio|perfil|panel)\s+(?:de\s+)?(?:trombofilia|hemocromatosis|celiaquia|hla)|trombofilia|tipaje\s+hla)/;
+  var GENE = /(?:\bhla\b|\bfactor v (?:de )?leiden\b|\bleiden\b|\bg1691a\b|\bg20210a\b|\b(?:c282y|cys282tyr|h63d|s65c|mthfr|c677t|a1298c|jak ?2|v617f|calr|mpl|hfe|brca ?[12]|dpyd|tpmt|nudt15|ugt1a1|cyp\d\w+|vkorc1|slco1b1|cftr|serpina1|apoe|cariotipo)\b|\bbcr ?[-/:]+ ?abl)/;
+  var GENERIC = /\b(?:gen|genes|mutacion(?:es)?|variantes?|polimorfismos?|genotipo|haplotipo|alelos?|exon|translocacion|delecion|duplicacion|expansion|fish|[cgp]\.\(?[a-z]*\d+)/;
+  var MICROBE = /\b(?:mec ?[ac]|kpc|oxa|ndm|vim|imp|ctx|blee|rpob|katg|inha|van ?[ab]|toxina\w*|resistencia\w*|virus|bacteri\w*|mycobacterium|chlamydia\w*|neisseria|influenza|sars|papiloma|vph|adn viral|arn)\b/;
+  var RESULT = "(?:hetero[cz]ig\\w+|homo[cz]ig\\w+|hemi[cz]ig\\w+|no\\s+mutad\\w+|mutad\\w+|no\\s+(?:se\\s+)?detecta\\w*|(?:se\\s+)?detecta\\w*|positiv\\w+|negativ\\w+|normal|ausen\\w+|presen(?:te|cia)|no\\s+portador\\w*|portador\\w*|nativ[oa]|wild\\s*type|patogenica|probablemente\\s+\\w+|benigna|significado\\s+incierto|metabolizador\\w*|pendiente|genotipo|haplotipo)";
+  var RESULT_RE = new RegExp("\\b" + RESULT + "\\b");
+  var ONLY_RESULT = new RegExp("^" + RESULT + "\\b");
+  var PROSE = /\b(?:guias?|segun|recom\w+|recomienda\w*|aconseja\w*|asocia\w*|aumenta\w*|incrementa\w*|riesgo|interpretacion\w*|metodo\w*|metodologia|tecnicas?|sensibilidad|especificidad|limitacion\w*|bibliografia|referencias?|criterios|consejo|asesoramiento|familiares|portadores|pueden?|podria\w*|predictivo|enfermedad(?:es)?|pacientes?|comentarios?|notas?|observacion\w*|clasifican?|frecuencia|prevalencia|poblacion|estudio realizado|et al|se (?:requiere|detecta en|considera|encuentra)|debe\w*)\b/;
+  var COMMENT_LABEL = /^(?:interpretacion|comentarios?|nota|metod\w+|tecnica|limitacion\w*|bibliografia|referencias?|observacion\w*|recomendacion\w*|informacion|significado|guias?|descripcion|indicacion|motivo)\b/;
+  var OUTCOME = /^(?:resultados?|conclusion(?:es)?|diagnostico genetico|clasificacion(?: de la variante)?|genotipo|haplotipo|cariotipo|formula cromosomica|gen(?:es)?|variante|carga alelica|fraccion alelica|frecuencia alelica|vaf|ratio bcr\S*)\s*[:\s]/;
+  var NEXT = /^(?:hematologia|bioquimica|serologia|microbiologia|hormonas|marcadores|metabolismo|sistematico|coagulacion|autoinmunidad|inmunologia|proteinograma|electroforesis|frotis|inmunofijacion|gasometria|orina|liquido|alergia|vih\b|vh[abcde]\b|hepatitis|hbsag|anti-?\s?\w|anticuerpos|ac\.|antigeno|sifilis|rpr\b|pcr\b|tinci)/;
+  var VALUE_ROW = /^[^.:]{2,50}[:\s]\s*[*<>]?\s*\d+(?:[.,]\d+)?\s*(?:%|\S{1,8}\/\S{1,6}|segundos|s|u|ui)\s*(?:[(\[][^)\]]*[)\]])?\s*$/i;
+  var words = (s) => s.trim().split(/\s+/).length;
+  var strong = (c) => GENE.test(c) && !MICROBE.test(c);
+  var alleleLoad = (c) => /^(?:carga alelica|fraccion alelica|frecuencia alelica|vaf|ratio bcr)/.test(c);
+  function resultRow(line, titled) {
+    const c = clean(line);
+    if (MICROBE.test(c) || COMMENT_LABEL.test(c) || PROSE.test(c) || words(c) > 14) return false;
+    if (strong(c) && (RESULT_RE.test(c) || /\*\s?\d|:\s*\S/.test(c))) return true;
+    return titled && (alleleLoad(c) && /\d/.test(c) || OUTCOME.test(c) && !/^(?:resultados?|conclusion(?:es)?)\s*:?\s*$/.test(c) || GENERIC.test(c) && RESULT_RE.test(c) || new RegExp("^[^:]{2,60}:\\s*" + RESULT + "\\b").test(c));
+  }
+  function ends(line) {
+    const c = clean(line);
+    if (strong(c) || alleleLoad(c)) return false;
+    if (isHeader(c) || NEXT.test(c) || CULTURE_RE.test(c) || VALUE_ROW.test(line.trim()) && !PROSE.test(c)) return true;
+    const hit = matchEntry(line);
+    if (!hit || PROSE.test(c) || words(c) > 12) return false;
+    return !!numericOrQualitative(line.replace(/^[\-•\s]+/, "").slice(hit.alias.length).replace(/^[\s:=]+/, ""));
+  }
+  function toItem(line, n4) {
+    const t = line.trim().replace(/^[\-•*\s]+/, "").replace(/\*\s+(?=\d)/g, "*").replace(/\s+/g, " ").replace(/[.\s]+$/, "");
+    const c = clean(t), colon = t.search(/:(?!\d)/), at = c.length === t.length ? c.search(RESULT_RE) : -1;
+    const cut = colon > 0 ? colon : at > 0 ? at : t.length;
+    const name = t.slice(0, cut).replace(/[\s,:–—-]+$/, ""), raw = t.slice(cut).replace(/^[\s,:–—-]+/, "");
+    const qualifier = /^[A-ZÁÉÍÓÚ][a-záéíóúñ]/.test(raw) ? raw.charAt(0).toLowerCase() + raw.slice(1) : raw;
+    return { key: "gen_" + clean(raw ? name : "estudio " + n4).replace(/[^a-z0-9]+/g, "_"), name: raw ? name : "Estudio genético", short: name, section: "genetica", num: NaN, raw: qualifier, unit: "", range: null, abnormal: null, line: t, qualitative: true };
+  }
+  function takeGenetics(text) {
+    const L = text.split("\n"), out = [], items = [], notes = [];
+    let dropped = false;
+    const nextFull = (i) => {
+      let j = i + 1;
+      while (j < L.length && (!L[j].trim() || /^[\s*]+$/.test(L[j]))) j++;
+      return j;
+    };
+    const split = (i, titled) => {
+      const c = clean(L[i]), j = nextFull(i);
+      if (j >= L.length || words(c) > 9 || PROSE.test(c) || COMMENT_LABEL.test(c) || RESULT_RE.test(c) || MICROBE.test(c) || !(strong(c) || titled && GENERIC.test(c))) return 0;
+      const v = clean(L[j]);
+      return ONLY_RESULT.test(v) && words(v) <= 6 && !v.includes(":") && !PROSE.test(v) && !strong(v) ? j : 0;
+    };
+    for (let i = 0; i < L.length; i++) {
+      const c = clean(L[i]);
+      let titled = TITLE.test(c) && words(c) <= 12 && !PROSE.test(c);
+      if (!titled && MAYBE_TITLE.test(c) && words(c) <= 8) for (let j2 = nextFull(i), n4 = 0; j2 < L.length && n4 < 3 && !titled; j2 = nextFull(j2), n4++) {
+        if (resultRow(L[j2], true) || split(j2, true)) titled = true;
+        else if (ends(L[j2])) break;
+      }
+      if (!c || !titled && !resultRow(L[i], false) && !split(i, false)) {
+        out.push(L[i]);
+        continue;
+      }
+      const before = items.length;
+      let prose = false;
+      let j = titled && !(resultRow(L[i], false) || split(i, false)) ? i + 1 : i;
+      for (; j < L.length; j++) {
+        const line = L[j].trim(), k = clean(line);
+        if (!line || /^\*+$/.test(line)) continue;
+        const continued = prose && j > 0 && !!L[j - 1].trim() && /^[a-záéíóúñ(]/.test(line);
+        if (!continued) {
+          if (resultRow(line, titled)) {
+            items.push(toItem(line, items.length));
+            prose = false;
+            continue;
+          }
+          const v = split(j, titled);
+          if (v) {
+            items.push(toItem(line.replace(/:\s*$/, "") + ": " + L[v].trim(), items.length));
+            j = v;
+            prose = false;
+            continue;
+          }
+          if (ends(line)) break;
+          if (ADMIN_LINE.test(k) && !PROSE.test(k)) {
+            out.push(L[j]);
+            continue;
+          }
+        }
+        const comment = continued || PROSE.test(k) || COMMENT_LABEL.test(k);
+        if (!titled && !comment) break;
+        const outcome = line.match(/^(?:resultados?|conclusi[oó]n(?:es)?)\s*:\s*(.+)$/i);
+        if (titled && outcome) {
+          const s = outcome[1].split(/\.\s+/)[0];
+          if (RESULT_RE.test(clean(s)) && !/guias?|recom/.test(clean(s))) {
+            items.push(toItem("Resultado: " + s, items.length));
+            prose = true;
+            continue;
+          }
+        }
+        prose = true;
+        dropped = true;
+      }
+      if (items.length === before) notes.push({ line: "Estudio genético", reason: "No se ha identificado el resultado: comprueba el informe original" });
+      i = j - 1;
+    }
+    return { text: out.join("\n"), items, notes, dropped };
+  }
+
+  // ../src/analiticas/rechazos.ts
+  var ADEQUATE = "(?:indicad|justificad|necesari|oportun|pertinente|adecuad|procedente|conveniente)";
+  var REQUEST = "(?:peticion|solicitud|prueba|determinacion|estudio|analisis|proteinograma|electroforesis|inmunofijacion|repeticion)";
+  var REJECTION = new RegExp("\\b(?:" + [
+    "no (?:se )?(?:ha |han |va a |van a )?(?:realiza|realizar|realizan|realizara|realizado|realizamos|efectua|efectuado|procesa|procesado|repite|repetir|repetira|repetido|tramita|tramitado)(?= |$|[,.;:])",
+    "no procede",
+    "no (?:se )?(?:ha |han )?(?:considera|consideramos|considerado|cree|estima|ve|encuentra|juzga)(?: que)?(?: \\w+){0,4} " + ADEQUATE + "\\w*",
+    "no (?:esta|estaria|es|seria|resulta|parece|queda)(?: \\w+){0,2} " + ADEQUATE + "\\w*",
+    "no (?:cumple|cumplen|cumplir|cumplirse|reune|reunir)(?: con)?(?: \\w+){0,2} (?:criterio|requisito|indicacion|condicion)\\w*",
+    REQUEST + "(?: \\w+){0,3} (?:no (?:realizad|adecuad|justificad|indicad|procedente|pertinente)\\w*|(?:rechazad|desestimad|denegad|cancelad)\\w*)",
+    "se (?:ha |han )?(?:rechaza|rechazan|rechazado|desestima|desestimado|cancela|cancelado|deniega|denegado)(?= |$|[,.;:])",
+    "criterios? de (?:adecuacion|rechazo)",
+    "adecuacion de la (?:demanda|solicitud|peticion)",
+    "intervalo minimo de (?:repeticion|solicitud)",
+    "(?:falta|ausencia) de (?:justificacion|indicacion|informacion clinica|datos clinicos)",
+    "sin (?:justificacion|indicacion) clinica"
+  ].join("|") + ")");
+  var REQUESTED = new RegExp("\\b" + REQUEST + "\\b");
+  var PREVIOUS = /\b(?:previ[oa]s?|previamente|anterior(?:es|mente)?|ultim[oa]s?|reciente(?:s|mente)?|hace (?:menos|mas|\d|un|dos|tres|pocos)|historico|paciente|dispone|consta|tiene|existe|sospecha|(?:19|20)\d\d)\b/;
+  var COMMENT = /\b(?:laboratorio|solicit\w*|peticion\w*|clinic[oa]s?|criterios?|protocolos?|repet\w*|repeticion|contact\w*|sospecha|indicad[oa]s?|indicacion\w*|justific\w*|determinacion\w*|prueba|adecuacion|guias?|recomienda\w*|recomendacion\w*|consult\w*|analista|facultativ[oa]|precis[ae]\w*|intervalo minimo)\b/;
+  var FINDING = /\b(?:componente (?:monoclonal|m)|(?:banda|pico|proteina|gammapatia)s? (?:mono|oligo|bi|poli)clonal(?:es)?|policlonal|oligoclonal|patron|hiper\w{4,}|hipo\w{4,}|sin alteraciones|se (?:observa|detecta|aprecia|identifica|aisla|confirma)n?)\b/;
+  var PROTEIN_TITLE = /^\s*(?:proteinograma(?:\s+(?:s[eé]rico|en suero|en sangre))?|electroforesis\s+(?:de\s+)?prote[ií]nas(?:\s+s[eé]ricas|\s+en suero)?)(?=\s|:|$)/i;
+  var COMPARED = /\b(?:similar|respecto|igual|sin cambios|persiste\w*|estable|compar\w*)\b|^(?:no )?se (?:observa|detecta|aprecia|identifica)/;
+  var previous = (c) => PREVIOUS.test(c) && !COMPARED.test(c);
+  function hasValue(line) {
+    const hit = matchEntry(line);
+    if (!hit) return false;
+    const val = numericOrQualitative(line.replace(/^[\-•\s]+/, "").slice(hit.alias.length).replace(/^[\s:=]+/, ""));
+    return !!val && !val.qualitative && /^\s*[:=*]?\s*[*<>≤≥]?\s*\d/.test(line.replace(/^[\-•\s]+/, "").slice(hit.alias.length));
+  }
+  var finding = (s) => {
+    const c = clean(s);
+    return FINDING.test(c) && !previous(c) && !REJECTION.test(c);
+  };
+  var boundary = (line) => {
+    const c = clean(line);
+    return !!isHeader(c) || ADMIN_LINE.test(c) || LAB_NOTES.test(c) || PERSONAL_LINE.test(line) || hasValue(line);
+  };
+  function continues(line) {
+    const t = line.trim();
+    if (!t || boundary(t) || /^[^:]{2,60}:/.test(t) || finding(t)) return false;
+    return /^[a-záéíóúñ(]/.test(t) && t.split(/\s+/).length > 1 || COMMENT.test(clean(t)) && t.split(/\s+/).length > 3 || REJECTION.test(clean(t));
+  }
+  function dropRejections(text) {
+    const L = text.split("\n"), out = [];
+    let removed = 0;
+    for (let i = 0; i < L.length; i++) {
+      const line = L[i];
+      if (!line.trim() || PERSONAL_LINE.test(line) || /rescatado de hist[oó]rico/i.test(line) || hasValue(line) && !REJECTION.test(clean(line))) {
+        out.push(line);
+        continue;
+      }
+      let end = i;
+      while (end + 1 < L.length && continues(L[end + 1])) end++;
+      const joined = L.slice(i, end + 1).map((x) => x.trim()).reduce((a, b) => a + (/^[a-záéíóúñ(]/.test(b) ? " " : "\n") + b);
+      if (!REJECTION.test(clean(joined))) {
+        out.push(line);
+        continue;
+      }
+      if (end === i && LAB_CANCELLED.test(line) && (hasValue(line) || !FINDING.test(clean(line)))) {
+        out.push(line);
+      } else {
+        removed++;
+        const kept = [];
+        let rejected = false;
+        for (const row of joined.split("\n")) {
+          const same = [];
+          for (const s of row.replace(/([^\s.]\.)\s+/g, "$1\n").split("\n")) {
+            const c = clean(s), label = s.match(/^[^:.]{2,60}:\s*/)?.[0] || s.match(PROTEIN_TITLE)?.[0] || "";
+            if (REJECTION.test(c)) {
+              rejected = true;
+              const parts = s.split(/,\s+/), cut = parts.findIndex((p) => REJECTION.test(clean(p)));
+              const before = parts.slice(0, cut).join(", ");
+              if (cut > 0 && finding(before)) same.push(before + ".");
+              else if (PROTEIN_TITLE.test(label)) same.push(label.replace(/[\s:]+$/, ""));
+            } else if (rejected ? finding(s) || hasValue(s) : !(previous(c) && (COMMENT.test(c) || FINDING.test(c) || REQUESTED.test(c)))) same.push(s);
+            else if (PROTEIN_TITLE.test(label)) same.push(label.replace(/[\s:]+$/, ""));
+          }
+          if (same.length) kept.push(same.join(" "));
+        }
+        out.push(...kept);
+      }
+      i = end;
+      for (let j = i + 1; j < L.length; j++) {
+        if (!L[j].trim()) continue;
+        if (!continues(L[j])) break;
+        i = j;
+      }
+    }
+    return { text: out.join("\n"), removed };
+  }
+
   // ../src/analiticas/informe.ts
   function first(items, key) {
     return items.find((x) => x.key === key);
@@ -2254,7 +2456,7 @@
         if (lines.length) sections[sec] = lines.join("\n");
         continue;
       } else parts = elems.filter((e) => !NEVER.has(e.key)).map((e) => fullValue(e, opts));
-      if (opts.profile === "alterados" && !(sec === "hemograma" && opts.hemogramShort) && !["cultivos", "microbiologia", "serologias", "gasometria", "frotis", "proteinograma"].includes(sec)) {
+      if (opts.profile === "alterados" && !(sec === "hemograma" && opts.hemogramShort) && !["cultivos", "microbiologia", "serologias", "genetica", "gasometria", "frotis", "proteinograma"].includes(sec)) {
         const eligible = elems.filter((e) => !NEVER.has(e.key) && !(sec === "hemograma" && ["neutro", "linfo", "mono", "eos", "baso"].includes(e.key) && e.unit.includes("%")));
         const always = eligible.filter((e) => sec === "orina" && (STRIP_ALWAYS.has(e.key) || e.key === "sistematico_normal"));
         const rest = eligible.filter((e) => !always.includes(e));
@@ -2307,7 +2509,7 @@
       const title = sec === "gasometria" ? "Gasometría" + (opts.gasType ? " " + opts.gasType : "") : opts.profile === "evolutivo" && sec === "cardiacos" ? "NT-proBNP" : sec === "proteinograma" && !parsed.texts.proteinograma && !elems.some((e) => e.key === "cm" || e.key === "inmunofijacion" || e.key.startsWith("frac_")) ? "Inmunoglobulinas y cadenas ligeras" : TITLES[sec];
       const mark = hemolysedIn.has(sec) && !hemolysedDone && (sec === "bioquimica" || !reportItems.some((e) => e.section === "bioquimica")) ? " (muestra hemolizada)" : "";
       if (mark) hemolysedDone = true;
-      sections[sec] = ["serologias", "autoinmunidad", "cultivos", "microbiologia"].includes(sec) ? "- " + (sec === "cultivos" ? "Microbiología" : title) + ":\n    " + parts.map((v) => "• " + v).join("\n    ") : sec === "gasometria" && parsed.gas?.comment ? "- " + title + mark + ": " + parts.join(", ") + ". " + parsed.gas.comment : sec === "tumorales" ? "- " + parts.join(", ") + "." : "- " + title + mark + ": " + (sec === "pcr" || sec === "vsg" || sec === "pct" ? parts.join(", ").replace(/^(?:PCR|VSG|Procalcitonina)[: ]+/, "") : parts.join(sec === "cultivos" ? "; " : ", ")) + (["proteinograma", "frotis"].includes(sec) && /[.!?]$/.test(parts[parts.length - 1]) ? "" : ".");
+      sections[sec] = ["serologias", "autoinmunidad", "cultivos", "microbiologia", "genetica"].includes(sec) ? "- " + (sec === "cultivos" ? "Microbiología" : title) + ":\n    " + parts.map((v) => "• " + v).join("\n    ") : sec === "gasometria" && parsed.gas?.comment ? "- " + title + mark + ": " + parts.join(", ") + ". " + parsed.gas.comment : sec === "tumorales" ? "- " + parts.join(", ") + "." : "- " + title + mark + ": " + (sec === "pcr" || sec === "vsg" || sec === "pct" ? parts.join(", ").replace(/^(?:PCR|VSG|Procalcitonina)[: ]+/, "") : parts.join(sec === "cultivos" ? "; " : ", ")) + (["proteinograma", "frotis"].includes(sec) && /[.!?]$/.test(parts[parts.length - 1]) ? "" : ".");
     }
     for (const e of parsed.items) {
       if (NEVER.has(e.key)) ignored.push({ line: e.line, reason: "Omitido por regla fija" });
@@ -2847,7 +3049,7 @@
   }
   var LAB_UNIT = /^(?:%|(?:[mnpfkµμu]?(?:g|mol|ui|iu|u|kat|eq|osm)|copias|c[eé]lulas)\s*\/\s*(?:\d*\s*)?(?:d|m|µ|μ|u|k)?(?:l|g|kg|h)\b)/i;
   function parse(source) {
-    const text = normalizeSource(source).replace(/(\d)\s+OQU[IÍ]MICA EN SANGRE(?:\s+BIOQU[IÍ]MICA EN SANGRE)?/gi, "$1)\nBIOQUÍMICA EN SANGRE").replace(/\b(BIOQU[IÍ]MICA EN SANGRE)\s+\1/gi, "$1");
+    const rejections = dropRejections(normalizeSource(source)), genetics = takeGenetics(rejections.text), text = genetics.text.replace(/(\d)\s+OQU[IÍ]MICA EN SANGRE(?:\s+BIOQU[IÍ]MICA EN SANGRE)?/gi, "$1)\nBIOQUÍMICA EN SANGRE").replace(/\b(BIOQU[IÍ]MICA EN SANGRE)\s+\1/gi, "$1");
     let personalLines = 0;
     const segments = text.split(/(\n|;(?=\s*[A-Za-zÁÉÍÓÚáéíóú]))/), lines = [], lineSeparators = [];
     for (let i = 0; i < segments.length; i += 2) {
@@ -2864,6 +3066,10 @@
       }
     }
     const issues = [], lipidRatios = [], items = [], unrecognized = [], skipped = [], dates = /* @__PURE__ */ new Set(), cultures = [], texts = {};
+    items.push(...genetics.items);
+    unrecognized.push(...genetics.notes);
+    if (genetics.dropped) skipped.push({ line: "Comentario del estudio genético", reason: "Guías, interpretación o metodología: no se incluye en el informe" });
+    if (rejections.removed) skipped.push({ line: "Comentario del laboratorio", reason: "Justifica por qué no se ha hecho una prueba: no se incluye en el informe" });
     const gas = { sourceType: "", suppliedType: false, comment: "" };
     let respiratoryPanel = null, respiratoryBoilerplate = false, currentCulture = null, seenGas = false, sectionHint = "", pendingAdministrative = false, microGroup = "", microTable = false, microPending = "", coagAnnulledCount = 0, narrative = "", captureNarrative = false;
     let fluidCtx = null, fluidItems = 0;
@@ -2882,18 +3088,18 @@
       if (ds) for (const d of ds) dates.add(d.replace(/[.-]/g, "/"));
       const historicalDateNote = line.match(/^el resultado mostrado es del d[ií]a\s+(\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}|\d{4}-\d{2}-\d{2})\b/i);
       if (historicalDateNote) {
-        const previous = items[items.length - 1];
-        if (previous && lines.slice(Math.max(0, lineIndex - 3), lineIndex).includes(previous.line)) {
+        const previous2 = items[items.length - 1];
+        if (previous2 && lines.slice(Math.max(0, lineIndex - 3), lineIndex).includes(previous2.line)) {
           const date = historicalDateNote[1];
           const iso = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-          previous.historicalDate = iso ? `${iso[3]}/${iso[2]}/${iso[1]}` : date.replace(/[.\-]/g, "/");
-          previous.historical = true;
+          previous2.historicalDate = iso ? `${iso[3]}/${iso[2]}/${iso[1]}` : date.replace(/[.\-]/g, "/");
+          previous2.historical = true;
         }
         continue;
       }
       if (/resultado rescatado de hist[oó]rico/i.test(line)) {
-        const previous = items[items.length - 1];
-        if (previous && lines.slice(Math.max(0, lineIndex - 3), lineIndex).includes(previous.line)) previous.historical = true;
+        const previous2 = items[items.length - 1];
+        if (previous2 && lines.slice(Math.max(0, lineIndex - 3), lineIndex).includes(previous2.line)) previous2.historical = true;
         continue;
       }
       const hemolysed = currentCulture || fluidCtx || narrative ? null : withoutHemolysis(line);
@@ -3078,7 +3284,7 @@
       }
       if (narrative) {
         const known2 = matchEntry(line), hdr2 = isHeader(narrativeNorm);
-        const boundary = hdr2 || ADMIN_LINE.test(narrativeNorm) || LAB_NOTES.test(narrativeNorm) || CULTURE_RE.test(line);
+        const boundary2 = hdr2 || ADMIN_LINE.test(narrativeNorm) || LAB_NOTES.test(narrativeNorm) || CULTURE_RE.test(line);
         const knownValue = known2 && numericOrQualitative(line.slice(known2.alias.length).replace(/^[\s:=–—-]+/, ""));
         const numericKnown = knownValue && (!knownValue.qualitative || narrative === "proteinograma");
         if (narrative === "proteinograma") {
@@ -3094,7 +3300,7 @@
           }
           if (fraction.test(narrativeNorm) && /\d/.test(narrativeNorm) && !numericKnown) continue;
         }
-        if (boundary || numericKnown || /^(?:procalcitonina|pct)\b/i.test(narrativeNorm)) {
+        if (boundary2 || numericKnown || /^(?:procalcitonina|pct)\b/i.test(narrativeNorm)) {
           narrative = "";
           captureNarrative = false;
           if (!hdr2) sectionHint = "";
@@ -4131,7 +4337,7 @@
   var HOUR = "(?:\\s+\\d{1,2}:\\d{2}(?::\\d{2})?\\s*h?)?";
   var ONE_DATE = new RegExp("^" + DAY2 + HOUR + "$", "i");
   var DATE_ROW = new RegExp("^\\s*[^\\d]{0,40}?((?:" + DAY2 + HOUR + "[\\s|]+)+" + DAY2 + HOUR + ")(?:\\s+[^\\d]*)?$", "i");
-  var RESULT = /^(?:\*{1,3}\s*)?[<>≤≥]?\s*-?\d+(?:[.,]\d+)*\s*(?:\*{1,3}|HH?|LL?|↑|↓)?$/;
+  var RESULT2 = /^(?:\*{1,3}\s*)?[<>≤≥]?\s*-?\d+(?:[.,]\d+)*\s*(?:\*{1,3}|HH?|LL?|↑|↓)?$/;
   var EMPTY = /^(?:[-–—.]+|n\/?[ad])?$/i;
   var RANGE = /[(\[]?\s*(?:[<>≤≥]\s*\d+(?:[.,]\d+)?|-?\d+(?:[.,]\d+)?\s*[-–—]\s*-?\d+(?:[.,]\d+)?)\s*[)\]]?\s*$/;
   function validDate(d) {
@@ -4156,7 +4362,7 @@
     const take = (s) => {
       const pre = (s.match(/^(?:\([^()\d]*\)|[a-zµμ%][^\s\d]*)\s+(?=[*<>]?\s*-?\d|[-–—]\s)/i) || [""])[0];
       const tok = s.slice(pre.length).trim().split(/\s+/), v = [];
-      while (tok.length && (RESULT.test(tok[0]) || /^[-–—]+$/.test(tok[0]))) {
+      while (tok.length && (RESULT2.test(tok[0]) || /^[-–—]+$/.test(tok[0]))) {
         v.push(tok.shift());
         if (/^(?:\*{1,3}|HH?|LL?|↑|↓)$/.test(tok[0] || "")) v[v.length - 1] += " " + tok.shift();
       }
@@ -4207,7 +4413,7 @@
         name = c.slice(0, at[0]).filter(Boolean)[0] || "";
         tail = [...c.slice(0, at[0]).filter(Boolean).slice(1), ...c.filter((_, i) => i > at[at.length - 1])].filter(Boolean).map((x) => RANGE.test(x) && !/^[(\[]/.test(x) && /^[\d<>≤≥-]/.test(x) ? "(" + x + ")" : x).join(" ");
         values = at.map((i) => c[i] || "");
-        if (!name || values.some((v) => !EMPTY.test(v) && !RESULT.test(v) && !/^(?:positivo|negativo|normal|trazas|indicios|no detectado|detectado|pendiente)\b/i.test(v) && !/^[<>]?\d[\d.,]*\s*[a-zµ%]/i.test(v))) values = null;
+        if (!name || values.some((v) => !EMPTY.test(v) && !RESULT2.test(v) && !/^(?:positivo|negativo|normal|trazas|indicios|no detectado|detectado|pendiente)\b/i.test(v) && !/^[<>]?\d[\d.,]*\s*[a-zµ%]/i.test(v))) values = null;
       } else {
         const r = spacedRow(line.trim(), dates.length);
         if (r) {

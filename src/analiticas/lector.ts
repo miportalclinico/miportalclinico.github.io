@@ -2,6 +2,8 @@ import type {Alias, Item, Parsed, Culture, Note, SampleIssue, Value} from './tip
 import {anaPattern} from './autoinmunidad';
 import {hemolysisOf, sampleIssue, withoutHemolysis} from './muestra';
 import {isCastLine, castContinues, castText} from './sedimento';
+import {takeGenetics} from './genetica';
+import {dropRejections} from './rechazos';
 import {ADMIN_LINE, LAB_CANCELLED, LAB_NOTES, PERSONAL_LINE, isHeader, matchEntry, normalizeSESLine, normalizeSource, splitAnalytes} from './filas';
 import {addSusceptibility, bloodCultureName, cultureStatus, drugRow, emptyCulture, organismComments, organismsIn, microAdd, microDrugName, microOrganism, serologyResult} from './micro';
 import {CULTURE_RE, DATE_RE, cellUnit, clean} from './texto';
@@ -46,7 +48,8 @@ function isThresholdComment(tail: string,val: Value): boolean{
 const LAB_UNIT=/^(?:%|(?:[mnpfkµμu]?(?:g|mol|ui|iu|u|kat|eq|osm)|copias|c[eé]lulas)\s*\/\s*(?:\d*\s*)?(?:d|m|µ|μ|u|k)?(?:l|g|kg|h)\b)/i;
 
 export function parse(source: string): Parsed{
- const text=normalizeSource(source)
+ // Comentarios que justifican por qué no se ha hecho una prueba: fuera antes de leer.
+ const rejections=dropRejections(normalizeSource(source)),genetics=takeGenetics(rejections.text),text=genetics.text
  // A copied PDF/table may join the chemistry heading to the end of a previous range.
  .replace(/(\d)\s+OQU[IÍ]MICA EN SANGRE(?:\s+BIOQU[IÍ]MICA EN SANGRE)?/gi,'$1)\nBIOQUÍMICA EN SANGRE')
  .replace(/\b(BIOQU[IÍ]MICA EN SANGRE)\s+\1/gi,'$1');
@@ -55,6 +58,9 @@ export function parse(source: string): Parsed{
  let personalLines=0;
  const segments=text.split(/(\n|;(?=\s*[A-Za-zÁÉÍÓÚáéíóú]))/),lines=[],lineSeparators=[];for(let i=0;i<segments.length;i+=2){const l=segments[i].trim();if(l&&PERSONAL_LINE.test(l)){personalLines++;continue;}if(l){for(const part of splitAnalytes(l)){lines.push(part);lineSeparators.push(i?segments[i-1]:'');}}}
  const issues: SampleIssue[]=[],lipidRatios: Item[]=[],items: Item[]=[],unrecognized: Note[]=[],skipped: Note[]=[],dates=new Set<string>(),cultures: Culture[]=[],texts: Record<string, string>={};
+ items.push(...genetics.items);unrecognized.push(...genetics.notes);
+ if(genetics.dropped)skipped.push({line:'Comentario del estudio genético',reason:'Guías, interpretación o metodología: no se incluye en el informe'});
+ if(rejections.removed)skipped.push({line:'Comentario del laboratorio',reason:'Justifica por qué no se ha hecho una prueba: no se incluye en el informe'});
  const gas={sourceType:'',suppliedType:false,comment:''};let respiratoryPanel=null,respiratoryBoilerplate=false,currentCulture=null,seenGas=false,sectionHint='',pendingAdministrative=false,microGroup='',microTable=false,microPending='',coagAnnulledCount=0,narrative='',captureNarrative=false;
  // Apartado de un líquido biológico abierto («LÍQUIDO PLEURAL»): sus filas no son de sangre.
  let fluidCtx: {id: string; title: string}|null=null,fluidItems=0;
