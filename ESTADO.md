@@ -86,7 +86,7 @@
 
 - El apartado 3 del Analizador pasa a llamarse «3. Revisión» y no tiene pestañas. Orden: lectura (`#readCheck`), alterados (`#alteredDetails`), índices (`#indicesDetails`), orientación (autoanticuerpos, frotis, cilindros, componente monoclonal y líquidos) y «Calcular con más datos» (`#calculatorContent`). El Evolucionador no cambia.
 - **Alterados plegados de entrada** (Javier), en pastillas por apartado; al pulsar una sale la unidad y la referencia. Los **críticos** se ven sin desplegar. Los autoanticuerpos, cilindros y hallazgos del frotis que cuentan como alterados salen también como pastilla, para que el número cuadre.
-- **Índices:** se mantiene la tarjeta con interpretación y regla de colores (Javier la quiere así). Los sugeridos salen ya calculados, sin botón «Calcular» ni aviso ⚠, y siguen fuera del informe hasta «Añadir al informe». El déficit de agua libre pide peso y sexo en su tarjeta.
+- **Índices:** se mantiene la tarjeta con interpretación y regla de colores (Javier la quiere así). Los sugeridos salen ya calculados, sin botón «Calcular» ni aviso ⚠, y siguen fuera del informe hasta «Añadir al informe». Cada tarjeta sugerida dice por qué («Sugerido por glucosa 412 mg/dL»). Umbrales de Javier: sodio corregido con glucemia >250 mg/dL (activado en Mis preferencias se sigue calculando desde 200), déficit de agua libre con sodio >145 (antes ≥150) y factor R con GPT/ALT o fosfatasa alcalina altas. El déficit de agua libre pide peso y sexo en su tarjeta.
 - Los bloques de orientación salen plegados con lo principal en una línea (`blockSummary()` en `editor_ui.js`).
 
 ## 30/12/2026 · Claude · Revisión de tratamientos: tarjetas con el modelo A y parches (elegido por Javier)

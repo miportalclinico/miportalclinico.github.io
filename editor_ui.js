@@ -622,17 +622,17 @@ function suggestedIndices(){
  const vcm=item('hemograma','vcm'),hb=item('hemograma','hb'),rbc=item('liquidos','liq_lcr_hematies');
  const enzymes=[[gpt,'GPT/ALT'],[fa,'Fosfatasa alcalina']].filter(([e])=>e?.range?.high>0&&e.num>e.range.high).map(([e,n])=>n+' '+show(e));
  const rules=[
-  ['sodiumCorr','Sodio corregido por glucemia',glu&&'Glucosa '+show(glu)],
-  ['water','Déficit de agua libre',naItem&&na>=150&&'Sodio '+show(naItem)],
+  ['sodiumCorr','Sodio corregido por glucemia',glu&&numUnit(glu,'glucose')>250&&'glucosa '+show(glu)],
+  ['water','Déficit de agua libre',naItem&&na>145&&'sodio '+show(naItem)],
   ['rFactor','Factor R (patrón de daño hepático)',enzymes.join(' · ')],
   ['anionGap','Anion gap',acid&&'HCO₃ '+show(hco3)],
-  ['deltaRatio','Razón delta-delta',acid&&ag>12&&'Anion gap elevado ('+fmtNum(ag,1)+') con HCO₃ '+show(hco3)],
+  ['deltaRatio','Razón delta-delta',acid&&ag>12&&'anion gap elevado ('+fmtNum(ag,1)+') con HCO₃ '+show(hco3)],
   ['urineGap','Gap osmolar urinario',acid&&ag!==null&&ag<=12&&'HCO₃ bajo con anion gap normal ('+fmtNum(ag,1)+')'],
-  ['fena','FeNa',altered(creat,'↑')&&'Creatinina '+show(creat)+', con iones en orina'],
-  ['feurea','FeUrea',altered(creat,'↑')&&'Creatinina '+show(creat)+', con urea en orina; útil si toma diuréticos'],
+  ['fena','FeNa',altered(creat,'↑')&&'creatinina '+show(creat)+', con iones en orina'],
+  ['feurea','FeUrea',altered(creat,'↑')&&'creatinina '+show(creat)+', con urea en orina; útil si toma diuréticos'],
   ['mentzer','Índice de Mentzer',vcm&&'VCM '+show(vcm)],
   ['showRpi','Índice reticulocitario (IPR)',altered(hb,'↓')&&'Hb '+show(hb)+', con reticulocitos'],
-  ['saag','GASA','Albúmina en sangre y en líquido ascítico'],
+  ['saag','GASA','albúmina en sangre y en líquido ascítico'],
   ['lcrCorr','LCR corregido por hematíes',rbc&&'LCR con hematíes '+show(rbc)],
  ];
  const opts=readOpts(),results=indexData(rules.map(x=>x[0]));
@@ -663,7 +663,7 @@ function renderSuggestions(list){
  suggestSignature=signature;box.replaceChildren();box.hidden=!list.length;
  for(const x of list){
   const row=document.createElement('div');row.className='suggestRow';row.dataset.suggest=x.key;
-  if(x.key==='water'){const t=document.createElement('strong'),w=document.createElement('p'),form=waterForm();t.textContent=x.title;w.className='range';w.textContent='Datos: '+x.why+'.';form.classList.add('suggestWaterCard');form.prepend(t,w);row.append(form);}
+  if(x.key==='water'){const t=document.createElement('strong'),w=document.createElement('p'),form=waterForm();t.textContent=x.title;w.className='suggestWhy';w.textContent='Sugerido por '+x.why;form.classList.add('suggestWaterCard');form.prepend(t,w);row.append(form);}
   else row.append(...x.results.map(r=>indexCard(r,x.why)));
   box.append(row);
  }
@@ -698,10 +698,10 @@ function gaugeNode(value,g){
 function indexCard(r,cause){// interpretación y regla de colores siempre a la vista (Javier)
  const card=document.createElement('div');card.className='indexCard';
  const hd=document.createElement('div');hd.className='indexHead';const name=document.createElement('strong');name.textContent=r.label;hd.append(name);
- const range=document.createElement('p');range.className='range';range.textContent=(cause?'Datos: '+cause+'. ':'')+r.ranges;
+ const range=document.createElement('p');range.className='range';range.textContent=r.ranges;
  const val=document.createElement('div');val.className='indexValue';val.textContent=r.value+(r.unit?' '+r.unit:'');
  const why=document.createElement('p');why.className='meaning';why.textContent=r.interpretation;
- const controls=document.createElement('div');controls.dataset.actionsFor=r.id;card.append(hd,range,val);
+ const controls=document.createElement('div');controls.dataset.actionsFor=r.id;card.append(hd);if(cause){const s=document.createElement('p');s.className='suggestWhy';s.textContent='Sugerido por '+cause;card.append(s);}card.append(range,val);
  const gauge=GAUGES[r.id];if(gauge)card.append(gaugeNode(Number(r.value.replace(',','.')),gauge));
  card.append(why,controls);return card;
 }

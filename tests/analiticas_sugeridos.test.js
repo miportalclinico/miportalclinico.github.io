@@ -13,7 +13,7 @@ const HEPATICO = 'BIOQUÍMICA\nGPT 300 U/L (0-55)\nFosfatasa alcalina 150 U/L (4
 test('Se sugiere ya calculado e interpretado, y solo entra en el informe si se añade', () => con('editor_analiticas.html', async (c) => {
   await procesar(c, HEPATICO);
   assert.deepEqual(await sugeridos(c), ['rFactor']);
-  assert.match(await fila(c, 'rFactor'), /GPT\/ALT 300 U\/L/);
+  assert.match(await fila(c, 'rFactor'), /Sugerido por GPT\/ALT 300 U\/L/);
   assert.match(await fila(c, 'rFactor'), /5,5.*Patrón hepatocelular/);
   assert.doesNotMatch(await c.texto('outputText'), /Factor R/);
   assert.equal(await c.page.isChecked('#optRFactor'), false);
@@ -39,14 +39,14 @@ test('Analítica normal: ninguna sugerencia', () => con('editor_analiticas.html'
   assert.equal(await c.page.isVisible('#indicesDetails'), false);
 }));
 
-test('Sodio corregido con glucosa ≥200: interpreta si la hiponatremia se explica por la glucosa', () => con('editor_analiticas.html', async (c) => {
+test('Sodio corregido con glucosa >250: interpreta si la hiponatremia se explica por la glucosa', () => con('editor_analiticas.html', async (c) => {
   await procesar(c, 'BIOQUÍMICA\nGlucosa 600 mg/dL (70-110)\nSodio 128 mmol/L (135-145)');
   assert.deepEqual(await sugeridos(c), ['sodiumCorr']);
   // 128 + 2,4 × 5 = 140; con 1,6, 136.
   assert.match(await fila(c, 'sodiumCorr'), /136 mmol\/L.*140 mmol\/L.*se explica por la hiperglucemia/);
 }));
 
-test('Sodio ≥150: déficit de agua libre con peso y sexo, sin perder el foco al escribir', () => con('editor_analiticas.html', async (c) => {
+test('Sodio >145: déficit de agua libre con peso y sexo, sin perder el foco al escribir', () => con('editor_analiticas.html', async (c) => {
   await procesar(c, 'BIOQUÍMICA\nSodio 165 mmol/L (135-145)');
   assert.deepEqual(await sugeridos(c), ['water']);
   await c.page.click('[data-from="patientWeight"]');
@@ -70,6 +70,16 @@ test('Acidosis metabólica: anion gap y delta-delta; con anion gap normal no se 
   await c.pulsar('#newInputBtn');
   await procesar(c, 'BIOQUÍMICA\nSodio 140 mmol/L\nCloro 116 mmol/L\nGASOMETRÍA VENOSA\npH 7,25\npCO2 32 mmHg\nHCO3 14 mmol/L');
   assert.deepEqual(await sugeridos(c), ['anionGap']);
+}));
+
+test('Umbrales de sugerencia: glucosa >250 y sodio >145; con la preferencia, el sodio corregido sale desde 200', () => con('editor_analiticas.html', async (c) => {
+  const con2 = async (glucosa, sodio) => { await procesar(c, `BIOQUÍMICA\nGlucosa ${glucosa} mg/dL (70-110)\nSodio ${sodio} mmol/L (135-145)`); const s = await sugeridos(c); await c.pulsar('#newInputBtn'); return s; };
+  assert.deepEqual(await con2(250, 145), []);
+  assert.deepEqual(await con2(251, 145), ['sodiumCorr']);
+  assert.deepEqual(await con2(100, 146), ['water']);
+  await c.page.evaluate(() => document.getElementById('optSodiumCorr').click());
+  await procesar(c, 'BIOQUÍMICA\nGlucosa 220 mg/dL (70-110)\nSodio 130 mmol/L (135-145)');
+  assert.match(await c.texto('outputText'), /corregido/i);
 }));
 
 test('Creatinina alta con orina: FeNa y FeUrea', () => con('editor_analiticas.html', async (c) => {
