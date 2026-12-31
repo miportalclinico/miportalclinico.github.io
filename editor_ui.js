@@ -17,7 +17,7 @@ $('optHemogramShort').addEventListener('change',syncDifferential);
 $('optFib4').addEventListener('change',()=>{addedResults.delete('fib4');renderCalculators();});
 function formatOpts(){const o=readOpts();for(const k of ['rnl','nonhdl','fena','feurea','ureaRatio','crRatio','rfi','anionGap','deltaRatio','tibc','rFactor','saag','mentzer','lcrCorr'])o[k]=false;return o;}
 const activeResults=new Map(), addedResults=new Map(), suppressedIndices=new Set();
-// Índices sugeridos para esta analítica: salen ya calculados, fuera del informe hasta «Añadir al informe»; no cambian las preferencias.
+// Índices sugeridos para esta analítica: los que se han pulsado para calcular. No cambian las preferencias.
 const onDemandIndices=new Set();
 function fmtLine(record){return plainReport(record?.short||'');}
 function replaceLineIn(text,oldLine,newLine){
@@ -58,7 +58,7 @@ function resultActionRow(id,container){
  const controls=document.createElement('div');controls.className='resultActions';
  const indexAuto=r.kind==='index';const included=indexAuto?!suppressedIndices.has(id):addedResults.has(id);
  const add=document.createElement('button');add.type='button';add.className='btn '+(included?'takeOut':'putIn');add.textContent=included?'Quitar del informe':'Añadir al informe';add.onclick=()=>resultToggle(id);
- const copy=document.createElement('button');copy.type='button';copy.className='btn light';copy.textContent='Copiar resultado';copy.onclick=()=>copyShortResult(id);
+ const copy=document.createElement('button');copy.type='button';copy.className='btn light';copy.textContent=container.className==='indexActions'?'Copiar':'Copiar resultado';copy.onclick=()=>copyShortResult(id);
  controls.append(add,copy);row.append(label,controls);container.append(row);
 }
 function renderAllActionButtons(){
@@ -296,7 +296,7 @@ function alteredChip(name,value,dir,severity,ref,why){
 function clearReview(text){// sin valores alterados (o sin analítica) no hay nada que plegar
  const box=$('alteredDetails'),t=document.createElement('span');t.className='empty';t.textContent=text;$('issuesPreview').replaceChildren(t);box.classList.add('none');box.open=true;
 }
-function resetReview(){$('alteredDetails').open=false;for(const id of ORIENTATION)$(id).open=false;$('calculatorContent').open=false;}
+function resetReview(){$('alteredDetails').open=false;for(const id of ORIENTATION)$(id).open=false;$('calculatorContent').open=false;openIndex.clear();$('waterCard').replaceChildren();}
 function updateReview(res){
  const critical=[],groups=new Map();let warnings=0;
  const push=(sec,chip)=>{if(!groups.has(sec))groups.set(sec,[]);groups.get(sec).push(chip);};
@@ -521,49 +521,50 @@ function unitValue(e,kind){if(!e||!Number.isFinite(e.num))return null;const u=L.
  return null;
 }
 function firstVal(sec,key,kind){return unitValue(firstKey(sec,key),kind);}
+// La interpretación puede ser [breve, detalle]: en la tarjeta se ve la breve; el detalle y los rangos, en «Rangos».
 function makeIndex(id,label,value,unit,interpretation,ranges,dec=2,fixed=false){
  if(!Number.isFinite(value))return null;
  const formatted=fixed?Number(value).toLocaleString('es-ES',{minimumFractionDigits:dec,maximumFractionDigits:dec}):fmtNum(value,dec);
  const section=({rnl:'hemograma',rpi:'hemograma',urineGap:'orina',ammonium:'orina',fena:'orina',feurea:'orina',ureaRatio:'orina',crRatio:'orina',rfi:'orina',anionGap:'gasometria',anionGapCorr:'gasometria',deltaRatio:'gasometria',tibc:'ferrico',lipTotal:'lipidico',lipTg:'lipidico',lipLdl:'lipidico',nonhdl:'lipidico',sodiumCorr:'bioquimica',mentzer:'hemograma',rFactor:'bioquimica',saag:'liq_ascitico',lcrLeu:'liq_lcr',lcrProt:'liq_lcr',ckdEpi:'bioquimica',fib4:'bioquimica'})[id]||'otros';
- return {id,label,value:formatted,unit:unit||'',kind:'index',section,short:label+': '+formatted+(unit?' '+unit:''),inline:label+' '+formatted+(unit?' '+unit:''),interpretation,ranges};
+ return {id,label,value:formatted,unit:unit||'',kind:'index',section,short:label+': '+formatted+(unit?' '+unit:''),inline:label+' '+formatted+(unit?' '+unit:''),interpretation:[interpretation].flat()[0],detail:[interpretation].flat()[1]||'',ranges};
 }
 function indexData(force=onDemandIndices){
  if(!parsed)return[];
  const opts=readOpts(),out=[];for(const k of force)opts[k]=true;const add=(r)=>{if(r)out.push(r)};
  const rnl=nlrValues();
- if(opts.rnl&&rnl!==null){const cl=nlrClassification(rnl);add(makeIndex('rnl','Ratio neutrófilo-linfocito (RNL)',rnl,'',cl.name+' · Escala orientativa de respuesta inflamatoria/estrés, no diagnóstico ni clasificación clínica universal.','1–3 normal · >3–<6 indeterminado (normal-leve) · 6–<9 estrés leve · 9–18 estrés moderado · >18 estrés intenso/grave.',2));}
+ if(opts.rnl&&rnl!==null){const cl=nlrClassification(rnl);add(makeIndex('rnl','Ratio neutrófilo-linfocito (RNL)',rnl,'',[cl.name,'Escala orientativa de respuesta inflamatoria/estrés, no diagnóstico ni clasificación clínica universal.'],'1–3 normal · >3–<6 indeterminado (normal-leve) · 6–<9 estrés leve · 9–18 estrés moderado · >18 estrés intenso/grave.',2));}
  const pna=firstVal('bioquimica','sodio','sodium'),pcr=firstVal('bioquimica','creatinina','creat'),pu=firstVal('bioquimica','urea','urea');
  const glucose=numUnit(firstKey('bioquimica','glucosa'),'glucose');
  if(opts.sodiumCorr&&pna!==null&&pna>0&&glucose!==null&&glucose>=200){
   const corrected=pna+2.4*(glucose-100)/100;
-  add(makeIndex('sodiumCorr','Sodio corregido por glucemia',corrected,'mmol/L',corrected<135?'Sigue bajo tras corregir: la hiperglucemia no explica por sí sola la hiponatremia.':corrected>145?'Alto tras corregir: orienta a déficit de agua libre.':pna<135?'Normal tras corregir: la hiponatremia medida se explica por la hiperglucemia.':'Normal tras corregir.','Suma 2,4 mmol/L por cada 100 mg/dL de glucosa por encima de 100. Con el factor clásico de 1,6 serían '+fmtNum(pna+1.6*(glucose-100)/100,1)+' mmol/L.',1));
+  add(makeIndex('sodiumCorr','Sodio corregido por glucemia',corrected,'mmol/L',corrected<135?'Sigue bajo: no lo explica solo la hiperglucemia.':corrected>145?'Alto: orienta a déficit de agua libre.':pna<135?'Normal: lo explica la hiperglucemia.':'Normal.','Suma 2,4 mmol/L por cada 100 mg/dL de glucosa por encima de 100. Con el factor clásico de 1,6 serían '+fmtNum(pna+1.6*(glucose-100)/100,1)+' mmol/L.',1));
  }
- if(opts.ckdEpi){const g=egfrData();if(g&&g.value!==null)add(makeIndex('ckdEpi','Filtrado glomerular (CKD-EPI 2021)',Math.round(g.value),'mL/min/1,73 m²',egfrStage(Math.round(g.value))+(g.fromLab?' El laboratorio ya da un filtrado; este no entra en el informe si no lo añades.':'')+' No es fiable si la creatinina está cambiando (fracaso renal agudo).','Con creatinina '+fmtNum(g.creatinine,2)+' mg/dL, '+getInput('patientAge')+' años, '+($('patientSex').value==='male'?'hombre':'mujer')+'. La enfermedad renal crónica exige más de 3 meses.',0));}
+ if(opts.ckdEpi){const g=egfrData();if(g&&g.value!==null)add(makeIndex('ckdEpi','Filtrado glomerular (CKD-EPI 2021)',Math.round(g.value),'mL/min/1,73 m²',[egfrStage(Math.round(g.value)),(g.fromLab?'El laboratorio ya da un filtrado; este no entra en el informe si no lo añades. ':'')+'No es fiable si la creatinina está cambiando (fracaso renal agudo).'],'Con creatinina '+fmtNum(g.creatinine,2)+' mg/dL, '+getInput('patientAge')+' años, '+($('patientSex').value==='male'?'hombre':'mujer')+'. La enfermedad renal crónica exige más de 3 meses.',0));}
  const una=firstVal('orina_bioq','sodio_orina','sodium'),ucr=firstVal('orina_bioq','creatinina_orina','creat'),uu=firstVal('orina_bioq','urea_orina','urea');
  const valid=(...xs)=>xs.every(x=>x!==null&&Number.isFinite(x)&&x>0);
- if(opts.urineGap){const g=L.urineGap(parsed.items);if(g){add(makeIndex('urineGap','Gap osmolar urinario',g.gap,'mOsm/kg (aprox.)',g.gap<0?'Valor negativo: revisar muestra, unidades y osmoles.':'En acidosis metabólica hiperclorémica: '+(g.gap<150?'sugiere amonio insuficiente.':g.gap<=200?'zona limítrofe, interpretar con cautela.':'sugiere respuesta de amonio conservada.'),'Basal 10–100; acidosis <150 orienta a defecto renal; >200 respuesta conservada. Misma muestra; interferencias por osmoles no medidos. EMCrit / Berend / Core Curriculum 2025.',1));if(g.ammonium!==null)add(makeIndex('ammonium','Amonio urinario estimado',g.ammonium,'mmol/L','Estimación por mitad del gap, no medición directa.','Interpretar junto a acidosis, diuresis y función renal.',1));}}
+ if(opts.urineGap){const g=L.urineGap(parsed.items);if(g){add(makeIndex('urineGap','Gap osmolar urinario',g.gap,'mOsm/kg (aprox.)',g.gap<0?'Negativo: revisar muestra, unidades y osmoles.':[g.gap<150?'Sugiere amonio insuficiente.':g.gap<=200?'Zona limítrofe.':'Sugiere amonio conservado.','Válido en acidosis metabólica hiperclorémica.'],'Basal 10–100; acidosis <150 orienta a defecto renal; >200 respuesta conservada. Misma muestra; interferencias por osmoles no medidos. EMCrit / Berend / Core Curriculum 2025.',1));if(g.ammonium!==null)add(makeIndex('ammonium','Amonio urinario estimado',g.ammonium,'mmol/L',['Estimación indirecta.','Es la mitad del gap, no una medición directa.'],'Interpretar junto a acidosis, diuresis y función renal.',1));}}
  if(opts.fena&&valid(una,pcr,pna,ucr)){
   const v=100*una*pcr/(pna*ucr);
-  add(makeIndex('fena','FeNa',v,'%',v<1?'Compatible con retención renal de sodio; posible componente prerrenal. Interpretación limitada con diuréticos, ERC y sepsis.':v<=2?'Zona indeterminada.':'Puede orientar hacia lesión tubular intrínseca.','<1 % prerrenal · 1–2 % indeterminado · >2 % posible lesión tubular.'));
+  add(makeIndex('fena','FeNa',v,'%',[v<1?'Sugiere componente prerrenal.':v<=2?'Zona indeterminada.':'Sugiere lesión tubular.','Interpretación limitada con diuréticos, ERC y sepsis.'],'<1 % prerrenal · 1–2 % indeterminado · >2 % posible lesión tubular.'));
  }
  if(opts.feurea&&valid(uu,pcr,pu,ucr)){
   const v=100*uu*pcr/(pu*ucr);
-  add(makeIndex('feurea','FeUrea',v,'%',v<35?'Puede apoyar un componente prerrenal.':v>50?'Compatible con lesión renal intrínseca en contexto apropiado.':'Interpretación intermedia, no concluyente.','<35 % orienta a prerrenal · 35–50 % intermedio · >50 % sugiere intrínseca.'));
+  add(makeIndex('feurea','FeUrea',v,'%',v<35?'Sugiere componente prerrenal.':v>50?'Sugiere lesión intrínseca.':'Intermedio, no concluyente.','<35 % orienta a prerrenal · 35–50 % intermedio · >50 % sugiere intrínseca.'));
  }
- if(opts.ureaRatio&&valid(uu,pu))add(makeIndex('ureaRatio','Urea orina/suero',uu/pu,'','Cociente de concentraciones, no diagnóstico aislado.','Depende de las condiciones clínicas y la diuresis.'));
- if(opts.crRatio&&valid(ucr,pcr))add(makeIndex('crRatio','Creatinina orina/suero',ucr/pcr,'','Cociente de concentraciones; interpretar según el contexto.','Sin punto de corte universal de gravedad.'));
- if(opts.rfi&&valid(una,pcr,ucr))add(makeIndex('rfi','Índice de fallo renal',una*pcr/ucr,'','Índice orientativo de manejo renal de sodio.','<1 orienta a prerrenal; >1 puede sugerir lesión tubular, con limitaciones similares a FeNa.'));
+ if(opts.ureaRatio&&valid(uu,pu))add(makeIndex('ureaRatio','Urea orina/suero',uu/pu,'',['','Cociente de concentraciones, no diagnóstico aislado.'],'Depende de las condiciones clínicas y la diuresis.'));
+ if(opts.crRatio&&valid(ucr,pcr))add(makeIndex('crRatio','Creatinina orina/suero',ucr/pcr,'',['','Cociente de concentraciones; interpretar según el contexto.'],'Sin punto de corte universal de gravedad.'));
+ if(opts.rfi&&valid(una,pcr,ucr))add(makeIndex('rfi','Índice de fallo renal',una*pcr/ucr,'',['','Índice orientativo de manejo renal de sodio.'],'<1 orienta a prerrenal; >1 puede sugerir lesión tubular, con limitaciones similares a FeNa.'));
  const st=firstVal('bioquimica','sodio','sodium'),cl=firstVal('bioquimica','cloro','chloride'),b=firstVal('gasometria','hco3','hco3');
  const albumin=firstVal('bioquimica','albumina','albumin');
  if(st!==null&&cl!==null&&b!==null){const ag=st-cl-b,agc=(albumin!==null&&albumin>=0&&albumin<4)?ag+2.5*(4-albumin):ag;
-  if(opts.anionGap){add(makeIndex('anionGap','Anion gap',ag,'mmol/L',ag>12?'Anion gap elevado (sin potasio), según el laboratorio.':'Sin elevación clara en la fórmula sin potasio.','Intervalo orientativo sin K: 8–12 mmol/L; depende del método y la albúmina.',1));
-   if(agc!==ag)add(makeIndex('anionGapCorr','Anion gap corregido por albúmina',agc,'mmol/L',agc>12?'Elevado tras corregir por la albúmina.':'Sin elevación tras corregir por la albúmina.','Suma 2,5 mmol/L por cada g/dL de albúmina por debajo de 4. Orientativo: 8–12 mmol/L.',1));}
+  if(opts.anionGap){add(makeIndex('anionGap','Anion gap',ag,'mmol/L',ag>12?'Elevado.':'No elevado.','Intervalo orientativo sin K: 8–12 mmol/L; depende del método y la albúmina.',1));
+   if(agc!==ag)add(makeIndex('anionGapCorr','Anion gap corregido por albúmina',agc,'mmol/L',agc>12?'Elevado.':'No elevado.','Suma 2,5 mmol/L por cada g/dL de albúmina por debajo de 4. Orientativo: 8–12 mmol/L.',1));}
   if(opts.deltaRatio&&agc>12&&b<24){const v=(agc-12)/(24-b);add(makeIndex('deltaRatio','Razón delta-delta',v,'',v<0.4?'Orienta a acidosis con anion gap normal asociada.':v<0.8?'Orienta a acidosis mixta, con anion gap elevado y normal.':v<=2?'Orienta a acidosis con anion gap elevado aislada.':'Orienta a alcalosis metabólica asociada o HCO₃ previo elevado.','<0,4 acidosis de anion gap normal asociada · 0,4–0,8 mezcla frecuente · 0,8–2 orienta a AG elevado aislado · >2 considerar alcalosis o HCO₃ previo elevado.'));}
  }
  // Índice de Mentzer (VCM/hematíes): solo con microcitosis (VCM <80 fL).
  const vcm=firstKey('hemograma','vcm'),rbcItem=firstKey('hemograma','hematíes');
  if(opts.mentzer&&vcm&&rbcItem&&vcm.num>0&&vcm.num<80){const rbc=rbcItem.num>100?rbcItem.num/1e6:rbcItem.num;
-  if(rbc>0&&rbc<12){const v=vcm.num/rbc;add(makeIndex('mentzer','Índice de Mentzer',v,'',v<13?'Orienta a rasgo talasémico; confirmar con ferrocinética y electroforesis de hemoglobinas.':'Orienta a ferropenia; confirmar con ferritina y saturación de transferrina.','En microcitosis: <13 talasemia · >13 ferropenia. Orientativo, con zona gris cerca de 13.',1));}}
+  if(rbc>0&&rbc<12){const v=vcm.num/rbc;add(makeIndex('mentzer','Índice de Mentzer',v,'',v<13?['Orienta a rasgo talasémico.','Confirmar con ferrocinética y electroforesis de hemoglobinas.']:['Orienta a ferropenia.','Confirmar con ferritina y saturación de transferrina.'],'En microcitosis: <13 talasemia · >13 ferropenia. Orientativo, con zona gris cerca de 13.',1));}}
  // Factor R: (GPT/ALT ÷ LSN) / (FA ÷ LSN), con los LSN del propio laboratorio; solo si alguna está elevada.
  if(opts.rFactor){const v=L.rFactor(parsed.items);
   if(v!==null)add(makeIndex('rFactor','Factor R',v,'',v>=5?'Patrón hepatocelular.':v<=2?'Patrón colestásico.':'Patrón mixto.','≥5 hepatocelular · 2–5 mixto · ≤2 colestásico. GPT/ALT y FA expresadas en veces su límite superior.',1));}
@@ -571,22 +572,22 @@ function indexData(force=onDemandIndices){
  // GASA: albúmina sérica − albúmina en líquido ascítico (g/dL), idealmente del mismo día.
  const albS=firstVal('bioquimica','albumina','albumin'),albA=firstVal('liquidos','liq_ascitico_albumina','albumin');
  if(opts.saag&&albS!==null&&albA!==null&&albS>0&&albA>=0){const v=albS-albA;
-  add(makeIndex('saag','GASA',v,'g/dL',v>=1.1?'≥1,1 g/dL: orienta a hipertensión portal (cirrosis, insuficiencia cardiaca, Budd-Chiari…).':'<1,1 g/dL: orienta a causa no portal (carcinomatosis peritoneal, tuberculosis, pancreatitis, síndrome nefrótico…).','≥1,1 g/dL hipertensión portal · <1,1 g/dL otras causas. Sangre y líquido extraídos el mismo día.',1));}
+  add(makeIndex('saag','GASA',v,'g/dL',v>=1.1?['Orienta a hipertensión portal.','Cirrosis, insuficiencia cardiaca, Budd-Chiari…']:['Orienta a causa no portal.','Carcinomatosis peritoneal, tuberculosis, pancreatitis, síndrome nefrótico…'],'≥1,1 g/dL hipertensión portal · <1,1 g/dL otras causas. Sangre y líquido extraídos el mismo día.',1));}
  for(const x of lcrCorrection(opts.lcrCorr))add(x);
  const trans=firstVal('ferrico','transferrina','transferrin');
- if(opts.tibc&&trans!==null&&trans>0)add(makeIndex('tibc','TIBC',trans*1.4,'µg/dL','Estimación derivada de transferrina, no medición directa.','Intervalo típico orientativo: 250–450 µg/dL; depende del laboratorio.',1));
+ if(opts.tibc&&trans!==null&&trans>0)add(makeIndex('tibc','TIBC',trans*1.4,'µg/dL',['','Estimación derivada de transferrina, no medición directa.'],'Intervalo típico orientativo: 250–450 µg/dL; depende del laboratorio.',1));
  const h=getInput('rpiHct'),rt=getInput('rpiRetic');
  if(opts.showRpi&&rt!==null&&h!==null&&rt>=0&&h>0&&h<=80){const corr=rt*h/45,maturation=h>=40?1:h>=35?1.5:h>=25?2:h>=15?2.5:3,v=corr/maturation;
-  add(makeIndex('rpi','IPR',v,'',v<2?'Respuesta medular insuficiente para el grado de anemia.':v>3?'Respuesta regenerativa orientativa.':'Zona intermedia.','<2 respuesta insuficiente · 2–3 intermedio · >3 regenerativa. Factor de maduración aproximado.'));
+  add(makeIndex('rpi','IPR',v,'',v<2?'Respuesta medular insuficiente.':v>3?'Respuesta regenerativa.':'Zona intermedia.','<2 respuesta insuficiente · 2–3 intermedio · >3 regenerativa. Factor de maduración aproximado.'));
   $('rpiResult').textContent='Reticulocitos corregidos '+fmtNum(corr,2)+' % · IPR '+fmtNum(v,2);
  }else $('rpiResult').textContent='Introduce reticulocitos y hematocrito.';
  const hd=getInput('lipHdl');
  for(const [pref,id,label,input] of [['lipTotal','lipTotal','Colesterol total/HDL','lipTotal'],['lipTg','lipTg','Triglicéridos/HDL','lipTg'],['lipLdl','lipLdl','LDL/HDL','lipLdl']]){
   if(!opts[pref])continue;const value=getInput(input);
-  if(hd!==null&&hd>0&&value!==null&&value>=0)add(makeIndex(id,label,value/hd,'','Cociente lipídico complementario; no sustituye los objetivos de LDL, no-HDL o ApoB.','No hay objetivos clínicos universales validados para este cociente.',2,true));
+  if(hd!==null&&hd>0&&value!==null&&value>=0)add(makeIndex(id,label,value/hd,'',['','Complementario; no sustituye los objetivos de LDL, no-HDL o ApoB.'],'No hay objetivos clínicos universales validados para este cociente.',2,true));
  }
  if(opts.nonhdl){const ct=firstKey('lipidico','col_total'),h=firstKey('lipidico','col_hdl'),t=ct?numUnit(ct,'lipid'):null,hi=h?numUnit(h,'lipid'):null;
-  if(t!==null&&hi!==null&&t>=hi)add(makeIndex('nonhdl','Colesterol no-HDL',t-hi,'mg/dL','Objetivo individualizado según el riesgo cardiovascular.','Los objetivos varían por categoría de riesgo.',1));}
+  if(t!==null&&hi!==null&&t>=hi)add(makeIndex('nonhdl','Colesterol no-HDL',t-hi,'mg/dL',['','Objetivo individualizado según el riesgo cardiovascular.'],'Los objetivos varían por categoría de riesgo.',1));}
  $('lipResult').textContent=hd!==null&&hd>0?'HDL disponible para calcular los cocientes seleccionados.':'Introduce HDL y los parámetros que falten.';
  return out;
 }
@@ -594,19 +595,19 @@ function indexData(force=onDemandIndices){
 function lcrCorrection(on=true){
  const c=on?L.csfCorrection(parsed.items):null,out=[];if(!c)return out;
  if(c.leu!==null){
-  const v=c.leuCorrected,x=makeIndex('lcrLeu','Leucocitos en LCR corregidos por hematíes',v,'/µL',c.leu<=5?'El recuento ya era normal sin corregir.':v>5?'Siguen altos tras descontar la sangre: no se explican solo por la punción traumática.':'La sangre puede explicar los leucocitos medidos. No descarta meningitis: la corrección puede restar de más.',
+  const v=c.leuCorrected,x=makeIndex('lcrLeu','Leucocitos en LCR corregidos por hematíes',v,'/µL',c.leu<=5?'Ya eran normales sin corregir.':v>5?['Siguen altos.','No se explican solo por la punción traumática.']:['Los puede explicar la sangre. No descarta meningitis.','La corrección puede restar de más.'],
    'Medidos '+fmtNum(c.leu,0)+' − esperables por la sangre '+fmtNum(c.expected,c.expected<10?1:0)+(c.useBlood?' (hematíes del LCR × leucocitos/hematíes en sangre).':' (1 por cada 1.000 hematíes; con hemograma sería más preciso).')+' Normal en adultos: ≤5/µL.',0);
   if(x){x.inline='leucocitos corregidos por hematíes '+x.value+'/µL';x.short=x.label+': '+x.value+'/µL';out.push(x);}
  }
  if(c.prot!==null){
-  const v=c.protCorrected,x=makeIndex('lcrProt','Proteínas en LCR corregidas por hematíes',v,'mg/dL',c.prot<=c.protHigh?'Las proteínas ya eran normales sin corregir.':v>c.protHigh?'Siguen altas tras descontar la sangre.':'La sangre puede explicar la elevación de las proteínas.',
+  const v=c.protCorrected,x=makeIndex('lcrProt','Proteínas en LCR corregidas por hematíes',v,'mg/dL',c.prot<=c.protHigh?'Ya eran normales sin corregir.':v>c.protHigh?'Siguen altas.':'Las puede explicar la sangre.',
    'Se resta 1 mg/dL por cada 1.000 hematíes/µL. Límite alto: '+fmtNum(c.protHigh,0)+' mg/dL'+(c.protHighFromLab?' (laboratorio).':' (orientativo en adultos).'),1);
   if(x){x.inline='proteínas corregidas por hematíes '+x.value+' mg/dL';out.push(x);}
  }
  return out;
 }
 // Índices sugeridos: solo si hay datos para calcularlos, los valores los justifican
-// y no están ya activados en Mis preferencias. No tocan el informe hasta que se añadan.
+// y no están ya activados en Mis preferencias. Se calculan al pulsarlos y no tocan el informe hasta que se añadan.
 const INDEX_IDS={anionGap:['anionGap','anionGapCorr'],urineGap:['urineGap','ammonium'],showRpi:['rpi'],lcrCorr:['lcrLeu','lcrProt']};
 const indexIds=k=>INDEX_IDS[k]||[k];
 // Si el índice se activa después en Mis preferencias, manda la preferencia y entra en el informe.
@@ -622,9 +623,9 @@ function suggestedIndices(){
  const vcm=item('hemograma','vcm'),hb=item('hemograma','hb'),rbc=item('liquidos','liq_lcr_hematies');
  const enzymes=[[gpt,'GPT/ALT'],[fa,'Fosfatasa alcalina']].filter(([e])=>e?.range?.high>0&&e.num>e.range.high).map(([e,n])=>n+' '+show(e));
  const rules=[
-  ['sodiumCorr','Sodio corregido por glucemia',glu&&numUnit(glu,'glucose')>250&&'glucosa '+show(glu)],
+  ['sodiumCorr','Sodio corregido',glu&&numUnit(glu,'glucose')>250&&'glucosa '+show(glu)],
   ['water','Déficit de agua libre',naItem&&na>145&&'sodio '+show(naItem)],
-  ['rFactor','Factor R (patrón de daño hepático)',enzymes.join(' · ')],
+  ['rFactor','Factor R',enzymes.join(' · ')],
   ['anionGap','Anion gap',acid&&'HCO₃ '+show(hco3)],
   ['deltaRatio','Razón delta-delta',acid&&ag>12&&'anion gap elevado ('+fmtNum(ag,1)+') con HCO₃ '+show(hco3)],
   ['urineGap','Gap osmolar urinario',acid&&ag!==null&&ag<=12&&'HCO₃ bajo con anion gap normal ('+fmtNum(ag,1)+')'],
@@ -638,6 +639,10 @@ function suggestedIndices(){
  const opts=readOpts(),results=indexData(rules.map(x=>x[0]));
  return rules.filter(([k,,why])=>why&&!opts[k]).map(([key,title,why])=>({key,title,why,results:results.filter(x=>indexIds(key).includes(x.id))})).filter(x=>x.results.length||x.key==='water');
 }
+function calculateSuggested(key){
+ onDemandIndices.add(key);if(key!=='water')for(const id of indexIds(key))suppressedIndices.add(id);
+ renderIndices();const card=$('indicesDetails').querySelector('[data-index="'+indexIds(key)[0]+'"]')||$('indicesDetails').querySelector('[data-index="'+indexIds(key)[1]+'"]');card?.focus();
+}
 // Déficit de agua libre sugerido: pide aquí peso y sexo, y usa la misma cuenta que «Calcular con más datos».
 function waterForm(){
  const box=document.createElement('div'),grid=document.createElement('div');box.className='indexCard';grid.className='toolGrid suggestWater';
@@ -650,23 +655,23 @@ function waterForm(){
  const actions=document.createElement('div');actions.dataset.actionsFor='water';box.append(grid,val,why,actions);return box;
 }
 function updateWaterForm(){
- const box=$('suggestBlock').querySelector('[data-suggest="water"] .indexCard');if(!box)return;
+ const box=$('waterCard').querySelector('.indexCard');if(!box)return;
  for(const f of box.querySelectorAll('[data-from]'))if(f!==document.activeElement)f.value=$(f.dataset.from).value;
  const ok=activeResults.has('water');box.querySelector('.indexValue').textContent=ok?$('waterResult').textContent:'';
- box.querySelector('.meaning').textContent=ok?'Agua libre que falta para llevar el sodio de '+$('waterNa').value.replace('.',',')+' a '+$('waterTarget').value.replace('.',',')+' mmol/L. No incluye pérdidas en curso ni mantenimiento; el ritmo de corrección depende de si es aguda o crónica.':'Indica peso y sexo. La edad ajusta el agua corporal a partir de 65 años.';
+ box.querySelector('.meaning').textContent=ok?'Para llevar el sodio de '+$('waterNa').value.replace('.',',')+' a '+$('waterTarget').value.replace('.',',')+' mmol/L, sin contar pérdidas ni mantenimiento.':'Indica peso y sexo.';
 }
-let suggestSignature='';
+// Pastillas con lo que se sugiere y por qué; al pulsar una se calcula y su tarjeta pasa a «Índices».
 function renderSuggestions(list){
- const box=$('suggestBlock');
- // Si nada ha cambiado no se rehace, para no perder el foco mientras se escribe el peso.
- const signature=JSON.stringify(list);if(list.length&&signature===suggestSignature){updateWaterForm();return;}
- suggestSignature=signature;box.replaceChildren();box.hidden=!list.length;
- for(const x of list){
-  const row=document.createElement('div');row.className='suggestRow';row.dataset.suggest=x.key;
-  if(x.key==='water'){const t=document.createElement('strong'),w=document.createElement('p'),form=waterForm();t.textContent=x.title;w.className='suggestWhy';w.textContent='Sugerido por '+x.why;form.classList.add('suggestWaterCard');form.prepend(t,w);row.append(form);}
-  else row.append(...x.results.map(r=>indexCard(r,x.why)));
-  box.append(row);
+ const box=$('suggestList'),left=list.filter(x=>!onDemandIndices.has(x.key)),water=$('waterCard');
+ $('suggestBlock').hidden=!left.length;box.replaceChildren();
+ for(const x of left){
+  const b=document.createElement('button'),n=document.createElement('b'),w=document.createElement('span');b.type='button';b.className='suggestPill';b.dataset.suggest=x.key;
+  n.textContent=x.title;w.textContent=x.why;b.append(n,w);b.addEventListener('click',()=>calculateSuggested(x.key));box.append(b);
  }
+ // La tarjeta del agua libre no se rehace, para no perder el foco mientras se escribe el peso.
+ const on=onDemandIndices.has('water')&&list.some(x=>x.key==='water');water.hidden=!on;
+ if(!on)water.replaceChildren();
+ else if(!water.firstChild){const form=waterForm(),t=document.createElement('strong');t.textContent='Déficit de agua libre';form.dataset.index='water';form.tabIndex=-1;form.prepend(t);water.append(form);}
  updateWaterForm();
 }
 function automaticExtras(){
@@ -695,27 +700,27 @@ function gaugeNode(value,g){
  for(const t of [...g.ticks,g.max]){const tick=document.createElement('span');tick.textContent=t===g.max?t+'+':t;tick.style.left=Math.max(2,Math.min(98,t/g.max*100))+'%';ticks.append(tick);}
  wrap.append(badge,pointer,bar,ticks);return wrap;
 }
-function indexCard(r,cause){// interpretación y regla de colores siempre a la vista (Javier)
- const card=document.createElement('div');card.className='indexCard';
- const hd=document.createElement('div');hd.className='indexHead';const name=document.createElement('strong');name.textContent=r.label;hd.append(name);
- const range=document.createElement('p');range.className='range';range.textContent=r.ranges;
- const val=document.createElement('div');val.className='indexValue';val.textContent=r.value+(r.unit?' '+r.unit:'');
- const why=document.createElement('p');why.className='meaning';why.textContent=r.interpretation;
- const controls=document.createElement('div');controls.dataset.actionsFor=r.id;card.append(hd);if(cause){const s=document.createElement('p');s.className='suggestWhy';s.textContent='Sugerido por '+cause;card.append(s);}card.append(range,val);
- const gauge=GAUGES[r.id];if(gauge)card.append(gaugeNode(Number(r.value.replace(',','.')),gauge));
- card.append(why,controls);return card;
+// Tarjeta escueta: nombre y resultado, interpretación breve (o regla de colores, que ya la lleva) y botones. Lo demás, en «Rangos».
+const openIndex=new Set();
+function indexCard(r){
+ const mk=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+ const card=mk('div','indexCard'),hd=mk('div','indexHead'),gauge=GAUGES[r.id],foot=mk('div','indexFoot'),controls=mk('div','indexActions'),btn=mk('button','indexToggle'),more=mk('div','indexMore');
+ card.dataset.index=r.id;card.tabIndex=-1;hd.append(mk('strong','',r.label),mk('div','indexValue',r.value+(r.unit?' '+r.unit:'')));card.append(hd);
+ if(gauge)card.append(gaugeNode(Number(r.value.replace(',','.')),gauge));else if(r.interpretation)card.append(mk('p','meaning',r.interpretation));
+ controls.dataset.actionsFor=r.id;btn.type='button';btn.setAttribute('aria-controls','indexMore-'+r.id);more.id='indexMore-'+r.id;
+ more.append(mk('p','range',[r.detail,r.ranges].filter(Boolean).join(' ')));
+ const show=on=>{on?openIndex.add(r.id):openIndex.delete(r.id);more.hidden=!on;btn.textContent=on?'Rangos ▴':'Rangos ▾';btn.setAttribute('aria-expanded',String(on));};
+ show(openIndex.has(r.id));btn.addEventListener('click',()=>show(more.hidden));
+ foot.append(controls,btn);card.append(foot,more);return card;
 }
 function renderIndices(){
  if(!parsed){return;}
  for(const [id,r] of [...activeResults])if(!['bic','katz','hillier','water','fib4'].includes(id))activeResults.delete(id);
  syncOnDemand();const suggested=suggestedIndices();
- for(const {key} of suggested)if(!onDemandIndices.has(key)){onDemandIndices.add(key);if(key!=='water')for(const id of indexIds(key))suppressedIndices.add(id);}
  const out=indexData(),dest=$('indicesList');dest.replaceChildren();
- // Primero los activados en Mis preferencias; los sugeridos van detrás, en su propia lista.
- const inBlock=new Set(suggested.flatMap(x=>x.results.map(r=>r.id)));
- for(const r of out){activeResults.set(r.id,r);if(!inBlock.has(r.id))dest.append(indexCard(r));}
+ for(const r of out){activeResults.set(r.id,r);dest.append(indexCard(r));}
  renderSuggestions(suggested);
  renderPatientNote();updateToolVisibility();
- $('indicesDetails').hidden=!dest.children.length&&!suggested.length&&$('rpiDetails').hidden&&$('lipidsDetails').hidden;
+ $('indicesDetails').hidden=!dest.children.length&&$('waterCard').hidden&&$('rpiDetails').hidden&&$('lipidsDetails').hidden;
  updateAddedResults();renderAllActionButtons();
 }

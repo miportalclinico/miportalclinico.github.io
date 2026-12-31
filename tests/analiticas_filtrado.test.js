@@ -201,13 +201,16 @@ test('Índices: regla de colores del factor R y resultado sin repetir', () => co
   }
 }));
 
-test('Índices sugeridos: ya calculados, con su regla de colores y sin repetirse', () => con('editor_analiticas.html', async (c) => {
+test('Índices sugeridos: al pulsar sale la tarjeta escueta, con su regla de colores y los rangos plegados', () => con('editor_analiticas.html', async (c) => {
   await procesar(c, 'BIOQUÍMICA\nGPT 300 U/L (0-55)\nFosfatasa alcalina 150 U/L (40-150)');
   assert.equal(await c.page.isVisible('#suggestBlock'), true);
-  assert.equal(await c.page.isVisible('#suggestBlock .rnlGaugeWrap'), true);
-  assert.equal(await c.page.isVisible('#suggestBlock .meaning'), true);
+  await c.pulsar('[data-suggest="rFactor"]');
+  assert.equal(await c.page.isVisible('#indicesList .rnlGaugeWrap'), true);
+  assert.equal(await c.page.isVisible('#indicesList .range'), false);
+  await c.pulsar('.indexToggle');
+  assert.match(await c.page.locator('#indicesList .range').innerText(), /≥5 hepatocelular/);
   assert.equal(await c.page.$$eval('#indicesDetails .indexCard', (l) => l.length), 1);
-  const boton = '#suggestBlock .resultActions button';
+  const boton = '#indicesList .resultActions button';
   assert.match(await c.page.$eval(boton, (e) => e.className + e.textContent), /putIn.*Añadir al informe/);
   await c.page.click(boton + ' >> nth=0');
   assert.match(await c.page.$eval(boton, (e) => e.className + e.textContent), /takeOut.*Quitar del informe/);
